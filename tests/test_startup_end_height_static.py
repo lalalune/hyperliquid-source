@@ -97,5 +97,42 @@ class StartupEndHeightTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        p = {'cmov_conditions': [0x46, 0x46, 0x46]}
+        for make in (lambda: subject.reader(LyingBytes(b'ELF')),
+                     lambda: subject.reader('ELF'),
+                     lambda: subject.reduce_values(LyingDict(p), [1]),
+                     lambda: subject.reduce_values(p, LyingList([1])),
+                     lambda: subject.reduce_values(p, (1,)),
+                     lambda: subject.reduce_values(p, [True]),
+                     lambda: subject.reduce_values(p, [1.0]),
+                     lambda: subject.reduce_values(p, [Alias(1)]),
+                     lambda: subject.reduce_values(
+                         {'cmov_conditions': (0x46,)}, [1]),
+                     lambda: subject.reduce_values(
+                         {'cmov_conditions': [True]}, [1]),
+                     lambda: subject.reduce_values(
+                         {'cmov_conditions': [Alias(0x46)]}, [1])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.reduce_values(p, [3, 7, 5]), 7)
+        # Empty values never read the condition table.
+        self.assertIsNone(subject.reduce_values({}, []))
+
+
 if __name__ == '__main__':
     unittest.main()
