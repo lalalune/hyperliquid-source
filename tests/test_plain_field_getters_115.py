@@ -5,6 +5,7 @@ the ``__main__`` runner below (pytest is not installed on this VM).
 """
 
 import json
+from collections import defaultdict
 import sys
 from pathlib import Path
 
@@ -157,6 +158,44 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+def test_exact_dict_and_out_shapes_refuse():
+    # Plain-dict state / one-element-list out are the documented
+    # shapes: a defaultdict member must not invent a missing
+    # field928 as 0, and a dict/long out must not be written.
+    class DictSubclass(dict):
+        pass
+
+    class ListSubclass(list):
+        pass
+
+    member = defaultdict(int)
+    out = ["untouched"]
+    try:
+        getter_f({"field788": member}, out)
+        raise AssertionError("defaultdict member did not raise")
+    except ValueError:
+        pass
+    assert out == ["untouched"] and dict(member) == {}
+    for bad_outer in (DictSubclass(_outer()),
+                      {"field788": DictSubclass(_outer()["field788"])},
+                      {"field788": {"field30": DictSubclass(
+                          _outer()["field788"]["field30"])}}):
+        out = ["untouched"]
+        try:
+            getter_a(bad_outer, out)
+            raise AssertionError("dict subclass did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+    for bad_out in ({0: None}, (None,), [], [None, None],
+                    ListSubclass([None])):
+        try:
+            getter_f(_outer(), bad_out)
+            raise AssertionError("malformed out did not raise")
+        except ValueError:
+            pass
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -167,6 +206,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
+    test_exact_dict_and_out_shapes_refuse,
     test_packet_checks,
 ]
 
