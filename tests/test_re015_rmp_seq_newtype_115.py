@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -357,6 +358,66 @@ class Evidence(unittest.TestCase):
         self.assertTrue(all(r.split("\t")[2] == "yes" for r in rows))
         families = {r.split("\t")[0] for r in rows}
         self.assertEqual(families, {"model", "bytes", "range"})
+
+
+
+class Re015RmpSeqNewtype115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_rmp_seq_newtype_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.mp_array(True)
+        with self.assertRaises(ValueError):
+            tool.mp_array(1, mut='x')
+        with self.assertRaises(ValueError):
+            tool.is_ext('_ExtStruct')
+        with self.assertRaises(ValueError):
+            tool.element_byte(1, 1)
+        with self.assertRaises(ValueError):
+            tool.config_word(bytearray(5))
+        with self.assertRaises(ValueError):
+            tool.buffered(True)
+        with self.assertRaises(ValueError):
+            tool.iterations(2, True)
+        with self.assertRaises(ValueError):
+            tool.decode(bytearray(b'\x90'), 0)
+        with self.assertRaises(ValueError):
+            tool.names(tool.Stream('x'), True)
+        with self.assertRaises(ValueError):
+            tool.make_case(tool.Stream('x'), True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.all_cases(True)
+        with self.assertRaises(ValueError):
+            tool.end_model(dict(cap=True, count=1, buf=b'x', blen=1, fault=None))
+        with self.assertRaises(ValueError):
+            tool.evaluate(123, {}, [], [])
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        with self.assertRaises(ValueError):
+            tool.model(dict(body=sorted(tool.BODIES)[0], name=b'x', n=True, fault=None, oom=False, cfg=bytes(5), prefix=b'', room=10, ser_tail=bytes(8), errw=0, vcap=0, k=0, msg=(0, 0)))
+        self.assertEqual(tool.mp_array(1), b'\x91')
+        self.assertEqual(tool.mp_array(1, mut={'x'}), b'\x91')
+        self.assertTrue(tool.is_ext(b'_ExtStruct'))
+        self.assertEqual(tool.config_word(bytes(5)), 0)
+        self.assertTrue(tool.buffered(1 << 32))
+        self.assertEqual(tool.iterations(2, 0x30), 2)
+        self.assertEqual(tool.decode(b'\x90', 0x1000)['len'], 1)
+        self.assertEqual(tool.names(tool.Stream('x'), 0), b'_ExtStruct')
+        self.assertEqual(len(tool.all_cases(1)), len(tool.BODIES))
+        self.assertEqual(tool.end_model(dict(cap=0, count=1, buf=b'x', blen=1, fault=None))['out'], b'\x91x')
+        self.assertEqual(tool.hexs(b'ab'), '6162')
+        self.assertEqual(tool.model(dict(body=sorted(tool.BODIES)[0], name=b'x', n=1, fault=None, oom=False, cfg=bytes(5), prefix=b'', room=10, ser_tail=bytes(8), errw=0, vcap=0, k=0, msg=(0, 0)))['out'], b'\x91\x00')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
