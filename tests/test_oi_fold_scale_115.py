@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -326,6 +327,42 @@ class Evidence(unittest.TestCase):
             text = data.decode()
             for forbidden in ("/" + word + "/" for word in ("home", "mnt", "srv", "root", "tmp", "opt", "var", "etc")):
                 self.assertNotIn(forbidden, text, name)
+
+
+
+class OiFoldScale115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'oi_fold_scale_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.signed("x")
+        with self.assertRaises(ValueError):
+            tool.fits(True)
+        with self.assertRaises(ValueError):
+            tool.lookup("x", 1)
+        with self.assertRaises(ValueError):
+            tool.scale_spec(100, 1.5, (0.0, 10.0, 20.0), "false")
+        with self.assertRaises(ValueError):
+            tool.tree_capacity(True)
+        with self.assertRaises(ValueError):
+            next(tool.lcg("x"))
+        with self.assertRaises(ValueError):
+            tool.draw(iter([10]), True)
+        with self.assertRaises(ValueError):
+            tool.judge(123, 1)
+        with self.assertRaises(ValueError):
+            tool.fold_kind("ok")
+        with self.assertRaises(ValueError):
+            tool.counts_table("ab")
+        self.assertEqual(tool.tree_capacity(1), 143)
+        self.assertEqual(tool.fold_kind(("ok", 1)), "exhausted")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
