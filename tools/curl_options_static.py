@@ -30,7 +30,25 @@ def load_spec():
     return json.loads(raw)
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -39,6 +57,7 @@ def read(data,va,n):
 
 
 def default_fragment(body):
+    body=_exact_data(body,'body')
     if body[0x47:0x49]!=b'\x48\xb9' or body[0x55:0x57]!=b'\x48\xb9':
         raise ValueError('curl default MOVABS opcode changed')
     tail,head=body[0x49:0x51],body[0x57:0x5f]
@@ -48,6 +67,7 @@ def default_fragment(body):
 
 
 def analyze(data):
+    data=_exact_data(data)
     spec=load_spec();_,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs}
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
