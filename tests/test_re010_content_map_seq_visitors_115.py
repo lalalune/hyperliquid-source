@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -78,6 +79,53 @@ class ContentVisitorTest(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), h, name)
+
+
+
+class Re010ContentMapSeqVisitors115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_content_map_seq_visitors_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.read_bytes(True, 1)
+        with self.assertRaises(ValueError):
+            tool.read_bytes(0, True)
+        with self.assertRaises(ValueError):
+            tool.map_entries(True)
+        with self.assertRaises(ValueError):
+            tool.seq_entries('x')
+        with self.assertRaises(ValueError):
+            tool.case(True, ())
+        with self.assertRaises(ValueError):
+            tool.case(1, 'ab')
+        with self.assertRaises(ValueError):
+            tool.base_cases(123)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.reads_text('ab')
+        with self.assertRaises(ValueError):
+            tool.reconstructed(123, {})
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertEqual(len(tool.read_bytes(0, 1)), 40)
+        self.assertTrue(tool.map_entries(1))
+        self.assertTrue(tool.seq_entries(1))
+        self.assertEqual(tool.case(1, (0,))['reads'], (0,))
+        self.assertEqual(tool.reads_text((0, 5)), '00,05')
+        self.assertEqual(tool.hx(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
