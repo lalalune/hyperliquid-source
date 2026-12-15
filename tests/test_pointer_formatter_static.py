@@ -148,5 +148,41 @@ class PointerFormatterTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.read('x', True, 1),
+                     lambda: subject.relocations(LyingBytes(b'x')),
+                     lambda: subject.chain_method_binding('x'),
+                     lambda: subject.address_as_data_count(
+                         LyingBytes(b'x')),
+                     lambda: subject.reference_census('x'),
+                     lambda: subject.selection(True),
+                     lambda: subject.selection(1.0),
+                     lambda: subject.simulate_formatter(
+                         1, 'x', lambda *a: 0),
+                     lambda: subject.simulate_formatter(
+                         True, bytes(24), lambda *a: 0),
+                     lambda: subject._pin(b'\x90', 0, 0,
+                                          AliasStr('90'), 'w'),
+                     lambda: subject._rip(b'\x00' * 8, 0, 0, 7, True),
+                     lambda: subject.formatter_trace(LyingBytes(b'x')),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate(AliasStr('x'),
+                                              Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject._pin(b'\x90', 0, 0, '90', 'w')
+        self.assertEqual(subject.selection(1)[1:], (4, b'Warn'))
+        self.assertEqual(subject.simulate_formatter(
+            1, bytes(24), lambda *a: 7), 7)
+
+
 if __name__=='__main__':
     unittest.main()
