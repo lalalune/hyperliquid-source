@@ -175,6 +175,67 @@ def main():
         else:
             check(False, "exact-key refusal")
 
+    # Exact container shapes: the documented plain dict/list/
+    # tuple shapes are read exactly at dereference, so a lying
+    # subclass cannot fabricate shards, tickers or the filled
+    # map, and aliasing containers (tuple/dict shards, list or
+    # string ticker entries, a list out/trace) refuse with
+    # ValueError instead of being walked or crashing. A refused
+    # fill leaves the caller's map and trace intact.
+    class LyingDict(dict):
+        def items(self):
+            return [(1, 999)]
+
+    class LyingList(list):
+        pass
+
+    for make in (
+            lambda: model.ticker_sum(tuple(shards), 2, 1),
+            lambda: model.ticker_sum({0: {1: 10}}, 0, 1),
+            lambda: model.ticker_sum([LyingDict({1: 10})], 0, 1),
+            lambda: model.ticker_sum([[(1, 10)]], 0, 1),
+            lambda: model.ticker_map_items(LyingDict({"a": 1})),
+            lambda: model.ticker_map_items({1: 13}),
+            lambda: model.rebuild_slot_target(LyingDict(
+                {model.REBUILD_SLOT: model.REBUILD})),
+            lambda: model.override_slots(["DBImpl"])):
+        try:
+            make()
+        except ValueError:
+            check(True, "exact-shape refusal")
+        else:
+            check(False, "exact-shape refusal")
+    for bad_out, bad_tickers, bad_trace in (
+            (LyingDict({"keep": 1}), tickers, []),
+            ({"keep": 1}, tuple(tickers), []),
+            ({"keep": 1}, LyingList(tickers), []),
+            ({"keep": 1}, [[1, "x"]], []),
+            ({"keep": 1}, ["1x"], []),
+            ({"keep": 1}, [(1, 2)], []),
+            ({"keep": 1}, tickers, ()),
+            ({"keep": 1}, tickers, LyingList())):
+        try:
+            model.fill_ticker_map(bad_out, bad_tickers, shards, 2,
+                                  bad_trace)
+        except ValueError:
+            check(bad_out == {"keep": 1} and list(bad_trace) == [],
+                  "refused fill leaves map and trace intact")
+        else:
+            check(False, "refused fill leaves map and trace intact")
+
+    # Unread arms stay unread: the null map returns False with
+    # malformed tickers/shards/trace untouched, shards past
+    # 2**shard_bits are never read, and an empty ticker vector
+    # clears the map without reading the shard store.
+    check(model.fill_ticker_map(None, "junk", "junk", "junk",
+                                "junk") is False,
+          "null map reads nothing else")
+    check(model.ticker_sum([{1: 10}, "junk"], 0, 1) == 10,
+          "shards past shard_bits unread")
+    out = {"x": 1}
+    check(model.fill_ticker_map(out, [], "junk", "junk") is True
+          and out == {}, "empty vector reads no shard store")
+
     print("%d checks passed" % CHECKS[0])
 
 
