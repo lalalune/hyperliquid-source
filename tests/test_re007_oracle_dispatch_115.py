@@ -3,6 +3,7 @@ import datetime
 import json
 from pathlib import Path
 import random
+import os
 import sys
 import tempfile
 import unittest
@@ -160,6 +161,44 @@ class Evidence(Base):
         self.assertEqual(measure["negative_detected"] + measure["equivalent"], measure["negative_controls"])
         self.assertGreaterEqual(measure["negative_controls"], 30)
         self.assertGreaterEqual(measure["cases"], 10000)
+
+
+
+class Re007OracleDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're007_oracle_dispatch_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.p64(True)
+        with self.assertRaises(ValueError):
+            tool.sext(True, 8)
+        with self.assertRaises(ValueError):
+            tool.u16(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool.u16('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.elem_defined('x' * 200)
+        with self.assertRaises(ValueError):
+            tool.find_all('aaa', 'a')
+        with self.assertRaises(ValueError):
+            tool.handler_for_tag(True, ([], [], [], []))
+        with self.assertRaises(ValueError):
+            tool.case_rng('root', True)
+        with self.assertRaises(ValueError):
+            tool.digest(1)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        self.assertEqual(tool.p64(1), bytes([1]) + bytes(7))
+        self.assertEqual(tool.u16(b'ab', 0), 25185)
+        self.assertEqual(tool.find_all(b'aaa', b'a'), [0, 1, 2])
+        self.assertEqual(tool.sext(255, 8), -1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
