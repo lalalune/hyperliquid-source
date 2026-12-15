@@ -77,7 +77,25 @@ LANG_SLOT = 0x64e6c30
 LANG_START_INTERNAL = 0x5c99970
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -88,6 +106,7 @@ def read(data, va, n):
 
 
 def rip_target(data, site, opcode_len):
+    _exact_int(site, 'site'); _exact_int(opcode_len, 'opcode_len')
     """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32."""
     end = site + opcode_len + 4
     disp = struct.unpack('<i', read(data, site + opcode_len, 4)[1])[0]
@@ -95,18 +114,26 @@ def rip_target(data, site, opcode_len):
 
 
 def anchors_ok(data, anchors):
+    data = _exact_data(data)
+    if type(anchors) is not list:
+        raise ValueError('anchors is not an exact list')
     for site, raw in anchors:
+        _exact_int(site, 'site')
+        if type(raw) is not str:
+            raise ValueError('anchor bytes are not an exact str')
         b = bytes.fromhex(raw)
         if read(data, site, len(b))[1] != b:
             raise ValueError(f'entry opcode changed at {site:#x}')
 
 
 def relocations(data):
+    data = _exact_data(data)
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     syms = next(s for s in sections(data) if s['name'] == '.dynsym')
     strs = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]
@@ -116,6 +143,7 @@ def dynsym_name(data, index):
 
 
 def analyze(data):
+    data = _exact_data(data)
     # The ELF entry VA must name _start; it is also what loaders transfer to.
     entry = struct.unpack_from('<Q', data, 24)[0]
     if entry != START[0]:
