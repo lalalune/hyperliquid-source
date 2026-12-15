@@ -51,6 +51,28 @@ class ExportComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes its directory'):
             comparable_export(manifest)
 
+    def test_empty_duplicate_and_non_file_manifest_entries_refused(self):
+        body = self.write('packet/body.txt', b'evidence')
+        digest = hashlib.sha256(body.read_bytes()).hexdigest()
+        cases = [
+            ('', 'manifest is empty'),
+            (digest + '  body.txt\n' + digest + '  body.txt\n', 'duplicated'),
+            (digest + '  body.txt\n' + digest + '  ./body.txt\n', 'duplicated'),
+            (digest + '  .\n', 'not a file'),
+            (digest + '  missing.txt\n', 'not a file'),
+            (digest + ' body.txt\n', 'malformed'),
+        ]
+        for text, message in cases:
+            with self.subTest(text=text):
+                manifest = self.write('packet/MANIFEST.sha256', text.encode())
+                with self.assertRaisesRegex(ValueError, message):
+                    comparable_export(manifest)
+        # A single well-formed entry still authenticates and normalizes.
+        manifest = self.write('packet/MANIFEST.sha256',
+                              (digest + '  body.txt\n').encode())
+        self.assertEqual(comparable_export(manifest),
+                         (digest + '  body.txt\n').encode())
+
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
         self.assertEqual(comparable_export(a), a.read_bytes())
