@@ -35,12 +35,16 @@ def _payload(value):
     # reads masked and a wide zero is the null that skips release.
     # An int subclass (bool included) is not a pointer spelling: it
     # used to fall through and be released as-is, so a wide-zero
-    # subclass released instead of reading as null. Any other object
-    # is a payload identity and is released unchanged.
+    # subclass released instead of reading as null. A float is not
+    # a pointer spelling either: 0.0 compares equal to the null
+    # qword yet used to be released as-is instead of skipping
+    # release, and 0x5000.0 released as a float alias of 0x5000.
+    # Any other object is a payload identity and is released
+    # unchanged.
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    if isinstance(value, int):
+    if isinstance(value, (int, float)):
         raise ValueError("payload is not a pointer value: %r" % (value,))
     return value
 
