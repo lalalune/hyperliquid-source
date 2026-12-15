@@ -131,6 +131,25 @@ class ArtifactTests(unittest.TestCase):
                 a.fetch_one(self.root, item)
             self.assertFalse(outside.exists())
 
+    def test_fetch_symlinked_parent_writes_nothing_outside_root(self):
+        source = self.root / 'source'
+        source.write_bytes(b'good')
+        with tempfile.TemporaryDirectory() as outside_name:
+            outside = Path(outside_name)
+            (self.root / 'bin').symlink_to(outside, target_is_directory=True)
+            item = dict(self.item, recovery_url=source.as_uri())
+            with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+                a.fetch_one(self.root, item)
+            self.assertFalse((outside / 'node').exists())
+
+    def test_fetch_symlinked_artifact_rejected(self):
+        source = self.root / 'source'
+        source.write_bytes(b'good')
+        (self.root / 'bin').mkdir()
+        (self.root / 'bin' / 'node').symlink_to(source)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            a.fetch_one(self.root, self.item)
+
     def test_manifest_loads_and_item_lookup(self):
         sha = self.item['sha256']
         self.write_manifest(

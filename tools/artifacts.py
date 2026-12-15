@@ -94,7 +94,16 @@ def manifest_item(root, relative):
 
 
 def fetch_one(root, item):
+    root = Path(root)
     path = root / _relative_artifact_path(item['path'])
+    if path.is_symlink():
+        raise ValueError(f'Artifact path is a symlink: {path}')
+    # A lexically in-root path can still escape through a symlinked parent
+    # directory; resolve the existing prefix before writing anything.
+    resolved_root = root.resolve()
+    resolved_parent = path.parent.resolve()
+    if resolved_parent != resolved_root and resolved_root not in resolved_parent.parents:
+        raise ValueError(f'Artifact path escapes repository root: {item["path"]}')
     if path.exists():
         check(path, item)
         return
