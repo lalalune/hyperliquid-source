@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -151,6 +152,36 @@ def main():
 
     print("%d passed, %d failed" % (passed, failed))
     return 1 if failed else 0
+
+
+
+class Node115LuOptLeavesBinCleanupExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_opt_leaves_bin_cleanup.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.va_to_off(b'\x00' * 64, True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines('bin', True, 5)
+        with self.assertRaises(ValueError):
+            tool.strict_count('x')
+        with self.assertRaises(ValueError):
+            tool.rip_target(0x1000, 0x1005, True)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [[True, 2]]}, [])
+        with self.assertRaises(ValueError):
+            tool.overlaps((True, 5), (0, 2))
+        self.assertEqual(tool.rip_target(0x1000, 0x1005, 0x10), 0x1015)
+        self.assertTrue(tool.overlaps((0, 5), (4, 9)))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
