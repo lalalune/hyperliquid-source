@@ -1,3 +1,5 @@
+import os
+import unittest
 """Model tests for node #115 routine 0x5d5aff0 (node-list teardown)."""
 from tools.node_list_teardown_5aff0_115 import destroy
 
@@ -136,3 +138,22 @@ def test_exact_holder_and_events_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class NodeListTeardown5aff0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_list_teardown_5aff0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.destroy({"nodes": ["x"], "begin": 1000, "count": 1, "inline": False})
+        with self.assertRaises(ValueError):
+            tool.destroy({"nodes": [], "begin": 1000, "count": 1, "inline": False}, events=["x"])
+        self.assertEqual(
+            tool.destroy({"nodes": [object()], "begin": 1000, "count": 1, "inline": False}),
+            [("free", 16), ("zero", 8), ("free_span", 8)])
+        tool._exact_tables()
