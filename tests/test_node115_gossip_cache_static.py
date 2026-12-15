@@ -41,5 +41,22 @@ class CacheStaticTests(unittest.TestCase):
             subject.core(b'wrong target')
 
 
+
+class Node115GossipCacheStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.sha('x')
+        with self.assertRaises(ValueError):
+            tool.encoded([('a', 1)])
+        with self.assertRaises(ValueError):
+            tool.core(b'', identity='false')
+        with self.assertRaises(ValueError):
+            tool.core(b'', _layout=[object(), []])
+        self.assertEqual(tool.encoded({'a': 1}), '{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
