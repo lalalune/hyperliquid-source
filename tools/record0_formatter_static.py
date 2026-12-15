@@ -46,7 +46,37 @@ LIMITS=('Record-0 formatter 0x16035e0 only: the 24-byte stack frame it builds (t
  'recovery, #94 correspondence, or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -55,6 +85,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     fmt_hits=[]
@@ -69,6 +100,7 @@ def relocations(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     by_offset,fmt_hits,write_hits=relocations(data)
     if fmt_hits!=[FORMATTER_SLOT] or write_hits!=[WRITE_SLOT]:
         raise ValueError('slot binding changed')
@@ -80,6 +112,7 @@ def slot_bindings(data):
 
 
 def address_as_data_count(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',FORMATTER);count=0;index=data.find(needle)
     while index!=-1:
@@ -90,6 +123,7 @@ def address_as_data_count(data):
 
 
 def reference_census(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
@@ -137,6 +171,7 @@ def build_stack_frame(value):
     (the symbolic handle 'value_slot') and as its formatter word
     NEXT_FORMATTER. The formatter itself never loads the stored word's
     pointee: the record carries the slot's address, not the value."""
+    _exact_int(value, 'value')
     return {'value_slot':value,
             'record':{'value':'value_slot','formatter':NEXT_FORMATTER,
                       'value_offset':8,'formatter_offset':16}}
@@ -150,6 +185,7 @@ def simulate_formatter(value,descriptor,write_target):
     invoked once as write_target(out, table, template_stream,
     records) with records holding the symbolic slot handle, and its
     result byte is returned unchanged."""
+    _exact_int(value, 'value'); descriptor = _exact_data(descriptor, 'descriptor')
     out,table=struct.unpack_from('<QQ',descriptor,0)
     frame=build_stack_frame(value)
     records=[(frame['record']['value'],frame['record']['formatter'])]
@@ -157,16 +193,21 @@ def simulate_formatter(value,descriptor,write_target):
 
 
 def _pin(body,base,va,hexbytes,what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'formatter {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def formatter_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['record0_formatter']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -217,6 +258,7 @@ def formatter_trace(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     bindings=slot_bindings(data)
     _,raw=read(data,TEMPLATE,len(TEMPLATE_STREAM))
     if raw!=TEMPLATE_STREAM or hashlib.sha256(raw).hexdigest()!=TEMPLATE_SHA:
@@ -268,6 +310,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
