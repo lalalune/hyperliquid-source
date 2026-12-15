@@ -51,6 +51,39 @@ class ExportComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes its directory'):
             comparable_export(manifest)
 
+    def test_malformed_manifest_rows_are_refused_exactly(self):
+        body = self.write('packet/a.txt', b'evidence')
+        (self.root / 'packet/sub').mkdir()
+        digest = hashlib.sha256(b'evidence').hexdigest()
+        manifest = self.root / 'packet/MANIFEST.sha256'
+        malformed = [
+            digest + '  a.txt\n\n',          # blank row
+            digest + ' *a.txt\n',            # binary-mode marker
+            digest + '   a.txt\n',           # three-space separator
+            digest.upper() + '  a.txt\n',    # non-canonical digest
+            'abc  a.txt\n',                  # short digest
+            digest + '  \n',                 # empty name
+            digest + '  ' + str(body) + '\n',  # absolute entry name
+        ]
+        for text in malformed:
+            manifest.write_text(text)
+            with self.assertRaisesRegex(ValueError, 'malformed'):
+                comparable_export(manifest)
+        for name in ('sub', '.'):
+            manifest.write_text(digest + '  ' + name + '\n')
+            with self.assertRaisesRegex(ValueError, 'regular file'):
+                comparable_export(manifest)
+        for text in (digest + '  a.txt\n' + digest + '  a.txt\n',
+                     digest + '  a.txt\n' + digest + '  ./a.txt\n'):
+            manifest.write_text(text)
+            with self.assertRaisesRegex(ValueError, 'duplicate'):
+                comparable_export(manifest)
+        # The canonical row still authenticates and normalizes.
+        manifest.write_text(digest + '  a.txt\n')
+        self.assertEqual(comparable_export(manifest),
+                         (hashlib.sha256(b'evidence').hexdigest()
+                          + '  a.txt\n').encode())
+
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
         self.assertEqual(comparable_export(a), a.read_bytes())
