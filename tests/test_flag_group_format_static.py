@@ -169,5 +169,45 @@ class FlagGroupFormatTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m.slot_bindings('x'),
+                     lambda: m.vtable_words(LyingBytes(b'x')),
+                     lambda: m.scan_template(LyingBytes(b'\x00')),
+                     lambda: m.scan_template('x'),
+                     lambda: m.scan_capacity(True, False),
+                     lambda: m.scan_capacity(3, 1),
+                     lambda: m.scan_capacity(3.0, True),
+                     lambda: m.rdx_path(True), lambda: m.rdx_path(1.0),
+                     lambda: m.address_as_data_count(LyingBytes(b'x')),
+                     lambda: m.slot_call_census(b'x', tuple()),
+                     lambda: m.slot_call_census(b'x', [AliasDict(start=0, end=1)]),
+                     lambda: m.slot_call_census(b'x', [{'start': True, 'end': 1}]),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '00', 'w'),
+                     lambda: m._pin(b'x', True, 0, '00', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('00'), 'w'),
+                     lambda: m._rip(b'x'*5, 0, 0, 5.0, 1),
+                     lambda: m._rip8(b'x'*2, 0, True, 2, 1),
+                     lambda: m.consumer_trace(LyingBytes(b'x')),
+                     lambda: m.template_records('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.scan_template(b'\x00'), (0, False, 1))
+        self.assertEqual(m.scan_capacity(3, True), 0)
+        self.assertEqual(m.scan_capacity(20, True), 40)
+        self.assertEqual(m.rdx_path(0x101), ('inline_length', 0x80))
+
+
 if __name__=='__main__':
     unittest.main()
