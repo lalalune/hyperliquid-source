@@ -25,7 +25,25 @@ CALLS={0x3bcae73:0x422e280,0x422e290:0x43516d0,0x422e363:0x37c4430,
 U64=(1<<64)-1
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -34,6 +52,7 @@ def read(data,va,n):
 
 
 def parameters(data):
+    data=_exact_data(data)
     for site,raw in [(0x422e3d6,'48c1e9'),(0x422e3da,'4d01e4'),(0x422e3dd,'ba'),
                      (0x422e3e5,'48f7e2'),(0x422e3e8,'4939c44819d1'),(0x422e3ee,'0f')]:
         code=bytes.fromhex(raw)
@@ -50,6 +69,9 @@ def parameters(data):
 
 def wide_relation(p,s,b):
     """Two-limb arithmetic/borrow relation, not an instruction interpreter."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    _exact_int(s,'s');_exact_int(b,'b')
+    for _k in ('left_carry_shift','right_factor','condition_opcode'):_exact_int(p[_k],_k)
     if not 0<=s<=U64 or not 0<=b<=U64 or not 0<=p['left_carry_shift']<64:
         raise ValueError('outside static unsigned-word domain')
     left_low=(s*2)&U64;left_high=s>>p['left_carry_shift']
@@ -65,8 +87,10 @@ def wide_relation(p,s,b):
 
 def checked_sum(values):
     """Independent unsigned sum specification for checked-add boundary controls."""
+    if type(values) not in (list,tuple):raise ValueError('values is not an exact list/tuple')
     total=0
     for value in values:
+        _exact_int(value,'value')
         if not 0<=value<=U64:
             raise ValueError('outside unsigned weight domain')
         if total+value>U64:
@@ -76,6 +100,7 @@ def checked_sum(values):
 
 
 def analyze(data):
+    data=_exact_data(data)
     p=parameters(data)
     if p!={'left_carry_shift':63,'right_factor':3,'condition_opcode':0x92,'required_first_status':1,
            'fast_weight_offset':24,'fast_stride':32,'generic_weight_offset':24}:
@@ -128,6 +153,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
