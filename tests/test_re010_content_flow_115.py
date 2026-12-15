@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 import json
@@ -195,6 +196,58 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(first, again)
         self.assertEqual(len(list(t.cases(1))), len(list(t.cases(0))))
         self.assertGreater(len(list(t.cases(0))), 6000)
+
+
+
+class Re010ContentFlow115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_content_flow_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.pattern(1, n=True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.be('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.be(b'ab', True, 1)
+        with self.assertRaises(ValueError):
+            tool.case([1, 2])
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', peek='x')
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', depth=True)
+        with self.assertRaises(ValueError):
+            next(tool.cases(True))
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.err_fields(True)
+        with self.assertRaises(ValueError):
+            tool.same('x', 'x')
+        with self.assertRaises(ValueError):
+            tool.Rng(True)
+        with self.assertRaises(ValueError):
+            tool.Rng(1).below(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertEqual(tool.sx(255, 8), -1)
+        self.assertEqual(len(tool.h16(b'ab')), 16)
+        self.assertEqual(tool.be(b'\x01\x02', 0, 2), 258)
+        self.assertEqual(tool.case(b'ab')['buf'], b'ab')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertTrue(tool.same(('ret', ('ok', 1)), ('ret', ('ok', 1))))
+        self.assertIsInstance(tool.doc_value(tool.Rng(1), 0), bytes)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
