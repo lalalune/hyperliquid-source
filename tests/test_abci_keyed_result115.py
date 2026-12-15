@@ -507,6 +507,19 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.tsv([1], [[2]])
 
+    def test_non_exact_address_hex_refused(self):
+        values = {}
+        with self.assertRaises(ValueError):
+            packet._exact_address_hex('1_0')
+        with self.assertRaises(ValueError):
+            packet._exact_address_hex('+0x10')
+        with self.assertRaises(ValueError):
+            packet._exact_address_hex('0x010')
+        with self.assertRaises(ValueError):
+            packet._exact_address_hex('0xAB')
+        self.assertEqual(packet._exact_address_hex('0x1a'), '0x1a')
+        self.assertEqual(packet._exact_address_hex('0x0'), '0x0')
+
 
 if __name__ == '__main__':
     unittest.main()

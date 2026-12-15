@@ -50,20 +50,12 @@ def _exact_hex(value, message='instruction expectation must be exact hex'):
     return value
 
 
-def _exact_json(value):
-    if value is None or type(value) in (bool, str, int):
-        return value
-    if type(value) is float:
-        if value != value or value in (float('inf'), float('-inf')):
-            raise EvidenceError('JSON evidence numbers must be finite')
-        return value
-    if type(value) is list:
-        return [_exact_json(item) for item in value]
-    if type(value) is dict:
-        if any(type(k) is not str for k in value):
-            raise EvidenceError('JSON evidence keys must be exact strs')
-        return {k: _exact_json(v) for k, v in value.items()}
-    raise EvidenceError('JSON evidence records must use exact JSON types')
+def _exact_address_hex(value, message='address field must be canonical hex'):
+    if type(value) is not str or not value.startswith('0x') or len(value) < 3 or any(c not in '0123456789abcdef' for c in value[2:]):
+        raise EvidenceError(message)
+    if value != hex(int(value, 16)):
+        raise EvidenceError(message)
+    return value
 
 
 def _sections(rows):
@@ -730,7 +722,13 @@ def verify_joins(values, descriptor_table, starts, references, location, loader_
     for row in (location, loader_location):
         if type(row) not in (list, tuple) or not row or type(row[0]) is not str:
             raise EvidenceError('Location rows must be exact records')
-        _exact_hex(row[0][2:] if row[0].startswith('0x') else row[0], 'Location address must be exact hex')
+        _exact_address_hex(row[0], 'Location address must be canonical hex')
+    for row in descriptor_table:
+        _exact_address_hex(row[1], 'descriptor address must be canonical hex')
+        for value in row[3:8]:
+            _exact_address_hex(value, 'descriptor value must be canonical hex')
+    for row in references:
+        _exact_address_hex(row[4], 'reference target must be canonical hex')
     desc = {row[0]: tuple(int(value, 16) for value in row[3:8]) for row in descriptor_table}
     desc_addresses = {row[0]: int(row[1], 16) for row in descriptor_table}
     targets = {row[0]: int(row[4], 16) for row in references}
