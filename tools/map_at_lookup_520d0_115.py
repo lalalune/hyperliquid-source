@@ -48,6 +48,34 @@ def _kind(node):
     return _exact(node.kind, "kind") & 0xFF
 
 
+def _exact_node(value, name):
+    """A graph link is None (null) or an exact Node, nothing else.
+
+    A dict/string/0 head or link is not a node the walks can read:
+    duck-typing it crashed with AttributeError mid-walk (or, for a
+    foreign object with next/alt/kind attributes, silently walked a
+    graph that is not the documented one).
+    """
+    if value is not None and type(value) is not Node:
+        raise ValueError("%s must be an exact Node or None" % name)
+    return value
+
+
+def _link(node, attr):
+    return _exact_node(getattr(node, attr), attr + " link")
+
+
+def _field(node):
+    """The candidate field at +0x28, read as a qword before building."""
+    return _exact(node.field, "field") & 0xFFFFFFFFFFFFFFFF
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
+
+
 class Temp:
     """Builder temp record: flag byte, dword, word, qword."""
 
@@ -68,19 +96,51 @@ class Out:
         self.gap = None
 
 
+def _exact_temp(value):
+    """The builder returns a Temp record, not a duck-typed stand-in."""
+    if type(value) is not Temp:
+        raise ValueError("builder must return an exact Temp")
+    return value
+
+
+def _delete_pointer(temp):
+    """The temp qword as a delete[] pointer, or None when null.
+
+    The qword is a native 64-bit pointer field on every path that
+    deletes it, not only on the phase-2 copy: a bool/float/string
+    spelling must not reach delete, and a wide-zero or plain 0
+    spelling is the null pointer the binary tests before deleting.
+    """
+    if temp.qword is None:
+        return None
+    pointer = _exact(temp.qword, "temp qword") & 0xFFFFFFFFFFFFFFFF
+    return pointer if pointer else None
+
+
 def _delete_temp(temp, delete, events):
-    if temp.qword is not None:
-        delete(temp.qword)
-        events.append(("delete", temp.qword))
+    pointer = _delete_pointer(temp)
+    if pointer is not None:
+        _callable(delete, "delete")(pointer)
+        events.append(("delete", pointer))
 
 
 def _zero_path(out, temp, assign, delete, events):
+    # Validate the assign/delete callees and the delete pointer
+    # before mutating out or running either callee, so a refused
+    # spelling leaves the out record and the temp untouched. The
+    # delete callee stays unread when the temp qword is null.
+    pointer = _delete_pointer(temp)
+    _callable(assign, "assign")
+    if pointer is not None:
+        _callable(delete, "delete")
     out.dword = 0
     out.word = 0
     out.qword = 0
     assign(out, temp)
     events.append(("assign",))
-    _delete_temp(temp, delete, events)
+    if pointer is not None:
+        delete(pointer)
+        events.append(("delete", pointer))
 
 
 def map_at_lookup(flag0, flag1, head, builder, assign, delete):
@@ -102,18 +162,19 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     if _exact(flag0, "flag0") & 0xFFFFFFFF != 0:
         if head_now is None:
             raise OutOfRangeError("map::at")
-        cur = head_now
+        cur = _exact_node(head_now, "head")
         while True:
             last = cur
-            cur = cur.next
+            cur = _link(cur, "next")
             if cur is None:
                 break
         if last is SENTINEL:
             raise OutOfRangeError("map::at")
         if _kind(last) != 0:
             raise OutOfRangeError("map::at")
-        temp = builder(0, last.field)
-        events.append(("build", 0, last.field))
+        field = _field(last)
+        temp = _exact_temp(_callable(builder, "builder")(0, field))
+        events.append(("build", 0, field))
         if _exact(temp.flag, "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
@@ -125,18 +186,18 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         if head_now is None:
             raise OutOfRangeError("map::at")
         cand = SENTINEL
-        cur = head_now
+        cur = _exact_node(head_now, "head")
         while True:
             if cur is SENTINEL:
                 break
             if _kind(cur) == 0:
-                nxt = cur.alt
+                nxt = _link(cur, "alt")
                 if nxt is None:
                     break
                 cur = nxt
             else:
                 cand = cur
-                nxt = cur.next
+                nxt = _link(cur, "next")
                 if nxt is None:
                     break
                 cur = nxt
@@ -144,8 +205,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             raise OutOfRangeError("map::at")
         if _kind(cand) > 1:
             raise OutOfRangeError("map::at")
-        temp = builder(1, cand.field)
-        events.append(("build", 1, cand.field))
+        field = _field(cand)
+        temp = _exact_temp(_callable(builder, "builder")(1, field))
+        events.append(("build", 1, field))
         if _exact(temp.flag, "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
@@ -156,18 +218,18 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     if head_now is None:
         raise OutOfRangeError("map::at")
     cand = SENTINEL
-    cur = head_now
+    cur = _exact_node(head_now, "head")
     while True:
         if cur is SENTINEL:
             break
         if _kind(cur) <= 1:
-            nxt = cur.alt
+            nxt = _link(cur, "alt")
             if nxt is None:
                 break
             cur = nxt
         else:
             cand = cur
-            nxt = cur.next
+            nxt = _link(cur, "next")
             if nxt is None:
                 break
             cur = nxt
@@ -175,8 +237,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         raise OutOfRangeError("map::at")
     if _kind(cand) > 2:
         raise OutOfRangeError("map::at")
-    temp = builder(2, cand.field)
-    events.append(("build", 2, cand.field))
+    field = _field(cand)
+    temp = _exact_temp(_callable(builder, "builder")(2, field))
+    events.append(("build", 2, field))
     dword = _exact(temp.dword, "temp dword") & 0xFFFFFFFF
     word = _exact(temp.word, "temp word") & 65535
     # The copied qword is a native 64-bit field too: a bool/float
