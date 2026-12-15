@@ -390,7 +390,49 @@ OWNER_PINS = {'registry_worker': WORKER_PINS, 'value_merge_builder': BUILDER_PIN
 REF_PINS = {'field_getter': GETTER_PINS}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_set_of_ints(value, name):
+    if type(value) is not set or any(type(v) is not int for v in value):
+        raise ValueError("%s is not an exact set of exact ints" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -400,6 +442,7 @@ def read(data, va, n):
 def relocations(data):
     """All dynamic relocations as dicts. Covers .rela.dyn and .rela.plt:
     (slot, type, sym index, addend, addend file offset)."""
+    data = _exact_data(data)
     out = []
     for name in ('.rela.dyn', '.rela.plt'):
         sec = next((s for s in sections(data) if s['name'] == name), None)
@@ -414,6 +457,7 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     sym = next(s for s in sections(data) if s['name'] == '.dynsym')
     strs = next(s for s in sections(data) if s['name'] == '.dynstr')
     st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
@@ -422,27 +466,33 @@ def dynsym_name(data, index):
 
 
 def _pin(body, base, va, hexbytes, what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
 
 def _call_target(body, base, va, insn_len=5):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _slot_target(body, base, va):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     disp = struct.unpack_from('<i', body, va - base + 2)[0]
     return va + 6 + disp
 
 
 def _rip_target(body, base, va, insn_len):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + insn_len - 4)[0]
     return va + insn_len + disp
 
 
 def _fde_owner(data):
+    data = _exact_data(data)
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
     ends = {e['start']: e['end'] for e in extents}
@@ -455,6 +505,7 @@ def _fde_owner(data):
 
 
 def _role_of(fde_start):
+    _exact_int(fde_start, 'fde_start')
     for table in (OWNERS, REF_BODIES):
         for role, rng in table.items():
             if rng[0] == fde_start:
@@ -466,6 +517,7 @@ def body_call_census(body, base, targets):
     """Find-based direct call/jump census inside one body for the
     given target VAs. Sites inside packet owners are additionally
     validated as instruction starts by generate()."""
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_set_of_ints(targets, 'targets')
     by_va = {va: [] for va in targets}
     for opcode in (b'\xe8', b'\xe9'):
         idx = body.find(opcode)
@@ -481,6 +533,7 @@ def body_call_census(body, base, targets):
 def body_slot_census(body, base, slots):
     """Find-based ff 15 / ff 25 RIP-relative census inside one body
     for the given slots."""
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_set_of_ints(slots, 'slots')
     by_slot = {slot: [] for slot in slots}
     for opcode in (b'\xff\x15', b'\xff\x25'):
         idx = body.find(opcode)
@@ -495,6 +548,7 @@ def body_slot_census(body, base, slots):
 def body_lea_targets(body, base):
     """Find-based census of RIP-relative lea targets inside one
     body: REX and non-REX forms with ModRM mod=00 rm=101."""
+    body = _exact_data(body, 'body'); _exact_int(base, 'base')
     hits = []
     for i in range(len(body) - 7):
         b0 = body[i]
@@ -506,6 +560,9 @@ def body_lea_targets(body, base):
 
 
 def slot_census(data, slot, owner):
+    data = _exact_data(data); _exact_int(slot, 'slot')
+    if not callable(owner):
+        raise TypeError('owner is not callable')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -527,6 +584,7 @@ PSUBQ = bytes.fromhex('660ffb')
 
 
 def analyze(data):
+    data = _exact_data(data)
     rels = relocations(data)
     rel_by_slot = {}
     for entry in rels:
@@ -942,6 +1000,11 @@ def analyze(data):
 
 
 def executable(path, args, marker=None):
+    _exact_str(path, 'path'); _exact_list(args, 'args')
+    if any(type(a) is not str for a in args):
+        raise ValueError('args are not exact strs')
+    if marker is not None:
+        _exact_str(marker, 'marker')
     out = subprocess.run([str(path), *args], capture_output=True, text=True,
                          check=False)
     require(out.returncode == 0, f'{path} failed: {out.stderr.strip()}')
@@ -951,6 +1014,8 @@ def executable(path, args, marker=None):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')
