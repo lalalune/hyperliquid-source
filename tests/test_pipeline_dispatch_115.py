@@ -191,7 +191,32 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+def test_non_exact_dict_obj_refuses_before_scan():
+    # obj is a plain dict keyed by the integer offset 0x10: a list
+    # holding 0x10 passes the old ``in`` test and reads index 0x10 as
+    # the field, a float key 16.0 aliases the offset, and a dict
+    # subclass can spell the field through __getitem__. All refuse
+    # before the scan or prologue runs.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 0x9999
+
+    bad_objs = ([16] + [0] * 15 + [0x1000], {16.0: 0x1000},
+                Lying({0x10: 0x1000}))
+    for bad_obj in bad_objs:
+        calls = []
+        try:
+            dispatch(bad_obj, "ARG", 1,
+                     lambda obj: calls.append("scan"),
+                     lambda *a: calls.append("prologue"))
+            raise AssertionError("non-exact-dict obj did not raise")
+        except ValueError:
+            pass
+        assert calls == []
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
+    test_non_exact_dict_obj_refuses_before_scan()
