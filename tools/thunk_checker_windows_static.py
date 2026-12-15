@@ -199,16 +199,82 @@ LONG_REGS = {'eax', 'ebx', 'ecx', 'edx', 'esi', 'edi', 'esp',
              'ebp'} | {f'r{i}d' for i in range(8, 16)}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -224,6 +290,7 @@ def read(va, data, size=None):
 
 
 def fde_extents(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -245,6 +312,10 @@ def fde_extents(data):
 
 
 def body_record(data, start, end, want_sha, extents):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end'); _exact_str(want_sha, 'want_sha')
+    _exact_set(extents, 'extents')
+    for _e in extents:
+        _exact_tuple(_e, 'extent'); _exact_int(_e[0], 'extent start'); _exact_int(_e[1], 'extent end')
     check((start, end) in extents,
           f'no FDE for body {start:#x}')
     raw = read(start, data, end - start)
@@ -262,6 +333,7 @@ def body_record(data, start, end, want_sha, extents):
 
 
 def owners(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end) in OWNERS.items():
@@ -271,6 +343,7 @@ def owners(data):
 
 
 def pinned_bodies(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end, want) in PINNED_BODIES.items():
@@ -281,6 +354,7 @@ def pinned_bodies(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -303,6 +377,7 @@ def frame_lines(data):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel',
@@ -314,6 +389,7 @@ def exports(data, role):
 
 
 def disasm_rows(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -339,6 +415,7 @@ def disasm_rows(data, start, end):
 def relocations(data):
     """(offset -> (type, sym_index, addend)) for both rela
     sections, plus the dynsym name resolver."""
+    data = _exact_data(data)
     secs = {s['name']: s for s in sections(data)}
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
@@ -360,6 +437,7 @@ def relocations(data):
 
 
 def resolve_slots(data):
+    data = _exact_data(data)
     relocs, sym_name = relocations(data)
     got = {}
     for slot, want in SLOT_TARGETS.items():
@@ -380,6 +458,10 @@ def rela_refs(data, roles):
     """ Relocation references to each role's body start:
     addend hits (slots pointing at the body) and offset
     hits (relocations applied at the body address)."""
+    data = _exact_data(data)
+    _exact_list(roles, 'roles')
+    for _r in roles:
+        _exact_str(_r, 'role')
     relocs, _ = relocations(data)
     starts = {}
     for role, span in list(OWNERS.items()):
@@ -404,6 +486,10 @@ def branch_census(data, targets):
     """Whole-.text direct-branch scan: E8/E9 rel32,
     0F 8x rel32, EB rel8, 7x rel8.  Returns for each
     target the sorted list of (site, kind)."""
+    data = _exact_data(data)
+    _exact_list(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     secs = {s['name']: s for s in sections(data)}
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
@@ -453,6 +539,7 @@ def lea_census(data):
     already-accepted candidate's span are dropped, which
     removes the overlapping mid-instruction decodes a
     pure byte scan produces."""
+    data = _exact_data(data)
     secs = {s['name']: s for s in sections(data)}
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
@@ -495,6 +582,7 @@ def absolute_refs(data):
     dispatcher addresses anywhere in the file, plus an
     aligned-u64 interior scan of every section for
     values inside either body's extent."""
+    data = _exact_data(data)
     out = {}
     for name, va in (('thunk', 0x2CD8370),
                      ('dispatcher', 0x2AE1690)):
@@ -528,6 +616,7 @@ def absolute_refs(data):
 
 
 def init_arrays(data):
+    data = _exact_data(data)
     relocs, _ = relocations(data)
     secs = {s['name']: s for s in sections(data)}
     out = {}
@@ -551,6 +640,7 @@ def init_arrays(data):
 
 
 def store_width(mnem, src):
+    _exact_str(mnem, 'mnem'); _exact_str(src, 'src')
     if mnem in ('movups', 'movaps'):
         return 16
     if mnem == 'movsd':
@@ -582,6 +672,7 @@ def store_width(mnem, src):
 def covering_stores(data, start, end, base_reg, byte_off):
     """Stores through `base_reg` whose byte range covers
     `byte_off`, from the body's disassembly."""
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end'); _exact_str(base_reg, 'base_reg'); _exact_int(byte_off, 'byte_off')
     found = []
     for va, ins in disasm_rows(data, start, end):
         text = ins.split('#')[0].strip()
@@ -612,6 +703,7 @@ def covering_stores(data, start, end, base_reg, byte_off):
 
 
 def decode_table(data, base, count):
+    data = _exact_data(data); _exact_int(base, 'base'); _exact_int(count, 'count')
     raw = read(base, data, count * 4)
     out = []
     for i in range(count):
@@ -621,6 +713,7 @@ def decode_table(data, base, count):
 
 
 def dispatcher_loop(data):
+    data = _exact_data(data)
     start, end, _ = PINNED_BODIES['dispatcher']
     rows = disasm_rows(data, start, end)
     spans = []
@@ -755,6 +848,7 @@ OPEN_EDGES = [
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size drift')
     check(sha(data) == TARGET_SHA256, 'artifact sha drift')
     for va, want in PINS.items():
@@ -830,6 +924,7 @@ def analyze(data):
 
 
 def generate(records):
+    _exact_dict(records, 'records')
     OUT.mkdir(parents=True, exist_ok=True)
     data = TARGET.read_bytes()
     (OUT / 'records.json').write_text(
@@ -849,6 +944,9 @@ def generate(records):
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
+    for _a in argv:
+        _exact_str(_a, 'arg')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
