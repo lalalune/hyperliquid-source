@@ -147,3 +147,18 @@ class OutputConstructor(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class Node115CliOutputConfigExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cli_output_config as tool
+        with self.assertRaises(ValueError):
+            tool.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.Image(b'', 'false')
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('out'))
+        with self.assertRaises(ValueError):
+            tool.sha('value')
+        self.assertEqual(len(tool.sha(b'value')), 64)
