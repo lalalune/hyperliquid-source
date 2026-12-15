@@ -2,6 +2,7 @@
 """Unit tests for the node #115 lu timeout-handler packet (RE-001)."""
 import json
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -73,6 +74,29 @@ class TestTimeoutHandler(unittest.TestCase):
             hex_path = Path(tmp) / "handler.hex"
             hex_path.write_text((PACKET / "handler.hex").read_text())
             self.assertNotEqual(run_tool(hex_path, records_path).returncode, 0)
+
+
+
+class Node115LuTimeoutHandlerExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_timeout_handler.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.run('true')
+        with self.assertRaises(ValueError):
+            tool.run(123)
+        with self.assertRaises(ValueError):
+            tool.run(['true', 123])
+        with self.assertRaises(ValueError):
+            tool.run([])
+        self.assertEqual(tool.run(['true']), '')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
