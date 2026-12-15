@@ -203,5 +203,20 @@ class MapGrowPanicStaticTests(unittest.TestCase):
         self.assertEqual(recorded, self.report)
 
 
+
+class MapGrowPanicExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import map_grow_panic_static as packet
+        with self.assertRaises(ValueError):
+            packet._slot_bytes(True, True)
+        with self.assertRaises(ValueError):
+            packet._uleb(bytearray(b'\x01'), False)
+        with self.assertRaises(ValueError):
+            packet.analyze(bytearray(b''))
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        self.assertEqual(packet._uleb(b'\x01', 0), (1, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
