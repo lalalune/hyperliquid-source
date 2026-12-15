@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,6 +143,27 @@ def main():
 
     print(f"PASS count: {PASS}, FAIL count: {FAIL}")
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuBintableinitCallerWalk4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.run('true')
+        with self.assertRaises(ValueError):
+            tool.run([b'true'])
+        with self.assertRaises(ValueError):
+            tool.run([123])
+        self.assertEqual(tool.run(['true']).returncode, 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
