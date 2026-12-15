@@ -205,6 +205,48 @@ def test_native_width_exactness():
           and hooks.events[0][0] == "report")
 
 
+def test_exact_operand_reads():
+    class LyingInt(int):
+        def __and__(self, other):
+            return 999
+    # An int-subclass value/pointer refuses before allocating
+    # instead of storing the qword its __and__ invents or
+    # aliasing the null pointer.
+    for a, slot in ((LyingInt(5), [None]), (1, [LyingInt(0)]),
+                    (1, LyingInt(0))):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", Key(1), a, 2, slot, hooks)
+            check("int subclass operand refused", False)
+        except ValueError:
+            check("int subclass operand refused", hooks.events == [])
+    # A list-subclass slot cell refuses before allocating.
+    class LyingList(list):
+        def __getitem__(self, index):
+            return True
+    hooks = RecordingHooks()
+    try:
+        slot_replace("owner", Key(1), 1, 2, LyingList([None]), hooks)
+        check("list subclass slot refused", False)
+    except ValueError:
+        check("list subclass slot refused", hooks.events == [])
+    # The flag byte is read once: a key whose flag changes
+    # between reads still takes the validated zero path.
+    class FlipKey:
+        def __init__(self):
+            self.reads = 0
+        @property
+        def flag_byte(self):
+            self.reads += 1
+            return 0 if self.reads == 1 else 1
+    hooks = RecordingHooks()
+    slot = [None]
+    slot_replace("owner", FlipKey(), 1, 2, slot, hooks)
+    check("flag byte read once",
+          [e[0] for e in hooks.events] == ["alloc", "insert_a", "notify"]
+          and slot[0].fields[0x00] == VTABLE_FLAG_ZERO)
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -214,6 +256,7 @@ def main():
     test_flag_read_as_one_byte()
     test_guards()
     test_native_width_exactness()
+    test_exact_operand_reads()
     print("%d checks pass" % len(CHECKS))
 
 
