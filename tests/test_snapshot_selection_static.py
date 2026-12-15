@@ -109,3 +109,41 @@ class SnapshotSelectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        p = {'condition': 0x81, 'threshold': 101}
+        helper = {'lower': 239, 'upper': 351, 'bias': -240,
+                  'table_last': 25}
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, Alias(1)),
+                     lambda: subject.parameters('x', subject.MAINS[0]),
+                     lambda: subject.parameters(b'x', True),
+                     lambda: subject.local_route(LyingDict(p), 1, 5),
+                     lambda: subject.local_route(p, True, 5),
+                     lambda: subject.local_route(p, 1, 5.0),
+                     lambda: subject.exit_helper_parameters(
+                         LyingBytes(b'x')),
+                     lambda: subject.exit_helper_projection(
+                         LyingDict(helper), 0x158),
+                     lambda: subject.exit_helper_projection(helper, True),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.local_route(p, 1, 5),
+                         'explicit-selection-route')
+        self.assertEqual(subject.exit_helper_projection(helper, 0x158),
+                         'return-without-internal-call')
