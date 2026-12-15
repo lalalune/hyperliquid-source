@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -188,6 +189,33 @@ class PacketInventory(unittest.TestCase):
                 self.manifest.write_text('\n'.join(rows) + '\n')
                 with self.assertRaises(ValueError):
                     v.verify_manifest(self.root)
+
+
+
+class Node115WorkerCompletionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_worker_completion.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.unique("ab")
+        with self.assertRaises(ValueError):
+            tool.native_bytes(" 1000:\tc3\n", True, 0x1001)
+        with self.assertRaises(ValueError):
+            tool.native_bytes(b" 1000:\tc3\n", 0x1000, 0x1001)
+        with self.assertRaises(ValueError):
+            tool.analyze("x")
+        self.assertEqual(tool.unique([("a", 1)]), {"a": 1})
+        self.assertEqual(tool.native_bytes(" 1000:\tc3\n", 0x1000, 0x1001),
+                         [(0x1000, b"\xc3")])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
