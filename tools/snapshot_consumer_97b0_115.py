@@ -30,7 +30,7 @@ WALKER = 0x5D4D490
 
 # The global int->string registry at 0x65039c8, keys 0..8, built by the
 # static initializer 0x5efbd80 (see derive_names.py in the packet).
-REGISTRY = [
+REGISTRY = (
     "db.wal_bytes_written",
     "db.wal_syncs",
     "db.user_bytes_written",
@@ -40,11 +40,11 @@ REGISTRY = [
     "db.user_writes_with_wal",
     "db.user_write_stall_micros",
     "write-buffer-manager-limit-stops",
-]
+)
 
 # The sibling pair table at 0x6503a00 (keys 1..21), built by the same
 # initializer; the consumer does not read it, it is recorded for context.
-PAIR_TABLE = [
+PAIR_TABLE = (
     (1, "NumFiles", "Files"),
     (2, "CompactedFiles", "CompactedFiles"),
     (3, "SizeBytes", "Size"),
@@ -66,7 +66,7 @@ PAIR_TABLE = [
     (19, "KeyDrop", "KeyDrop"),
     (20, "RblobGB", "Rblob(GB)"),
     (21, "WblobGB", "Wblob(GB)"),
-]
+)
 
 # The two-digit table the binary builds on the stack from thirteen
 # .rodata chunks (0x451750, 0x453230, 0x456910, 0x453e00, 0x451db0,
@@ -186,6 +186,8 @@ def format_f(x):
     negative (sign-bit-set) QNaN that x86 DIVSD produces, while Python
     prints "nan" for any NaN.
     """
+    if type(x) is not float:
+        raise ValueError("x is not an exact double: %r" % (x,))
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
@@ -202,18 +204,30 @@ def select_slot_now(links):
     0x5d4d490; if all four compared links carry the walker slot, the
     fifth link's slot is called.  Returns the chosen link's return.
     """
-    if len(links) != 5:
+    if type(links) not in (list, tuple) or len(links) != 5:
         raise ValueError("the walk reads exactly five links")
-    for slot, value in links[:4]:
+    for link in links[:4]:
+        # Each link is a (slot_addr, return_value) pair; unpacking
+        # alone would silently accept a bytes link as its two byte
+        # values, a dict as its two keys, or a list. Links past the
+        # first differing slot are never read, so each pair is
+        # checked only as the walk reaches it.
+        if type(link) is not tuple or len(link) != 2:
+            raise ValueError("link must be an exact (slot, value) tuple")
+        slot, value = link
         # Slot addresses are qwords: a wide spelling of the
         # walker address is the walker slot.
         if _exact_qword(slot, "slot") != WALKER:
             return _exact_qword(value, "slot return")
+    if type(links[4]) is not tuple or len(links[4]) != 2:
+        raise ValueError("link must be an exact (slot, value) tuple")
     return _exact_qword(links[4][1], "slot return")
 
 
 def map_at(registry, i):
     """std::map::at(i): the key must exist, else out_of_range ("map::at")."""
+    if type(registry) is not dict or type(i) is not int:
+        raise ValueError("map::at")
     if i not in registry:
         raise ValueError("map::at")
     return registry[i]
@@ -223,6 +237,9 @@ def insert_or_assign(out, key, value):
     """The out-map insert-or-assign (lower_bound + map_insert 0x5ef3c80
     on a miss, string move-assign 0x5eebb20 into node+0x40).  In dict
     terms this is plain assignment; a miss creates the entry."""
+    if type(out) is not dict or type(key) is not str \
+            or type(value) is not str:
+        raise ValueError("out map must be an exact str -> str dict")
     out[key] = value
 
 
@@ -230,7 +247,10 @@ def build_map(counters, slot_now, last):
     """The whole consumer behaviour.  counters is the nine u64 values at
     owner+0x00..0x40; slot_now is the chosen chain slot's return; last
     is owner+0x790.  Returns the out map (dict of str -> str)."""
-    if len(counters) != 9:
+    # The nine counters are a plain list/tuple of u64 values;
+    # iterating anything else silently aliases it (a bytes counters
+    # is summed as its byte values, a dict as its keys).
+    if type(counters) not in (list, tuple) or len(counters) != 9:
         raise ValueError("nine counters")
     # Validate every u64 input before writing any entry.
     counters = [_exact_qword(c, "counter") for c in counters]
