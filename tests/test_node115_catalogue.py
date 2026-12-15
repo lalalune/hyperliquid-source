@@ -217,6 +217,8 @@ class CatalogueTests(unittest.TestCase):
                  [{**field, 'offset': 5}],                 # runs past the end
                  [{**field, 'offset': -1}],                # negative offset
                  [{**field, 'addend': True}],              # bool is not an integer addend
+                 [{**field, 'kind': 2.0}],                 # float kind is not an integer kind
+                 [{**field, 'kind': 41.0}],                # ... not even a GOTPCRELX kind
                  [{**field, 'kind': 24}], [{**field, 'kind': 26}],
                  [{**field, 'offset': 0}, field])          # every byte masked
         for fields in cases:
