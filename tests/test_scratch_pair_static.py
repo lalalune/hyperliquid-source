@@ -118,5 +118,36 @@ class ScratchPairTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.read('x', 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.relocations(LyingBytes(b'x')),
+                     lambda: subject.accessor_constants('x'),
+                     lambda: subject._pin(b'\x90', 0, 0,
+                                          AliasStr('90'), 'w'),
+                     lambda: subject.consumer_flag_trace(
+                         LyingBytes(b'x')),
+                     lambda: subject.pair_for_tag(True),
+                     lambda: subject.pair_for_tag(62.0),
+                     lambda: subject.descriptor_entries(b'x', []),
+                     lambda: subject.direct_callers('x'),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate(AliasStr('x'),
+                                              Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject._pin(b'\x90', 0, 0, '90', 'w')
+        self.assertEqual(subject.pair_for_tag(62), (2, False))
+        self.assertEqual(subject.pair_for_tag(0), (2, True))
+
+
 if __name__=='__main__':
     unittest.main()
