@@ -282,7 +282,7 @@ class Machine:
     """x86-64 subset interpreter: only the instruction forms the typed-data builders use."""
 
     def __init__(self, image, seed, rdi_shift=0, fail_alloc=None):
-        if not isinstance(image, Image):
+        if type(image) is not Image:
             raise Reject('machine image is not an exact record')
         _exact_int(seed, 0, MASK64, 'machine seed')
         _exact_int(rdi_shift, 0, MASK64, 'return slot shift')
@@ -846,6 +846,10 @@ def normalise_events(events):
                 raise Reject('format event is not an exact record')
             _exact_int(e[1], 0, 255, 'type record flag')
             _exact_bytes(e[2], 'action name')
+            if len(e) == 5:
+                if type(e[3]) is not bool:
+                    raise Reject('format pieces flag is not an exact record')
+                _exact_int(e[4], 0, MASK64, 'format function')
             out.append(('format_type_name', e[1], e[2]))
         elif e[0] == 'struct_new':
             if len(e) != 5:
@@ -1066,7 +1070,12 @@ def render(result, work_name):
     for key in ('specs', 'total', 'matched', 'cases', 'cov', 'per_variant', 'lit_total', 'lit_ok', 'negatives'):
         if key not in result:
             raise Reject('result record misses %s' % key)
-    _exact_bytes(work_name.encode('ascii') if type(work_name) is str else work_name, 'work name')
+    if type(work_name) is not str:
+        raise Reject('work name is not an exact record')
+    try:
+        work_name.encode('ascii')
+    except UnicodeEncodeError:
+        raise Reject('work name is not an exact record') from None
     specs = result['specs']
     out = dict()
     rows = ['start\tend\tbytes\tpieces_slot\ttype_name\ttype_record_flag\tfields\tsteps\tdistinct_insns\tinsns_all_runs\tliteral_order_ok']

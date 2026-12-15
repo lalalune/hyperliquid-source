@@ -275,6 +275,10 @@ class ExactRecordTests(unittest.TestCase):
             codec.Machine(img, True)
         with self.assertRaises(codec.Reject):
             codec.Machine(object(), 0)
+        class _SubImage(codec.Image):
+            pass
+        with self.assertRaises(codec.Reject):
+            codec.Machine(_SubImage(b''), 0)
         with self.assertRaises(codec.Reject):
             codec.Image('abc')
         # exact machine semantics preserved: wrap in alu/flags for in-range words
@@ -285,9 +289,12 @@ class ExactRecordTests(unittest.TestCase):
         ev = [('format_type_name', 0, b'usdSend'), ('alloc', 16, 'ok'), ('str_to_string', b'destination'),
               ('struct_new', b'T', 1, ((b'a', 16, self.TB + 5, 0),), b'd' * 32), ('dealloc', 16, 0), ('drop_type',)]
         self.assertEqual(codec.normalise_events(ev)[0], ('format_type_name', 0, b'usdSend'))
+        self.assertEqual(codec.normalise_events([('format_type_name', 0, b'x', True, 0x1234)])[0],
+                         ('format_type_name', 0, b'x'))
         for bad in ([('bogus', 1)], [('struct_new', b'T', 2, ((b'a', 16, self.TB + 5, 0),), b'd' * 32)],
                     [('struct_new', b'T', 1, [('a', 16, self.TB + 5, 0)], b'd' * 32)], [('format_type_name', True, b'x')],
-                    [('alloc', 16, 'maybe')], [('dealloc', 1.5, 0)], 'nope', [42]):
+                    [('alloc', 16, 'maybe')], [('dealloc', 1.5, 0)], [('format_type_name', 0, b'x', 1, 0)],
+                    [('format_type_name', 0, b'x', True, 'fn')], [('format_type_name', 0, b'x', True, True)], 'nope', [42]):
             with self.assertRaises(codec.Reject):
                 codec.normalise_events(bad)
         self.assertEqual(codec.ascii_name(b'abc'), 'abc')
@@ -295,6 +302,14 @@ class ExactRecordTests(unittest.TestCase):
             codec.ascii_name('abc')
         with self.assertRaises(codec.Reject):
             codec.render({'specs': []}, 'w')
+        minimal = dict(specs=[], total=0, matched=0, cases=[], cov={}, per_variant={},
+                       lit_total=0, lit_ok=0, negatives=[])
+        self.assertIn('summary.json', codec.render(minimal, 'w'))
+        class _SubStr(str):
+            pass
+        for bad_name in (_SubStr('w'), b'w', 'w\u00e9', 5, None):
+            with self.assertRaises(codec.Reject):
+                codec.render(minimal, bad_name)
         with self.assertRaises(codec.Reject):
             codec.build('not bytes')
 
