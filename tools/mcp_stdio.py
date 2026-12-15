@@ -4,6 +4,17 @@ import queue
 import threading
 import time
 
+def _exact_timeout(timeout):
+    if type(timeout) not in (int, float) or not 0 <= timeout < float('inf'):
+        raise ValueError('timeout must be an exact finite nonnegative number')
+    return timeout
+
+
+def _exact_request_id(request_id):
+    if type(request_id) not in (int, str):
+        raise ValueError('request_id must be exact int or text')
+    return request_id
+
 
 class JsonLineReader:
     """Use a blocking pipe reader, since Windows select only accepts sockets.
@@ -13,6 +24,8 @@ class JsonLineReader:
     """
 
     def __init__(self, stream):
+        if not callable(getattr(stream, 'readline', None)):
+            raise ValueError('stream must provide readline')
         self.lines = queue.Queue()
         self.thread = threading.Thread(target=self._read, args=(stream,), daemon=True)
         self.thread.start()
@@ -21,6 +34,9 @@ class JsonLineReader:
         try:
             while True:
                 line = stream.readline()
+                if type(line) is not bytes:
+                    self.lines.put(OSError('REA stdio frame is not exact bytes'))
+                    return
                 if not line or not line.endswith(b'\n'):
                     self.lines.put(None)
                     return
@@ -29,6 +45,8 @@ class JsonLineReader:
             self.lines.put(error)
 
     def receive(self, request_id, timeout=60):
+        _exact_request_id(request_id)
+        _exact_timeout(timeout)
         deadline = time.monotonic() + timeout
         while True:
             remaining = deadline - time.monotonic()
@@ -56,4 +74,5 @@ class JsonLineReader:
         raise RuntimeError('REA stdio handshake deadline exceeded')
 
     def join(self, timeout=10):
+        _exact_timeout(timeout)
         self.thread.join(timeout)
