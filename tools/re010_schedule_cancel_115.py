@@ -528,25 +528,27 @@ def check_lazy_relocations(relocations, expectations):
 
 
 def signed32(v):
-    if not 0 <= v <= 0xffffffff:
+    if type(v) is not int or not 0 <= v <= 0xffffffff:
         raise ValueError('expected unsigned 32-bit value')
     return v if v < 0x80000000 else v - 0x100000000
 
 
 def packed_later(deadline, cutoff):
     """The selected date/seconds/nanoseconds compares; not a date decoder."""
-    if len(deadline) != 3 or len(cutoff) != 3:
+    if (type(deadline) is not tuple or type(cutoff) is not tuple
+            or len(deadline) != 3 or len(cutoff) != 3):
         raise ValueError('expected three fields')
+    if any(type(v) is not int or not 0 <= v <= 0xffffffff
+           for v in deadline + cutoff):
+        raise ValueError('seconds and nanoseconds must be unsigned dwords')
     left = (signed32(deadline[0]), deadline[1], deadline[2])
     right = (signed32(cutoff[0]), cutoff[1], cutoff[2])
-    if any(not 0 <= v <= 0xffffffff for v in deadline[1:] + cutoff[1:]):
-        raise ValueError('seconds and nanoseconds must be unsigned dwords')
     return left > right
 
 
 def ordinal_year_gate(c, candidate):
     """Evaluate only the final 32-bit year guard in the ordinal helper."""
-    if not -(1 << 31) <= candidate < (1 << 31):
+    if type(candidate) is not int or not -(1 << 31) <= candidate < (1 << 31):
         raise ValueError('year outside signed dword')
     adjusted = (candidate + signed32(c['ordinal_year_addend_bits'])) & 0xffffffff
     return adjusted >= c['ordinal_year_unsigned_floor']
@@ -554,12 +556,13 @@ def ordinal_year_gate(c, candidate):
 
 def due_at(deadline, now):
     """Selected scan predicate over already decoded date/time fields."""
-    return deadline[0] != 0 and not packed_later(deadline, now)
+    later = packed_later(deadline, now)
+    return deadline[0] != 0 and not later
 
 
 def expiry_case(deadline, now, counter, previous_marker):
     """Synthetic normal-return expiry and reset for one selected record."""
-    if not 0 <= counter < 1 << 64:
+    if type(counter) is not int or not 0 <= counter < 1 << 64:
         raise ValueError('out-of-range synthetic counter')
     due = due_at(deadline, now)
     counter_after_expiry = saturating_add_on_return(counter, 1) if due else counter
@@ -571,11 +574,14 @@ def expiry_case(deadline, now, counter, previous_marker):
 
 def abstract_case(c, volume, present, time_valid, ordering, found, counter):
     """Synthetic decision model; helpers, storage validity and panics are inputs."""
-    if not 0 <= volume < 1 << 64 or not 0 <= counter < 1 << 64:
+    if (type(volume) is not int or not 0 <= volume < 1 << 64
+            or type(counter) is not int or not 0 <= counter < 1 << 64):
         raise ValueError('out-of-range synthetic input')
-    if not 0 <= present < 1 << 64 or time_valid not in (0, 1) or found not in (0, 1):
+    if (type(present) is not int or not 0 <= present < 1 << 64
+            or type(time_valid) is not int or time_valid not in (0, 1)
+            or type(found) is not int or found not in (0, 1)):
         raise ValueError('invalid synthetic selector')
-    if ordering not in (-1, 0, 1):
+    if type(ordering) is not int or ordering not in (-1, 0, 1):
         raise ValueError('invalid synthetic ordering')
     if volume < c['volume_minimum']:
         return c['status_volume'], 'no_map_operation'
@@ -592,14 +598,15 @@ def abstract_case(c, volume, present, time_valid, ordering, found, counter):
 
 def saturating_add_on_return(left, right):
     """Model one add assuming the observed overflow hook returns normally."""
-    if not 0 <= left < 1 << 64 or not 0 <= right < 1 << 64:
+    if (type(left) is not int or not 0 <= left < 1 << 64
+            or type(right) is not int or not 0 <= right < 1 << 64):
         raise ValueError('out-of-range synthetic addend')
     return min(left + right, (1 << 64) - 1)
 
 
 def time_fields_from_magic(c, raw_milliseconds):
     """Evaluate the selected unsigned arithmetic, not the ordinal helper."""
-    if not 0 <= raw_milliseconds <= c['fast_time_limit']:
+    if type(raw_milliseconds) is not int or not 0 <= raw_milliseconds <= c['fast_time_limit']:
         raise ValueError('outside selected fast-conversion branch')
     seconds = (((raw_milliseconds >> 3) * c['millisecond_division_magic']) >> 64) >> 4
     days_from_seconds = ((seconds * c['seconds_per_day_division_magic']) >> 64) >> 6
