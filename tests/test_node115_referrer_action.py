@@ -1,3 +1,4 @@
+import os
 """Target-grounded controls for the selected node #115 referral-action path."""
 import hashlib
 import struct
@@ -436,6 +437,39 @@ class ReferrerActionEvidence(unittest.TestCase):
             re010.selected_core_model(2, 0, False, 0, False, 'absent')
         with self.assertRaises(ValueError):
             re010.selected_core_model(1, 0, False, 0, False, 'unknown')
+
+
+
+class Node115ReferrerActionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_referrer_action.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.selected_parser_model('cu')
+        with self.assertRaises(ValueError):
+            tool.selected_parser_model([1, 2])
+        with self.assertRaises(ValueError):
+            tool.saturated_sum({1: 2})
+        with self.assertRaises(ValueError):
+            tool.render_tsv('ab', [['x', 'y']])
+        with self.assertRaises(ValueError):
+            tool.decode_branch(0x1000, [0x74, 5])
+        with self.assertRaises(ValueError):
+            tool.decode_branch(True, b'\x74\x05')
+        secs = [{'name': 'x', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': True}]
+        with self.assertRaises(ValueError):
+            tool.file_offset(secs, 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.verify_digest(b'x', 123)
+        self.assertEqual(tool.selected_parser_model(('c', 'u')), 'tag-0x37')
+        self.assertEqual(tool.saturated_sum((1, 2)), (3, 0))
+        self.assertEqual(tool.render_tsv(['a'], [['x']]), b'a\nx\n')
+        self.assertEqual(tool.decode_branch(0x1000, b'\x74\x05'), 0x1007)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
