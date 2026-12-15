@@ -137,5 +137,54 @@ class FeeScheduleSourcesTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        class AliasDict(dict):
+            pass
+
+        m = subject
+        for make in (lambda: m.match('x', 0, '90'),
+                     lambda: m.match(LyingBytes(b'x'), 0, '90'),
+                     lambda: m.match(b'x', True, '90'),
+                     lambda: m.match(b'x', 0, AliasStr('90')),
+                     lambda: m.match(b'x', 0, '9'),
+                     lambda: m.match(b'x', 0, 'zz'),
+                     lambda: m.disp('x'),
+                     lambda: m.disp(LyingBytes(b'\xff')),
+                     lambda: m.disp(b'\x01\x02'),
+                     lambda: m.stack_store(b'x', True),
+                     lambda: m.stack_load_xmm0(LyingBytes(b'x'), 0),
+                     lambda: m.tier_loop('x'),
+                     lambda: m.certificate(LyingBytes(b'x')),
+                     lambda: m.slice_sources([], {}),
+                     lambda: m.slice_sources({}, AliasDict()),
+                     lambda: m.model_slices([], [], {}),
+                     lambda: m.model_slices({}, (), {}),
+                     lambda: m.gate_passes({}, {}, ()),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.disp(b'\xff'), -1)
+        self.assertEqual(m.disp(bytes([1, 0, 0, 0])), 1)
+        cert = {'tier_loop': {'appends_per_record_in_state_order': []},
+                'second_list': {'extends': []}}
+        self.assertEqual(m.slice_sources(cert, {'loops': []}),
+                         [{'slice': 9, 'pointer': 'rsp+0x50',
+                           'appended': None}])
+        self.assertEqual(
+            m.model_slices({'tiers': [{0: 1.0}], 'second': []},
+                           [{'slice': 1, 'appended': 'tier+0x0'}],
+                           {1: lambda s: 0.5}),
+            {1: [0.5, 1.0]})
+
+
 if __name__ == '__main__':
     unittest.main()
