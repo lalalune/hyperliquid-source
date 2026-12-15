@@ -8,6 +8,7 @@ path, and the counted release rule. Run: python3 tests/test_optiontypeinfo_stati
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -203,6 +204,29 @@ def main():
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
+
+
+
+class OptiontypeinfoStatistics115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'optiontypeinfo_statistics_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        import array
+        with self.assertRaises(ValueError):
+            tool._exact(5, "x", True)
+        with self.assertRaises(ValueError):
+            tool._bytes_like(array.array("I", [0x6469]), "x")
+        with self.assertRaises(ValueError):
+            tool.invoker(tool.Status(), None, b"zz", b"X", "dest", lambda *a: None)
+        with self.assertRaises(ValueError):
+            tool.create_host_contract(tool.Status(), None, b"Other", "slot")
+        self.assertEqual(tool.build_record(0, 3, 1)["+0xac"], 3)
+        self.assertEqual(tool.manager(0), (tool.TYPEINFO_OBJECT, 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
