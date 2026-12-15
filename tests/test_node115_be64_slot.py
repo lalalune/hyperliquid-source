@@ -84,6 +84,19 @@ class BindTests(unittest.TestCase):
             self.assertEqual(r, {'al': 45, 'rax': (n & ~255)|45,
                                  'count': n, 'cursor': 42, 'slot': None})
 
+    def test_model_reads_the_source_bytes_exactly(self):
+        class Bytes(bytes):
+            pass
+
+        for source in (bytearray(8), Bytes(bytes(8)), [0] * 8, '12345678'):
+            with self.subTest(source=type(source).__name__), \
+                    self.assertRaises(ValueError):
+                bind.model(0, source)
+        # The failure path never reads the source, so it still does not
+        # refuse one it never touches.
+        self.assertIsNone(bind.model(1024, [0] * 8, 42)['slot'])
+        self.assertEqual(bind.model(0, bytes(8))['slot'], '00' * 32)
+
     def test_readme_counts_match_record(self):
         text = (PACKET/'README.md').read_text()
         self.assertIn(f"{self.record['window']['size']} bytes", text)
