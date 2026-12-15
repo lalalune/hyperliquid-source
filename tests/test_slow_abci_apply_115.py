@@ -1,4 +1,5 @@
 """Node #115 slow abci driver thread-pool step. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,28 @@ class SlowAbciApplyTests(unittest.TestCase):
     def test_threshold_census_rejected(self):
         # turn the fold's first push into movsd xmm0, [rip+0] inside 0x59edc50
         self._rejects(self._patch(0x59edcac, b'\xf2\x0f\x10\x05\x00\x00\x00\x00'))
+
+
+
+class SlowAbciApply115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_apply_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.extent('ab', True)
+        with self.assertRaises(ValueError):
+            tool.rel32(b'', True, True)
+        with self.assertRaises(ValueError):
+            tool.census(b'', [], 'ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        self.assertEqual(tool.extent([{'start': 0, 'end': 10}], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
