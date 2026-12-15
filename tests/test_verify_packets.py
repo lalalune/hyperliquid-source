@@ -103,6 +103,17 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Malformed manifest entry'):
             self.run_all()
 
+    def test_non_utf8_entry_rejected(self):
+        room = self.packet()
+        row = self.entry(room, 'kept.txt', b'ok').encode()
+        # A filename byte that is not valid UTF-8: with lossy decoding
+        # this row resolves nowhere and is grandfathered, so the file
+        # it names escapes digest checking entirely.
+        bad = (sha(b'gone') + '  ').encode() + b'bad\xffname.txt\n'
+        (room / 'MANIFEST.sha256').write_bytes(row + bad)
+        with self.assertRaisesRegex(ValueError, 'Malformed manifest entry'):
+            self.run_all()
+
     def test_duplicate_entry_rejected(self):
         room = self.packet()
         row = self.entry(room, 'a.txt')
