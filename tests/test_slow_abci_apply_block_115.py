@@ -1,4 +1,5 @@
 """Node #115 slow abci driver apply-block closure. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -76,6 +77,27 @@ class SlowAbciApplyBlockTests(unittest.TestCase):
     def test_recorder_constant_rejected(self):
         # 0.05 -> another f64 (low byte changed)
         self._rejects(self._patch(0x453538, b'\x00'))
+
+
+
+class SlowAbciApplyBlock115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_apply_block_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
