@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -151,6 +152,33 @@ class PairDestroyHelpersTests(unittest.TestCase):
             raise unittest.SkipTest('packet not generated yet')
         got = json.loads(committed.read_text())
         self.assertEqual(got, self.report)
+
+
+
+class PairDestroyHelpersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pair_destroy_helpers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._h(123)
+        with self.assertRaises(ValueError):
+            tool._mask("x")
+        with self.assertRaises(ValueError):
+            tool._mask([0xe8, 1, 2, 3, 4])
+        with self.assertRaises(ValueError):
+            tool.read(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool._pin(b"", 0, "ab", "x")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool._h("4889f6"), b"H\x89\xf6")
+        self.assertEqual(tool._mask(b"\xe8\x01\x02\x03\x04"),
+                         (b"\xe8\x00\x00\x00\x00", "rel32"))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
