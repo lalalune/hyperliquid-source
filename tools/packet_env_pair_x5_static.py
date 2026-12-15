@@ -100,11 +100,73 @@ PINS = (
 HEX = '0123456789abcdef'
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def hx(value):
+    _exact_int(value, 'value')
     return '0x%x' % value
 
 
 def parse_loads(data):
+    data = _exact_data(data)
     if data[:4] != b'\x7fELF' or data[4] != 2 or data[5] != 1:
         raise ValueError('not a little-endian ELF64 image')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
@@ -122,6 +184,7 @@ def parse_loads(data):
 
 
 def read(va, data, size):
+    _exact_int(va, 'va'); data = _exact_data(data); _exact_int(size, 'size')
     for vaddr, offset, filesz in parse_loads(data):
         if vaddr <= va and va + size <= vaddr + filesz:
             off = offset + (va - vaddr)
@@ -130,6 +193,7 @@ def read(va, data, size):
 
 
 def sections(data):
+    data = _exact_data(data)
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -151,6 +215,7 @@ def sections(data):
 
 
 def fde_extents(data):
+    data = _exact_data(data)
     sec = sections(data)['.eh_frame']
     off, size, ehva = sec['offset'], sec['size'], sec['addr']
     extents = []
@@ -175,6 +240,7 @@ def fde_extents(data):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = sections(data)['.rela.dyn']
     off, size = sec['offset'], sec['size']
     out = {}
@@ -186,11 +252,13 @@ def relocations(data):
 
 
 def identity(data):
+    data = _exact_data(data)
     digest = hashlib.sha256(data).hexdigest()
     return {'size': len(data), 'sha256': digest}
 
 
 def owners(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     result = {}
     for role, start in OWNER_STARTS.items():
@@ -210,6 +278,7 @@ def owners(data):
 
 
 def slot_targets(data):
+    data = _exact_data(data)
     rel = relocations(data)
     result = {}
     for name, slot in (('caller_table_slot', CALLER_SLOT),
@@ -223,6 +292,7 @@ def slot_targets(data):
 
 
 def direct_branch_hits(data, target):
+    data = _exact_data(data); _exact_int(target, 'target')
     sec = sections(data)['.text']
     base, off, size = sec['addr'], sec['offset'], sec['size']
     hits = []
@@ -243,6 +313,7 @@ def direct_branch_hits(data, target):
 
 def stored_copies(data, value):
     """Occurrences of a qword value inside the writable PT_LOADs."""
+    data = _exact_data(data); _exact_int(value, 'value')
     needle = struct.pack('<Q', value)
     hits = []
     for vaddr, offset, filesz in parse_loads(data):
@@ -268,6 +339,7 @@ def stored_copies(data, value):
 
 
 def reference_audit(data):
+    data = _exact_data(data)
     rel = relocations(data)
     spawn_reloc = sorted(hx(o) for o, a in rel.items() if a == SPAWN_X5)
     caller_reloc = sorted(hx(o) for o, a in rel.items() if a == CALLER)
@@ -288,6 +360,7 @@ def reference_audit(data):
 
 
 def pins(data):
+    data = _exact_data(data)
     grouped = {name: [] for _addr, name in SECTIONS}
     for section, addr, size in PINS:
         _off, raw = read(addr, data, size)
@@ -300,6 +373,7 @@ def pins(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     recorded = load_records()['pins']
     current = pins(data)
     if current != recorded:
@@ -308,6 +382,7 @@ def check_pins(data):
 
 
 def build_records(data):
+    data = _exact_data(data)
     ident = identity(data)
     if ident['size'] != EXPECTED_SIZE or \
             ident['sha256'] != EXPECTED_SHA256:
@@ -426,6 +501,7 @@ def build_records(data):
 
 
 def canonical(records):
+    _exact_dict(records, 'records')
     return json.dumps(records, indent=1, sort_keys=True) + '\n'
 
 
