@@ -117,5 +117,37 @@ class PriorCorpusTests(unittest.TestCase):
                 self.assertFalse(corpus.is_documented(root, 0xf0000000000, 0xf0000000010))
 
 
+
+class Node115PriorCorpusExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_prior_corpus.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_range([True, 5])
+        with self.assertRaises(ValueError):
+            tool.parse_range([1.5, 5])
+        with self.assertRaises(ValueError):
+            tool.report_verified(123)
+        with self.assertRaises(ValueError):
+            list(tool._explicit_ranges({}, 'false'))
+        with self.assertRaises(ValueError):
+            list(tool._explicit_ranges(object()))
+        with self.assertRaises(ValueError):
+            tool.verify_files(123, [])
+        with self.assertRaises(ValueError):
+            tool.verify_files('.', 'x')
+        with self.assertRaises(ValueError):
+            tool.paths(123)
+        with self.assertRaises(ValueError):
+            tool.is_documented('.', True, 5)
+        self.assertEqual(tool.parse_range(['0x100', '0x125']), (0x100, 0x125))
+        self.assertTrue(tool.report_verified(tool.MARKER))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
