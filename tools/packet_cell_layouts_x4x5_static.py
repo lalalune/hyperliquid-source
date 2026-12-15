@@ -429,7 +429,103 @@ LIMITS = (
     'dispatcher packet cell.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+
+def _exact_num(value, name):
+    if type(value) not in (int, float):
+        raise ValueError("%s is not an exact number" % name)
+    return value
+
+
+def _exact_callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_condition(value, name):
+    if type(value) not in (bool, list):
+        raise ValueError("%s is not an exact condition" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -443,15 +539,18 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    _exact_condition(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -468,6 +567,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         start, end, _ = OWNERS[role]
@@ -482,6 +582,7 @@ def check_pins(data):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     secs = sections(data)
     dyn = next(s for s in secs if s['name'] == '.rela.dyn')
     out = {}
@@ -493,11 +594,13 @@ def rela_entries(data):
 
 
 def relative_map(data):
+    data = _exact_data(data)
     return {off: add for off, rows in rela_entries(data).items()
             for typ, add in rows if typ == 8}
 
 
 def tables(data):
+    data = _exact_data(data)
     rel = relative_map(data)
     records = []
     for base, family, role, want_size in ENTRIES:
@@ -520,6 +623,7 @@ def tables(data):
 
 
 def slots(data):
+    data = _exact_data(data)
     rela = rela_entries(data)
     records = {}
     for name, slot in SLOTS.items():
@@ -532,6 +636,7 @@ def slots(data):
 
 
 def objdump_range(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -540,6 +645,7 @@ def objdump_range(data, start, end):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end, _ = OWNERS[role]
     return objdump_range(data, start, end)
 
@@ -547,6 +653,7 @@ def exports(data, role):
 def frame_lines(data):
     # Read the frames from the target file itself (the bytes are
     # already authenticated by owners()); no scratch copy is made.
+    data = _exact_data(data)
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
                           text=True).stdout
@@ -568,6 +675,7 @@ _SLOT_REF = re.compile(r'# ([0-9a-f]+) <')
 
 def body_stores(text):
     """(va, kind, disp, base, src) for plain/imm stores in a body."""
+    _exact_str(text, 'text')
     out = []
     for line in text.splitlines():
         m = _LINE.match(line)
@@ -587,6 +695,7 @@ def body_stores(text):
 
 
 def body_slots(text):
+    _exact_str(text, 'text')
     return sorted({int(x, 16) for x in _SLOT_REF.findall(text)})
 
 
@@ -598,6 +707,7 @@ def finish_store_audit(data):
     +0x18, data from r14 at +0x20, vtable from r15 at +0x28,
     all with base rbp (the cell pointer).
     """
+    data = _exact_data(data)
     records = {}
     for role in ('dispatcher_x4', 'dispatcher_x5'):
         start, end, _ = OWNERS[role]
@@ -618,6 +728,7 @@ def finish_store_audit(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     owner_records = owners(data)
     pin_records = check_pins(data)
     return {
@@ -649,6 +760,7 @@ def manifest_lines():
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
