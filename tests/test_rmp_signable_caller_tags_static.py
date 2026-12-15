@@ -119,5 +119,50 @@ class RmpSignableCallerTagsTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = tags
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '00', 'w'),
+                     lambda: m._pin(b'x', True, 0, '00', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('00'), 'w'),
+                     lambda: m._call_target(b'\xe8\0\0\0\0', 0, True),
+                     lambda: m._branch_target(b'x'*6, 0, 0, 6.0, 2),
+                     lambda: m._branch_target8(b'\xeb\0', True, 0),
+                     lambda: m.tag_byte(True),
+                     lambda: m.tag_byte(3.0),
+                     lambda: m.arm_heads(LyingBytes(b'x'), 0),
+                     lambda: m.arm_heads(b'x', True),
+                     lambda: m.branch_sites(b'x', 0, LyingBytes(b'\xe9'), 5, 1, 0),
+                     lambda: m.jmp_sites(b'x', 0, True),
+                     lambda: m.jne_sites(LyingBytes(b'x'), 0, 0),
+                     lambda: m.table_partition(b'x', AliasDict(), set()),
+                     lambda: m.table_partition(b'x', {'table': True, 'pad': 0, 'pad_entries': 0, 'gate': None}, set()),
+                     lambda: m.table_partition(b'x', {'table': 0, 'pad': 0, 'pad_entries': 0, 'gate': 1.0}, set()),
+                     lambda: m.table_partition(b'x', {'table': 0, 'pad': 0, 'pad_entries': 0, 'gate': None}, [0]),
+                     lambda: m.table_partition(b'x', {'table': 0, 'pad': 0, 'pad_entries': 0, 'gate': None}, {True}),
+                     lambda: m.call_census(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.executable(AliasStr('readelf'), []),
+                     lambda: m.executable('readelf', ('-wf',)),
+                     lambda: m.executable('readelf', [AliasStr('-wf')]),
+                     lambda: m.executable('readelf', [], marker=1),
+                     lambda: m.generate(1, Path('y')),
+                     lambda: m.generate(Path('x'), 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.tag_byte(3), 0x61)
+        self.assertEqual(m.tag_byte(4), 0x62)
+        self.assertEqual(m.arm_heads(b'', 0x36c2050), [])
+        self.assertEqual(m.jmp_sites(b'', 0, 0), [])
+
+
 if __name__ == '__main__':
     unittest.main()
