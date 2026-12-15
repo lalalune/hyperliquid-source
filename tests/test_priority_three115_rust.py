@@ -1,3 +1,5 @@
+import os
+import unittest
 import hashlib,importlib.util,json,os,sys,tempfile,unittest,struct
 from pathlib import Path
 from unittest.mock import patch
@@ -44,3 +46,38 @@ class PriorityThreeRustTests(unittest.TestCase):
   self.assertEqual((len(r['compiled_source_controls']),len(r['native_operand_controls'])),(7,6))
   for c in r['compiled_source_controls']+r['native_operand_controls']:self.assertTrue(c['rejected']);self.assertNotEqual(c['expected'],c['changed'])
 if __name__=='__main__':unittest.main()
+
+
+
+class PriorityThree115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'priority_three115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.own_expected(True, 1, (1, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.own_expected(1, True, (1, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.own_expected(1, 1, (True, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.own_expected(1, 1, "abc")
+        with self.assertRaises(ValueError):
+            tool.own_expected(1, 1, [1, 2, 3])
+        with self.assertRaises(ValueError):
+            tool.native_projection(b"\x00" * 600, True, 1, (1, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.evaluate(123, True, 1, (1, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.verify(123, 456)
+        self.assertIsNone(tool.require(True, "x"))
+        self.assertEqual(tool.own_expected(1, 1, (1, 2, 3))[:5],
+                         [1, 4, 4, 0, 0])
+        tool._exact_tables()
