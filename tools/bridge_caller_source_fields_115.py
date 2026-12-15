@@ -48,36 +48,237 @@ TAG4_SPANS = (
 )
 
 
+
+class EvidenceError(ValueError):
+    """An input record is not spelled exactly as the #115 index model requires."""
+
+
+def _exact_int(value, what, lo=0, hi=None):
+    if type(value) is not int:
+        raise EvidenceError(f"{what} is not an exact integer record")
+    if value < lo:
+        raise EvidenceError(f"{what} is below its exact record range")
+    if hi is not None and value > hi:
+        raise EvidenceError(f"{what} is above its exact record range")
+    return value
+
+
+def _exact_str(value, what, nonempty=False):
+    if type(value) is not str or (nonempty and not value):
+        raise EvidenceError(f"{what} is not an exact string record")
+    return value
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise EvidenceError(f"{what} is not an exact bytes record")
+    return value
+
+
+def _exact_hex(value, what, chars=None):
+    if type(value) is not str or len(value) % 2 or any(c not in "0123456789abcdef" for c in value):
+        raise EvidenceError(f"{what} is not an exact hex record")
+    if chars is not None and len(value) != chars:
+        raise EvidenceError(f"{what} is not an exact {chars}-hex record")
+    return value
+
+
+def _exact_va_text(value, what):
+    if type(value) is not str or not value.startswith("0x") or len(value) < 3 or any(
+            c not in "0123456789abcdef" for c in value[2:]):
+        raise EvidenceError(f"{what} is not an exact address record")
+    return value
+
+
+def _section_snapshot(row):
+    if type(row) is not dict:
+        raise EvidenceError("section row is not an exact dict record")
+    for key in ("name", "offset", "size"):
+        if key not in row:
+            raise EvidenceError(f"section row is missing its {key} record")
+    _exact_str(row["name"], "section name", nonempty=True)
+    _exact_int(row["offset"], "section offset")
+    _exact_int(row["size"], "section size")
+    if "address" in row:
+        _exact_int(row["address"], "section address")
+    return row
+
+
+def _sections_snapshot(rows):
+    if type(rows) is not list:
+        raise EvidenceError("section rows are not an exact list record")
+    for row in rows:
+        _section_snapshot(row)
+    return rows
+
+
+def _fdes_snapshot(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError("FDE rows are not an exact list record")
+    seen = set()
+    for row in fdes:
+        if type(row) is not dict or "start" not in row or "end" not in row:
+            raise EvidenceError("FDE row is not an exact record")
+        _exact_int(row["start"], "FDE start")
+        _exact_int(row["end"], "FDE end")
+        if row["end"] <= row["start"]:
+            raise EvidenceError("FDE end does not follow its exact start record")
+        if row["start"] in seen:
+            raise EvidenceError("duplicate FDE start record")
+        seen.add(row["start"])
+    return fdes
+
+
+def _insn_snapshot(insn):
+    _exact_int(insn.address, "instruction address")
+    _exact_int(insn.size, "instruction size", 1)
+    _exact_bytes(insn.bytes, "instruction bytes")
+    if len(insn.bytes) != insn.size:
+        raise EvidenceError("instruction byte count does not match its exact size record")
+    _exact_str(insn.mnemonic, "instruction mnemonic", nonempty=True)
+    _exact_str(insn.op_str, "instruction operands")
+    return insn
+
+
+def _result_snapshot(result):
+    if type(result) is not dict:
+        raise EvidenceError("result is not an exact dict record")
+    expected = {"target", "analysis", "outer_helper", "tag4_preparer", "tag4_followup_helper",
+                "tagged_constructor", "functions", "instructions", "source_spans"}
+    if set(result) != expected:
+        raise EvidenceError("result keys are not the exact packet record")
+    target = result["target"]
+    if type(target) is not dict or set(target) != {"path", "size", "sha256"}:
+        raise EvidenceError("target record is not exact")
+    _exact_str(target["path"], "target path", nonempty=True)
+    _exact_int(target["size"], "target size")
+    _exact_hex(target["sha256"], "target sha256", 64)
+    analysis = result["analysis"]
+    if type(analysis) is not dict or set(analysis) != {"decoder", "version", "coordinates", "execution"}:
+        raise EvidenceError("analysis record is not exact")
+    for key in analysis:
+        _exact_str(analysis[key], f"analysis {key}", nonempty=True)
+    for name, keys in (("outer_helper", {"slot", "relocation_type", "symbol_index", "target"}),
+                       ("tagged_constructor", {"slot", "relocation_type", "symbol_index", "target"}),
+                       ("tag4_preparer", {"slot", "relocation_type", "symbol_index", "target", "call_site"})):
+        rec = result[name]
+        if type(rec) is not dict or set(rec) != keys:
+            raise EvidenceError(f"{name} record is not exact")
+        _exact_va_text(rec["slot"], f"{name} slot")
+        _exact_va_text(rec["target"], f"{name} target")
+        _exact_int(rec["relocation_type"], f"{name} relocation type")
+        _exact_int(rec["symbol_index"], f"{name} symbol index")
+        if "call_site" in keys:
+            _exact_va_text(rec["call_site"], f"{name} call site")
+    follow = result["tag4_followup_helper"]
+    if type(follow) is not dict or set(follow) != {"target", "call_site", "arguments"}:
+        raise EvidenceError("tag4_followup_helper record is not exact")
+    _exact_va_text(follow["target"], "followup target")
+    _exact_va_text(follow["call_site"], "followup call site")
+    if type(follow["arguments"]) is not list:
+        raise EvidenceError("followup arguments are not an exact list record")
+    for arg in follow["arguments"]:
+        _exact_str(arg, "followup argument", nonempty=True)
+    if type(result["functions"]) is not list:
+        raise EvidenceError("functions are not an exact list record")
+    for row in result["functions"]:
+        if type(row) is not tuple or len(row) != 6:
+            raise EvidenceError("function row is not an exact record")
+        start, end, size, count, offset, digest = row
+        _exact_int(start, "function start")
+        _exact_int(end, "function end")
+        if end <= start:
+            raise EvidenceError("function end does not follow its exact start record")
+        _exact_int(size, "function size", 1)
+        _exact_int(count, "function instruction count", 1)
+        _exact_int(offset, "function file offset")
+        _exact_hex(digest, "function sha256", 64)
+    if type(result["instructions"]) is not list:
+        raise EvidenceError("instructions are not an exact list record")
+    for row in result["instructions"]:
+        if type(row) is not tuple or len(row) != 6:
+            raise EvidenceError("instruction row is not an exact record")
+        va, owner, size, raw, mnemonic, op_str = row
+        _exact_int(va, "instruction va")
+        _exact_int(owner, "instruction owner")
+        _exact_int(size, "instruction size", 1)
+        _exact_hex(raw, "instruction bytes")
+        if len(raw) != 2 * size:
+            raise EvidenceError("instruction hex does not match its exact size record")
+        _exact_str(mnemonic, "instruction mnemonic", nonempty=True)
+        _exact_str(op_str, "instruction operands")
+    if type(result["source_spans"]) is not list:
+        raise EvidenceError("source spans are not an exact list record")
+    for row in result["source_spans"]:
+        if type(row) is not tuple or len(row) != 8:
+            raise EvidenceError("source span row is not an exact record")
+        variant, src_text, dst_text, size, load_va, load_bytes, store_va, store_bytes = row
+        if type(variant) is not str or variant not in ("tag4", "tag5"):
+            raise EvidenceError("span variant is not an exact record")
+        for text, what in ((src_text, "span source"), (dst_text, "span destination")):
+            _exact_str(text, what, nonempty=True)
+            base, sep, off = text.partition("+0x")
+            if not sep or base not in ("r8", "rsp", "tag5_record") or not off or any(
+                    c not in "0123456789abcdef" for c in off):
+                raise EvidenceError(f"{what} is not an exact span record")
+        _exact_int(size, "span size", 1)
+        _exact_int(load_va, "span load va")
+        _exact_int(store_va, "span store va")
+        _exact_hex(load_bytes, "span load bytes")
+        _exact_hex(store_bytes, "span store bytes")
+        if not load_bytes or not store_bytes:
+            raise EvidenceError("span bytes are not exact records")
+    return result
+
 def require(ok: bool, message: str) -> None:
+    if type(ok) is not bool:
+        raise EvidenceError("require condition is not an exact bool record")
+    _exact_str(message, "require message")
     if not ok:
         raise ValueError(message)
 
 
 def section_by_name(rows: list[dict], name: str) -> dict:
+    _sections_snapshot(rows)
+    _exact_str(name, "section name", nonempty=True)
     found = [row for row in rows if row["name"] == name]
     require(len(found) == 1, f"expected one {name} section")
     return found[0]
 
 
 def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, int, int]]:
+    _exact_bytes(data, "binary data")
     rela = section_by_name(rows, ".rela.dyn")
     require(rela["size"] % 24 == 0, "malformed .rela.dyn size")
+    if rela["offset"] + rela["size"] > len(data):
+        raise EvidenceError(".rela.dyn extends past the exact binary record")
     result = {}
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", data, off)
+        if slot in result:
+            raise EvidenceError("duplicate relocation slot record")
         result[slot] = (info >> 32, info & 0xFFFFFFFF, addend)
     return result
 
 
 def collect(binary: Path) -> dict:
-    data = binary.read_bytes()
+    if not isinstance(binary, Path):
+        raise EvidenceError("binary is not an exact Path record")
+    try:
+        data = binary.read_bytes()
+    except OSError as exc:
+        raise EvidenceError(f"binary record is not readable: {exc}") from exc
+    _exact_bytes(data, "binary data")
     require(len(data) == TARGET_SIZE, "unexpected target size")
     digest = hashlib.sha256(data).hexdigest()
     require(digest == TARGET_SHA256, "node115 artifact digest mismatch")
     require(CAPSTONE_VERSION == "5.0.7", f"expected Capstone 5.0.7, got {CAPSTONE_VERSION}")
-    rows = sections(data)
+    rows = _sections_snapshot(sections(data))
     text = section_by_name(rows, ".text")
+    if "address" not in text:
+        raise EvidenceError(".text row is missing its address record")
     _, fdes = eh_frame_records(data, rows)
+    _fdes_snapshot(fdes)
     by_start = {row["start"]: row for row in fdes}
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
@@ -88,8 +289,10 @@ def collect(binary: Path) -> dict:
         fde = by_start[start]
         end = fde["end"]
         offset = text["offset"] + start - text["address"]
+        if offset < 0 or offset + end - start > len(data):
+            raise EvidenceError(f"FDE at {start:#x} extends past the exact binary record")
         body = data[offset:offset + end - start]
-        insns = list(md.disasm(body, start))
+        insns = [_insn_snapshot(insn) for insn in md.disasm(body, start)]
         require(insns and insns[0].address == start, f"no decode at {start:#x}")
         require(insns[-1].address + insns[-1].size == end, f"decode does not reach FDE end {end:#x}")
         cursor = start
@@ -128,6 +331,9 @@ def collect(binary: Path) -> dict:
             require(load_va in decoded_by_va, f"missing {variant} source instruction {load_va:#x}")
             require(store_va in decoded_by_va, f"missing {variant} destination instruction {store_va:#x}")
             store = decoded_by_va[store_va]
+            if type(store.operands) is not list or not store.operands:
+                raise EvidenceError(f"changed {variant} stack destination at {store_va:#x}")
+            _exact_int(store.operands[0].type, "store operand type")
             require(store.operands and store.operands[0].type == CS_OP_MEM and
                     store.operands[0].mem.base == X86_REG_RSP and store.operands[0].mem.disp == dst,
                     f"changed {variant} stack destination at {store_va:#x}")
@@ -158,6 +364,9 @@ def collect(binary: Path) -> dict:
 
 
 def write_packet(result: dict, out: Path) -> None:
+    _result_snapshot(result)
+    if not isinstance(out, Path):
+        raise EvidenceError("output is not an exact Path record")
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}
