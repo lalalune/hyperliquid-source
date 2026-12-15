@@ -122,5 +122,22 @@ class FourLimbCarry(unittest.TestCase):
                 self.assertEqual((out / name).read_bytes(), (b.PACKET / name).read_bytes())
 
 
+
+class Node115FourLimbCarryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = b
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(True, 2)
+        with self.assertRaises(ValueError):
+            tool.read_va(bytes(64), {'address': 0, 'offset': 0, 'size': 64, 'flags': 6}, True, 1)
+        with self.assertRaises(ValueError):
+            tool.extract(b'', authenticate='false')
+        with self.assertRaises(ValueError):
+            tool.manifest(type('S', (str,), {})('out'))
+        self.assertEqual(tool.model((1 << 256) - 1, 1), (0, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
