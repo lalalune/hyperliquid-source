@@ -95,9 +95,170 @@ STRINGS = {
     0x44c9b9: b'does not match quorum value',
 }
 
+_U64 = (1 << 64) - 1
+_RAW_LEAKS = (TypeError, KeyError, AttributeError, IndexError, struct.error,
+              StopIteration, OverflowError, RuntimeError)
+
+
+class EvidenceError(ValueError):
+    """Evidence records must be read exactly; aliases and raw leaks refuse."""
+
+
+def _exact_int(value, lo, hi, message):
+    if type(value) is not int or not lo <= value <= hi:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_bytes(value, message):
+    if type(value) is not bytes:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_str(value, message):
+    if type(value) is not str or not value:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_bool(value, message):
+    if type(value) is not bool:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_list(value, message):
+    if type(value) is not list:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_dict(value, message):
+    if type(value) is not dict:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_path(value, message):
+    if type(value) is not Path and type(value) is not type(Path()):
+        raise EvidenceError(message)
+    return value
+
+
+def _hex_str(value, message):
+    if type(value) is not str or re.fullmatch(r'0x(?:0|[1-9a-f][0-9a-f]*)', value) is None \
+            or int(value, 16) > _U64:
+        raise EvidenceError(message)
+    return value
+
+
+def _sha256_str(value, message):
+    if type(value) is not str or re.fullmatch(r'[0-9a-f]{64}', value) is None:
+        raise EvidenceError(message)
+    return value
+
+
+def _call(fn, message, *args):
+    try:
+        return fn(*args)
+    except EvidenceError:
+        raise
+    except ValueError as error:
+        raise EvidenceError(str(error)) from None
+    except _RAW_LEAKS:
+        raise EvidenceError(message) from None
+
+
+def _snapshot_text(data):
+    result = _call(text, 'evidence text changed', data)
+    if type(result) is not tuple or len(result) != 2:
+        raise EvidenceError('evidence text changed')
+    base, code = result
+    _exact_int(base, 0, _U64, 'evidence text changed')
+    _exact_bytes(code, 'evidence text changed')
+    if base + len(code) > _U64 + 1:
+        raise EvidenceError('evidence text changed')
+    return base, code
+
+
+def _snapshot_constants():
+    _exact_str(RELATIVE, 'evidence target changed')
+    _sha256_str(SHA256, 'pinned node #115 digest changed')
+    _exact_bytes(COMPARE, 'compare census changed')
+    if not COMPARE:
+        raise EvidenceError('compare census changed')
+    for name in (WRAPPER_A, WRAPPER_B, STEP_A, DIGEST_A, DIGEST_B, INSERT,
+                 PANIC_TEMPLATE, RECORD_SLOT, RECORD):
+        _exact_int(name, 0, _U64, 'evidence reference changed')
+    _exact_dict(FIXED, 'evidence instruction changed')
+    for va, expect in FIXED.items():
+        _exact_int(va, 0, _U64, 'evidence instruction changed')
+        if type(expect) is not str or re.fullmatch(r'(?:[0-9a-f]{2})+', expect) is None:
+            raise EvidenceError('evidence instruction changed')
+    if type(REFERENCES) is not tuple:
+        raise EvidenceError('evidence reference changed')
+    for ref in REFERENCES:
+        if type(ref) is not tuple or len(ref) != 4:
+            raise EvidenceError('evidence reference changed')
+        va, prefix, length, target = ref
+        _exact_int(va, 0, _U64, 'evidence reference changed')
+        _exact_bytes(prefix, 'evidence reference changed')
+        _exact_int(length, 1, 16, 'evidence reference changed')
+        _exact_int(target, 0, _U64, 'evidence reference changed')
+        if not prefix or length != len(prefix) + 4:
+            raise EvidenceError('evidence reference changed')
+    _exact_dict(STRINGS, 'evidence string changed')
+    for va, expect in STRINGS.items():
+        _exact_int(va, 0, _U64, 'evidence string changed')
+        _exact_bytes(expect, 'evidence string changed')
+        if not expect:
+            raise EvidenceError('evidence string changed')
+
+
+_FDE_BASE_KEYS = {'fde', 'cie', 'start', 'end', 'lsda', 'section'}
+_FDE_FULL_KEYS = _FDE_BASE_KEYS | {'index', 'next_index_upper_bound'}
+
+
+def _snapshot_fdes(fdes):
+    _exact_list(fdes, 'evidence fde record changed')
+    out = []
+    previous = None
+    for entry in fdes:
+        _exact_dict(entry, 'evidence fde record changed')
+        keys = set(entry)
+        if keys != _FDE_BASE_KEYS and keys != _FDE_FULL_KEYS:
+            raise EvidenceError('evidence fde record changed')
+        _exact_int(entry['fde'], 0, _U64, 'evidence fde record changed')
+        _exact_int(entry['cie'], 0, _U64, 'evidence fde record changed')
+        _exact_int(entry['start'], 0, _U64, 'evidence fde record changed')
+        _exact_int(entry['end'], 0, _U64 + 1, 'evidence fde record changed')
+        if entry['end'] < entry['start']:
+            raise EvidenceError('evidence fde record changed')
+        if entry['lsda'] is not None:
+            _exact_int(entry['lsda'], 0, _U64, 'evidence fde record changed')
+        _exact_str(entry['section'], 'evidence fde record changed')
+        if keys == _FDE_FULL_KEYS:
+            _exact_int(entry['index'], 0, _U64, 'evidence fde record changed')
+            _exact_int(entry['next_index_upper_bound'], 0, _U64 + 1,
+                       'evidence fde record changed')
+        order = (entry['start'], entry['end'], entry['fde'])
+        if previous is not None and order < previous:
+            raise EvidenceError('evidence fde record changed')
+        previous = order
+        out.append(dict(entry))
+    return out
+
+
+def _snapshot_frame(fdes, va, message):
+    owner = _call(frame, message, fdes, va)
+    return _exact_int(owner, 0, _U64, message)
+
 
 def lea_refs(data, target):
-    base, code = text(data)
+    _exact_bytes(data, 'evidence data changed')
+    _exact_int(target, 0, _U64, 'evidence target changed')
+    base, code = _snapshot_text(data)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
@@ -107,29 +268,43 @@ def lea_refs(data, target):
 
 
 def bind(data, fdes):
+    _snapshot_constants()
+    _exact_bytes(data, 'evidence data changed')
+    fdes = _snapshot_fdes(fdes)
     for va, expect in FIXED.items():
-        fixed(data, va, expect)
+        _call(fixed, f'instruction at {va:#x} changed', data, va, expect)
     for va, prefix, length, target in REFERENCES:
-        if rip_target(data, va, prefix, length) != target:
-            raise ValueError(f'reference at {va:#x} changed')
+        got = _call(rip_target, f'reference at {va:#x} changed', data, va, prefix, length)
+        if _exact_int(got, 0, _U64, f'reference at {va:#x} changed') != target:
+            raise EvidenceError(f'reference at {va:#x} changed')
     for va, expect in STRINGS.items():
-        if read_va(data, va, len(expect)) != expect:
-            raise ValueError(f'string at {va:#x} changed')
-    if relative_relocations(data).get(RECORD_SLOT) != RECORD:
-        raise ValueError('record slot changed')
+        got = _call(read_va, f'string at {va:#x} changed', data, va, len(expect))
+        _exact_bytes(got, f'string at {va:#x} changed')
+        if len(got) != len(expect) or got != expect:
+            raise EvidenceError(f'string at {va:#x} changed')
+    relocations = _call(relative_relocations, 'record slot changed', data)
+    _exact_dict(relocations, 'record slot changed')
+    for slot, addend in relocations.items():
+        _exact_int(slot, 0, _U64, 'record slot changed')
+        _exact_int(addend, -(1 << 63), (1 << 63) - 1, 'record slot changed')
+    if relocations.get(RECORD_SLOT) != RECORD:
+        raise EvidenceError('record slot changed')
 
-    base, code = text(data)
+    base, code = _snapshot_text(data)
     compares = [base + m.start() for m in re.finditer(re.escape(COMPARE), code)]
     if compares != [0x5a05d07, 0x5a07527]:
-        raise ValueError('compare census changed')
-    owners = [hex(frame(fdes, v)) for v in compares]
+        raise EvidenceError('compare census changed')
+    owners = [hex(_snapshot_frame(fdes, v, 'compare owners changed')) for v in compares]
     if owners != [hex(WRAPPER_A), hex(WRAPPER_B)]:
-        raise ValueError('compare owners changed')
-    inserts = direct_calls(data, INSERT)
+        raise EvidenceError('compare owners changed')
+    inserts = _call(direct_calls, 'insert census changed', data, INSERT)
+    _exact_list(inserts, 'insert census changed')
+    for site in inserts:
+        _exact_int(site, 0, _U64, 'insert census changed')
     if inserts != [0x5a07fe5, 0x5a08845]:
-        raise ValueError('insert census changed')
+        raise EvidenceError('insert census changed')
     panics = lea_refs(data, PANIC_TEMPLATE)
-    panic_frames = [hex(frame(fdes, v)) for v in panics]
+    panic_frames = [hex(_snapshot_frame(fdes, v, 'panic template frame changed')) for v in panics]
 
     return {
         'target': RELATIVE,
@@ -164,31 +339,132 @@ def bind(data, fdes):
     }
 
 
+def _hex_list(value, message, allow_empty=False):
+    _exact_list(value, message)
+    if not allow_empty and not value:
+        raise EvidenceError(message)
+    return [_hex_str(site, message) for site in value]
+
+
+def _snapshot_result(result):
+    message = 'evidence result changed'
+    _exact_dict(result, message)
+    if set(result) != {'target', 'sha256', 'task', 'component', 'compare',
+                       'map_fill', 'bookkeeping', 'panic_template_refs', 'gates_changed'}:
+        raise EvidenceError(message)
+    compare = _exact_dict(result['compare'], message)
+    if set(compare) != {'sites', 'wrappers', 'entry', 'map', 'missing_key', 'mismatch'}:
+        raise EvidenceError(message)
+    sites = _hex_list(compare['sites'], message)
+    wrappers = _hex_list(compare['wrappers'], message)
+    if len(sites) != len(wrappers):
+        raise EvidenceError(message)
+    map_fill = _exact_dict(result['map_fill'], message)
+    if set(map_fill) != {'insert_fn', 'insert_calls', 'value_fn', 'condition',
+                         'trim_at_len', 'value_fn_records'}:
+        raise EvidenceError(message)
+    value_fn = _exact_dict(map_fill['value_fn'], message)
+    if set(value_fn) != {'A', 'B'}:
+        raise EvidenceError(message)
+    bookkeeping = _exact_dict(result['bookkeeping'], message)
+    if set(bookkeeping) != {'max_key', 'trim'}:
+        raise EvidenceError(message)
+    panic_refs = _exact_dict(result['panic_template_refs'], message)
+    if set(panic_refs) != {'sites', 'functions'}:
+        raise EvidenceError(message)
+    panic_sites = _hex_list(panic_refs['sites'], message, allow_empty=True)
+    panic_functions = _hex_list(panic_refs['functions'], message, allow_empty=True)
+    if len(panic_sites) != len(panic_functions):
+        raise EvidenceError(message)
+    return {
+        'target': _exact_str(result['target'], message),
+        'sha256': _sha256_str(result['sha256'], message),
+        'task': _exact_str(result['task'], message),
+        'component': _exact_str(result['component'], message),
+        'compare': {
+            'sites': sites,
+            'wrappers': wrappers,
+            'entry': _exact_str(compare['entry'], message),
+            'map': _exact_str(compare['map'], message),
+            'missing_key': _exact_str(compare['missing_key'], message),
+            'mismatch': _exact_str(compare['mismatch'], message),
+        },
+        'map_fill': {
+            'insert_fn': _hex_str(map_fill['insert_fn'], message),
+            'insert_calls': _hex_list(map_fill['insert_calls'], message),
+            'value_fn': {'A': _hex_str(value_fn['A'], message),
+                         'B': _hex_str(value_fn['B'], message)},
+            'condition': _exact_str(map_fill['condition'], message),
+            'trim_at_len': _exact_int(map_fill['trim_at_len'], 0, _U64, message),
+            'value_fn_records': _exact_str(map_fill['value_fn_records'], message),
+        },
+        'bookkeeping': {
+            'max_key': _exact_str(bookkeeping['max_key'], message),
+            'trim': _exact_str(bookkeeping['trim'], message),
+        },
+        'panic_template_refs': {'sites': panic_sites, 'functions': panic_functions},
+        'gates_changed': _exact_bool(result['gates_changed'], message),
+    }
+
+
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(_snapshot_result(result), indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
-    check(binary, identity)
+    _snapshot_constants()
+    _exact_path(binary, 'evidence binary changed')
+    _exact_path(output, 'evidence output changed')
+    identity = _call(manifest_item, f'Invalid artifact record: {binary}', ROOT, RELATIVE)
+    _exact_dict(identity, f'Invalid artifact record: {binary}')
+    if 'size' not in identity or 'sha256' not in identity:
+        raise EvidenceError(f'Invalid artifact record: {binary}')
+    _exact_int(identity['size'], 0, _U64, f'Invalid artifact record: {binary}')
+    _call(check, f'Invalid artifact record: {binary}', binary, identity)
+    _sha256_str(identity['sha256'], 'pinned node #115 digest changed')
     if identity['sha256'] != SHA256:
-        raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+        raise EvidenceError('pinned node #115 digest changed')
+    try:
+        data = binary.read_bytes()
+    except OSError as error:
+        raise EvidenceError(str(error)) from None
+    _exact_bytes(data, 'pinned node #115 digest changed')
+    extents = _call(fde_extents, 'evidence fde extents changed', data)
+    if type(extents) is not tuple or len(extents) != 3:
+        raise EvidenceError('evidence fde extents changed')
+    summary, fdes, gaps = extents
+    _exact_dict(summary, 'evidence fde extents changed')
+    _exact_list(gaps, 'evidence fde extents changed')
     result = bind(data, fdes)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'evidence.json').write_bytes(render(result))
+    try:
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'evidence.json').write_bytes(render(result))
+    except OSError as error:
+        raise EvidenceError(str(error)) from None
     return result
 
 
 def main(argv=None):
+    if argv is not None:
+        _exact_list(argv, 'evidence arguments changed')
+        for arg in argv:
+            if type(arg) is not str:
+                raise EvidenceError('evidence arguments changed')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
-    expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
+    _exact_path(args.out, 'evidence arguments changed')
+    try:
+        expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
+    except OSError as error:
+        raise EvidenceError(str(error)) from None
     result = generate(output=args.out)
-    if args.check and (args.out / 'evidence.json').read_bytes() != expected:
+    try:
+        written = (args.out / 'evidence.json').read_bytes() if args.check else None
+    except OSError as error:
+        raise EvidenceError(str(error)) from None
+    if args.check and written != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('compares=%s inserts=%s' % (result['compare']['sites'], result['map_fill']['insert_calls']))
     return 0
