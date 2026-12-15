@@ -163,5 +163,48 @@ class RmpSignableLayoutTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        m = layout
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m._pin(LyingBytes(b'\x90'), 0, 0, '90', 'w'),
+                     lambda: m._pin(b'\x90', True, 0, '90', 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, AliasStr('90'), 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, '9', 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, 'zz', 'w'),
+                     lambda: m._call_target(b'\xe8\x00\x00\x00\x00', 0, True),
+                     lambda: m._call_target(LyingBytes(b'x'), 0, 0),
+                     lambda: m._rip_target(b'\x00' * 7, 0, 0, 7, True),
+                     lambda: m.tag_byte(True),
+                     lambda: m.tag_byte(3.0),
+                     lambda: m.tag_byte(256),
+                     lambda: m.tag_byte(-1),
+                     lambda: m.branch_facts(LyingBytes(b'x'), 0),
+                     lambda: m.branch_facts(b'x', True),
+                     lambda: m.analyze('x'),
+                     lambda: m.unwrap_site(LyingBytes(b'x')),
+                     lambda: m.direct_callers('x'),
+                     lambda: m.executable(Path('x'), []),
+                     lambda: m.executable('x', ('-a',)),
+                     lambda: m.executable('x', [1]),
+                     lambda: m.executable('x', [], marker=1),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.tag_byte(3), 0x61)
+        self.assertEqual(m.tag_byte(4), 0x62)
+        self.assertEqual(len(m.write_order()), 5)
+        self.assertIsNone(m._pin(b'\x90', 0, 0, '90', 'w'))
+        self.assertEqual(m._call_target(b'\xe8\x00\x00\x00\x00', 0, 0), 5)
+
+
 if __name__ == '__main__':
     unittest.main()
