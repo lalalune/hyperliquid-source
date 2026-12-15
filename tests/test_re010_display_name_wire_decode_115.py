@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import tempfile
 import unittest
@@ -68,6 +69,39 @@ class DisplayNameWireDecodeTests(unittest.TestCase):
         with patch.object(profile, 'DIGEST', hashlib.sha256(mutated).hexdigest()):
             with self.assertRaisesRegex(ValueError, 'SetDisplayName matcher arm mismatch'):
                 profile.extract(bytes(mutated))
+
+
+
+class Re010DisplayNameWireDecode115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_display_name_wire_decode_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16,
+                 'name': '.text'}]
+        rela = [{'type': 4, 'address': 0x2000, 'offset': 0, 'size': 24,
+                 'name': '.rela.dyn'}]
+        with self.assertRaises(ValueError):
+            tool.va_to_offset(b'ab', secs, True, 1)
+        with self.assertRaises(ValueError):
+            tool.read_va('ab', secs, 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.rela_dyn('ab', rela)
+        with self.assertRaises(ValueError):
+            tool.rel32_target(b'ab', secs, True)
+        with self.assertRaises(ValueError):
+            tool.extract('ab')
+        with self.assertRaises(ValueError):
+            tool.write_tsv('x', ['a'], [(1,)])
+        with self.assertRaises(ValueError):
+            tool.generate('ab', 'out')
+        self.assertEqual(tool.va_to_offset(b'ab' * 8, secs, 0x1000, 4), 0)
+        self.assertEqual(tool.read_va(b'ab' * 8, secs, 0x1000, 2), b'ab')
+        self.assertEqual(tool.rela_dyn(bytes(24), rela), [(0, 0, 0)])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
