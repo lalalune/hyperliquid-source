@@ -7,6 +7,7 @@ runner below) — pytest is not installed on the author's VM.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -237,6 +238,34 @@ def test_native_width_exactness():
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
+
+
+class StatisticsImplCtor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'statistics_impl_ctor_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.ctor_fields(True, True)
+        with self.assertRaises(ValueError):
+            tool.allocator_return(0, True)
+        with self.assertRaises(ValueError):
+            tool.bucket_exponent(True)
+        with self.assertRaises(ValueError):
+            tool.alloc_size(True)
+        with self.assertRaises(ValueError):
+            tool.mutex_ok(True)
+        self.assertEqual(tool.bucket_exponent(16), 4)
+        self.assertEqual(tool.alloc_size(2), 105664)
+        self.assertTrue(tool.mutex_ok(16))
+        self.assertEqual(tool.ctor_fields(7, 9)[-2:], [(40, 7), (48, 9)])
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     for fn in TESTS:
