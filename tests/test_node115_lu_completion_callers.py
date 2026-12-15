@@ -113,5 +113,31 @@ class CompletionCallersTests(unittest.TestCase):
             self.assertEqual(manifest[rel], digest)
 
 
+
+class Node115LuCompletionCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_completion_callers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool.section_range(123, 'text')
+        with self.assertRaises(ValueError):
+            tool.section_range('x', 123)
+        with self.assertRaises(ValueError):
+            tool.check_fde('x' * 8192, 'p', 'a.hex', 'a.txt', 0x1000, 0x2000,
+                           's', 'f', 'l', 1, 1, 0, 0x1000, 0,
+                           [(0x1000, 'ret')], 'x')
+        with self.assertRaises(ValueError):
+            tool.verify(123, 'p', 'b')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
