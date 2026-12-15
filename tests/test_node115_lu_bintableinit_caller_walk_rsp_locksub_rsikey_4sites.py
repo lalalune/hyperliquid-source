@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -146,6 +147,44 @@ def main():
     failed = [n for n, ok in checks if not ok]
     print(f"PASS count: {len(checks) - len(failed)}, FAIL count: {len(failed)}")
     return 1 if failed else 0
+
+
+
+class Node115LuBintableinitCallerWalkRspLocksubRsikey4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_rsp_locksub_rsikey_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.parse_int(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(1.9)
+        with self.assertRaises(ValueError):
+            tool.parse_range([True, 2])
+        with self.assertRaises(ValueError):
+            tool.read_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame(b'\x00' * 32, 'x')
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '10..20'}]}, (), False)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '10..20'}]}, [], 'false')
+        self.assertEqual(tool.parse_int('10'), 16)
+        self.assertEqual(tool.parse_range('10..20'), (16, 32))
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '10..20'}]}, out, False)
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
