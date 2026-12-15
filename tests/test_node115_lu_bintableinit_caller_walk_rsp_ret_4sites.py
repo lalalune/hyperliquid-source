@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -129,6 +130,29 @@ def main():
 
     print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuBintableinitCallerWalkRspRet4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_rsp_ret_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.text_off(True)
+        with self.assertRaises(ValueError):
+            tool.parse_addr(b' 1000:\taa')
+        with self.assertRaises(ValueError):
+            tool.call_target(b'call 1000 <x>')
+        self.assertEqual(tool.text_off(0x2000), 0x1000)
+        self.assertEqual(tool.parse_addr(' 1000:\taa'), 4096)
+        self.assertEqual(tool.call_target('call 1000 <x>'), 4096)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
