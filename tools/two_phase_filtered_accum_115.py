@@ -90,6 +90,26 @@ def u64(value):
     return _exact(value, "qword field") & MASK64
 
 
+def _exact_dict(value, name):
+    # Exact dict: a subclass could fabricate field reads/writes.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    # Exact list: a subclass/tuple could fabricate the element table.
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable" % name)
+    return value
+
+
 def new_acc():
     """A fresh accumulator block, keyed by leaf-relative offset."""
     return {"f88": 0, "f90": 0, "f98": 0, "fa0": 0,
@@ -98,6 +118,8 @@ def new_acc():
 
 def accumulate(acc, elt):
     """The leaf 0x5f6b590, exactly as the native code applies it."""
+    _exact_dict(acc, "acc")
+    _exact_dict(elt, "element")
     for field in LEAF_FIELDS:
         if field not in elt:
             raise ValueError("element is missing field %s" % field)
@@ -129,8 +151,11 @@ def scan(groups, predicate, virtual_chain, acc=None):
     log (predicate outcomes in order, virtual results in order,
     accumulated elements in order).
     """
+    _exact_list(groups, "groups")
     if acc is None:
         acc = new_acc()
+    else:
+        _exact_dict(acc, "acc")
     log = {"predicate": [], "virtual": [], "accumulate": []}
     count = len(groups)
     if count <= 0:
@@ -139,11 +164,16 @@ def scan(groups, predicate, virtual_chain, acc=None):
     special = 0
     capped = False
     for group in groups:
+        _exact_list(group, "group")
         for elt in group:
-            matched = bool(predicate(elt))
+            _exact_dict(elt, "element")
+            matched = bool(_callable(predicate, "predicate")(elt))
             log["predicate"].append(matched)
             if not matched:
                 continue
+            # Checked before the leaf writes, so a non-callable
+            # oracle cannot leave a half-applied match behind.
+            _callable(virtual_chain, "virtual_chain")
             accumulate(acc, elt)
             log["accumulate"].append(elt)
             value = u64(virtual_chain())
@@ -160,8 +190,10 @@ def scan(groups, predicate, virtual_chain, acc=None):
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
     for group in reversed(groups):
+        _exact_list(group, "group")
         for elt in reversed(group):
-            matched = bool(predicate(elt))
+            _exact_dict(elt, "element")
+            matched = bool(_callable(predicate, "predicate")(elt))
             log["predicate"].append(matched)
             if matched:
                 accumulate(acc, elt)
