@@ -144,3 +144,53 @@ class NumericSelectorTests(unittest.TestCase):
                 with mock.patch.object(n.subprocess,'check_output',side_effect=AssertionError('native analysis forbidden')):
                     with self.assertRaisesRegex(ValueError,'pinned node115'):n.generate(bad,out)
                 self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        table = ''.join(f'{i:02d}' for i in range(100)).encode()
+        p = {'format_small_threshold': 1000, 'tail_preshift': 2,
+             'tail_multiplier': 4194305, 'tail_shift': 20,
+             'string_tag': 1, 'numeric_tag': 2, 'special_last': -1,
+             'special_word': 0, 'prefix_hash': 35, 'prefix_at': 64,
+             'zero_prefix': 35, 'output_at_prefix': 64, 'at_bound': 100,
+             'hash_sub_immediate': -5, 'hash_add_immediate': 5,
+             'hash_floor': 0, 'lookup_bound': 10,
+             'caller_tag_a': 7, 'caller_mask_a': 1}
+        for make in (lambda: n.require(1, 'x'),
+                     lambda: n.require(True, b'x'),
+                     lambda: n.reader(LyingBytes(b'x')),
+                     lambda: n.parameters('x'),
+                     lambda: n.render_integer(5, LyingDict(p), table),
+                     lambda: n.render_integer(5, p, LyingBytes(table)),
+                     lambda: n.numeric_projection(LyingBytes(b'@1'), p, table),
+                     lambda: n.numeric_projection(b'@1', LyingDict(p), table),
+                     lambda: n.early_caller_gate(True, 1, p, 'a'),
+                     lambda: n.early_caller_gate(7, 1.0, p, 'a'),
+                     lambda: n.early_caller_gate(7, 1, p, b'a'),
+                     lambda: n.lookup_projection(Alias(5), p),
+                     lambda: n.lookup_projection(5, LyingDict(p)),
+                     lambda: n.division_certificates(LyingDict(p)),
+                     lambda: n.caller_branches(LyingBytes(b'x')),
+                     lambda: n.extract('x'),
+                     lambda: n.analyze(LyingBytes(b'x')),
+                     lambda: n.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        n.require(True, 'ok')
+        self.assertEqual(n.render_integer(5, p, table), b'5')
+        self.assertEqual(n.numeric_projection(b'@1', p, table),
+                         {'tag': 2, 'value': 1})
+        self.assertTrue(n.early_caller_gate(7, 1, p, 'a'))
+        self.assertEqual(n.lookup_projection(5, p),
+                         {'path': 'context-dependent-direct', 'index': 5})
