@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -123,6 +124,32 @@ class StateWriterTests(unittest.TestCase):
             for path in sorted(out.iterdir()):
                 self.assertEqual(path.read_bytes(), (WORK / path.name).read_bytes(), path.name)
             self.assertEqual(json.loads((out / "measure.json").read_text())["cases"], summary["cases"])
+
+
+
+class Re16StateWriter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_state_writer115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.A(True)
+        with self.assertRaises(ValueError):
+            tool.S(True, 1)
+        with self.assertRaises(ValueError):
+            tool.sym(True)
+        with self.assertRaises(ValueError):
+            tool.ext_of(123)
+        with self.assertRaises(ValueError):
+            tool.ext_of('a.rmp')
+        with self.assertRaises(ValueError):
+            list(tool.all_cases('x', 3))
+        self.assertEqual(tool.S(1, 2), ('stack', 3))
+        self.assertEqual(tool.ext_of(b'a.rmp'), b'rmp')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
