@@ -137,5 +137,41 @@ class SignalFdProducerTest(unittest.TestCase):
             self.assertEqual(len(rec['sha256']), 64, name)
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasDict(dict):
+            pass
+
+        m = TOOL_MOD
+        for make in (lambda: m._segments('x'),
+                     lambda: m.va2off(b'x', True),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._sections(LyingBytes(b'x')),
+                     lambda: m._rela_map('x'),
+                     lambda: m._sym_name(b'x', AliasDict(), 0),
+                     lambda: m._sym_name(b'x', {}, True),
+                     lambda: m.resolve_pointer(b'x', {}, 1.0),
+                     lambda: m.resolve_got(b'x', AliasDict(), {}, 0),
+                     lambda: m.body_record(b'x', {}, True, 1),
+                     lambda: m.rip_census('x'),
+                     lambda: m.e8_census(b'x', True),
+                     lambda: m.imm64_census(LyingBytes(b'x'), 0),
+                     lambda: m._location(b'x', {}, 1.0),
+                     lambda: m.analyze('x'),
+                     lambda: m.frame_lines([1]),
+                     lambda: m.frame_lines({True})):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._segments(bytes(64)), [])
+        self.assertEqual(
+            m.imm64_census((0x64fee24).to_bytes(8, 'little'),
+                           0x64fee24), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
