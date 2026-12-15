@@ -81,7 +81,68 @@ LIMITS=('Bin supply contract of the three priority-prefix entries only: the thre
  'and any reconstruction gate are not claimed. No captured code executed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -90,6 +151,9 @@ def read(data,va,n):
 
 
 def relocation_hits(data,targets):
+    data = _exact_data(data); _exact_list(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     hits={t:[] for t in targets}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -100,6 +164,9 @@ def relocation_hits(data,targets):
 
 def e8_census(data,targets):
     """One .text pass: {target: [call-site VAs]} for E8 rel32 calls."""
+    data = _exact_data(data); _exact_list(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     found={t:[] for t in targets}
@@ -121,6 +188,9 @@ def supply_route(marker,remaining,length,dl):
     short payload produces the pinned error record; otherwise dl selects the
     byte-fed entry (dl == 0) or the alternate slice decoder (dl != 0).
     """
+    _exact_str(marker, 'marker'); _exact_int(remaining, 'remaining'); _exact_int(length, 'length'); _exact_int(dl, 'dl')
+    if marker not in MARKERS:
+        raise ValueError('marker is not a recorded bin marker')
     header=MARKERS[marker]
     if remaining<header:
         return ('short_header',None)
@@ -130,12 +200,14 @@ def supply_route(marker,remaining,length,dl):
 
 
 def _pin(body,start,off,hexbytes,what,who):
+    body = _exact_data(body, 'body'); _exact_int(start, 'start'); _exact_int(off, 'off'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what'); _exact_str(who, 'who')
     want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
 
 
 def caller_trace(data,key,spec):
+    data = _exact_data(data); _exact_str(key, 'key'); _exact_dict(spec, 'spec')
     start,end,_=spec['fde']
     _,body=read(data,start,end-start)
     def at(off,n):
@@ -208,6 +280,7 @@ def caller_trace(data,key,spec):
 
 
 def parent_wiring(data,key,spec):
+    data = _exact_data(data); _exact_str(key, 'key'); _exact_dict(spec, 'spec')
     start,end,_=spec['fde']
     _,body=read(data,start,end-start)
     caller_start=CALLERS[spec['caller']]['fde'][0]
@@ -229,6 +302,7 @@ def parent_wiring(data,key,spec):
 
 
 def owner_records(data,fdes,role,a,b,sha):
+    data = _exact_data(data); _exact_dict(fdes, 'fdes'); _exact_str(role, 'role'); _exact_int(a, 'a'); _exact_int(b, 'b'); _exact_str(sha, 'sha')
     if (a,b) not in fdes:
         raise ValueError(f'priority supply {role} FDE changed')
     offset,raw=read(data,a,b-a)
@@ -243,6 +317,7 @@ def owner_records(data,fdes,role,a,b,sha):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     all_specs={**ENTRIES,**{k:v['fde'] for k,v in CALLERS.items()},**{k:v['fde'] for k,v in PARENTS.items()}}
     for role,(a,b,_) in all_specs.items():
@@ -286,6 +361,7 @@ def analyze(data):
 
 def branch_edges(asm,start):
     """Explicit direct-branch edges of one caller, parsed from objdump text."""
+    _exact_str(asm, 'asm'); _exact_int(start, 'start')
     edges={}
     for line in asm.splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
@@ -299,6 +375,7 @@ def branch_edges(asm,start):
 
 
 def generate(binary,output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
