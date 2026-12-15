@@ -112,8 +112,56 @@ GOT_SLOTS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    if type(value) not in (str, Path):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
 class Elf:
     def __init__(self, data):
+        data = _exact_data(data)
         self.data = data
         phoff = struct.unpack_from('<Q', data, 0x20)[0]
         phentsize, phnum = struct.unpack_from('<HH', data, 0x36)
@@ -146,16 +194,19 @@ class Elf:
         self.fdes = self._load_fdes()
 
     def va2off(self, va):
+        _exact_int(va, 'va')
         for sva, soff, sfz in self.segs:
             if sva <= va < sva + sfz:
                 return soff + (va - sva)
         return None
 
     def read(self, va, n):
+        _exact_int(va, 'va'); _exact_int(n, 'n')
         o = self.va2off(va)
         return self.data[o:o + n]
 
     def u64(self, va):
+        _exact_int(va, 'va')
         return struct.unpack('<Q', self.read(va, 8))[0]
 
     def _load_fdes(self):
@@ -180,6 +231,7 @@ class Elf:
         return fdes
 
     def body_of(self, va):
+        _exact_int(va, 'va')
         import bisect
         starts = [s for s, _e in self.fdes]
         idx = bisect.bisect_right(starts, va) - 1
@@ -191,6 +243,7 @@ class Elf:
         return None
 
     def dynsym_name(self, idx):
+        _exact_int(idx, 'idx')
         _va, off, _sz = self.sections['.dynsym']
         _va2, off2, _sz2 = self.sections['.dynstr']
         st_name = struct.unpack_from('<I', self.data, off + idx * 24)[0]
@@ -207,6 +260,8 @@ def _lea_vtable_sites(elf):
 
     Exact encoding match: (48|4c) 8d /r with mod=0, rm=5. Any such
     byte pattern anywhere in .text is reported, aligned or not."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     tva, text = elf.text()
     b = np.frombuffer(text, dtype=np.uint8).astype(np.int64)
     n = len(b)
@@ -228,6 +283,8 @@ def _raw_candidate_bodies(elf):
     RIP-relative target (with 0, 4 or 8 trailing bytes) lands in
     [SCAN_LO, SCAN_HI). Candidates only: most are byte-pattern
     phantoms; the genuine set is decided by decode (objdump)."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     tva, text = elf.text()
     b = np.frombuffer(text, dtype=np.uint8).astype(np.int32)
     disp = (b[:-3] | (b[1:-2] << 8) | (b[2:-1] << 16)
@@ -251,6 +308,8 @@ def _raw_ff_census(elf):
     the decoded census: patterns may start mid-instruction. Exact
     decoded totals are recorded as packet evidence
     (census_decoded.json), not here."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     _tva, text = elf.text()
     b = np.frombuffer(text, dtype=np.uint8)
     n = len(b)
@@ -281,6 +340,7 @@ _DISP_RE = re.compile(r'\*(-?0x[0-9a-f]+)\(')
 
 
 def _objdump_range(path, start, end):
+    _exact_pathlike(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     out = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(path)],
@@ -296,6 +356,8 @@ def _objdump_range(path, start, end):
 def _decode_layer(elf, path):
     """Genuine registry references and the indirect-call inventory,
     from objdump decodes of the candidate and cluster bodies."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf'); _exact_pathlike(path, 'path')
     cand = _raw_candidate_bodies(elf)
     genuine = {}
     for s, e in sorted(elf.fdes):
@@ -341,6 +403,9 @@ def _decode_layer(elf, path):
 
 
 def analyze(data, artifact_path=None):
+    data = _exact_data(data)
+    if artifact_path is not None:
+        _exact_pathlike(artifact_path, 'artifact_path')
     elf = Elf(data)
     rec = {}
     rec['artifact'] = {
