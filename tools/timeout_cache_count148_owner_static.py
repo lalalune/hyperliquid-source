@@ -266,7 +266,69 @@ TEXT_SIZE = 0x4fd7700
 COUNT_DISPS = (0x138, 0x140, 0x148)
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_image(value, name):
+    if type(value) is not Image:
+        raise ValueError("%s is not an exact Image" % name)
+    return value
+
+
 def pt_loads(data):
+    data = _exact_data(data)
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
@@ -283,6 +345,12 @@ def pt_loads(data):
 
 
 def va2off(loads, va):
+    _exact_list(loads, 'loads'); _exact_int(va, 'va')
+    for _l in loads:
+        if type(_l) is not tuple or len(_l) != 3:
+            raise ValueError('load is not an exact 3-tuple')
+        for _v in _l:
+            _exact_int(_v, 'load field')
     for v, o, s in loads:
         if v <= va < v + s:
             return o + (va - v)
@@ -291,6 +359,7 @@ def va2off(loads, va):
 
 def rela_map(data):
     """Return ({offset: addend} for RELATIVE, {offset: name} for GLOB_DAT)."""
+    data = _exact_data(data)
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -333,6 +402,7 @@ def rela_map(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     result = {}
     result['artifact'] = {
         'bytes': len(data),
