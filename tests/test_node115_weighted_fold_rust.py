@@ -47,3 +47,33 @@ class WeightedFoldRustTests(unittest.TestCase):
             with mock.patch.object(subprocess,'check_output',side_effect=AssertionError('compiler called')):
                 with self.assertRaisesRegex(ValueError,'pinned node115 identity'):subject.build(bad,root/'rustc',root/'out')
             self.assertFalse((root/'out').exists())
+
+
+
+class Node115WeightedFoldRustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_weighted_fold_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class FakeMem:
+            def __init__(self):
+                self.mem = bytearray(64)
+        with self.assertRaises(ValueError):
+            tool.need("false", "x")
+        with self.assertRaises(ValueError):
+            tool.sha("x")
+        with self.assertRaises(ValueError):
+            tool.model(True, 10, [1], [])
+        with self.assertRaises(ValueError):
+            tool.model(1, 10, "ab", [])
+        with self.assertRaises(ValueError):
+            tool.put(FakeMem(), True, 8, 5)
+        fake = FakeMem()
+        tool.put(fake, 0, 8, 5)
+        self.assertEqual(list(fake.mem[:8]), [5, 0, 0, 0, 0, 0, 0, 0])
+        self.assertEqual(tool.model(1, 10, [1], []), "1")
+        self.assertEqual(tool.sha(b"x")[:8], "2d711642")
+        tool._exact_tables()
