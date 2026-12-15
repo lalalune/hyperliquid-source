@@ -23,7 +23,37 @@ DIRECT={0x4770fe7:0x4774c50,0x477106e:0x5ce5310,0x47710c6:0x47707a0,0x47710ce:0x
 U64=(1<<64)-1
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -32,6 +62,7 @@ def read(data,va,n):
 
 
 def parameters(data):
+    data = _exact_data(data)
     for va,raw in [(0x47710fe,'48c1e8'),(0x4771128,'4d01e4'),(0x4770f62,'498b47'),
                    (0x4770f70,'a8'),(0x4770f78,'4883f8'),(0x4770f82,'488d48'),
                    (0x4770f86,'f0490fb14f'),(0x4771145,'4c8960')]:
@@ -49,6 +80,8 @@ def parameters(data):
 
 def guard_passes(p,capacity):
     """Projection of the captured SHR/JNE guard, not target execution."""
+    _exact_dict(p, 'p'); _exact_int(capacity, 'capacity')
+    _exact_int(p.get('capacity_shift'), 'capacity_shift')
     if not 0<=capacity<=U64 or not 0<=p['capacity_shift']<64:
         raise ValueError('outside static u64 guard domain')
     return capacity>>p['capacity_shift']==0
@@ -56,6 +89,8 @@ def guard_passes(p,capacity):
 
 def attempt_projection(p,word):
     """Local bit predicates and proposed update, conditional on a winning CAS."""
+    _exact_dict(p, 'p'); _exact_int(word, 'word')
+    _exact_int(p.get('closed_mask'), 'closed_mask'); _exact_int(p.get('threshold'), 'threshold'); _exact_int(p.get('delta'), 'delta')
     if not 0<=word<=U64:
         raise ValueError('outside static state-word domain')
     if word&p['closed_mask']:
@@ -66,6 +101,7 @@ def attempt_projection(p,word):
 
 
 def analyze(data):
+    data = _exact_data(data)
     p=parameters(data)
     if p!={'capacity_shift':61,'state_read_offset':48,'state_init_offset':48,'cas_offset':48,'closed_mask':1,'threshold':2,'delta':-2}:
         raise ValueError('permit guard/encoding/step relation changed')
@@ -124,6 +160,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
