@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -67,6 +68,31 @@ class StorageWarm115(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 self.assertNotEqual(self.image.code(va, 1)[0], byte)
                 self.assertTrue(self.detected(override={va: byte}))
+
+
+
+class Re11StorageWarm115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_storage_warm115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.cap_to_buckets(True)
+        with self.assertRaises(ValueError):
+            tool.grow_cap(True)
+        with self.assertRaises(ValueError):
+            tool.event_text('ab')
+        with self.assertRaises(ValueError):
+            tool.key_limbs(True)
+        self.assertEqual(tool.cap_to_buckets(16), 32)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
