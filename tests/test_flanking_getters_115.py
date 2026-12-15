@@ -150,6 +150,41 @@ def test_packet_records_present():
         assert (PACKET_DIR / name).exists()
 
 
+def test_exact_shapes_refused_before_callees():
+    class Fabricating(dict):
+        pass
+
+    class LyingList(list):
+        pass
+
+    calls = []
+    obj = {"vptr": {"slot478": lambda o: calls.append(o) or 7}}
+    for make in (
+            lambda: virtual_getter(LyingList([None]), obj),
+            lambda: virtual_getter([None], Fabricating(obj)),
+            lambda: virtual_getter([None], {"vptr": Fabricating(
+                {"slot478": lambda o: 7})}),
+            lambda: virtual_getter([None], {"vptr": {"slot478": None}}),
+            lambda: delegating_getter(Fabricating(
+                {"field788": {"field28": 1}}), [None], lambda s: 1),
+            lambda: delegating_getter({"field788": Fabricating(
+                {"field28": 1})}, [None], lambda s: 1),
+            lambda: delegating_getter({"field788": {"field28": 1}},
+                                      [None], None),
+            lambda: refresh_field_getter([None], Fabricating(
+                {"field700": 1, "field1440": 2}), lambda a: None),
+            lambda: refresh_field_getter([None],
+                                         {"field700": 1, "field1440": 2},
+                                         None)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    assert calls == []
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
