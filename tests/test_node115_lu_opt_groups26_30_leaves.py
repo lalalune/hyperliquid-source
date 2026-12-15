@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -126,6 +127,39 @@ def main():
 
     print("%d passed, %d failed" % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuOptGroups2630LeavesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_opt_groups26_30_leaves.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.ok('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.ok(True, 123)
+        with self.assertRaises(ValueError):
+            tool.strict_lines(123)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame('x')
+        with self.assertRaises(ValueError):
+            tool.parse_rela('x')
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'start': True, 'end': 2}]}, [])
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': [True, '0x20']}]}, [])
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({}, ())
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
