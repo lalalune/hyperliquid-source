@@ -6,6 +6,7 @@ RE-001-object-teardown-56f50-115/verify.py does exactly that.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from object_teardown_56f50_115 import teardown
@@ -246,3 +247,23 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     assert ops[0] == ("member_call", "obj+0x1f0", 0x5F3C850)
     assert ("dispose_string", "obj+0x68[0]", "short") in ops
     assert ops[-1] == ("plain_return",)
+
+
+
+class ObjectTeardown56f50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'object_teardown_56f50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._bool(123, True)
+        with self.assertRaises(ValueError):
+            tool._buffer("b", {"begin": True, "size": 8}, "false")
+        with self.assertRaises(ValueError):
+            tool._dispose_string("o", None, "ops")
+        with self.assertRaises(ValueError):
+            tool.teardown("x")
+        tool._exact_tables()
