@@ -1,6 +1,7 @@
 import json
 import math
 import pathlib
+import os
 import sys
 import unittest
 
@@ -417,6 +418,41 @@ class FlawTests(Shared):
                 self.assertIsNone(T.check(harness, case))
                 count += 1
         self.assertGreater(count, 40)
+
+
+
+class OrderPriceShape115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'order_price_shape_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.fdiv(1, 2)
+        with self.assertRaises(ValueError):
+            tool.sse_arith("pow", tool.to_bits(2.0), tool.to_bits(3.0))
+        with self.assertRaises(ValueError):
+            tool.round_away(1)
+        with self.assertRaises(ValueError):
+            tool.u64_float(True)
+        with self.assertRaises(ValueError):
+            tool.saturate("1")
+        with self.assertRaises(ValueError):
+            tool.spread("abc", 2)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.tsv("ab")
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.tsv([("a", "b")]), "a\tb\n")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
