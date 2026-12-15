@@ -212,5 +212,43 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
         self.assertFalse(output.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import field1_5_varint_reader_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m.pin(LyingBytes(b'x'), 0, b'x', 'm'),
+                     lambda: m.pin(b'x', True, b'x', 'm'),
+                     lambda: m.pin(b'x', 0, LyingBytes(b'x'), 'm'),
+                     lambda: m.pin(b'x', 0, b'x', AliasStr('m')),
+                     lambda: m.copy_semantics(LyingBytes(b'x'), 'r', 0, 0),
+                     lambda: m.copy_semantics(b'x', AliasStr('r'), 0, 0),
+                     lambda: m.copy_semantics(b'x', 'r', True, 0),
+                     lambda: m.copy_semantics(b'x', 'r', 0, 0.0),
+                     lambda: m.slow_semantics('x'),
+                     lambda: m.fast_marker_outcome(True),
+                     lambda: m.fast_marker_outcome(256),
+                     lambda: m.fast_marker_outcome(251.0),
+                     lambda: m.slow_outcome(True, 1),
+                     lambda: m.slow_outcome(253, True),
+                     lambda: m.slow_outcome(253, 5.0),
+                     lambda: m.census(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.fast_marker_outcome(251)['consumed'], 3)
+        self.assertEqual(m.fast_marker_outcome(254)['field1'], 5)
+        self.assertEqual(m.slow_outcome(253, 5),
+                         {'outcome': 'need', 'additional': 4, 'consumed': 1})
+        self.assertIsNone(m.pin(b'x', 0, b'x', 'm'))
+
+
 if __name__ == '__main__':
     unittest.main()
