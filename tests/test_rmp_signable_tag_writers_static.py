@@ -148,5 +148,43 @@ class RmpSignableTagWritersTests(unittest.TestCase):
             writers.analyze(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = writers
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations('x'),
+                     lambda: m.dynsym_name(b'x', True),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '78', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('78'), 'w'),
+                     lambda: m._call_target(b'\xe8\x01\x00\x00\x00', 0, True),
+                     lambda: m._slot_target(b'\xff\x15\x01\x00\x00\x00', 0, 1.0),
+                     lambda: m._lea_target(b'\x48\x8d\x05\x01\x00\x00\x00', 0, 0, True),
+                     lambda: m.call_census(b'x', AliasDict({'b2': 0})),
+                     lambda: m.call_census(b'x', {'b2': True}),
+                     lambda: m.slot_census(b'x', True),
+                     lambda: m.store_census32(b'x', 0, 3, [0x88]),
+                     lambda: m.store_census32(b'x', 0, True, (0x88,)),
+                     lambda: m.store_census32(b'x', 0, 3, (True,)),
+                     lambda: m._imm32(LyingBytes(b'\x01\x00\x00\x00'), 0, 0),
+                     lambda: m._le_bytes(True, 4),
+                     lambda: m._le_bytes(1, 4.0),
+                     lambda: m.analyze('x'),
+                     lambda: m.executable(AliasStr('readelf'), []),
+                     lambda: m.executable('readelf', ('-wf',)),
+                     lambda: m.executable('readelf', [], marker=AliasStr('FDE')),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._le_bytes(0x61, 1), b'a')
+        self.assertEqual(m._call_target(b'\xe8\x01\x00\x00\x00', 0x1000, 0x1000), 0x1006)
+        self.assertEqual(m._slot_target(b'\xff\x15\x01\x00\x00\x00', 0x1000, 0x1000), 0x1007)
+        self.assertEqual(m._imm32(b'\x01\x00\x00\x00', 0x1000, 0x1000), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
