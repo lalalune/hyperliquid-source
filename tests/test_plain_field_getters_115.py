@@ -157,6 +157,28 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+
+def test_out_must_be_one_element_list():
+    # ``out`` is documented as a one-element list: a dict, a longer
+    # list or a bytearray must refuse instead of silently taking
+    # the store (at key 0 / beside a stale slot / truncated to a
+    # byte), and empty/tuple outs raise the same ValueError.
+    getters = (getter_a, getter_b, getter_c, getter_d, getter_e,
+               getter_f)
+    for getter in getters:
+        for bad in ({}, [None, None], bytearray(1), [], (None,)):
+            try:
+                getter(_outer(), bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    f"malformed out accepted: {bad!r}")
+        out = [None]
+        assert getter(_outer(), out) == 1
+        assert type(out[0]) is int
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -168,6 +190,7 @@ TESTS = [
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
     test_packet_checks,
+    test_out_must_be_one_element_list,
 ]
 
 
