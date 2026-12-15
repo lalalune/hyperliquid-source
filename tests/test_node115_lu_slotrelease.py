@@ -187,5 +187,24 @@ class SlotReleaseTests(unittest.TestCase):
         self.assertIn("63b0920", movups[0])
 
 
+
+class Node115LuSlotreleaseExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_slotrelease.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.text_off(True)
+        with self.assertRaises(ValueError):
+            tool.text_off(1.5)
+        self.assertEqual(tool.text_off(0x2000), 0x1000)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
