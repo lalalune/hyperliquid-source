@@ -72,6 +72,15 @@ SITES = (
 
 
 def arms(rule, byte):
+    # The byte is the Option tag the decoder writes: 0 and 1 for
+    # Some((h, false)) / Some((h, true)), 2 for None. Read it and the
+    # site rule exactly: an unknown rule used to fall into the
+    # false arm, and a byte outside 0..2 (3, -1, True) armed sites
+    # no decoded value can arm.
+    if rule not in ('Some((h, true))', 'Some((h, false))'):
+        raise ValueError(f'unknown arm rule: {rule!r}')
+    if type(byte) is not int or byte not in (0, 1, 2):
+        raise ValueError(f'field i byte must be 0, 1 or 2: {byte!r}')
     return bool(byte & 1) if rule == 'Some((h, true))' else byte == 0
 
 
