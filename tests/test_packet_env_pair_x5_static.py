@@ -150,5 +150,39 @@ class PacketEnvPairX5StaticTest(unittest.TestCase):
                             '0x5cf5100')
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasDict(dict):
+            pass
+
+        m = subject
+        for make in (lambda: m.hx(True),
+                     lambda: m.hx(1.0),
+                     lambda: m.parse_loads('x'),
+                     lambda: m.parse_loads(LyingBytes(bytes(64))),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, 'x', 1),
+                     lambda: m.read(0, b'x', True),
+                     lambda: m.sections(LyingBytes(b'x')),
+                     lambda: m.identity('x'),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.direct_branch_hits(b'x', True),
+                     lambda: m.direct_branch_hits(LyingBytes(b'x'), 0),
+                     lambda: m.stored_copies(b'x', 1.0),
+                     lambda: m.reference_audit('x'),
+                     lambda: m.build_records(LyingBytes(b'x')),
+                     lambda: m.canonical([]),
+                     lambda: m.canonical(AliasDict())):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.hx(0x5cf6e80), '0x5cf6e80')
+        self.assertEqual(m.identity(bytes(3))['size'], 3)
+        self.assertEqual(m.canonical({'a': 1}), '{\n "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
