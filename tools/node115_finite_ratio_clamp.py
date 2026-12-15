@@ -384,6 +384,7 @@ def model(numerator, divisor, epsilon=EPS):
     """Independent value model, not an instruction emulator or target execution."""
     require(all(type(v) is int and 0 <= v < (1 << 64) for v in (numerator, divisor)),
             'expected binary64 bit patterns')
+    require(type(epsilon) is int, 'expected exact epsilon')
     if (numerator & ABS) >= INF or (divisor & ABS) >= INF:
         return {'status': 0, 'xmm0_bits': numerator, 'division_reached': False}
     x = numerator
