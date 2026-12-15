@@ -7,6 +7,7 @@ and packet files only; they never execute the node.
 """
 import hashlib
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -71,6 +72,29 @@ class TestQtableSlot8(unittest.TestCase):
             self.assertIn("slot8_wake.hex", r.stdout + r.stderr)
         finally:
             (PACKET / "slot8_wake.hex").write_text(src)
+
+
+
+class Node115LuQtableSlot8ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_qtable_slot8.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.digest(123)
+        with self.assertRaises(ValueError):
+            tool.digest(b'/tmp/x')
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False) as fh:
+            fh.write(b'abc')
+            name = fh.name
+        self.assertEqual(tool.digest(name)[:8], 'ba7816bf')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
