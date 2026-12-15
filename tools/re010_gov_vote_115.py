@@ -439,7 +439,8 @@ def to_signed32(x):
 
 
 def cursor_cmp(a, b):
-    require(len(a) == 3 and len(b) == 3, 'cursor must have three components')
+    require(type(a) is tuple and type(b) is tuple and len(a) == 3 and len(b) == 3,
+            'cursor must have three components')
     aa = (to_signed32(a[0]), a[1], a[2])
     bb = (to_signed32(b[0]), b[1], b[2])
     for value in aa[1:] + bb[1:]:
@@ -452,6 +453,7 @@ def updated_cursor(previous, candidate):
 
 
 def checked_sum(values):
+    require(type(values) in (list, tuple), 'amounts must be an exact list or tuple')
     total = 0
     for n in values:
         require(type(n) is int and 0 <= n < 1 << 64, 'amount is not u64')
@@ -463,6 +465,9 @@ def checked_sum(values):
 
 def effective_amount(amount, now, locked_until):
     require(type(amount) is int and 0 <= amount < 1 << 64, 'amount is not u64')
+    cursor_cmp(now, now)
+    if locked_until is not None:
+        cursor_cmp(locked_until, locked_until)
     if locked_until is None or locked_until[0] == 0 or cursor_cmp(now, locked_until) >= 0:
         return amount, 'clear_or_absent'
     if amount >> 62:
@@ -484,6 +489,9 @@ def signature_selector(value):
 
 def validation_prefix(chain_equal, control_bit, nonce_equal, control_word_zero):
     """Model only the four ordered comparisons, not cryptographic verification."""
+    require(all(type(value) is bool for value in
+                (chain_equal, control_bit, nonce_equal, control_word_zero)),
+            'validation predicates must be exact booleans')
     if not chain_equal:
         return 0x93
     if control_bit:
@@ -497,6 +505,8 @@ def validation_prefix(chain_equal, control_bit, nonce_equal, control_word_zero):
 
 def vote_decision(proposal, now, deadline, duplicate, amounts, locked_until=None):
     """Synthetic model of selected ordered normal-return checks, not execution."""
+    require(type(proposal) is bool and type(duplicate) is bool,
+            'vote predicates must be exact booleans')
     if not proposal:
         return 0x114, None
     if cursor_cmp(now, deadline) > 0:
