@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -87,6 +88,29 @@ class Journal115(unittest.TestCase):
         c = dict(c, logs=[{"cap": 3, "ptr": 0x1000, "data": 7, "len": 9, "fill": bytes(0x50)}] * 2, ck=(1, 0, 0))
         ev, state = j.model_revert(c)
         self.assertEqual((ev, state["nlogs"]), ([("dealloc", 0x1000, 96, 0), ("drop", 1, 7, 9)], 1))
+
+
+
+class Re11Journal115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_journal115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.layout(True, [], [], [])
+        with self.assertRaises(ValueError):
+            tool.log_view('ab')
+        with self.assertRaises(ValueError):
+            tool.wtag(True)
+        with self.assertRaises(ValueError):
+            tool.rand_raw(123)
+        self.assertEqual(tool.wtag(1), '0x1')
+        self.assertEqual(len(tool.layout(1, [], [], [])), 3)
+        self.assertEqual(tool.log_view({'logs': []}), [])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
