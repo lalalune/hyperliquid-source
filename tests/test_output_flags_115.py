@@ -1,4 +1,5 @@
 """Node #115 output command-line flags and the setter's struct bytes. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,36 @@ class OutputFlagsTests(unittest.TestCase):
     def test_subcommand_tag_rejected(self):
         # mov qword [rbx], 3 -> 4
         self._rejects(self._patch(0x56551ef + 3, b'\x04'))
+
+
+
+class OutputFlags115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'output_flags_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.render({1: "x"})
+        with self.assertRaises(ValueError):
+            tool.fixed(b"", 0, 123)
+        with self.assertRaises(ValueError):
+            tool.read_va(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool.rip_target(b"", 0, "ab", 2)
+        with self.assertRaises(ValueError):
+            tool.bind("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.render({"a": [1, True, None]}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null\n  ]\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
