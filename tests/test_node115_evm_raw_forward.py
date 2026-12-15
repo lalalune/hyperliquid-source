@@ -325,5 +325,23 @@ class StaticForwardEvidenceTests(unittest.TestCase):
             self.assertEqual(selectors[3]['selected_case'], 'mainnet_endpoint')
 
 
+
+class Node115EvmRawForwardExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = m
+        table = tool.hex_lookup()
+        with self.assertRaises(ValueError):
+            tool.decode_hex(type('B', (bytes,), {})(b'00'), table)
+        with self.assertRaises(ValueError):
+            tool.vector_invalid(True, 0, [bytes(16)] * 5)
+        with self.assertRaises(ValueError):
+            tool.array_delimiter_case('false', b']', 0x100002600)
+        with self.assertRaises(ValueError):
+            tool.within_pinned(True, 1)
+        with self.assertRaises(ValueError):
+            tool.check_digest(b'', type('S', (str,), {})('x'))
+        self.assertEqual(tool.decode_hex(b'00', table), ('ok', b'\x00', None))
+
+
 if __name__ == '__main__':
     unittest.main()
