@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 WT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -168,6 +169,67 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuBintableinitCallerWalk18rsp2sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        import re
+        import struct
+        src = open(os.path.join(WT, 'tools', 'node115_lu_bintableinit_caller_walk_18rsp_2sites.py')).read()
+        keep = [x for x in ast.parse(src).body
+                if isinstance(x, ast.FunctionDef)
+                and (x.name in ('check', 'num', 'toff', 'parse_line',
+                                'jump_target', 'has', 'uleb', 'sleb',
+                                'enc_val', 'entry_range', 'collect')
+                     or x.name.startswith('_exact'))]
+        class _PriorCorpus:
+            @staticmethod
+            def parse_range(r):
+                if isinstance(r, str) and '..' in r:
+                    a, b = r.split('..')
+                    return (int(a, 16), int(b, 16))
+                return None
+        ns = {'PASS': 0, 'FAIL': 0, 'FAILURES': [], 're': re,
+              'struct': struct, 'prior_corpus': _PriorCorpus,
+              'SKIP_KEYS': ('census', 'cited', 'survey', 'callers',
+                            'largest_caller_fde'),
+              'RANGELIKE': ('range', 'fde_range', 'address_range', 'start',
+                            'start_va', 'address'),
+              'by_addr': {0x1000: ('mov', '%r12,%rdi')},
+              'data': b'\x00' * 64}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        with self.assertRaises(ValueError):
+            ns['check']('x', 'false')
+        with self.assertRaises(ValueError):
+            ns['num'](True)
+        with self.assertRaises(ValueError):
+            ns['num'](1.9)
+        with self.assertRaises(ValueError):
+            ns['toff'](True)
+        with self.assertRaises(ValueError):
+            ns['parse_line'](b' 1000:\taa\tmov')
+        with self.assertRaises(ValueError):
+            ns['jump_target'](b'1000')
+        with self.assertRaises(ValueError):
+            ns['has'](True, 'mov')
+        with self.assertRaises(ValueError):
+            ns['has'](0x1000, b'mov')
+        with self.assertRaises(ValueError):
+            ns['uleb']('\x01', 0)
+        with self.assertRaises(ValueError):
+            ns['uleb'](b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, (), [])
+        self.assertEqual(ns['num']('10'), 16)
+        self.assertEqual(
+            ns['parse_line'](' 1000:\taa\tmov %r12'),
+            (0x1000, 'mov', '%r12'))
+        self.assertTrue(ns['has'](0x1000, 'mov', '%r12'))
+        out = []
+        ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, out, [])
+        self.assertEqual(out, [(16, 32)])
 
 
 if __name__ == "__main__":
