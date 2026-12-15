@@ -389,5 +389,109 @@ class SyntheticSemantics(unittest.TestCase):
                 self.assertNotEqual(flag, 0)
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    SECS = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 128},
+            {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0x2000, 'offset': 128, 'size': 48},
+            {'name': '.dynsym', 'type': 11, 'flags': 2, 'address': 0x2100, 'offset': 176, 'size': 48},
+            {'name': '.dynstr', 'type': 3, 'flags': 2, 'address': 0x2200, 'offset': 224, 'size': 32},
+            {'name': '.gcc_except_table', 'type': 1, 'flags': 2, 'address': 0x3000, 'offset': 256, 'size': 32},
+            {'name': '.rodata', 'type': 1, 'flags': 2, 'address': 0x4000, 'offset': 288, 'size': 64}]
+
+    @classmethod
+    def setUpClass(cls):
+        d = bytearray(512)
+        d[0:5] = b'\xe8' + struct.pack('<i', 0x2000 - 0x1005)
+        d[128:152] = struct.pack('<QQq', 0x2000, 8, 0x1234)
+        d[152:176] = struct.pack('<QQq', 0x2008, (1 << 32) | 6, 0)
+        d[200:204] = struct.pack('<I', 1)
+        d[224:232] = b'\x00memcpy\x00'
+        d[256:264] = bytes.fromhex('ffff010400050100')
+        d[288:312] = struct.pack('<QQII', 0, 20, 123, 37)
+        d[312:332] = b'l1/src/abci/state.rs'
+        cls.DATA = bytes(d)
+        cls.WANTED = {0x2000: (8, 0x1234), 0x2008: (6, 'memcpy')}
+
+    def test_genuine_records_still_pass(self):
+        self.assertEqual(evidence.mapping(self.SECS, 0x1000, 4, True)[1], 0)
+        self.assertEqual(evidence.read_va(self.DATA, self.SECS, 0x1000, 5), self.DATA[:5])
+        self.assertEqual(evidence.branch_bytes(self.DATA[:5], 0x1000, 'call', 0x2000), (5, 0x2000))
+        rows = evidence.lsda_rows(self.DATA, 256, 264, {'start': 0x1000, 'end': 0x1020})
+        self.assertEqual(rows[0]['end'], 0x1005)
+        rel = evidence.relocations(self.DATA, self.SECS, self.WANTED)
+        self.assertEqual(rel[0x2008]['symbol_name'], 'memcpy')
+        loc = evidence.location(self.DATA, self.SECS, {0x4000: {'type': 8, 'addend': hex(0x4018)}}, 0x4000, 123, 37)
+        self.assertEqual(loc['line'], 123)
+        values = {label: expected for label, _va, _prefix, _fmt, expected in evidence.OPERANDS}
+        self.assertGreater(len(evidence.key_flow(values)), 5)
+        self.assertEqual(evidence.tsv(('a', 'b'), [('x', 1)]), b'a\tb\nx\t1\n')
+
+    def test_alias_records_are_refused(self):
+        with self.assertRaises(ValueError):
+            evidence.identity(bytearray(b'x'), evidence.hashlib.sha256(b'x').hexdigest())
+        with self.assertRaises(ValueError):
+            evidence.mapping(self.SECS, 0x1000, True)
+        with self.assertRaises(ValueError):
+            evidence.mapping(self.SECS, 0x1000, 1, executable=1)
+        with self.assertRaises(ValueError):
+            evidence.read_va(bytearray(self.DATA), self.SECS, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            evidence.checked_body(bytearray(b'ab'), evidence.hashlib.sha256(b'ab').hexdigest())
+        with self.assertRaises(ValueError):
+            evidence.branch_bytes(bytearray(self.DATA[:5]), 0x1000, 'call')
+        with self.assertRaises(ValueError):
+            evidence.lsda_rows(bytearray(self.DATA), 256, 264, {'start': 0x1000, 'end': 0x1020})
+        with self.assertRaises(ValueError):
+            evidence.relocations(self.DATA, self.SECS, {0x2000: (8.0, 0x1234), 0x2008: (6, 'memcpy')})
+        with self.assertRaises(ValueError):
+            evidence.project_span(0, 100, 10, 2.0, 2)
+
+    def test_malformed_records_refuse_cleanly(self):
+        cases = [
+            lambda: evidence.section_named([{'name': '.text'}], '.text'),
+            lambda: evidence.mapping([{'name': '.text', 'type': 1, 'address': 0x1000, 'offset': 0, 'size': 8}], 0x1000, 1, executable=True),
+            lambda: evidence.key_flow({}),
+            lambda: evidence.operand_bytes(b'\x48\x8b\x05\x01\x00\x00\x00', '488b05', 'z'),
+            lambda: evidence.lsda_rows(self.DATA, 256, 264, {'start': 0x1000}),
+            lambda: evidence.relocations(self.DATA, [dict(s, offset=1000) if s['name'] == '.rela.dyn' else s for s in self.SECS], self.WANTED),
+            lambda: evidence.location(self.DATA, self.SECS, {0x4000: {'type': 8, 'addend': 0x4018}}, 0x4000, 123, 37),
+            lambda: evidence.encoded_json({'a': b'x'}),
+        ]
+        for case in cases:
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                case()
+
+    def test_serializer_exactness(self):
+        with self.assertRaises(ValueError):
+            evidence.tsv('ab', [('x', 1)])
+        with self.assertRaises(ValueError):
+            evidence.tsv(('a',), [(1.5,)])
+        with self.assertRaises(ValueError):
+            evidence.tsv(('a',), [(None,)])
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({'a': float('nan')})
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({1: 'x'})
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({'a': (1, 2)})
+
+    def test_delegated_records_are_validated(self):
+        from unittest.mock import patch
+        with patch.object(evidence, 'identity', lambda data, expected=None: None), \
+             patch.object(evidence.elf_index, 'unwind_index', lambda data: (self.SECS, [{'fde': 1}])), \
+             patch.object(evidence.fde_extents, 'eh_frame_records', lambda data, secs=None: ({}, [])):
+            with self.assertRaises(ValueError):
+                evidence.extract(self.DATA)
+        with patch.object(evidence, 'identity', lambda data, expected=None: None), \
+             patch.object(evidence.elf_index, 'unwind_index', lambda data: (self.SECS, [{'start': 1, 'fde': 2}, {'start': 1, 'fde': 3}])), \
+             patch.object(evidence.fde_extents, 'eh_frame_records', lambda data, secs=None: ({}, [])):
+            with self.assertRaises(ValueError):
+                evidence.extract(self.DATA)
+        with patch.object(evidence, 'extract', lambda data: {'a.txt': b'x'}):
+            with self.assertRaises(ValueError):
+                evidence.generate(self.DATA, 'outstr')
+
 if __name__ == '__main__':
     unittest.main()
