@@ -172,8 +172,8 @@ def ctor_fields(moved_clock, moved_stats):
         (0x10, 0),
         (0x18, 0),
         (0x30, 0),
-        (0x28, moved_clock),
-        (0x30, moved_stats),
+        (0x28, _exact(moved_clock, "moved clock")),
+        (0x30, _exact(moved_stats, "moved stats")),
     ]
 
 
@@ -198,7 +198,10 @@ def allocator_return(posix_error, out_ptr):
     0x60d5d89 tests %eax,%eax: the posix_memalign return code is
     read at dword width, so bits above bit 31 never reach the test.
     """
-    return out_ptr if _exact(posix_error, "posix error", MASK32) == 0 else None
+    if _exact(posix_error, "posix error", MASK32) != 0:
+        # The out pointer is unread on the error arm.
+        return None
+    return _exact(out_ptr, "out pointer")
 
 
 def destroyer_skips(slot0):
