@@ -205,5 +205,51 @@ class AuthenticatedCacheReadbackTest(unittest.TestCase):
             readback.authenticate(mutate(self.capture, 0x298A490, 0x54))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        value = readback.word_value('W0', None)
+        for make in (lambda: readback.hx(True),
+                     lambda: readback.hx(1.0),
+                     lambda: readback.sections(LyingBytes(b'x')),
+                     lambda: readback.relocations(b'x', LyingList()),
+                     lambda: readback.rip_census('x', []),
+                     lambda: readback.movabs_census(b'x', ()),
+                     lambda: readback.direct_call_census(b'x', [], True),
+                     lambda: readback.split_operands(AliasStr('rax, rbx')),
+                     lambda: readback.parse_memory(b'[rax]'),
+                     lambda: readback.parse_operand(AliasStr('rax')),
+                     lambda: readback.word_value(AliasStr('W0'), None),
+                     lambda: readback.word_value('W0', True),
+                     lambda: readback.mapped_bits(list(value), 0x200, 64),
+                     lambda: readback.mapped_bits(value, True, 64),
+                     lambda: readback.mapped_bits(value, 0x200, 64.0),
+                     lambda: readback.mapped_bits(
+                         ('W0', 0, Alias(0), readback.FULL64), 0x200, 64),
+                     lambda: readback.body_sha256(b'x', [], True, 1),
+                     lambda: readback.analyse(LyingBytes(b'x')),
+                     lambda: readback.authenticate('x'),
+                     lambda: readback.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(readback.hx(0x64DFA60), '0x64dfa60')
+        self.assertEqual(readback.split_operands('rax, [rbx+0x8]'),
+                         ['rax', '[rbx+0x8]'])
+        self.assertEqual(readback.parse_operand('rax')[0], 'reg')
+        self.assertEqual(readback.mapped_bits(value, 0x200, 64), [9])
+
+
 if __name__ == "__main__":
     unittest.main()
