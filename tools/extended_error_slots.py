@@ -128,15 +128,27 @@ def read(data: bytes, va: int, size: int) -> bytes:
     raise ValueError(f"unmapped read at {hx(va)}")
 
 
+def _only_section(data: bytes, name: str) -> dict:
+    # A name-keyed dict is last-wins and a next() lookup is first-match;
+    # either would silently decide which section's bytes the census
+    # reads when the name is duplicated.
+    matches = [s for s in sections(data) if s["name"] == name]
+    require(len(matches) == 1, f"expected exactly one {name} section")
+    return matches[0]
+
+
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
     mapping: dict[int, int] = {}
     for name in (".rela.dyn", ".rela.plt"):
-        rela = secs[name]
+        rela = _only_section(data, name)
+        require(rela["type"] == 4, f"{name} is not an SHT_RELA section")
+        require(rela["size"] % 24 == 0, f"truncated {name} record")
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
             if info & 0xFFFFFFFF == 8:  # RELATIVE
+                require(addr not in mapping,
+                        f"duplicate relocation slot {hx(addr)}")
                 mapping[addr] = addend
     return mapping
 
@@ -244,7 +256,7 @@ def census(data: bytes, rel: dict, fdes: dict) -> dict:
     for addr, addend in rel.items():
         if addend in shims:
             slot_of.setdefault(addend, []).append(addr)
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _only_section(data, ".text")
     sane: list[int] = []
     for shim, slots in slot_of.items():
         for slot in slots:
