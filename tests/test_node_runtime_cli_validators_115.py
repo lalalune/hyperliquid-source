@@ -1,5 +1,6 @@
 import hashlib
 import random
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -250,6 +251,31 @@ class EmulatorTests(unittest.TestCase):
 
 
 M64_MINUS_1 = t.M64
+
+
+class NodeRuntimeCliValidators115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_runtime_cli_validators_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.model_u64("12")
+        with self.assertRaises(ValueError):
+            tool.parse_ipv4("1.2.3.4")
+        with self.assertRaises(ValueError):
+            tool.model_bool("true")
+        with self.assertRaises(ValueError):
+            tool.model_dispatch("nope")
+        with self.assertRaises(ValueError):
+            tool.model_wrapper("addr_val", b"x", 0, "false", b"bad", "false")
+        self.assertEqual(tool.model_u64(b"+12"), ("ok",))
+        self.assertEqual(tool.model_ip(b"1.2.3.4"), ("ok",))
+        self.assertEqual(tool.model_bool(b"true"), ("ok",))
+        tool._exact_tables()
+
 
 if __name__ == '__main__':
     unittest.main()
