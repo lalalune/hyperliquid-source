@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import random
+import os
 import sys
 import unittest
 
@@ -173,6 +174,36 @@ class SpotScaleSelect1310Tests(unittest.TestCase):
             subject.check_body(self.body[:-1])
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_helper_body(self.hbody[:-1])
+
+
+
+class SpotScaleSelect1310115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spot_scale_select_1310_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.cascade_transcribed(True)
+        with self.assertRaises(ValueError):
+            tool.pow10_transcribed(True)
+        with self.assertRaises(ValueError):
+            tool.subject_model(True, 1000, 0, 1, 5, 2, 5)
+        with self.assertRaises(ValueError):
+            tool.helper_model(True, 5, 0, 1, 7)
+        with self.assertRaises(ValueError):
+            tool.produce('ab')
+        with self.assertRaises(ValueError):
+            tool.canonical_export('ab')
+        with self.assertRaises(ValueError):
+            tool.check_body('ab')
+        self.assertEqual(tool.cascade_transcribed(100000), 10)
+        self.assertEqual(tool.pow10_transcribed(3), ('value', 1000))
+        self.assertEqual(tool.subject_model(0, 1000, 0, 1, 5, 2, 5), ('return', 1))
+        self.assertEqual(tool.helper_model(0, 5, 7, 1, 7), ('return', 1000))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
