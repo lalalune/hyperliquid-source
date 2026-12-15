@@ -64,8 +64,22 @@ def read(data,va,n):
     return o,bytes(data[o:o+n])
 
 
+def _only_section(data,name):
+    # A next() lookup is first-match; it would silently decide
+    # which section's bytes the census reads when the name is
+    # duplicated, and raise StopIteration when it is missing.
+    matches=[s for s in sections(data) if s['name']==name]
+    if len(matches)!=1:
+        raise ValueError(f'expected exactly one {name} section')
+    return matches[0]
+
+
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_only_section(data,'.rela.dyn')
+    if sec['type']!=4:
+        raise ValueError('.rela.dyn is not an SHT_RELA section')
+    if sec['size']%24:
+        raise ValueError('truncated relocation record')
     by_offset={}
     accessor_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -186,7 +200,9 @@ def descriptor_entries(data,by_offset):
 
 
 def direct_callers(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_only_section(data,'.text')
+    if text['type']==8:
+        raise ValueError('.text is an SHT_NOBITS section')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
     while index!=-1:
