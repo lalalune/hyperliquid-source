@@ -95,3 +95,24 @@ class NonceRingRustTests(unittest.TestCase):
         self.assertTrue(all(c['rejected'] for c in actual['compiled_source_controls']))
 
 if __name__=='__main__':unittest.main()
+
+
+
+class NonceRingRustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'nonce_ring_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.bind_native(123)
+        with self.assertRaises(ValueError):
+            tool.evaluate(None, [1], 0, 1)
+        with self.assertRaises(ValueError):
+            tool.evaluate(None, {0: 1, 1: 2}, 0, 2)
+        self.assertEqual(next(tool.fixtures()), ("exhaustive", (), 0, 0))
+        tool._exact_tables()
