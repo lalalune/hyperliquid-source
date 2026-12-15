@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -149,6 +150,38 @@ class Evidence(unittest.TestCase):
             self.assertEqual(summary["controls_live"], summary["controls_detected"])
             for p in sorted(out.iterdir()):
                 self.assertEqual(p.read_bytes(), (WORK / p.name).read_bytes(), p.name)
+
+
+
+class Re009StateExportNilStruct115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're009_state_export_nil_struct_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.lower('AB')
+        with self.assertRaises(ValueError):
+            tool.compare(1, 1)
+        with self.assertRaises(ValueError):
+            tool.make_case('nil', True)
+        with self.assertRaises(ValueError):
+            tool.make_case(123, 1)
+        with self.assertRaises(ValueError):
+            tool.coverage('ab', set())
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        self.assertEqual(tool.lower(b'AB'), b'ab')
+        _want = {'panic': None, 'rax': 1, 'log': []}
+        self.assertIsNone(tool.compare(_want, dict(_want, regs_ok=True)))
+        self.assertEqual(
+            tool.coverage([{'name': 'x', 'start': 1, 'va_list': [1, 2]}], {1}),
+            [('x', 1, 2, 1)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
