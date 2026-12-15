@@ -161,5 +161,32 @@ class WakeVtableCallmutPacketTest(unittest.TestCase):
                                 whole['reg_form']['sites'])
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: wv.Elf('x'),
+                     lambda: wv.Elf(LyingBytes(b'x')),
+                     lambda: wv._lea_vtable_sites(object()),
+                     lambda: wv._raw_candidate_bodies(object()),
+                     lambda: wv._raw_ff_census(object()),
+                     lambda: wv._objdump_range(AliasStr('x'), 0, 1),
+                     lambda: wv._objdump_range(Path('x'), True, 1),
+                     lambda: wv._objdump_range(Path('x'), 0, 1.0),
+                     lambda: wv._decode_layer(object(), Path('x')),
+                     lambda: wv.analyze('x'),
+                     lambda: wv.analyze(LyingBytes(b'x')),
+                     lambda: wv.analyze(b'x', AliasStr('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(wv._exact_data(bytearray(b'ab')), b'ab')
+        self.assertEqual(wv._exact_int(0x64c54b8), 0x64c54b8)
+
+
 if __name__ == '__main__':
     unittest.main()
