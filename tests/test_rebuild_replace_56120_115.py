@@ -5,6 +5,7 @@ and calling every test_* function; verify.py does exactly that.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from rebuild_replace_56120_115 import (
@@ -150,3 +151,36 @@ def test_cleanup_refuses_bad_ref_before_releasing():
     events = []
     _assert_raises(TypeError, lambda: cleanup_full(new, dest, events))
     assert a.owners == 2 and events == []
+
+
+
+class RebuildReplace56120115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rebuild_replace_56120_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(TypeError):
+            tool._validate_ref(123)
+        with self.assertRaises(TypeError):
+            tool._validate_ref(tool.Ref('a'), 1)
+        with self.assertRaises(TypeError):
+            tool._validate_events('ab')
+        with self.assertRaises(TypeError):
+            tool._validate_pair('ab')
+        with self.assertRaises(ValueError):
+            tool.Dest(a0=True)
+        with self.assertRaises(TypeError):
+            tool.incref(123, [])
+        with self.assertRaises(TypeError):
+            tool.apply(123, (1, None), (2, None), tool.Singleton(), lambda event: None)
+        self.assertIsNone(tool._validate_events([]))
+        self.assertEqual(tool._validate_pair((1, None)), (1, None))
+        ref = tool.Ref('a')
+        events = []
+        tool.incref(ref, events)
+        self.assertEqual(ref.owners, 1)
+        self.assertEqual(events, [('incref', 'a')])
+        tool._exact_tables()
