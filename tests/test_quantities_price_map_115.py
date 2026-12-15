@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -169,6 +170,41 @@ class RegenerationTests(unittest.TestCase):
         for prefix in ("/" + name + "/" for name in ("home", "mnt", "srv", "root", "tmp", "opt", "var", "etc")):
             self.assertNotIn(prefix, text)
         self.assertEqual(hashlib.sha256(tool.BINARY.read_bytes()).hexdigest(), tool.SHA256)
+
+
+
+class QuantitiesPriceMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'quantities_price_map_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed_ok(True)
+        with self.assertRaises(ValueError):
+            tool.pack_decimal(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.tree_capacity(True)
+        with self.assertRaises(ValueError):
+            tool.tree_fits(True, 0)
+        with self.assertRaises(ValueError):
+            tool.lookup({"kind": "ring", "items": {True: 9}}, True)
+        with self.assertRaises(ValueError):
+            tool.round_ref(1)
+        with self.assertRaises(ValueError):
+            tool.saturate_u64(True)
+        with self.assertRaises(ValueError):
+            tool.pick(lambda n: 0, "abc")
+        with self.assertRaises(ValueError):
+            tool.outcome_label("x", [])
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.tree_capacity(0), 11)
+        self.assertEqual(tool.lookup({"kind": "ring", "items": {1: 9}}, 1), 9)
+        self.assertEqual(tool.round_ref(1.5), 2.0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
