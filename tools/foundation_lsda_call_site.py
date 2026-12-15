@@ -210,8 +210,13 @@ def walk_eh_frame(blob, base_va):
         if length == 0:
             break
         if length == 0xFFFFFFFF:
-            length = struct.unpack_from('<Q', blob, pos)[0]
-            pos += 8
+            # DWARF64 records carry an 8-byte CIE_id, but the decode below
+            # reads a 4-byte CIE_pointer and starts the body four bytes
+            # early, silently shifting entry/range (or parsing a CIE from
+            # its zero high half). Refuse instead of guessing, matching
+            # the sibling .eh_frame walkers in this repo.
+            raise ValueError('64-bit DWARF .eh_frame record at offset %d '
+                             'is unsupported' % start)
         record_end = pos + length
         if record_end > total:
             raise ValueError('record at offset %d overruns .eh_frame' % start)

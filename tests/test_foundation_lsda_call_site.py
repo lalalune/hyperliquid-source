@@ -7,6 +7,7 @@ with its complete call-site table. The target is never executed or copied.
 
 import json
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -96,6 +97,51 @@ class LsdaCallSiteTest(unittest.TestCase):
             with open(os.path.join(work, 'evidence.json'), 'w', encoding='utf-8') as handle:
                 json.dump(evidence, handle)
             self.assertEqual(lsda.main(['--target', TARGET, '--packet', work]), 1)
+
+
+class Dwarf64RecordTest(unittest.TestCase):
+    """Synthetic records: no pinned binary required."""
+
+    @staticmethod
+    def cie32():
+        body = (struct.pack('<I', 0) + bytes([1]) + b'zR\x00'
+                + bytes([1, 0x7C, 16, 1, 0x1B]))
+        return struct.pack('<I', len(body)) + body
+
+    def test_dwarf32_fde_still_decodes(self):
+        cie = self.cie32()
+        field = len(cie) + 4
+        body = (struct.pack('<I', field) + struct.pack('<i', 0x1000)
+                + struct.pack('<i', 0x40) + bytes([0]))
+        buf = cie + struct.pack('<I', len(body)) + body
+        cies, fdes = lsda.walk_eh_frame(buf, 0x400000)
+        self.assertEqual(sorted(cies), [0])
+        self.assertEqual(len(fdes), 1)
+        self.assertEqual(fdes[0]['entry'], 0x400000 + field + 4 + 0x1000)
+        self.assertEqual(fdes[0]['range'], 0x40)
+
+    def test_dwarf64_fde_is_refused_not_shifted(self):
+        # The 8-byte CIE_id used to be read as a 4-byte CIE_pointer, so
+        # entry/range were decoded four bytes early (range became the
+        # 0x1000 start displacement) with no error.
+        cie = self.cie32()
+        field = len(cie) + 12
+        body = (struct.pack('<Q', field) + struct.pack('<i', 0x1000)
+                + struct.pack('<i', 0x40) + bytes([0]))
+        buf = (cie + struct.pack('<I', 0xFFFFFFFF)
+               + struct.pack('<Q', len(body)) + body)
+        with self.assertRaisesRegex(ValueError, '64-bit DWARF'):
+            lsda.walk_eh_frame(buf, 0x400000)
+
+    def test_dwarf64_cie_is_refused(self):
+        # A DWARF64 CIE used to be parsed from the zero high half of its
+        # 8-byte CIE_id as a version-0 CIE with empty augmentation.
+        body = (struct.pack('<Q', 0) + bytes([1]) + b'zR\x00'
+                + bytes([1, 0x7C, 16, 1, 0x1B]))
+        buf = (struct.pack('<I', 0xFFFFFFFF)
+               + struct.pack('<Q', len(body)) + body)
+        with self.assertRaisesRegex(ValueError, '64-bit DWARF'):
+            lsda.walk_eh_frame(buf, 0x400000)
 
 
 if __name__ == '__main__':
