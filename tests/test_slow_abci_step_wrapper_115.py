@@ -1,4 +1,5 @@
 """Node #115 slow abci step wrapper 0x59ec200. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,29 @@ class SlowAbciStepWrapperTests(unittest.TestCase):
     def test_assert_string_rejected(self):
         # freeze_height >= -> freeze_height <=
         self._rejects(self._patch(0x929b14 + 32, b'<'))
+
+
+
+class SlowAbciStepWrapper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_step_wrapper_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.freeze_changed(True, True, True, True)
+        with self.assertRaises(ValueError):
+            tool.freeze_changed('ab', 0, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        self.assertEqual(tool.freeze_changed(1, 100, 1, 200), 1)
+        self.assertEqual(tool.freeze_changed(0, 0, 0, 0), 0)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
