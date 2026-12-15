@@ -74,5 +74,28 @@ class TimeoutCacheObjectFieldsStaticTest(unittest.TestCase):
         self.assertEqual(set(refs['vec_len']), {'drain', 'lookup'})
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        for make in (lambda: subject.pt_loads('x'),
+                     lambda: subject.pt_loads(LyingBytes(bytes(64))),
+                     lambda: subject.va2off((0x1000, 0, 0x100), 0x1000),
+                     lambda: subject.va2off([(0x1000, 0, True)], 0x1000),
+                     lambda: subject.va2off([[0x1000, 0, 0x100]], 0x1000),
+                     lambda: subject.va2off([(0x1000, 0, 0x100)], True),
+                     lambda: subject.va2off([(0x1000, 0, 0x100)], 1.0),
+                     lambda: subject.rela_map('x'),
+                     lambda: subject.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.pt_loads(bytes(64)), [])
+        self.assertEqual(
+            subject.va2off([(0x1000, 0, 0x100)], 0x1010), 0x10)
+        self.assertEqual(subject.rela_map(bytes(64)), ({}, {}))
+
+
 if __name__ == '__main__':
     unittest.main()
