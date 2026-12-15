@@ -10,7 +10,9 @@ to end -- name -> map -> offset/type/verification -> field write or
 ignore -> serialized value -- not only constants.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 import pytest
@@ -289,3 +291,29 @@ def test_serialize_refuses_non_integer_storage():
             m.serialize(opts, "max_background_jobs")
     opts["mutable"][0xc] = 257
     assert m.serialize(opts, "avoid_flush_during_shutdown") == "true"
+
+
+
+class OptiontypeinfoMaps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'optiontypeinfo_maps_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_integer(True, "1")
+        with self.assertRaises(ValueError):
+            tool.parse_integer("1", "1")
+        with self.assertRaises(ValueError):
+            tool.entries(123)
+        with self.assertRaises(ValueError):
+            tool.lookup(123)
+        with self.assertRaises(ValueError):
+            tool.apply("x", "max_background_jobs", "2")
+        with self.assertRaises(ValueError):
+            tool.serialize({}, 123)
+        self.assertEqual(len(tool.entries("mutable")), 19)
+        self.assertIsNotNone(tool.lookup("max_background_jobs"))
+        tool._exact_tables()
