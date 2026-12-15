@@ -62,5 +62,18 @@ class ExecutionProjectionTests(unittest.TestCase):
             subject.check_body(self.body[:-1])
 
 
+
+class Node115ExecutionProjectionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.canonical_export(bytearray(b'a \n'))
+        with self.assertRaises(ValueError):
+            tool.check_body('body')
+        with self.assertRaises(ValueError):
+            tool.produce('data')
+        self.assertEqual(tool.canonical_export(b'a \n'), b'a\n')
+
+
 if __name__ == '__main__':
     unittest.main()
