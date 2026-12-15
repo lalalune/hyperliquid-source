@@ -227,10 +227,19 @@ def digest_check(data, expected):
 
 
 def locate(secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid file-backed span')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
-               s['address'] <= va and va + size <= s['address'] + s['size']]
+    if not isinstance(secs, (list, tuple)):
+        raise ValueError('invalid section records')
+    matches = []
+    for s in secs:
+        if not isinstance(s, dict) or any(
+                type(s.get(field)) is not int or s[field] < 0
+                for field in ('type', 'size', 'address', 'offset')):
+            raise ValueError('invalid section record')
+        if (s['type'] != 8 and s['size'] and s['address'] <= va
+                and va + size <= s['address'] + s['size']):
+            matches.append(s)
     if len(matches) != 1:
         raise ValueError('span is not uniquely file-backed')
     s = matches[0]
