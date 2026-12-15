@@ -181,5 +181,33 @@ class LargestFdeBand1bTest(unittest.TestCase):
             self.tool.TARGET_REL = original
 
 
+
+class TruncatedEncodedPointerTest(unittest.TestCase):
+    """Synthetic controls; these do not need the pinned target."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load_tool()
+
+    def test_fixed_width_formats_refuse_truncated_input(self):
+        for fmt, size in ((0x00, 8), (0x02, 2), (0x03, 4), (0x04, 8),
+                          (0x0A, 2), (0x0B, 4), (0x0C, 8)):
+            with self.assertRaises(AssertionError):
+                self.tool.read_raw(bytes(size - 1), 0, fmt)
+            value, pos = self.tool.read_raw(bytes(size), 0, fmt)
+            self.assertEqual((value, pos), (0, size))
+
+    def test_leb_formats_refuse_truncated_input(self):
+        for fmt in (0x01, 0x09):
+            with self.assertRaises(AssertionError):
+                self.tool.read_raw(b"\x80", 0, fmt)
+        self.assertEqual(self.tool.read_raw(b"\x2a", 0, 0x01), (42, 1))
+
+    def test_signed_formats_still_decode(self):
+        self.assertEqual(self.tool.read_raw(b"\xff\xff", 0, 0x0A), (-1, 2))
+        self.assertEqual(self.tool.read_raw(b"\x01\x02\x03\x04", 0, 0x03),
+                         (0x04030201, 4))
+
 if __name__ == "__main__":
     unittest.main()
+

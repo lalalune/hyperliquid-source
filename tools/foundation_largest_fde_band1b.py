@@ -67,6 +67,7 @@ def uleb(buf, pos):
     result = 0
     shift = 0
     while True:
+        assert pos < len(buf), 'truncated ULEB128'
         byte = buf[pos]
         pos += 1
         result |= (byte & 0x7F) << shift
@@ -80,6 +81,7 @@ def sleb(buf, pos):
     result = 0
     shift = 0
     while True:
+        assert pos < len(buf), 'truncated SLEB128'
         byte = buf[pos]
         pos += 1
         result |= (byte & 0x7F) << shift
@@ -92,25 +94,20 @@ def sleb(buf, pos):
 
 
 def read_raw(buf, pos, fmt):
-    if fmt == 0x00:
-        return int.from_bytes(buf[pos:pos + 8], 'little'), pos + 8
     if fmt == 0x01:
         return uleb(buf, pos)
-    if fmt == 0x02:
-        return int.from_bytes(buf[pos:pos + 2], 'little'), pos + 2
-    if fmt == 0x03:
-        return int.from_bytes(buf[pos:pos + 4], 'little'), pos + 4
-    if fmt == 0x04:
-        return int.from_bytes(buf[pos:pos + 8], 'little'), pos + 8
     if fmt == 0x09:
         return sleb(buf, pos)
-    if fmt == 0x0A:
-        return int.from_bytes(buf[pos:pos + 2], 'little', signed=True), pos + 2
-    if fmt == 0x0B:
-        return int.from_bytes(buf[pos:pos + 4], 'little', signed=True), pos + 4
-    if fmt == 0x0C:
-        return int.from_bytes(buf[pos:pos + 8], 'little', signed=True), pos + 8
-    raise AssertionError('unsupported DW_EH_PE format 0x{:02x}'.format(fmt))
+    fixed = {
+        0x00: (8, False), 0x02: (2, False), 0x03: (4, False), 0x04: (8, False),
+        0x0A: (2, True), 0x0B: (4, True), 0x0C: (8, True),
+    }
+    if fmt not in fixed:
+        raise AssertionError('unsupported DW_EH_PE format 0x{:02x}'.format(fmt))
+    size, signed = fixed[fmt]
+    assert pos + size <= len(buf), (
+        'truncated DW_EH_PE format 0x{:02x} at offset {}'.format(fmt, pos))
+    return int.from_bytes(buf[pos:pos + size], 'little', signed=signed), pos + size
 
 
 def raw_size(fmt):
