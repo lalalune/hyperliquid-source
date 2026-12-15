@@ -129,5 +129,43 @@ class AssembledRecordReadersTests(unittest.TestCase):
             subject.analyze(bytes(self.mutate(0x4749d70)))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject._pin(b'x', 0, LyingBytes(b'x'), 'x'),
+                     lambda: subject._pin(b'x', 0, b'x', AliasStr('x')),
+                     lambda: subject._pins(b'x', LyingDict(), 'consumer'),
+                     lambda: subject._slot_call(b'x', Alias(0), 0, 'x'),
+                     lambda: subject._relocations('x'),
+                     lambda: subject._dynsym_name(b'x', 1.0),
+                     lambda: subject.slot_bindings(LyingBytes(b'x')),
+                     lambda: subject.parse_objdump(b''),
+                     lambda: subject._region(True),
+                     lambda: subject.stack_census(LyingDict()),
+                     lambda: subject.direct_call_census('x'),
+                     lambda: subject.consumer_textmap(LyingBytes(b'x')),
+                     lambda: subject.analyze('x'),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject._region(subject.CONSUMER), 'pre_phase2')
+        self.assertEqual(subject.parse_objdump(''), {})
+        self.assertEqual(subject.stack_census({})['0x278'], [])
+
+
 if __name__ == '__main__':
     unittest.main()
