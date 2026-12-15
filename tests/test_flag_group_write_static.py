@@ -241,5 +241,56 @@ class FlagGroupWriteTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = subject
+        block = struct.pack('<QQ', 0xa0, 0xb0)
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.relocations('x'),
+                     lambda: m.slot_bindings(LyingBytes(b'x')),
+                     lambda: m.table_method(b'x', True),
+                     lambda: m.table_methods('x'),
+                     lambda: m.address_as_data_count(LyingBytes(b'x')),
+                     lambda: m.slot_call_census(b'x', ({'start': 0, 'end': 1},)),
+                     lambda: m.slot_call_census(b'x', [{'start': True, 'end': 1}]),
+                     lambda: m.tagged_path(True),
+                     lambda: m.tagged_path(1.0),
+                     lambda: m.parse_tag(True, b''),
+                     lambda: m.parse_tag(256, b''),
+                     lambda: m.parse_tag(0x81, LyingBytes(b'\x01\x00\x00\x00')),
+                     lambda: m.descriptor_block(True, 0, 0),
+                     lambda: m.descriptor_block(1, 0.0, 0),
+                     lambda: m.record_value(LyingBytes(block), 0),
+                     lambda: m.record_formatter(block, True),
+                     lambda: m.record_field(block, 0.0),
+                     lambda: m.simulate_inline(LyingBytes(b'abcdef'), 0xb, lambda d: False),
+                     lambda: m.simulate_inline(b'abcdef', True, lambda d: False),
+                     lambda: m.simulate_inline(b'abcdef', 0xb, 'x'),
+                     lambda: m.simulate_scan(LyingBytes(b'\x00'), block, lambda d: False, lambda v, d: False),
+                     lambda: m.simulate_scan(b'\x00', LyingBytes(block), lambda d: False, lambda v, d: False),
+                     lambda: m.simulate_scan(b'\x00', block, 'x', lambda v, d: False),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '78', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('78'), 'w'),
+                     lambda: m._rip(b'x'*5, 0, 0, 5.0, 1),
+                     lambda: m._rip8(b'x'*2, 0, True, 2, 1),
+                     lambda: m.write_target_trace(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.tagged_path(0x101), ('inline_length', 0x80))
+        self.assertEqual(m.parse_tag(0x81, struct.pack('<I', 9))['spec'], 9)
+        self.assertEqual(len(m.descriptor_block(m.DEFAULT_SPEC, 0, 0)), 8)
+        self.assertEqual(m.record_value(block, 0), 0xa0)
+        self.assertEqual(m.record_formatter(block, 0), 0xb0)
+        self.assertEqual(m.simulate_inline(b'abcdef', 0xb, lambda d: False), 0)
+        self.assertEqual(m.simulate_scan(bytes([0]), block,
+                                         lambda d: False, lambda v, d: False), 0)
+        self.assertIsNone(m._pin(b'x', 0, 0, '78', 'w'))
+
+
 if __name__=='__main__':
     unittest.main()
