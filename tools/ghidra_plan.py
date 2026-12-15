@@ -11,6 +11,19 @@ from doctor import locate_ghidra
 
 def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     """Print for the native host shell; the plan itself launches nothing."""
+    if type(windows) is not bool:
+        raise ValueError('windows must be an exact bool')
+    if (type(name) is not str or not name or name in ('.', '..')
+            or name.startswith('-')
+            or any(ch in name for ch in '/\\\x00\n\r')):
+        raise ValueError('project name must be a plain non-option name')
+    paths = []
+    for label, value in (('ghidra', ghidra), ('project_dir', project_dir),
+                         ('binary', binary), ('log', log)):
+        if type(value) is not str and not isinstance(value, Path):
+            raise ValueError(f'{label} must be a path')
+        paths.append(Path(value))
+    ghidra, project_dir, binary, log = paths
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
