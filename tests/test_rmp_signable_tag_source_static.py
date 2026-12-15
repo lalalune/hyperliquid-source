@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -160,6 +161,32 @@ class RmpSignableTagSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'expected pinned node115'):
                 tagsrc.generate(wrong, out)
             self.assertFalse(out.exists())
+
+
+
+class RmpSignableTagSourceStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_signable_tag_source_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tag_byte(True)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.store_census_count('ab', 'ab', 'ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.va_of_offset('ab', True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.tag_byte(0), 98)
+        self.assertEqual(tool.store_census_count(b'\x48\x89\x00', ('48',), (0x89,), (0,)), 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
