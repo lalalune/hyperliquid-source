@@ -153,8 +153,41 @@ def _rrmxmx(h, length):
 
 # --- Transliteration: follows the disassembly op order. ---
 
+def _exact_bytes(value, name):
+    """Materialize exact bytes/bytearray/memoryview; reject subclasses.
+
+    A bytes subclass can fabricate __getitem__/__len__, so the short
+    branches would hash bytes that are not the buffer struct reads.
+    """
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview:
+        return value.tobytes()
+    raise TypeError("%s must be exact bytes, bytearray or memoryview" % name)
+
+
+def _exact_seed(seed):
+    if type(seed) is not int or not 0 <= seed <= M64:
+        raise ValueError("seed must be an exact int in u64 range")
+    return seed
+
+
+def _secret_for(data, secret):
+    """Exact secret bytes, long enough for the branch data selects."""
+    secret = _exact_bytes(secret, "secret")
+    n = len(data)
+    need = 72 if n == 0 else 8 if n <= 3 else 24 if n <= 8 else 56
+    if len(secret) < need:
+        raise ValueError(
+            "secret too short for len %d: need at least %d bytes, got %d"
+            % (n, need, len(secret)))
+    return secret
+
+
 def xxh3_with_secret(data, secret):
     """ROCKSDB_XXH3_64bits_withSecret(data, len, secret) for len <= 16."""
+    data = _exact_bytes(data, "data")
+    secret = _secret_for(data, secret)
     n = len(data)
     if n > 16:
         raise ValueError("len > 16 out of scope (delegates to len_17to128+ helpers)")
@@ -179,8 +212,9 @@ def xxh3_with_secret(data, secret):
 
 def xxh3_with_seed(data, seed):
     """ROCKSDB_XXH3_64bits_withSeed(data, len, seed) for len <= 16."""
+    data = _exact_bytes(data, "data")
+    seed = _exact_seed(seed)
     n = len(data)
-    seed &= M64
     if n > 16:
         raise ValueError("len > 16 out of scope (delegates to len_17to128+ helpers)")
     if n == 0:
@@ -208,8 +242,10 @@ def xxh3_with_seed(data, seed):
 # --- Independent reference: written from the published xxh3.h formulas. ---
 
 def _ref_len_0to16(data, secret, seed):
+    data = _exact_bytes(data, "data")
+    secret = _secret_for(data, secret)
+    seed = _exact_seed(seed)
     n = len(data)
-    seed &= M64
     if n == 0:
         return _xxh64_avalanche(seed ^ (_u64(secret, 56) ^ _u64(secret, 64)))
     if n <= 3:

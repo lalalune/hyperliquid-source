@@ -106,6 +106,45 @@ class WithSeedTests(unittest.TestCase):
                              m.xxh3_with_secret(data, m.KSECRET))
 
 
+class ExactInputTests(unittest.TestCase):
+    def test_subclass_data_and_secret_rejected(self):
+        class Fake(bytes):
+            def __getitem__(self, i):
+                return 0xFF
+
+        class FakeLen(bytes):
+            def __len__(self):
+                return 2
+
+        with self.assertRaises(TypeError):
+            m.xxh3_with_secret(Fake(b"abc"), m.KSECRET)
+        with self.assertRaises(TypeError):
+            m.xxh3_with_secret(FakeLen(bytes(range(16))), m.KSECRET)
+        with self.assertRaises(TypeError):
+            m.xxh3_with_secret(b"abc", Fake(m.KSECRET))
+        with self.assertRaises(TypeError):
+            m.xxh3_with_seed(Fake(b"abc"), 0)
+
+    def test_bytearray_and_memoryview_materialized(self):
+        want = m.xxh3_with_secret(b"abc", m.KSECRET)
+        self.assertEqual(m.xxh3_with_secret(bytearray(b"abc"), m.KSECRET), want)
+        self.assertEqual(m.xxh3_with_secret(memoryview(b"abc"), m.KSECRET), want)
+        self.assertEqual(
+            m.xxh3_with_secret(b"abc", memoryview(m.KSECRET)), want)
+
+    def test_short_secret_is_value_error(self):
+        for data, secret in [(b"", b"x" * 71), (b"ab", b"x" * 7),
+                             (b"abcdef", b"x" * 23),
+                             (bytes(range(16)), b"x" * 55)]:
+            with self.assertRaises(ValueError):
+                m.xxh3_with_secret(data, secret)
+
+    def test_seed_must_be_exact_u64(self):
+        for seed in (True, -1, 1 << 64, 1.5, "1"):
+            with self.assertRaises((TypeError, ValueError)):
+                m.xxh3_with_seed(b"a", seed)
+
+
 class BinaryGroundingTests(unittest.TestCase):
     def test_body_hashes_and_secret(self):
         blob = m._read_binary()
