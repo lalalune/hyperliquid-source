@@ -77,5 +77,22 @@ class Node115LibmFmaDispatchTests(unittest.TestCase):
             dispatch._rel32_target(bytes(changed), 0x63F0839, b"\xe8", 5)
 
 
+
+class Node115LibmFmaDispatchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = dispatch
+        with self.assertRaises(ValueError):
+            tool._require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool._read_va(b'', True, 1)
+        with self.assertRaises(ValueError):
+            tool._rel32_target(b'', 0x1000, bytearray(b'\xe8'), 5)
+        with self.assertRaises(ValueError):
+            tool.analyze('data')
+        with self.assertRaises(ValueError):
+            tool.generate('out')
+        self.assertIsNone(tool._require(True, 'ok'))
+
+
 if __name__ == "__main__":
     unittest.main()
