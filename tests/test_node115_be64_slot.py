@@ -114,4 +114,19 @@ class BindTests(unittest.TestCase):
         for count, source in ((True, bytes(8)), (0, b'123')):
             with self.assertRaises(ValueError): bind.model(count, source)
 
+
+class Node115Be64SlotExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        body = b''.join(bytes.fromhex(e) for e, _ in bind.FORMS)
+        with self.assertRaises(ValueError):
+            bind.decode(body, True)
+        with self.assertRaises(ValueError):
+            bind.model(0, '12345678')
+        with self.assertRaises(ValueError):
+            bind.scan(bytearray(24), {'offset': True, 'size': 24})
+        with self.assertRaises(ValueError):
+            bind.produce(type('S', (str,), {})('out'), type('S', (str,), {})('target'))
+        self.assertEqual(bind.model(0, bytes(8))['slot'], '00' * 32)
+
+
 if __name__ == '__main__': unittest.main()
