@@ -25,6 +25,7 @@ LITERAL = b'hl-node'
 SCAN_SECTIONS = ('.rodata', '.data.rel.ro', '.data')
 PRINTED_HITS = 3
 R_X86_64_RELATIVE = 8
+RELA_ENTRY_SIZE = 24
 
 
 def sha256_file(path):
@@ -57,7 +58,8 @@ def parse_sections(handle):
     for index in range(shnum):
         fields = struct.unpack_from('<IIQQQQIIQQ', table, index * shentsize)
         headers.append({'name_off': fields[0], 'type': fields[1], 'addr': fields[3],
-                        'offset': fields[4], 'size': fields[5], 'link': fields[6]})
+                        'offset': fields[4], 'size': fields[5], 'link': fields[6],
+                        'entsize': fields[9]})
     if shstrndx == 0xffff or shstrndx >= shnum:
         strtab_index = headers[0]['link']
     else:
@@ -72,6 +74,27 @@ def parse_sections(handle):
         if name not in out:
             out[name] = header
     return out
+
+
+def relative_relocation_counts(blob, entsize=RELA_ENTRY_SIZE):
+    """Count R_X86_64_RELATIVE addends in a .rela.dyn blob.
+
+    A trailing partial entry or a foreign entry size must fail closed:
+    floor-dividing the blob length would silently drop the tail and the
+    recorded entry/relative counts would still match the truncated read.
+    """
+    assert entsize in (0, RELA_ENTRY_SIZE), \
+        'unexpected .rela.dyn entry size %d' % entsize
+    assert len(blob) % RELA_ENTRY_SIZE == 0, \
+        '.rela.dyn size %d is not a multiple of %d' % (len(blob), RELA_ENTRY_SIZE)
+    entries = len(blob) // RELA_ENTRY_SIZE
+    addend_counts = {}
+    for index in range(entries):
+        fields = struct.unpack_from('<QQq', blob, index * RELA_ENTRY_SIZE)
+        if (fields[1] & 0xffffffff) != R_X86_64_RELATIVE:
+            continue
+        addend_counts[fields[2]] = addend_counts.get(fields[2], 0) + 1
+    return entries, addend_counts
 
 
 def derive():
@@ -104,12 +127,8 @@ def derive():
         rela = sections.get('.rela.dyn')
         if rela is not None and rela['size']:
             blob = read_at(handle, rela['offset'], rela['size'])
-            entries = len(blob) // 24
-            for index in range(entries):
-                fields = struct.unpack_from('<QQq', blob, index * 24)
-                if (fields[1] & 0xffffffff) != R_X86_64_RELATIVE:
-                    continue
-                addend_counts[fields[2]] = addend_counts.get(fields[2], 0) + 1
+            entries, addend_counts = relative_relocation_counts(
+                blob, rela.get('entsize', RELA_ENTRY_SIZE))
     after = sha256_file(TARGET)
     assert after == EXPECTED_SHA256, 'target digest changed during read: %s' % after
     printed = []

@@ -1,5 +1,6 @@
 '''Run the node #115 RE-015 literal inventory checker against saved evidence.'''
 import copy
+import struct
 import importlib.util
 import unittest
 from pathlib import Path
@@ -54,6 +55,29 @@ class LiteralInventoryTest(unittest.TestCase):
         recorded['unverified_claim'] = 'not derived from pinned bytes'
         self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
         self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
+
+
+class RelativeRelocationCountsTest(unittest.TestCase):
+    """Synthetic .rela.dyn blobs; no pinned target needed."""
+
+    @staticmethod
+    def _entry(addend, kind=8):
+        return struct.pack('<QQq', 0x1000, kind, addend)
+
+    def test_valid_entries_are_counted(self):
+        blob = self._entry(0x2000) + self._entry(0x2000) + self._entry(0x3000, kind=1)
+        entries, counts = load_tool().relative_relocation_counts(blob)
+        self.assertEqual(entries, 3)
+        self.assertEqual(counts, {0x2000: 2})
+
+    def test_trailing_partial_entry_is_refused(self):
+        blob = self._entry(0x2000) + struct.pack('<Q', 0x3000)
+        with self.assertRaisesRegex(AssertionError, 'not a multiple'):
+            load_tool().relative_relocation_counts(blob)
+
+    def test_foreign_entry_size_is_refused(self):
+        with self.assertRaisesRegex(AssertionError, 'entry size'):
+            load_tool().relative_relocation_counts(self._entry(0x2000), entsize=16)
 
 
 if __name__ == '__main__':
