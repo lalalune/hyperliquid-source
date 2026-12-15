@@ -100,3 +100,37 @@ class NonceOrderingTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        for make in (lambda: subject.read(LyingBytes(b'ELF'), 0, 1),
+                     lambda: subject.read(b'ELF', True, 1),
+                     lambda: subject.obligations(True, 0, 0),
+                     lambda: subject.obligations(4, 0.0, 1),
+                     lambda: subject.obligations(4, 0, Alias(1)),
+                     lambda: subject.relation(True, 1, 2),
+                     lambda: subject.relation(0x72, True, 2),
+                     lambda: subject.relation(0x72, 1, 2.0),
+                     lambda: subject.ordered((0x72, 0x72), [1, 2], 0, 2),
+                     lambda: subject.ordered([0x72, 0x72], (1, 2), 0, 2),
+                     lambda: subject.ordered(LyingList([0x72, 0x72]),
+                                             [1, 2], 0, 2),
+                     lambda: subject.ordered([0x72, True], [1, 2], 0, 2),
+                     lambda: subject.ordered([0x72, 0x72], [1, True], 0, 2),
+                     # Even a singleton with no pair comparison is read.
+                     lambda: subject.ordered([0x72, 0x72], [True], 0, 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertTrue(subject.ordered([0x72, 0x72], [1, 2], 0, 2))
+        self.assertEqual(subject.obligations(0, 0, 0), [])
