@@ -8,6 +8,7 @@ Run directly (pytest is not installed on this VM):
 import math
 import random
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -175,6 +176,36 @@ class NativeWidthTest(unittest.TestCase):
             subject.to_string_u64(True)
         with self.assertRaises(ValueError):
             subject.build_map(snapshot(capacity=True), 2000000000)
+
+
+
+class SnapshotConsumer8360115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'snapshot_consumer_8360_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.format_pct(True)
+        with self.assertRaises(ValueError):
+            tool.format_pct(1)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        snap = {'name': 123, 'capacity': 0, 'prev_value': 0,
+                'last_value': 0, 'counts': [0] * 14, 'values': [0] * 14}
+        with self.assertRaises(ValueError):
+            tool.build_map(snap, 0)
+        snap['name'] = 'x'
+        snap['counts'] = 'ab'
+        with self.assertRaises(ValueError):
+            tool.build_map(snap, 0)
+        snap['counts'] = [0] * 14
+        self.assertEqual(tool.build_map(snap, 0)['di'], 'x')
+        self.assertEqual(tool.format_pct(1.5), '1.500000')
+        self.assertEqual(tool.to_string_u64(123), '123')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
