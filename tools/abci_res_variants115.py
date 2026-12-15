@@ -180,25 +180,161 @@ EXTRA_BRANCHES = (
 )
 
 
+
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_data(value):
+    if type(value) not in (bytes, bytearray):
+        raise EvidenceError('evidence data must be exact bytes')
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_hex(value, message='instruction expectation must be exact hex'):
+    if type(value) is not str or not value or len(value) % 2 or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _sections(rows):
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        if type(row['name']) is not str:
+            raise EvidenceError('section name must be an exact str')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            _exact_int(row[field], 'section field must be an exact int: ' + field)
+        if row['type'] < 0 or row['flags'] < 0 or row['address'] < 0 or row['offset'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+    return rows
+
+
+def _load_sections(data):
+    _exact_data(data)
+    try:
+        rows = sections(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid section records')
+    return _sections(rows)
+
+
+def _indices(rows):
+    if type(rows) is not list:
+        raise EvidenceError('unwind records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('unwind records must be exact dicts with exact str keys')
+        for field in ('index', 'start', 'fde'):
+            if field not in row:
+                raise EvidenceError('unwind record is missing ' + field)
+            _exact_int(row[field], 'unwind field must be an exact int: ' + field)
+    return rows
+
+
+def _fdes(rows):
+    if type(rows) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in rows:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('fde', 'cie', 'start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+        if 'lsda' not in record:
+            raise EvidenceError('FDE record is missing lsda')
+        if record['lsda'] is not None:
+            _exact_int(record['lsda'], 'FDE field must be an exact int: lsda')
+    return rows
+
+
+def _unwind(data):
+    try:
+        result = unwind_index(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid unwind records')
+    if type(result) is not tuple or len(result) != 2:
+        raise EvidenceError('invalid unwind records')
+    _sections(result[0])
+    return _indices(result[1])
+
+
+def _eh_records(data, secs):
+    try:
+        result = eh_frame_records(data, secs)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(result) is not tuple or len(result) != 2 or type(result[0]) is not dict:
+        raise EvidenceError('invalid FDE records')
+    return _fdes(result[1])
+
+
+def _exact_image(image):
+    if not isinstance(image, Image):
+        raise EvidenceError('evidence image must be an Image')
+    return image
+
+
 def require(condition, message):
+    if type(condition) is not bool:
+        raise EvidenceError('evidence condition must be an exact bool')
+    if type(message) is not str:
+        raise EvidenceError('evidence message must be an exact str')
     if not condition:
         raise ValueError(message)
 
 
 def verify_digest(data, expected=TARGET_SHA256):
+    _exact_data(data)
+    if type(expected) is not str:
+        raise EvidenceError('artifact SHA-256 mismatch')
     require(hashlib.sha256(data).hexdigest() == expected, 'artifact SHA-256 mismatch')
 
 
 class Image:
     """Map a complete range to exactly one file-backed allocated section."""
     def __init__(self, data):
-        self.data = data
-        self.sections = sections(data)
+        self.data = _exact_data(data)
+        self.sections = _load_sections(data)
 
     def offset(self, va, size):
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid virtual address or size')
-        matches = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2
+        matches = [s for s in _sections(self.sections) if s['type'] != 8 and s['flags'] & 2
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'range is not uniquely file-backed and allocated')
         s = matches[0]
@@ -211,23 +347,32 @@ class Image:
         return bytes(self.data[off:off + size])
 
     def unique_section(self, name):
-        rows = [s for s in self.sections if s['name'] == name and s['type'] != 8]
+        if type(name) is not str:
+            raise EvidenceError('missing or duplicate file-backed section')
+        rows = [s for s in _sections(self.sections) if s['name'] == name and s['type'] != 8]
         require(len(rows) == 1, 'missing or duplicate file-backed section')
         return rows[0]
 
 
 def bytes_at(image, va, wanted):
-    expected = bytes.fromhex(wanted)
+    _exact_image(image)
+    expected = bytes.fromhex(_exact_hex(wanted))
     require(image.read(va, len(expected)) == expected, 'instruction bytes changed')
 
 
 def rel32(image, va, opcode=b'\xe8'):
+    _exact_image(image)
+    if type(opcode) is not bytes or not 1 <= len(opcode) <= 8:
+        raise EvidenceError('unexpected relative instruction')
     raw = image.read(va, len(opcode) + 4)
     require(raw.startswith(opcode), 'unexpected relative instruction')
     return va + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
 
 
 def branch(image, va, expected_kind=None):
+    _exact_image(image)
+    if expected_kind is not None and expected_kind not in ('je', 'jne'):
+        raise EvidenceError('conditional branch inverted')
     first = image.read(va, 2)
     if first[0] in (0x74, 0x75):
         raw = first
@@ -244,6 +389,7 @@ def branch(image, va, expected_kind=None):
 
 
 def decode_string_load(image, va):
+    _exact_image(image)
     raw = image.read(va, 20)
     require(raw[:3] == b'\x48\x8d\x35' and raw[7] == 0xba
             and raw[12:15] in (b'\x4c\x89\xf7', b'\x4c\x89\xff', b'\x4c\x89\xe7'), 'unexpected string load')
@@ -260,6 +406,9 @@ def decode_string_load(image, va):
 
 
 def expect_header(image, va, expected_target, expected_size):
+    _exact_image(image)
+    _exact_int(expected_target, 'header expectation must be exact ints')
+    _exact_int(expected_size, 'header expectation must be exact ints')
     raw = image.read(va, 16)
     require(raw[:7] == b'\x48\x89\xe7\x4c\x89\xf6\xba', 'unexpected header arguments')
     count = struct.unpack_from('<I', raw, 7)[0]
@@ -270,6 +419,7 @@ def expect_header(image, va, expected_target, expected_size):
 
 
 def map_variants(image):
+    _exact_image(image)
     # movzbl input tag; lea table(%rip); movslq table[tag*4]; add; indirect jmp.
     bytes_at(image, 0x4d8fce4, '0fb606')
     table = rel32(image, 0x4d8fce7, b'\x48\x8d\x0d')
@@ -347,6 +497,9 @@ def map_variants(image):
 
 
 def location(image, loc, reference, line, column, compare, compare_bytes):
+    _exact_image(image)
+    for value in (loc, reference, line, column, compare):
+        _exact_int(value, 'Location coordinates must be exact ints')
     section = image.unique_section('.rela.dyn')
     require(section['size'] % 24 == 0, 'truncated relocation table')
     found = []
@@ -381,8 +534,9 @@ def compare_historical(data):
 
 
 def extract_functions(image):
-    _, indexed = unwind_index(image.data)
-    _, records = eh_frame_records(image.data, image.sections)
+    _exact_image(image)
+    indexed = _unwind(image.data)
+    records = _eh_records(image.data, image.sections)
     wanted = {start for _, start, _, _ in FUNCTIONS}
     by_start = {start: [] for start in wanted}
     for record in records:
@@ -411,6 +565,7 @@ def extract_functions(image):
 
 
 def extract_core(image):
+    _exact_image(image)
     # The special 15 branch bypasses the 15-entry indexed jump table.
     bytes_at(image, 0x59229c0, '803e0f')
     tag_branch = branch(image, 0x59229c3, 'jne')
@@ -444,6 +599,7 @@ def extract_core(image):
 
 
 def width_facts(image):
+    _exact_image(image)
     rows = []
     for role, size_site, input_site, indirect_site in (
         ('createVault', 0x4e0dca8, 0x4e0dcad, 0x4e0dcb5),
@@ -468,8 +624,15 @@ def width_facts(image):
 
 
 def delayed_projection(image, variants):
+    _exact_image(image)
+    if type(variants) is not list or len(variants) != len(CASES):
+        raise EvidenceError('unexpected variant records')
     case = variants[13]
-    args = bytes.fromhex(case['payload_argument_bytes'])
+    if type(case) is not dict or type(case.get('payload_argument_bytes')) is not str:
+        raise EvidenceError('unexpected variant records')
+    args = bytes.fromhex(_exact_hex(case['payload_argument_bytes'], 'unexpected payload argument projection'))
+    if b'\x49\x83\xc7\x08' not in args:
+        raise EvidenceError('unexpected payload argument projection')
     marker = args.index(b'\x49\x83\xc7\x08')
     base = args[marker + 3]
     until_extra = image.read(0x4e0c1ad, 1)[0]
@@ -485,6 +648,7 @@ def delayed_projection(image, variants):
 
 
 def extra_branches(image):
+    _exact_image(image)
     result = []
     for tag, role, va, kind, expected_target in EXTRA_BRANCHES:
         decoded = branch(image, va, kind)
@@ -494,6 +658,7 @@ def extra_branches(image):
 
 
 def status_paths(image):
+    _exact_image(image)
     # The two new payload wrappers tail-call different statuses containers.
     require(rel32(image, 0x4e0d3fc, b'\xe9') == 0x518a280, 'order tail call changed')
     require(rel32(image, 0x4e0d4fc, b'\xe9') == 0x518a630, 'cancel tail call changed')
@@ -550,6 +715,7 @@ def status_paths(image):
 
 
 def failure_facts(image):
+    _exact_image(image)
     # The selected growth-failure arm writes all three output words.
     bytes_at(image, 0x4e0f0e7, '49bd0000000000000080')
     bytes_at(image, 0x4e0f195, '48c7430800000000')
@@ -569,12 +735,25 @@ def failure_facts(image):
 def hexify(value):
     if value is None:
         return ''
-    if isinstance(value, int):
+    if type(value) is int:
         return hex(value)
-    return value
+    if type(value) is str:
+        return value
+    raise EvidenceError('evidence value must be an exact int or str')
 
 
 def tsv(rows, columns, hexadecimal=()):
+    if type(rows) is not list or any(type(row) is not dict or any(type(k) is not str for k in row) for row in rows):
+        raise EvidenceError('evidence table rows must be exact dicts with exact str keys')
+    if type(columns) not in (tuple, list) or not columns or any(type(c) is not str for c in columns):
+        raise EvidenceError('evidence table columns must be exact strs')
+    if type(hexadecimal) not in (tuple, list) or any(type(c) is not str for c in hexadecimal):
+        raise EvidenceError('evidence table columns must be exact strs')
+    for row in rows:
+        for key in columns:
+            cell = row.get(key, '')
+            if key not in hexadecimal and cell is not None and type(cell) not in (str, int):
+                raise EvidenceError('evidence table cells must be exact strs or ints')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
@@ -585,6 +764,7 @@ def tsv(rows, columns, hexadecimal=()):
 
 
 def render(data):
+    _exact_data(data)
     verify_digest(data)
     image = Image(data)
     functions = extract_functions(image)
@@ -658,7 +838,7 @@ def encode_subset(mode, tag, value=None):
     require(type(mode) is int and mode in (0, 1), 'unsupported mode')
     require(type(tag) is int and tag in (0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 15), 'unsupported tag')
     def string(raw):
-        require(isinstance(raw, bytes) and len(raw) <= 255, 'unsupported string')
+        require(type(raw) is bytes and len(raw) <= 255, 'unsupported string')
         return (bytes([0xa0 | len(raw)]) if len(raw) < 32 else bytes([0xd9, len(raw)])) + raw
     def structure(count):
         return bytes([(0x80 if mode else 0x90) | count])
@@ -666,7 +846,7 @@ def encode_subset(mode, tag, value=None):
         return string(raw) if mode == 1 else b''
     result = structure(2) + key(b'status')
     if tag == 15:
-        require(isinstance(value, bytes), 'error payload must be bytes')
+        require(type(value) is bytes, 'error payload must be bytes')
         return result + string(b'err') + key(b'response') + string(value)
     name = CASES[tag][1]
     result += string(b'ok') + key(b'response')
@@ -676,7 +856,7 @@ def encode_subset(mode, tag, value=None):
         return result
     result += key(b'data')
     if tag in (0, 1):
-        require(isinstance(value, tuple) and len(value) < 16, 'unsupported status list')
+        require(type(value) is tuple and len(value) < 16, 'unsupported status list')
         payload = structure(1) + key(b'statuses') + bytes([0x90 | len(value)])
         for item in value:
             if tag == 0:
@@ -685,7 +865,7 @@ def encode_subset(mode, tag, value=None):
             elif item is None:
                 payload += string(b'success')
             else:
-                require(isinstance(item, bytes), 'unsupported cancel status')
+                require(type(item) is bytes, 'unsupported cancel status')
                 payload += b'\x81' + string(b'error') + string(item)
         return result + payload
     if tag in (8, 9):
@@ -695,7 +875,7 @@ def encode_subset(mode, tag, value=None):
         require(type(value) is int and value in (0, 1), 'noncanonical boolean')
         return result + bytes([0xc2 | value])
     if tag == 13:
-        require(isinstance(value, tuple) and len(value) == 3
+        require(type(value) is tuple and len(value) == 3
                 and all(type(x) is int and 0 <= x < 128 for x in value),
                 'delayed fields outside modeled range')
         until, height, index = value
@@ -703,15 +883,17 @@ def encode_subset(mode, tag, value=None):
                 + key(b'id') + structure(2) + key(b'height') + bytes([height])
                 + key(b'tx_index') + bytes([index]))
     expected_size = 32 if tag == 11 else 20
-    require(isinstance(value, bytes) and len(value) == expected_size, 'incorrect fixed-width payload')
+    require(type(value) is bytes and len(value) == expected_size, 'incorrect fixed-width payload')
     return result + string(b'0x' + value.hex().encode('ascii'))
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical-node', type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     data = TARGET.read_bytes()
     output = render(data)  # authenticate and validate everything before writing
     if args.historical_node is not None:
