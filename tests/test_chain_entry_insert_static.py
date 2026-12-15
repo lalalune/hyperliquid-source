@@ -225,5 +225,40 @@ class ChainEntryInsertStaticTests(unittest.TestCase):
             pkt.analyze(self._mutated(0x164df60))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: pkt.read('x', 0, 1),
+                     lambda: pkt.read(b'x', True, 1),
+                     lambda: pkt.relocations(LyingBytes(b'x')),
+                     lambda: pkt.dynsym_name(b'x', 1.0),
+                     lambda: pkt._pin(b'\\x90', 0, 0, AliasStr('90'), 'w'),
+                     lambda: pkt._call_target('x', 0, 0),
+                     lambda: pkt._slot_target(b'x', 0, True),
+                     lambda: pkt._rip_target(b'x', 0, 0, 5.0),
+                     lambda: pkt._role_of(True),
+                     lambda: pkt.body_call_census(b'x', 0, [1]),
+                     lambda: pkt.body_slot_census(b'x', 0, {True}),
+                     lambda: pkt.body_lea_targets(LyingBytes(b'x'), 0),
+                     lambda: pkt.slot_census(b'x', 0, None),
+                     lambda: pkt.analyze('x'),
+                     lambda: pkt.executable(AliasStr('x'), [], None),
+                     lambda: pkt.executable('x', (b'y',), None),
+                     lambda: pkt.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(pkt._role_of(0))
+        self.assertEqual(pkt.body_lea_targets(b'', 0), [])
+        self.assertEqual(
+            pkt.body_call_census(b'\\xe8\\x00\\x00\\x00\\x00', 0, {5}),
+            {5: [0]})
+
+
 if __name__ == '__main__':
     unittest.main()
