@@ -120,3 +120,43 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def _raises_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_priority_words_are_read_exactly():
+    # bool is not an IOPriority word, and a word above u32 must not
+    # wrap into IO_TOTAL (4) and flip the decision branch.
+    for bad in (True, False, 4.0, "4", -1, 2**32 + 4):
+        _raises_value_error(lambda bad=bad: tool.decide(bad, 4))
+        _raises_value_error(lambda bad=bad: tool.decide(5, bad))
+        _raises_value_error(lambda bad=bad: tool.name_of(bad))
+    assert tool.decide(5, 4) == 5
+    assert tool.decide(0xFFFFFFFF, 4) == 0xFFFFFFFF
+    assert tool.decide(4, 255) == 255
+    assert tool.name_of(4) == "IO_TOTAL"
+
+
+def test_case_inputs_are_read_exactly():
+    class Inputs(dict):
+        pass
+
+    class Invariant(str):
+        pass
+
+    _raises_value_error(lambda: tool.run_case(
+        Inputs(file_priority=1, op_priority=4)))
+    _raises_value_error(lambda: tool.run_case(
+        {"file_priority": 1, "op_priority": 4,
+         "invariant": Invariant("body_sha256")}))
+    _raises_value_error(lambda: tool.invariant_value(Invariant("body_sha256")))
+    out = tool.run_case({"file_priority": 1, "op_priority": 4,
+                         "invariant": "body_sha256"})
+    assert out["result"] == 1
+    assert out["invariant_expected"] == tool.BODY_SHA256
