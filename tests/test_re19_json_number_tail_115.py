@@ -68,6 +68,30 @@ class IntegerPaths(unittest.TestCase):
         self.assertEqual(call(b"", 0, 5, 0x100)[0], 2)
         self.assertEqual(call(b"", 0, 5, 0x80)[0], 1)
 
+    def test_tail_operands_are_read_exactly(self):
+        # A negative cursor read the exponent marker from the end of
+        # the buffer; a bool/float/out-of-u64 accumulator rode out as
+        # the unsigned payload; a str buffer's '.' never equals 0x2e,
+        # so its fraction silently took the integer arm.
+        for args in [
+            (b"1e5", -2, 1, 1),
+            (b"1.5", True, 1, 1),
+            (b"1.5", 1.0, 1, 1),
+            (b"", 0, True, 1),
+            (b"", 0, 1.0, 1),
+            (b"", 0, -1, 1),
+            (b"", 0, 1 << 64, 1),
+            (b"", 0, 5, True),
+            (b"", 0, 5, 1.0),
+            ("1.5", 1, 1, 1),
+            (bytearray(b"1.5"), 1, 1, 1),
+        ]:
+            with self.assertRaises(t.EvidenceError, msg=repr(args)):
+                call(*args)
+        # The exact controls still hold.
+        self.assertEqual(call(b"", 0, 77, 1)[:2], (1, 77))
+        self.assertEqual(call(b"1.5", 1, 1, 1)[0], 0)
+
 
 class FractionPaths(unittest.TestCase):
     def test_simple_fraction(self):
