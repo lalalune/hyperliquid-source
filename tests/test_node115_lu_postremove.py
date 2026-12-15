@@ -132,5 +132,32 @@ class TestPostremove(unittest.TestCase):
         self.assertEqual(REC["census"]["rela_dyn_addend_hits"], 0)
 
 
+
+class Node115LuPostremoveExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_postremove.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.check(123, True)
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.mnemonic(123)
+        with self.assertRaises(ValueError):
+            tool.jump_target(123)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        self.assertEqual(tool.mnemonic(' 1000:\taa\tmov rax,rbx'), 'mov')
+        self.assertEqual(tool.jump_target(' 1000:\te9\tjmp 63d9017'), 0x63d9017)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
