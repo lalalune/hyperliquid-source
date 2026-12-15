@@ -5,6 +5,7 @@ from tools.re19_json_long_significand_115 import (
     ExponentHandoff,
     FloatResult,
     ParseError,
+    digit_end,
     finish_long_fraction,
     finish_long_whole,
 )
@@ -64,6 +65,45 @@ class LongSignificand(unittest.TestCase):
         self.assertEqual(finish_long_whole(b"6.,", 0, coefficient, True, ENV), ParseError(13, 2))
         self.assertEqual(
             finish_long_whole(b"9" * 310 + b"]", 0, coefficient, True, ENV), ParseError(14, 310)
+        )
+
+    def test_fields_are_read_exactly(self):
+        coefficient = 1844674407370955161
+        # A str buffer, a bool/float/negative cursor and a cursor
+        # past the buffer are refused, not aliased or wrapped.
+        with self.assertRaises(ValueError):
+            finish_long_fraction("678E0", 0, coefficient, -7, False, ENV)
+        for cursor in (True, 0.0, -1, 4):
+            with self.subTest(cursor=cursor):
+                with self.assertRaises(ValueError):
+                    finish_long_fraction(b"678", cursor, coefficient, -7, False, ENV)
+        with self.assertRaises(ValueError):
+            digit_end(b"678", -1)
+        # The exponent handoff forwards the retained u64, the i32
+        # scale and the sign exactly: bool/float/oversize spellings
+        # of any of them are refused instead of forwarded.
+        for bad in (True, 1.0, -1, 1 << 64):
+            with self.subTest(coefficient=bad):
+                with self.assertRaises(ValueError):
+                    finish_long_fraction(b"e0", 0, bad, 0, True, ENV)
+        for bad in (True, 0.5):
+            with self.subTest(scale=bad):
+                with self.assertRaises(ValueError):
+                    finish_long_fraction(b"e0", 0, coefficient, bad, True, ENV)
+        with self.assertRaises(OverflowError):
+            finish_long_fraction(b"e0", 0, coefficient, 1 << 31, True, ENV)
+        with self.assertRaises(ValueError):
+            finish_long_fraction(b"e0", 0, coefficient, 0, 1, ENV)
+
+    def test_unread_arms_stay_unread(self):
+        # The dotted error arms return before the coefficient, the
+        # sign or the environment are read.
+        self.assertEqual(finish_long_whole(b"6.", 0, True, 1, None), ParseError(5, 2))
+        self.assertEqual(finish_long_whole(b"6.,", 0, True, 1, None), ParseError(13, 2))
+        # The exponent arm never reads the environment.
+        self.assertEqual(
+            finish_long_fraction(b"678E0", 0, 1844674407370955161, -7, False, None),
+            ExponentHandoff(1844674407370955161, -7, False, 3),
         )
 
 
