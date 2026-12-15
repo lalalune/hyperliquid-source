@@ -205,7 +205,76 @@ PAIRS = [('vec_a_subvec_drain', 'reader_subvec_drain'),
          ('vec_a_subvec_drain_unwind', 'reader_subvec_drain_unwind')]
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -216,16 +285,22 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_bytes(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _label, _pair in table.items():
+        _exact_str(_label, 'pin label'); _exact_tuple(_pair, 'pin pair'); _exact_int(_pair[0], 'pin site'); _exact_bytes(_pair[1], 'pin expected')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff\x25', b'\xff%'),
             f'{label} is not a slot call')
@@ -234,6 +309,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
+    data = _exact_data(data)
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
@@ -244,6 +320,7 @@ def _relocations(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     out = {}
     for name, slot in (('dealloc', DEALLOC_SLOT),
@@ -255,6 +332,7 @@ def slot_bindings(data):
 
 
 def _objdump(path, start, end):
+    _exact_pathonly(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -262,6 +340,7 @@ def _objdump(path, start, end):
 
 
 def _decoded(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
@@ -272,6 +351,7 @@ def _decoded(data, start, end):
 
 def _mask(raw):
     """Zero the address-dependent tail of a branch/slot instruction."""
+    _exact_bytes(raw, 'raw')
     if raw[:1] in (b'\xe8', b'\xe9'):
         return raw[:-4] + b'\0\0\0\0', 'rel32'
     if raw[:1] == b'\xeb' or (raw and 0x70 <= raw[0] <= 0x7f):
@@ -287,6 +367,7 @@ def _mask(raw):
 
 
 def _pair_shape(data, role_a, role_b):
+    data = _exact_data(data); _exact_str(role_a, 'role_a'); _exact_str(role_b, 'role_b')
     a0, a1, _ = OWNERS[role_a]
     b0, b1, _ = OWNERS[role_b]
     ins_a, _ = _decoded(data, a0, a1)
@@ -325,11 +406,13 @@ def _pair_shape(data, role_a, role_b):
 
 
 def shape_compare(data):
+    data = _exact_data(data)
     return [_pair_shape(data, a, b) for a, b in PAIRS]
 
 
 def header_census(data):
     """Collect the header/element displacements each drain loads."""
+    data = _exact_data(data)
     import re
     out = {}
     for role in ('vec_a_subvec_drain', 'reader_subvec_drain'):
@@ -357,6 +440,7 @@ def header_census(data):
 
 
 def direct_call_census(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
@@ -385,6 +469,7 @@ def direct_call_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     bindings = slot_bindings(data)
     if bindings['dealloc'] != {'slot': hex(DEALLOC_SLOT), 'type': 8,
                                 'addend': '0x635de30'}:
@@ -595,6 +680,7 @@ def analyze(data):
 
 
 def generate(binary, output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
