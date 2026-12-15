@@ -157,7 +157,9 @@ def read_sections(blob):
     out = {}
     for header in headers:
         end = names.index(0, header['name'])
-        out[names[header['name']:end].decode('ascii')] = header
+        name = names[header['name']:end].decode('ascii')
+        assert not name or name not in out, 'duplicate section name ' + name
+        out[name] = header
     return out
 
 
