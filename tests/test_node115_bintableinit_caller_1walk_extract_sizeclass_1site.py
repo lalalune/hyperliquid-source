@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_REL = os.path.join("research", "work-items",
@@ -201,6 +202,23 @@ def main():
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     print("verifier checks in clean run: %d" % verifier_checks)
     return 1 if FAIL else 0
+
+
+
+class Node115BintableinitExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_bintableinit_caller_1walk_extract_sizeclass_1site as packet
+        with self.assertRaises(ValueError):
+            packet.check('x', 'false')
+        with self.assertRaises(ValueError):
+            packet.parse_int(True)
+        with self.assertRaises(ValueError):
+            packet.parse_int(1.9)
+        with self.assertRaises(ValueError):
+            packet.parse_range([True, 2])
+        with self.assertRaises(ValueError):
+            packet.toff(True)
+        self.assertEqual(packet.parse_range('0x10..0x20'), (16, 32))
 
 
 if __name__ == "__main__":
