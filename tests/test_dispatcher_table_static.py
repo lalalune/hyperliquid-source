@@ -201,5 +201,40 @@ class DispatcherTableStaticTest(unittest.TestCase):
             slot_records(mutated, relocations(mutated))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        import dispatcher_table_static as subject
+
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.require(1, 'x'),
+                     lambda: subject.require(True, AliasStr('x')),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.va_to_offset('x', 0),
+                     lambda: subject.raw_section_headers(LyingBytes(b'x')),
+                     lambda: subject.relocations('x'),
+                     lambda: subject.slot_records(b'x', []),
+                     lambda: subject.bodies(b'x', []),
+                     lambda: subject.run_pins(b'x', AliasStr('r')),
+                     lambda: subject.qword(b'x', {}, 1.0),
+                     lambda: subject.table_records(b'x', {}, []),
+                     lambda: subject.decode_location(b'x', {}, True),
+                     lambda: subject.text_census(LyingBytes(b'x'), {}),
+                     lambda: subject.init_array_record(b'x', [], {}),
+                     lambda: subject.analyze('x'),
+                     lambda: subject.decode_export(AliasStr(''), 0, 0, b''),
+                     lambda: subject.exports(LyingBytes(b'x')),
+                     lambda: subject.generate(AliasStr('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject.require(True, 'ok')
+        self.assertEqual(subject.decode_export('', 0, 0, b''), set())
+
+
 if __name__ == '__main__':
     unittest.main()
