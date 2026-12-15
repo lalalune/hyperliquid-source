@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 from unittest import mock
@@ -345,6 +346,30 @@ class PostStateEvidenceTests(unittest.TestCase):
         self.assertEqual(len(self.files), 11)
         for name, content in self.files.items():
             self.assertEqual((evidence / name).read_bytes(), content, name)
+
+
+
+class Re21BlakePoststate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_blake_poststate115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', ['x'])
+        with self.assertRaises(ValueError):
+            tool.json_bytes(object())
+        with self.assertRaises(ValueError):
+            tool.decode_status_arm('ab')
+        with self.assertRaises(ValueError):
+            tool.synthetic_cases('ab')
+        with self.assertRaises(ValueError):
+            tool.cross_release_check('ab', b'x')
+        self.assertEqual(tool.tsv([{'x': 'a', 'y': 1}], ['x', 'y']), b'x\ty\na\t1\n')
+        self.assertEqual(tool.fold64(3, 5), 15)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
