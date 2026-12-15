@@ -7,6 +7,7 @@ import json
 import math
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -395,6 +396,43 @@ class Evidence(unittest.TestCase):
         evidence = json.loads((FOLDER / "evidence.json").read_text())
         self.assertEqual(evidence["sha256"], tool.SHA256)
         self.assertEqual(len(evidence["run_digest"]), 64)
+
+
+
+class OrderBandGates115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'order_band_gates_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.band_ratio("1", "2")
+        with self.assertRaises(ValueError):
+            tool.first_count(123)
+        with self.assertRaises(ValueError):
+            tool.cap_outcome(True)
+        with self.assertRaises(ValueError):
+            tool.case_decoy(True)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.random_cases(True)
+        with self.assertRaises(ValueError):
+            tool.decode("read", 0x1000)
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        self.assertTrue(tool.band_admits(100, 100, 0.5))
+        self.assertEqual(tool.first_count("none"), 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
