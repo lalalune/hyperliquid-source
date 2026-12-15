@@ -4,7 +4,9 @@ Run directly (pytest is not installed on this VM):
     python3 -c "import importlib.util; ..."
 or through the packet's verify.py, which runs every test_* function here.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -210,3 +212,22 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     obj["list_a8"] = Node(0x800, object())  # field_18 as-is
     ops = object_teardown(obj)
     assert len(ops) == 2 and ops[1] == ("delete", 0x800, 0x30)
+
+
+
+class ObjectTeardown516f0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'object_teardown_516f0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._members("o", {"a": 1}, "a")
+        with self.assertRaises(ValueError):
+            tool._read_buffer(123, (0x1000, 0x1010))
+        with self.assertRaises(ValueError):
+            tool._read_elements("e", [], ("s",), "ops")
+        self.assertEqual(tool.object_teardown(tool.empty_obj()), [])
+        tool._exact_tables()
