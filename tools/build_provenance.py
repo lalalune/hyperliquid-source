@@ -177,8 +177,14 @@ def derive(data):
 
     interp = by_name.get('.interp')
     if interp:
+        raw = section_bytes(data, interp)
+        # .interp holds exactly one NUL-terminated interpreter path.
+        # Stripping trailing NULs would certify an unterminated, empty or
+        # NUL-embedded section (junk after the terminator) as an exact fact.
+        if not raw.endswith(b'\0') or not raw[:-1] or b'\0' in raw[:-1]:
+            raise ValueError('Invalid interp string')
         try:
-            text = section_bytes(data, interp).rstrip(b'\0').decode()
+            text = raw[:-1].decode()
         except UnicodeDecodeError:
             raise ValueError('Invalid interp encoding')
         f.exact('interp', text, interp['offset'])
