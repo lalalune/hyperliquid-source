@@ -21,9 +21,29 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-db-hub-byte-key'
 START, END = 0x1692ca0, 0x1692fe9
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def reader(data):
+    data = _exact_data(data)
     secs = sections(data)
     def read(address, size):
+        _exact_int(address, 'address')
+        _exact_int(size, 'size')
         candidates = [s for s in secs if s['type'] != 8 and s['address'] <= address and
                       address + size <= s['address'] + s['size']]
         if len(candidates) != 1:
@@ -53,17 +73,25 @@ def parameters(data):
 
 def local_scan(p, keys, query):
     """Scalar loop relation only; no target memory, CPU state or helper execution."""
-    if not 0 <= query <= 255 or any(not 0 <= k <= 255 for k in keys):
+    if type(p) is not dict:
+        raise ValueError('parameters is not an exact dict')
+    if type(keys) is not list:
+        raise ValueError('keys is not an exact list')
+    _exact_int(query, 'query')
+    if not 0 <= query <= 255 or any(type(k) is not int or
+                                    not 0 <= k <= 255 for k in keys):
         raise ValueError('u8 keys required')
     for index, key in enumerate(keys):
         comparison = (query > key) - (query < key)
-        if (comparison & 255) == p['continue_comparison']:
+        if (comparison & 255) == _exact_int(p['continue_comparison'],
+                                            'continue_comparison'):
             continue
         return {'index': index, 'equal': comparison == 0}
     return {'index': len(keys), 'equal': False}
 
 
 def analyze(data):
+    data = _exact_data(data)
     if capstone.__version__ != '5.0.7':
         raise ValueError('Capstone 5.0.7 required')
     secs, read = reader(data)
