@@ -135,6 +135,41 @@ def main():
     else:
         check(False, "bool tag refused")
 
+    # Strings are read exactly: a non-str field would be aliased by
+    # reference, so mutating it through the clone would reach the
+    # source. Refuse list/dict/bytes/None/int and str subclasses in
+    # either field, at the root, in a child and in a sibling.
+    class _StrSubclass(str):
+        pass
+
+    for bad in (["alpha"], {"a": 1}, b"alpha", None, 7,
+                _StrSubclass("alpha")):
+        for field in ("string_a", "string_b"):
+            src = TreeNode(70)
+            setattr(src, field, bad)
+            try:
+                clone_tree(src)
+            except ValueError:
+                check(True, "non-str %s refused: %r" % (field, bad))
+            else:
+                check(False, "non-str %s refused: %r" % (field, bad))
+    src = TreeNode(71)
+    src.child = TreeNode(72, string_a=["shared"])
+    try:
+        clone_tree(src)
+    except ValueError:
+        check(True, "non-str child string refused")
+    else:
+        check(False, "non-str child string refused")
+    src = TreeNode(73)
+    src.next = TreeNode(74, string_b=["shared"])
+    try:
+        clone_tree(src)
+    except ValueError:
+        check(True, "non-str sibling string refused")
+    else:
+        check(False, "non-str sibling string refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
