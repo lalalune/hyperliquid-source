@@ -1,3 +1,4 @@
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -162,6 +163,38 @@ class PredicateChainPacketTest(unittest.TestCase):
         mutated2[off2] ^= 0xFF
         with self.assertRaises(ValueError):
             pc.owners(bytes(mutated2))
+
+
+
+class PredicateChainStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'predicate_chain_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check("false", "x")
+        with self.assertRaises(ValueError):
+            tool.sha("abc")
+        with self.assertRaises(ValueError):
+            tool.read(True, b"", 1)
+        with self.assertRaises(ValueError):
+            tool.exports(b"", 123)
+        with self.assertRaises(ValueError):
+            tool.disasm_rows(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool.store_census(b"", 0, 1, "rsp")
+        with self.assertRaises(ValueError):
+            tool.expect("x", [], "y")
+        with self.assertRaises(ValueError):
+            tool.expect([], [], 123)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertIsNone(tool.check(True, "x"))
+        self.assertEqual(tool.expect([], [], "y"), [])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
