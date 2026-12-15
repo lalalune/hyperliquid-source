@@ -130,5 +130,20 @@ class CommonSettingsTests(unittest.TestCase):
 
 
 
+
+class Node115CliCommonSettingsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cli_common_settings as tool
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.splice([(False, b'a')], 1)
+        with self.assertRaises(ValueError):
+            tool.splice([(0, 'a')], True)
+        with self.assertRaises(ValueError):
+            tool.collect(b'', {'targetBytes': True})
+        self.assertEqual(tool.splice([(0, b'ab')], 2), 'ab')
+
+
 if __name__ == '__main__':
     unittest.main()
