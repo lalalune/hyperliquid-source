@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -174,6 +175,36 @@ class Phase2DescriptorTests(unittest.TestCase):
         on_disk = {p.name for p in packet.iterdir()
                    if p.is_file() and p.name != 'MANIFEST.sha256'}
         self.assertEqual(listed, on_disk)
+
+
+
+class Phase2DescriptorStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'phase2_descriptor_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.branch_for(True)
+        with self.assertRaises(ValueError):
+            tool.branch_for("x")
+        with self.assertRaises(ValueError):
+            tool.collect_header(True, 0x1000, 3)
+        with self.assertRaises(ValueError):
+            tool.bind_path(True)
+        with self.assertRaises(ValueError):
+            tool.second_record_fields("abc", 0x3000)
+        with self.assertRaises(ValueError):
+            tool.second_structure_payload(
+                type("S", (str,), {})("sentinel_bind"))
+        with self.assertRaises(ValueError):
+            tool.read(b"", True, 1)
+        self.assertEqual(tool.branch_for(tool.SENTINEL), "sentinel_bind")
+        self.assertEqual(tool.bind_path(1), "slot_object")
+        self.assertEqual(tool.collect_header(4, 0x1000, 3), (4, 0x1000, 3))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
