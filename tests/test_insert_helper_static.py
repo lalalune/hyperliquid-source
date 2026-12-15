@@ -123,5 +123,44 @@ class InsertHelperTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        class AliasDict(dict):
+            pass
+        m = subject
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(b'x', True, b'x', 'l'),
+                     lambda: m._pin(b'x', 0, LyingBytes(b'x'), 'l'),
+                     lambda: m._pin(b'x', 0, b'x', AliasStr('l')),
+                     lambda: m._pins(b'x', AliasDict(), 'r'),
+                     lambda: m._pins(LyingBytes(b'x'), {}, 'r'),
+                     lambda: m._slot_call(b'x', 0, True, 'l'),
+                     lambda: m._direct_call(b'x', 0, 1.0, 'l'),
+                     lambda: m._relocations('x'),
+                     lambda: m._dynsym_names(LyingBytes(b'x')),
+                     lambda: m.slot_bindings('x'),
+                     lambda: m.direct_call_census(b'x', [True]),
+                     lambda: m.direct_call_census(b'x', {0x474b620}),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._objdump('x', 0, 1),
+                     lambda: m._objdump(Path('x'), True, 1),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y'),
+                     lambda: m._lea(b'x', True, 0, 'l'),
+                     lambda: m._lea(LyingBytes(b'x'), 0, 0, 'l'),
+                     lambda: m.static_block('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m._pins(b'x', {}, 'insert_helper'))
+        self.assertEqual(m.fnv1a_ff_empty(), '0xaf64724c8602eb6e')
+
+
 if __name__ == '__main__':
     unittest.main()
