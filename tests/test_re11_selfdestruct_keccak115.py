@@ -1,6 +1,7 @@
 import hashlib
 import itertools
 import pathlib
+import os
 import sys
 import unittest
 
@@ -121,6 +122,33 @@ class SelfdestructKeccak(unittest.TestCase):
         self.assertTrue(ok)
         got["events"] = got["events"] + [("squeeze", 0, 0)]
         self.assertFalse(t.same(want, got, sim))
+
+
+
+class Re11SelfdestructKeccak115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_selfdestruct_keccak115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.bswap(True)
+        with self.assertRaises(ValueError):
+            tool.keccak256('ab')
+        with self.assertRaises(ValueError):
+            tool.satadd(True, 1)
+        with self.assertRaises(ValueError):
+            tool.frame_target(True)
+        with self.assertRaises(ValueError):
+            tool.layout(True, [], [], [])
+        with self.assertRaises(ValueError):
+            tool.tag(True)
+        self.assertEqual(tool.bswap(1), 72057594037927936)
+        self.assertEqual(tool.satadd(1, 2), 3)
+        self.assertTrue(tool.keccak256(b'').hex().startswith('c5d24601'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
