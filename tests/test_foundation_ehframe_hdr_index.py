@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -172,6 +173,28 @@ class DuplicateSectionTest(unittest.TestCase):
         sections = self._sections('', '.eh_frame_hdr', '.eh_frame', '.eh_frame')
         with self.assertRaisesRegex(AssertionError, 'duplicate section .eh_frame'):
             subject.find_section(sections, '.eh_frame')
+
+    def test_refusal_survives_optimized_interpreter(self):
+        # Bare asserts vanish under `python -O`; the refusal must not.
+        code = (
+            "import sys; sys.path.insert(0, %r);"
+            "import foundation_ehframe_hdr_index as s;"
+            "secs = [{'index': 1, 'name': '.eh_frame_hdr'},"
+            "        {'index': 3, 'name': '.eh_frame_hdr'}];"
+            "s.find_section(secs, '.eh_frame_hdr')"
+        ) % str(Path(subject.__file__).resolve().parent)
+        result = subprocess.run([sys.executable, '-O', '-c', code],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('AssertionError: duplicate section .eh_frame_hdr',
+                      result.stderr)
+        missing = subprocess.run(
+            [sys.executable, '-O', '-c',
+             code.replace("'.eh_frame_hdr')", "'.eh_frame')")],
+            capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('AssertionError: section .eh_frame is missing',
+                      missing.stderr)
 
 if __name__ == '__main__':
     unittest.main()

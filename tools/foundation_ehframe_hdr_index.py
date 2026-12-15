@@ -150,8 +150,10 @@ def read_sections(data):
 
 def find_section(sections, name):
     matches = [item for item in sections if item["name"] == name]
-    assert matches, "section %s is missing" % name
-    assert len(matches) == 1, "duplicate section %s" % name
+    if not matches:
+        raise AssertionError("section %s is missing" % name)
+    if len(matches) != 1:
+        raise AssertionError("duplicate section %s" % name)
     return matches[0]
 
 
