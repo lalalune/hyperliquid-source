@@ -12,7 +12,9 @@ returns the sign of. The order the model must produce is
 """
 
 import random
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -255,3 +257,27 @@ def test_native_width_exactness():
         else:
             raise AssertionError("accepted non-exact spelling")
     assert c.data == [(1, 0), (2, 1)]
+
+
+
+class SortPipeline53470115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sort_pipeline_53470_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sort_entry('ab', 0, lambda e: e[0], lambda a, b: 0)
+        with self.assertRaises(ValueError):
+            tool.SsoList('ab')
+        with self.assertRaises(ValueError):
+            tool.less_than((1, 0), (2, 0), True, True)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        container = tool.SsoList([(2, 0), (1, 0)])
+        self.assertTrue(tool.sort_entry(container, 0, lambda e: e[0], lambda a, b: (a[1] > b[1]) - (a[1] < b[1])))
+        self.assertEqual(container.data, [(1, 0), (2, 0)])
+        self.assertEqual(tool.depth_limit(16), 8)
+        tool._exact_tables()
