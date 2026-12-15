@@ -230,6 +230,33 @@ def test_records():
         assert entry["relative_addend_hits"] == []
 
 
+def test_dict_subclasses_refused_before_any_store():
+    class Fabricating(dict):
+        pass
+
+    for make in (
+            lambda: gated_object(Fabricating(make_state())),
+            lambda: guard_exchange(Fabricating(make_state()), 9),
+            lambda: exchange({"gate": GATE,
+                              "object": Fabricating(
+                                  {"flag": 1, "field30": 7})}, 9),
+            lambda: release(make_state(), Fabricating(make_slot()))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dict subclass accepted")
+    state = make_state()
+    try:
+        acquire(state, Fabricating(make_slot()), 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("slot subclass accepted")
+    assert state["object"]["field30"] == 0xAAAA  # swap never ran
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
@@ -242,6 +269,7 @@ TESTS = [
     test_unread_value_and_exact_ints,
     test_int_subclass_fields_refused,
     test_records,
+    test_dict_subclasses_refused_before_any_store,
 ]
 
 
