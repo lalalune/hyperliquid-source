@@ -77,6 +77,8 @@ def model(count, source, cursor=0):
     cursor &= (1 << 64) - 1
     if count > 1023:
         return {'al': 45, 'rax': (count & ~255) | 45, 'count': count, 'cursor': cursor, 'slot': None}
+    if type(source) is not bytes:
+        raise ValueError('success requires exactly eight source bytes')
     if len(source) != 8:
         raise ValueError('success requires exactly eight source bytes')
     return {'al': 0, 'rax': 0, 'count': count+1, 'cursor': (cursor+8) % (1 << 64),
