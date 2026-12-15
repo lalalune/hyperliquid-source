@@ -65,6 +65,10 @@ Notes on fidelity:
     the flag byte are exact ints: bool and int subclasses (whose
     ``__and__`` could alias the native-width mask to a different
     field value) are refused, as in the sibling exactness models.
+    The group array, each (begin, end) entry and the step record are
+    likewise read exactly (plain list/tuple, plain list), so a
+    container subclass cannot report entries or swallow records
+    that are not there.
 """
 
 
@@ -103,11 +107,28 @@ def trim_trailing_empty_groups(count, groups):
     if count < 0:
         # 0x5f6bc3d uses 24 * (sign_extend(count) - 1) even on overflow.
         raise PipelineTrimError("INT32_MIN would read before the group list")
+    # The group array is read exactly, like its count/begin/end
+    # fields: a list subclass whose __len__/__getitem__ report
+    # entries that are not stored would fabricate groups (an empty
+    # subclass claiming three non-empty entries trims to 3), and a
+    # mapping would be indexed as if it were the array. This guard
+    # sits after the early returns above, which never read groups.
+    if type(groups) not in (list, tuple):
+        raise PipelineTrimError(
+            "groups is not a list of group entries: %r" % (groups,))
     if len(groups) < count:
         raise PipelineTrimError(
             "group list shorter than count: %d < %d" % (len(groups), count))
     while True:
-        begin, end = groups[index]
+        entry = groups[index]
+        # Each entry is the (begin, end) pair of qwords at +0/+8,
+        # read exactly: a tuple subclass iterating as a different
+        # pair, or a mapping unpacking as its keys, would spell a
+        # begin/end the entry does not hold.
+        if type(entry) not in (list, tuple) or len(entry) != 2:
+            raise PipelineTrimError(
+                "group entry is not a (begin, end) pair: %r" % (entry,))
+        begin, end = entry
         begin = _u64(begin)
         end = _u64(end)
         if begin == end:
@@ -132,6 +153,12 @@ def pipeline_prologue(count, groups, flag, steps=None):
     """
     if type(flag) is not int:
         raise PipelineTrimError("flag is not an integer: %r" % (flag,))
+    # The step record is an exact list: a subclass whose append
+    # swallows records would return an empty sequence for calls
+    # that did run, and a tuple would crash with AttributeError
+    # instead of the model's own error.
+    if steps is not None and type(steps) is not list:
+        raise PipelineTrimError("steps is not a list: %r" % (steps,))
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)
