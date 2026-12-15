@@ -286,5 +286,338 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
                             codec.recon_record(2, 0, 0, 0, None))
 
 
+
+# ---- exact-record tests (appended) ----
+
+class _FakeImage:
+    def __init__(self, raw=b'\xc3' + b'\x00' * 15):
+        self.cache = {}
+        self.raw = raw
+
+    def read(self, va, n):
+        off = int(va) - 0x1000 if isinstance(va, int) else 0
+        chunk = self.raw[off:off + n] if off >= 0 else b''
+        return chunk + b'\x00' * max(0, n - len(chunk))
+
+
+class ExactRecordTests(unittest.TestCase):
+    def test_exact_words_and_names_refused(self):
+        for bad in (True, 1.0, '1', None):
+            with self.assertRaises(codec.Reject):
+                codec.u64(bad)
+        self.assertEqual(codec.u64(-1), codec.MASK)
+        self.assertEqual(codec.u64(2 ** 64), 0)
+        for fn in (lambda: codec.sx(1, True), lambda: codec.sx(True, 8),
+                   lambda: codec.sx(1, 3), lambda: codec.sx(1, 1.0)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.sx(0xff, 8), -1)
+        for bad in (bytearray(b'Na'), 'Na', [78, 97], None, 0):
+            with self.assertRaises(codec.Reject):
+                codec.recon_classify(bad)
+        for names in (b'Na', (b'Na', b'Na'), [b'Na'], (b'',), ('Na',), ()):
+            with self.assertRaises(codec.Reject):
+                codec.recon_classify(b'Na', names=names)
+        self.assertEqual(codec.recon_classify(b'Na'), 0)
+        self.assertIsNone(codec.recon_classify(b'na'))
+        for bad in (bytearray(b'Na'), 'Na', None):
+            with self.assertRaises(codec.Reject):
+                codec.lossy(bad)
+            with self.assertRaises(codec.Reject):
+                codec.esc(bad)
+        self.assertEqual(codec.lossy(b'Na'), (b'Na', False))
+        self.assertEqual(codec.esc(b''), '-')
+        self.assertEqual(codec.esc(b'Na'), '4e61')
+
+    def test_exact_visitor_records_refused(self):
+        for fn in (lambda: codec.recon_visitor('str', 'result', bytearray(b'Na')),
+                   lambda: codec.recon_visitor('bogus', 'result', b'xx'),
+                   lambda: codec.recon_visitor('str', 'bogus', b'Na'),
+                   lambda: codec.recon_visitor('str', 'tagged', b'xx', classify=lambda t, n: True),
+                   lambda: codec.recon_visitor('str', 'tagged', b'xx', classify=lambda t, n: 4),
+                   lambda: codec.recon_visitor('str', 'result', b'xx', classify=lambda t, n: -1),
+                   lambda: codec.recon_visitor('str', 'tagged', b'xx', classify=lambda t, n: 1.0),
+                   lambda: codec.recon_visitor('str', 'result', b'xx', classify=lambda t, n: 'x'),
+                   lambda: codec.wrong_prefix(bytearray(b'Nax'), codec.NAMES),
+                   lambda: codec.wrong_casefold('NA', codec.NAMES),
+                   lambda: codec.wrong_raw_error('bogus', 'result', b'xx', codec.NAMES),
+                   lambda: codec.wrong_length_only(b'xx', [b'Na'])):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.recon_visitor('str', 'result', b'Na'), ('ok', 0, None, False))
+        self.assertEqual(codec.recon_visitor('str', 'tagged', b'm'), ('ok', 0x309, None, False))
+        self.assertEqual(codec.recon_visitor('bytes', 'tagged', b'User\xffisabled'),
+                         ('err', None, b'User\xef\xbf\xbdisabled', True))
+
+    def test_exact_writer_records_refused_before_writes(self):
+        for fn in (lambda: codec.recon_writer(True, 64, b''),
+                   lambda: codec.recon_writer(-1, 64, b''),
+                   lambda: codec.recon_writer(4, 64, b''),
+                   lambda: codec.recon_writer(1.0, 64, b''),
+                   lambda: codec.recon_writer(0, -1, b''),
+                   lambda: codec.recon_writer(0, 1.0, b''),
+                   lambda: codec.recon_writer(0, True, b'12345'),
+                   lambda: codec.recon_writer(0, 2, b'12345'),
+                   lambda: codec.recon_writer(0, 64, [65, 66]),
+                   lambda: codec.recon_writer(0, 64, bytearray(b'xy')),
+                   lambda: codec.recon_writer(0, 64, 'xy'),
+                   lambda: codec.recon_writer(0, 64, b'', quote=b'xx'),
+                   lambda: codec.recon_writer(0, 64, b'', quote=b''),
+                   lambda: codec.recon_writer(0, 64, b'', close=1),
+                   lambda: codec.recon_writer(0, 64, b'', grow_when_free=1.0),
+                   lambda: codec.recon_writer(3, 64, b'', names=(b'Na',)),
+                   lambda: codec.recon_writer(0, 64, b'', names=('Na',)),
+                   lambda: codec.grow_cap(-1, 0, 1),
+                   lambda: codec.grow_cap(8, 0, 0),
+                   lambda: codec.grow_cap(2, 9, 1),
+                   lambda: codec.grow_cap(1.0, 0, 1),
+                   lambda: codec.show_writer((b'x', (('bogus', 1),), 8)),
+                   lambda: codec.show_writer(('x', (), 8))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.recon_writer(1, 64, b''),
+                         (b'"UserDisabled"', (('escape', b'UserDisabled'),), 64))
+        self.assertEqual(codec.grow_cap(0, 0, 1), 8)
+        m = codec.Machine(_FakeImage(), {})
+        for cap, prefix in ((-1, b''), (True, b'12345'), (2, b'12345'),
+                            (64, [65, 66]), (64, 'x')):
+            with self.assertRaises(codec.Reject):
+                codec.VecModel(m, cap, prefix)
+            self.assertEqual(m.mem, {})
+        vec = codec.VecModel(m, 4, b'ab')
+        self.assertEqual(vec.content(), b'ab')
+        vec.grow(10)
+        self.assertEqual(vec.state()[0], 12)
+        self.assertEqual(vec.content(), b'ab')
+        with self.assertRaises(codec.Reject):
+            vec.grow(True)
+
+    def test_exact_record_records_refused(self):
+        for fn in (lambda: codec.recon_record(True, 0, 0, 0, None),
+                   lambda: codec.recon_record(1.0, 0, 0, 0, None),
+                   lambda: codec.recon_record(256, 0, 0, 0, None),
+                   lambda: codec.recon_record(-1, 0, 0, 0, None),
+                   lambda: codec.recon_record(1, True, 0, 0, None),
+                   lambda: codec.recon_record(1, -1, 0, 0, None),
+                   lambda: codec.recon_record(1, 4, 0, 0, None),
+                   lambda: codec.recon_record(1, 1.0, 0, 0, None),
+                   lambda: codec.recon_record(1, 0, True, 0, None),
+                   lambda: codec.recon_record(1, 0, 2 ** 64, 0, None),
+                   lambda: codec.recon_record(1, 0, -1, 0, None),
+                   lambda: codec.recon_record(1, 0, 0, 256, None),
+                   lambda: codec.recon_record(1, 0, 0, -1, None),
+                   lambda: codec.recon_record(1, 0, 0, True, None),
+                   lambda: codec.recon_record(1, 0, 0, 0, True),
+                   lambda: codec.recon_record(1, 0, 0, 0, 1.0),
+                   lambda: codec.recon_record(1, 0, 0, 0, -1),
+                   lambda: codec.recon_record(1, 0, 0, 0, None, keys=codec.REC_KEYS[:2]),
+                   lambda: codec.recon_record(1, 0, 0, 0, None, keys=('a',) + codec.REC_KEYS[1:]),
+                   lambda: codec.recon_record(1, 0, 0, 0, None, keys=(b'',) + codec.REC_KEYS[1:]),
+                   lambda: codec.recon_record(2, 0, 0, 0, None, enum_key_rule='bogus'),
+                   lambda: codec.recon_record(2, 0, 0, 0, None, header_rule='bogus'),
+                   lambda: codec.recon_record(1, 0, 0, 0, None,
+                                               field_order=('bogus', 'time20', 'u64', 'enum', 'u8')),
+                   lambda: codec.recon_record(1, 0, 0, 0, None, field_order=('u64',)),
+                   lambda: codec.recon_record(1, 0, 0, 0, None,
+                                               field_order=('u64', 'u64', 'u64', 'enum', 'u8')),
+                   lambda: codec.record_err(True),
+                   lambda: codec.record_err(-1),
+                   lambda: codec.record_err(1.0),
+                   lambda: codec.show_record(((True,), ())),
+                   lambda: codec.show_record(((codec.OK_NICHE,), (('bogus', 1),)))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        ok, log = codec.recon_record(2, 3, 0, 0, None)
+        self.assertEqual(ok, (codec.OK_NICHE,))
+        self.assertIn(('str', b'disabled_state'), log)
+        self.assertIn(('str', b'm'), log)
+        self.assertEqual(codec.record_err(0), (0x1011, 0xe0, 0xf0))
+
+    def test_exact_machine_records_refused(self):
+        m = codec.Machine(_FakeImage(), {})
+        m.store(0x1000_0000, 0x1122334455667788, 8)
+        self.assertEqual(m.load(0x1000_0000, 8), 0x1122334455667788)
+        for fn in (lambda: m.store(0x1000_0000, -1, 8),
+                   lambda: m.store(0x1000_0000, 256, 1),
+                   lambda: m.store(0x1000_0000, 1, 3),
+                   lambda: m.store(0x1000_0000, 1.0, 8),
+                   lambda: m.load(0x1000_0000, 0),
+                   lambda: m.load(0x1000_0000, True),
+                   lambda: m.load(1.0, 8),
+                   lambda: m.get(('reg', True), 8),
+                   lambda: m.get(('bogus',), 8),
+                   lambda: m.get(('reg', 0), 3),
+                   lambda: m.put(('reg', 0), 2.0, 8),
+                   lambda: m.put(('reg', 0), 1, 3),
+                   lambda: m.put(('mem', 0, None, True, 0, False), 1, 8),
+                   lambda: m.setflags(0, 3),
+                   lambda: m.setflags(0, 8, cf=1),
+                   lambda: m.setflags(0, 8, of=1),
+                   lambda: m.ea(('mem', 0, None, True, 0, False)),
+                   lambda: m.run(0x1000, limit=True),
+                   lambda: m.run(1.0),
+                   lambda: m.run(0x1000, limit=0),
+                   lambda: codec.linear(_FakeImage(), 1.0, 5),
+                   lambda: codec.linear(_FakeImage(), 10, 5)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(m.load(0x1000_0000, 8), 0x1122334455667788)
+        with self.assertRaises(codec.Reject):
+            codec.Insn(va=1, length=1, raw=b'\xc3', op='ret', bogus=5)
+        with self.assertRaises(codec.Reject):
+            codec.Insn(va=1, length=1, raw=b'\xc3', op='ret', w=False, size=3)
+        with self.assertRaises(codec.Reject):
+            codec.Insn(va=1, length=2, raw=b'\xc3', op='ret', w=False, size=4)
+        with self.assertRaises(codec.Reject):
+            codec.Insn(va=1, length=1, raw=b'\xc3', op='nop', w=False, size=4)
+        img = _FakeImage()
+        self.assertEqual(codec.decode(img, 0x1000).op, 'ret')
+        for fn in (lambda: codec.decode(_FakeImage(), True),
+                   lambda: codec.decode(_FakeImage(), 1.0),
+                   lambda: codec.decode(_FakeImage(b'\x66' * 16), 0x1000)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        bad = _FakeImage()
+        bad.cache[0x1000] = 'bogus'
+        with self.assertRaises(codec.Reject):
+            codec.decode(bad, 0x1000)
+        bad2 = _FakeImage()
+        bad2.cache[0x1000] = codec.Insn(va=0x2000, length=1, raw=b'\xc3', op='ret',
+                                         w=False, size=4)
+        with self.assertRaises(codec.Reject):
+            codec.decode(bad2, 0x1000)
+        # push validates its stack slot before decrementing rsp
+        push_img = _FakeImage(b'\x48\xbc\x00\x00\x00\x10\x00\x00\x00\x00\x50\xc3'
+                              + b'\x00' * 4)
+        pm = codec.Machine(push_img, {})
+        with self.assertRaises(codec.Reject):
+            pm.run(0x1000)
+        self.assertEqual(pm.regs[4], 0x1000_0000)
+        # stub returns are gated before they are credited
+        call_img = _FakeImage(b'\xe8\x00\x00\x00\x00\xc3' + b'\x00' * 10)
+        for res in (1.5, True, (1, 2, 3), 'x', -1, 2 ** 64):
+            sm = codec.Machine(call_img, {0x1005: lambda mm, a, r=res: r})
+            with self.assertRaises(codec.Reject):
+                sm.run(0x1000)
+        sm = codec.Machine(call_img, {0x1005: lambda mm, a: 7})
+        sm.run(0x1000)
+        self.assertEqual(sm.regs[0], 7)
+
+    def test_exact_runner_and_stub_records_refused_before_stores(self):
+        img = _FakeImage()
+        for fn in (lambda: codec.run_writer(img, 0x1000, {}, 256, 64, b''),
+                   lambda: codec.run_writer(img, 0x1000, {}, 0, -1, b''),
+                   lambda: codec.run_writer(img, 0x1000, {}, 0, 64, [65]),
+                   lambda: codec.run_writer(img, 0x1000, {1: 'bogus'}, 0, 64, b''),
+                   lambda: codec.run_writer(img, 1.0, {}, 0, 64, b''),
+                   lambda: codec.run_visitor(img, 0x1000, 'str', 'result',
+                                             'disabled_state', {}, {}, [78, 97],
+                                             codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x1000, 'str', 'result',
+                                             'disabled_state', {}, {}, 'Na',
+                                             codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x1000, 'str', 'result', 'bogus',
+                                             {}, {}, b'Na', codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x1000, 'bogus', 'result',
+                                             'disabled_state', {}, {}, b'Na',
+                                             codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x1000, 'str', 'result',
+                                             'disabled_state', {}, {}, b'Na', 123),
+                   lambda: codec.run_visitor(img, 0x1000, 'str', 'result',
+                                             'disabled_state', {}, {}, b'Na', True),
+                   lambda: codec.run_record(img, 0x1000, {}, 256, 0, 0, 0, None),
+                   lambda: codec.run_record(img, 0x1000, {}, 1, 4, 0, 0, None),
+                   lambda: codec.run_record(img, 0x1000, {}, 1, 0, 2 ** 64, 0, None),
+                   lambda: codec.run_record(img, 0x1000, {}, 1, 0, 0, 0, True),
+                   lambda: codec.run_record(img, 0x1000, {1: 'bogus'}, 1, 0, 0, 0, None),
+                   lambda: codec.record_stubs({1: 'str'}, True, []),
+                   lambda: codec.record_stubs({1: 'bogus'}, None, []),
+                   lambda: codec.record_stubs({1: 'str'}, None, ()),
+                   lambda: codec.writer_stubs({1: 'bogus'}, object(), []),
+                   lambda: codec.bind_record_roles(img, [], 1.0),
+                   lambda: codec.bind_record_roles(img, ['bogus'], 0x1000),
+                   lambda: codec.build('x'),
+                   lambda: codec.build(None),
+                   lambda: codec.tsv(('a',), [(True,)]),
+                   lambda: codec.tsv(('a',), [(1.5,)]),
+                   lambda: codec.render({})):
+            with self.assertRaises(codec.Reject):
+                fn()
+        m = codec.Machine(_FakeImage(), {})
+        vec = codec.VecModel(m, 64, b'ab')
+        events = []
+        stubs = codec.writer_stubs({7: 'reserve'}, vec, events)
+        with self.assertRaises(codec.Reject):
+            stubs[7](m, (codec.VEC, 2, True, 1, 1))
+        self.assertEqual(events, [])
+        for fn in (lambda: codec.lossy_stub(m, (0x2000_0000, 0x1000_0000, True, 0, 0)),
+                   lambda: codec.lossy_stub(m, (0x2000_0000, 0x1000_0000, -1, 0, 0)),
+                   lambda: codec.free_stub(m, ()),
+                   lambda: codec.unknown_ptr_stub(m, ()),
+                   lambda: codec.unknown_fill_stub(m, (0x7fff_fff8, 0, 0, 0, 0))):
+            before = dict(m.mem)
+            with self.assertRaises(codec.Reject):
+                fn()
+            self.assertEqual(m.mem, before)
+        # capture image records read exactly
+        im = object.__new__(codec.Image)
+        im.data = bytearray(b'\x00' * 64)
+        im.secs = [dict(name='.text', type=1, flags=0, address=0x1000, offset=0, size=64)]
+        im.rela = dict(name='.rela.dyn', type=4, flags=0, address=0, offset=0, size=24)
+        im.cache = {}
+        with self.assertRaises(codec.Reject):
+            im.read(0x1000, 1)
+        im.data = bytes(im.data)
+        self.assertEqual(im.read(0x1000, 1), b'\x00')
+        for fn in (lambda: im.read(1.0, 1), lambda: im.read(0x1000, True),
+                   lambda: im.read(0x1000, 0), lambda: im.section_of(True),
+                   lambda: im.relative_addends([1, 2]),
+                   lambda: im.relative_addends({True})):
+            with self.assertRaises(codec.Reject):
+                fn()
+
+    def test_exact_compare_verdicts_and_generated_flows(self):
+        self.assertFalse(codec._same((True,), (1,)))
+        self.assertFalse(codec._same({'a': True}, {'a': 1}))
+        self.assertFalse(codec._same((b'Na', 1), (bytearray(b'Na'), 1)))
+        self.assertFalse(codec._same({True: 1}, {1: 1}))
+        self.assertTrue(codec._same((b'Na', 1, (2,)), (b'Na', 1, (2,))))
+        self.assertEqual(codec._visitor_result_snapshot(
+            codec.recon_visitor('str', 'result', b'Na')), ('ok', 0, None, False))
+        with self.assertRaises(codec.Reject):
+            codec._visitor_result_snapshot(('ok', True, None, False))
+        with self.assertRaises(codec.Reject):
+            codec._writer_result_snapshot((b'x', (), True))
+        with self.assertRaises(codec.Reject):
+            codec._record_result_snapshot(((codec.OK_NICHE,), (('u8', 256),)))
+        for tag, cap, prefix in codec.writer_inputs():
+            got = codec.recon_writer(tag, cap, prefix)
+            self.assertTrue(got[0].startswith(prefix + b'"'))
+            self.assertTrue(got[0].endswith(b'"'))
+            self.assertLessEqual(len(got[0]), got[2])
+        for kw in codec.WRITER_NEGATIVES.values():
+            caught = sum(1 for tag, cap, prefix in codec.writer_inputs()
+                         if codec.recon_writer(tag, cap, prefix)
+                         != codec.recon_writer(tag, cap, prefix, **kw))
+            self.assertGreater(caught, 0)
+        for flag, tag, n, mb, fail in codec.record_inputs():
+            words, log = codec.recon_record(flag, tag, n, mb, fail)
+            self.assertIn(len(words), (1, 3))
+            self.assertTrue(log)
+        for kw in codec.RECORD_NEGATIVES.values():
+            caught = sum(1 for case in codec.record_inputs()
+                         if codec.recon_record(*case) != codec.recon_record(*case, **kw))
+            self.assertGreater(caught, 0)
+        for text in codec.visitor_inputs():
+            tag = codec.recon_classify(text)
+            self.assertEqual(tag is not None, text in codec.NAMES)
+            got = codec.recon_visitor('bytes', 'tagged', text)
+            self.assertEqual(got[0], 'ok' if tag is not None else 'err')
+        for fn in (codec.wrong_prefix, codec.wrong_casefold, codec.wrong_swap,
+                   codec.wrong_first4, codec.wrong_length_only, codec.wrong_first_byte):
+            caught = sum(1 for text in codec.visitor_inputs()
+                         if fn(text, codec.NAMES) != codec.recon_classify(text))
+            self.assertGreater(caught, 0, fn.__name__)
+
 if __name__ == '__main__':
     unittest.main()
