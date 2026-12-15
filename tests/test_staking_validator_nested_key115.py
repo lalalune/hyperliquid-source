@@ -2,6 +2,7 @@ import collections
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -159,6 +160,36 @@ class NestedKeyTests(unittest.TestCase):
         self.assertGreaterEqual(measure["negative_controls"], 30)
         self.assertEqual(measure["negative_detected"], measure["negative_controls"])
         self.assertEqual(measure["edits_survived"], 0)
+
+
+
+class StakingValidatorNestedKey115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'staking_validator_nested_key115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(1, 2.0)
+        with self.assertRaises(ValueError):
+            tool.key_of(True, True)
+        with self.assertRaises(ValueError):
+            tool.flip('ab', True)
+        with self.assertRaises(ValueError):
+            tool.plain_row(True, True, True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.record((True, True, True))
+        with self.assertRaises(ValueError):
+            tool.render('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(len(tool.key_of(1, 2)), 20)
+        self.assertEqual(tool.flip(b'ab', 0), b'qb')
+        self.assertEqual(tool.plain_row(1, b'a' * 20, 1, [b'k'])['keys'], frozenset({b'k'}))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
