@@ -82,5 +82,30 @@ class LuSleepCallersTests(unittest.TestCase):
         self._rejects(self._patch(0x6451af8 + 16, b'\x11'))
 
 
+
+class LuSleepCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.seconds_model(True, 0)
+        with self.assertRaises(ValueError):
+            packet.read_va(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            packet.fixed(b'', 0, 'zz')
+        with self.assertRaises(ValueError):
+            packet.slot_calls(b'', True)
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.seconds_model(1, 500000000), 1.5)
+
+
 if __name__ == '__main__':
     unittest.main()
