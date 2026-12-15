@@ -254,20 +254,85 @@ CALLERS = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def sha(body):
+    _exact_bytes(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -280,6 +345,10 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data)
+    _exact_list(section_list, 'section_list'); _exact_int(va, 'va'); _exact_int(size, 'size')
+    for _s in section_list:
+        _exact_dict(_s, 'section')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -293,12 +362,14 @@ def read(data, section_list, va, size):
 
 
 def resolve_e8(body, base, va):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + 1)[0]
     return va + 5 + disp
 
 
 def resolve_slot(body, base, va, length):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(length, 'length')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
     return va + length + disp
@@ -313,6 +384,7 @@ _REG64 = {
 
 
 def base_reg(token):
+    _exact_str(token, 'token')
     token = token.strip().lower()
     if token in _REG64:
         return token
@@ -331,6 +403,7 @@ def base_reg(token):
 
 
 def expr_regs(expr):
+    _exact_str(expr, 'expr')
     regs = set()
     for token in re.split(r'[^a-z0-9]', expr.lower()):
         reg = base_reg(token)
@@ -340,6 +413,7 @@ def expr_regs(expr):
 
 
 def split_ops(ops):
+    _exact_str(ops, 'ops')
     out, depth, cur = [], 0, ''
     for ch in ops:
         if ch == '[':
@@ -357,6 +431,7 @@ def split_ops(ops):
 
 
 def parse_asm(asm):
+    _exact_str(asm, 'asm')
     insns = []
     for line in asm.splitlines():
         parts = line.split('\t')
@@ -377,6 +452,7 @@ def reads_reg(mnemonic, ops, reg):
     """Whether the instruction reads register `reg` (as a source
     operand register or as a memory base/index register).  A pure
     destination register of a mov/lea does not count."""
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops'); _exact_str(reg, 'reg')
     opl = split_ops(ops) if ops else []
     if not opl:
         return False
@@ -400,6 +476,7 @@ _WRITE_MNEMONICS = {
 
 
 def writes_reg(mnemonic, ops, reg):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops'); _exact_str(reg, 'reg')
     opl = split_ops(ops) if ops else []
     if not opl or mnemonic not in _WRITE_MNEMONICS:
         return False
@@ -412,6 +489,7 @@ def writes_reg(mnemonic, ops, reg):
 
 def store_source_reg(mnemonic, ops):
     """For a store instruction, the register its value comes from."""
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops')
     opl = split_ops(ops) if ops else []
     if len(opl) != 2 or mnemonic not in ('mov', 'movq'):
         return None
@@ -422,6 +500,7 @@ def store_source_reg(mnemonic, ops):
 
 
 def branch_target(mnemonic, ops):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops')
     if not (mnemonic.startswith('j') or mnemonic == 'call'):
         return None
     match = re.search(r'(?<![0-9a-f])([0-9a-f]+)(?![0-9a-f])', ops)
@@ -433,6 +512,10 @@ def flow_verdict(forward_count, store_sites, capture_reassigned):
     index: it is insert-path-local when the caller forwards it only
     as call arguments, stores it nowhere, and reassigns the capture
     register afterwards."""
+    _exact_int(forward_count, 'forward_count'); _exact_bool(capture_reassigned, 'capture_reassigned')
+    _exact_list(store_sites, 'store_sites')
+    for _s in store_sites:
+        _exact_int(_s, 'store site')
     if store_sites:
         return 'stored in the caller'
     if not capture_reassigned:
@@ -446,6 +529,10 @@ def flow_verdict(forward_count, store_sites, capture_reassigned):
 def caller_scan(insns, spec):
     """Run the window scans for one caller over its decoded body and
     return the flow record.  Raises ValueError on any divergence."""
+    _exact_dict(spec, 'spec')
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        _exact_tuple(_i, 'insn'); _exact_int(_i[0], 'va'); _exact_str(_i[1], 'mnemonic'); _exact_str(_i[2], 'ops')
     name_cap = spec['capture_register']
     twin_call = spec['calls']['twin_call'][0]
     fwd1_call = spec['calls']['fwd1_call'][0]
@@ -567,11 +654,13 @@ def caller_scan(insns, spec):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
             'Node 115 artifact authentication failed')
 
 
 def analyze(data, binary=TARGET):
+    data = _exact_data(data); _exact_path(binary, 'binary')
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -825,6 +914,7 @@ def analyze(data, binary=TARGET):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)
