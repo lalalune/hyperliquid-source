@@ -133,6 +133,40 @@ def test_malformed_object_refused_before_any_copy():
             raise AssertionError("malformed object accepted: %r" % (bad,))
 
 
+def test_bytearray_subclass_refused_before_any_copy():
+    # A subclass can spell a lying __len__: reporting the full
+    # OBJECT_MIN_SIZE over a buffer that only reaches the first
+    # destination. An isinstance/len guard passes it, the first
+    # copy lands, and struct.pack_into then raises on the real
+    # buffer end -- a half-refreshed snapshot. Read the type
+    # exactly, like the sibling models, and refuse untouched.
+    class LyingLen(bytearray):
+        def __len__(self):
+            return OBJECT_MIN_SIZE
+
+    obj = LyingLen(bytes([0xEE]) * SNAP_FIELD_960)
+    _set(obj, MEMBER_REMAINING, 0x1122334455667788)
+    before = bytes(obj)
+    try:
+        snapshot_refresh(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying-len subclass accepted")
+    assert bytes(obj) == before
+    # A full-size subclass is refused too: only an exact
+    # bytearray is the modelled object.
+    full = LyingLen(bytes(OBJECT_MIN_SIZE))
+    _set(full, MEMBER_REMAINING, 7)
+    try:
+        snapshot_refresh(full)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("full-size subclass accepted")
+    assert _get(full, SNAP_REMAINING) == 0
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
