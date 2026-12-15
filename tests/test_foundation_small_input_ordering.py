@@ -99,5 +99,42 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         self.assertIn("model relation", proc.stderr)
 
 
+class U128BoundsTest(unittest.TestCase):
+    """Synthetic bounds controls; no pinned target needed."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("foundation_small_input_ordering", CHECKER)
+        cls.checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.checker)
+
+    def test_valid_u64_halves_still_compare(self):
+        max_u64 = (1 << 64) - 1
+        self.assertEqual(self.checker.compare_u128(max_u64, max_u64, max_u64, max_u64 - 1), 1)
+        self.assertEqual(self.checker.compare_u128(0, 0, 0, 0), 0)
+        self.assertEqual(
+            self.checker.stable_insertion_order([(0, 2, "b"), (0, 1, "a")]), ["a", "b"])
+
+    def test_lo_overflow_does_not_alias_next_hi(self):
+        with self.assertRaises(self.checker.CheckError):
+            self.checker.compare_u128(0, 1 << 64, 1, 0)
+
+    def test_hi_out_of_range_is_refused(self):
+        with self.assertRaises(self.checker.CheckError):
+            self.checker.compare_u128(1 << 64, 0, 0, 0)
+        with self.assertRaises(self.checker.CheckError):
+            self.checker.compare_u128(-1, 0, 0, 0)
+
+    def test_non_int_half_is_refused(self):
+        with self.assertRaises(self.checker.CheckError):
+            self.checker.compare_u128(True, 0, 0, 0)
+
+    def test_single_stability_record_is_bounds_checked(self):
+        with self.assertRaises(self.checker.CheckError):
+            self.checker.stable_insertion_order([(0, 1 << 64, "x")])
+
+
 if __name__ == "__main__":
     unittest.main()

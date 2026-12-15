@@ -225,7 +225,14 @@ def validate_record_sites(window, base_va, sites):
     return spans
 
 
+def require_u64_half(name, value):
+    require(type(value) is int and 0 <= value < (1 << 64),
+            "u128 %s half %r is not an unsigned 64-bit integer" % (name, value))
+
+
 def compare_u128(hi_a, lo_a, hi_b, lo_b):
+    for name, value in (("hi_a", hi_a), ("lo_a", lo_a), ("hi_b", hi_b), ("lo_b", lo_b)):
+        require_u64_half(name, value)
     left = (hi_a << 64) | lo_a
     right = (hi_b << 64) | lo_b
     if left < right:
@@ -238,6 +245,8 @@ def compare_u128(hi_a, lo_a, hi_b, lo_b):
 def stable_insertion_order(records):
     ordered = []
     for record in records:
+        require_u64_half("hi", record[0])
+        require_u64_half("lo", record[1])
         position = len(ordered)
         while position > 0:
             previous = ordered[position - 1]
