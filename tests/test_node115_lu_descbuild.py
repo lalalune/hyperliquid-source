@@ -191,5 +191,31 @@ class DescbuildTests(unittest.TestCase):
                     self.assertNotEqual(r_add, BODY_START)
 
 
+
+class Node115LuDescbuildExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_descbuild.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.text_off(True)
+        with self.assertRaises(ValueError):
+            tool.text_off(1.5)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.rip_target(True, 5, 0)
+        with self.assertRaises(ValueError):
+            tool.rip_target(0x1000, True, 0)
+        with self.assertRaises(ValueError):
+            tool.rip_target(0x1000, 5, 1.5)
+        self.assertEqual(tool.text_off(0x2000), 0x1000)
+        self.assertEqual(tool.rip_target(0x1000, 5, -5), 0x1000)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
