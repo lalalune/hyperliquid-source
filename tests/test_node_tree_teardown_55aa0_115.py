@@ -169,6 +169,24 @@ def test_exact_shapes_refused_before_any_emit():
     assert events[0] == ("release", 0x5000), events
 
 
+def test_float_payload_refused_before_any_emit():
+    # A float is not a qword pointer spelling: 0.0 compares equal
+    # to the null payload that skips release, yet it used to be
+    # released as-is, and 0x5000.0 released as a float alias of
+    # the exact-int payload 0x5000. Both refuse with nothing
+    # emitted, including after a valid prefix node.
+    for root in (Node(payload=0.0),
+                 Node(payload=float(0x5000)),
+                 Node(payload="a", next=Node(payload=0.0))):
+        events = []
+        try:
+            destroy(root, events.append)
+        except ValueError:
+            assert events == [], events
+        else:
+            raise AssertionError("float payload did not raise")
+
+
 def test_revisited_nodes_and_extra_slots_refused():
     shared = Node(payload="s")
     events = []
