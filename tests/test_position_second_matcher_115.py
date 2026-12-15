@@ -1,5 +1,6 @@
 """Node #115 second position key matcher: a second MessagePack decoder. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -114,6 +115,33 @@ class PositionSecondMatcherTests(unittest.TestCase):
                     self._rejects(bytes(broken), why='0x64e25d8')
                     return
         self.fail('relocation for slot 0x64e25d8 not found')
+
+
+
+class PositionSecondMatcher115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'position_second_matcher_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read_va(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool.table_arms(b"", True, 0, 1)
+        with self.assertRaises(ValueError):
+            tool.table_arms(b"", 0, 0, True)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.render({1: "x"})
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.render({"a": 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
