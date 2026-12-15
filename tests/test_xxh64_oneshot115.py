@@ -82,6 +82,40 @@ class XXH64OneshotTests(unittest.TestCase):
                 self.assertEqual(stream.digest(),
                                  m.xxh64_model(data, seed))
 
+    def test_exact_data_seed_and_stream_inputs(self):
+        # A list of byte values used to hash exactly like the bytes it
+        # spells, and a bool seed exactly like seed 1.
+        for bad_data in ([97, 98, 99], bytearray(b'abc'), 'abc', 3, None):
+            with self.assertRaises(ValueError):
+                m.xxh64_model(bad_data, 0)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(bad_data, 0)
+        for bad_seed in (True, 1.0, '1', None):
+            with self.assertRaises(ValueError):
+                m.xxh64_model(b'abc', bad_seed)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(b'abc', bad_seed)
+            with self.assertRaises(ValueError):
+                m.xxh64_null(bad_seed, 0)
+            with self.assertRaises(ValueError):
+                m.XXH64Stream(bad_seed)
+        for bad_length in (True, 9.0, '9', -1, None):
+            with self.assertRaises(ValueError):
+                m.xxh64_null(0, bad_length)
+        # bytes(chunk) used to fabricate NUL payload from an int chunk
+        # (update(5) hashed five zero bytes) and convert lists.
+        stream = m.XXH64Stream(0)
+        for bad_chunk in (5, True, [97], bytearray(b'a'), 'a', None):
+            with self.assertRaises(ValueError):
+                stream.update(bad_chunk)
+        # Refused chunks leave the stream untouched; exact inputs and
+        # seed wrapping are unchanged.
+        stream.update(b'abc')
+        self.assertEqual(stream.digest(), m.xxh64_model(b'abc', 0))
+        self.assertEqual(m.xxh64_model(b'abc', 1 << 64),
+                         m.xxh64_model(b'abc', 0))
+        self.assertEqual(m.xxh64_null(0, 9), 0xD5DD67EC9A0B4DFA)
+
     def test_prime_immediates_and_p1p2(self):
         secs = m.unique_sections(self.data)
         for name, site, value in m.PRIME_SITES:
