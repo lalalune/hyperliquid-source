@@ -128,7 +128,76 @@ LIMITS=('dl-route closure and alternate trace of the three priority-prefix bin d
  'parents\' own input provenance and any reconstruction gate are not claimed. No captured code executed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -137,6 +206,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
 
@@ -148,6 +218,10 @@ def branch_census(data,targets):
     RIP-relative references (ff 15/ff 25 and REX.W lea/mov with a
     RIP-relative ModRM). Returns {target: {kind: [site VAs]}}.
     """
+    data = _exact_data(data)
+    _exact_list(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     found={t:{k:[] for k in ('e8','e9','eb','jcc','rip')} for t in targets}
@@ -178,16 +252,26 @@ def branch_census(data,targets):
 
 
 def _pin(body,off,hexbytes,what,who):
+    _exact_bytes(body, 'body'); _exact_int(off, 'off'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what'); _exact_str(who, 'who')
     want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
 
 
 def _disp(body,off):
+    _exact_bytes(body, 'body'); _exact_int(off, 'off')
     return struct.unpack_from('<i',body,off)[0]
 
 
 def caller_boundary(data,key,spec,fdes):
+    data = _exact_data(data); _exact_str(key, 'key')
+    _exact_dict(spec, 'spec')
+    _exact_tuple(spec['fde'], 'spec fde')
+    _exact_int(spec['fde'][0], 'fde start'); _exact_int(spec['fde'][1], 'fde end'); _exact_str(spec['fde'][2], 'fde sha')
+    _exact_str(spec['entry'], 'entry'); _exact_str(spec['parent'], 'parent'); _exact_str(spec['alt'], 'alt')
+    _exact_dict(fdes, 'fdes')
+    for _k in fdes:
+        _exact_tuple(_k, 'fde key'); _exact_int(_k[0], 'fde start'); _exact_int(_k[1], 'fde end')
     a,b,sha=spec['fde']
     _,body=read(data,a,b-a)
     # Window and relational pins run before the whole-body hash (checked
@@ -231,6 +315,14 @@ def caller_boundary(data,key,spec,fdes):
 
 
 def parent_wiring(data,key,spec):
+    data = _exact_data(data); _exact_str(key, 'key')
+    _exact_dict(spec, 'spec')
+    _exact_tuple(spec['fde'], 'spec fde')
+    _exact_int(spec['fde'][0], 'fde start'); _exact_int(spec['fde'][1], 'fde end'); _exact_str(spec['fde'][2], 'fde sha')
+    _exact_str(spec['caller'], 'caller')
+    _exact_list(spec['sites'], 'sites')
+    for _s in spec['sites']:
+        _exact_int(_s, 'site')
     a,b,sha=spec['fde']
     _,body=read(data,a,b-a)
     caller_start=CALLERS[spec['caller']]['fde'][0]
@@ -253,6 +345,10 @@ def parent_wiring(data,key,spec):
 
 
 def alt_trace(data,key,spec):
+    data = _exact_data(data); _exact_str(key, 'key')
+    _exact_dict(spec, 'spec')
+    _exact_tuple(spec['fde'], 'spec fde'); _exact_int(spec['fde'][0], 'fde start'); _exact_int(spec['fde'][1], 'fde end')
+    _exact_str(spec['caller'], 'caller'); _exact_str(spec['helper'], 'helper'); _exact_str(spec['fnptr'], 'fnptr'); _exact_int(spec['data'], 'data va')
     a,b=spec['fde']
     _,body=read(data,a,b-a)
     got=bytearray(body)
@@ -283,6 +379,10 @@ def alt_trace(data,key,spec):
 
 
 def helper_boundary(data,key,spec):
+    data = _exact_data(data); _exact_str(key, 'key')
+    _exact_dict(spec, 'spec')
+    _exact_tuple(spec['fde'], 'spec fde')
+    _exact_int(spec['fde'][0], 'fde start'); _exact_int(spec['fde'][1], 'fde end'); _exact_str(spec['fde'][2], 'fde sha')
     a,b,sha=spec['fde']
     _,body=read(data,a,b-a)
     if hashlib.sha256(body).hexdigest()!=sha:
@@ -299,6 +399,13 @@ def helper_boundary(data,key,spec):
 
 
 def fde_record(data,fdes,role,a,b,sha=None):
+    data = _exact_data(data)
+    _exact_dict(fdes, 'fdes')
+    for _k in fdes:
+        _exact_tuple(_k, 'fde key'); _exact_int(_k[0], 'fde start'); _exact_int(_k[1], 'fde end')
+    _exact_str(role, 'role'); _exact_int(a, 'a'); _exact_int(b, 'b')
+    if sha is not None:
+        _exact_str(sha, 'sha')
     if (a,b) not in fdes:
         raise ValueError(f'dl route {role} FDE changed')
     offset,raw=read(data,a,b-a)
@@ -314,6 +421,7 @@ def fde_record(data,fdes,role,a,b,sha=None):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     extents=sorted((f['start'],f['end']) for f in fs)
     rela=relocations(data)
@@ -432,6 +540,7 @@ def analyze(data):
 
 
 def branch_edges(asm):
+    _exact_str(asm, 'asm')
     edges={}
     for line in asm.splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
@@ -445,6 +554,7 @@ def branch_edges(asm):
 
 
 def generate(binary,output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data=binary.read_bytes()
     if len(data)!=SIZE or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
