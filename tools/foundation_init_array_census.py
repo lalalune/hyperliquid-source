@@ -166,6 +166,11 @@ def _parse_cie(data, offset, end, va):
     assert stop >= 0, 'unterminated CIE augmentation string'
     augmentation = data[offset + 1:stop].decode('latin-1')
     offset = stop + 1
+    if version == 4:
+        # DWARF 5 CIEs carry address_size and segment_selector_size bytes
+        # between the augmentation string and code_alignment_factor.
+        assert offset + 2 <= end, 'truncated CIE address/segment size'
+        offset += 2
     _, offset = _leb(data, offset, end, False)
     _, offset = _leb(data, offset, end, True)
     if version == 1:

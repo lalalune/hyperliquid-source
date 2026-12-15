@@ -149,5 +149,32 @@ class InitArrayCensusTest(unittest.TestCase):
             [path for path, _, _ in mismatches], ['excerpts.' + first])
 
 
+class CieVersion4Test(unittest.TestCase):
+    """Synthetic CIE bodies; no pinned target needed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+
+    def parse(self, body):
+        return self.checker._parse_cie(body, 0, len(body), 0x1000)
+
+    def test_version4_address_and_segment_size_are_skipped(self):
+        # version, "zR", address_size=8, segment_selector_size=0,
+        # code_align=1, data_align=-8, return_reg=16, aug_len=1, R=0x1b.
+        body = bytes([4]) + b'zR\x00' + bytes([8, 0, 1, 0x78, 16, 1, 0x1B])
+        self.assertEqual(self.parse(body), {'va': 0x1000, 'encoding': 0x1B})
+
+    def test_version4_truncated_address_size_is_rejected(self):
+        body = bytes([4]) + b'zR\x00' + bytes([8])
+        with self.assertRaises(AssertionError):
+            self.parse(body)
+
+    def test_version1_and_3_layouts_unchanged(self):
+        for version in (1, 3):
+            body = bytes([version]) + b'zR\x00' + bytes([1, 0x78, 16, 1, 0x1B])
+            self.assertEqual(self.parse(body), {'va': 0x1000, 'encoding': 0x1B})
+
+
 if __name__ == '__main__':
     unittest.main()
