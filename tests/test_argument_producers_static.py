@@ -144,5 +144,24 @@ class ArgumentProducersStaticTest(unittest.TestCase):
             aps.BODIES['big3']['sha256'] = original
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: aps._hx(True),
+                     lambda: aps._section_bytes(LyingBytes(b'x'), {}, 0, 1),
+                     lambda: aps._section_bytes(b'x', (), 0, 1),
+                     lambda: aps._section_bytes(b'x', [AliasDict({})], 0, 1),
+                     lambda: aps._digest(b'x', [], True, 1),
+                     lambda: aps._check_pins(AliasDict({}), {}, 'a'),
+                     lambda: aps._check_pins({}, {}, AliasStr('a')),
+                     lambda: aps._dynsym_name(b'x', [], True),
+                     lambda: aps._export_name(AliasStr('a'), 0, 1),
+                     lambda: aps.generate(LyingBytes(b'x'), 'x'),
+                     lambda: aps.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+
 if __name__ == '__main__':
     unittest.main()
