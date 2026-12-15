@@ -275,7 +275,69 @@ HASHER_INSTRUCTIONS = 93
 ABSORB_INSTRUCTIONS = 141
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _sections(data):
+    data = _exact_data(data)
     secs = {}
     for section in sections(data):
         secs.setdefault(section['name'], section)
@@ -283,6 +345,10 @@ def _sections(data):
 
 
 def _reader(secs, data):
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section')
+    data = _exact_data(data)
     def read(va, count):
         for name in ('.text', '.eh_frame', '.rodata', '.gcc_except_table',
                      '.data.rel.ro', '.data'):
@@ -298,6 +364,10 @@ def _reader(secs, data):
 
 
 def _relocations(secs, data):
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section')
+    data = _exact_data(data)
     rela = secs['.rela.dyn']
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
@@ -307,15 +377,18 @@ def _relocations(secs, data):
 
 
 def _slot_bytes(site, slot):
+    _exact_int(site, 'site'); _exact_int(slot, 'slot')
     disp = slot - (site + 6)
     return b'\xff\x15' + struct.pack('<i', disp)
 
 
 def _direct_call(site, target):
+    _exact_int(site, 'site'); _exact_int(target, 'target')
     return b'\xe8' + struct.pack('<i', target - (site + 5))
 
 
 def _uleb(blob, pos):
+    _exact_bytes(blob, 'blob'); _exact_int(pos, 'pos')
     result, shift = 0, 0
     while True:
         byte = blob[pos]
@@ -333,6 +406,7 @@ def _decode_lsda(read, lsda_va, fde_start):
     (0xff; the extent runs two bytes past the call-site table, the
     action-table head).  Call-site encoding must be uleb128 (0x01);
     anything else fails closed."""
+    _exact_int(lsda_va, 'lsda_va'); _exact_int(fde_start, 'fde_start')
     _off, blob = read(lsda_va, 0x200)
     pos = 0
     lp_enc = blob[pos]
@@ -385,6 +459,7 @@ def _decode_lsda(read, lsda_va, fde_start):
 
 
 def _parse_objdump(text):
+    _exact_str(text, 'text')
     out = {}
     for line in text.splitlines():
         match = re.match(r'\s+([0-9a-f]+):\t([0-9a-f ]+?)\s*\t(.*)', line)
@@ -400,6 +475,7 @@ def _decode_body(data, read, start, end):
     decode to be byte-exact and contiguous over the extent (the
     repository decode_export contract), so the instruction census
     below runs over true instruction boundaries, not raw bytes."""
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.NamedTemporaryFile(suffix='.elf', delete=False) as handle:
         handle.write(data)
         snapshot = Path(handle.name)
@@ -422,6 +498,9 @@ def _decode_body(data, read, start, end):
 
 
 def _instruction_census(textmap):
+    _exact_dict(textmap, 'textmap')
+    for _k, _v in textmap.items():
+        _exact_int(_k, 'site'); _exact_tuple(_v, 'row'); _exact_bytes(_v[0], 'raw'); _exact_str(_v[1], 'text')
     calls, branches, divisions, traps = [], {}, [], []
     for site in sorted(textmap):
         text = textmap[site][1]
@@ -445,6 +524,10 @@ def _instruction_census(textmap):
 
 
 def _call_census(data, secs, target):
+    data = _exact_data(data)
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section'); _exact_int(target, 'target')
     text = secs['.text']
     raw = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -459,6 +542,7 @@ def _call_census(data, secs, target):
 
 
 def analyze(data):
+    data = _exact_data(data)
     digest = hashlib.sha256(data).hexdigest()
     require(digest == SHA, 'node115 digest drift')
     secs = _sections(data)
@@ -712,6 +796,7 @@ def analyze(data):
 
 
 def _objdump(path, start, end):
+    _exact_path(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -719,6 +804,7 @@ def _objdump(path, start, end):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
