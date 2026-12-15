@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 park_timeout provenance packet.
 
 The tool re-derives, from the authenticated hl-node 115
@@ -191,6 +192,28 @@ class ParkTimeoutProvenancePacketTests(unittest.TestCase):
         on_disk = json.loads(
             (PACKET / 'records.json').read_text())
         self.assertEqual(on_disk, self.records)
+
+
+
+class ParkTimeoutProvenanceStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'park_timeout_provenance_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool.rela_refs(b"", True)
+        with self.assertRaises(ValueError):
+            tool.message_record(b"", 0, 123)
+        with self.assertRaises(ValueError):
+            tool.location_record(b"", 0, 0, 1, True, 1)
+        with self.assertRaises(ValueError):
+            tool.frame_lines("x")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
