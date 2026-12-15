@@ -1,4 +1,5 @@
 """Node #115 position field l as enum Leverage. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -82,6 +83,32 @@ class PositionLFieldTests(unittest.TestCase):
     def test_expecting_user_rejected(self):
         # one "enum Leverage" lea moves by one byte
         self._rejects(self._patch(0x25eb59b + 3, b'\x7b'))
+
+
+
+class PositionLField115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'position_l_field_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.lea_census(b"", [], "x")
+        with self.assertRaises(ValueError):
+            tool.lea_census(b"", "x", [1])
+        with self.assertRaises(ValueError):
+            tool.name_list(b"", {}, True, 1)
+        with self.assertRaises(ValueError):
+            tool.name_list(b"", "x", 0, 1)
+        with self.assertRaises(ValueError):
+            tool.bind(b"", "x")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
