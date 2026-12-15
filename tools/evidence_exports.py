@@ -14,11 +14,28 @@ def comparable_export(path):
     raw = path.read_bytes()
     if path.name == 'MANIFEST.sha256':
         rows = []
+        seen = set()
         for line in raw.decode().splitlines():
-            digest, name = line.split('  ', 1)
+            # Only the canonical '<sha256>  <relative name>' row is
+            # evidence. Splitting on the first double space instead
+            # crashed with an unpack error on blank/binary-mode rows,
+            # read a three-space row as a leading-space filename, and
+            # let directory, empty and absolute entries through to
+            # IsADirectoryError or a comparable row carrying the local
+            # absolute path this module exists to normalize away.
+            match = re.fullmatch(r'([0-9a-f]{64})  (\S.*)', line)
+            if match is None or Path(match.group(2)).is_absolute():
+                raise ValueError('malformed export manifest entry: ' + line)
+            digest, name = match.groups()
             target = (path.parent / name).resolve()
             if not target.is_relative_to(path.parent.resolve()):
                 raise ValueError('export manifest entry escapes its directory: ' + name)
+            if target in seen:
+                raise ValueError('duplicate export manifest entry: ' + name)
+            seen.add(target)
+            if not target.is_file():
+                raise ValueError(
+                    'export manifest entry is not a regular file: ' + name)
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
