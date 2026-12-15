@@ -295,6 +295,25 @@ class SyntheticBranchModelTests(unittest.TestCase):
             research.run_power(64, 1, 2, 32, self.constants)
         self.assertEqual(len(research.example_path(self.constants)), 8)
 
+    def test_synthetic_models_reject_bool_and_float_operands(self):
+        c = self.constants
+        # bool is an int subclass, so isinstance checks alone let True/False
+        # pose as u64 counts, keys, tags and run lengths.
+        for call in (lambda: research.classify_buffer(True, c),
+                     lambda: research.min_run(True, c),
+                     lambda: research.merge_forward([(True, 'x')], []),
+                     lambda: research.ring_lookup_model(True, 0, [1], 1),
+                     lambda: research.ring_lookup_model(2, False, [1], 1),
+                     lambda: research.ring_lookup_model(2, 0, [True], 1),
+                     lambda: research.ring_lookup_model(2, 0, [1], True),
+                     lambda: research.ring_decision(True, 64, c),
+                     lambda: research.ring_decision(1, True, c),
+                     lambda: research.ring_decision(1, 64.0, c),
+                     lambda: research.run_power(64.0, 0, 0, 32, c),
+                     lambda: research.run_power(64, False, 0, 32, c)):
+            with self.assertRaises(ValueError):
+                call()
+
     def test_forward_merge_equal_prefers_left(self):
         left = [(0, 'L0'), (2, 'L2'), (2, 'L3')]
         right = [(0, 'R0'), (1, 'R1'), (2, 'R2')]
