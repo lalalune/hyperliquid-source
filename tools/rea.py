@@ -43,6 +43,12 @@ def supported_node(version):
 def find_node():
     explicit = os.environ.get('REA_NODE')
     if explicit:
+        # A bare name is probed through PATH lookup, so resolve it the same
+        # way (as doctor.locate_llvm does for LLVM_OBJDUMP); Path.resolve()
+        # would otherwise return $CWD/<name>, a different, usually missing
+        # file than the runtime whose version was just accepted.
+        if not os.path.dirname(explicit):
+            explicit = shutil.which(explicit) or explicit
         candidates = [explicit]
     else:
         if 'preferred_node' not in CONFIG:
