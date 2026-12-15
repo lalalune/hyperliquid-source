@@ -1,3 +1,4 @@
+import os
 # SPDX-License-Identifier: MIT
 import contextlib
 import json
@@ -309,6 +310,48 @@ class RestartThresholdEvidence(unittest.TestCase):
             self.assertEqual(len(names), 10)
             for name in names:
                 self.assertEqual((target / name).read_bytes(), (expected / name).read_bytes(), name)
+
+
+
+class Re015RestartThreshold115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_restart_threshold_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        sec = [dict(name='a', type=1, flags=2, address=0x100, offset=0, size=8)]
+        with self.assertRaises(ValueError):
+            tool.require_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.locate('x', 0x100, 1)
+        with self.assertRaises(ValueError):
+            tool.locate(sec, 0x100, 1, executable=1)
+        with self.assertRaises(ValueError):
+            tool.va_bytes('abcd', sec, 0x100, 2)
+        with self.assertRaises(ValueError):
+            tool.find_fdes(123, [], 'x')
+        with self.assertRaises(ValueError):
+            tool.window_rows(b'', 'x', 'y')
+        with self.assertRaises(ValueError):
+            tool.decode_transfer(b'', [], 123)
+        with self.assertRaises(ValueError):
+            tool.template_row(b'ab', sec, 'r', 0x100, 123)
+        with self.assertRaises(ValueError):
+            tool.parse_lsda(b'', [], 123)
+        with self.assertRaises(ValueError):
+            tool.tsv('out', 'x.tsv', ['a'], [(1,)])
+        with self.assertRaises(ValueError):
+            tool.generate('ab', 'out')
+        with self.assertRaises(ValueError):
+            tool.main(argv='x')
+        self.assertEqual(tool.locate(sec, 0x100, 1), (sec[0], 0))
+        self.assertEqual(tool.va_bytes(b'abcd', sec, 0x100, 2), b'ab')
+        self.assertEqual(tool.decimal_integer_model(b' 42\n'), 42)
+        self.assertEqual(tool.threshold_step(0, 2), (2, 1, 1))
+        self.assertIsNone(tool.require_digest(b'ab', tool.hashlib.sha256(b'ab').hexdigest()))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
