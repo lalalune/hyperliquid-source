@@ -184,16 +184,58 @@ STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
                'decq', 'incq', 'or', 'xor'}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def check(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    raw = _exact_data(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -207,6 +249,7 @@ def read(va, data, size=None):
 
 
 def fde_extents(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -228,6 +271,7 @@ def fde_extents(data):
 
 
 def owners(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end) in OWNERS.items():
@@ -248,6 +292,7 @@ def owners(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -267,6 +312,7 @@ def frame_lines(data):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -277,6 +323,7 @@ def exports(data, role):
 
 
 def disasm_rows(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -306,6 +353,9 @@ def store_census(data, start, end, bases=None):
     a destination is a memory operand iff it contains '(' or
     starts with '%fs:'.
     """
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
+    if bases is not None and (type(bases) is not set or any(type(b) is not str for b in bases)):
+        raise ValueError('bases is not an exact set of exact strs')
     found = []
     for va, ins in disasm_rows(data, start, end):
         text = ins.split('#')[0].strip()
@@ -342,12 +392,15 @@ def store_census(data, start, end, bases=None):
 
 
 def expect(found, wanted, label):
+    _exact_list(found, 'found'); _exact_list(wanted, 'wanted')
+    _exact_str(label, 'label')
     got = [(e['site'], e['base'], e['disp']) for e in found]
     check(got == wanted, f'{label} census drift: {got}')
     return found
 
 
 def store_censuses(data):
+    data = _exact_data(data)
     caller_all = store_census(data, *OWNERS['caller'])
     expect(caller_all,
            [('0x5ceb00a', 'r15', 80), ('0x5ceb081', 'rcx', 8),
@@ -379,6 +432,7 @@ def store_censuses(data):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -393,6 +447,7 @@ def rela_entries(data):
 
 def direct_refs(data, target):
     """Direct relative call/jump sites to `target` in .text."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text = next(s for s in sections(data) if s['name'] == '.text')
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
@@ -410,6 +465,7 @@ def direct_refs(data, target):
 
 def rip_relative_refs(data, target):
     """Rip-relative slot/lea references to `target` in .text."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text = next(s for s in sections(data) if s['name'] == '.text')
     va0, fo0, size = text['address'], text['offset'], text['size']
     blob = data[fo0:fo0 + size]
@@ -441,6 +497,7 @@ def rip_relative_refs(data, target):
 
 
 def bucket_call_sites(data):
+    data = _exact_data(data)
     hits = direct_refs(data, OWNERS['bucket'][0])
     check(hits == [{'site': '0x5cea839', 'kind': 'call'},
                    {'site': '0x5ceb06e', 'kind': 'call'}],
@@ -453,6 +510,7 @@ CALLER_SLOT = 0x64DFE40
 
 def section_of(data, va):
     """The section whose VA range holds `va`."""
+    data = _exact_data(data); _exact_int(va, 'va')
     for s in sections(data):
         if s['address'] <= va < s['address'] + s['size']:
             return s
@@ -461,6 +519,7 @@ def section_of(data, va):
 
 def fde_ranges(data):
     """Every FDE pc range in .eh_frame, sorted."""
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -490,6 +549,7 @@ def slot_call_census(data):
     invocation path: every site sits in its own
     136-byte FDE body, a monomorphised drop glue.
     """
+    data = _exact_data(data)
     refs = rip_relative_refs(data, CALLER_SLOT)
     ranges = fde_ranges(data)
     starts = [s for s, _ in ranges]
@@ -521,6 +581,7 @@ def slot_call_census(data):
 
 def caller_references(data):
     """Every static reference to the second caller's start."""
+    data = _exact_data(data)
     entries = rela_entries(data)
     addend_refs = sorted(hex(off) for off, (typ, _, addend)
                          in entries.items()
@@ -575,6 +636,7 @@ def caller_references(data):
 
 
 def slots_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for slot, target in SLOT_TARGETS.items():
@@ -588,6 +650,7 @@ def slots_census(data):
 
 
 def strings_census(data):
+    data = _exact_data(data)
     records = {}
     for role, (va, size, text) in STRINGS.items():
         raw = read(va, data, size)
@@ -597,6 +660,7 @@ def strings_census(data):
 
 
 def locations_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for va, (ptr, length, line, col) in LOCATIONS.items():
@@ -619,6 +683,7 @@ def locations_census(data):
 
 
 def pins_census(data):
+    data = _exact_data(data)
     records = {}
     for site, want in PINS.items():
         raw = read(site, data, len(bytes.fromhex(want)))
@@ -934,6 +999,7 @@ OPEN_EDGES = [
 
 
 def derive(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size mismatch')
     check(sha(data) == TARGET_SHA256, 'artifact sha256 mismatch')
     return {
@@ -956,10 +1022,12 @@ def derive(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     return derive(data)
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
