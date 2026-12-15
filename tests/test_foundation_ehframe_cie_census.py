@@ -61,5 +61,36 @@ class CensusCheckerTest(unittest.TestCase):
                                      self.module.TARGET_SHA256)
 
 
+class EncodedFormatTest(unittest.TestCase):
+    """DW_EH_PE format nibble: 0x00 is absptr, 0x01 is ULEB128."""
+
+    def setUp(self):
+        self.module = load_checker()
+
+    def test_uleb128_format_is_variable_length(self):
+        # 0x1234 as ULEB128, followed by the next field's bytes.
+        buf = bytes([0xb4, 0x24]) + b'\xaa' * 8
+        self.assertEqual(self.module.read_encoded(buf, 0, 0x01, 0),
+                         (0x1234, 2))
+        self.assertEqual(self.module.read_encoded(buf, 0, 0x11, 0x1000),
+                         (0x2234, 2))
+
+    def test_absptr_format_is_native_width(self):
+        import struct
+        buf = struct.pack('<Q', 0xdeadbeef)
+        self.assertEqual(self.module.read_encoded(buf, 0, 0x00, 0),
+                         (0xdeadbeef, 8))
+
+    def test_pinned_pcrel_sdata4_unchanged(self):
+        import struct
+        buf = struct.pack('<i', 0x100)
+        self.assertEqual(self.module.read_encoded(buf, 0, 0x1b, 0x1000),
+                         (0x1100, 4))
+
+    def test_unknown_format_still_rejected(self):
+        with self.assertRaises(self.module.CheckError):
+            self.module.read_encoded(b'\x00' * 8, 0, 0x05, 0)
+
+
 if __name__ == '__main__':
     unittest.main()

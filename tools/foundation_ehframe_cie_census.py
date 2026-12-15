@@ -79,9 +79,13 @@ def sleb(buf, off):
 def read_encoded(buf, off, enc, field_va):
     fmt = enc & 0x0f
     app = enc & 0x70
-    if fmt == 0x01:
+    if fmt == 0x00:
+        # DW_EH_PE_absptr: native pointer width.
         val = struct.unpack_from('<Q', buf, off)[0]
         off += 8
+    elif fmt == 0x01:
+        # DW_EH_PE_uleb128: variable length, not a fixed 8-byte value.
+        val, off = uleb(buf, off)
     elif fmt == 0x02:
         val = struct.unpack_from('<H', buf, off)[0]
         off += 2
