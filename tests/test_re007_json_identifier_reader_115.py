@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -270,6 +271,40 @@ class PacketTests(unittest.TestCase):
         guards = [r for r in self.result['damage'] if r[1].startswith('bound_guard')]
         self.assertEqual(len(guards), 4)
         self.assertTrue(all(r[5] == 0 for r in guards))
+
+
+
+class Re007JsonIdentifierReader115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're007_json_identifier_reader_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.json_str('ab"', 0)
+        with self.assertRaises(ValueError):
+            tool.json_str(b'ab"', True)
+        with self.assertRaises(ValueError):
+            tool.classify_name("normal", "exact")
+        with self.assertRaises(ValueError):
+            tool.classify_name(b"normal", 123)
+        with self.assertRaises(ValueError):
+            tool.case_inputs(123)
+        with self.assertRaises(ValueError):
+            tool.esc("ab")
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.build(b"abc", True)
+        self.assertEqual(tool.json_str(b'ab"', 0), ("ok", b"ab", 3, False))
+        self.assertEqual(tool.esc(b"ab"), "6162")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
