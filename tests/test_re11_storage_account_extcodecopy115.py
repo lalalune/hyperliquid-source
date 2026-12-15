@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -363,6 +364,32 @@ class Packet(unittest.TestCase):
             p = pathlib.Path(tmp) / "c.tsv"
             p.write_text("kind\tcontrol\tdetected\nmodel\ta\t1\nmodel\tb\t0\n")
             self.assertEqual(t.control_counts(p), (2, 1))
+
+
+
+class Re11StorageAccountExtcodecopy115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_storage_account_extcodecopy115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.sl_wtag(True)
+        with self.assertRaises(ValueError):
+            tool.ar_name(True)
+        with self.assertRaises(ValueError):
+            tool.ar_keccak256('ab')
+        with self.assertRaises(ValueError):
+            tool.ec_ceil_words(True)
+        with self.assertRaises(ValueError):
+            tool.tw_wtag(True)
+        self.assertEqual(tool.ec_ceil_words(32), 1)
+        self.assertTrue(tool.ar_keccak256(b'').hex().startswith('c5d24601'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
