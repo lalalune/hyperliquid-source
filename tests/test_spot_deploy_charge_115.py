@@ -1,5 +1,6 @@
 import copy
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -349,6 +350,40 @@ class LeafHelpers(unittest.TestCase):
     def test_leaf_patch_pattern_missing(self):
         with self.assertRaises(cpu.ToolError):
             tool.leaf_patched(IMAGE, ("x", tool.USDC_ENTRY, 66, b"\xde\xad\xbe\xef\xde\xad", 0, 1, "m"))
+
+
+
+class SpotDeployCharge115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spot_deploy_charge_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.ceil_div100(True)
+        with self.assertRaises(ValueError):
+            tool.ceil_div100(100, 'ab')
+        with self.assertRaises(ValueError):
+            tool.classify('ab')
+        with self.assertRaises(ValueError):
+            tool.f64(True)
+        with self.assertRaises(ValueError):
+            tool.bits64(1)
+        with self.assertRaises(ValueError):
+            tool.rate_spec(True, 1.0)
+        with self.assertRaises(ValueError):
+            tool.rowget_spec(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.check_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.write_lines(123, [])
+        self.assertEqual(tool.ceil_div100(101), 2)
+        self.assertEqual(tool.classify(('ok',)), 'ok')
+        self.assertEqual(tool.rate_spec(5, 2.0), 10)
+        self.assertEqual(tool.rowget_spec(3, 100, 1), 1396)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
