@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -134,6 +135,35 @@ class TreeKeySearchTests(unittest.TestCase):
                 shutil.copyfile(path, out / path.name)
             (out / 'records.json').write_text('{}\n')
             self.assertNotEqual(subprocess.run([sys.executable, str(out / 'verify.py')], capture_output=True).returncode, 0)
+
+
+class Node115TreeKeySearchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_tree_key_search.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        body = b"".join(bytes.fromhex(h) for h, _ in tool.INSTRUCTIONS)
+        with self.assertRaises(ValueError):
+            tool.decode(body.decode("latin1"))
+        with self.assertRaises(ValueError):
+            tool.rel32_target(True, b"\\xe8\\x00\\x00\\x00\\x00")
+        with self.assertRaises(ValueError):
+            tool.rel32_target(0x1000, "12345")
+        with self.assertRaises(ValueError):
+            tool.search(True, 0, 1, {1: ([1], [])})
+        with self.assertRaises(ValueError):
+            tool.search(0x5000, 0, "1", {0x5000: ([1], [])})
+        with self.assertRaises(ValueError):
+            tool.check_callers("x")
+        with self.assertRaises(ValueError):
+            tool.authenticate("x")
+        self.assertEqual(len(tool.decode(body)), len(tool.INSTRUCTIONS))
+        self.assertEqual(tool.search(0x5000, 0, 42, {0x5000: ([42], [])}), 0x5064)
+        tool._exact_tables()
+
 
 if __name__ == '__main__':
     unittest.main()
