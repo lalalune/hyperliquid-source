@@ -438,6 +438,13 @@ class ExactRecordTests(unittest.TestCase):
             with self.assertRaises(ser.Reject):
                 with ser.Knobs(**kw):
                     ser.model_events(1, st)
+        disp = ser._DISP_STR['tail']
+        self.assertEqual(ser._events_snapshot([('tail', ser.FRAME, 'ser', disp)]), [('tail', ser.FRAME, 'ser', disp)])
+        self.assertEqual(ser._events_snapshot([('tail', ser.FRAME, disp, 'ser')]), [('tail', ser.FRAME, disp, 'ser')])
+        for bad_event in (('tail', ser.FRAME, 1, 'ser'), ('tail', ser.FRAME, ['ser'], disp),
+                          ('tail', ser.FRAME, 'ser', 'ser'), ('tail', ser.FRAME, 'ser', 1.5)):
+            with self.assertRaises(ser.Reject):
+                ser._events_snapshot([bad_event])
 
     def test_machine_records(self):
         prog = bytes([0xb8, 5, 0, 0, 0, 0x83, 0xc0, 3, 0x6b, 0xc0, 4, 0xf6, 0xc0, 0x20, 0x0f, 0x95, 0xc1,

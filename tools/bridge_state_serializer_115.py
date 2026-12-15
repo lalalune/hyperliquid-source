@@ -332,7 +332,7 @@ def _event_snapshot(event):
             raise Reject('member event is not an exact record')
         _exact_int(event[1], 0, MASK, 'member frame')
     elif role == 'tail':
-        if len(event) != 4 or sorted((event[2], event[3])) != sorted(('ser', _DISP_STR[role])):
+        if len(event) != 4 or type(event[2]) is not str or type(event[3]) is not str or sorted((event[2], event[3])) != sorted(('ser', _DISP_STR[role])):
             raise Reject('tail event is not an exact record')
         _exact_int(event[1], 0, MASK, 'member frame')
     else:
