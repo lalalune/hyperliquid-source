@@ -1,3 +1,4 @@
+import os
 import csv
 import json
 from pathlib import Path
@@ -254,6 +255,61 @@ class ConfigCleanup115Tests(unittest.TestCase):
         self.assertEqual(sum(r['selected_route'] == 'release' for r in rows if r['mode'] == '2'), 5)
         with (self.out / 'summary.json').open(encoding='utf-8') as f:
             self.assertEqual(json.load(f), self.summary)
+
+
+
+class Re015ConfigCleanup115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_config_cleanup_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab', size=2)
+        with self.assertRaises(ValueError):
+            tool.file_offset([{'name': '.data', 'type': 1, 'flags': 2, 'address': 0, 'offset': 0x80, 'size': 16}], True, 1)
+        with self.assertRaises(ValueError):
+            tool.relocation_index(bytes(24), True, 0)
+        with self.assertRaises(ValueError):
+            tool.branch_instruction(b'\x74\x00', True)
+        with self.assertRaises(ValueError):
+            tool.wants_directory(True, 33, 2, 33, 0)
+        with self.assertRaises(ValueError):
+            tool.c_string_case('ab')
+        with self.assertRaises(ValueError):
+            tool.retry_case(True, 3)
+        with self.assertRaises(ValueError):
+            tool.open_failure_case(True, 20)
+        with self.assertRaises(ValueError):
+            tool.entry_case('.', 4)
+        with self.assertRaises(ValueError):
+            tool.template(b'\xc0\x05/data\x00', '/data')
+        with self.assertRaises(ValueError):
+            tool.hour_case(True, 921600, 0x91a2b3c5, 43, 90000)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.write_tsv('out', 'x.tsv', ['a'], [(1,)])
+        with self.assertRaises(ValueError):
+            tool.exception_sites(bytes.fromhex('ffff010400010200'), 0, 8, True, 0x110)
+        self.assertEqual(tool.file_offset([{'name': '.data', 'type': 1, 'flags': 2, 'address': 0x1000, 'offset': 0x80, 'size': 16}], 0x1004, 4), (0x84, '.data'))
+        self.assertEqual(tool.branch_instruction(b'\x74\x00', 0x1000), (2, 'e', 0x1002))
+        self.assertEqual(tool.wants_directory(2, 33, 2, 33, 0), True)
+        self.assertEqual(tool.c_string_case(b'a\x00'), ('terminal_zero', 0, '', 1))
+        self.assertEqual(tool.retry_case(None, 0), (1, 0, 'error_object'))
+        self.assertEqual(tool.retry_case(2, 3), (2, 1, 'success'))
+        self.assertEqual(tool.root_case(1, 0x4000), 'tree')
+        self.assertEqual(tool.open_failure_case(1, 20), 'unlink_child')
+        self.assertEqual(tool.template(b'\xc0\x05/data\x00', b'/data'), '/data')
+        self.assertEqual(tool.hour_case(0, 921600, 0x91a2b3c5, 43, 90000), ('normal', 0, 'skip'))
+        self.assertEqual(tool.hx(None), '')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.exception_sites(bytes.fromhex('ffff010400010200'), 0, 8, 0x100, 0x110)['rows'][0]['start'], 0x100)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
