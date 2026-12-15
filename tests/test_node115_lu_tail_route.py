@@ -157,5 +157,34 @@ class TestTailRoute(unittest.TestCase):
                                  path)
 
 
+
+class Node115LuTailRouteExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_tail_route.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_sections('x' * 64)
+        with self.assertRaises(ValueError):
+            tool.parse_sections(123)
+        with self.assertRaises(ValueError):
+            tool.strict_count(123)
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False, mode='wb') as fh:
+            fh.write(b' 1000:\taa\tmov rax,rbx\n')
+            name = fh.name
+        self.assertEqual(tool.strict_count(name), 1)
+        elf = bytearray(0x80)
+        elf[0:4] = b'\x7fELF'
+        elf[0x28:0x30] = (0x40).to_bytes(8, 'little')
+        elf[0x3a:0x3c] = (40).to_bytes(2, 'little')
+        elf[0x3c:0x3e] = (1).to_bytes(2, 'little')
+        self.assertEqual(tool.parse_sections(bytes(elf)), {})
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
