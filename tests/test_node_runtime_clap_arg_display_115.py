@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -232,6 +233,33 @@ class NegativeControlTests(unittest.TestCase):
         rig.prepare(argument, "flag", tool.Xorshift(1), None)
         rig.m.memory.write(tool.STRUCT + 0xE8, 4, 0x200000)
         self.assertTrue(rig.go(tool.F_FLAG)[0].startswith("halt"))
+
+
+
+class NodeRuntimeClapArgDisplay115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_runtime_clap_arg_display_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 1.0)
+        with self.assertRaises(ValueError):
+            tool.sse_arith("pow", tool.to_bits(4.0), tool.to_bits(2.0))
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.model_flag({"long": 123, "short": None})
+        with self.assertRaises(ValueError):
+            tool.apply_failure(["a", "b"], True)
+        with self.assertRaises(ValueError):
+            tool.utf8(123)
+        self.assertEqual(tool.model_flag({"long": "chain", "short": None}), ["--", "chain"])
+        self.assertEqual(tool.shape_count(("node", [("leaf", 0), ("leaf", 2)], 1)), 3)
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
