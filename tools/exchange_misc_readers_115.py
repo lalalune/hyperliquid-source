@@ -93,10 +93,21 @@ def text(data):
 
 def census(data, disp):
     """[reg+disp32] operands (mod=10, rm!=4) carrying disp; returns operand-start addresses."""
+    # disp is a signed disp32 field: read it exactly, so True does
+    # not alias disp 1 and a float/str spelling is refused here
+    # instead of crashing inside struct.pack.
+    if type(disp) is not int or not -(1 << 31) <= disp < (1 << 31):
+        raise ValueError(f'disp must be an exact disp32 integer: {disp!r}')
     base, code = text(data)
     hits = []
     for m in re.finditer(re.escape(struct.pack('<i', disp)), code):
         i = m.start()
+        # The opcode and ModRM bytes precede the disp32, so a match
+        # in the first two .text bytes has no operand to census;
+        # negative indexing would borrow both bytes from the tail
+        # of .text and report a site at or before the section base.
+        if i < 2:
+            continue
         modrm = code[i - 1]
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
