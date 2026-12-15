@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -166,6 +167,40 @@ def test_call_census_independent():
     rets = [l for l in lines if re.search(r"\tret\s*$", l)]
     check(len(calls) == 21 and len(bti) == 8 and len(miss) == 8 and len(rets) == 0,
           "independent census: 21 calls, 8 bti, 8 miss, 0 ret")
+
+
+
+class Node115LuBintableinitCaller8sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        src = open(os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_8sites.py')).read()
+        keep = [x for x in ast.parse(src).body
+                if isinstance(x, ast.FunctionDef)
+                and (x.name in ('ok', 'fail', 'hx', 'collect', 'has_ins')
+                     or x.name.startswith('_exact'))]
+        ns = {'PASS': 0, 'FAIL': 0,
+              'SKIP_SUB': ('cited', 'census', 'survey'),
+              'SKIP_EXACT': ('callers', 'largest_caller_fde', 'fde'),
+              'ins': [(0x1000, 'mov', '%r12,%rdi')]}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        with self.assertRaises(ValueError):
+            ns['ok']('false', 'x')
+        with self.assertRaises(ValueError):
+            ns['hx'](True)
+        with self.assertRaises(ValueError):
+            ns['hx'](1.9)
+        with self.assertRaises(ValueError):
+            ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, ())
+        with self.assertRaises(ValueError):
+            ns['has_ins'](b'mov', '%r12')
+        ns['ok'](True, 'x')
+        self.assertEqual(ns['PASS'], 1)
+        self.assertEqual(ns['hx']('10'), 16)
+        self.assertEqual(ns['hx'](16), 16)
+        self.assertTrue(ns['has_ins']('mov', '%r12'))
+        out = []
+        ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
 
 
 if __name__ == "__main__":
