@@ -55,10 +55,17 @@ def _sha256(data: bytes) -> str:
 
 
 def value(raw: int) -> float:
+    # A case field is one u64 bit pattern: read it exactly, so True
+    # does not alias 1 and an out-of-range pattern is a ValueError,
+    # not a struct.error escaping verify_cases.
+    if type(raw) is not int or not 0 <= raw < 2**64:
+        raise ValueError(f"heartbeat bit pattern must be a u64: {raw!r}")
     return struct.unpack("<d", struct.pack("<Q", raw))[0]
 
 
 def bits(number: float) -> int:
+    if type(number) not in (int, float):
+        raise ValueError(f"heartbeat value must be a number: {number!r}")
     return struct.unpack("<Q", struct.pack("<d", number))[0]
 
 
@@ -70,6 +77,16 @@ def classify(
     flag: bool,
     age: float,
 ) -> tuple[str, str]:
+    # found/flag are the query's booleans and the rest its f64s: a
+    # truthy string like "false" used to read as found (and as the
+    # flag that suppresses the ratio arm), and True aliased 1.0.
+    if type(found) is not bool or type(flag) is not bool:
+        raise ValueError("heartbeat found and flag must be booleans")
+    for name, number in (("numerator", numerator),
+                         ("denominator", denominator),
+                         ("threshold", threshold), ("age", age)):
+        if type(number) not in (int, float):
+            raise ValueError(f"heartbeat {name} must be a number: {number!r}")
     if not found:
         return "missing", "0"
     if denominator == 0.0:
