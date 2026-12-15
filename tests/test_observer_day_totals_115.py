@@ -1,5 +1,6 @@
 """Node #115 observer day totals and the first sampler's collect. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -89,6 +90,29 @@ class ObserverDayTotalsTests(unittest.TestCase):
     def test_day_count_increment_rejected(self):
         # inc rcx -> dec rcx
         self._rejects(self._patch(0x1547737 + 2, b'\xc9'))
+
+
+
+class ObserverDayTotals115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'observer_day_totals_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fixed(b"\x00" * 64, 0x1000, 123)
+        with self.assertRaises(ValueError):
+            tool.direct_calls(b"\x00" * 64, True)
+        with self.assertRaises(ValueError):
+            tool.field_refs(b"\x00" * 64, 0x1000, 0x1010, True)
+        with self.assertRaises(ValueError):
+            tool.frame_of([{"start": 0x1000, "end": 0x2000}], "x")
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.frame_of([{"start": 0x1000, "end": 0x2000}], 0x1000), (0x1000, 0x2000))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
