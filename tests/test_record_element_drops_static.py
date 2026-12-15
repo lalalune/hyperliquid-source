@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -137,6 +138,29 @@ class RecordElementDropsTests(unittest.TestCase):
             subject.analyze(bytes(self.mutate(0x1538fc1)))
         with self.assertRaises(ValueError):
             subject.analyze(bytes(self.mutate(0x474ddd1)))
+
+
+
+class RecordElementDropsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_element_drops_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool._mask(True)
+        with self.assertRaises(ValueError):
+            tool._mask('ab')
+        with self.assertRaises(ValueError):
+            tool._pins(b'ab', 'ab', 'x')
+        with self.assertRaises(ValueError):
+            tool._slot_call(b'ab', 0, True, 'x')
+        self.assertEqual(tool._mask(b'\x01\x02\x03\x04\x05'), (b'\x01\x02\x03\x04\x05', None))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
