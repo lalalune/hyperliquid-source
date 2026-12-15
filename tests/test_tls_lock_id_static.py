@@ -112,3 +112,40 @@ class TLSLockIdTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        body = bytearray(0xe0)
+        for at, opcode in [(0xc9, '4d397c1d'), (0xd0, '4539641d'),
+                           (0xd7, '4d39741d')]:
+            body[at:at + 4] = bytes.fromhex(opcode)
+        layout = {'fields': [{'record_offset': 0, 'input_offset': 0,
+                              'width': 2}]}
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, 1.0),
+                     lambda: subject.probe_layout(LyingBytes(bytes(body))),
+                     lambda: subject.probe_layout('x'),
+                     lambda: subject.scalar_identity(
+                         LyingDict(layout), b'ab', b'ab'),
+                     lambda: subject.scalar_identity(
+                         layout, LyingBytes(b'ab'), b'ab'),
+                     lambda: subject.scalar_identity(layout, b'ab', 'ab'),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(len(subject.probe_layout(bytes(body))['fields']), 3)
+        self.assertTrue(subject.scalar_identity(layout, b'ab', b'ab'))
+        self.assertFalse(subject.scalar_identity(layout, b'ab', b'cd'))
