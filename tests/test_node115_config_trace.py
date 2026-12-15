@@ -306,5 +306,20 @@ class ConfigTraceTests(unittest.TestCase):
                                  hashlib.sha256(second.read_bytes()).digest())
 
 
+
+class Node115ConfigTraceExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        from tools import node115_config_trace as tool
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.constant(1, True)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.constraints((frozenset({('input', 0), 65}),), True)
+        self.assertEqual(tool.decode(b'\xc3', 0x1000)[0]['kind'], 'ret')
+
+
 if __name__ == '__main__':
     unittest.main()
