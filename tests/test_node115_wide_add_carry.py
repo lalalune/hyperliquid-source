@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -98,6 +99,30 @@ class WideAddCarry(unittest.TestCase):
                                   'direct_callees': fn['callee_count'],
                                   'rel32_candidates': census['candidate_count'],
                                   'confirmed_direct_calls': census['confirmed_direct_calls']})
+
+
+
+class Node115WideAddCarryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_wide_add_carry.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        body = b"".join(bytes.fromhex(h) for h, _ in tool.OPS)
+        with self.assertRaises(ValueError):
+            tool.decode(body.decode("latin1"))
+        with self.assertRaises(ValueError):
+            tool.offset({"address": 0, "size": 100, "offset": 10}, True)
+        with self.assertRaises(ValueError):
+            tool.offset("x", 1)
+        with self.assertRaises(ValueError):
+            tool.inspect(b"\\x00" * 64, authenticate="false")
+        self.assertEqual(len(tool.decode(body)), len(tool.OPS))
+        self.assertEqual(tool.model(5, 3), (8, 0))
+        self.assertEqual(tool.offset({"address": 0, "size": 100, "offset": 10}, 5), 15)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
