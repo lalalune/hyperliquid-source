@@ -75,6 +75,12 @@ class RelativeRelocationCountsTest(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'not a multiple'):
             load_tool().relative_relocation_counts(blob)
 
+    def test_zero_entry_size_refused_for_nonempty_blob(self):
+        with self.assertRaisesRegex(AssertionError, 'entry size'):
+            load_tool().relative_relocation_counts(self._entry(0x2000), entsize=0)
+        self.assertEqual(
+            load_tool().relative_relocation_counts(b'', entsize=0), (0, {}))
+
     def test_foreign_entry_size_is_refused(self):
         with self.assertRaisesRegex(AssertionError, 'entry size'):
             load_tool().relative_relocation_counts(self._entry(0x2000), entsize=16)

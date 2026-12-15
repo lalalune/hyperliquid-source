@@ -83,7 +83,9 @@ def relative_relocation_counts(blob, entsize=RELA_ENTRY_SIZE):
     floor-dividing the blob length would silently drop the tail and the
     recorded entry/relative counts would still match the truncated read.
     """
-    assert entsize in (0, RELA_ENTRY_SIZE), \
+    # sh_entsize is the fixed 24-byte Elf64_Rela size for a non-empty
+    # SHT_RELA section; 0 is only tolerated for an empty section.
+    assert entsize == RELA_ENTRY_SIZE or (entsize == 0 and not blob), \
         'unexpected .rela.dyn entry size %d' % entsize
     assert len(blob) % RELA_ENTRY_SIZE == 0, \
         '.rela.dyn size %d is not a multiple of %d' % (len(blob), RELA_ENTRY_SIZE)
