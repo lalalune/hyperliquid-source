@@ -159,5 +159,20 @@ class RegistrationTests(unittest.TestCase):
             self.packet_comparator().compare_native('\n'.join(lines), expected)
 
 
+
+class Node115CliOptionRegistrationExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cli_option_registration as tool
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.Image(b'', 'false')
+        with self.assertRaises(ValueError):
+            tool.Image('data', False)
+        with self.assertRaises(ValueError):
+            tool.derive(object(), {})
+        self.assertIsNone(tool.require(True, 'ok'))
+
+
 if __name__ == '__main__':
     unittest.main()
