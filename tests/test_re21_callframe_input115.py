@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -287,6 +288,32 @@ class CallFrameStaticTests(unittest.TestCase):
             re21.forwarded_gas(1, 1, 0)
         with self.assertRaises(ValueError):
             re21.forwarded_gas(1, -1, 64)
+
+
+
+class Re21CallframeInput115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_callframe_input115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.project_address(True)
+        with self.assertRaises(ValueError):
+            tool.words_for_bytes(True)
+        with self.assertRaises(ValueError):
+            tool.base_charge(True, 2)
+        with self.assertRaises(ValueError):
+            tool.sanitize_source_path('ab')
+        with self.assertRaises(ValueError):
+            tool.range_check(True, 1)
+        with self.assertRaises(ValueError):
+            tool.call_stack_gate(True, 0, 0)
+        self.assertEqual(tool.words_for_bytes(32), 1)
+        self.assertEqual(tool.project_address(5)[-1], 5)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
