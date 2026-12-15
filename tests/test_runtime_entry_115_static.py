@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -146,3 +147,33 @@ class PacketBoundaryTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+
+class RuntimeEntry115StaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'runtime_entry_115_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.unique('ab')
+        with self.assertRaises(ValueError):
+            tool.instruction('ab')
+        with self.assertRaises(ValueError):
+            tool.native_bytes(123, True, True)
+        with self.assertRaises(ValueError):
+            tool.export(123, 123)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        self.assertEqual(tool.digest(b'ab')[:16], 'fb8e20fc2e4c3f24')
+        self.assertEqual(tool.unique([('a', 1), ('b', 2)]), {'a': 1, 'b': 2})
+        tool._exact_tables()
