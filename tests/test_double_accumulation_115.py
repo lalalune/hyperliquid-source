@@ -238,6 +238,69 @@ def test_exact_fields_refuse_bool_and_float():
     assert obj["cache"] == 30
 
 
+def test_subclass_state_cannot_fabricate_the_pass():
+    class LyingDict(dict):
+        def __setitem__(self, k, v):
+            pass  # swallow the cache write
+
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+        def __iter__(self):
+            return iter([])
+
+    class LyingFloat(float):
+        def __float__(self):
+            return 999999.0
+
+    # Dict subclass: the flag reset must refuse, not silently keep cache.
+    try:
+        run(LyingDict(flag=1, cache=123), {})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict subclass obj accepted")
+    # List-subclass groups fabricate an empty pass over a real group.
+    obj = _obj([[10, 20]], [0], 2, 1)
+    obj["groups"] = LyingList([[10, 20]])
+    try:
+        run(obj, _arg2())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list subclass groups accepted")
+    # List-subclass group and index, dict-subclass arg2, float subclass.
+    obj = _obj([[10, 20]], [0], 2, 1)
+    obj["groups"] = [LyingList([10, 20])]
+    try:
+        run(obj, _arg2())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list subclass group accepted")
+    obj = _obj([[10, 20]], [0], 2, 0)
+    obj["index"] = LyingList([0])
+    try:
+        run(obj, _arg2())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list subclass index accepted")
+    try:
+        run(_obj([[10, 20]], [0], 2, 1), LyingDict(count70=0, threshold=0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict subclass arg2 accepted")
+    try:
+        double_to_unsigned_bits(LyingFloat(1.5))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float subclass operand accepted")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
