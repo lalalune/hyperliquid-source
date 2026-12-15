@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,24 @@ class ReplayTimerTreePointer115Tests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.assertRaises(ValueError):
                     evidence.verify(changed, authenticate=False)
+
+
+
+class ReplayTimerTreePointer115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'replay_timer_tree_pointer_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.decode('ab', True, 2, 'ab')
+        with self.assertRaises(ValueError):
+            tool.verify('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.verify_windows('ab')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
