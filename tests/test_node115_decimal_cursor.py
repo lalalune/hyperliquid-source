@@ -311,5 +311,22 @@ class DecimalCursorTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.body).hexdigest(), bind.BODY_SHA)
 
 
+
+class Node115DecimalCursorExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(type('B', (bytes,), {})(b'123'))
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.register(True, 64, 0)
+        with self.assertRaises(ValueError):
+            tool.instruction_value(b'123', {'first_adjust': True})
+        self.assertEqual(tool.model(b'123'), (0x7b0000, 3))
+
+
 if __name__ == '__main__':
     unittest.main()
