@@ -217,5 +217,28 @@ class TimeContextWritersPacketTests(unittest.TestCase):
         self.assertEqual(on_disk, self.records)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = TOOL_MOD
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.body_record(b'x', [(0, 1)], [0, 1], 'a'),
+                     lambda: m.body_record(b'x', [(True, 1)], (0, 1), 'a'),
+                     lambda: m.body_record(b'x', [(0, 1)], (0, 1), AliasStr('a')),
+                     lambda: m._verified_sites(b'x', [], [0], 1),
+                     lambda: m._verified_sites(b'x', [], {True}, 1),
+                     lambda: m._verified_sites(b'x', [], set(), True),
+                     lambda: m.rel32_census(b'x', [], True),
+                     lambda: m.location_record(b'x', True, 0, 0, 0, 0),
+                     lambda: m.message_record(b'x', 0, AliasStr('a')),
+                     lambda: m.frame_lines([(0, 1)]),
+                     lambda: m.frame_lines({(True, 1)}),
+                     lambda: m.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+
 if __name__ == '__main__':
     unittest.main()
