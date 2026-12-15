@@ -1,5 +1,6 @@
 """Node #115 'slow abci block' handle sender. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,28 @@ class SlowAbciBlockSenderTests(unittest.TestCase):
     def test_capacity_read_rejected(self):
         # write mov rax, [r13+0x20] over mov r13, rcx: the pin and the +0x20 census both reject it
         self._rejects(self._patch(0x5a6e1f4, b'\x49\x8b\x45\x20'))
+
+
+
+class SlowAbciBlockSender115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_block_sender_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b'', True)
+        with self.assertRaises(ValueError):
+            tool.extent('ab', True)
+        with self.assertRaises(ValueError):
+            tool.r13_disp8_reads(b'', 0, 0, True)
+        self.assertEqual(tool.render({}), b'{}\n')
+        self.assertEqual(tool.extent([{'start': 0, 'end': 10}], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
