@@ -153,5 +153,71 @@ class FeeScheduleGateTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        loop = {'exit_when_remaining': 'jb 2', 'element': 'f64',
+                'lhs': 'prev', 'rhs': 'next', 'continue_if': 'jbe'}
+        helper = {'exit_if': 'size jae remaining',
+                  'continue_if': 'next jbe prev',
+                  'size_below_2_nonempty': {'index': 1, 'len': 1}}
+        pair = {'first_component_fail_if': 'first jb previous_first',
+                'second_component_continue_if': 'second jae previous_second',
+                'caps_on_last_or_initial': [{'value': 5.0, 'fail_if': 'ja'},
+                                            {'value': 0.5, 'fail_if': 'ja'}]}
+        rng = {'lower_fail_if': '0.0 ja value', 'upper': 1.0,
+               'upper_fail_if': 'value ja upper'}
+        for make in (lambda: m.require('false', 'm'),
+                     lambda: m.require(True, AliasStr('m')),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.code(b'x', 0, 1.0),
+                     lambda: m.rel8(True, b'\x72\x05'),
+                     lambda: m.rel8(0, LyingBytes(b'\x72\x05')),
+                     lambda: m.rel32(0, b'\xe9\x01\x00\x00\x00', 5.0),
+                     lambda: m.flags(AliasStr('f64'), 1.0, 2.0),
+                     lambda: m.flags('f64', True, 2.0),
+                     lambda: m.flags('f64', 1.0, '2'),
+                     lambda: m.taken(AliasStr('jb'), True, False),
+                     lambda: m.taken('jb', 1, False),
+                     lambda: m.parse_loop(b'x', True, 1),
+                     lambda: m.loop_passes(AliasDict(loop), [1.0]),
+                     lambda: m.loop_passes(loop, (1.0,)),
+                     lambda: m.loop_passes(loop, [True]),
+                     lambda: m.parse_helper(LyingBytes(b'x')),
+                     lambda: m.helper_any(helper, True, []),
+                     lambda: m.helper_any(helper, 2, [True]),
+                     lambda: m.parse_pairs_and_ranges('x'),
+                     lambda: m.pair_passes(pair, [[1.0, 0.1]]),
+                     lambda: m.pair_passes(pair, [(True, 0.1)]),
+                     lambda: m.range_passes(rng, True),
+                     lambda: m.certificate(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.native_cfg(AliasStr('x'), 0, 1),
+                     lambda: m.writes(AliasStr('mov rax,rbx'), {'rax'}),
+                     lambda: m.writes('mov rax,rbx', ['rax']),
+                     lambda: m.forward_only({True: 'ret'}, 0, 1),
+                     lambda: m.reach_until({1: (2,)}, 1, 3),
+                     lambda: m.path_through({1: [2]}, 1, 2, [2]),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.flags('f64', 1.0, 2.0), (True, False))
+        self.assertTrue(m.taken('jb', True, False))
+        self.assertEqual(m.rel8(0x1000, b'\x72\x05'), 0x1007)
+        self.assertEqual(m.rel32(0x1000, b'\xe9\x01\x00\x00\x00', 5), 0x1006)
+        self.assertTrue(m.loop_passes(loop, [2.0, 3.0]))
+        self.assertFalse(m.helper_any(helper, 2, []))
+        self.assertTrue(m.pair_passes(pair, [(1.0, 0.1)]))
+        self.assertTrue(m.range_passes(rng, 0.5))
+        self.assertTrue(m.writes('mov rax,rbx', {'rax'}))
+        self.assertTrue(m.forward_only({0x1000: 'jmp 1005'}, 0x1000, 0x1010))
+        self.assertEqual(m.reach_until({1: [2], 2: [3], 3: []}, 1, 3), {1, 2})
+        self.assertTrue(m.path_through({1: [2], 2: [3], 3: []}, 1, 3, {2}))
+
+
 if __name__ == '__main__':
     unittest.main()
