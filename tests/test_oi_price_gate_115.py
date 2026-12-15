@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -163,6 +164,40 @@ class EvidenceTests(Fixture):
         self.assertGreaterEqual(measure["cases"], 10000)
         self.assertGreaterEqual(measure["negative_controls"], 30)
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
+
+
+
+class OiPriceGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'oi_price_gate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.wire_asset(True)
+        with self.assertRaises(ValueError):
+            tool.saturating_int(True)
+        with self.assertRaises(ValueError):
+            tool.text_word(True)
+        with self.assertRaises(ValueError):
+            tool.map_words("x")
+        with self.assertRaises(ValueError):
+            tool.ramp(True, 1)
+        with self.assertRaises(ValueError):
+            tool.tree_rows("ab")
+        with self.assertRaises(ValueError):
+            tool.spread(True)
+        with self.assertRaises(ValueError):
+            tool.random_cases("x")
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.wire_asset(5), 5)
+        self.assertEqual(tool.spread(2), {2: 11, 5: 24})
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
