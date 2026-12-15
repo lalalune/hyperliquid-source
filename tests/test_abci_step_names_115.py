@@ -94,5 +94,65 @@ class AbciStepNames115Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\x48\x8b\x05' + struct.pack('<i', disp)))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Exact-read gates: aliases and malformed records are refused, never credited."""
+
+    @classmethod
+    def setUpClass(cls):
+        check(packet.TARGET, manifest_item(ROOT, packet.RELATIVE))
+        cls.data = packet.TARGET.read_bytes()
+        _, cls.fdes, _ = fde_extents(cls.data)
+        cls.result = packet.bind(cls.data, cls.fdes)
+
+    def test_genuine_control(self):
+        self.assertEqual(len(self.result['tags']), 6)
+        self.assertEqual(packet.render(self.result), PACKET.read_bytes())
+        self.assertEqual(packet.text_slot_loads(self.data, packet.POINTER_SLOT),
+                         [packet.LOAD_SITE])
+
+    def test_bytearray_data_refused(self):
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(None, self.fdes)
+        with self.assertRaises(ValueError):
+            packet.read_va(self.data, float(packet.START), 4)
+
+    def test_fdes_aliases_refused(self):
+        float_start = [dict(f) for f in self.fdes]
+        float_start[0]['start'] = float(float_start[0]['start'])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, float_start)
+        missing_end = [dict(f) for f in self.fdes]
+        del missing_end[0]['end']
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, missing_end)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, tuple(self.fdes))
+
+    def test_malformed_records_refused_cleanly(self):
+        with self.assertRaises(ValueError):
+            packet.text_slot_loads(self.data, float(packet.POINTER_SLOT))
+        with self.assertRaises(ValueError):
+            packet.f64(self.data, float(0x459cc0))
+        with self.assertRaises(ValueError):
+            packet.main(123)
+        with self.assertRaises(ValueError):
+            packet.generate(binary='hl-node')
+
+    def test_render_exactness(self):
+        with self.assertRaises(ValueError):
+            packet.render(None)
+        bad = packet.bind(self.data, self.fdes)
+        bad['gates_changed'] = 1
+        with self.assertRaises(ValueError):
+            packet.render(bad)
+        bad2 = packet.bind(self.data, self.fdes)
+        bad2['tags'][0]['tag'] = True
+        with self.assertRaises(ValueError):
+            packet.render(bad2)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -86,28 +86,126 @@ HOST_WINDOWS = {
 }
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record: refused exactly, never credited by alias."""
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{what} must be exact bytes')
+    return value
+
+
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise EvidenceError(f'{what} must be an exact int')
+    return value
+
+
+def _exact_str(value, what):
+    if type(value) is not str:
+        raise EvidenceError(f'{what} must be an exact str')
+    return value
+
+
+def _exact_bool(value, what):
+    if type(value) is not bool:
+        raise EvidenceError(f'{what} must be an exact bool')
+    return value
+
+
+def _exact_float(value, what):
+    if type(value) is not float or value != value or value in (float('inf'), float('-inf')):
+        raise EvidenceError(f'{what} must be an exact finite float')
+    return value
+
+
+def _sections(data):
+    _exact_bytes(data, 'evidence data')
+    try:
+        secs = sections(data)
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error, OverflowError):
+        raise EvidenceError('section index changed') from None
+    if type(secs) is not list:
+        raise EvidenceError('section index changed')
+    for sec in secs:
+        if type(sec) is not dict:
+            raise EvidenceError('section record changed')
+        for key in sec:
+            _exact_str(key, 'section key')
+        for key in ('name', 'type', 'address', 'offset', 'size'):
+            if key not in sec:
+                raise EvidenceError('section record changed')
+        _exact_str(sec['name'], 'section name')
+        for key in ('type', 'address', 'offset', 'size'):
+            _exact_int(sec[key], f'section {key}')
+            if sec[key] < 0:
+                raise EvidenceError('section record changed')
+    return secs
+
+
+def _fde_snapshot(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('fde extents must be an exact list')
+    snap = []
+    for entry in fdes:
+        if type(entry) is not dict:
+            raise EvidenceError('fde extent must be an exact dict')
+        for key in entry:
+            _exact_str(key, 'fde extent key')
+        if 'start' not in entry or 'end' not in entry:
+            raise EvidenceError('fde extent is missing start or end')
+        snap.append((_exact_int(entry['start'], 'fde start'),
+                     _exact_int(entry['end'], 'fde end')))
+    return snap
+
+
+def _read(data, va, size, what):
+    off, raw = read_va(data, va, size)
+    if type(raw) is not bytes or len(raw) != size:
+        raise EvidenceError(f'{what} changed')
+    return off, raw
+
+
 def read_va(data, va, size):
-    matches = [s for s in sections(data)
+    _exact_bytes(data, 'evidence data')
+    _exact_int(va, 'virtual address')
+    _exact_int(size, 'read size')
+    if size < 0:
+        raise EvidenceError('read size out of range')
+    matches = [s for s in _sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or off + size > len(data):
+        raise EvidenceError(f'expected one file-backed mapping at {va:#x}')
     return off, data[off:off + size]
 
 
 def rip_target(body, start, offset, prefix, length):
-    if body[offset:offset + len(prefix)] != prefix:
+    _exact_bytes(body, 'instruction body')
+    _exact_int(start, 'instruction address')
+    _exact_int(offset, 'instruction offset')
+    _exact_bytes(prefix, 'instruction prefix')
+    _exact_int(length, 'instruction length')
+    if offset < 0 or length <= 0 or not prefix:
+        raise EvidenceError(f'instruction at {start + offset:#x} changed')
+    if offset + len(prefix) + 4 > len(body) or body[offset:offset + len(prefix)] != prefix:
         raise ValueError(f'instruction at {start + offset:#x} changed')
     return start + offset + length + struct.unpack_from('<i', body, offset + len(prefix))[0]
 
 
 def relocations(data):
+    _exact_bytes(data, 'evidence data')
     rows = []
-    for sec in sections(data):
+    for sec in _sections(data):
         if sec['type'] != 4:
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
+        if sec['offset'] + sec['size'] > len(data):
+            raise EvidenceError(f"relocation section {sec['name']} is truncated")
         blob = data[sec['offset']:sec['offset'] + sec['size']]
         rows.extend(struct.iter_unpack('<QQq', blob))
     return rows
@@ -119,9 +217,13 @@ def text_slot_loads(data, slot):
     The encodings are 48/4c 8b, 48/4c 8d with a RIP modrm, and ff 15 / ff 25.
     Other encodings are outside this count.
     """
-    text = next((s for s in sections(data) if s['name'] == '.text'), None)
+    _exact_bytes(data, 'evidence data')
+    _exact_int(slot, 'pointer slot')
+    text = next((s for s in _sections(data) if s['name'] == '.text'), None)
     if text is None:
         raise ValueError('no .text section')
+    if text['offset'] + text['size'] > len(data):
+        raise EvidenceError('no .text section')
     raw = data[text['offset']:text['offset'] + text['size']]
     hits = []
     for prefix, extra in ((b'\x48\x8b', 1), (b'\x4c\x8b', 1), (b'\x48\x8d', 1), (b'\x4c\x8d', 1),
@@ -145,14 +247,16 @@ def text_slot_loads(data, slot):
 
 
 def f64(data, va):
-    return struct.unpack('<d', read_va(data, va, 8)[1])[0]
+    _exact_int(va, 'virtual address')
+    return struct.unpack('<d', _read(data, va, 8, f'constant at {va:#x}')[1])[0]
 
 
 def bind_writer(data, fdes):
-    frames = [f for f in fdes if f['start'] == START]
-    if len(frames) != 1 or frames[0]['end'] != END:
+    _exact_bytes(data, 'evidence data')
+    frames = [pair for pair in _fde_snapshot(fdes) if pair[0] == START]
+    if len(frames) != 1 or frames[0][1] != END:
         raise ValueError('name-writer FDE changed')
-    fileoff, body = read_va(data, START, END - START)
+    fileoff, body = _read(data, START, END - START, 'name-writer extent')
     if len(body) != 148:
         raise ValueError('name-writer extent changed')
     if body[:len(PROLOGUE)] != PROLOGUE or body[13:22] != DISPATCH:
@@ -173,7 +277,7 @@ def bind_writer(data, fdes):
         arms[START + offset] = (name_va, length)
     if 0x16 + 6 * 21 != len(body):
         raise ValueError('arm packing changed')
-    _, table_bytes = read_va(data, TABLE, 8 * 4)
+    _, table_bytes = _read(data, TABLE, 8 * 4, 'jump table')
     tags = []
     for tag, (expect_va, expect_name) in enumerate(NAMES):
         dest = TABLE + struct.unpack_from('<i', table_bytes, tag * 4)[0]
@@ -182,7 +286,7 @@ def bind_writer(data, fdes):
         name_va, length = arms[dest]
         if (name_va, length) != (expect_va, len(expect_name)):
             raise ValueError(f'tag {tag} slice changed')
-        if read_va(data, name_va, length)[1] != expect_name:
+        if _read(data, name_va, length, f'tag {tag} bytes')[1] != expect_name:
             raise ValueError(f'tag {tag} bytes changed')
         tags.append({'tag': tag, 'arm_va': hex(dest), 'name_va': hex(name_va),
                      'length': length, 'name': expect_name.decode('ascii')})
@@ -199,20 +303,21 @@ def bind_writer(data, fdes):
         if NAMES[index][0] != cursor:
             raise ValueError('packed names are not contiguous')
         cursor += len(NAMES[index][1])
-    if read_va(data, NAMES[0][0], len(packed))[1] != packed:
+    if _read(data, NAMES[0][0], len(packed), 'packed name bytes')[1] != packed:
         raise ValueError('packed name bytes changed')
-    endblock_after = read_va(data, NAMES[3][0] + len(NAMES[3][1]), 1)[1]
+    endblock_after = _read(data, NAMES[3][0] + len(NAMES[3][1]), 1, 'EndBlock terminator')[1]
     if endblock_after != b'\x00':
         raise ValueError('EndBlock is no longer followed by NUL')
     return fileoff, body, tags, outside, packed
 
 
 def bind_host(data, fdes):
-    hosts = [f for f in fdes if f['start'] <= LOAD_SITE < f['end']]
-    if len(hosts) != 1 or (hosts[0]['start'], hosts[0]['end']) != (HOST_START, HOST_END):
+    _exact_bytes(data, 'evidence data')
+    hosts = [pair for pair in _fde_snapshot(fdes) if pair[0] <= LOAD_SITE < pair[1]]
+    if len(hosts) != 1 or hosts[0] != (HOST_START, HOST_END):
         raise ValueError('pointer load is not in the recorded host FDE')
     for va, expect in HOST_WINDOWS.items():
-        if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
+        if _read(data, va, len(expect) // 2, f'host window {va:#x}')[1] != bytes.fromhex(expect):
             raise ValueError(f'host window {va:#x} changed')
     win = bytes.fromhex(HOST_WINDOWS[HOST_DISPATCH])
     # movzx r13d, byte [rdx]; movzx eax, byte [rsi]
@@ -220,7 +325,7 @@ def bind_host(data, fdes):
         raise ValueError('host tag load changed')
     if rip_target(win, HOST_DISPATCH, 7, b'\x48\x8d\x0d', 7) != HOST_TABLE:
         raise ValueError('host jump table changed')
-    _, table_bytes = read_va(data, HOST_TABLE, 8 * 4)
+    _, table_bytes = _read(data, HOST_TABLE, 8 * 4, 'host jump table')
     dests = [HOST_TABLE + struct.unpack_from('<i', table_bytes, 4 * t)[0] for t in range(8)]
     if dests[0] != TAG0_ARM:
         raise ValueError('host tag 0 arm changed')
@@ -278,16 +383,16 @@ def bind_host(data, fdes):
     pair_rel = sorted((s, a) for s, i, a in relocs if s in (L1_PAIR, L1_PAIR + 16) and i == 8)
     if pair_rel != [(L1_PAIR, 0x9172e5), (L1_PAIR + 16, 0x9172e7)]:
         raise ValueError('second argument relocations changed')
-    _, pair = read_va(data, L1_PAIR, 32)
+    _, pair = _read(data, L1_PAIR, 32, 'second argument')
     if struct.unpack_from('<Q', pair, 8)[0] != 2 or struct.unpack_from('<Q', pair, 24)[0] != 11:
         raise ValueError('second argument lengths changed')
-    seq = read_va(data, SEQ_TASK, 8)[1]
-    first = read_va(data, 0x9172e5, 2)[1]
-    following = read_va(data, 0x9172e7, 11)[1]
-    template = read_va(data, TEMPLATE, 8)[1]
+    seq = _read(data, SEQ_TASK, 8, 'format argument bytes')[1]
+    first = _read(data, 0x9172e5, 2, 'format argument bytes')[1]
+    following = _read(data, 0x9172e7, 11, 'format argument bytes')[1]
+    template = _read(data, TEMPLATE, 8, 'template')[1]
     if (seq, first, following) != (b'seq_task', b'l1', b'begin_block'):
         raise ValueError('format argument bytes changed')
-    callback = read_va(data, STR_CALLBACK, 19)[1]
+    callback = _read(data, STR_CALLBACK, 19, 'str callback body')[1]
     if callback[:13] != bytes.fromhex('4889f0488b37488b57084889c7') or \
             rip_target(callback, STR_CALLBACK, 13, b'\xff\x25', 6) != WRITER_SLOT:
         raise ValueError('str callback body changed')
@@ -331,6 +436,7 @@ def bind_host(data, fdes):
 
 
 def bind(data, fdes):
+    _exact_bytes(data, 'evidence data')
     fileoff, body, tags, outside, packed = bind_writer(data, fdes)
     relocs = relocations(data)
     pointers = [(slot, info) for slot, info, addend in relocs if addend == START]
@@ -379,17 +485,142 @@ def bind(data, fdes):
     }
 
 
+def _str_list(value, what):
+    if type(value) is not list:
+        raise EvidenceError(f'{what} must be an exact list')
+    for item in value:
+        _exact_str(item, f'{what} entry')
+    return value
+
+
+def _exact_record(value, keys, what):
+    if type(value) is not dict or set(value) != keys:
+        raise EvidenceError(f'{what} record changed')
+    return value
+
+
+def _exact_result(result):
+    _exact_record(result, {'target', 'sha256', 'task', 'component', 'function',
+                           'jump_table_va', 'tags', 'table_entries_6_7_outside_fde',
+                           'packed_names_va', 'packed_names', 'endblock_followed_by_nul',
+                           'writer_slot_va', 'writer_va', 'pointer_slot_va',
+                           'pointer_reloc_count', 'pointer_load_site_va',
+                           'pointer_load_count', 'pointer_load_encodings', 'host',
+                           'node94_comparison', 'gates_changed'}, 'evidence result')
+    for key in ('target', 'sha256', 'task', 'component', 'jump_table_va',
+                'packed_names_va', 'packed_names', 'writer_slot_va', 'writer_va',
+                'pointer_slot_va', 'pointer_load_site_va', 'pointer_load_encodings'):
+        _exact_str(result[key], f'result {key}')
+    _exact_bool(result['endblock_followed_by_nul'], 'result endblock_followed_by_nul')
+    _exact_bool(result['gates_changed'], 'result gates_changed')
+    _exact_int(result['pointer_reloc_count'], 'result pointer_reloc_count')
+    _exact_int(result['pointer_load_count'], 'result pointer_load_count')
+    _str_list(result['table_entries_6_7_outside_fde'], 'table_entries_6_7_outside_fde')
+    function = _exact_record(result['function'],
+                             {'start_va', 'end_va', 'file_offset', 'bytes', 'sha256'}, 'function')
+    for key in ('start_va', 'end_va', 'file_offset', 'sha256'):
+        _exact_str(function[key], f'function {key}')
+    _exact_int(function['bytes'], 'function bytes')
+    tags = result['tags']
+    if type(tags) is not list:
+        raise EvidenceError('tags must be an exact list')
+    for tag in tags:
+        _exact_record(tag, {'tag', 'arm_va', 'name_va', 'length', 'name'}, 'tag')
+        _exact_int(tag['tag'], 'tag tag')
+        _exact_int(tag['length'], 'tag length')
+        for key in ('arm_va', 'name_va', 'name'):
+            _exact_str(tag[key], f'tag {key}')
+    host = _exact_record(result['host'],
+                         {'fde', 'tag_jump_table_va', 'table_entries_6_7_outside_fde',
+                          'tag_constants', 'tag0', 'post_select', 'format'}, 'host')
+    fde = _exact_record(host['fde'], {'start_va', 'end_va'}, 'host fde')
+    _exact_str(fde['start_va'], 'host fde start_va')
+    _exact_str(fde['end_va'], 'host fde end_va')
+    _exact_str(host['tag_jump_table_va'], 'host tag_jump_table_va')
+    _str_list(host['table_entries_6_7_outside_fde'], 'host table_entries_6_7_outside_fde')
+    constants = host['tag_constants']
+    if type(constants) is not dict:
+        raise EvidenceError('host tag_constants must be an exact dict')
+    for key, value in constants.items():
+        _exact_str(key, 'tag constant tag')
+        _exact_record(value, {'arm_va', 'f64_va', 'value'}, 'tag constant')
+        _exact_str(value['arm_va'], 'tag constant arm_va')
+        _exact_str(value['f64_va'], 'tag constant f64_va')
+        _exact_float(value['value'], 'tag constant value')
+    tag0 = _exact_record(host['tag0'],
+                         {'arm_va', 'global_got_va', 'global_va', 'state_dword_offset',
+                          'index_byte_offset', 'index_bias', 'table_va', 'table_len',
+                          'table', 'fallback_f64_va', 'fallback'}, 'tag0')
+    for key in ('arm_va', 'global_got_va', 'global_va', 'state_dword_offset',
+                'index_byte_offset', 'table_va', 'fallback_f64_va'):
+        _exact_str(tag0[key], f'tag0 {key}')
+    _exact_int(tag0['index_bias'], 'tag0 index_bias')
+    _exact_int(tag0['table_len'], 'tag0 table_len')
+    _exact_float(tag0['fallback'], 'tag0 fallback')
+    if type(tag0['table']) is not list:
+        raise EvidenceError('tag0 table must be an exact list')
+    for value in tag0['table']:
+        _exact_float(value, 'tag0 table entry')
+    post = _exact_record(host['post_select'],
+                         {'divisor', 'compare_value', 'equal_or_unordered_result'}, 'post_select')
+    _exact_float(post['divisor'], 'post_select divisor')
+    _exact_str(post['compare_value'], 'post_select compare_value')
+    _exact_float(post['equal_or_unordered_result'], 'post_select equal_or_unordered_result')
+    fmt = _exact_record(host['format'],
+                        {'site_va', 'call_slot_va', 'call_target_va', 'template_va',
+                         'template_bytes', 'arguments', 'str_callback_tail_slot_va'}, 'format')
+    for key in ('site_va', 'call_slot_va', 'call_target_va', 'template_va',
+                'template_bytes', 'str_callback_tail_slot_va'):
+        _exact_str(fmt[key], f'format {key}')
+    if type(fmt['arguments']) is not list:
+        raise EvidenceError('format arguments must be an exact list')
+    for argument in fmt['arguments']:
+        if type(argument) is not dict or set(argument) not in (
+                {'value', 'bytes', 'callback_va'}, {'value', 'callback_va'}):
+            raise EvidenceError('format argument record changed')
+        for key in argument:
+            _exact_str(argument[key], f'format argument {key}')
+    comparison = _exact_record(result['node94_comparison'],
+                               {'tag0_name_94', 'tag0_name_115', 'tags_1_to_5_names_equal',
+                                'function_bytes_94', 'function_bytes_115'}, 'node94_comparison')
+    _exact_str(comparison['tag0_name_94'], 'node94 tag0_name_94')
+    _exact_str(comparison['tag0_name_115'], 'node94 tag0_name_115')
+    _exact_bool(comparison['tags_1_to_5_names_equal'], 'node94 tags_1_to_5_names_equal')
+    _exact_int(comparison['function_bytes_94'], 'node94 function_bytes_94')
+    _exact_int(comparison['function_bytes_115'], 'node94 function_bytes_115')
+    return result
+
+
 def render(result):
+    _exact_result(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be exact paths')
+    try:
+        identity = manifest_item(ROOT, RELATIVE)
+    except (KeyError, TypeError, AttributeError, IndexError):
+        raise EvidenceError('pinned node #115 digest changed') from None
+    if type(identity) is not dict or 'sha256' not in identity:
+        raise EvidenceError('pinned node #115 digest changed')
+    _exact_str(identity['sha256'], 'manifest sha256')
     check(binary, identity)
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    try:
+        data = binary.read_bytes()
+    except (AttributeError, TypeError, OSError):
+        raise EvidenceError('pinned node #115 digest changed') from None
+    _exact_bytes(data, 'evidence data')
+    try:
+        extents = fde_extents(data)
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error):
+        raise EvidenceError('fde extents changed') from None
+    if type(extents) is not tuple or len(extents) != 3:
+        raise EvidenceError('fde extents changed')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
@@ -400,6 +631,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
+    if argv is not None:
+        if type(argv) not in (list, tuple):
+            raise EvidenceError('argv must be an exact list of strings')
+        for arg in argv:
+            _exact_str(arg, 'argv entry')
+        argv = list(argv)
     args = parser.parse_args(argv)
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
     result = generate(output=args.out)
