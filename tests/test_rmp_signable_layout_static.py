@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -161,6 +162,31 @@ class RmpSignableLayoutTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'expected pinned node115'):
                 layout.generate(wrong, out)
             self.assertFalse(out.exists())
+
+
+
+class RmpSignableLayoutStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_signable_layout_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tag_byte(True)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._pin('ab', True, True, 123, 123)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.tag_byte(0), 98)
+        self.assertEqual(len(tool.write_order()), 5)
+        self.assertEqual(tool.write_order()[0]['step'], 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
