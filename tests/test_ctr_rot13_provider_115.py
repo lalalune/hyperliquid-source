@@ -106,6 +106,21 @@ class TestCtrFactoryGate(unittest.TestCase):
         self.assertFalse(ends_with_test("CTR://tes"))
         self.assertFalse(ends_with_test(""))
 
+    def test_spec_subclass_is_not_exact_text(self):
+        class Spec(str):
+            def endswith(self, suffix, *args):
+                return True
+        # Spelled "CTR", this spec's endswith claims the test suffix;
+        # read exactly, it is not the text the gate compares.
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            ends_with_test(Spec("CTR"))
+        out = [None]
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            create_provider_ctr(Spec("CTR"), out)
+        self.assertEqual(out, [None])
+        self.assertTrue(ends_with_test("CTR://test"))
+        self.assertFalse(ends_with_test("CTR"))
+
     def test_test_spec_builds_rot13_provider(self):
         out = [None]
         provider = create_provider_ctr("CTR://test", out)
