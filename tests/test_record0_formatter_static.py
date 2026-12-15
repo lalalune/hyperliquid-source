@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -153,3 +154,27 @@ class Record0FormatterTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class Record0FormatterStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record0_formatter_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.build_stack_frame(True)
+        with self.assertRaises(ValueError):
+            tool.simulate_formatter(True, bytes(24), lambda *args: None)
+        with self.assertRaises(ValueError):
+            tool._pin(b'abcd', 0, 0, 123, 'x')
+        with self.assertRaises(ValueError):
+            tool.relocations('ab')
+        self.assertEqual(tool.build_stack_frame(5)['value_slot'], 5)
+        self.assertEqual(tool.simulate_formatter(5, bytes(24), lambda *args: args[0]), 0)
+        tool._exact_tables()
