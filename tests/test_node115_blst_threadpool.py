@@ -178,5 +178,19 @@ class PacketInventory(unittest.TestCase):
                     v.verify_manifest(self.root)
 
 
+
+class Node115BlstThreadpoolExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            m.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            m.unique([(True, 1)])
+        with self.assertRaises(ValueError):
+            m.native_bytes('10: c3\n', True, 17, 'false')
+        with self.assertRaises(ValueError):
+            m.export(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        self.assertEqual(m.unique([('a', 1)]), {'a': 1})
+
+
 if __name__ == '__main__':
     unittest.main()
