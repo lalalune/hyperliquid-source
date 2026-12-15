@@ -113,6 +113,8 @@ def fold(a, b):
 def model(words, key, count, block):
     """Model the observed update; words are state +0,+8,+24 and key is *+16."""
     mask = (1 << 64) - 1
+    if type(words) is not tuple or type(block) is not bytes:
+        raise ValueError('invalid model input')
     if len(words) != 3 or len(block) != 20:
         raise ValueError('invalid model input')
     if any(type(x) is not int for x in (*words, key, count)):
