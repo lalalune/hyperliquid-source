@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -200,6 +201,31 @@ class SiblingHasherPanicStaticTests(unittest.TestCase):
                   'records.json')
         recorded = json.loads(packet.read_text())
         self.assertEqual(recorded, self.report)
+
+
+
+class SiblingHasherPanicStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sibling_hasher_panic_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool._slot_bytes(True, True)
+        with self.assertRaises(ValueError):
+            tool._instruction_census('ab')
+        with self.assertRaises(ValueError):
+            tool._uleb('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool._slot_bytes(0x1000, 0x2000), b'\xff\x15\xfa\x0f\x00\x00')
+        self.assertEqual(tool._parse_objdump(''), {})
+        self.assertEqual(tool._uleb(b'\x81\x01', 0), (129, 2))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
