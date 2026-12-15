@@ -1,3 +1,4 @@
+import os
 import hashlib
 import tempfile
 import unittest
@@ -119,6 +120,42 @@ class PdiNameLookupTests(unittest.TestCase):
             payload = (PACKET / name).read_bytes()
             self.assertEqual(hashlib.sha256(payload).hexdigest(), digest,
                              f'MANIFEST entry for {name} does not verify')
+
+
+
+class PdiNameLookup115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pdi_name_lookup115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sha256("abc")
+        with self.assertRaises(ValueError):
+            tool.va_to_offset([{"type": 1, "flags": 0, "address": 0,
+                                "offset": 0, "size": 16,
+                                "name": ".text"}], True)
+        with self.assertRaises(ValueError):
+            tool.decode_body("x")
+        with self.assertRaises(ValueError):
+            tool.sweep_cases(True)
+        with self.assertRaises(ValueError):
+            tool.fmt_outcome("x")
+        with self.assertRaises(ValueError):
+            tool.mutate(b"\x00", 0, "x")
+        with self.assertRaises(ValueError):
+            tool.run_rule(tool.Fixture([], "abc", 0))
+        with self.assertRaises(ValueError):
+            tool.run_rule(tool.Fixture([], b"", 0, alloc_fail="false"))
+        self.assertEqual(
+            tool.sha256(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        self.assertEqual(len(tool.sweep_cases(2, seed=1)), 2)
+        self.assertEqual(tool.fmt_outcome(("ok", 3)), "ok index=3")
+        self.assertTrue(tool.named_cases())
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
