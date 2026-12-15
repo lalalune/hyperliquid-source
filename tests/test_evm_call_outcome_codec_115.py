@@ -393,6 +393,18 @@ class ExactRecordTests(unittest.TestCase):
             bad.xmm[0] = forged
             with self.assertRaises(codec.Reject):
                 bad.run(0x1000, limit=3)
+        # A movups_load moves 16 bytes, so a vector register may legitimately
+        # exceed the 64-bit register bound; a stub snapshotting the machine
+        # after such a wide load must accept it, while 1 << 128 stays forged.
+        wide = codec.Machine(_crafted_image(), {})
+        wide.store(0x10000000, (1 << 127) | 0x2a, 16)
+        wide.xmm[0] = wide.xget(('mem', None, None, 1, 0x10000000, False))
+        self.assertGreater(wide.xmm[0], codec.MASK)
+        self.assertLessEqual(wide.xmm[0], codec.XMM_MASK)
+        wide.store(0x10000010, 0, 8)
+        self.assertEqual(codec.grow_stub(wide, (0x10000010, 0, 0, 1, 1)), 0)
+        wide.xmm[1] = codec.XMM_MASK
+        self.assertEqual(codec.grow_stub(wide, (0x10000010, 0, 0, 1, 1)), 0)
 
     def test_stub_records_are_exact(self):
         img = _crafted_image(b'\xe8\x00\x00\x00\x00\xc3' + b'\x00' * 58)

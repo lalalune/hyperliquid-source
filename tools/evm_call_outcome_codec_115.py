@@ -44,6 +44,7 @@ import fde_extents  # noqa: E402
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA115 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 MASK = (1 << 64) - 1
+XMM_MASK = (1 << 128) - 1  # vector registers are 16 bytes wide (movups_load/xget)
 
 NAMES = (b'Ok', b'OutOfGas', b'Error', b'UnexpectedError')
 # &[&str; 4] pool passed to the unknown-variant callee by both visitors
@@ -221,11 +222,12 @@ def _insn_snapshot(ins):
 def _machine_snapshot(machine):
     if type(machine) is not Machine:
         raise Reject('machine record is not a Machine')
-    for table, what in ((machine.regs, 'register'), (machine.xmm, 'vector register')):
+    for table, what, bound in ((machine.regs, 'register', MASK),
+                               (machine.xmm, 'vector register', XMM_MASK)):
         if type(table) is not dict or set(table) != set(range(16)):
             raise Reject('%s table has the wrong shape' % what)
         for v in table.values():
-            _exact_int(v, 0, MASK, what)
+            _exact_int(v, 0, bound, what)
     if type(machine.mem) is not dict:
         raise Reject('machine memory is not an exact dict')
     for a, b in machine.mem.items():
