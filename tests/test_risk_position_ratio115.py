@@ -2,6 +2,7 @@ import itertools
 import math
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,34 @@ class PositionRatioTests(unittest.TestCase):
         again = tool.analyse(self.image, vectors=60, mutate=False)
         self.assertEqual(tool.render(rows), tool.render(again))
         self.assertIn('"negative_controls"', tool.render(rows)["measure.json"])
+
+
+
+class RiskPositionRatio115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'risk_position_ratio115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.sat(True)
+        with self.assertRaises(ValueError):
+            tool.entry(True, True, True, True, True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2)
+        with self.assertRaises(ValueError):
+            tool.digest_of('ab')
+        self.assertEqual(tool.signed(1), 1)
+        self.assertEqual(tool.entry()['tag'], 1)
+        self.assertEqual(len(tool.named_cases()), 52)
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
