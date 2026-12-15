@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -141,6 +142,42 @@ class Regeneration(unittest.TestCase):
         self.assertTrue(set(names) <= set(manifest))
         summary = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual(summary['binary_sha256'], tool.SHA256)
+
+
+
+class Re010ActionMsgpackNumberIdentifier115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_action_msgpack_number_identifier_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.f32_to_f64_bits(True)
+        with self.assertRaises(ValueError):
+            tool.visit_u64(True, 3)
+        with self.assertRaises(ValueError):
+            tool.visit_u64(1, True)
+        with self.assertRaises(ValueError):
+            tool.payloads(123, 1, 10)
+        with self.assertRaises(ValueError):
+            tool.payloads('x', True, 10)
+        with self.assertRaises(ValueError):
+            tool.build_cases(True)
+        with self.assertRaises(ValueError):
+            tool.fmt_res((True,))
+        with self.assertRaises(ValueError):
+            tool.apply(b'ab', [(True, 1)])
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(tool.f32_to_f64_bits(0), 0)
+        self.assertEqual(tool.visit_u64(1, 3), ('ok', 1))
+        self.assertEqual(tool.apply(b'ab', [(1, 99)]), b'ac')
+        self.assertEqual(tool.build_cases(1)[0], (0, 0, b''))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
