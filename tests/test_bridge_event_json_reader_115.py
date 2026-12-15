@@ -267,5 +267,98 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(p.read_bytes(), (folder / p.name).read_bytes(), p.name)
 
 
+# ---- exact-record tests (appended) ----
+try:
+    codec
+except NameError:
+    codec = tool
+
+
+class ExactRecordTests(unittest.TestCase):
+    POOL = 0x643e050
+
+    def test_recon_records(self):
+        sp = codec.Spec(expected=0x1234)
+        self.assertEqual(codec.recon('value', b'"Deposit"', 0, self.POOL, sp)[0], 0)
+        self.assertEqual(codec.recon('key', b'"Deposit":', 0, self.POOL, sp)[0], 0)
+        self.assertEqual(codec.recon('value', b'', 1 << 63, self.POOL, sp)[0], codec.ERR_TAG)
+        for kind, buf, pos, pool in (('bogus', b'"Deposit"', 0, self.POOL), (None, b'"Deposit"', 0, self.POOL),
+                                     ('value', '"Deposit"', 0, self.POOL), ('value', bytearray(b'"Deposit"'), 0, self.POOL),
+                                     ('value', list(b'"Deposit"'), 0, self.POOL), ('value', b'"Deposit"', True, self.POOL),
+                                     ('value', b'"Deposit"', 1.5, self.POOL), ('value', b'"Deposit"', -1, self.POOL),
+                                     ('value', b'"xyz"', 0, 'pool'), ('value', b'"xyz"', 0, 0x9999), ('value', b'"xyz"', 0, True)):
+            with self.assertRaises(codec.Reject):
+                codec.recon(kind, buf, pos, pool, sp)
+
+    def test_spec_records(self):
+        self.assertEqual(codec.recon('value', b' "Deposit"', 0, self.POOL, codec.Spec(ws=frozenset((9, 10, 13, 32)), expected=0))[0], 0)
+        for kw in (dict(ws=[9, 10, 13, 32]), dict(ws='abc'), dict(ws=frozenset((9, True))), dict(eof_value=True),
+                   dict(eof_value=1.5), dict(colon=59.0), dict(colon=256), dict(finish_unknown=1),
+                   dict(clear_scratch=0), dict(names=[b'Deposit']), dict(names=(b'Deposit', b'Deposit')),
+                   dict(names=(b'',)), dict(expected=-1), dict(ws_everything_below=300), dict(classifier=42)):
+            with self.assertRaises(codec.Reject):
+                codec.Spec(**kw)
+        for bad in (lambda t, n: 99, lambda t, n: True, lambda t, n: -1, lambda t, n: 1.5):
+            with self.assertRaises(codec.Reject):
+                codec.recon('value', b'"Deposit"', 0, self.POOL, codec.Spec(classifier=bad, expected=0))
+
+    def test_case_and_stub_records(self):
+        self.assertTrue(codec.case_inputs('value'))
+        with self.assertRaises(codec.Reject):
+            codec.case_inputs('bogus')
+        with self.assertRaises(codec.Reject):
+            codec.run_case(object(), 0x1000, {}, b'"Deposit"', 0)
+        with self.assertRaises(codec.Reject):
+            codec.run_case(object(), 0x1000, {0x1000: lambda m, a: 0}, '"Deposit"', 0)
+        with self.assertRaises(codec.Reject):
+            codec.run_case(object(), 0x1000, {0x1000: lambda m, a: 0}, b'"Deposit"', True)
+        with self.assertRaises(codec.Reject):
+            codec.run_case(object(), True, {0x1000: lambda m, a: 0}, b'"Deposit"', 0)
+        with self.assertRaises(codec.Reject):
+            codec.make_visit_stub(object(), None, [0])(object(), (1, 2))
+        with self.assertRaises(codec.Reject):
+            codec.make_visit_stub(object(), None, 'counter')
+        with self.assertRaises(codec.Reject):
+            codec.bind_reader([], (0x1e20b30, 'bogus', 1, 0x2864e60, 0x1d75420, 0x1d76fd0, 0x2cf8390), object(), None, [0])
+        with self.assertRaises(codec.Reject):
+            codec.VisitorBinding(object(), 0x1000, 0x1000)
+
+    def test_output_records(self):
+        self.assertEqual(codec.esc(b'\xab'), 'ab')
+        self.assertEqual(codec.esc(b''), '-')
+        for bad in (None, 'ab', bytearray(b'ab'), 5):
+            with self.assertRaises(codec.Reject):
+                codec.esc(bad)
+        self.assertEqual(codec.tsv(('a', 'b'), [(1, 'x')]), 'a\tb\n1\tx\n')
+        for header, rows in ((('a', 'b'), [(True, 'x')]), (('a', 'b'), [(1,)]), (('a',), [(1.5,)]), ((1,), [(1,)])):
+            with self.assertRaises(codec.Reject):
+                codec.tsv(header, rows)
+        self.assertTrue(codec.utf8_ok(b'abc'))
+        with self.assertRaises(codec.Reject):
+            codec.utf8_ok('abc')
+        with self.assertRaises(codec.Reject):
+            codec.render({})
+        with self.assertRaises(codec.Reject):
+            codec.build('not bytes')
+        with self.assertRaises(codec.Reject):
+            codec.reader_damage_sites([])
+        with self.assertRaises(codec.Reject):
+            codec.visitor_damage_sites([])
+
+    def test_wrong_reconstructions_still_diverge(self):
+        with self.assertRaises(codec.Reject):
+            codec.recon('value', bytearray(b'"Deposit"'), 0, self.POOL, codec.Spec(expected=0))
+        base = codec.Spec(expected=0)
+        cases = codec.case_inputs('value')[::17] + codec.case_inputs('key')[::17]
+        muts = (dict(ws=frozenset((9, 10, 13, 32, 0x0b))), dict(ws=frozenset((9, 10, 32))),
+                dict(classifier=lambda t, n: codec.ev.wrong_prefix(t, n)),
+                dict(classifier=lambda t, n: codec.ev.wrong_casefold(t, n)),
+                dict(eof_value=3), dict(finish_unknown=False), dict(clear_scratch=False), dict(consume_ws=False))
+        for kw in muts:
+            mut = codec.Spec(**{'expected': 0, **kw})
+            div = sum(1 for kind in ('value', 'key') for buf, pos in codec.case_inputs(kind)[::17]
+                      if codec.recon(kind, buf, pos, self.POOL, base) != codec.recon(kind, buf, pos, self.POOL, mut))
+            self.assertGreater(div, 0, kw)
+
 if __name__ == '__main__':
     unittest.main()

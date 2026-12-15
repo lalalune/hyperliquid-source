@@ -67,6 +67,63 @@ BODIES = (
 VISITOR_ENTRIES = tuple(v[0] for v in ev.VISITORS)
 
 
+
+# ---------------------------------------------------------------- exact records
+
+def _exact_int(value, lo, hi, what):
+    if type(value) is not int or not lo <= value <= hi:
+        raise Reject('%s is not an exact integer record' % what)
+    return value
+
+
+def _exact_bool(value, what):
+    if type(value) is not bool:
+        raise Reject('%s is not an exact boolean record' % what)
+    return value
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise Reject('%s is not an exact bytes record' % what)
+    return value
+
+
+def _spec_snapshot(sp):
+    if not isinstance(sp, Spec):
+        raise Reject('reader spec is not an exact record')
+    if type(sp.ws) is not frozenset or any(type(c) is not int or not 0 <= c <= 255 for c in sp.ws):
+        raise Reject('whitespace set is not an exact record')
+    if sp.ws_everything_below is not None:
+        _exact_int(sp.ws_everything_below, 0, 255, 'whitespace bound')
+    for key in ('eof_value', 'eof_key', 'colon', 'colon_code', 'brace_code', 'other_code'):
+        _exact_int(getattr(sp, key), 0, 255, key)
+    _exact_int(sp.expected, 0, base.MASK, 'expected description')
+    for key in ('clear_scratch', 'consume_ws', 'finish_unknown', 'finish_parse_error_value',
+                'finish_parse_error_key', 'skip_after_name'):
+        _exact_bool(getattr(sp, key), key)
+    if type(sp.names) is not tuple or not sp.names or len(set(sp.names)) != len(sp.names) \
+            or any(type(n) is not bytes or not n for n in sp.names):
+        raise Reject('name table is not an exact record')
+    if not callable(sp.classifier):
+        raise Reject('classifier is not an exact record')
+    return sp
+
+
+def _stubs_snapshot(stubs):
+    if type(stubs) is not dict or not stubs:
+        raise Reject('stub table is not an exact record')
+    for key, fn in stubs.items():
+        if type(key) is tuple:
+            if len(key) != 2 or key[0] != 'slot':
+                raise Reject('stub key is not an exact record')
+            _exact_int(key[1], 0, base.MASK, 'stub slot')
+        else:
+            _exact_int(key, 0, base.MASK, 'stub address')
+        if not callable(fn):
+            raise Reject('stub is not an exact record')
+    return stubs
+
+
 # ---------------------------------------------------------------- multi-byte nop padding
 
 _decode_merged = jr.decode
@@ -75,10 +132,13 @@ _decode_merged = jr.decode
 def decode_with_nop(image, va):
     """merged decoder plus the multi-byte nop (66/2e prefixes, 0f 1f /0 with a register-base modrm); the nop is
     modelled as a jump to the next instruction, which has the same effect on registers, memory and flags"""
+    _exact_int(va, 0, base.MASK, 'decode address')
     hit = image.icache.get(va)
     if hit is not None:
         return hit
-    raw = image.read(va, 16)
+    raw = _exact_bytes(image.read(va, 16), 'instruction bytes')
+    if len(raw) < 3:
+        raise Reject('instruction bytes are not an exact record')
     i = 0
     while raw[i] in (0x66, 0x2e) and i < 8:
         i += 1
@@ -103,10 +163,18 @@ class EvPatched(ev.Image):
     """Image of the event-name tool whose bytes can be damaged in memory (negative controls)."""
 
     def __init__(self, data, patches=None):
+        _exact_bytes(data, 'capture data')
+        if patches is not None and type(patches) is not dict:
+            raise Reject('patch table is not an exact record')
+        for addr, byte in (patches or {}).items():
+            _exact_int(addr, 0, base.MASK, 'patch address')
+            _exact_int(byte, 0, 255, 'patch byte')
         super().__init__(data)
         self.patches = dict(patches or {})
 
     def read(self, va, n):
+        _exact_int(va, 0, base.MASK, 'image address')
+        _exact_int(n, 0, base.MASK, 'image read length')
         out = bytearray(super().read(va, n))
         for k in range(n):
             if va + k in self.patches:
@@ -118,6 +186,10 @@ class VisitorBinding:
     """One `&str` result visitor run from file bytes: stubs, roles and variant pool read from its own rows."""
 
     def __init__(self, image, entry, end):
+        _exact_int(entry, 0, base.MASK, 'visitor entry')
+        _exact_int(end, 0, base.MASK, 'visitor end')
+        if end <= entry:
+            raise Reject('visitor extent is not an exact record')
         self.entry = entry
         rows = ev.linear(image, entry, end)
         targets = sorted(set(r.target for r in rows if r.op == 'call'))
@@ -132,13 +204,27 @@ class VisitorBinding:
         self.pool = pools[0]
 
     def run(self, image, text):
+        _exact_bytes(text, 'visitor text')
         got, m = ev.run_visitor(image, self.entry, 'str', 'result', 'event', self.stubs, self.roles, text, self.pool)
+        if type(got) is not tuple or len(got) < 2 or got[0] not in ('ok', 'err'):
+            raise Reject('visitor result is not an exact record')
+        if got[0] == 'ok':
+            _exact_int(got[1], 0, len(NAMES) - 1, 'visitor tag')
         return got, m
 
 
 def make_visit_stub(vis, vimage, counter):
+    if type(counter) is not list or len(counter) != 1:
+        raise Reject('visitor counter is not an exact record')
+    _exact_int(counter[0], 0, base.MASK, 'visitor counter')
+
     def stub(machine, args):
+        if type(args) not in (list, tuple) or len(args) < 3:
+            raise Reject('visitor arguments are not an exact record')
         out, ptr, ln = args[0], args[1], args[2]
+        _exact_int(out, 0, base.MASK, 'visitor output')
+        _exact_int(ptr, 0, base.MASK, 'visitor text address')
+        _exact_int(ln, 0, base.MASK, 'visitor text length')
         text = bytes(machine.load(ptr + k, 1) for k in range(ln))
         got, m = vis.run(vimage, text)
         counter[0] += 1
@@ -156,7 +242,19 @@ def make_visit_stub(vis, vimage, counter):
 
 
 def bind_reader(rows, spec, vis, vimage, counter):
+    if type(spec) is not tuple or len(spec) != 7:
+        raise Reject('reader body record is not an exact record')
     entry, kind, fam, visitor, code, invalid, finish = spec
+    _exact_int(entry, 0, base.MASK, 'reader entry')
+    if kind not in ('value', 'key'):
+        raise Reject('reader kind is not an exact record')
+    _exact_int(fam, 1, 2, 'reader family')
+    for addr in (visitor, code, finish):
+        _exact_int(addr, 0, base.MASK, 'reader callee')
+    if invalid is not None:
+        _exact_int(invalid, 0, base.MASK, 'reader callee')
+    if type(rows) not in (list, tuple) or not rows:
+        raise Reject('reader rows are not an exact record')
     slots = []
     for r in rows:
         if r.op == 'callslot' and r.rm[4] not in slots:
@@ -192,10 +290,18 @@ class Spec(jr.Spec):
             if not hasattr(Spec, k):
                 raise Reject('unknown spec field %s' % k)
             setattr(self, k, v)
+        _spec_snapshot(self)
 
 
 def recon(kind, buf, pos, pool, sp):
     """Outcome of one reader call: (tag, word, reader position, scratch word, events)."""
+    if kind not in ('value', 'key'):
+        raise Reject('reader kind is not an exact record')
+    _exact_bytes(buf, 'reader input')
+    _exact_int(pos, 0, base.MASK, 'reader position')
+    if type(pool) is not int or pool not in ev.VARIANT_POOLS:
+        raise Reject('variant pool is not an exact record')
+    _spec_snapshot(sp)
     n, evs, rpos, scratch = len(buf), [], pos, SENT
     is_ws = (lambda c: c in sp.ws) if sp.ws_everything_below is None else (lambda c: c <= sp.ws_everything_below)
 
@@ -230,6 +336,8 @@ def recon(kind, buf, pos, pool, sp):
         scratch = 0
     evs.append(('parse', scratch))
     res = jr.json_str(buf, i + 1)
+    if type(res) is not tuple or not res or res[0] not in ('ok', 'err'):
+        raise Reject('string parse result is not an exact record')
     if res[0] == 'err':
         rpos = res[2]
         err = ERR_STR | STR_ERR[res[1]]
@@ -237,7 +345,11 @@ def recon(kind, buf, pos, pool, sp):
             return finish(err)
         return ERR_TAG, err, rpos, scratch, evs
     _, text, rpos, _ = res
+    _exact_bytes(text, 'parsed text')
+    _exact_int(rpos, 0, base.MASK, 'reader position')
     idx = sp.classifier(text, sp.names)
+    if idx is not None:
+        _exact_int(idx, 0, len(sp.names) - 1, 'classifier tag')
     if idx is None:
         evs.append(('unknown', text, pool, len(NAMES)))
         err = ERR_VIS | len(text)
@@ -270,6 +382,10 @@ def recon(kind, buf, pos, pool, sp):
 
 
 def run_case(image, entry, stubs, buf, pos):
+    _exact_int(entry, 0, base.MASK, 'reader entry')
+    _stubs_snapshot(stubs)
+    _exact_bytes(buf, 'reader input')
+    _exact_int(pos, 0, base.MASK, 'reader position')
     mc = jr.Machine(image, stubs)
     for k in range(32):
         mc.store(OUT_BASE + k, 0xa5, 1)
@@ -288,6 +404,7 @@ def run_case(image, entry, stubs, buf, pos):
 # ---------------------------------------------------------------- case inputs
 
 def utf8_ok(t):
+    _exact_bytes(t, 'utf8 candidate')
     try:
         t.decode('utf-8')
         return True
@@ -297,6 +414,8 @@ def utf8_ok(t):
 
 def case_inputs(kind):
     """(buffer, start position) pairs: byte sweeps, whitespace runs, name mutations, positions, escapes."""
+    if kind not in ('value', 'key'):
+        raise Reject('reader kind is not an exact record')
     seen, out = set(), []
 
     def add(buf, pos=0):
@@ -344,6 +463,14 @@ def case_inputs(kind):
 
 def visitor_call_census(data, recs):
     """Direct rel32 call sites of the ten merged name visitors: raw byte scan of .text, no disassembler."""
+    _exact_bytes(data, 'capture data')
+    if type(recs) not in (list, tuple):
+        raise Reject('unwind records are not an exact record')
+    for r in recs:
+        if type(r) is not dict or 'start' not in r or 'end' not in r:
+            raise Reject('unwind record is not an exact record')
+        _exact_int(r['start'], 0, base.MASK, 'unwind start')
+        _exact_int(r['end'], 0, base.MASK, 'unwind end')
     secs = [s for s in elf_index.sections(data) if s['name'] == '.text' and s['type'] != 8]
     if len(secs) != 1:
         raise Reject('expected one .text')
@@ -374,16 +501,35 @@ def visitor_call_census(data, recs):
 # ---------------------------------------------------------------- evidence assembly
 
 def esc(b):
+    _exact_bytes(b, 'escaped bytes')
     return b.hex() if b else '-'
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or any(type(h) is not str for h in header):
+        raise Reject('table header is not an exact record')
+    if type(rows) not in (list, tuple):
+        raise Reject('table rows are not an exact record')
+    for r in rows:
+        if type(r) not in (list, tuple) or len(r) != len(header):
+            raise Reject('table row is not an exact record')
+        for c in r:
+            if type(c) not in (str, int):
+                raise Reject('table cell is not an exact record')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def literal_rows(image, va, rows):
+    _exact_int(va, 0, base.MASK, 'function address')
+    if type(rows) not in (list, tuple):
+        raise Reject('instruction rows are not an exact record')
     out = []
     for r in rows:
+        if type(getattr(r, 'op', None)) is not str:
+            raise Reject('instruction row is not an exact record')
+        _exact_int(r.va, 0, base.MASK, 'instruction address')
+        if getattr(r, 'imm', None) is not None:
+            _exact_int(r.imm, -(1 << 63), base.MASK, 'instruction immediate')
         if r.op == 'movimm' and r.size == 8:
             out.append((va, r.va, 'whitespace_mask_imm64', '0x%x' % r.imm,
                         ','.join('%d' % b for b in range(64) if r.imm >> b & 1)))
@@ -402,16 +548,29 @@ def literal_rows(image, va, rows):
 
 def reader_damage_sites(rows):
     """(label, address, replacement byte) for single-byte damage in one reader body"""
+    if type(rows) not in (list, tuple) or not rows:
+        raise Reject('reader rows are not an exact record')
     sites = []
     cmp22 = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.imm == 0x22]
+    if not cmp22:
+        raise Reject('reader rows hold no quote compare')
     quote_cmp = cmp22[-1]
-    mask = next(r for r in rows if r.op == 'movimm' and r.size == 8)
+    masks = [r for r in rows if r.op == 'movimm' and r.size == 8]
+    if not masks:
+        raise Reject('reader rows hold no whitespace mask')
+    mask = masks[0]
     sites.append(('mask_drops_tab', mask.va + 2 + 1, (mask.imm >> 8 & 0xff) ^ 0x02))
     sites.append(('mask_drops_space', mask.va + 2 + 4, 0x00))
     sites.append(('quote_compare', quote_cmp.va + quote_cmp.length - 1, 0x23))
-    code_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)
+    code_stores = [r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8]
+    if not code_stores:
+        raise Reject('reader rows hold no code store')
+    code_store = code_stores[0]
     sites.append(('code_store_immediate', code_store.va + code_store.length - 8, (code_store.imm & 0xff) ^ 0x01))
-    tag_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1)
+    tag_stores = [r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1]
+    if not tag_stores:
+        raise Reject('reader rows hold no tag store')
+    tag_store = tag_stores[0]
     sites.append(('error_tag_store', tag_store.va + tag_store.length - 1, ERR_TAG ^ 0x01))
     colon = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == 0x3a]
     if colon:
@@ -422,9 +581,17 @@ def reader_damage_sites(rows):
 
 def visitor_damage_sites(rows):
     """damage inside the real visitor: length bound, the first literal immediate, the table base"""
-    bound = next(r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1)
+    if type(rows) not in (list, tuple) or not rows:
+        raise Reject('visitor rows are not an exact record')
+    bounds = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1]
+    if not bounds:
+        raise Reject('visitor rows hold no length bound')
+    bound = bounds[0]
     sites = [('length_bound', bound.va + bound.length - 1, ev.LENGTH_ROWS - 2)]
-    bias = next(r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS)
+    biases = [r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS]
+    if not biases:
+        raise Reject('visitor rows hold no length bias')
+    bias = biases[0]
     sites.append(('length_bias', bias.va + bias.length - 1, (-(ev.LENGTH_BIAS + 1)) & 0xff))
     dwords = [r for r in rows if r.op == 'movimm' and r.size == 4 and all(0x20 <= c < 0x7f for c in r.imm.to_bytes(4, 'little'))]
     if dwords:
@@ -434,6 +601,8 @@ def visitor_damage_sites(rows):
 
 
 def build(data, step=8):
+    _exact_bytes(data, 'capture data')
+    _exact_int(step, 1, base.MASK, 'case table step')
     if hashlib.sha256(data).hexdigest() != SHA115 or jr.SHA115 != SHA115:
         raise Reject('input is not node #115')
     image = jr.PatchedImage(data)
@@ -636,6 +805,12 @@ def build(data, step=8):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise Reject('result is not an exact record')
+    for key in ('functions', 'instructions', 'literals', 'callees', 'census', 'cases', 'paths',
+                'outcomes', 'negatives', 'damage', 'range', 'summary'):
+        if key not in result:
+            raise Reject('result record misses %s' % key)
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']
