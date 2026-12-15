@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 pair insertion sort model (0x5d497e0, RE-001)."""
 import random
 import unittest
@@ -102,6 +103,32 @@ class PairInsertionSortTest(unittest.TestCase):
                 insertion_sort(pairs)
         self.assertEqual(insertion_sort(((2, 20), (1, 10))),
                          [(1, 10), (2, 20)])
+
+
+
+class PairInsertionSort497e0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pair_insertion_sort_497e0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        old = tool.MASK
+        try:
+            tool.MASK = True
+            with self.assertRaises(ValueError):
+                tool.insertion_sort([(2, 3), (1, 9)])
+            tool.MASK = "x"
+            with self.assertRaises(ValueError):
+                tool.insertion_sort([(2, 3), (1, 9)])
+        finally:
+            tool.MASK = old
+        with self.assertRaises(ValueError):
+            tool.insertion_sort([(True, 1)])
+        self.assertEqual(tool.insertion_sort([(2, 3), (1, 9), (2, 1)]),
+                         [(1, 9), (2, 1), (2, 3)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
