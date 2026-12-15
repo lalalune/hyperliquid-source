@@ -78,14 +78,100 @@ RC = (
     0x8000000000008080, 0x0000000080000001, 0x8000000080008008,
 )
 
+class EvidenceError(ValueError):
+    """A record spelling the #115 binary cannot hold was refused."""
+
+
+def _exact_int(value, label, lo=None, hi=None):
+    if type(value) is not int:
+        raise EvidenceError(f"{label} must be an exact integer")
+    if lo is not None and value < lo:
+        raise EvidenceError(f"{label} is below its exact range")
+    if hi is not None and value > hi:
+        raise EvidenceError(f"{label} is above its exact range")
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise EvidenceError(f"{label} must be an exact boolean")
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise EvidenceError(f"{label} must be exact bytes")
+    return value
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise EvidenceError(f"{label} must be an exact string")
+    return value
+
+
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+
+def _exact_hex_bytes(value, label, size):
+    _exact_str(value, label)
+    text = value[2:] if value.startswith("0x") else value
+    if len(text) != size * 2 or any(ch not in _HEX_DIGITS for ch in text):
+        raise EvidenceError(f"{label} must be exact {size}-byte hex text")
+    return bytes.fromhex(text)
+
+
+def _section_snapshot(secs):
+    if type(secs) is not list:
+        raise EvidenceError("section records must be an exact list")
+    out = []
+    for sec in secs:
+        if type(sec) is not dict:
+            raise EvidenceError("section record must be an exact mapping")
+        for key in ("name", "type", "address", "size", "offset"):
+            if key not in sec:
+                raise EvidenceError(f"section record lacks {key}")
+        out.append({
+            "name": _exact_str(sec["name"], "section name"),
+            "type": _exact_int(sec["type"], "section type", 0),
+            "address": _exact_int(sec["address"], "section address", 0),
+            "size": _exact_int(sec["size"], "section size", 0),
+            "offset": _exact_int(sec["offset"], "section offset", 0),
+        })
+    return out
+
+
+def _fde_snapshot(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError("FDE records must be an exact list")
+    out = []
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError("FDE record must be an exact mapping")
+        for key in ("start", "end", "section"):
+            if key not in fde:
+                raise EvidenceError(f"FDE record lacks {key}")
+        out.append({
+            "start": _exact_int(fde["start"], "FDE start", 0),
+            "end": _exact_int(fde["end"], "FDE end", 0),
+            "section": _exact_str(fde["section"], "FDE section"),
+        })
+    return out
+
 
 def _rol(value: int, count: int) -> int:
+    _exact_int(value, "rotate word", 0, MASK)
+    _exact_int(count, "rotate count", 0, 63)
     if count == 0:
         return value
     return ((value << count) | (value >> (64 - count))) & MASK
 
 
 def _permutation(state: list[int]) -> None:
+    if type(state) is not list or len(state) != 25:
+        raise EvidenceError("permutation state must be an exact 25-word list")
+    for word in state:
+        _exact_int(word, "permutation word", 0, MASK)
     for rc in RC:
         c = [state[x] ^ state[x + 5] ^ state[x + 10] ^ state[x + 15] ^ state[x + 20]
              for x in range(5)]
@@ -105,6 +191,7 @@ def _permutation(state: list[int]) -> None:
 
 def keccak256(message: bytes) -> bytes:
     """Keccak-256 (legacy Keccak padding), independently written from FIPS 202."""
+    _exact_bytes(message, "keccak message")
     rate = 136
     padded = bytearray(message)
     padded.append(0x01)
@@ -120,36 +207,60 @@ def keccak256(message: bytes) -> bytes:
 
 
 def word_uint(value: int) -> bytes:
+    _exact_int(value, "uint256 word")
     if not 0 <= value < 1 << 256:
         raise ValueError("uint256 outside range")
     return value.to_bytes(32, "big")
 
 
 def word_address(value: str) -> bytes:
-    raw = bytes.fromhex(value.removeprefix("0x"))
-    if len(raw) != 20:
-        raise ValueError("address must contain exactly 20 bytes")
+    raw = _exact_hex_bytes(value, "address", 20)
     return bytes(12) + raw
 
 
 def hex0(raw: bytes) -> str:
+    _exact_bytes(raw, "hex word")
     return "0x" + raw.hex()
 
 
+def _values_snapshot(values):
+    if type(values) is not dict:
+        raise EvidenceError("UsdSend values must be an exact mapping")
+    if set(values) != {"hyperliquidChain", "destination", "amount", "time", "domain"}:
+        raise EvidenceError("UsdSend values must carry exactly the producer fields")
+    domain = values["domain"]
+    if type(domain) is not dict:
+        raise EvidenceError("UsdSend domain must be an exact mapping")
+    if set(domain) != {"name", "version", "chainId", "verifyingContract", "salt"}:
+        raise EvidenceError("UsdSend domain must carry exactly the producer fields")
+    _exact_str(values["hyperliquidChain"], "hyperliquidChain")
+    _exact_str(values["destination"], "destination")
+    _exact_str(values["amount"], "amount")
+    _exact_int(values["time"], "UsdSend time")
+    _exact_str(domain["name"], "domain name")
+    _exact_str(domain["version"], "domain version")
+    _exact_int(domain["chainId"], "domain chainId")
+    _exact_hex_bytes(domain["verifyingContract"], "verifyingContract", 20)
+    _exact_hex_bytes(domain["salt"], "domain salt", 32)
+    return values
+
+
 def make_vector(values: dict | None = None) -> dict:
-    values = values or {
-        "hyperliquidChain": "Testnet",
-        "destination": "0x00000000000000000000000000000000000000a1",
-        "amount": "1.25",
-        "time": 1700000000,
-        "domain": {
-            "name": DOMAIN_NAME.decode(),
-            "version": "1",
-            "chainId": 1337,
-            "verifyingContract": "0x0000000000000000000000000000000000000000",
-            "salt": "0x" + "00" * 32,
-        },
-    }
+    if values is None:
+        values = {
+            "hyperliquidChain": "Testnet",
+            "destination": "0x00000000000000000000000000000000000000a1",
+            "amount": "1.25",
+            "time": 1700000000,
+            "domain": {
+                "name": DOMAIN_NAME.decode(),
+                "version": "1",
+                "chainId": 1337,
+                "verifyingContract": "0x0000000000000000000000000000000000000000",
+                "salt": "0x" + "00" * 32,
+            },
+        }
+    _values_snapshot(values)
     domain = values["domain"]
     if not 0 <= values["time"] < 1 << 64:
         raise ValueError("UsdSend time is outside uint64")
@@ -165,9 +276,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
-    if len(salt) != 32:
-        raise ValueError("domain salt must contain exactly 32 bytes")
+    salt = _exact_hex_bytes(domain["salt"], "domain salt", 32)
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
     domain_parts = [
         domain_typehash,
@@ -205,6 +314,11 @@ def make_vector(values: dict | None = None) -> dict:
 
 
 def _section_for_va(data: bytes, secs: list[dict], va: int, size: int) -> tuple[dict, int]:
+    if type(data) not in (bytes, bytearray):
+        raise EvidenceError("section lookup data must be exact bytes")
+    secs = _section_snapshot(secs)
+    _exact_int(va, "lookup VA", 0)
+    _exact_int(size, "lookup size", 0)
     hits = [s for s in secs if s["type"] != 8 and s["address"] <= va and va + size <= s["address"] + s["size"]]
     if len(hits) != 1:
         raise ValueError(f"VA {va:#x}+{size:#x} lacks a unique file-backed section")
@@ -213,6 +327,9 @@ def _section_for_va(data: bytes, secs: list[dict], va: int, size: int) -> tuple[
 
 
 def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
+    if type(data) not in (bytes, bytearray):
+        raise EvidenceError("relocation data must be exact bytes")
+    secs = _section_snapshot(secs)
     rows = [s for s in secs if s["name"] == ".rela.dyn"]
     if len(rows) != 1 or rows[0]["size"] % 24:
         raise ValueError("expected one integral ELF64 .rela.dyn table")
@@ -226,6 +343,9 @@ def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
 
 
 def _check_call(data: bytes, secs: list[dict], va: int, expected: int, indirect: bool) -> str:
+    _exact_int(va, "call VA", 0)
+    _exact_int(expected, "call target", 0)
+    _exact_bool(indirect, "call indirect flag")
     length = 6 if indirect else 5
     _, off = _section_for_va(data, secs, va, length)
     insn = data[off:off + length]
@@ -244,11 +364,17 @@ def _check_call(data: bytes, secs: list[dict], va: int, expected: int, indirect:
 
 
 def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
+    _exact_bytes(data, "target data")
+    _exact_bool(check_digest, "digest check flag")
     digest = hashlib.sha256(data).hexdigest()
     if check_digest and digest != DIGEST:
         raise ValueError(f"target SHA-256 mismatch: {digest}")
-    secs = sections(data)
+    secs = _section_snapshot(sections(data))
     fde_summary, fdes, _ = fde_extents(data)
+    if type(fde_summary) is not dict or "fde_records" not in fde_summary:
+        raise EvidenceError("FDE summary must be an exact mapping")
+    _exact_int(fde_summary["fde_records"], "FDE record count", 0)
+    fdes = _fde_snapshot(fdes)
     fde_facts = {}
     for va, expected in FDE_EXPECTED.items():
         hits = [f for f in fdes if f["start"] <= va < f["end"]]
@@ -310,6 +436,8 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
 
 
 def generate(target: Path, output: Path) -> dict:
+    if not isinstance(target, Path) or not isinstance(output, Path):
+        raise EvidenceError("generate paths must be exact Path records")
     data = target.read_bytes()
     result = verify_target(data)
     output.mkdir(parents=True, exist_ok=True)
