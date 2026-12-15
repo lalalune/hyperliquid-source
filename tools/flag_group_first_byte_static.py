@@ -123,7 +123,76 @@ LIMITS=('Flag-group first byte only, in the large consumer '
  '#94 correspondence, or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -132,20 +201,24 @@ def read(data,va,n):
 
 
 def _pin(body,base,va,hexbytes,what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'flag group {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
 
 
 def direct_call_sites(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
@@ -157,6 +230,7 @@ def direct_call_sites(data):
 
 
 def parse_asm(asm):
+    _exact_str(asm, 'asm')
     insns=[]
     for line in asm.splitlines():
         parts=line.split('\t')
@@ -174,6 +248,7 @@ def parse_asm(asm):
 
 
 def split_ops(ops):
+    _exact_str(ops, 'ops')
     out,depth,cur=[],0,''
     for ch in ops:
         if ch=='[': depth+=1
@@ -197,6 +272,7 @@ def dest_store(mnemonic,ops):
 
     kind is 'rsp' for a pure [rsp+disp] destination, 'indirect' for
     any other memory destination, None for no memory store."""
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops')
     if mnemonic not in _WRITE_MNEMONICS or not ops:
         return None
     opl=split_ops(ops)
@@ -225,6 +301,10 @@ def dest_store(mnemonic,ops):
 def group_store_census(insns):
     """Every direct rsp-relative store whose byte range covers a
     flag-group byte, grouped by group offset, plus store totals."""
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        _exact_tuple(_i, 'insn')
+        _exact_int(_i[0], 'insn va'); _exact_str(_i[1], 'mnemonic'); _exact_str(_i[2], 'ops')
     group={0x14:[],0x15:[],0x16:[],0x17:[]}
     rsp_stores=0;indirect_stores=[]
     for va,mnemonic,ops in insns:
@@ -245,6 +325,7 @@ def group_store_census(insns):
 
 
 def branch_target(mnemonic,ops):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops')
     if mnemonic.startswith('j') or mnemonic=='call':
         first=split_ops(ops)[0] if ops else ''
         m=re.match(r'^([0-9a-f]+)\s',first+' ')
@@ -254,6 +335,14 @@ def branch_target(mnemonic,ops):
 
 
 def segment_scan(insns,rows,name):
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        _exact_tuple(_i, 'insn')
+        _exact_int(_i[0], 'insn va'); _exact_str(_i[1], 'mnemonic'); _exact_str(_i[2], 'ops')
+    _exact_dict(rows, 'rows')
+    for _k in rows:
+        _exact_int(_k, 'row va')
+    _exact_str(name, 'name')
     seg=SEGMENTS[name];lo,hi=seg['range']
     branches=[]
     for va,mnemonic,ops in insns:
@@ -297,6 +386,13 @@ def segment_scan(insns,rows,name):
 
 
 def validate_scans(insns,rows):
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        _exact_tuple(_i, 'insn')
+        _exact_int(_i[0], 'insn va'); _exact_str(_i[1], 'mnemonic'); _exact_str(_i[2], 'ops')
+    _exact_dict(rows, 'rows')
+    for _k in rows:
+        _exact_int(_k, 'row va')
     census=group_store_census(insns)
     expected_group={'0x14':[[hex(WRITE_A),'0x1'],[hex(WRITE_B),'0x0']],
                     '0x15':[['0x15a3c5e','al']],
@@ -322,6 +418,7 @@ def validate_scans(insns,rows):
 def decoded_consumer(data):
     """Decode the consumer body from a private snapshot of `data` and
     return (insns, rows) with native instruction starts validated."""
+    data = _exact_data(data)
     start,end,_=OWNERS['consumer_large']
     _,body=read(data,start,end-start)
     with tempfile.TemporaryDirectory() as directory:
@@ -336,6 +433,7 @@ def decoded_consumer(data):
 def first_byte_value(block):
     """The immediate the segment's entry store writes to the flag
     group's first byte: block A stores 1, block B stores 0."""
+    _exact_str(block, 'block')
     if block not in FIRST_BYTE:
         raise ValueError('unknown field block')
     return FIRST_BYTE[block]
@@ -344,6 +442,7 @@ def first_byte_value(block):
 def formatter_selection(flag_byte):
     """The established (pointer, length, bytes) the pointer
     formatter's two tables assign to a flag byte (#2440)."""
+    _exact_u8(flag_byte, 'flag_byte')
     if flag_byte not in SELECTIONS:
         raise ValueError('table index not pinned')
     return SELECTIONS[flag_byte]
@@ -352,12 +451,14 @@ def formatter_selection(flag_byte):
 def selection_for_block(block):
     """The level name the chain call from a field block selects:
     block A -> byte 1 -> 'Warn'; block B -> byte 0 -> 'Error'."""
+    _exact_str(block, 'block')
     pointer,length,text=formatter_selection(first_byte_value(block))
     return {'block':block,'flag_byte':FIRST_BYTE[block],
             'pointer':hex(pointer),'length':length,'text':text.decode('ascii')}
 
 
 def consumer_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['consumer_large']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -477,6 +578,7 @@ def consumer_trace(data):
 
 
 def selection_table(data):
+    data = _exact_data(data)
     selections=[]
     for index,(pointer,length,text) in sorted(SELECTIONS.items()):
         _,raw_len=read(data,LENGTH_TABLE+8*index,8)
@@ -496,6 +598,7 @@ def selection_table(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if direct_call_sites(data)!=CALL_SITES:
         raise ValueError('direct call census changed')
     trace=consumer_trace(data)
@@ -554,6 +657,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
