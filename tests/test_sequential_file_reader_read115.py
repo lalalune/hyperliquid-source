@@ -15,6 +15,7 @@ byte + the bump in the event trace).
 import hashlib
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -424,6 +425,34 @@ class BindingsTests(unittest.TestCase):
         self.assertTrue(result["direct_ok"])
         self.assertTrue(result["scratch_bump_observed"])
         self.assertEqual(result["empty_literal_byte_0x4376fd"], "0x00")
+
+
+
+class SequentialFileReaderRead115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sequential_file_reader_read115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.make_status(code=True)
+        with self.assertRaises(ValueError):
+            tool.status_ok(123)
+        with self.assertRaises(ValueError):
+            tool._bytes(True, True)
+        with self.assertRaises(ValueError):
+            tool._ok_script(True)
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool._hex_window(True, True)
+        self.assertEqual(tool.make_status()['code'], 0)
+        self.assertEqual(tool._bytes(3, 1), b'\x01\x08\x0f')
+        self.assertEqual(len(tool.generate_cases()), 2400)
+        self.assertEqual(tool.sequential_read(tool.SeqFileReader(), 4, bytearray(16), 0)[1], {'data': 'scratch', 'size': 0})
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
