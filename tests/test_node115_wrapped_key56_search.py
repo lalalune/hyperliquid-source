@@ -8,6 +8,7 @@ import re
 import runpy
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -244,6 +245,41 @@ class WrappedKey56Tests(unittest.TestCase):
             (out/'README.md').write_text('changed')
             with self.assertRaisesRegex(ValueError, 'digest'):
                 self.verifier['check_manifest'](out)
+
+
+
+class Node115WrappedKey56SearchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_wrapped_key56_search.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.reg(True, 64, 0)
+        with self.assertRaises(ValueError):
+            tool.reg(0, True, 0)
+        with self.assertRaises(ValueError):
+            tool.imm("5")
+        with self.assertRaises(ValueError):
+            tool.operand_text({"kind": 123})
+        with self.assertRaises(ValueError):
+            tool.search_model(3, 0, "abc", 1, 97)
+        with self.assertRaises(ValueError):
+            tool.encode_json("x")
+        with self.assertRaises(ValueError):
+            tool.decode("x", tool.START)
+        with self.assertRaises(ValueError):
+            tool.decode(b"\\xc3", True)
+        self.assertEqual(tool.search_model(4, 0, [4, 4, 4, 4], 4, 4), (0, 3))
+        self.assertEqual(tool.reg(0, 64, 0)["name"], "rax")
+        self.assertEqual(tool.imm(5), {"kind": "imm", "value": 5})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
