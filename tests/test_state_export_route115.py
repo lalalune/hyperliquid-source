@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -136,6 +137,35 @@ class EvidenceTests(unittest.TestCase):
             if WORK.is_dir():
                 for f in sorted(out.iterdir()):
                     self.assertEqual(f.read_bytes(), (WORK / f.name).read_bytes(), f.name)
+
+
+
+class StateExportRoute115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'state_export_route115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.lcg(True)
+        with self.assertRaises(ValueError):
+            tool.tail_segment('a/b')
+        with self.assertRaises(ValueError):
+            tool.route_model('/dev/null', {}, 'ab')
+        with self.assertRaises(ValueError):
+            tool.normalise('ab')
+        with self.assertRaises(ValueError):
+            tool.trace_text('ab', True)
+        with self.assertRaises(ValueError):
+            tool.Rolls(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.tail_segment(b'a/b.rmp'), b'b.rmp')
+        self.assertEqual(tool.route_model(b'/dev/null', {}), ([], 0, ['devnull']))
+        self.assertEqual(tool.normalise([(1, 2)]), [(1, 2)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
