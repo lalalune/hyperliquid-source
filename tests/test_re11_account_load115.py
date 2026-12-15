@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -138,6 +139,30 @@ class AccountLoadTests(unittest.TestCase):
         self.assertEqual(summary["cases"], measure["cases"])
         self.assertEqual(summary["mismatches"], 0)
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
+
+
+
+class Re11AccountLoad115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_account_load115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.key_hash('ab')
+        with self.assertRaises(ValueError):
+            tool.ctor_bytes('ab')
+        with self.assertRaises(ValueError):
+            tool.variant_name('ab')
+        with self.assertRaises(ValueError):
+            tool.stack_byte(True)
+        with self.assertRaises(ValueError):
+            tool.set_ctrl(bytearray(8), True, 0, 1)
+        self.assertEqual(tool.key_hash(b'ab'), 14092688542766526372)
+        self.assertTrue(tool.ctor_bytes(b'ab'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
