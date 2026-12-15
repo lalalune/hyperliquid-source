@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -275,6 +276,33 @@ class StateConstructionStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,
                                     'slot 0x64df480 relocation'):
             analyze(bytes(data))
+
+
+
+class StateConstructionStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'state_construction_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 123)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.pin('ab', True, 'cd', 123)
+        with self.assertRaises(ValueError):
+            tool.call_target(b'\x00' * 10, True, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertIsNone(tool.require(True, 'x'))
+        self.assertEqual(tool.call_target(b'\xe8\x01\x00\x00\x00', 0, 0x1000), 4102)
+        self.assertEqual(tool.slot_at(b'\xff\x15\x01\x00\x00\x00', 0, 0x1000), 4103)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
