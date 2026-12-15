@@ -398,5 +398,80 @@ class ItemPreparationEvidence(unittest.TestCase):
         self.assertNotEqual(self.joins['prepared_tag'], self.joins['stop_tag'])
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    @staticmethod
+    def _sec(name, typ, flags, addr, off, size):
+        return {'name': name, 'type': typ, 'flags': flags, 'address': addr, 'offset': off, 'size': size}
+
+    def setUp(self):
+        self.secs = [self._sec('.text', 1, 6, 0x1000, 0, 0x100),
+                     self._sec('.rela.dyn', 4, 2, 0x2000, 0x100, 48),
+                     self._sec('.dynsym', 11, 2, 0x2100, 0x130, 48),
+                     self._sec('.dynstr', 3, 2, 0x2200, 0x160, 32)]
+        self.data = bytes(0x200)
+
+    def test_genuine_records_still_read(self):
+        self.assertEqual(item.file_offset(self.data, self.secs, 0x1004, 4), 4)
+        self.assertEqual(item.decode_transfer(b'\xeb\x05', 0x1000), ('jump', b'\xeb\x05', 0x1007))
+        self.assertEqual(item.read_field(b'ab', '6162', 0, 1), 97)
+        self.assertTrue(item.model_equal20(b'x' * 20, b'x' * 20))
+        self.assertEqual(item.tsv(['a'], [['x']]), b'a\nx\n')
+        self.assertEqual(item.json_bytes({'a': 1}), b'{\n  "a": 1\n}\n')
+
+    def test_non_bytes_data_refused(self):
+        with self.assertRaises(ValueError):
+            item.file_offset('x' * 512, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            item.file_offset(None, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            item.verify_digest('abc', hashlib.sha256(b'abc').hexdigest())
+        with self.assertRaises(ValueError):
+            item.collect('abc')
+
+    def test_bool_and_float_spans_refused(self):
+        with self.assertRaises(ValueError):
+            item.file_offset(self.data, self.secs, 0x1000, True)
+        with self.assertRaises(ValueError):
+            item.decode_transfer(b'\xeb\x00', True)
+        with self.assertRaises(ValueError):
+            item.read_field(b'ab', '6162', 0, True)
+        with self.assertRaises(ValueError):
+            item.model_allocation_bytes(2, 4.0, 10)
+
+    def test_malformed_section_records_refused(self):
+        with self.assertRaises(ValueError):
+            item.file_offset(self.data, [self._sec('.text', 1, 6, 0x1000, False, 0x100)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            item.file_offset(self.data, [self._sec('.text', '1', 6, 0x1000, 0, 0x100)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            item.file_offset(self.data, [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0}], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            item.file_offset(self.data, (self.secs[0],), 0x1000, 4)
+
+    def test_malformed_pins_and_models_refused(self):
+        with self.assertRaises(ValueError):
+            item.read_field(b'ab', b'6162', 0, 1)
+        with self.assertRaises(ValueError):
+            item.check_body('abc', hashlib.sha256(b'abc').hexdigest())
+        with self.assertRaises(ValueError):
+            item.dynamic_symbol(self.data, self.secs, True)
+        with self.assertRaises(ValueError):
+            item.model_order('abc', 1)
+        with self.assertRaises(ValueError):
+            item.model_equal20('x' * 20, b'x' * 20)
+
+    def test_malformed_fde_and_table_records_refused(self):
+        with self.assertRaises(ValueError):
+            item.lsda_rows(self.data, self.secs, {'fde': 1, 'cie': 2, 'start': 0x1000, 'end': 0x1100, 'role': 'x'})
+        with self.assertRaises(ValueError):
+            item.make_joins({})
+        with self.assertRaises(ValueError):
+            item.tsv([1], [[2]])
+        with self.assertRaises(ValueError):
+            item.json_bytes({'a': float('nan')})
+
+
 if __name__ == '__main__':
     unittest.main()
