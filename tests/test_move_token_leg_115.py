@@ -76,5 +76,19 @@ class MoveTokenLegTests(unittest.TestCase):
         self._rejects(self._patch(0x648ba50 + 16, b'\x47'))
 
 
+
+class MoveTokenLegExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.call_target(b'', True)
+        with self.assertRaises(ValueError):
+            packet.location(b'', {True: 1}, 0)
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
