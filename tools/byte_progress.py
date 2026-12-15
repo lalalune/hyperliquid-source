@@ -108,7 +108,8 @@ def compare(source, target, relocations):
         # (%fs:imm32), with no instruction rewrite; TLSGD (19) and GOTTPOFF (22) are accepted
         # only with an exact named psABI TLS relaxation verified byte-for-byte against both captures.
         require(type(offset) is int and type(width) is int and width == 4
-                and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
+                and type(kind) is int and kind in (2, 4, 9, 19, 22, 23, 41, 42)
+                and type(row['addend']) is int,
                 'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
         if kind in (19, 22):
