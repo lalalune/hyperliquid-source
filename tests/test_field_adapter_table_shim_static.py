@@ -126,5 +126,33 @@ class FieldAdapterTableShimTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.read('x', 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.relocations(LyingBytes(b'x')),
+                     lambda: subject._pin(b'\x90', 0, 0,
+                                          AliasStr('90'), 'w'),
+                     lambda: subject._pin('x', 0, 0, '90', 'w'),
+                     lambda: subject.shim_constants(LyingBytes(b'x')),
+                     lambda: subject.direct_refs(b'x', True),
+                     lambda: subject.raw_va_occurrences(b'x', 1.0),
+                     lambda: subject.analyze('x'),
+                     lambda: subject.generate(AliasStr('x'),
+                                              Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject._pin(b'\x90', 0, 0, '90', 'w')
+        self.assertEqual(subject.transform(1, 2, 3, 4, 5, 6)['rsi'],
+                         subject.TABLE)
+
+
 if __name__=='__main__':
     unittest.main()
