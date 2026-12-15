@@ -142,5 +142,33 @@ class TestReregister(unittest.TestCase):
                 verifier.PACKET = old
 
 
+
+class Node115LuReregisterExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_reregister.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.mnemonic(123)
+        with self.assertRaises(ValueError):
+            tool.jump_target(123)
+        with self.assertRaises(ValueError):
+            tool.rel32_call(True)
+        with self.assertRaises(ValueError):
+            tool.rel32_jump(0x1000, True)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        self.assertEqual(tool.mnemonic(' 1000:\taa\tmov rax,rbx'), 'mov')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
