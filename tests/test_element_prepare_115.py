@@ -254,6 +254,32 @@ def test_bool_and_float_field_and_counter_refuse():
         pass
     assert log == [("acquire", 9), ("release",)]
 
+
+def test_int_subclass_counter_refuses_before_any_prepare():
+    # The pre-check used isinstance, which an int subclass passes,
+    # while the increment store re-reads the counter with the
+    # exact-int rule: the first element was zeroed and prepared
+    # before the refusal, leaving a half-prepared run.
+    class Counter(int):
+        pass
+
+    holder = {"counter": Counter(0), "ready": 0}
+    element = make_element("a")
+    seen = []
+    log = []
+    try:
+        element_prepare(
+            holder,
+            {"field_0x00": 1, "first": [element], "second": []},
+            lambda e: seen.append(e["name"]), guard_log=log)
+        raise AssertionError("int subclass counter did not raise")
+    except ValueError:
+        pass
+    assert seen == [] and log == []
+    assert "zeroed_0xa88" not in element
+    assert holder["ready"] == 0
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
