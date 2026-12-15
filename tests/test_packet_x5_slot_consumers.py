@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -109,6 +110,35 @@ class X5SlotConsumersPacketTests(unittest.TestCase):
             raw = (PACKET_DIR / name).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(), digest,
                              name)
+
+
+
+class PacketX5SlotConsumersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_x5_slot_consumers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.va_offset([(0, 0, 16)], True)
+        with self.assertRaises(ValueError):
+            tool.body_of([(0, 16)], True)
+        with self.assertRaises(ValueError):
+            tool.stored_copies(b"", {"name": ".rela.dyn", "type": 4,
+                                     "flags": 0, "address": 0,
+                                     "offset": 0, "size": 0}, [True])
+        with self.assertRaises(ValueError):
+            tool.direct_caller_counts(
+                b"", [{"name": ".text", "type": 1, "flags": 6,
+                       "address": 0, "offset": 0, "size": 0}], "abc")
+        self.assertEqual(tool.hx(0x64e7718), "0x64e7718")
+        self.assertEqual(tool.va_offset([(0x1000, 0x200, 0x100)], 0x1010), 0x210)
+        self.assertEqual(tool.body_of([(0, 16), (16, 32)], 20), (16, 32))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
