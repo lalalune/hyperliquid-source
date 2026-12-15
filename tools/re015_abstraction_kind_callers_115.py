@@ -72,11 +72,18 @@ def extract(data):
                             'No input field, source struct, action, or visitor semantics are inferred.']}
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def parse_args(argv=None):
+    # Exact option names only: an abbreviation such as --ou or --bin is a
+    # mistyped invocation of this RE-015 evidence check, not a spelling of
+    # --out/--binary, and must not silently run it (writing records.json).
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
