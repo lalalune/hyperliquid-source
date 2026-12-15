@@ -3,6 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -198,6 +199,40 @@ class FoundationFdeBand3aCensusTest(unittest.TestCase):
         finally:
             path.write_bytes(original)
         self.assertEqual(path.read_bytes(), original)
+
+
+class ManifestDuplicateTest(unittest.TestCase):
+    """Synthetic packet checks; no pinned target or saved packet needed."""
+
+    def make_packet(self, manifest_lines):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        packet = Path(tmp.name)
+        (packet / 'evidence.json').write_text('{}', encoding='utf-8')
+        (packet / 'MANIFEST.sha256').write_text(
+            ''.join(line + '\n' for line in manifest_lines), encoding='utf-8')
+        return packet
+
+    def test_accepts_unique_manifest_entry(self):
+        good = hashlib.sha256(b'{}').hexdigest()
+        packet = self.make_packet(['%s  evidence.json' % good])
+        CHECKER.check_manifest(packet)
+
+    def test_rejects_duplicate_manifest_entry(self):
+        good = hashlib.sha256(b'{}').hexdigest()
+        packet = self.make_packet(
+            ['%s  evidence.json' % good, '%s  evidence.json' % good])
+        with self.assertRaises(AssertionError) as caught:
+            CHECKER.check_manifest(packet)
+        self.assertIn('duplicate manifest path', str(caught.exception))
+
+    def test_rejects_conflicting_duplicate_manifest_entry(self):
+        good = hashlib.sha256(b'{}').hexdigest()
+        packet = self.make_packet(
+            ['%s  evidence.json' % ('0' * 64), '%s  evidence.json' % good])
+        with self.assertRaises(AssertionError) as caught:
+            CHECKER.check_manifest(packet)
+        self.assertIn('duplicate manifest path', str(caught.exception))
 
 
 if __name__ == '__main__':

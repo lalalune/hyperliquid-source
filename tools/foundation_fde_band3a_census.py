@@ -208,6 +208,8 @@ def check_manifest(packet):
         value, separator, name = line.partition('  ')
         if not separator or len(value) != 64 or not name:
             raise AssertionError('malformed manifest line: %r' % line)
+        if name in listed:
+            raise AssertionError('duplicate manifest path: %s' % name)
         listed[name] = value
     present = sorted(
         path.relative_to(packet).as_posix()
