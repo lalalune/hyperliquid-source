@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -190,6 +191,34 @@ class PacketCellContextStaticTest(unittest.TestCase):
         mutated[offset] ^= 0xff
         with self.assertRaises(ValueError):
             subject.check_pins(bytes(mutated))
+
+
+
+class PacketCellContextStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_cell_context_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check("false", "m")
+        with self.assertRaises(ValueError):
+            tool.sha("abc")
+        with self.assertRaises(ValueError):
+            tool.location_at(b"", "x", 0)
+        with self.assertRaises(ValueError):
+            tool.relocated_u64(b"", {True: 5}, True)
+        with self.assertRaises(ValueError):
+            tool.read(True, b"", 1)
+        with self.assertRaises(ValueError):
+            tool.exports(b"", 123)
+        tool.check(True, "m")
+        self.assertEqual(
+            tool.sha(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
