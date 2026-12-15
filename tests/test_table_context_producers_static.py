@@ -85,5 +85,42 @@ class TableContextProducersPacketTests(unittest.TestCase):
         self.assertEqual(seen, on_disk - {'MANIFEST.sha256'})
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        class AliasList(list):
+            pass
+
+        for make in (lambda: packet._owner((0x10,), {}, 0x10),
+                     lambda: packet._owner(AliasList([0x10]), {}, 0x10),
+                     lambda: packet._owner([0x10], {}, True),
+                     lambda: packet._census('x', [], {}, [], set(),
+                                            lambda s: {}),
+                     lambda: packet._census(b'x', [], {}, [], [1],
+                                            lambda s: {}),
+                     lambda: packet._census(b'x', [], {}, [], set(), 1),
+                     lambda: packet._last_writes({}, AliasStr('rbx'), 1),
+                     lambda: packet._last_writes({}, 'rbx', 1.0),
+                     lambda: packet._store450_census(
+                         LyingBytes(b'x'), [], {}, [], lambda s: {}),
+                     lambda: packet.analyze('x'),
+                     lambda: packet.analyze(LyingBytes(b'x')),
+                     lambda: packet.generate(b'x', AliasStr('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(
+            packet._owner([0x10, 0x20],
+                          {0x10: (0x18,), 0x20: (0x28,)}, 0x12), 0x10)
+        rows = {0x10: ('raw', 'mov %rax,%rbx')}
+        self.assertEqual(packet._last_writes(rows, 'rbx', 0x20),
+                         [(0x10, 'mov %rax,%rbx')])
+
+
 if __name__ == '__main__':
     unittest.main()
