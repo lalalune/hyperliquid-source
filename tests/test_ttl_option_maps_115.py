@@ -109,3 +109,22 @@ def test_native_width_exactness_2300():
         pass
     else:
         raise AssertionError("accepted non-text key")
+
+
+def test_pinned_map_entries_cannot_be_rewritten_0315():
+    # The four entries are pinned by the initializer; rewriting the
+    # exported table in place must not change what entry_for reads.
+    for mutate in (
+            lambda: MAP_ENTRIES.__setitem__(
+                0x6509440, ("ttl", 0, 0x100000016, 0x400, 0, 0)),
+            lambda: MAP_ENTRIES.__delitem__(0x6509440),
+            lambda: MAP_ENTRIES.clear()):
+        try:
+            mutate()
+        except (TypeError, AttributeError):
+            pass
+        else:
+            raise AssertionError("pinned MAP_ENTRIES was rewritten")
+    assert entry_for(0x6509440)["pack"] == 0x2
+    assert entry_for(0x6509440)["flags"] == 0x0
+    assert lookup(0x6509440, "ttl")
