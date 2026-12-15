@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -137,6 +138,32 @@ class RmpSignableChainTopTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'expected pinned node115'):
                 top.generate(wrong, out)
             self.assertFalse(out.exists())
+
+
+
+class RmpSignableChainTopStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_signable_chain_top_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tag_byte(True)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.call_census('ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.raw_occurrences('ab', True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.tag_byte(0), 98)
+        self.assertEqual(tool._branch_target8(b'\xeb\x02', 0x1000, 0x1000), 0x1004)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
