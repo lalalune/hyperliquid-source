@@ -115,5 +115,26 @@ class TestRemoveEntry(unittest.TestCase):
             self.assertTrue(os.path.exists(full), p)
 
 
+
+class Node115LuRemoveEntryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_remove_entry.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.va_off(True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(0x1000, 'x')
+        self.assertEqual(tool.va_off(0x2000), 0x1000)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
