@@ -116,5 +116,22 @@ class CheckedRead32(unittest.TestCase):
         self.assertEqual(text, subject.render_readme(r))
 
 
+
+class Node115CheckedRead32ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_checked_read32 as tool
+        with self.assertRaises(ValueError):
+            tool.direct_target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.model(0, 0, 0, 32, 'x' * 32)
+        with self.assertRaises(ValueError):
+            tool.model(True, 0, 0, 32, bytes(32))
+        with self.assertRaises(ValueError):
+            tool.scan_callers(b'', True)
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('out'), b'')
+        self.assertEqual(tool.model(0, 0, 0, 32, bytes(32))['tag'], 0)
+
+
 if __name__ == '__main__':
     unittest.main()
