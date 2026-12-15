@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -173,6 +174,32 @@ def main():
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     if FAIL:
         sys.exit(1)
+
+
+
+class Node115LuBintableinitCallerInsert18rsp2sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_insert_18rsp_2sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.parse_line(b' 1000:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.parse_line(123)
+        with self.assertRaises(ValueError):
+            tool.disassembly_body('file format x\nmov')
+        with self.assertRaises(ValueError):
+            tool.disassembly_body([b'mov'])
+        self.assertEqual(
+            tool.disassembly_body(['hdr file format x', 'mov']), ['mov'])
+        self.assertEqual(
+            tool.parse_line(' 1000:\taa\tmov %r12'),
+            ('1000', 'aa', 'mov', '%r12'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
