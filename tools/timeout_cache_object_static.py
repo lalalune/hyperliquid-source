@@ -208,16 +208,80 @@ OPEN_EDGES = [
 ]
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_seq(value, name):
+    if type(value) not in (list, tuple):
+        raise ValueError("%s is not an exact list/tuple" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise AssertionError(message)
 
 
 def sha(raw):
+    raw = _exact_data(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def sections(data):
+    data = _exact_data(data)
     check(data[:4] == b'\x7fELF', 'not an ELF')
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
@@ -240,6 +304,7 @@ def sections(data):
 
 
 def va_slice(data, secs, va, size):
+    data = _exact_data(data); _exact_dict(secs, 'secs'); _exact_int(va, 'va'); _exact_int(size, 'size')
     for sec in secs.values():
         if sec['type'] == 8:  # NOBITS has no file bytes
             continue
@@ -263,6 +328,7 @@ def fde_table():
 
 
 def fde_of(table, va):
+    _exact_list(table, 'table'); _exact_int(va, 'va')
     for start, end in table:
         if start <= va < end:
             return start, end
@@ -270,6 +336,9 @@ def fde_of(table, va):
 
 
 def rel32_census(data, secs, targets):
+    data = _exact_data(data); _exact_dict(secs, 'secs'); _exact_list(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     text_sec = secs['.text']
     base = text_sec['addr']
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
@@ -286,6 +355,7 @@ def rel32_census(data, secs, targets):
 
 
 def rip_census(data, secs, table, globals_map):
+    data = _exact_data(data); _exact_dict(secs, 'secs'); _exact_list(table, 'table'); _exact_dict(globals_map, 'globals_map')
     text_sec = secs['.text']
     base = text_sec['addr']
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
@@ -329,6 +399,7 @@ def rela_map():
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size drift')
     check(sha(data) == TARGET_SHA256, 'artifact sha256 drift')
     secs = sections(data)
@@ -464,6 +535,9 @@ def analyze(data):
 
 
 def exports(role):
+    _exact_str(role, 'role')
+    if role not in BODIES:
+        raise ValueError('role is not a recorded body')
     va = BODIES[role]
     table = fde_table()
     fde = fde_of(table, va)
@@ -490,6 +564,7 @@ def frame_lines():
 
 
 def generate(records):
+    _exact_dict(records, 'records')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
         json.dumps(records, indent=1, sort_keys=True) + '\n')
@@ -505,6 +580,9 @@ def generate(records):
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
+    for _a in argv:
+        _exact_str(_a, 'arg')
     data = TARGET.read_bytes()
     records = analyze(data)
     if '--generate' in argv:
