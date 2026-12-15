@@ -115,6 +115,39 @@ class ProcessIsolationTests(unittest.TestCase):
         self.assertIn('plain class ran', result.stdout)
         self.assertIn('1 files attempted; 1 failed', result.stderr)
 
+    def test_async_tests_are_refused_instead_of_passing_unawaited(self):
+        cases = [
+            ('test_async_function.py',
+             "async def test_x(): assert False, 'async function ran'\n"),
+            ('test_async_plain.py',
+             "class Checks:\n"
+             "    async def test_x(self): assert False, 'async plain ran'\n"),
+            ('test_async_case.py',
+             "import unittest\nclass Checks(unittest.TestCase):\n"
+             "    async def test_x(self): self.fail('async case ran')\n"),
+        ]
+        for name, source in cases:
+            with self.subTest(name=name):
+                for old in self.tests.glob('test_*.py'):
+                    old.unlink()
+                self.write(name, source)
+                result = self.invoke()
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn('async test functions/methods are not run',
+                              result.stderr)
+                self.assertIn('1 files attempted; 1 failed', result.stderr)
+
+    def test_isolated_asyncio_case_runs_under_unittest(self):
+        self.write('test_isolated.py', """
+            import unittest
+            class Checks(unittest.IsolatedAsyncioTestCase):
+                async def test_x(self): print('isolated async ran')
+        """)
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('isolated async ran', result.stdout)
+        self.assertIn('1 files attempted; 0 failed', result.stderr)
+
     def test_uppercase_stem_test_files_are_not_silently_omitted(self):
         self.write('Test_upper.py', '''
             import unittest
