@@ -392,5 +392,67 @@ class ScheduleCancelEvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(summary['time_arithmetic_vectors_synthetic'], 260)
 
 
+class ScheduleCancelExactReadTests(unittest.TestCase):
+    """Synthetic exact-read checks; no captured image is needed."""
+
+    C = {'volume_minimum': 10, 'present_mask': 1, 'counter_max': 9,
+         'status_volume': 'volume', 'status_success': 'success',
+         'status_bad_time': 'bad-time', 'status_early': 'early',
+         'status_counter': 'counter', 'fast_time_limit': 10 ** 6,
+         'ordinal_year_addend_bits': 0, 'ordinal_year_unsigned_floor': 0}
+
+    def test_controls_still_hold(self):
+        self.assertTrue(evidence.packed_later((1, 43, 0), (1, 42, 999)))
+        self.assertTrue(evidence.due_at((100, 100, 0), (100, 100, 0)))
+        self.assertEqual(evidence.expiry_case((100, 100, 0), (100, 100, 0), 9, 100),
+                         (True, False, 10, 0, False))
+        self.assertEqual(evidence.abstract_case(self.C, 10, 1, 1, 1, 1, 9),
+                         ('success', 'store_date_and_time'))
+        self.assertEqual(evidence.saturating_add_on_return(9, 4), 13)
+        self.assertEqual(evidence.time_fields_from_magic(self.C, 0), (0, 0, 0, 0))
+        self.assertTrue(evidence.ordinal_year_gate(self.C, 2026))
+
+    def test_packed_containers_and_fields_are_exact(self):
+        for deadline in ([1, 0, 0], b'\x01\x00\x00', 'abc', (True, 0, 0),
+                         (1, 0.0, 0), (1, 0, '0')):
+            with self.subTest(deadline=deadline), self.assertRaises(ValueError):
+                evidence.packed_later(deadline, (1, 0, 0))
+        with self.assertRaises(ValueError):
+            evidence.packed_later((1, 0, 0), [1, 0, 0])
+
+    def test_a_zero_date_still_reads_the_rest_of_the_record(self):
+        for deadline in ((0, 'x', True), [0], (0, 0)):
+            with self.subTest(deadline=deadline), self.assertRaises(ValueError):
+                evidence.due_at(deadline, (100, 100, 0))
+        with self.assertRaises(ValueError):
+            evidence.due_at((100, 100, 0), (100, 'x', 0))
+
+    def test_decision_scalars_are_exact_ints(self):
+        now = (100, 100, 0)
+        for counter in (True, 9.0, '9'):
+            with self.subTest(counter=counter), self.assertRaises(ValueError):
+                evidence.expiry_case(now, now, counter, 100)
+        for marker in (True, 100.0, '100'):
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                evidence.expiry_case(now, now, 9, marker)
+        for args in ((10.0, 1, 1, 1, 1, 9), (10, True, 1, 1, 1, 9),
+                     (10, 1, True, 1, 1, 9), (10, 1, 1, 1.0, 1, 9),
+                     (10, 1, 1, 1, True, 9), (10, 1, 1, 1, 1, 9.0)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                evidence.abstract_case(self.C, *args)
+        for left, right in ((True, 1), (1, 1.0), ('1', 1)):
+            with self.subTest(left=left, right=right), self.assertRaises(ValueError):
+                evidence.saturating_add_on_return(left, right)
+        for raw in (True, 1.0, '1'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                evidence.time_fields_from_magic(self.C, raw)
+        for candidate in (True, 2026.0, '2026'):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                evidence.ordinal_year_gate(self.C, candidate)
+        for value in (True, 1.0, '1'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                evidence.signed32(value)
+
+
 if __name__ == '__main__':
     unittest.main()
