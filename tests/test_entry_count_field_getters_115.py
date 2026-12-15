@@ -143,6 +143,29 @@ def test_bool_and_float_fields_refuse():
         {"ptr": 0x2000, "sentinel": 0x2000,
          "field30": True}) == (1, 0)
 
+def test_dict_subclasses_refused():
+    class Fabricating(dict):
+        pass
+
+    for make in (
+            lambda: count_getter(Fabricating(member(0, 0x50))),
+            lambda: count_getter({"sub30": Fabricating(
+                {"begin": 0, "end": 0x50})}),
+            lambda: signed_field_getter(Fabricating({"f1438": 1})),
+            lambda: field_770_getter(Fabricating({"f770": 1})),
+            lambda: field_1228_getter(Fabricating({"f1228": 1})),
+            lambda: guarded_field_getter(Fabricating(
+                {"ptr": 1, "sentinel": 1}))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dict subclass accepted")
+    # Sentinel arm still never reads field30.
+    assert guarded_field_getter({"ptr": 1, "sentinel": 1}) == (1, 0)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
