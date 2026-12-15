@@ -149,10 +149,10 @@ def read_sections(data):
 
 
 def find_section(sections, name):
-    for item in sections:
-        if item["name"] == name:
-            return item
-    raise AssertionError("section %s is missing" % name)
+    matches = [item for item in sections if item["name"] == name]
+    assert matches, "section %s is missing" % name
+    assert len(matches) == 1, "duplicate section %s" % name
+    return matches[0]
 
 
 def parse_cie(buf, pos, section_va):

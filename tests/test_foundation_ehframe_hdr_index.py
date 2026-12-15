@@ -149,5 +149,29 @@ class EhFrameHdrIndexTests(unittest.TestCase):
                     path.write_bytes(saved)
 
 
+class DuplicateSectionTest(unittest.TestCase):
+    """Synthetic section tables; no pinned target needed."""
+
+    @staticmethod
+    def _sections(*names):
+        return [{'index': i, 'name': name, 'addr': 0x1000 + i * 0x100,
+                 'offset': i * 0x100, 'size': 0x80}
+                for i, name in enumerate(names)]
+
+    def test_unique_sections_still_resolve(self):
+        sections = self._sections('', '.eh_frame_hdr', '.eh_frame', '.text')
+        self.assertEqual(subject.find_section(sections, '.eh_frame_hdr')['index'], 1)
+        self.assertEqual(subject.find_section(sections, '.eh_frame')['index'], 2)
+
+    def test_duplicate_eh_frame_hdr_is_refused(self):
+        sections = self._sections('', '.eh_frame_hdr', '.eh_frame', '.eh_frame_hdr')
+        with self.assertRaisesRegex(AssertionError, 'duplicate section .eh_frame_hdr'):
+            subject.find_section(sections, '.eh_frame_hdr')
+
+    def test_duplicate_eh_frame_is_refused(self):
+        sections = self._sections('', '.eh_frame_hdr', '.eh_frame', '.eh_frame')
+        with self.assertRaisesRegex(AssertionError, 'duplicate section .eh_frame'):
+            subject.find_section(sections, '.eh_frame')
+
 if __name__ == '__main__':
     unittest.main()
