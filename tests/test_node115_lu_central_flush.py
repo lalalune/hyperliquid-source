@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Unit tests for RE-001-node115-lu-central-flush.
 
@@ -158,6 +159,29 @@ class TestCentralFlush(unittest.TestCase):
             for s2, e2 in PRIOR_RANGES:
                 self.assertFalse(start < e2 and s2 < end,
                                  (hex(start), hex(s2)))
+
+
+
+class Node115LuCentralFlushExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_central_flush.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.text_bytes('x' * 8192, 0x1000, 2)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'\x00' * 8192, True, 2)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'\x00' * 8192, 0x1000, True)
+        with self.assertRaises(ValueError):
+            tool.sections('x' * 100)
+        self.assertEqual(tool.text_bytes(b'\x01\x02', 0x1000, 2), b'\x01\x02')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
