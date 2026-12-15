@@ -79,6 +79,12 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     if link is None or source is None:
         raise ValueError("nonzero index requires link and source")
     link = _exact_int(link, "link")
+    # Exact tuple: a list/subclass could fabricate the record fields
+    # through its own iteration; selector checked before the call.
+    if type(source) is not tuple or len(source) != 4:
+        raise ValueError("source is not an exact 4-tuple")
+    if not callable(selector):
+        raise ValueError("selector is not callable")
     f20, f28, f40, f48 = source
     f20 = _exact_int(f20, "source+0x20")
     f28 = _exact_int(f28, "source+0x28")
