@@ -658,7 +658,45 @@ PINS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -672,15 +710,20 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    raw = _exact_data(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -706,6 +749,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -721,18 +765,21 @@ def check_pins(data):
 
 
 def check_call(data, va, target):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(target, 'target')
     disp = struct.unpack('<i', read(va + 1, data, 4)[1])[0]
     check(read(va, data, 1)[1] == b'\xe8' and va + 5 + disp == target,
           f'call target mismatch at {va:#x}')
 
 
 def check_call_targets(data):
+    data = _exact_data(data)
     for role, mapping in CALL_TARGETS.items():
         for va, target in mapping.items():
             check_call(data, va, target)
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -753,6 +800,7 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -769,6 +817,7 @@ def objdump_text(data, role):
 
 
 def access_census(data):
+    data = _exact_data(data)
     records = {}
     for role in OWNERS:
         text = objdump_text(data, role)
@@ -788,6 +837,7 @@ def access_census(data):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -797,6 +847,7 @@ def exports(data, role):
 
 
 def caller_census(data):
+    data = _exact_data(data)
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
     starts = [s for s, _ in ordered]
@@ -854,6 +905,7 @@ RIP_OPS = (0x8D, 0x8B, 0x89, 0x88, 0x39, 0x3B)
 
 def rip_references(data, target):
     """Rip-relative references to an exact address anywhere in .text."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text_sec = next((s for s in sections(data) if s['name'] == '.text'), None)
     check(text_sec is not None, 'missing.text section')
     base = text_sec['address']
@@ -880,6 +932,7 @@ def rip_references(data, target):
 
 def slot_census(data):
     """The b-side caller's invocation boundary, from the relocations."""
+    data = _exact_data(data)
     needle = struct.pack('<q', B_SIDE_CALLER)
     occurrences = []
     pos = data.find(needle)
@@ -915,6 +968,8 @@ def slot_census(data):
 
 
 def analyze(data=None):
+    if data is not None:
+        data = _exact_data(data)
     data = TARGET.read_bytes() if data is None else data
     owner_records = owners(data)
     pin_records = check_pins(data)
