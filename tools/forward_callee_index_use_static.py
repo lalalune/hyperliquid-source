@@ -270,20 +270,85 @@ DOWNSTREAM = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def sha(body):
+    _exact_bytes(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -296,6 +361,11 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data)
+    _exact_list(section_list, 'section_list')
+    for _s in section_list:
+        _exact_dict(_s, 'section')
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -309,12 +379,14 @@ def read(data, section_list, va, size):
 
 
 def resolve_e8(body, base, va):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + 1)[0]
     return va + 5 + disp
 
 
 def resolve_slot(body, base, va, length):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(length, 'length')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
     return va + length + disp
@@ -330,6 +402,7 @@ _REG64 = {
 
 
 def base_reg(token):
+    _exact_str(token, 'token')
     token = token.strip().lower()
     if token in _REG64:
         return token
@@ -348,6 +421,7 @@ def base_reg(token):
 
 
 def expr_regs(expr):
+    _exact_str(expr, 'expr')
     regs = set()
     for token in re.split(r'[^a-z0-9]', expr.lower()):
         reg = base_reg(token)
@@ -357,6 +431,7 @@ def expr_regs(expr):
 
 
 def split_ops(ops):
+    _exact_str(ops, 'ops')
     out, depth, cur = [], 0, ''
     for ch in ops:
         if ch == '[':
@@ -374,6 +449,7 @@ def split_ops(ops):
 
 
 def parse_asm(asm):
+    _exact_str(asm, 'asm')
     insns = []
     for line in asm.splitlines():
         parts = line.split('\t')
@@ -391,6 +467,7 @@ def parse_asm(asm):
 
 
 def reads_reg(mnemonic, ops, reg):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(ops, 'ops'); _exact_str(reg, 'reg')
     opl = split_ops(ops) if ops else []
     if not opl:
         return False
@@ -406,6 +483,7 @@ def reads_reg(mnemonic, ops, reg):
 
 def fwd1_verdict(append_store, overwrite_store):
     """Classification of forward 1's use of the index."""
+    _exact_bool(append_store, 'append_store'); _exact_bool(overwrite_store, 'overwrite_store')
     if append_store and overwrite_store:
         return ('durable: the index is stored as the map entry '
                 'value on both the new-key append and the '
@@ -417,6 +495,7 @@ def fwd1_verdict(append_store, overwrite_store):
 
 def fwd2_verdict(empty_store, duplicate_return, total_incremented):
     """Classification of forward 2's use of the index."""
+    _exact_bool(empty_store, 'empty_store'); _exact_bool(duplicate_return, 'duplicate_return'); _exact_bool(total_incremented, 'total_incremented')
     if empty_store and duplicate_return and total_incremented:
         return ('durable: the index is stored as a sorted-set '
                 'member key; a duplicate is reported (AL = 1) '
@@ -427,11 +506,13 @@ def fwd2_verdict(empty_store, duplicate_return, total_incremented):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
             'Node 115 artifact authentication failed')
 
 
 def analyze(data, binary=TARGET):
+    data = _exact_data(data); _exact_path(binary, 'binary')
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -799,6 +880,7 @@ def analyze(data, binary=TARGET):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)
