@@ -1,3 +1,4 @@
+import os
 import hashlib
 import json
 import mmap
@@ -143,6 +144,37 @@ class StackCopyTests(unittest.TestCase):
                 subject.analyze(self.data, authenticate=False)
         finally:
             self.data[pos] = old
+
+
+
+class Node115StackCopyExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_stack_copy.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        body = b"".join(bytes.fromhex(h) for h, _ in tool.FORMS)
+        with self.assertRaises(ValueError):
+            tool.sections("x" * 128)
+        with self.assertRaises(ValueError):
+            tool.decode(bytearray(body))
+        with self.assertRaises(ValueError):
+            tool.unwind("x" * 128)
+        with self.assertRaises(ValueError):
+            tool.relocations(b"\x00" * 64, [4, 0, 0x6be8, 0x6be8, 0x163cc8])
+        with self.assertRaises(ValueError):
+            tool.analyze(b"\x00" * 64, "false")
+        with self.assertRaises(ValueError):
+            tool.model(2, ["x" * 32, "y" * 32])
+        with self.assertRaises(ValueError):
+            tool.model(2, (bytes(32), bytes(32)))
+        with self.assertRaises(ValueError):
+            tool.readme("x")
+        self.assertEqual(tool.model(2, [bytes(32), bytes(32)])[:2], (0, 3))
+        self.assertEqual(len(tool.decode(body)), len(tool.FORMS))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
