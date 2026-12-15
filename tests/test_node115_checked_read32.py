@@ -103,6 +103,27 @@ class CheckedRead32(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.model(1, 4, True, 36, p)
 
+    def test_model_payload_and_body_are_read_exactly(self):
+        class Word(int):
+            pass
+        p = bytes(range(32))
+        for args in ((Word(0), 7, 0, 32, p), (0, Word(7), 0, 32, p),
+                     (0, 7, 0, Word(32), p), (1, 4, Word(36), 32, p),
+                     (0, 7, 0, 32, list(range(32))),
+                     (0, 7, 0, 32, 'x' * 32),
+                     (0, 7, 0, 32, bytearray(p))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.model(*args)
+        self.assertEqual(subject.model(0, 7, 0, 32, p)['value'], p)
+        # Payload is unread on the short-input arm and the limit is
+        # unread off the mode-1 compare, exactly as before.
+        self.assertEqual(subject.model(0, 7, 0, 31, 'x')['tag'], 1)
+        self.assertEqual(subject.model(0, 4, Word(36), 32, p)['tag'], 0)
+        body = b''.join(bytes.fromhex(raw) for raw, _ in subject.OPS)
+        with self.assertRaises(ValueError):
+            subject.decode(bytearray(body))
+        self.assertEqual(len(subject.decode(body)), len(subject.OPS))
+
     def test_readme_counts_match_json(self):
         text = (PACKET / 'README.md').read_text()
         r = json.loads((PACKET / 'records.json').read_text())

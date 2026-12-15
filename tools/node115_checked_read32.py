@@ -42,6 +42,8 @@ OPS = [
 
 def decode(body):
     """Reject any unrecognized byte, operand, immediate, branch or extent."""
+    if type(body) is not bytes:
+        raise ValueError('body must be exact bytes')
     rows, pc = [], START
     for encoded, operation in OPS:
         expected = bytes.fromhex(encoded)
@@ -115,8 +117,7 @@ def scan_callers(data, text_offset):
 def model(mode, count, limit, remaining, payload):
     """Model observable writes, assuming nonoverlapping, valid native memory."""
     max64 = (1 << 64) - 1
-    if any(isinstance(v, bool) or not isinstance(v, int)
-           for v in (mode, count, remaining)):
+    if any(type(v) is not int for v in (mode, count, remaining)):
         raise ValueError('integer input required')
     # mode is a dword; count/limit/remaining are qwords. Limit is
     # validated/masked only where the mode-1 arm reads it, after
@@ -129,12 +130,14 @@ def model(mode, count, limit, remaining, payload):
         if count > max64 - 32:
             return {'tag': 1, 'error': 2, 'count': count, 'remaining': remaining}
         next_count = count + 32
-        if isinstance(limit, bool) or not isinstance(limit, int):
+        if type(limit) is not int:
             raise ValueError('integer input required')
         if next_count > limit & max64:
             return {'tag': 1, 'error': 2, 'count': next_count, 'remaining': remaining}
     if remaining < 32:
         return {'tag': 1, 'error': 0, 'missing': 32 - remaining, 'count': next_count, 'remaining': remaining}
+    if type(payload) is not bytes:
+        raise ValueError('readable payload must be exact bytes')
     if len(payload) < 32:
         raise ValueError('readable payload must contain 32 bytes')
     return {'tag': 0, 'value': payload[:32], 'count': next_count, 'remaining': remaining - 32, 'advance': 32}
