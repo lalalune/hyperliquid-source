@@ -1,6 +1,7 @@
 """Tests for tools/re009_indexed_artifact_content_115.py (node #115 IndexedArtifactContentSerde path)."""
 import hashlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -125,6 +126,44 @@ class IndexedArtifactContentTest(unittest.TestCase):
         self.assertEqual(tool.value_kind(0), 5)
         self.assertEqual(tool.value_kind((1 << 63) - 1), 5)
         self.assertEqual(struct.pack('<Q', tool.NONE_VALUE)[7], 0x80)
+
+
+
+class Re009IndexedArtifactContent115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're009_indexed_artifact_content_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, 4)
+        with self.assertRaises(ValueError):
+            tool.pattern(1, True)
+        with self.assertRaises(ValueError):
+            tool.arm_result(True, 'ok1')
+        with self.assertRaises(ValueError):
+            tool.r_ident(tool.NAMES[0], True)
+        with self.assertRaises(ValueError):
+            tool.r_ident('NodeMetadata', 1)
+        with self.assertRaises(ValueError):
+            tool.value_kind(True)
+        with self.assertRaises(ValueError):
+            tool.r_table_free(True)
+        with self.assertRaises(ValueError):
+            tool.norm('ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        self.assertEqual(tool.pattern(1, 4), b'(3>I')
+        self.assertEqual(tool.r_ident(tool.NAMES[0], 1), (('ok', 0), []))
+        self.assertEqual(tool.norm([(1, 2)]), [(1, 2)])
+        self.assertEqual(tool.value_kind(0), 5)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
