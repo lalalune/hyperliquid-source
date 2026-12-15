@@ -292,7 +292,10 @@ class ExactRecordTests(unittest.TestCase):
                 codec.uint_plan(500, **kw)
         for args, kw in (((5, True, 0), {}), ((5, 1.5, 0), {}), ((5, 64, -1), {}), ((5, 3, 3), dict(fail='x')),
                          ((5, 64, 0), dict(plan=lambda v: (None, [5]))), ((5, 64, 0), dict(plan=lambda v: (300, b'\x05'))),
-                         ((5, 64, 0), dict(plan=lambda v: (None, b'\x05\x06'))), ((5, 64, 0), dict(skip_reserve='x')),
+                         ((5, 64, 0), dict(plan=lambda v: (None, b'\x05\x06'))), ((5, 64, 0), dict(plan=lambda v: (0xcc, b'\x01\x02\x03'))),
+                         ((300, 64, 0), dict(plan=lambda v: (0xcd, b'\x01'))), ((5, 64, 0), dict(plan=lambda v: (0xcc, b'\x06'))),
+                         ((200, 64, 0), dict(plan=lambda v: (None, b'\xc8'))), ((5, 64, 0), dict(plan=lambda v: (0x99, b'\x05'))),
+                         ((5, 64, 0), dict(skip_reserve='x')),
                          ((5, 64, 0), dict(reserve_extra=True)), ((5, 64, 0), dict(reserve_extra=-1)),
                          ((5, 64, 0), dict(bogus_option=1))):
             with self.assertRaises(codec.Reject):

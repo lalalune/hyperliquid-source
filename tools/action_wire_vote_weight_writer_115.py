@@ -1289,6 +1289,11 @@ def recon_uint(v, value, fail=False, plan=uint_plan, **kw):
     if not payload or (mark is None and len(payload) != 1):
         raise Reject('integer payload is not an exact record')
     if mark is None:
+        if payload[0] >= 0x80 or payload[0] != value:
+            raise Reject('integer payload is not an exact record')
+    elif len(payload) != {0xcc: 1, 0xcd: 2, 0xce: 4, 0xcf: 8}.get(mark, -1) or int.from_bytes(payload, 'big') != value:
+        raise Reject('integer payload is not an exact record')
+    if mark is None:
         put(v, payload, fail, **kw)
         return (2).to_bytes(8, 'little') + bytes([0, payload[0]])
     put(v, bytes([mark]), fail, **kw)
