@@ -210,7 +210,76 @@ PANIC_MESSAGE = b'Hash table capacity overflow'
 FIXUP_VECTOR_VA = 0x454f80
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -221,16 +290,23 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_bytes(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _label, _entry in table.items():
+        _exact_str(_label, 'pin label'); _exact_tuple(_entry, 'pin entry')
+        _exact_int(_entry[0], 'pin site'); _exact_bytes(_entry[1], 'pin expected')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')
@@ -239,6 +315,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
+    data = _exact_data(data)
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
@@ -249,6 +326,7 @@ def _relocations(data):
 
 
 def _dynsym_names(data):
+    data = _exact_data(data)
     secs = sections(data)
     sym = next(s for s in secs if s['name'] == '.dynsym')
     strs = next(s for s in secs if s['name'] == '.dynstr')
@@ -262,6 +340,7 @@ def _dynsym_names(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     names = _dynsym_names(data)
     out = {}
@@ -284,6 +363,7 @@ def slot_bindings(data):
 
 
 def _text(data):
+    data = _exact_data(data)
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     return data[text['offset']:text['offset'] + text['size']], \
@@ -291,6 +371,10 @@ def _text(data):
 
 
 def direct_call_census(data, targets):
+    data = _exact_data(data)
+    _exact_tuple(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     raw, base = _text(data)
     found = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', raw):
@@ -305,6 +389,7 @@ def direct_call_census(data, targets):
 
 
 def slot_call_census(data, slot):
+    data = _exact_data(data); _exact_int(slot, 'slot')
     raw, base = _text(data)
     hits = []
     for m in re.finditer(rb'\xff[\x15\x25]', raw):
@@ -321,6 +406,7 @@ def capacity(buckets):
     """cap(B) as computed at 0x4742ac8..0x4742ae1 (and reused
     for the growth-left stores): (B & ~7) - (B >> 3), or the
     mask B-1 when the mask is below 8."""
+    _exact_int(buckets, 'buckets')
     mask = buckets - 1
     if mask < 8:
         return mask
@@ -330,6 +416,7 @@ def capacity(buckets):
 def buckets_for(requested):
     """New bucket count for a requested capacity, following
     0x4742afa..0x4742b91 including the divide-by-7 magic."""
+    _exact_int(requested, 'requested')
     if requested < 15:
         if requested < 4:
             return 4
@@ -349,6 +436,7 @@ def fnv1a_ff_empty():
 
 
 def analyze(data):
+    data = _exact_data(data)
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
     _pins(data, OWNER_PINS, 'map_grow')
@@ -577,6 +665,7 @@ def analyze(data):
 
 
 def _objdump(path, start, end):
+    _exact_pathonly(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -594,6 +683,7 @@ WINDOWS = [
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
