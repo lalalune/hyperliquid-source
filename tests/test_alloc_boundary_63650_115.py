@@ -153,6 +153,17 @@ def main():
     except ValueError:
         check("bool count rejected", True)
 
+    # 11. The initial result struct is 24 raw bytes: a list of
+    # ints or a string is not the struct, however long it is.
+    for bad_initial in ([0] * 24, "x" * 24, 24):
+        try:
+            alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                           lambda kind, args: NEW_PTR,
+                           initial=bad_initial)
+            check("non-bytes initial rejected", False)
+        except ValueError:
+            check("non-bytes initial rejected", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
