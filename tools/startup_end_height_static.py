@@ -21,9 +21,29 @@ PACKET = ROOT / 'research/work-items/RE-012-node115-startup-end-height'
 BOUNDS = [(0x595b1a0, 0x595b512), (0x2b41b70, 0x2b43283)]
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def reader(data):
+    data = _exact_data(data)
     secs = sections(data)
     def read(address, size):
+        _exact_int(address, 'address')
+        _exact_int(size, 'size')
         rows = [s for s in secs if s['type'] != 8 and s['address'] <= address and
                 address + size <= s['address'] + s['size']]
         if len(rows) != 1:
@@ -50,13 +70,24 @@ def parameters(data):
 
 def reduce_values(p, values):
     """Scalar unsigned selection relation; not target memory or helper emulation."""
-    if any(not 0 <= value < 1 << 64 for value in values):
+    if type(p) is not dict:
+        raise ValueError('parameters is not an exact dict')
+    if type(values) is not list:
+        raise ValueError('values is not an exact list')
+    if any(type(value) is not int or
+           not 0 <= value < 1 << 64 for value in values):
         raise ValueError('u64 candidate required')
     if not values:
+        # Empty reduction never reads the condition table.
         return None
     current = values[0]
-    condition = p['cmov_conditions'][0]
-    if len(set(p['cmov_conditions'])) != 1 or condition not in [0x46, 0x47]:
+    conditions = p['cmov_conditions']
+    if type(conditions) is not list:
+        raise ValueError('cmov_conditions is not an exact list')
+    for condition_value in conditions:
+        _exact_int(condition_value, 'cmov condition')
+    condition = conditions[0]
+    if len(set(conditions)) != 1 or condition not in [0x46, 0x47]:
         raise ValueError('unsupported measured selection condition')
     for value in values[1:]:
         select = current <= value if condition == 0x46 else current > value
@@ -66,6 +97,7 @@ def reduce_values(p, values):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if capstone.__version__ != '5.0.7':
         raise ValueError('Capstone 5.0.7 required')
     secs, read = reader(data)
