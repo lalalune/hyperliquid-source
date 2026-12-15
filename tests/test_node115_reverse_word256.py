@@ -5,6 +5,7 @@ import mmap
 from pathlib import Path
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -143,6 +144,36 @@ class BindTests(unittest.TestCase):
             (out / 'MANIFEST.sha256').write_text(manifest)
             with self.assertRaisesRegex(ValueError, 'whitelist'):
                 verifier.verify(out)
+
+
+
+class Node115ReverseWord256ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_reverse_word256.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        body = b"".join(bytes.fromhex(h) for h, _ in tool.OPS)
+        with self.assertRaises(ValueError):
+            tool.digest("x" * 64)
+        with self.assertRaises(ValueError):
+            tool.decode(bytearray(body))
+        with self.assertRaises(ValueError):
+            tool.model(1, "x" * 32)
+        with self.assertRaises(ValueError):
+            tool.model(1, list(range(32)))
+        with self.assertRaises(ValueError):
+            tool.direct_scan(b"\x00" * 64, [])
+        with self.assertRaises(ValueError):
+            tool.relocations(b"\x00" * 64, ())
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.model(1, bytes(range(32)))["slot"], bytes(range(31, -1, -1)))
+        self.assertEqual(len(tool.decode(body)), len(tool.OPS))
+        tool.validate_fde({"fde": tool.FDE, "cie": tool.CIE, "start": tool.START, "end": tool.END, "lsda": None})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
