@@ -305,7 +305,34 @@ def make_dir(case, cur, log, variant):
     return False, case["fret"]
 
 
+def _exact_case(case, fields, variants, variant):
+    """The case operands as the body reads them: a bytes path and exact
+    machine words. A str path read as relative (its first character is
+    not the byte 0x2f), True aliased the tag 1, a float tag sat in the
+    7..9 window, and exists="false" counted as an existing directory,
+    so a case the body could never be handed still produced a log."""
+    if variant is not None and variant not in variants:
+        raise ValueError(f"unknown variant {variant!r}")
+    if not isinstance(case, dict):
+        raise ValueError("case must be a dict of operands")
+    for field in fields:
+        if field not in case:
+            raise ValueError(f"case is missing {field!r}")
+        value = case[field]
+        if field == "path":
+            if type(value) is not bytes:
+                raise ValueError("path must be bytes")
+        elif type(value) is not int or not 0 <= value <= 0xFFFF_FFFF_FFFF_FFFF:
+            raise ValueError(f"{field} must be an exact machine word")
+    if "tag" in fields and case["tag"] > 0xFF:
+        raise ValueError("tag must be a byte")
+    if "exists" in fields and case["exists"] not in (0, 1):
+        raise ValueError("exists must be 0 or 1")
+
+
 def ensure_model(case, variant=None):
+    _exact_case(case, ("path", "tag", "b", "disc", "dir_ptr", "dir_len",
+                       "exists", "mk", "fret"), ENSURE_VARIANTS, variant)
     log = []
     path = case["path"]
     cur = normalise(case, path, log, variant)
@@ -316,6 +343,10 @@ def ensure_model(case, variant=None):
 
 
 def write_model(case, variant=None):
+    _exact_case(case, ("path", "tag", "b", "disc", "dir_ptr", "dir_len",
+                       "exists", "mk", "fret", "s1cap", "s2cap", "s2len",
+                       "tcap", "tlen", "s4", "wret", "s5", "clen"),
+                WRITE_VARIANTS, variant)
     log = []
     path = case["path"]
     log.append(("S1",))
