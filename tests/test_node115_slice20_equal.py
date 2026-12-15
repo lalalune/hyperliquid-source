@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -259,6 +260,42 @@ class Slice20EqualTests(unittest.TestCase):
             (packet / 'unexpected').write_bytes(b'')
             with self.assertRaisesRegex(ValueError, 'file whitelist'):
                 self.verifier.verify(packet, ROOT)
+
+
+
+class Node115Slice20EqualExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_slice20_equal.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        block = bytes(range(20))
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.encoded_json("x")
+        with self.assertRaises(ValueError):
+            tool.encoded_json({1: 2})
+        with self.assertRaises(ValueError):
+            tool.decode("\xc3", 0x1000)
+        with self.assertRaises(ValueError):
+            tool.decode(b"\xc3", True)
+        with self.assertRaises(ValueError):
+            tool.sequence_equal(["x" * 20], ["x" * 20])
+        with self.assertRaises(ValueError):
+            tool.sequence_equal((block,), (block,))
+        with self.assertRaises(ValueError):
+            tool.lane_mask("x" * 20, "x" * 20)
+        with self.assertRaises(ValueError):
+            tool.instruction_relation(["x" * 20], ["x" * 20])
+        with self.assertRaises(ValueError):
+            tool.control_flow("x")
+        self.assertEqual(tool.sequence_equal([block], [block]), 1)
+        self.assertEqual(tool.lane_mask(block, block), 0xffff)
+        self.assertEqual(tool.decode(b"\xc3", 0x1000)[0]["mnemonic"], "ret")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
