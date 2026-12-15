@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 SLUG = 'RE-001-node115-lu-opt-groups56-60-leaves'
@@ -187,6 +188,25 @@ def main():
     test_totals()
     print(f'{passed} passed, {failed} failed')
     return 0 if failed == 0 else 1
+
+
+
+class Node115LuOptGroups5660LeavesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_opt_groups56_60_leaves.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.find_root(123)
+        with self.assertRaises(ValueError):
+            tool.find_root(b'/tmp')
+        with self.assertRaises(ValueError):
+            tool.find_root(None)
+        self.assertIsNone(tool.find_root('/nonexistent-xyz'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
