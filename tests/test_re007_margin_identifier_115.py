@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -264,6 +265,42 @@ class PacketTest(unittest.TestCase):
         self.assertEqual(measure['negative_controls'], summary['negative_controls'])
         self.assertEqual(measure['negative_detected'], measure['negative_controls'])
         self.assertTrue(summary['reconstruction_matches_all'])
+
+
+
+class Re007MarginIdentifier115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're007_margin_identifier_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sx(255, True)
+        with self.assertRaises(ValueError):
+            tool.c2_bytes(True)
+        with self.assertRaises(ValueError):
+            tool.classify(b'x', 'x')
+        with self.assertRaises(ValueError):
+            tool.classify('normal', frozenset())
+        with self.assertRaises(ValueError):
+            tool.lossy_text('ab')
+        with self.assertRaises(ValueError):
+            tool.esc('ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.render('abc')
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        self.assertEqual(tool.u64(1), 1)
+        self.assertEqual(tool.classify(tool.NAMES[0], frozenset()), 0)
+        self.assertEqual(tool.lossy_text(b'ab'), (b'ab', False))
+        self.assertEqual(tool.esc(b'ab'), '6162')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
