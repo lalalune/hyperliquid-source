@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -154,6 +155,31 @@ def main():
 
     print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)))
     return 1 if fails else 0
+
+
+
+class Node115LuBintableinitCallerWalk10rspLocksub4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_walk_10rsp_locksub_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.enc_value(b'\x01\x00', 0, True)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame('x' * 100, 0x1000)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame(b'\x00' * 32, True)
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertEqual(tool.enc_value(b'\x01\x00', 0, 2), (1, 2))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
