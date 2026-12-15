@@ -90,5 +90,22 @@ class CursorScalarTests(unittest.TestCase):
             bind.require_target(addr, raw)
 
 
+
+class Node115CursorScalarExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.model(b'\x41', True, 1)
+        with self.assertRaises(ValueError):
+            tool.model(b'\x41', 0, 'false')
+        with self.assertRaises(ValueError):
+            tool.direct_target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.decode('body')
+        with self.assertRaises(ValueError):
+            tool.render([('a', 1)])
+        self.assertEqual(tool.model(b'\x41', 0, 1), (1, 0x41, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
