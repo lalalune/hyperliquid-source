@@ -28,13 +28,32 @@ def specification():
     return json.loads(raw)
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
 
 
 def parameters(data,a):
+    _exact_int(a,'branch')
     first,second=BRANCHES[a]
     for site,raw in [(first-11,'4c8b4af84c3b0a488d5208'),(second-13,'488b12483b164889f2488d7608')]:
         b=bytes.fromhex(raw)
@@ -44,6 +63,7 @@ def parameters(data,a):
 
 def obligations(capacity,head,count):
     """Logical pair obligations of the two observed spans, not a CPU model."""
+    _exact_int(capacity,'capacity');_exact_int(head,'head');_exact_int(count,'count')
     if not 0<=capacity<=((1<<63)-1)//8 or not 0<=count<=capacity or not (0<=head<capacity if capacity else head==0):
         raise ValueError('outside valid raw ring domain')
     if not count:return []
@@ -56,6 +76,7 @@ def obligations(capacity,head,count):
 
 
 def relation(op,left,right):
+    _exact_int(op,'op');_exact_int(left,'left');_exact_int(right,'right')
     if not 0<=left<=U64 or not 0<=right<=U64:raise ValueError('outside raw u64 content domain')
     if op==0x72:return left<right
     if op==0x76:return left<=right
@@ -66,10 +87,15 @@ def relation(op,left,right):
 
 
 def ordered(params,physical,head,count):
+    if type(params) is not list:raise ValueError('params is not an exact list')
+    if type(physical) is not list:raise ValueError('physical is not an exact list')
+    for value in params:_exact_int(value,'param')
+    for value in physical:_exact_int(value,'physical value')
     return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in obligations(len(physical),head,count))
 
 
 def analyze(data):
+    data=_exact_data(data)
     spec=specification();params={}
     for a,(first,second) in BRANCHES.items():
         p=parameters(data,a)
