@@ -121,5 +121,26 @@ class TestRem(unittest.TestCase):
         self.assertEqual(rc.returncode, 0, rc.stdout + rc.stderr)
 
 
+
+class Node115LuRemExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_rem.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'\x00' * 8192, True, 2)
+        with self.assertRaises(ValueError):
+            tool.read_at('x' * 8192, 0x1000, 2)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'\x00' * 8192, 0x1000, True)
+        self.assertEqual(tool.read_at(b'\x01\x02' + b'\x00' * 8190, 0x1000, 2), b'\x01\x02')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
