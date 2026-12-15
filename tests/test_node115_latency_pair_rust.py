@@ -41,3 +41,20 @@ class LatencyPairRustTests(unittest.TestCase):
             with mock.patch.object(subprocess,'check_output',side_effect=AssertionError('compiler called')):
                 with self.assertRaisesRegex(ValueError,'pinned node115 identity'):subject.build(bad,root/'rustc',root/'out')
             self.assertFalse((root/'out').exists())
+
+
+
+class Node115LatencyPairRustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.model(0, True, 0)
+        with self.assertRaises(ValueError):
+            tool.sha('x')
+        with self.assertRaises(ValueError):
+            tool.build(type('S', (str,), {})('x'), 'rustc', 'out')
+        self.assertEqual(tool.model(0, 0, 0), '0')
