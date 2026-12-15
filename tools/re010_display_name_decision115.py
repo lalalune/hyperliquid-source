@@ -39,6 +39,23 @@ WINDOWS = (
     ),
 )
 EXPECTED_VECTORS = 14
+U64_MAX = (1 << 64) - 1
+EXPECTED_ROWS = (
+    ("0", "0", "0", "empty", "14", "418", "erase"),
+    ("0", "1", "0", "empty", "14", "418", "erase"),
+    ("1", "0", "0", "too_short", "15", "227", "none"),
+    ("2", "0", "0", "too_short", "15", "227", "none"),
+    ("3", "0", "0", "unique", "14", "418", "upsert"),
+    ("3", "1", "0", "duplicate", "15", "228", "none"),
+    ("20", "0", "0", "unique", "14", "418", "upsert"),
+    ("20", "1", "0", "duplicate", "15", "228", "none"),
+    ("21", "0", "0", "too_long", "15", "226", "none"),
+    ("100", "0", "0", "too_long", "15", "226", "none"),
+    ("101", "0", "0", "wrapper_limit", "15", "344", "none"),
+    ("18446744073709551615", "0", "0", "wrapper_limit", "15", "344", "none"),
+    ("3", "0", "1", "prior_rejection", "15", "288", "none"),
+    ("101", "1", "1", "prior_rejection", "15", "288", "none"),
+)
 
 
 def _sha256(data: bytes) -> str:
@@ -46,6 +63,10 @@ def _sha256(data: bytes) -> str:
 
 
 def classify(length: int, duplicate: bool, blocked: bool) -> tuple[str, str, str, str]:
+    if type(length) is not int or not 0 <= length <= U64_MAX:
+        raise ValueError("length must be an exact u64")
+    if type(duplicate) is not bool or type(blocked) is not bool:
+        raise ValueError("predicates must be exact booleans")
     if blocked:
         return "prior_rejection", "15", "288", "none"
     if length >= 101:
@@ -62,6 +83,8 @@ def classify(length: int, duplicate: bool, blocked: bool) -> tuple[str, str, str
 
 
 def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str, int]:
+    if type(data) is not bytes:
+        raise ValueError("target image must be exact bytes")
     if len(data) != TARGET_SIZE:
         raise ValueError("wrong node115 size")
     if _sha256(data) != expected_sha256:
@@ -81,6 +104,8 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 
 def verify_windows(data: bytes) -> None:
+    if type(data) is not bytes:
+        raise ValueError("target image must be exact bytes")
     for label, offset, expected_hex in WINDOWS:
         expected = bytes.fromhex(expected_hex)
         if data[offset : offset + len(expected)] != expected:
@@ -88,6 +113,8 @@ def verify_windows(data: bytes) -> None:
 
 
 def verify_vectors(text: str) -> int:
+    if type(text) is not str:
+        raise ValueError("branch vectors must be exact text")
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != [
         "length",
@@ -100,8 +127,17 @@ def verify_vectors(text: str) -> int:
     ]:
         raise ValueError("wrong branch-vector columns")
     rows = 0
+    observed_rows = []
     for row in reader:
-        length = int(row["length"])
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"branch-vector mismatch: {row}")
+        observed_rows.append(tuple(row[name] for name in reader.fieldnames))
+        spelling = row["length"]
+        if not spelling.isascii() or not spelling.isdigit() or (
+            len(spelling) > 1 and spelling.startswith("0")
+        ):
+            raise ValueError(f"branch-vector mismatch: {row}")
+        length = int(spelling)
         if not 0 <= length < 1 << 64:
             raise ValueError(f"length outside u64: {length}")
         if row["duplicate"] not in ("0", "1") or row["prior_rejection"] not in ("0", "1"):
@@ -120,6 +156,8 @@ def verify_vectors(text: str) -> int:
         rows += 1
     if rows != EXPECTED_VECTORS:
         raise ValueError(f"wrong vector count: expected {EXPECTED_VECTORS}, got {rows}")
+    if tuple(observed_rows) != EXPECTED_ROWS:
+        raise ValueError("branch-vector mismatch: census is not the pinned rows")
     return rows
 
 
