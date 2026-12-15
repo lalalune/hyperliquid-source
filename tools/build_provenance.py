@@ -195,6 +195,15 @@ def derive(data):
         f.exact('dynamic.needed', [name(v, 'DT_NEEDED') for t, v in tags if t == 1], by_name['.dynamic']['offset'])
         flags = [v for t, v in tags if t == 30]
         flags1 = [v for t, v in tags if t == 0x6FFFFFFB]
+        # DT_FLAGS / DT_FLAGS_1 are singleton entries; reading only the
+        # first of a duplicate pair would silently drop DF_BIND_NOW /
+        # DF_1_BIND_NOW / DF_1_PIE carried by the second and publish the
+        # wrong bind_now / pie_flag as exact facts. Refuse the ambiguity,
+        # as derive() already does for duplicate section names.
+        if len(flags) > 1:
+            raise ValueError('Duplicate DT_FLAGS entry in .dynamic')
+        if len(flags1) > 1:
+            raise ValueError('Duplicate DT_FLAGS_1 entry in .dynamic')
         f.exact('dynamic.bind_now', any(t == 24 for t, _ in tags)  # DT_BIND_NOW
                 or bool(flags and flags[0] & 8) or bool(flags1 and flags1[0] & 1),
                 by_name['.dynamic']['offset'])

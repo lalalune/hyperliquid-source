@@ -185,6 +185,20 @@ class DeriveTests(unittest.TestCase):
         for tags in ([(30, 8), (0, 0)], [(0x6FFFFFFB, 1), (0, 0)], [(24, 0), (0, 0)]):
             self.assertIs(dynamic_facts(tags)['dynamic.bind_now'], True, tags)
 
+    def test_duplicate_dt_flags_rejected_instead_of_first_wins(self):
+        # DT_FLAGS is a singleton: with a second entry carrying DF_BIND_NOW,
+        # reading only the first would publish bind_now=False as an exact fact.
+        with self.assertRaisesRegex(ValueError, r'Duplicate DT_FLAGS entry'):
+            dynamic_facts([(30, 0), (30, 8), (0, 0)])
+
+    def test_duplicate_dt_flags_1_rejected_instead_of_first_wins(self):
+        # Same for DT_FLAGS_1: DF_1_BIND_NOW / DF_1_PIE in a second entry
+        # must not be silently dropped by the bind_now / pie_flag facts.
+        for second in (1, 0x08000000):
+            with self.subTest(second=second):
+                with self.assertRaisesRegex(ValueError, r'Duplicate DT_FLAGS_1 entry'):
+                    dynamic_facts([(0x6FFFFFFB, 0), (0x6FFFFFFB, second), (0, 0)])
+
     def test_non_elf_input_is_rejected(self):
         with self.assertRaises(ValueError):
             derive(b'not an elf' * 10)
