@@ -123,5 +123,33 @@ class BlockFillWritersPacketTests(unittest.TestCase):
                     packet.analyze(bytes(raw))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: packet.read(True, b'x', 1),
+                     lambda: packet.read(0, LyingBytes(b'x'), 1),
+                     lambda: packet.read(0, b'x', 1.0),
+                     lambda: packet.check(1, 'x'),
+                     lambda: packet.check(True, AliasStr('x')),
+                     lambda: packet.sha('x'),
+                     lambda: packet.owners(LyingBytes(b'x')),
+                     lambda: packet.check_pins('x'),
+                     lambda: packet.check_call(b'x', 0, True),
+                     lambda: packet.objdump_text(b'x', AliasStr('r')),
+                     lambda: packet.exports(b'x', b'r'),
+                     lambda: packet.rip_references(b'x', 1.0),
+                     lambda: packet.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(packet.sha(b''), hashlib.sha256(b'').hexdigest())
+        packet.check(True, 'ok')
+
+
 if __name__ == '__main__':
     unittest.main()
