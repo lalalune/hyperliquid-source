@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -215,6 +216,37 @@ class X5StoredPointerReadersPacketTests(unittest.TestCase):
             raw = (PACKET_DIR / name).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(), digest,
                              name)
+
+
+
+class PacketX5StoredPointerReadersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_x5_stored_pointer_readers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.va_offset([(0, 0, 16)], True)
+        with self.assertRaises(ValueError):
+            tool.section_of([{"type": 1, "flags": 0, "address": 0,
+                              "offset": 0, "size": 16, "name": ".text"}], True)
+        with self.assertRaises(ValueError):
+            tool.reg_root(123)
+        with self.assertRaises(ValueError):
+            tool.insn_text("x")
+        with self.assertRaises(ValueError):
+            tool.raw_direct_counts(b"", [{"type": 1, "flags": 0,
+                                          "address": 0, "offset": 0,
+                                          "size": 0, "name": ".text"}], "x")
+        self.assertEqual(tool.hx(0x2b41b70), "0x2b41b70")
+        self.assertEqual(tool.va_offset([(0x1000, 0x200, 0x100)], 0x1010), 0x210)
+        self.assertEqual(tool.reg_root("eax"), "rax")
+        self.assertEqual(tool.body_of([(0, 16), (16, 32)], 20), (16, 32))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
