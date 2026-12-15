@@ -108,10 +108,19 @@ def dynamic(data, by_name):
     else:
         raise ValueError('Missing DT_NULL terminator in .dynamic')
 
-    def name(value, context):
-        return dynamic_string(dstr, value, context)
+    # DT_STRSZ declares the dynamic string table's size; the section may
+    # carry bytes past it that no dynamic entry may reach.
+    strsz = [v for t, v in tags if t == 10]
+    if len(strsz) > 1:
+        raise ValueError('Duplicate DT_STRSZ in .dynamic')
+    if strsz and strsz[0] > len(dstr):
+        raise ValueError('DT_STRSZ exceeds .dynstr section')
+    table = dstr[:strsz[0]] if strsz else dstr
 
-    return tags, name
+    def name(value, context):
+        return dynamic_string(table, value, context)
+
+    return tags, name, table
 
 
 def has_gnu_property_note(data, secs):
@@ -191,7 +200,7 @@ def derive(data):
             f.exact(f'segment.{kinds[p_type]}', perms, note='program header')
 
     if '.dynamic' in by_name:
-        tags, name = dynamic(data, by_name)
+        tags, name, dstr = dynamic(data, by_name)
         f.exact('dynamic.needed', [name(v, 'DT_NEEDED') for t, v in tags if t == 1], by_name['.dynamic']['offset'])
         flags = [v for t, v in tags if t == 30]
         flags1 = [v for t, v in tags if t == 0x6FFFFFFB]
@@ -201,7 +210,7 @@ def derive(data):
         f.exact('dynamic.pie_flag', bool(flags1 and flags1[0] & 0x08000000), by_name['.dynamic']['offset'])
         f.exact('dynamic.runpath', [name(v, 'DT_RPATH' if t == 15 else 'DT_RUNPATH') for t, v in tags if t in (15, 29)],
                 by_name['.dynamic']['offset'])
-        names = section_bytes(data, by_name['.dynstr']).decode('ascii', 'replace').split('\0')
+        names = dstr.decode('ascii', 'replace').split('\0')
         f.exact('dynamic.hardening_imports', sorted({n for n in names if re.fullmatch(r'__stack_chk_fail|__[a-z]+_chk', n)}),
                 by_name['.dynstr']['offset'])
         versions = collections.defaultdict(list)
