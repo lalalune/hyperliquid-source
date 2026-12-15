@@ -280,6 +280,42 @@ def check_flag_width():
        "wrapper flag 0x100: 0.9*19 snapped down to 10")
 
 
+def check_exact_int_inputs():
+    # n, ref, scale and flag are exact native words: an int
+    # subclass overriding __and__ must not corrupt the width
+    # masks (n=100 masking to 0 changed the wrapper result
+    # 110 -> 1, flag=1 masking to 0 dropped the negation and
+    # the round-up, and scale=10 masking to 0 hit the
+    # faulting scale-0 guard). Bool flag/n spellings and a
+    # float flag refuse cleanly too.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+        __rand__ = __and__
+
+    eq(M.wrapper(0.1, 100, 0, 10), 110, "plain wrapper")
+    eq(M.wrapper(0.1, 100, 1, 10), 100, "plain flag wrapper")
+    raises(lambda: M.wrapper(0.1, EvilAnd(100), 0, 10),
+           TypeError, "int-subclass n refused")
+    raises(lambda: M.wrapper(0.1, 100, EvilAnd(1), 10),
+           TypeError, "int-subclass flag refused")
+    raises(lambda: M.wrapper(0.1, 100, True, 10),
+           TypeError, "bool flag refused")
+    raises(lambda: M.wrapper(0.1, 100, 1.0, 10),
+           TypeError, "float flag refused")
+    raises(lambda: M.round_to_scale(95, EvilAnd(10), 0),
+           TypeError, "int-subclass scale refused")
+    raises(lambda: M.round_to_scale(EvilAnd(95), 10, 0),
+           TypeError, "int-subclass ref refused")
+    raises(lambda: M.round_to_scale_spec(95, 10, EvilAnd(1)),
+           TypeError, "int-subclass flag refused in spec")
+    raises(lambda: M.reference_closed(EvilAnd(1), 0.1, 100),
+           TypeError, "int-subclass flag refused in closed form")
+    # Wide plain-int spellings still read at native width.
+    eq(M.wrapper(0.1, 2**64 + 100, 2**32, 10), 110,
+       "wide n and flag read at native width")
+
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
@@ -287,6 +323,7 @@ def main():
     check_reference(rng)
     check_final(rng)
     check_flag_width()
+    check_exact_int_inputs()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 
