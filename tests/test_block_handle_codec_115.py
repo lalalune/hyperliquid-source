@@ -145,6 +145,30 @@ def main():
     check(get_varint64(b"\x80" * 9 + b"\x03", 0, 10) == (1 << 63, 10),
           "leaf 10th byte bit0 set")
 
+    # Exact bytes-like only: subclasses that could lie about
+    # length/contents and non-bytes inputs refuse with TypeError.
+    class LyingBytes(bytes):
+        pass
+
+    class LyingBytearray(bytearray):
+        def __len__(self):
+            return 999
+
+    for bad in (LyingBytes(b"\x01\x02"), LyingBytearray(b"\x01\x02"),
+                [1, 2], "\\x01\\x02", 12, None):
+        for make in (lambda b=bad: get_varint64(b),
+                     lambda b=bad: block_handle_decode(b)):
+            try:
+                make()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError("inexact data accepted: %r" % (bad,))
+    check(block_handle_decode(bytearray(b"\x01\x02"))["ok"],
+          "exact bytearray decodes")
+    check(block_handle_decode(memoryview(b"\x01\x02"))["ok"],
+          "exact memoryview decodes")
+
     # Randomised round trips, including boundary magnitudes.
     rng = random.Random(0xB10C)
     edges = [0, 1, 0x7F, 0x80, 0x3FFF, 0x4000, (1 << 21) - 1, 1 << 21,
