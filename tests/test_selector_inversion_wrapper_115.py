@@ -173,6 +173,28 @@ def test_exact_integer_reads_refuse_malformed_values():
                                      source=(True, "x", None, 1.0)) == 1)
 
 
+def test_source_shape_and_selector_callable_refused():
+    class Lying(tuple):
+        pass
+
+    good = {"link": 0x1000, "source": (1, 8, 2, 8)}
+    for kwargs, oracle in (
+            (dict(good, source=[1, 8, 2, 8]), Capture(0)),
+            (dict(good, source=Lying((1, 8, 2, 8))), Capture(0)),
+            (dict(good, source=(1, 8, 2)), Capture(0)),
+            (good, None)):
+        try:
+            selector_inversion_wrapper(3, oracle, **kwargs)
+        except ValueError:
+            check("malformed source/selector refused", True)
+        else:
+            check("malformed source/selector refused", False)
+    # Zero index still reads neither source nor selector.
+    check("zero index ignores malformed source/selector",
+          selector_inversion_wrapper(0, None, link=None,
+                                     source=[1]) == 1)
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
@@ -182,6 +204,7 @@ def main():
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
     test_exact_integer_reads_refuse_malformed_values()
+    test_source_shape_and_selector_callable_refused()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0
