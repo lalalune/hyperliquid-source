@@ -1,3 +1,4 @@
+import os
 """Static and synthetic controls for the node 115 address-set packet."""
 
 import json
@@ -358,6 +359,32 @@ class AddressSetModels(unittest.TestCase):
             packet.probe_insert([1] * 16, [key] * 16, key, 0, 1)
         with self.assertRaises(ValueError):
             packet.probe_insert([129] + [255] * 15, [None] * 16, key, 0, 1)
+
+
+
+class Re21AddressSet115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_address_set115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.capacity(True)
+        with self.assertRaises(ValueError):
+            tool.hash20(bytes(20), True, 2)
+        with self.assertRaises(ValueError):
+            tool.new_bucket_count(True)
+        with self.assertRaises(ValueError):
+            tool.mark_rehash_control(True)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        self.assertEqual(tool.fold(3, 5), 15)
+        self.assertEqual(tool.capacity(7), 7)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
