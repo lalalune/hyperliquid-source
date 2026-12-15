@@ -7,6 +7,7 @@ import re
 import runpy
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -245,6 +246,47 @@ class RingSpanTests(unittest.TestCase):
                     (packet / 'records.json').write_text('{}\n')
                 with self.assertRaises(ValueError):
                     self.check_manifest(packet, ROOT)
+
+
+
+class Node115RingSpanExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_ring_span.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.reg(True, 64, 0)
+        with self.assertRaises(ValueError):
+            tool.reg(0, True, 0)
+        with self.assertRaises(ValueError):
+            tool.operand_text("reg")
+        with self.assertRaises(ValueError):
+            tool.operand_text({"target": True})
+        with self.assertRaises(ValueError):
+            tool.decode("\xc3", 0x1000)
+        with self.assertRaises(ValueError):
+            tool.decode(b"\xc3", True)
+        with self.assertRaises(ValueError):
+            tool.model((8, 4096, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.model([8, 4096, 2, 3], "x")
+        with self.assertRaises(ValueError):
+            tool.mapping((), 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.mapping([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.count_lines("ab")
+        with self.assertRaises(ValueError):
+            tool.manifest_text("ab")
+        self.assertEqual(tool.model([8, 4096, 2, 3]), [2, 4192, 4336, 4096, 4096, 0, 4336, 4096, 0])
+        self.assertEqual(tool.reg(0, 64, 0), {"reg": "rax", "width": 64})
+        self.assertEqual(tool.operand_text({"reg": "rax"}), "rax")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
