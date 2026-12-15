@@ -11,6 +11,7 @@ import json
 import re
 import struct
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -124,6 +125,32 @@ class TestManifest(unittest.TestCase):
         self.assertIn("records.json", listed)
         self.assertIn("../../../tools/node115_lu_miss.py", listed)
         self.assertIn("../../../tests/test_node115_lu_miss.py", listed)
+
+
+
+class Node115LuMissExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_miss.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.read_va(True, 1)
+        with self.assertRaises(ValueError):
+            tool.read_va(0x1000, True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.scan_targets(b'\xe8\x00\x00\x00\x00', True)
+        with self.assertRaises(ValueError):
+            tool.scan_targets('xx', 0xe8)
+        data = b'\xe8' + tool.struct.pack('<i', tool.TARGET - 0x1000 - 5)
+        self.assertEqual(tool.scan_targets(data, 0xe8), [0x1000])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
