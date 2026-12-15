@@ -13,6 +13,7 @@ Run: python3 tests/test_optiontypeinfo_slicetransform_115.py
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -482,6 +483,32 @@ def main():
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
+
+
+
+class OptiontypeinfoSlicetransform115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'optiontypeinfo_slicetransform_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class B(bytes):
+            pass
+        with self.assertRaises(ValueError):
+            tool._exact(5, "x", True)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._bytes(B(b"id"), "x")
+        with self.assertRaises(ValueError):
+            tool.status_from_message(4, B(b"a"), b"b")
+        with self.assertRaises(ValueError):
+            tool.build_record(True, 1, 1)
+        self.assertEqual(tool.build_record(0, 3, 1)["+0xac"], 3)
+        self.assertEqual(tool.manager(0), (tool.TYPEINFO, 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
