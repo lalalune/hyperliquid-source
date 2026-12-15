@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -150,6 +151,37 @@ class SecondStructureReadersTests(unittest.TestCase):
     def test_owner_body_mutation_rejected(self):
         with self.assertRaises(ValueError):
             subject.analyze(bytes(self.mutate(0x15acfa0)))
+
+
+
+class SecondStructureReadersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'second_structure_readers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._pin('ab', True, 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool._region(True)
+        with self.assertRaises(ValueError):
+            tool._access_kind(123)
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool.stack_census('ab')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool._region(tool.PHASE2_START), 'phase2')
+        self.assertEqual(tool._access_kind('lea rax, [rsp+0x90]'), 'address')
+        self.assertEqual(tool.parse_objdump(''), {})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
