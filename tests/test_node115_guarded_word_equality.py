@@ -277,5 +277,22 @@ class GuardedWordEqualityTests(unittest.TestCase):
                 self.verifier.verify(packet)
 
 
+
+class Node115GuardedWordEqualityExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model((0, 0, 0, 0, 0), [0, 0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.model([True, 0, 0, 0, 0], [0, 0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('x'), 'out')
+        self.assertEqual(tool.model([0, 0, 0, 0, 0], [0, 0, 0, 0, 0]), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
