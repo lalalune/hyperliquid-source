@@ -150,5 +150,40 @@ class ThresholdBindTests(unittest.TestCase):
         self.assertEqual(self.record['callees'],[])
         self.assertEqual(hashlib.sha256(bytes.fromhex(''.join(x['bytes'] for x in rows))).hexdigest(),bind.BODY_SHA)
 
+
+    def test_model_reads_tuples_exactly(self):
+        f = bind.model
+        a = (0, 0, 0)
+        class Triple(tuple):
+            pass
+        class Word(int):
+            pass
+        for bad in ([0, 0, 0], {0: 'a', 1: 'b', 2: 'c'}, b'\x00\x00\x00',
+                    (0, 0, 0, 999), Triple((0, 0, 0))):
+            with self.assertRaises(ValueError):
+                f(bad, a, 5, 0, 5)
+            with self.assertRaises(ValueError):
+                f(a, bad, 5, 0, 5)
+        with self.assertRaises(ValueError):
+            f((Word(0), 0, 0), a, 5, 0, 5)
+        with self.assertRaises(ValueError):
+            f(a, a, Word(5), 0, 5)
+        self.assertEqual(f(a, a, 5, 0, 5), 2)
+
+    def test_decode_and_call_read_bytes_exactly(self):
+        off = bind.TEXT_OFFSET + bind.START - bind.TEXT_START
+        body = bytes(self.data[off:off+bind.END-bind.START])
+        self.assertEqual(len(bind.decode(body)), len(bind.SEQUENCE))
+        for bad in (bytearray(body), list(body)):
+            with self.assertRaises(ValueError):
+                bind.decode(bad)
+        site = bind.CALLERS[0]
+        raw = bytes(self.data[site-0x1000:site-0x1000+5])
+        self.assertEqual(bind.check_call(site, raw)['target'], bind.START)
+        for bad in (bytearray(raw), list(raw)):
+            with self.assertRaises(ValueError):
+                bind.check_call(site, bad)
+
+
 if __name__ == '__main__':
     unittest.main()
