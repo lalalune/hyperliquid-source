@@ -136,5 +136,43 @@ class FeeSchedulePostTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        cert = {'map_sum': {'start': -0.0, 'fail_if': 'sum ja 1.0'},
+                'discount_range': {'fail_if': ['value ja 1.0', '0.0 ja value']},
+                'cross_range': {'fail_if': ['0.0 ja x', 'x ja 0.001'],
+                                'positive_test': 'continue if x ja 0.0',
+                                'positive_minimum': 'continue if 0.0001 jbe x, else fail'},
+                'add_range': {'fail_if': ['|x| ja 0.001'],
+                              'positive_test': 'continue if x ja 0.0',
+                              'positive_minimum': 'continue if 0.0001 jbe x, else fail'}}
+        slices = {i: [0.0005] for i in (1, 2, 3, 4, 5, 6)}
+        for make in (lambda: subject.rip_f64(LyingBytes(b'x'), 0, 8),
+                     lambda: subject.rip_f64(b'x', True, 8),
+                     lambda: subject.jcc(b'x', 1.0),
+                     lambda: subject.map_sum(LyingBytes(b'x')),
+                     lambda: subject.taken(AliasStr('ja'), 1.0, 0.0),
+                     lambda: subject.taken('ja', 1, 0.0),
+                     lambda: subject.taken('ja', True, 0.0),
+                     lambda: subject.cross_ok(AliasDict(cert), 0.0005),
+                     lambda: subject.cross_ok(cert, 1),
+                     lambda: subject.add_ok(cert, True),
+                     lambda: subject.post_passes(cert, AliasDict(slices), [0.25], 0.1),
+                     lambda: subject.post_passes(cert, {1: (0.0005,)}, [0.25], 0.1),
+                     lambda: subject.post_passes(cert, slices, (0.25,), 0.1),
+                     lambda: subject.post_passes(cert, slices, [1], 0.1),
+                     lambda: subject.post_passes(cert, slices, [0.25], 1),
+                     lambda: subject.post_passes(cert, slices, [0.25], 0.1, [True, True]),
+                     lambda: subject.post_passes(cert, slices, [0.25], 0.1, (1, True)),
+                     lambda: subject.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertTrue(subject.cross_ok(cert, 0.0005))
+        self.assertTrue(subject.add_ok(cert, -0.0005))
+        self.assertTrue(subject.post_passes(cert, slices, [0.25, 0.5], 0.1))
+
 if __name__ == '__main__':
     unittest.main()
