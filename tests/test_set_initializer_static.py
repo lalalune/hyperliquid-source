@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -145,6 +146,30 @@ class SetInitializerTests(unittest.TestCase):
     def test_packet_records_match(self):
         committed = json.loads((PACKET / 'records.json').read_text())
         self.assertEqual(committed, self.report)
+
+
+
+class SetInitializerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'set_initializer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._pin('ab', True, 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool.buckets_to_capacity(True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.buckets_to_capacity(10), 9)
+        self.assertEqual(tool.first_init_trace()['new_buckets'], 4)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
