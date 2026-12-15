@@ -64,12 +64,116 @@ EIP712_TYPE = ('HyperliquidTransaction:SendToEvmWithData('
                'string address_encoding,uint32 destination_chain_id,uint64 gas_limit,bytes data,uint64 nonce)')
 
 
+class EvidenceError(ValueError):
+    """A record spelling the #115 index model cannot hold."""
+
+
+def _exact_int(value, label, *, minimum=None, maximum=None):
+    if type(value) is not int:
+        raise EvidenceError(f'{label} must be an exact integer, got {value!r}')
+    if minimum is not None and value < minimum:
+        raise EvidenceError(f'{label} must be at least {minimum}, got {value!r}')
+    if maximum is not None and value > maximum:
+        raise EvidenceError(f'{label} must be at most {maximum}, got {value!r}')
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise EvidenceError(f'{label} must be an exact bool, got {value!r}')
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{label} must be exact bytes, got {value!r}')
+    return value
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise EvidenceError(f'{label} must be an exact string, got {value!r}')
+    return value
+
+
+def _exact_digest(value, label):
+    if value is None:
+        return None
+    _exact_str(value, label)
+    if len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+        raise EvidenceError(f'{label} must be a lowercase SHA-256 hex digest, got {value!r}')
+    return value
+
+
+def _section_snapshot(section, label='section record'):
+    if type(section) is not dict:
+        raise EvidenceError(f'{label} must be an exact record, got {section!r}')
+    for key in ('name', 'type', 'address', 'size', 'offset'):
+        if key not in section:
+            raise EvidenceError(f'{label} lacks the {key!r} field: {section!r}')
+    return {
+        'name': _exact_str(section['name'], f'{label} name'),
+        'type': _exact_int(section['type'], f'{label} type', minimum=0),
+        'address': _exact_int(section['address'], f'{label} address', minimum=0),
+        'size': _exact_int(section['size'], f'{label} size', minimum=0),
+        'offset': _exact_int(section['offset'], f'{label} offset', minimum=0),
+    }
+
+
+def _sections_snapshot(secs):
+    if type(secs) is not list:
+        raise EvidenceError(f'section records must be an exact list, got {secs!r}')
+    return [_section_snapshot(s, f'section record {i}') for i, s in enumerate(secs)]
+
+
+def _file_backed_section(snapshots, name):
+    candidates = [s for s in snapshots if s['name'] == name and s['type'] != 8]
+    if len(candidates) != 1:
+        raise EvidenceError(
+            f'expected exactly one file-backed {name} section record, got {len(candidates)}')
+    return candidates[0]
+
+
+def _fde_snapshot(pair):
+    if type(pair) not in (list, tuple) or len(pair) != 2:
+        raise EvidenceError(f'FDE records must be an exact pair, got {pair!r}')
+    rows = pair[1]
+    if type(rows) is not list:
+        raise EvidenceError(f'FDE records must be an exact list, got {rows!r}')
+    fdes = {}
+    for i, row in enumerate(rows):
+        if type(row) is not dict:
+            raise EvidenceError(f'FDE record {i} must be an exact record, got {row!r}')
+        for key in ('start', 'end'):
+            if key not in row:
+                raise EvidenceError(f'FDE record {i} lacks the {key!r} field: {row!r}')
+        start = _exact_int(row['start'], f'FDE record {i} start', minimum=0)
+        end = _exact_int(row['end'], f'FDE record {i} end', minimum=0)
+        if end <= start:
+            raise EvidenceError(f'FDE record {i} end must exceed its start: {row!r}')
+        if start in fdes:
+            raise EvidenceError(f'duplicate FDE record for start {start:#x}')
+        fdes[start] = end
+    return fdes
+
+
+def _tsv_rows(text, label):
+    _exact_str(text, label)
+    return [line.split('\t') for line in text.splitlines()]
+
+
 def require(condition, message):
+    _exact_bool(condition, 'require condition')
+    _exact_str(message, 'require message')
     if not condition:
         raise ValueError(message)
 
 
 def read_at(data, section, va, size):
+    data = _exact_bytes(data, 'data')
+    section = _section_snapshot(section)
+    va = _exact_int(va, 'va', minimum=0)
+    size = _exact_int(size, 'size', minimum=0)
     require(section['address'] <= va and va + size <= section['address'] + section['size'],
             f'{va:#x}: span is outside {section["name"]}')
     offset = section['offset'] + va - section['address']
@@ -78,14 +182,17 @@ def read_at(data, section, va, size):
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
+    data = _exact_bytes(data, 'data')
+    expected_digest = _exact_digest(expected_digest, 'expected_digest')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,
                 f'target size/SHA-256 mismatch: size={len(data)}, sha256={digest}')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text' and s['type'] != 8)
-    rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
-    fdes = {fde['start']: fde['end'] for _, rows in [eh_frame_records(data, secs)] for fde in rows}
+    snapshots = _sections_snapshot(secs)
+    text = _file_backed_section(snapshots, '.text')
+    rodata = _file_backed_section(snapshots, '.rodata')
+    fdes = _fde_snapshot(eh_frame_records(data, secs))
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')
@@ -102,14 +209,20 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         literal_evidence[hex(va)] = raw.decode('ascii')
 
     schema_path = ROOT / 'research/work-items/action-wire-typed-data-structs-115/eip712.tsv'
-    schema_rows = [line.split('\t') for line in schema_path.read_text(encoding='utf-8').splitlines()]
-    require(any(len(row) >= 2 and row[0] == '0x44290c0' and row[1] == EIP712_TYPE
-                for row in schema_rows), 'existing typed-data evidence lacks the exact d1 builder schema')
+    schema_rows = _tsv_rows(schema_path.read_text(encoding='utf-8'), 'typed-data schema evidence')
+    schema_matches = [row for row in schema_rows
+                      if len(row) >= 2 and row[0] == '0x44290c0' and row[1] == EIP712_TYPE]
+    if len(schema_matches) > 1:
+        raise EvidenceError('typed-data schema evidence carries duplicate d1 builder schema rows')
+    require(len(schema_matches) == 1, 'existing typed-data evidence lacks the exact d1 builder schema')
     arms_path = ROOT / 'research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv'
-    arm_rows = [line.split('\t') for line in arms_path.read_text(encoding='utf-8').splitlines()]
-    require(any(len(row) == 11 and row[0] == '0x2bce570' and row[1] == '75'
-                and row[4] == 'SendToEvmWithData' and row[9] == '0x240eef0'
-                for row in arm_rows), 'existing action serializer evidence lacks the d1 payload serializer binding')
+    arm_rows = _tsv_rows(arms_path.read_text(encoding='utf-8'), 'action serializer evidence')
+    arm_matches = [row for row in arm_rows
+                   if len(row) == 11 and row[0] == '0x2bce570' and row[1] == '75'
+                   and row[4] == 'SendToEvmWithData' and row[9] == '0x240eef0']
+    if len(arm_matches) > 1:
+        raise EvidenceError('action serializer evidence carries duplicate d1 payload serializer rows')
+    require(len(arm_matches) == 1, 'existing action serializer evidence lacks the d1 payload serializer binding')
 
     return {
         'target': {'release': 115, 'size': len(data), 'sha256': digest,
