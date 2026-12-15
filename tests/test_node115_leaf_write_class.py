@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = "RE-001-node115-lu-leaf-write-class"
@@ -158,6 +159,26 @@ class TestLeafWriteClass(unittest.TestCase):
         r = subprocess.run([sys.executable, TOOL], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("ALL CHECKS PASSED", r.stdout)
+
+
+
+class Node115LeafWriteClassExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'leaf_write_class_exact', Path(__file__).resolve().parents[1] / 'tools' / 'node115_leaf_write_class.py')
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        self.assertIsNone(tool.parse_hex(True))
+        with self.assertRaises(ValueError):
+            tool.strip_header(b'x')
+        with self.assertRaises(ValueError):
+            tool.rel32_target(bytes(32), True)
+        with self.assertRaises(ValueError):
+            tool.strict_count(type('S', (str,), {})('x'))
+        self.assertEqual(tool.parse_hex('10'), 16)
 
 
 if __name__ == "__main__":
