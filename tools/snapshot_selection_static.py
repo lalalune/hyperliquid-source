@@ -27,13 +27,32 @@ def specification():
     return json.loads(raw)
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
 
 
 def parameters(data,a):
+    data=_exact_data(data);_exact_int(a,'a')
     if a not in MAINS:raise ValueError('outside measured selector bodies')
     for site,raw in [(a+0x1f,'48f7d8'),(a+0x22,'0f'),(a+0x478,'4883f8'),(a+0x43b,'48837c2440')]:
         value=bytes.fromhex(raw)
@@ -49,6 +68,8 @@ def parameters(data,a):
 
 def local_route(p,word,count):
     """Abstract branch predicate for valid raw words; not an instruction emulator."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    _exact_int(word,'word');_exact_int(count,'count')
     if not 0<=word<=U64 or not 0<=count<=U64:raise ValueError('outside raw u64 domain')
     overflow=word==1<<63  # exact 64-bit NEG overflow condition
     if p['condition']==0x81:explicit=not overflow
@@ -59,6 +80,7 @@ def local_route(p,word,count):
 
 
 def exit_helper_parameters(data):
+    data=_exact_data(data)
     for va,raw in [(0x2308124,'0fb707'),(0x2308127,'3d'),(0x230815c,'3d'),(0x2308163,'05'),(0x2308168,'83f8')]:
         b=bytes.fromhex(raw)
         if read(data,va,len(b))[1]!=b:raise ValueError('exit helper opcode changed')
@@ -69,6 +91,8 @@ def exit_helper_parameters(data):
 
 
 def exit_helper_projection(p,tag):
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    _exact_int(tag,'tag')
     if not 0<=tag<=0xffff:raise ValueError('outside raw u16 tag domain')
     if p['lower']<tag<=p['upper'] and ((tag+p['bias'])&0xffffffff)>p['table_last']:
         return 'return-without-internal-call'
@@ -76,6 +100,7 @@ def exit_helper_projection(p,tag):
 
 
 def analyze(data):
+    data=_exact_data(data)
     spec=specification();params={}
     helper=exit_helper_parameters(data)
     if helper!={'lower':239,'upper':351,'bias':-240,'table_last':25}:
@@ -138,6 +163,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:raise ValueError('expected pinned node115')
     report=analyze(data);spec=specification();output.mkdir(parents=True,exist_ok=True);frame_lines=[]
