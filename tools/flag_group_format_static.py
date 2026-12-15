@@ -53,7 +53,64 @@ LIMITS=('Format consumer 0x141e3a0 only: the tagged third argument (odd is an in
  'or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -62,6 +119,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     target_hits=[]
@@ -73,6 +131,7 @@ def relocations(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     by_offset,_=relocations(data)
     expected={SLOT_SELF:CONSUMER,SLOT_WRITE:WRITE_TARGET,SLOT_ALLOC:ALLOC_TARGET,
               SLOT_ERR:ERR_TARGET,SLOT_PANIC:PANIC_TARGET,SLOT_DEALLOC:DEALLOC_TARGET}
@@ -85,6 +144,7 @@ def slot_bindings(data):
 
 
 def vtable_words(data):
+    data = _exact_data(data)
     by_offset,_=relocations(data)
     words=[]
     for i in range(6):
@@ -108,6 +168,7 @@ def scan_template(stream):
     placeholder tag that adds nothing, sets the flag iff the literal
     length so far is zero, and skips ((b&1)<<2)|(b&2) plus 2 per set
     bit among b&4 and b&8."""
+    _exact_bytes(stream, 'stream')
     if not stream or stream[0]==0:
         return (0,False,1)
     literal=0;flag=False;i=0
@@ -134,6 +195,7 @@ def scan_capacity(literal,flag):
     seen at literal length zero and the literal length is below 16,
     otherwise twice the literal length; a literal length at or above
     2**63 takes the reserve-error path instead (None)."""
+    _exact_int(literal, 'literal'); _exact_bool(flag, 'flag')
     if flag and literal<16:
         return 0
     if literal>=2**63:
@@ -145,12 +207,14 @@ def rdx_path(rdx):
     """The third argument is a tagged word: odd carries an inline length
     (rdx >> 1, used as the capacity verbatim); even is an arguments-block
     pointer and selects the template scan."""
+    _exact_int(rdx, 'rdx')
     if rdx&1:
         return ('inline_length',rdx>>1)
     return ('scan',None)
 
 
 def address_as_data_count(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',CONSUMER);count=0;index=data.find(needle)
     while index!=-1:
@@ -161,6 +225,12 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
+    data = _exact_data(data)
+    if type(fdes) is not list:
+        raise ValueError('fdes is not an exact list')
+    for _f in fdes:
+        _exact_dict(_f, 'fde')
+        _exact_int(_f['start'], 'fde start'); _exact_int(_f['end'], 'fde end')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     ff15=[];index=body.find(b'\xff\x15')
@@ -192,20 +262,24 @@ def slot_call_census(data,fdes):
 
 
 def _pin(body,base,va,hexbytes,what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'format consumer {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
 
 
 def consumer_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['format_consumer']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -427,6 +501,7 @@ def consumer_trace(data):
 
 
 def template_records(data):
+    data = _exact_data(data)
     out=[]
     for va in TEMPLATES:
         _,window=read(data,va,8192)
@@ -442,6 +517,7 @@ def template_records(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     by_offset,target_hits=relocations(data)
     if target_hits!=[SLOT_SELF]:
@@ -498,6 +574,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
