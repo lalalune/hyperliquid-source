@@ -212,6 +212,50 @@ def main():
 
     expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
     check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
+    # Exact shapes at the point of use: an int subclass masks
+    # through its own __and__, and a context mutated after
+    # construction must not alias the fields the gate reads.
+    class _Sub(int):
+        def __and__(self, other):
+            return 0
+
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), _Sub(10), 1, make_context(8)), (ValueError,),
+        "int-subclass value raises")
+    expect_raises(lambda: divisor_for(_Sub(8)), (ValueError,),
+        "int-subclass class byte raises")
+    for mutate, label in (
+            (lambda c: setattr(c, "count", True), "bool count raises"),
+            (lambda c: setattr(c, "elements", "abcd"),
+             "string elements raise"),
+            (lambda c: c.elements.__setitem__(1, True),
+             "bool element raises"),
+            (lambda c: setattr(c, "bound", "100"), "string bound raises"),
+            (lambda c: setattr(c, "record_area", [8] * 4096),
+             "list record_area raises")):
+        ctx = make_context(8)
+        mutate(ctx)
+        out = fresh_out()
+        expect_raises(lambda: pow10_divisibility_gate(out, 10, 1, ctx),
+                      (ValueError, TypeError), label)
+        check(struct.unpack_from("<H", out, 0)[0] == 0xBBBB,
+              label + " before any write")
+    # Unread arms stay unread: the index exit fires before the
+    # array/bound/record fields are consulted, and the bound exit
+    # fires before the record table is read.
+    ctx = make_context(8)
+    ctx.elements = "abcd"
+    ctx.bound = "100"
+    ctx.record_area = [8] * 4096
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), 10, 4, ctx), (IndexPanic,),
+        "index exit precedes malformed unread fields")
+    ctx = make_context(8, element=100, bound=100)
+    ctx.record_area = [8] * 4096
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), 10, 1, ctx), (BoundPanic,),
+        "bound exit precedes malformed record table")
+
     print("%d checks pass" % CHECKS[0])
 
 
