@@ -89,7 +89,7 @@ def _exact_bytes(value, what):
 
 
 def _spec_snapshot(sp):
-    if not isinstance(sp, Spec):
+    if type(sp) is not Spec:
         raise Reject('reader spec is not an exact record')
     if type(sp.ws) is not frozenset or any(type(c) is not int or not 0 <= c <= 255 for c in sp.ws):
         raise Reject('whitespace set is not an exact record')
@@ -804,6 +804,64 @@ def build(data, step=8):
                 range=range_rows, summary=summary)
 
 
+def _json_exact(value, what):
+    if type(value) in (str, int, bool):
+        return value
+    if type(value) is list:
+        for item in value:
+            _json_exact(item, what)
+        return value
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise Reject('%s key is not an exact record' % what)
+            _json_exact(item, what)
+        return value
+    raise Reject('%s is not an exact record' % what)
+
+
+def _result_snapshot(result):
+    functions = result['functions']
+    if type(functions) not in (list, tuple) or not functions:
+        raise Reject('function table is not an exact record')
+    keys = None
+    for row in functions:
+        if type(row) is not dict or not row:
+            raise Reject('function row is not an exact record')
+        if any(type(key) is not str for key in row):
+            raise Reject('function key is not an exact record')
+        if keys is None:
+            keys = set(row)
+        elif set(row) != keys:
+            raise Reject('function row is not an exact record')
+        for cell in row.values():
+            if type(cell) not in (str, int):
+                raise Reject('function cell is not an exact record')
+    summary = result['summary']
+    if type(summary) is not dict:
+        raise Reject('summary is not an exact record')
+    for key in ('cases', 'negative_controls', 'negative_detected'):
+        if key not in summary:
+            raise Reject('summary record misses %s' % key)
+        _exact_int(summary[key], 0, base.MASK, 'summary %s' % key)
+    _json_exact(summary, 'summary')
+    cases = result['cases']
+    if type(cases) not in (list, tuple) or any(type(case) is not str for case in cases):
+        raise Reject('case table is not an exact record')
+    census = result['census']
+    if type(census) not in (list, tuple):
+        raise Reject('census is not an exact record')
+    for row in census:
+        if type(row) not in (list, tuple) or len(row) != 5:
+            raise Reject('census row is not an exact record')
+        for address in row[:3]:
+            _exact_int(address, 0, base.MASK, 'census address')
+        for cell in row[3:]:
+            if type(cell) not in (str, int):
+                raise Reject('census cell is not an exact record')
+    return result
+
+
 def render(result):
     if type(result) is not dict:
         raise Reject('result is not an exact record')
@@ -811,6 +869,7 @@ def render(result):
                 'outcomes', 'negatives', 'damage', 'range', 'summary'):
         if key not in result:
             raise Reject('result record misses %s' % key)
+    _result_snapshot(result)
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']

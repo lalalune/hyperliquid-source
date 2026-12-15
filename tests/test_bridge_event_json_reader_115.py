@@ -301,6 +301,10 @@ class ExactRecordTests(unittest.TestCase):
         for bad in (lambda t, n: 99, lambda t, n: True, lambda t, n: -1, lambda t, n: 1.5):
             with self.assertRaises(codec.Reject):
                 codec.recon('value', b'"Deposit"', 0, self.POOL, codec.Spec(classifier=bad, expected=0))
+        class _SubSpec(codec.Spec):
+            pass
+        with self.assertRaises(codec.Reject):
+            _SubSpec(expected=0)
 
     def test_case_and_stub_records(self):
         self.assertTrue(codec.case_inputs('value'))
@@ -338,6 +342,22 @@ class ExactRecordTests(unittest.TestCase):
             codec.utf8_ok('abc')
         with self.assertRaises(codec.Reject):
             codec.render({})
+        minimal = dict(functions=[dict(entry='0x1', kind='reader')], instructions=[], literals=[], callees=[],
+                       census=[(1, 2, 3, 4, 'lsda')], cases=['f\t0x0\t0\t0\t0\t0\t0\t-\tok'], paths=[],
+                       outcomes=[], negatives=[], damage=[], range=[],
+                       summary=dict(cases=1, negative_controls=0, negative_detected=0))
+        self.assertIn('summary.json', codec.render(minimal))
+        for bad in (dict(minimal, functions=[]),
+                    dict(minimal, functions=[dict(entry='0x1'), dict(kind='reader')]),
+                    dict(minimal, functions=[dict(entry=b'0x1')]),
+                    dict(minimal, summary=dict(cases=True, negative_controls=0, negative_detected=0)),
+                    dict(minimal, summary=dict(cases=1, negative_controls=0, negative_detected=0, sha=b'x')),
+                    dict(minimal, summary=dict(cases=1, negative_controls=0)),
+                    dict(minimal, cases=[b'x']),
+                    dict(minimal, census=[(1, 2, 3)]),
+                    dict(minimal, census=[('1', 2, 3, 4, 'lsda')])):
+            with self.assertRaises(codec.Reject):
+                codec.render(bad)
         with self.assertRaises(codec.Reject):
             codec.build('not bytes')
         with self.assertRaises(codec.Reject):
