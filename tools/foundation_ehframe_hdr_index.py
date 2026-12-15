@@ -82,6 +82,12 @@ def sleb(buf, pos):
 
 
 def encoded(buf, pos, enc, field_va, section_va):
+    if enc & 0x80:
+        # DW_EH_PE_indirect: the stored value is the address of the real
+        # pointer, not the pointer itself. This checker has no VA-to-file
+        # mapping for that target, so refuse instead of silently deriving
+        # the slot address as if it were the value.
+        raise AssertionError("unsupported DW_EH_PE indirect encoding in 0x%02x" % enc)
     fmt = enc & 0x0F
     base = enc & 0x70
     if fmt == 0x00:

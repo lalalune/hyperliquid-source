@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,28 @@ class EhFrameHdrIndexTests(unittest.TestCase):
                     with self.assertRaises(AssertionError, msg=name):
                         subject.check_excerpts(self.derived)
                     path.write_bytes(saved)
+
+
+class EncodedIndirectTest(unittest.TestCase):
+    """DW_EH_PE_indirect (0x80) must not decode as a direct value.
+
+    These cases need no pinned binary: encoded() is a pure decoder.
+    """
+
+    def test_direct_pcrel_sdata4_still_decodes(self):
+        buf = struct.pack('<i', 0x100)
+        self.assertEqual(subject.encoded(buf, 0, 0x1B, 0x1000, 0), (0x1100, 4))
+
+    def test_indirect_encodings_are_rejected_not_decoded_directly(self):
+        # 0x9B = indirect|pcrel|sdata4, 0x83 = indirect|absptr|udata4,
+        # 0xB0 = indirect|datarel|absptr: in each case the stored bytes
+        # address a pointer slot, so returning them as the value would
+        # derive a wrong eh_frame pointer / FDE start.
+        for enc, buf in ((0x9B, struct.pack('<i', 0x100)),
+                         (0x83, struct.pack('<I', 0x5000)),
+                         (0xB0, struct.pack('<Q', 0x5000))):
+            with self.assertRaisesRegex(AssertionError, 'indirect', msg=hex(enc)):
+                subject.encoded(buf, 0, enc, 0x1000, 0)
 
 
 if __name__ == '__main__':
