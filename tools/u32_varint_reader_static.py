@@ -57,7 +57,52 @@ LIMITS = (
  'No Rust reconstruction is included or claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -68,11 +113,13 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -82,12 +129,14 @@ def relocations(data):
 
 
 def pin(body, rel, expected, message):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_bytes(expected, 'expected'); _exact_str(message, 'message')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 
 
 def copy_semantics(data, role, base, table_va):
     """Validate the shared relative layout of one fast-path copy."""
+    data = _exact_data(data); _exact_str(role, 'role'); _exact_int(base, 'base'); _exact_int(table_va, 'table_va')
     _, body = read(data, base, OWNERS[role][1] - base)
     pins = [
      (0x00, '53', 'copy entry'),
@@ -162,6 +211,7 @@ def copy_semantics(data, role, base, table_va):
 
 
 def slow_semantics(data):
+    data = _exact_data(data)
     _, body = read(data, SLOW, OWNERS['slow_path'][1] - SLOW)
     pins = [
      (0x000, '53', 'slow entry'),
@@ -225,6 +275,7 @@ def slow_semantics(data):
 
 
 def fast_marker_outcome(marker):
+    _exact_u8(marker, 'marker')
     if marker < 251:
         return {'outcome': 'value', 'payload': 'marker itself',
                 'consumed': 1}
@@ -240,6 +291,9 @@ def fast_marker_outcome(marker):
 
 def slow_outcome(marker, total):
     """total is the remaining byte count including the marker byte."""
+    _exact_u8(marker, 'marker'); _exact_int(total, 'total')
+    if total < 0:
+        raise ValueError('total is not a recorded remaining count')
     if total == 0:
         return {'outcome': 'need', 'additional': 1, 'consumed': 0}
     if marker < 251:
@@ -259,6 +313,7 @@ def slow_outcome(marker, total):
 
 def census(data):
     """Direct E8 call sites and rip-relative references to the slow slot."""
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
@@ -329,6 +384,7 @@ REQUIRED_STARTS = {
 
 
 def analyze(data):
+    data = _exact_data(data)
     by_offset = relocations(data)
     require(by_offset.get(SLOW_SLOT) == [(8, SLOW)],
             'slow-path slot relocation changed')
@@ -453,6 +509,7 @@ def analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
