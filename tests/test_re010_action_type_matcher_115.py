@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -98,6 +99,34 @@ class ActionTypeMatcherTest(unittest.TestCase):
         s = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual(s['binary_sha256'], tm.SHA256)
         self.assertEqual([c['start'] for c in s['copies']], ['0x2ba1af0', '0x3662730'])
+
+
+
+class Re010ActionTypeMatcher115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_action_type_matcher_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.reconstructed_match('x', ['x'])
+        with self.assertRaises(ValueError):
+            tool.reconstructed_match(b'x', 'x')
+        with self.assertRaises(ValueError):
+            tool.reconstructed_match(b'x', ['x'])
+        with self.assertRaises(ValueError):
+            tool.build_cases('ab')
+        with self.assertRaises(ValueError):
+            tool.build_cases(['a'])
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(tool.reconstructed_match(b'x', [b'x']), ('ok', 0))
+        self.assertEqual(tool.build_cases([b'a'])[0], ('exact', b'a'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
