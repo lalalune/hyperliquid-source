@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -334,6 +335,53 @@ class DbRootEvidenceTests(unittest.TestCase):
         self.assertEqual(summary['counts']['path_guard_cases'],8)
         self.assertEqual(summary['counts']['collection_cases'],6)
         self.assertEqual(len(self.generated),24)
+
+
+
+class Re015DbRootOpen115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_db_root_open_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.check_identity('ab')
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.find_offsets('abab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1,)])
+        with self.assertRaises(ValueError):
+            tool.capacity_model(1, 1, (True, 10, 0x4000, 44, 20))
+        with self.assertRaises(ValueError):
+            tool.collection_model(1, (True, 21))
+        with self.assertRaises(ValueError):
+            tool.validate_body(object(), True, 2, 'x', 'y')
+        with self.assertRaises(ValueError):
+            tool.selected_relocations('ab')
+        with self.assertRaises(ValueError):
+            tool.build('ab')
+        with self.assertRaises(ValueError):
+            tool.compare_old('ab', b'x')
+        self.assertEqual(tool.digest(b'ab'), 'fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.find_offsets(b'abab', b'ab'), [0, 2])
+        self.assertEqual(tool.tsv(['a'], [(1,)]), b'a\n1\n')
+        self.assertEqual(tool.capacity_model(1, 1, (54, 10, 0x4000, 44, 20)), 1073741824)
+        self.assertEqual(tool.scalar_search_model(b'abc', b'xabc', 15), True)
+        self.assertEqual(tool.root_model(0), 'input_template')
+        self.assertEqual(tool.outcome_model(0, 0, 0, 0, 0), 'normal_return')
+        self.assertEqual(tool.native_outcome_model(0, None), ('allocated_box', 'signed_min_and_box'))
+        self.assertEqual(tool.bounded_path_guard(b'xcheckpoint', b'checkpoint'), True)
+        self.assertEqual(tool.collection_model(1, (1, 21)), 'single')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
