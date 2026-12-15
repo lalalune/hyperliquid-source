@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -221,6 +222,32 @@ def main():
     test_records_roundtrip()
     print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuBintableinitCallerWalkRsp4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_rsp_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.sha256_file(123)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, ())
+        self.assertEqual(len(tool.sha256_file(os.path.abspath(__file__))), 64)
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
