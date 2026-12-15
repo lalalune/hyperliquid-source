@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
@@ -159,6 +160,27 @@ class TestLeafWriteNext(unittest.TestCase):
                     h, p = line.split(None, 1)
                     self.assertEqual(len(h), 64)
                     self.assertNotEqual(p, "MANIFEST.sha256")
+
+
+
+class Node115LeafWriteNextExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'leaf_write_next_exact', Path(__file__).resolve().parents[1] / 'tools' / 'node115_leaf_write_next.py')
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.toff(True)
+        with self.assertRaises(ValueError):
+            tool.normalize_objdump_label(b'x')
+        with self.assertRaises(ValueError):
+            tool.rel32_target(bytes(32), True)
+        with self.assertRaises(ValueError):
+            tool.strict_count(type('S', (str,), {})('x'))
+        self.assertEqual(tool.toff(0x2000), 0x1000)
 
 
 if __name__ == "__main__":
