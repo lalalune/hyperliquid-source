@@ -197,6 +197,25 @@ def file_offset(secs, va, size):
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
+def _exact_bytes(name, value):
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
+def _exact_int(name, value):
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact int')
+    return value
+
+
+def _exact_last_byte(value):
+    value = _exact_int('last_byte', value)
+    if not 0 <= value <= 0xFF:
+        raise ValueError('last_byte must be a byte')
+    return value
+
+
 def rol32(value, count):
     return ((value << count) | (value >> (32 - count))) & MASK32
 
@@ -242,6 +261,8 @@ def xxh32_oneshot(data, seed=0):
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    data = _exact_bytes('data', data)
+    seed = _exact_int('seed', seed)
     n = len(data)
     i = 0
     if n >= 16:
@@ -277,7 +298,8 @@ class XXH32State:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _exact_int('seed', seed)
+        seed = self.seed
         self.total_len = 0
         self.large_len = False
         self.v1 = (seed + P1 + P2) & MASK32
@@ -294,6 +316,7 @@ class XXH32State:
         self.v4 = xxh32_round(self.v4, _u32(block, 12))
 
     def update(self, data):
+        data = _exact_bytes('data', data)
         if not data:
             return
         self.total_len += len(data)
@@ -336,6 +359,8 @@ def checksum_xxh32_arm(data, last_byte):
     createState, reset(seed 0), update(data, n), update(&last_byte, 1),
     digest, freeState; the 32-bit digest is the result.
     """
+    data = _exact_bytes('data', data)
+    last_byte = _exact_last_byte(last_byte)
     state = XXH32State(0)
     state.update(data)
     state.update(bytes((last_byte,)))
@@ -344,6 +369,8 @@ def checksum_xxh32_arm(data, last_byte):
 
 def checksum_xxh32_arm_reference(data, last_byte):
     """Same arm, computed with the independent one-shot reference."""
+    data = _exact_bytes('data', data)
+    last_byte = _exact_last_byte(last_byte)
     return xxh32_oneshot(data + bytes((last_byte,)), 0)
 
 
