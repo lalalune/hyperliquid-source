@@ -178,5 +178,31 @@ class BuilderWrapperIdentitiesStaticTest(unittest.TestCase):
             run_pins(data, 'entry_start')
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import builder_wrapper_identities_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.require(1, 'a'),
+                     lambda: m.require(True, AliasStr('a')),
+                     lambda: m.dynsym_name(b'x', True),
+                     lambda: m.relative_at(AliasDict({}), 0),
+                     lambda: m.relative_at({True: []}, 0),
+                     lambda: m.relative_at({0: [(8, 0, 0)]}, True),
+                     lambda: m.pin(LyingBytes(b'x'), 0, b'x', 'a'),
+                     lambda: m.pin(b'x', 0, LyingBytes(b'x'), 'a'),
+                     lambda: m.call_target(b'\xe8\x00\x00\x00\x00', True, 0),
+                     lambda: m.body_of(b'x', AliasStr('wrapper_a')),
+                     lambda: m.location_records(b'x', {}, AliasDict({})),
+                     lambda: m.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.call_target(b'\xe8\x01\x00\x00\x00', 0, 0x1000), 0x1006)
+        self.assertIsNone(m.relative_at({}, 0))
+
 if __name__ == '__main__':
     unittest.main()
