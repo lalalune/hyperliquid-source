@@ -57,6 +57,32 @@ class WireQtyNormalFormTests(unittest.TestCase):
         for bad in [-1,1<<63]:
             with self.assertRaises(ValueError):subject.limb_relation(bad,self.params)
 
+    def test_exact_scalar_inputs_refuse_bool_and_float(self):
+        inverse=self.params['inverse_five'];bound=self.params['divisibility_bound']
+        for bad in [True,1.0]:
+            with self.assertRaises(ValueError):subject.normal_form(bad)
+            with self.assertRaises(ValueError):subject.limb_relation(bad,self.params)
+            with self.assertRaises(ValueError):subject.divisible_ten(bad,inverse,bound)
+            with self.assertRaises(ValueError):subject.divisible_ten(10,bad,bound)
+            with self.assertRaises(ValueError):subject.divisible_ten(0,inverse,bad)
+            with self.assertRaises(ValueError):subject.reciprocal(bad,0,1,0)
+            with self.assertRaises(ValueError):subject.reciprocal(1,bad,10,0)
+            with self.assertRaises(ValueError):subject.reciprocal(2,1,bad,0)
+            with self.assertRaises(ValueError):subject.reciprocal(1,0,1,bad)
+            with self.assertRaises(ValueError):subject.read(self.data,bad,1)
+            with self.assertRaises(ValueError):subject.read(self.data,subject.START,bad)
+        for field in ['preshift','multiplier','shift']:
+            rows=[dict(row) for row in self.params['high']];rows[0][field]=True
+            with self.assertRaises(ValueError):
+                subject.limb_relation(1,dict(self.params,high=rows))
+        self.assertEqual(subject.normal_form(10),(1,7))
+        self.assertEqual(subject.limb_relation(10,self.params),(1,7))
+        self.assertTrue(subject.divisible_ten(10,inverse,bound))
+        self.assertFalse(subject.divisible_ten(5,inverse,bound))
+        row=self.params['high'][0]
+        proof=subject.reciprocal(row['multiplier'],row['shift'],row['divisor'],subject.HMAX)
+        self.assertTrue(proof['complete_integer_domain'])
+
     def test_actual_inverse_reciprocal_and_shift_counterfactuals(self):
         # Real inverse-five immediate cd->ce; x=5 becomes a false match.
         changed=self.mutate(0x41c5861,0xce);p=subject.parameters(changed)
