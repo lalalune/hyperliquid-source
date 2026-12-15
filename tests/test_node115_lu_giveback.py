@@ -122,5 +122,50 @@ class TestGiveback(unittest.TestCase):
             self.assertGreaterEqual(s2, e1)
 
 
+
+class Node115LuGivebackExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        import bisect
+        import re
+        import struct
+        import types
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, 'tools', 'node115_lu_giveback.py')
+        tree = ast.parse(open(path).read())
+        keep = []
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                keep.append(node)
+            elif isinstance(node, ast.Assign):
+                value = node.value
+                if isinstance(value, (ast.Constant, ast.List, ast.Tuple,
+                                      ast.Dict, ast.Set)):
+                    keep.append(node)
+                elif (isinstance(value, ast.Call) and
+                        ast.unparse(value.func).startswith(
+                            ('os.path.', 're.compile'))):
+                    keep.append(node)
+        ns = {'os': os, 're': re, 'struct': struct, 'bisect': bisect,
+              '__file__': path, 'starts': [0x1000, 0x2000],
+              'fdes': [(0x1000, 0x2000), (0x2000, 0x3000)],
+              'data': b'\x00' * 64}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        tool = types.SimpleNamespace(**ns)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.off(1.5)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        with self.assertRaises(ValueError):
+            tool.rel32(True, 232)
+        tool.check('x', True)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
