@@ -34,7 +34,25 @@ def specification():
     return json.loads(raw)
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -52,15 +70,24 @@ def model(spec, discriminant):
     the formula is reported for other bytes without asserting the caller ever
     supplies them.
     """
+    if type(spec) is not dict:
+        raise ValueError('spec is not an exact dict')
+    _exact_int(discriminant, 'discriminant')
     if not 0 <= discriminant <= 0xff:
         raise ValueError('discriminant is a single byte')
     p = spec['parameters']
+    if type(p) is not dict:
+        raise ValueError('parameters is not an exact dict')
+    for _k in ('length_factor', 'xor_immediate', 'length_base',
+               'zero_pointer', 'nonzero_pointer'):
+        _exact_int(p[_k], _k)
     length = p['length_factor'] * (discriminant ^ p['xor_immediate']) + p['length_base']
     pointer = p['zero_pointer'] if discriminant == 0 else p['nonzero_pointer']
     return pointer, length
 
 
 def analyze(data):
+    data = _exact_data(data)
     spec = specification()
     owner = spec['owner']
     a, b = owner['start'], owner['end']
