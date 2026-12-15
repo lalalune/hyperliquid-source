@@ -130,5 +130,22 @@ class GuardedLimbAddTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+
+class Node115GuardedLimbAddExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.model(True, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.render([('a', 1)])
+        with self.assertRaises(ValueError):
+            tool.decode('x')
+        with self.assertRaises(ValueError):
+            tool.collect(b'', authenticate='false')
+        with self.assertRaises(ValueError):
+            tool.scan_transfers(b'', {'address': 0, 'offset': 0, 'size': 0}, True)
+        self.assertEqual(tool.model(1, 5, True), (1, 5, 44))
+
+
 if __name__ == '__main__':
     unittest.main()
