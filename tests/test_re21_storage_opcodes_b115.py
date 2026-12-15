@@ -2,6 +2,7 @@ import importlib.util
 import itertools
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -146,6 +147,34 @@ class StorageOpcodes(unittest.TestCase):
         self.assertEqual((m["cases"], m["mismatches"]), (tool.TOTAL, 0))
         self.assertEqual(m["negative_controls"], m["negative_detected"])
         self.assertGreaterEqual(m["negative_controls"], 30)
+
+
+
+class Re21StorageOpcodesB115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_storage_opcodes_b115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.s64(True)
+        with self.assertRaises(ValueError):
+            tool.w32(True)
+        with self.assertRaises(ValueError):
+            tool.sat_add_i64(True, 2)
+        with self.assertRaises(ValueError):
+            tool.u('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.decode('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        self.assertEqual(tool.s64(5), 5)
+        self.assertEqual(len(list(tool.all_cases())), 12000)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
