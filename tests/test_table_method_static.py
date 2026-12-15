@@ -157,5 +157,44 @@ class TableMethodTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        m = subject
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m.dynsym_name(b'x', True),
+                     lambda: m.table_binding('x'),
+                     lambda: m.memcpy_binding(LyingBytes(b'x')),
+                     lambda: m.address_as_data_count(b'x', 1.0),
+                     lambda: m.rip_refs(b'x', True),
+                     lambda: m.reference_census('x'),
+                     lambda: m.simulate_write(True, 0, 0),
+                     lambda: m.simulate_write(64, 10.0, 5),
+                     lambda: m.simulate_write(64, 10, 5, ()),
+                     lambda: m._pin(LyingBytes(b'\x90'), 0, 0, '90', 'w'),
+                     lambda: m._pin(b'\x90', True, 0, '90', 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, AliasStr('90'), 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, '9', 'w'),
+                     lambda: m._pin(b'\x90', 0, 0, 'zz', 'w'),
+                     lambda: m._branch8(b'\xeb\x00', 0, 0, True),
+                     lambda: m._call_target(LyingBytes(b'x'), 0, 0),
+                     lambda: m._rip_target(b'\x00' * 7, 0, 0, 7, True),
+                     lambda: m.method_trace('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        events = []
+        self.assertEqual(m.simulate_write(64, 10, 5, events), (0, 15, 5))
+        self.assertEqual(events, [('copy', 10, 5)])
+
+
 if __name__=='__main__':
     unittest.main()
