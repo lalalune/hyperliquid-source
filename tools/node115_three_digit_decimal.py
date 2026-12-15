@@ -38,6 +38,8 @@ OPS = [
 
 def decode(body):
     """Strictly decode exactly this x86-64 subset and validate both branch edges."""
+    if type(body) is not bytes:
+        raise ValueError('body must be exact bytes')
     rows, pos = [], 0
     for expected, text in OPS:
         n = len(expected) // 2
@@ -131,8 +133,12 @@ def check_call(b):
 
 def model(length, data):
     """Value rule for readable three-byte inputs; invalid length reads no data."""
+    if type(length) is not int:
+        raise ValueError('length must be an exact int')
     if length != 3:
         return 0
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
     if len(data) < 3:
         raise ValueError('three readable bytes required')
     a, b, c = data[:3]
