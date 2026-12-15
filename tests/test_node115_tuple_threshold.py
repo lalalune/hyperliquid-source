@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import types
@@ -279,6 +280,35 @@ class TupleThresholdTests(unittest.TestCase):
                      ([True, 0, 0], [0, 0, 0], 0, 0, 0)):
             with self.assertRaises(ValueError):
                 subject.model(*args)
+
+
+
+class Node115TupleThresholdExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_tuple_threshold.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.demand("false", "x")
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.model("abc", [0, 0, 0], 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.saturation_operands(True, {"sub_immediate": -5000, "add_immediate": 5000})
+        with self.assertRaises(ValueError):
+            tool.json_bytes("x")
+        with self.assertRaises(ValueError):
+            tool.decode("x", tool.START)
+        with self.assertRaises(ValueError):
+            tool.decode(b"\\xc3", True)
+        self.assertEqual(tool.model([0, 0, 0], [0, 0, 0], 0, 0, 0), 2)
+        self.assertEqual(tool.saturation_operands(
+            0, {"sub_immediate": -5000, "add_immediate": 5000}), 5000)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
