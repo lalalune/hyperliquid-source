@@ -212,12 +212,64 @@ LIMITS = (
     'that form for the stub.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_str(message, 'message')
     if not condition:
         raise AssertionError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -225,6 +277,7 @@ def sha(raw):
 
 class Elf:
     def __init__(self, data):
+        data = _exact_data(data)
         self.data = data
         d = data
         check(d[:4] == b'\x7fELF' and d[4] == 2, 'not an ELF64')
@@ -253,26 +306,31 @@ class Elf:
             self.sections[name] = (addr, off, size)
 
     def va2off(self, va):
+        _exact_int(va, 'va')
         for p_va, p_off, p_filesz in self.loads:
             if p_va <= va < p_va + p_filesz:
                 return p_off + (va - p_va)
         return None
 
     def off2va(self, off):
+        _exact_int(off, 'off')
         for p_va, p_off, p_filesz in self.loads:
             if p_off <= off < p_off + p_filesz:
                 return p_va + (off - p_off)
         return None
 
     def read(self, va, n):
+        _exact_int(va, 'va'); _exact_int(n, 'n')
         off = self.va2off(va)
         check(off is not None, f'unmapped va {va:#x}')
         return self.data[off:off + n]
 
     def u64(self, va):
+        _exact_int(va, 'va')
         return struct.unpack('<Q', self.read(va, 8))[0]
 
     def u32(self, va):
+        _exact_int(va, 'va')
         return struct.unpack('<I', self.read(va, 4))[0]
 
     def fdes(self):
@@ -313,6 +371,7 @@ class Elf:
 
 
 def find_all(data, pat):
+    _exact_bytes(data, 'data'); _exact_bytes(pat, 'pat')
     out, i = [], 0
     while True:
         j = data.find(pat, i)
@@ -325,6 +384,9 @@ def find_all(data, pat):
 # ------------------------------------------------------------ censuses
 
 def owners(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fde = dict()
     for start, end in elf.fdes():
         fde[start] = end
@@ -340,6 +402,9 @@ def owners(data, elf):
 
 
 def string_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     exit_hits = [hex(elf.off2va(o)) for o in find_all(data,
                                                       EXIT_PANIC)]
     check(not exit_hits, 'scope-exit panic string present')
@@ -370,6 +435,9 @@ def string_census(data, elf):
 
 
 def location_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     path_offs = find_all(data, SCOPED_PATH)
     check(len(path_offs) == 1, 'scoped.rs path string not unique')
     path_va = elf.off2va(path_offs[0])
@@ -401,12 +469,17 @@ def location_census(data, elf):
 
 
 def text_window(elf):
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     _va, off, size = elf.sections['.text']
     return elf.sections['.text'][0], elf.data[off:off + size]
 
 
 def direct_xrefs(elf, target):
     """All E8/E9 (call/jmp rel32) sites in .text naming target."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
+    _exact_int(target, 'target')
     tva, text = text_window(elf)
     sites = []
     for op in (b'\xe8', b'\xe9'):
@@ -419,6 +492,17 @@ def direct_xrefs(elf, target):
 
 
 def fde_owner(fdes, starts, va):
+    if type(fdes) is not list:
+        raise ValueError('fdes is not an exact list')
+    for _f in fdes:
+        if type(_f) is not tuple or len(_f) != 2:
+            raise ValueError('fde is not an exact 2-tuple')
+        _exact_int(_f[0], 'fde start'); _exact_int(_f[1], 'fde end')
+    if type(starts) is not list:
+        raise ValueError('starts is not an exact list')
+    for _s in starts:
+        _exact_int(_s, 'start')
+    _exact_int(va, 'va')
     i = bisect_right(starts, va) - 1
     if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
         return fdes[i]
@@ -426,6 +510,9 @@ def fde_owner(fdes, starts, va):
 
 
 def stub_xref_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fdes = sorted(elf.fdes())
     starts = [f[0] for f in fdes]
     sites = direct_xrefs(elf, STUB)
@@ -445,6 +532,9 @@ def stub_xref_census(data, elf):
 
 def rip_xrefs(elf, target):
     """REX-prefixed lea/mov rip-relative sites naming target."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
+    _exact_int(target, 'target')
     tva, text = text_window(elf)
     sites = []
     for rex in (b'\x48', b'\x4c'):
@@ -458,6 +548,10 @@ def rip_xrefs(elf, target):
 
 
 def reference_census(data, elf, msg_va):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
+    _exact_int(msg_va, 'msg_va')
     loc_refs = rip_xrefs(elf, LOCATION)
     msg_refs = rip_xrefs(elf, msg_va)
     check([hex(s) for s in loc_refs] == ['0x5c82d53'],
@@ -488,6 +582,9 @@ def reference_census(data, elf, msg_va):
 
 
 def data_pointer_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     relocs = elf.relocations()
     _a, roff, rsize = elf.sections['.rela.dyn']
     out = {}
@@ -511,6 +608,9 @@ def data_pointer_census(data, elf):
 
 
 def slots(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     relocs = elf.relocations()
     out = {}
     for name, slot in (('scope_decrement', DECREMENT_SLOT),
@@ -529,6 +629,9 @@ def slots(data, elf):
 
 
 def check_pins(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     out = {}
     for name, (va, want) in PINS.items():
         raw = elf.read(va, len(bytes.fromhex(want)))
@@ -538,6 +641,7 @@ def check_pins(data, elf):
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'artifact authentication failed')
     elf = Elf(data)
@@ -567,6 +671,7 @@ def analyze(data):
 # -------------------------------------------------------------- output
 
 def objdump_range(start, end):
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -575,6 +680,7 @@ def objdump_range(start, end):
 
 
 def exports(role):
+    _exact_str(role, 'role')
     start, end = OWNERS[role]
     return objdump_range(start, end)
 
@@ -602,6 +708,7 @@ def manifest_lines():
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
