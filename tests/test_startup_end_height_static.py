@@ -4,6 +4,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -95,6 +96,31 @@ class StartupEndHeightTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'identity mismatch'):
                     subject.generate(target, output)
                 self.assertFalse(output.exists())
+
+
+
+class StartupEndHeightStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'startup_end_height_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.reader('ab')
+        with self.assertRaises(ValueError):
+            tool.parameters('ab')
+        with self.assertRaises(ValueError):
+            tool.reduce_values({'cmov_conditions': [0x46]}, [True, 2])
+        with self.assertRaises(ValueError):
+            tool.reduce_values({'cmov_conditions': [0x46]}, 'ab')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.reduce_values({'cmov_conditions': [0x46]}, [3, 1, 2]), 3)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
