@@ -54,6 +54,23 @@ class ThreeDigitDecimalTests(unittest.TestCase):
                 expected = 0 if invalid else ((a-48) & 255)*100 + (((x-48) & 255)*10 & 255) + ((y-48) & 255)
                 self.assertEqual(bind.model(3, b), expected, (pos, value))
 
+    def test_length_digits_and_body_are_read_exactly(self):
+        class Length(int):
+            pass
+        for length in (3.0, True, Length(3)):
+            with self.subTest(length=length), self.assertRaises(ValueError):
+                bind.model(length, b'123')
+        for data in ([49, 50, 51], (49, 50, 51), '123'):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                bind.model(3, data)
+        self.assertEqual(bind.model(3, b'123'), 123)
+        self.assertEqual(bind.model(3, bytearray(b'123')), 123)
+        self.assertEqual(bind.model(2, b''), 0)
+        with self.assertRaises(ValueError):
+            bind.decode(bytearray(self.body))
+        self.assertEqual(bind.decode(self.body),
+                         self.records['function']['instructions'])
+
     def test_length_and_boundaries(self):
         for length in (0, 1, 2, 4, 2**64-1):
             self.assertEqual(bind.model(length, b''), 0)
