@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-140"
 START = 0x63A3990
@@ -219,6 +220,43 @@ def main():
         for f in FAILURES:
             print(" - " + f)
     sys.exit(0 if FAIL == 0 else 1)
+
+
+
+class Node115LockwaitCaller1siteResolverFixed140ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lockwait_caller_1site_resolver_fixed_140.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.toff(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(1.9)
+        with self.assertRaises(ValueError):
+            tool.parse_range([True, 2])
+        with self.assertRaises(ValueError):
+            tool.strict_lines(b' 1:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.canon(b'%rax')
+        with self.assertRaises(ValueError):
+            tool.read(123)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({}, (), [])
+        with self.assertRaises(ValueError):
+            tool.sections('x')
+        self.assertEqual(tool.toff(0x2000), 0x1000)
+        self.assertEqual(tool.parse_int('10'), 16)
+        self.assertEqual(tool.parse_range('0x10..0x20'), (16, 32))
+        self.assertEqual(tool.canon('%rax'), 'rax')
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out, [])
+        self.assertEqual(out, [(16, 32)])
 
 
 if __name__ == "__main__":
