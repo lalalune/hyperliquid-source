@@ -1,4 +1,5 @@
 """Node #115 shared height counter: which engine values check it. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -76,6 +77,28 @@ class SharedCounterStepsTests(unittest.TestCase):
     def test_runner_flag_offset_rejected(self):
         # movzx eax, byte [r14+0xb20] -> +0xb40
         self._rejects(self._patch(0x4fcb5b0 + 4, b'\x40'))
+
+
+
+class SharedCounterSteps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_counter_steps_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.frame_of('ab')
+        with self.assertRaises(ValueError):
+            tool.call_census(b'', 'ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.render({}), b'{}\n')
+        self.assertEqual(tool.frame_of([{'start': 0, 'end': 10}, {'start': 10, 'end': 20}])(15), 10)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
