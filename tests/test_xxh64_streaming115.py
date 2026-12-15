@@ -155,6 +155,41 @@ class XXH64StreamingTests(unittest.TestCase):
                 for splits in chunkings:
                     self.assertEqual(self._stream(data, seed, splits), want)
 
+    def test_exact_input_spellings_refused(self):
+        # The modelled buffer is exact bytes and the seed an exact
+        # int: a list/bytearray must not hash as b'abc', an int chunk
+        # must not fabricate NUL bytes via bytes(data), and a bool
+        # seed must not alias seed 1.
+        for bad in ([97, 98, 99], bytearray(b'abc'), 'abc', 3, None):
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(bad, 0)
+        for bad_seed in (True, 1.0, '1', None):
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(b'abc', bad_seed)
+            state = m.XXH64StreamingState.create()
+            with self.assertRaises(ValueError):
+                state.reset(bad_seed)
+        # A refused reset/update leaves the live state untouched;
+        # update(None) keeps the modelled null-input rule.
+        state = m.XXH64StreamingState.create()
+        state.reset(7)
+        state.update(b'abc')
+        for bad in (5, True, [97], bytearray(b'a'), 'a'):
+            with self.assertRaises(ValueError):
+                state.update(bad)
+        with self.assertRaises(ValueError):
+            state.reset(True)
+        self.assertEqual(state.update(None), 0)
+        self.assertEqual(state.total_len, 3)
+        self.assertEqual(state.digest(), m.xxh64_reference(b'abc', 7))
+        # Exact inputs and seed wrapping modulo 2**64 are unchanged.
+        self.assertEqual(m.xxh64_reference(b'abc', 0), 0x44BC2CF5AD770999)
+        wrapped = m.XXH64StreamingState.create()
+        wrapped.reset(-1)
+        self.assertEqual(wrapped.v3, m.MASK64)
+        wrapped.reset(1 << 64)
+        self.assertEqual(wrapped.v3, 0)
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
