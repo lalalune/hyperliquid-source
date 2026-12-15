@@ -100,6 +100,15 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
             break
         payload = obj["list2"].pop()
         obj["size"] -= 1
+        try:
+            transfer(subtract_target, collection, payload, aggregate)
+        except BaseException:
+            # A refused transfer (malformed count/target/aggregate
+            # return, validated in transfer before any store) must
+            # not lose the payload drain already popped: restore
+            # the node and the size field, then re-raise.
+            obj["list2"].append(payload)
+            obj["size"] += 1
+            raise
         popped = 1
-        transfer(subtract_target, collection, payload, aggregate)
     return popped
