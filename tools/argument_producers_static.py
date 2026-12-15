@@ -3274,11 +3274,78 @@ PINNED_ROWS_PARTIAL = {
 EXPECTED = {'bodies': 34, 'rows': 37685, 'jc_sites': 6, 'adapter_sites': 10, 's1_sites': 3, 's2_sites': 3, 's3_sites': 4, 'sublookup_ca_staging_stores': 9, 'sublookup_jc1_staging_stores': 6, 'helper_s2_rbx_stores': 22, 'big1_staging_stores': 55, 'big2_staging_stores': 56, 'big3_record_stores': 11, 'big3_memcpys': 8}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def _section_bytes(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _v in secs:
+        _exact_dict(_v, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
@@ -3287,6 +3354,11 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _v in secs:
+        _exact_dict(_v, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
@@ -3294,6 +3366,11 @@ _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
 
 
 def _decode(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _v in secs:
+        _exact_dict(_v, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -3316,6 +3393,7 @@ def _decode(data, secs, start, end):
 
 
 def _check_pins(rows, pins, what):
+    _exact_dict(rows, 'rows'); _exact_dict(pins, 'pins'); _exact_str(what, 'what')
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
             if rows.get(address) != pins.get(address):
@@ -3327,6 +3405,7 @@ def _check_pins(rows, pins, what):
 
 
 def _check_pins_subset(rows, pins, what):
+    _exact_dict(rows, 'rows'); _exact_dict(pins, 'pins'); _exact_str(what, 'what')
     for address, want in pins.items():
         if rows.get(address) != want:
             raise AssertionError(
@@ -3337,6 +3416,10 @@ def _check_pins_subset(rows, pins, what):
 
 def _rela_entries(data, secs):
     """All (offset, type, sym, addend) tuples from SHT_RELA sections."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _v in secs:
+        _exact_dict(_v, 'section')
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -3352,6 +3435,11 @@ def _rela_entries(data, secs):
 
 def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _v in secs:
+        _exact_dict(_v, 'section')
+    _exact_int(index, 'index')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
@@ -3682,6 +3770,7 @@ def _fmt_stores(stores):
 
 
 def analyze(data):
+    data = _exact_data(data)
     secs = sections(data)
     summary, ordered, _gaps = fde_extents(data)
     by_start = {o['start']: o for o in ordered}
@@ -4286,6 +4375,7 @@ def analyze(data):
 
 
 def _frames(data):
+    data = _exact_data(data)
     retained = {tuple(b['range']) for b in BODIES.values()}
     retained.update(tuple(b['range']) for b in ANCHORS.values())
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
@@ -4311,6 +4401,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -4325,6 +4416,7 @@ def _body_export(data, start, end):
 
 
 def _export_name(name, start, end):
+    _exact_str(name, 'name'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
 
 
@@ -4333,6 +4425,7 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data); _exact_path(out_dir, 'out_dir')
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 \
             or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
