@@ -173,5 +173,112 @@ class TestUnwindCleanup(unittest.TestCase):
         self.assertEqual(seen, [("twin", BUF), ("twin", BUF + 0x20)])
 
 
+class TestExactTagAndWords(unittest.TestCase):
+    def test_tag_is_an_exact_byte(self):
+        # The +0x00 tag byte selects the arm: bool/float/str and
+        # int-subclass spellings refuse instead of aliasing a tag,
+        # while a wide exact integer reads by its low byte.
+        for bad in (True, 12.0, "12", None):
+            with self.assertRaises(ValueError):
+                Value(bad)
+        class SubInt(int):
+            pass
+        with self.assertRaises(ValueError):
+            Value(SubInt(12))
+        self.assertEqual(
+            drop(Value(256 + 12, a=5, b=BUF), EMPTY_HEAP),
+            [("dealloc", BUF, 5)])
+        self.assertEqual(
+            drop(Value(-1, a=1, b=BUF, c=1), EMPTY_HEAP),
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("dealloc", BUF, 1 << 6)])
+        # A tag mutated after construction is re-read exactly.
+        v = Value(12, a=5, b=BUF)
+        v.tag = True
+        with self.assertRaises(ValueError):
+            drop(v, EMPTY_HEAP)
+
+    def test_words_are_exact_qwords_where_read(self):
+        # A/B/C are qwords: bool/float/str spellings refuse on the
+        # arm that reads them, before any effect is emitted.
+        seen = []
+        for v in (Value(12, a=True, b=BUF),
+                  Value(12, a=5, b=BUF + 0.0),
+                  Value(17, a="child"),
+                  Value(20, a=1, b=BUF, c=1.0),
+                  Value(21, a=1, b=None, c=1)):
+            with self.assertRaises(ValueError):
+                drop(v, EMPTY_HEAP, seen.append)
+        self.assertEqual(seen, [])
+
+    def test_words_read_at_qword_width(self):
+        # Wide spellings wrap to the stored qword: a capacity of
+        # 2**64 is zero, addresses and shifted sizes wrap mod 2**64.
+        self.assertEqual(
+            drop(Value(12, a=1 << 64, b=BUF), EMPTY_HEAP), [])
+        self.assertEqual(
+            drop(Value(20, a=(1 << 64) + 2, b=(1 << 64) + BUF,
+                       c=(1 << 64) + 1), EMPTY_HEAP),
+            [("twin", BUF), ("dealloc", BUF, 2 << 5)])
+        self.assertEqual(
+            drop(Value(20, a=1 << 61, b=BUF, c=0), EMPTY_HEAP),
+            [("dealloc", BUF, 0)])
+        self.assertEqual(
+            drop(Value(21, a=1 << 62, b=BUF, c=0), EMPTY_HEAP),
+            [("dealloc", BUF, 0)])
+        top = (1 << 64) - 0x20
+        self.assertEqual(
+            drop(Value(20, a=0, b=top, c=2), EMPTY_HEAP),
+            [("twin", top), ("twin", 0)])
+
+    def test_unread_words_stay_unread(self):
+        # No-payload arms read no word; the byte-buffer arms never
+        # read C (and read B only when A is nonzero); the box arms
+        # read neither B nor C; an empty vector/pair range with
+        # zero capacity never reads B.
+        self.assertEqual(
+            drop(Value(0, a="x", b=None, c=1.0), EMPTY_HEAP), [])
+        self.assertEqual(
+            drop(Value(12, a=0, b="x", c="y"), EMPTY_HEAP), [])
+        self.assertEqual(
+            drop(Value(14, a=5, b=BUF, c="y"), EMPTY_HEAP),
+            [("dealloc", BUF, 5)])
+        self.assertEqual(
+            drop(Value(17, a=CHILD, b="x", c=None),
+                 heap_of({CHILD: Value(3)})),
+            [("self", CHILD), ("dealloc", CHILD, 0x20)])
+        self.assertEqual(
+            drop(Value(20, a=0, b="x", c=0), EMPTY_HEAP), [])
+        self.assertEqual(
+            drop(Value(21, a=0, b="x", c=0), EMPTY_HEAP), [])
+
+    def test_arm_words_snapshotted_before_effects(self):
+        # An emit callback mutating the value cannot change the
+        # remainder walk or the dealloc size of the arm in flight.
+        v = Value(20, a=4, b=BUF, c=3)
+
+        def mutate(effect):
+            v.a = 99
+            v.b = 0
+            v.c = 0
+            v.tag = 0
+        self.assertEqual(
+            drop(v, EMPTY_HEAP, mutate),
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("twin", BUF + 0x40), ("dealloc", BUF, 4 << 5)])
+
+    def test_value_and_hooks_read_exactly(self):
+        with self.assertRaises(ValueError):
+            drop({"tag": 0}, EMPTY_HEAP)
+        class SubValue(Value):
+            pass
+        with self.assertRaises(ValueError):
+            drop(SubValue(0), EMPTY_HEAP)
+        with self.assertRaises(ValueError):
+            drop(Value(12, a=5, b=BUF), EMPTY_HEAP, emit="x")
+        with self.assertRaises(ValueError):
+            drop(Value(17, a=CHILD), heap={CHILD: Value(3)})
+
+
 if __name__ == "__main__":
     unittest.main()
