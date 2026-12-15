@@ -91,3 +91,22 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
         with self.assertRaisesRegex(RuntimeError, 'code'):
             reader.receive(1, 5)
+
+
+
+class McpStdioExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import io
+        reader = JsonLineReader(io.BytesIO(b'{"id":true,"result":7}\n'))
+        with self.assertRaises(ValueError):
+            reader.receive(True, True)
+        reader = JsonLineReader(io.BytesIO(b'{"id":1,"result":7}\n'))
+        with self.assertRaises(ValueError):
+            reader.receive(1, 'false')
+        with self.assertRaises(ValueError):
+            JsonLineReader(object())
+        reader = JsonLineReader(io.StringIO('{"id":1,"result":7}\n'))
+        with self.assertRaisesRegex(RuntimeError, 'pipe read failed'):
+            reader.receive(1, 5)
+        reader = JsonLineReader(io.BytesIO(b'{"id":1,"result":7}\n'))
+        self.assertEqual(reader.receive(1, 5), 7)
