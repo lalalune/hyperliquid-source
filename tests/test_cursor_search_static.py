@@ -158,5 +158,48 @@ class CursorSearchStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va), TARGET)
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        import hashlib
+
+        import cursor_search_static as subject
+
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject._pins(True),
+                     lambda: subject.require(1, 'x'),
+                     lambda: subject.require(True, AliasStr('x')),
+                     lambda: subject.sha('x'),
+                     lambda: subject.hx(1.0),
+                     lambda: subject.authenticate(LyingBytes(b'x')),
+                     lambda: subject.decode_body(b'x', 0, True),
+                     lambda: subject.check_pins(AliasStr('n'), {}, {}),
+                     lambda: subject.walk_signature({0: b'x'}),
+                     lambda: subject.raw_candidates('x', 0),
+                     lambda: subject.load_fdes('x'),
+                     lambda: subject.find_fde((), {}, 0),
+                     lambda: subject.call_site_census(b'x', [], []),
+                     lambda: subject.flag_tests(b'x', None),
+                     lambda: subject.slot_reads(LyingBytes(b'x'),
+                                                lambda s: None),
+                     lambda: subject.rela_census('x'),
+                     lambda: subject.hash_families(b'x', ()),
+                     lambda: subject.analyze(LyingBytes(b'x'),
+                                             subject.TARGET),
+                     lambda: subject.generate(AliasStr('x'),
+                                              subject.TARGET)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.hx(255), '0xff')
+        self.assertEqual(subject.sha(b''),
+                         hashlib.sha256(b'').hexdigest())
+        subject.require(True, 'ok')
+
+
 if __name__ == '__main__':
     unittest.main()
