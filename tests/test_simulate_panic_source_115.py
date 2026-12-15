@@ -1,4 +1,5 @@
 """Node #115 Exchange / Locus deserialisers behind the abci box. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -72,6 +73,27 @@ class SimulatePanicSourceTests(unittest.TestCase):
     def test_caller_census_rejected(self):
         # break the second caller of 0x199ce60 (e8 -> 90)
         self._rejects(self._patch(0x1b4587b, b'\x90'))
+
+
+
+class SimulatePanicSource115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'simulate_panic_source_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
