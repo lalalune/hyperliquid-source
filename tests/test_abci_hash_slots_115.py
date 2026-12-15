@@ -76,6 +76,25 @@ class AbciHashSlotsTests(unittest.TestCase):
         # dec rcx -> inc rcx (leaf test no longer 0x8000000000000000)
         self._rejects(self._patch(0x141a275 + 2, b'\xc1'))
 
+    def test_malformed_entry_table_rejected_cleanly(self):
+        # A desynced/mutated entry table must fail as ValueError like every
+        # other bind() rejection, not leak KeyError/IndexError from the
+        # decoder's register/store dicts.
+        cases = [
+            b'\x48\x89\x44\x24\x18',        # store of a never-loaded register
+            b'',                                 # every entry store missing
+            b'\x48',                             # truncated instruction
+            b'\x48\x89\x7c\x24\x10' * 2,  # duplicate entry-0 store
+        ]
+        original = packet.read_va
+        try:
+            for blob in cases:
+                packet.read_va = lambda data, lo, n, blob=blob: blob
+                with self.assertRaises(ValueError):
+                    packet.entry_table(b'')
+        finally:
+            packet.read_va = original
+
     def test_skip_constant_rejected(self):
         # movabs rcx, 0x8000000000000001 -> 0x8000000000000002 at the child skip
         self._rejects(self._patch(0x141a3c5 + 2, b'\x02'))
