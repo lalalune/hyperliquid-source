@@ -178,3 +178,26 @@ class MapOwnerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class MapOwnerExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            subject.initialise_handle(True)
+        with self.assertRaises(ValueError):
+            subject.drain_should_free('false')
+        with self.assertRaises(ValueError):
+            subject.insert_into_empty({'root': 0, 'height': 0, 'size': True}, 0x5000)
+        with self.assertRaises(ValueError):
+            subject.read(b'', True, True)
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), subject.PACKET)
+        self.assertEqual(subject.initialise_handle(3), {'root': 0, 'height': 3, 'size': 0})
