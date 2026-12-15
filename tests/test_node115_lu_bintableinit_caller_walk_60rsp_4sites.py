@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
@@ -182,6 +183,36 @@ def main():
 
     print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
+
+
+
+class Node115LuBintableinitCallerWalk60rsp4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_60rsp_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.parse_addr(b' 1000:\taa')
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.parse_eh_fdes(b'\x00' * 32, [0x1000, 0, 32])
+        with self.assertRaises(ValueError):
+            tool.parse_eh_fdes(b'\x00' * 32, (True, 0, 32))
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, (), set())
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, [], ['census'])
+        self.assertEqual(tool.parse_addr(' 1000:\taa'), 4096)
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out, set())
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
