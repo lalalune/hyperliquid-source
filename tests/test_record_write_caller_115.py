@@ -10,7 +10,9 @@ the tests check the fold structure and the seeds, not exact
 hash outputs.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -619,6 +621,32 @@ def test_dispatcher_on_complete_and_digest():
     out = _call(owner, slots)
     assert out == Status(0, 0, None) and seen == [3]
     assert DIGEST.startswith("a6e2897c")
+
+
+
+class RecordWriteCaller115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_write_caller_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Status(True, 0, 123)
+        with self.assertRaises(ValueError):
+            tool.status_build(True, 123)
+        with self.assertRaises(ValueError):
+            tool.varint_encode(True)
+        with self.assertRaises(ValueError):
+            tool.varint_decode('ab')
+        with self.assertRaises(ValueError):
+            tool.hash_combine([0], 'ab', True, b'b', 1, lambda a, l, s: 1)
+        with self.assertRaises(ValueError):
+            tool.register_min('ab', True)
+        self.assertEqual(tool.varint_encode(300), b'\xac\x02')
+        self.assertEqual(tool.empty_status().code, 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
