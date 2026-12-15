@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -144,6 +145,35 @@ def main():
 
     print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)))
     return 0 if not FAIL else 1
+
+
+
+class Node115LuBintableinitCallerWalk120rsp4sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_walk_120rsp_4sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.ok('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.parse_elf('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.eh_frame_fdes(b'\x00' * 32, 'x')
+        with self.assertRaises(ValueError):
+            tool.rela_census('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, ())
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
