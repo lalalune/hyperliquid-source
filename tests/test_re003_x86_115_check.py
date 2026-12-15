@@ -1,5 +1,6 @@
 import importlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -594,6 +595,41 @@ class UnsupportedSemanticsTests(unittest.TestCase):
                 self.assertEqual(machine.memory.read(address, 8), initial | 8 if opcode == 0xAB else initial)
         register_code = [0x48, 0x0F, 0xA3, 0xF7, 0x0F, 0x92, 0xC0, 0x0F, 0xB6, 0xC0, 0xC3]
         self.assertEqual(run_code(register_code, {x86.RDI: 1, x86.RSI: 64})[1], 1)
+
+
+
+class Re003X86115CheckExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're003_x86_115_check.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.canon(123)
+        with self.assertRaises(ValueError):
+            tool.prefix_key("abc")
+        with self.assertRaises(ValueError):
+            tool.prefix_key([0x66, 0x90, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.pick("abc", 1)
+        with self.assertRaises(ValueError):
+            tool.pick([1, 2], True)
+        with self.assertRaises(ValueError):
+            tool.table("ab", [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.table(("a",), "x")
+        with self.assertRaises(ValueError):
+            tool.adapter_funding(123)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.pick([1, 2, 3], 2), [0, 1])
+        self.assertEqual(tool.table(("a", "b"), [(1, 2)]), "a\tb\n1\t2\n")
+        self.assertEqual(tool.prefix_key(bytes([0x66, 0x90, 0, 0])), "900000")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
