@@ -253,5 +253,32 @@ class StackControl115(unittest.TestCase):
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
 
 
+
+class Re11StackControl115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_stack_control115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.wtag(True)
+        with self.assertRaises(ValueError):
+            tool.cf_depth(True)
+        with self.assertRaises(ValueError):
+            tool.cf_le('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        self.assertEqual(tool.ps_kind(0x5f), ('PUSH', 0))
+        self.assertEqual(tool.ps_name(0x5f), 'PUSH0')
+        self.assertEqual(tool.wtag(1), '0x1')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
