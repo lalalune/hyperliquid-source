@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -94,6 +95,43 @@ class TaggedContentVisitorTest(unittest.TestCase):
         self.assertEqual(s['mismatches'], 0)
         self.assertEqual(s['model_mutants'][0], s['model_mutants'][1])
         self.assertNotIn('survived', s['image_mutants'])
+
+
+
+class Re010TaggedContentVisitor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_tagged_content_visitor_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        import random
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.blob(random.Random(1), True)
+        with self.assertRaises(ValueError):
+            tool.blob(random.Random(1), n=True)
+        with self.assertRaises(ValueError):
+            tool.reconstructed({}, 123)
+        with self.assertRaises(ValueError):
+            tool.throw_cases('ab')
+        with self.assertRaises(ValueError):
+            tool.all_cases(1)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertEqual(len(tool.blob(random.Random(1))), 32)
+        self.assertEqual(tool.map_event(random.Random(1))[0], 'content')
+        self.assertEqual(tool.hx(255), 'ff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
