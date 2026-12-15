@@ -1,4 +1,5 @@
 """Node #115 observer value clamps and day/window sums. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,30 @@ class ObserverValueRangeTests(unittest.TestCase):
     def test_window_sum_offset_rejected(self):
         # movsd [rbx+0x88], xmm0 -> [rbx+0x90]
         self._rejects(self._patch(0x1547898 + 4, b'\x90'))
+
+
+
+class ObserverValueRange115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'observer_value_range_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.bits(True)
+        with self.assertRaises(ValueError):
+            tool.bits(1)
+        with self.assertRaises(ValueError):
+            tool.keep_product("x")
+        with self.assertRaises(ValueError):
+            tool.clamp_sum(True)
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.keep_product(2.5), 2.5)
+        self.assertEqual(tool.clamp_sum(2.5), 2.5)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
