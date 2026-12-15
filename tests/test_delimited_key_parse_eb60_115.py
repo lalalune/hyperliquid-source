@@ -116,6 +116,58 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("12#k", -1),
                          (0xFFFFFFFFFFFFFFFF, ""))
 
+    def test_input_and_bound_read_exactly(self):
+        class LyingBound(int):
+            def __and__(self, other):
+                return 0
+
+        class LyingStr(str):
+            def __len__(self):
+                return 100
+
+            def find(self, sub, *args):
+                return 3
+
+            def __getitem__(self, key):
+                if isinstance(key, slice):
+                    return "999" if key.stop == 3 else "fabricated"
+                return super().__getitem__(key)
+
+        class LyingPrefix(str):
+            def split(self, *args):
+                return ["999"]
+
+            def __len__(self):
+                return 3
+
+            def __getitem__(self, key):
+                return "9"
+
+        class LyingText(str):
+            def __len__(self):
+                return 100
+
+            def __getitem__(self, key):
+                return "fabricated"
+
+        # Bound 13 must reject 12; a lying __and__ masked it to 0.
+        with self.assertRaises(TypeError):
+            parse_delimited_key("12#key", LyingBound(13))
+        with self.assertRaises(TypeError):
+            parse_delimited_key("12#key", True)
+        # The real content is "1#k", not (999, "fabricated").
+        with self.assertRaises(TypeError):
+            parse_delimited_key(LyingStr("1#k"), 0)
+        with self.assertRaises(TypeError):
+            _parse_prefix_number(LyingPrefix("1"))
+        with self.assertRaises(TypeError):
+            _extract_suffix(LyingText("ab"), 50)
+        # Exact inputs are unchanged.
+        self.assertEqual(parse_delimited_key("12#key", 13),
+                         (SENTINEL, ""))
+        self.assertEqual(parse_delimited_key("12#key", 12),
+                         (12, "key"))
+
     def test_extract_suffix_pos_exact(self):
         self.assertEqual(_extract_suffix("abcd", 2), "cd")
         for bad in (True, 1.0, -1, "2"):
