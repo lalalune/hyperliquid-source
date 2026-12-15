@@ -20,3 +20,18 @@ def test_days_from_civil_valid_dates():
 def test_days_from_civil_rejects_nonexistent_dates(date):
     with pytest.raises(ValueError, match="Bounded calendar fields"):
         tool.days_from_civil(*date)
+
+
+
+class LyingBytes(bytes):
+    pass
+
+
+@pytest.mark.parametrize(
+    "args", [(LyingBytes(b"x"), True), ("x", True),
+             (b"x", 1), (b"x", 0), (b"x", None)]
+)
+def test_analyze_refuses_inexact_shapes(args):
+    # Pure gate only: no materialized node115 needed.
+    with pytest.raises((TypeError, ValueError)):
+        tool.analyze(*args)
