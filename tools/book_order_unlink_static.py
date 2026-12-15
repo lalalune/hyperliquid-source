@@ -232,20 +232,61 @@ DIFF_SITES = (
 )
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return hex(value)
 
 
 def sha(body):
+    body = _exact_data(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -258,6 +299,8 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data); _exact_list(section_list, 'section_list')
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -271,6 +314,8 @@ def read(data, section_list, va, size):
 
 
 def location(data, section_list, relas, record_va):
+    data = _exact_data(data); _exact_list(section_list, 'section_list')
+    _exact_dict(relas, 'relas'); _exact_int(record_va, 'record_va')
     _, raw = read(data, section_list, record_va, 24)
     _, length, packed = struct.unpack('<QQQ', raw)
     file_va = relas.get(record_va)
@@ -285,16 +330,22 @@ def location(data, section_list, relas, record_va):
 
 
 def resolve(body, base, offset, length):
+    body = _exact_data(body, 'body')
+    _exact_int(base, 'base'); _exact_int(offset, 'offset')
+    _exact_int(length, 'length')
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
     return base + offset + length + disp
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
             'Node 115 artifact authentication failed')
 
 
 def check_locations(data, section_list, relas):
+    data = _exact_data(data); _exact_list(section_list, 'section_list')
+    _exact_dict(relas, 'relas')
     found = {
         'level': location(data, section_list, relas, LEVEL_LOCATION_VA),
         'quantity': location(data, section_list, relas, QUANTITY_LOCATION_VA),
@@ -316,6 +367,8 @@ def check_locations(data, section_list, relas):
 
 
 def check_owner(body, base, spec):
+    body = _exact_data(body, 'body')
+    _exact_int(base, 'base'); _exact_dict(spec, 'spec')
     for offset, text in SHARED_SITES:
         raw = bytes.fromhex(text)
         require(body[offset:offset + len(raw)] == raw,
@@ -346,6 +399,7 @@ def check_owner(body, base, spec):
 
 
 def analyze(data):
+    data = _exact_data(data)
     section_list = sections(data)
     _frames, fdes, _extents = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -573,22 +627,33 @@ def analyze(data):
 
 
 def saturating_dec(value):
+    _exact_int(value, 'value')
     return value - 1 if value >= 1 else 0
 
 
 def saturating_sub(value, amount):
+    _exact_int(value, 'value'); _exact_int(amount, 'amount')
     return value - amount if value >= amount else 0
 
 
 def _u64(blob, offset):
+    if type(blob) not in (bytes, bytearray, memoryview):
+        raise TypeError('blob must be exact bytes-like')
+    _exact_int(offset, 'offset')
     return int.from_bytes(blob[offset:offset + 8], 'little')
 
 
 def _set_u64(blob, offset, value):
+    if type(blob) is not bytearray:
+        raise TypeError('blob must be exact bytearray')
+    _exact_int(offset, 'offset'); _exact_int(value, 'value')
     blob[offset:offset + 8] = (value & ((1 << 64) - 1)).to_bytes(8, 'little')
 
 
 def _u32(blob, offset):
+    if type(blob) not in (bytes, bytearray, memoryview):
+        raise TypeError('blob must be exact bytes-like')
+    _exact_int(offset, 'offset')
     return int.from_bytes(blob[offset:offset + 4], 'little')
 
 
@@ -601,6 +666,15 @@ def unlink_order(elements, counter, head, index, argument, quantity, level,
     least 0x80 bytes. Returns a stop tag and a detail dict. Mutates
     the inputs only as far as the selected stop.
     """
+    _exact_list(elements, 'elements')
+    if any(type(e) is not bytearray for e in elements):
+        raise TypeError('elements must be exact bytearrays')
+    _exact_list(counter, 'counter'); _exact_list(head, 'head')
+    _exact_int(index, 'index'); _exact_int(argument, 'argument')
+    _exact_list(quantity, 'quantity')
+    if level is not None and type(level) is not bytearray:
+        raise TypeError('level must be None or exact bytearray')
+    _exact_int(event_len, 'event_len'); _exact_int(event_cap, 'event_cap')
     length = len(elements)
     if index >= length or _u64(elements[index], 0) == VACANT_TAG:
         return 'vacant', {}
@@ -680,6 +754,8 @@ def unlink_order(elements, counter, head, index, argument, quantity, level,
 
 
 def generate(binary, output):
+    if type(binary) not in (str, Path) or type(output) not in (str, Path):
+        raise ValueError('binary/output are not exact str/Path')
     binary = Path(binary)
     data = binary.read_bytes()
     authenticate(data)
