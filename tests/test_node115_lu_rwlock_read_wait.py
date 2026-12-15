@@ -8,6 +8,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -103,6 +104,29 @@ class TestRwlockReadWait(unittest.TestCase):
         binpath.write_bytes(raw)
         r = run_verifier(binpath, hexpath, records)
         self.assertNotEqual(r.returncode, 0)
+
+
+
+class Node115LuRwlockReadWaitExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_rwlock_read_wait.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.run('true')
+        with self.assertRaises(ValueError):
+            tool.run(123)
+        with self.assertRaises(ValueError):
+            tool.run(['true', 123])
+        with self.assertRaises(ValueError):
+            tool.run([])
+        self.assertEqual(tool.run(['true']), '')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
