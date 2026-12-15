@@ -1,5 +1,6 @@
 """Node #115 SpotClearinghouse user_states. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -99,6 +100,31 @@ class SpotUserStatesTests(unittest.TestCase):
                 packet.holders(self.data)
         finally:
             packet.HOLDER = saved
+
+
+
+class SpotUserStates115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spot_user_states_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read_va('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.jump(b'', True, 'e8', 5, 0)
+        with self.assertRaises(ValueError):
+            tool.text(b'', 0, 123)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
