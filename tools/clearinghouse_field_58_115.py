@@ -89,6 +89,10 @@ MATCHER_NAMES = {          # arm compare immediate -> (name, index)
 }
 
 def bind(data):
+    # Exact bytes: a subclass could fabricate the image reads the
+    # fixed-byte and reference checks below rely on.
+    if type(data) is not bytes:
+        raise ValueError('data is not exact bytes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     refs = {}
@@ -135,6 +139,9 @@ def bind(data):
 
 
 def render(result):
+    # Exact dict: a subclass could fabricate the rendered fields.
+    if type(result) is not dict:
+        raise ValueError('result is not an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
