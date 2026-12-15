@@ -132,5 +132,28 @@ class MapGrowTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+
+class MapGrowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            subject.capacity(True)
+        with self.assertRaises(ValueError):
+            subject.buckets_for(True)
+        with self.assertRaises(ValueError):
+            subject.read(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            subject.direct_call_census(b'', (True,))
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        self.assertEqual(subject.capacity(8), 7)
+
+
 if __name__ == '__main__':
     unittest.main()
