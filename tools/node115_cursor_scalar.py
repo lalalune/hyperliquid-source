@@ -138,6 +138,8 @@ def call_sites(data):
 
 def model(data, cursor, end):
     """Return (status, value-or-None, cursor). Only accessed bytes must exist."""
+    if type(data) is not bytes or type(cursor) is not int or type(end) is not int:
+        raise ValueError('exact bytes and cursor inputs required')
     if cursor == end:
         return 0, None, cursor
     if cursor < 0 or cursor >= len(data):
