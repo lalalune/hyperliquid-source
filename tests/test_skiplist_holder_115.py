@@ -10,7 +10,9 @@ init 0x60B3C30, the replacement gate in 0x5D946B0, the ":" setters
 0x61935B0/0x6193390, and the registry builder 0x6195290.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -333,6 +335,32 @@ def main():
         return 1
     print("all %d checks passed" % len(CHECKS))
     return 0
+
+
+
+class SkiplistHolder115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'skiplist_holder_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 'x', True)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._text('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.accessor(True, 1, value=True)
+        with self.assertRaises(ValueError):
+            tool.Holder(True, True, 'ab')
+        self.assertEqual(tool._exact(5, 'x'), 5)
+        self.assertEqual(tool.accessor(True, 1, value=0x1234), 0x1234)
+        self.assertEqual(tool.build_skiplist_holder(7).field_0x20, 7)
+        self.assertFalse(tool.replacement_gate_passes(None))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
