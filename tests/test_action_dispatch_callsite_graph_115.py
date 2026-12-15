@@ -58,6 +58,17 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         with self.assertRaises(EvidenceError):
             verify_direct_call(bytes(raw), site, 0x2B817D0)
 
+    def test_verify_direct_call_rejects_malformed_operands(self):
+        raw = b"\xe8\x00\x00\x00\x00"
+        verify_direct_call(bytearray(raw), 0x1000, 0x1005)
+        for bad in (
+            ([0xE8, 0, 0, 0, 0], 0x1000, 0x1005),
+            (raw, True, 6),
+            (raw, float(0x1000), float(0x1005)),
+        ):
+            with self.assertRaises(EvidenceError):
+                verify_direct_call(*bad)
+
     def test_router_caller_fde_boundary_is_recorded(self):
         rows, _ = build_rows(self.binary)
         row = next(row for row in rows if row["call_site_va"] == "0x2c719c3")
