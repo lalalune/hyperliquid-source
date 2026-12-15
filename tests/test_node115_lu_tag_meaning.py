@@ -7,6 +7,7 @@ and packet files only; they never execute the node.
 """
 import hashlib
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -65,6 +66,35 @@ class TestTagMeaning(unittest.TestCase):
             self.assertIn("callsite.hex", r.stdout + r.stderr)
         finally:
             (PACKET / "callsite.hex").write_text(src)
+
+
+
+class Node115LuTagMeaningExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_tag_meaning.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        import struct
+        helper = bytearray(0x90)
+        helper[0x14:0x1b] = bytes.fromhex('49c7c7') + struct.pack('<i', -0x100)
+        for off, prefix in ((0x27, '64410fb647'), (0x55, '64410fb76f'), (0x71, '64418847')):
+            raw = bytes.fromhex(prefix)
+            helper[off:off + len(raw) + 1] = raw + b'\x00'
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.text_at(True, 2, 0x1000)
+        with self.assertRaises(ValueError):
+            tool.text_at(0x2000, True, 0x1000)
+        with self.assertRaises(ValueError):
+            tool.tls_offsets(123)
+        with self.assertRaises(ValueError):
+            tool.validate_tls_record(bytes(helper), [])
+        self.assertEqual(tool.tls_offsets(bytes(helper))['r15'], '-0x100')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
