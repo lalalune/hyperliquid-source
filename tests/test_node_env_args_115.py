@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -230,6 +231,31 @@ class StreamTests(unittest.TestCase):
         case = tool.Case(tool.COLLECT, argv=[b"ab"])
         _, got = harness.run(case)
         self.assertNotEqual(tool.spec_variant(case, "collect-capacity-is-length-plus-one"), got)
+
+
+
+class NodeEnvArgs115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_env_args_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.utf8_error("abc")
+        with self.assertRaises(ValueError):
+            tool.digest_of(object())
+        with self.assertRaises(ValueError):
+            list(tool.case_stream("x"))
+        with self.assertRaises(ValueError):
+            tool.spec_variant(tool.Case(tool.VALIDATE, raw=b"a"), 123)
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertIsNone(tool.utf8_error(b"abc"))
+        self.assertEqual(tool.spec_run(tool.Case(tool.VALIDATE, raw=b"abc")), ("ok",))
+        self.assertEqual(len(tool.digest_of((1, b"a"))), 64)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
