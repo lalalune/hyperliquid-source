@@ -36,14 +36,76 @@ CALLEE_SHA = 'e002601a62bf37864307fa8445d7778864f7b5b7cd0228be43bc529b5b66ad94'
 STATE_BASE = 0x140
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def rbx_load(data, va):
     """mov r64,[rbx+disp] (disp8/disp32); returns disp."""
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 7)
     require(b[0] in (0x48, 0x4c) and b[1] == 0x8b and b[2] & 7 == 3 and b[2] >> 6 in (1, 2), f'expected [rbx+d] load at {va:#x}')
     return b[3] if b[2] >> 6 == 1 else struct.unpack_from('<i', b, 3)[0]
 
 
 def movabs(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 10)
     require(b[0] in (0x48, 0x49) and 0xb8 <= b[1] <= 0xbf, f'expected movabs at {va:#x}')
     return struct.unpack_from('<Q', b, 2)[0]
@@ -51,6 +113,9 @@ def movabs(data, va):
 
 def nonfinite(x, mask, limit, flag_if):
     """Interpretation of one decoded element test on the f64 bit pattern."""
+    _exact_float(x, 'x'); _exact_int(mask, 'mask'); _exact_int(limit, 'limit'); _exact_str(flag_if, 'flag_if')
+    if flag_if not in ('jg', 'not jle'):
+        raise ValueError('flag_if is not a recorded branch')
     bits = struct.unpack('<q', struct.pack('<d', x))[0] & mask
     bits = bits - (1 << 64) if bits >= 1 << 63 else bits
     return {'jg': bits > limit, 'not jle': not bits <= limit}[flag_if]
@@ -67,6 +132,7 @@ RANGE_PARTS = [('front', 1, 0x3d3b707, 0x3d3b713, 0x3d3b71a, 0x3d3b724, 0x3d3b74
 
 
 def callee_parts(data):
+    data = _exact_data(data)
     parts = []
     # Dispatch: rcx = [rbx+0x48]; 7,6,5,4,3,2 jump to their part, else fall to state<=1.
     match(data, 0x3d3b6c9, '4889fb' '488b4f48')
@@ -130,6 +196,7 @@ def callee_parts(data):
 
 # Caller construction of the callee state at [rsp+0x140] (callee offset = rsp disp - 0x140).
 def caller_state(data):
+    data = _exact_data(data)
     def store(va):
         b = code(data, va, 12)
         require(b[0] in (0x48, 0x4c) and b[1] in (0x89, 0xc7) and b[3] == 0x24 and b[2] & 0xc7 == 0x84, f'expected [rsp+d] store at {va:#x}')
@@ -180,12 +247,14 @@ def caller_state(data):
 
 
 def lea_rsp_any(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 8)
     require(b[1] == 0x8d and b[3] == 0x24, 'expected lea')
     return struct.unpack_from('<i', b, 4)[0]
 
 
 def certificate(data):
+    data = _exact_data(data)
     parts = callee_parts(data)
     state = caller_state(data)
     by_off = {int(k, 16): v for k, v in state.items()}
@@ -212,6 +281,7 @@ def certificate(data):
 
 def store_bases(asm):
     """Base registers of every memory-destination store in a native decode."""
+    _exact_str(asm, 'asm')
     bases = set()
     for line in asm.splitlines():
         m = re.match(r'^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\s+\w*\s*(?:PTR )?\[([a-z0-9]+)', line)
@@ -221,11 +291,13 @@ def store_bases(asm):
 
 
 def analyze(data):
+    data = _exact_data(data)
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
 
 
 def _analyze(data):
+    data = _exact_data(data)
     cert = certificate(data)
     require(cert['caller_state_fields']['0x48']['value'] == 1, 'callee does not start at state 1')
     for c in cert['coverage']:
@@ -257,6 +329,7 @@ def _analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)
