@@ -90,3 +90,39 @@ class WeightedComparisonTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        p = {'left_carry_shift': 63, 'right_factor': 3,
+             'condition_opcode': 0x92}
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.parameters('x'),
+                     lambda: subject.wide_relation(LyingDict(p), 0, 0),
+                     lambda: subject.wide_relation(p, True, 0),
+                     lambda: subject.wide_relation(p, 0, 1.0),
+                     lambda: subject.wide_relation(
+                         dict(p, right_factor=Alias(3)), 0, 0),
+                     lambda: subject.checked_sum('12'),
+                     lambda: subject.checked_sum([True]),
+                     lambda: subject.checked_sum([1.0]),
+                     lambda: subject.checked_sum([Alias(1)]),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertFalse(subject.wide_relation(p, 0, 0))
+        self.assertTrue(subject.wide_relation(p, 0, 1))
+        self.assertEqual(subject.checked_sum([1, 2]), 3)
+        self.assertIsNone(subject.checked_sum([subject.U64, 1]))
