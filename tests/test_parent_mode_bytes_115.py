@@ -1,4 +1,5 @@
 """Node #115 parent mode bytes and the 60 s line-count loop. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,32 @@ class ParentModeBytesTests(unittest.TestCase):
 
     def test_zero_block_rejected(self):
         self._rejects(self._patch(packet.ZERO_BLOCK, b'\x01'))
+
+
+
+class ParentModeBytes115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'parent_mode_bytes_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.render({1: "x"})
+        with self.assertRaises(ValueError):
+            tool.writes_248(b"", True, 10)
+        with self.assertRaises(ValueError):
+            tool.call_census(b"", "x")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.render({"a": [1, True, None]}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null\n  ]\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
