@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -144,6 +145,45 @@ class EvidenceTests(unittest.TestCase):
         measure = json.loads((FOLDER / "measure.json").read_text())
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
         self.assertGreaterEqual(measure["cases"], 10000)
+
+
+
+class Re014BookImpactWalk115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're014_book_impact_walk_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.tree_bounds(True)
+        with self.assertRaises(ValueError):
+            tool.sanitise(123)
+        with self.assertRaises(ValueError):
+            tool.walk_case(True, 'deque')
+        with self.assertRaises(ValueError):
+            tool.walk_case(0, 123)
+        with self.assertRaises(ValueError):
+            tool.spec_walk({'rows': [], 'arena': [], 'count': 0, 'target': 0, 'flag': 0}, variant='no-abs')
+        with self.assertRaises(ValueError):
+            tool.chain_size([], 0, 0, 'x', [])
+        with self.assertRaises(ValueError):
+            tool.tally({}, 123)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1,)])
+        with self.assertRaises(ValueError):
+            tool.Rng(True)
+        with self.assertRaises(ValueError):
+            tool.Rng(1).below(True)
+        self.assertEqual(tool.signed(1), 1)
+        self.assertEqual(tool.tree_bounds(0), (1, 11))
+        self.assertEqual(tool.sanitise('/l1/src/x.py'), 'l1/src/x.py')
+        self.assertEqual(tool.spec_walk({'rows': [], 'arena': [], 'count': 0, 'target': 0, 'flag': 0}), {'ret': 0, 'events': []})
+        self.assertEqual(tool.walk_case(0, 'deque')['kind'], 'deque')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
