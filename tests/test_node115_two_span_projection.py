@@ -106,6 +106,15 @@ class RingSpansTest(unittest.TestCase):
         top = (1 << 64) - 1
         self.assertEqual(subject.rule(10, top - 79, 1, 1), (0, 80, top - 79, top - 79))
 
+    def test_rule_words_are_read_exactly(self):
+        class Word(int):
+            pass
+        for args in ((True, 1000, 3, 4), (10, Word(1000), 3, 4),
+                     (10, 1000, 3.0, 4), (10, 1000, 3, '4')):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.rule(*args)
+        self.assertEqual(subject.rule(10, 1000, 3, 4), (1240, 1560, 1000, 1000))
+
     def test_readme_counts_match_json(self):
         r = json.loads((PACKET / 'records.json').read_text())
         text = (PACKET / 'README.md').read_text()
