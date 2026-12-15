@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 signal-fd producer packet.
 
 The tool re-derives, from the authenticated hl-node
@@ -135,6 +136,26 @@ class SignalFdProducerTest(unittest.TestCase):
                 int(rec['end'], 16) - int(rec['start'], 16),
                 name)
             self.assertEqual(len(rec['sha256']), 64, name)
+
+
+
+class SignalFdProducerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'signal_fd_producer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.frame_lines('ab')
+        with self.assertRaises(ValueError):
+            tool._segments('ab')
+        with self.assertRaises(ValueError):
+            tool.body_record('ab', 'cd', True, True)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
