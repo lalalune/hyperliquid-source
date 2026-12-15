@@ -52,6 +52,24 @@ def _qword(value):
     return value & ((1 << 64) - 1)
 
 
+def _exact_holder(holder):
+    # The holder is the routine's H record: a subclass answering
+    # chain_head/inner_slot/fallback_value/component for itself is
+    # not the record whose fields the walk and resolver read.
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
+    return holder
+
+
+def _exact_events(events):
+    # The event list is the model's observable trace: a subclass
+    # whose append drops entries (the log call, say) would report
+    # a run that never happened.
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
+    return events
+
+
 def _chain(node):
     while node is not None:
         yield node
@@ -78,6 +96,8 @@ def resolve_producer(nodes):
 
 def resolve_value(holder, resolver, events):
     """Return r13 per the resolver phase of the routine."""
+    _exact_holder(holder)
+    _exact_events(events)
     slot = _qword(holder.inner_slot)
     if slot != RESOLVER_SLOT:
         events.append(("resolver_call", slot))
@@ -96,6 +116,8 @@ def insert(holder, producer, resolver, consumer, events):
     observation. The native routine discards it. The target argument
     is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
+    _exact_holder(holder)
+    _exact_events(events)
     index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
     heap, length = producer(node)
@@ -129,5 +151,12 @@ def insert(holder, producer, resolver, consumer, events):
 
 def wrapper(box, producer, resolver, consumer, events):
     """The entry wrapper 0x5d55820: dereference twice, then run."""
+    # The double dereference reads exactly [[holder]]: a string or
+    # an over-long row is not that shape, and must be refused
+    # before any producer/resolver/consumer call, not dereferenced
+    # into a character or silently truncated to its first entry.
+    if type(box) is not list or len(box) != 1 \
+            or type(box[0]) is not list or len(box[0]) != 1:
+        raise ValueError("box must be an exact [[holder]] list")
     holder = box[0][0]
     return insert(holder, producer, resolver, consumer, events)
