@@ -80,6 +80,24 @@ def _exact(value, name, mask=MASK64):
     return value & mask
 
 
+def _exact_dict(value, name):
+    # State, snapshot and produce records are plain dicts: a dict
+    # subclass could answer a field read with a value it never
+    # stored, and a list of pairs is not the record at all.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _exact_str(value, name):
+    # The snapshot name and the moved string are std::string
+    # contents: only exact text spells them, never a bytes repr,
+    # a number, or a str subclass with its own formatting.
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
 def budget(flag, gap):
     """Return (per_unit_ns, cap_ns, allowed_ns) for a flag byte
     and an entry gap (counter_hi - counter_lo), or None for the
@@ -109,6 +127,10 @@ def walk_slots(slots, identity):
     first slot that differs from identity, or the last link when
     every compared slot matches. `slots` is the link list in
     walk order."""
+    if type(slots) not in (list, tuple):
+        # A dict would walk its keys as links and a one-shot
+        # iterator has no last link to fall through to.
+        raise ValueError("slots must be an exact list or tuple")
     if not slots:
         raise ValueError("empty chain")
     identity = _exact(identity, "slot identity")
@@ -125,7 +147,8 @@ def walk_slots(slots, identity):
 
 def format_name(name, ptr, pid):
     """The filler's ostringstream format: name@0x<ptr>#<pid>."""
-    return "%s@0x%x#%d" % (name, _exact(ptr, "pointer"),
+    return "%s@0x%x#%d" % (_exact_str(name, "name"),
+                           _exact(ptr, "pointer"),
                            _exact(pid, "pid", 0xFFFFFFFF))
 
 
@@ -134,7 +157,7 @@ def move_string(src):
     destination. Returns (destination_value, source_value):
     the destination takes the source contents and the source
     becomes empty, for both short (SSO) and heap strings."""
-    return src, ""
+    return _exact_str(src, "moved string"), ""
 
 
 def fill_snapshot(seq, chain_head, name, ptr, pid, produce70,
@@ -166,7 +189,7 @@ def publish_copy(snapshot):
     snapshot to the published location, with the string member
     assigned by value, so the published copy is independent of
     later writes to the working snapshot."""
-    return dict(snapshot)
+    return dict(_exact_dict(snapshot, "snapshot"))
 
 
 def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
@@ -180,10 +203,21 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     produce80 for the fill (only consumed on the progress path).
     Returns a dict describing the path taken.
     """
-    if not state["subobject_present"]:
+    _exact_dict(state, "state")
+    present = state["subobject_present"]
+    if type(present) is not bool:
+        # The subobject pointer is null or it is not: a truthy
+        # spelling such as "false" or 1 is not that test.
+        raise ValueError("subobject_present must be an exact bool")
+    if not present:
         return {"path": "noop"}
     # Read counters into locals and validate flag/walk before any
-    # write-back, so a refused call leaves state untouched.
+    # write-back, so a refused call leaves state untouched. The
+    # same holds for every field the taken path reads later --
+    # snapshot, no-progress counter, produce record, name and the
+    # second walk value are all validated into locals first, so a
+    # refusal cannot leave counter_lo already stored or the old
+    # snapshot already replaced.
     counter_lo = _exact(state["counter_lo"], "counter_lo")
     counter_hi = _exact(state["counter_hi"], "counter_hi")
     gap = None
@@ -191,29 +225,45 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
         gap = counter_hi - counter_lo
     _per_unit, _cap, allowed = budget(flag, gap)
     value = _exact(next(walk_results), "walk value")
-    state["counter_lo"] = counter_lo
-    state["counter_hi"] = counter_hi
     delta = (value - counter_hi) & MASK64
+    snapshot = state["snapshot"]
+    if snapshot is not None:
+        _exact_dict(snapshot, "snapshot")
+    # The no-progress counter is the dword at snapshot+0x124.
+    no_progress = _exact(state["no_progress"],
+                         "no-progress counter", 0xFFFFFFFF)
     if not is_progress(delta, allowed):
-        state["no_progress"] += 1
-        if state["snapshot"] is not None:
-            state["snapshot"]["no_progress"] = state["no_progress"]
-        state["published"] = publish_copy(state["snapshot"]) \
-            if state["snapshot"] is not None else None
+        no_progress = (no_progress + 1) & 0xFFFFFFFF
+        published = None
+        if snapshot is not None:
+            published = publish_copy(snapshot)
+            published["no_progress"] = no_progress
+        state["counter_lo"] = counter_lo
+        state["counter_hi"] = counter_hi
+        state["no_progress"] = no_progress
+        if snapshot is not None:
+            snapshot["no_progress"] = no_progress
+        state["published"] = published
         return {"path": "no-progress", "allowed": allowed,
                 "delta": delta}
-    state["counter_lo"] = value
-    seq = state["snapshot"]["seq"] if state["snapshot"] else 0
-    state["snapshot"] = fill_snapshot(
+    _exact_dict(produce, "produce")
+    # A present snapshot contributes its sequence even when the
+    # record is otherwise empty; only a null snapshot starts at 0.
+    seq = snapshot["seq"] if snapshot is not None else 0
+    new_snapshot = fill_snapshot(
         seq, state["head"], name, ptr, pid,
         produce["produce70"], produce["produce78"],
         produce.get("produce88"), produce.get("produce80"))
-    state["snapshot"]["no_progress"] = state["no_progress"]
+    new_snapshot["no_progress"] = no_progress
     observed = _exact(next(walk_results), "observed value")
+    new_snapshot["last_value"] = observed
+    published = publish_copy(new_snapshot)
+    state["counter_lo"] = value
     state["counter_hi"] = observed
-    state["snapshot"]["last_value"] = observed
+    state["no_progress"] = no_progress
+    state["snapshot"] = new_snapshot
     state["last_value"] = observed
-    state["published"] = publish_copy(state["snapshot"])
+    state["published"] = published
     return {"path": "progress", "allowed": allowed, "delta": delta,
             "produced": value, "observed": observed}
 
