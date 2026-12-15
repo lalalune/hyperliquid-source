@@ -30,5 +30,18 @@ class ColdSetTests(unittest.TestCase):
                     cold.trace_cold_path(mutant)
 
 
+
+class Node115ColdSetStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cold_set_static as tool
+        with self.assertRaises(ValueError):
+            tool.extract(123)
+        with self.assertRaises(ValueError):
+            tool.trace_cold_path('x')
+        with self.assertRaises(ValueError):
+            tool.extract(type('B', (bytes,), {})())
+        self.assertEqual(tool.TARGET[:8], 'a6e2897c')
+
+
 if __name__ == '__main__':
     unittest.main()
