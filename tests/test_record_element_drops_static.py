@@ -139,5 +139,46 @@ class RecordElementDropsTests(unittest.TestCase):
             subject.analyze(bytes(self.mutate(0x474ddd1)))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(b'x', True, b'x', 'l'),
+                     lambda: m._pin(b'x', 0, LyingBytes(b'x'), 'l'),
+                     lambda: m._pin(b'x', 0, b'x', AliasStr('l')),
+                     lambda: m._pins(b'x', AliasDict(), 'r'),
+                     lambda: m._pins(b'x', {AliasStr('a'): (0, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': [0, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {'a': (True, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': (0, LyingBytes(b'x'))}, 'r'),
+                     lambda: m._pins(b'x', {}, AliasStr('r')),
+                     lambda: m._slot_call(b'x', 0, True, 'l'),
+                     lambda: m._relocations(LyingBytes(b'x')),
+                     lambda: m.slot_bindings('x'),
+                     lambda: m._objdump(1, 0, 1),
+                     lambda: m._objdump(Path('x'), True, 1),
+                     lambda: m._decoded(b'x', 0, 1.0),
+                     lambda: m._mask(LyingBytes(b'\x90')),
+                     lambda: m._mask('\x90'),
+                     lambda: m.shape_compare(LyingBytes(b'x')),
+                     lambda: m.field_census('x'),
+                     lambda: m.direct_call_census(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._mask(b'\x90'), (b'\x90', None))
+        self.assertEqual(m._mask(b'\xe8\x01\x02\x03\x04'),
+                         (b'\xe8\0\0\0\0', 'rel32'))
+        self.assertIsNone(m._pins(b'x', {}, 'r'))
+
+
 if __name__ == '__main__':
     unittest.main()
