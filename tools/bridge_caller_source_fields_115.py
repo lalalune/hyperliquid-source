@@ -90,17 +90,29 @@ def _exact_va_text(value, what):
     return value
 
 
+def _exact_path(value, what):
+    # Path() itself returns the platform's concrete subclass (PosixPath or
+    # WindowsPath); that concrete type is the exact record, and any further
+    # subclass is not.
+    if type(value) is not type(Path()):
+        raise EvidenceError(f"{what} is not an exact Path record")
+    return value
+
+
 def _section_snapshot(row):
     if type(row) is not dict:
         raise EvidenceError("section row is not an exact dict record")
     for key in ("name", "offset", "size"):
         if key not in row:
             raise EvidenceError(f"section row is missing its {key} record")
+    if not set(row) <= {"name", "offset", "size", "address", "type", "flags"}:
+        raise EvidenceError("section row keys are not the exact section record")
     _exact_str(row["name"], "section name", nonempty=True)
     _exact_int(row["offset"], "section offset")
     _exact_int(row["size"], "section size")
-    if "address" in row:
-        _exact_int(row["address"], "section address")
+    for key in ("address", "type", "flags"):
+        if key in row:
+            _exact_int(row[key], f"section {key}")
     return row
 
 
@@ -190,6 +202,8 @@ def _result_snapshot(result):
         if end <= start:
             raise EvidenceError("function end does not follow its exact start record")
         _exact_int(size, "function size", 1)
+        if size != end - start:
+            raise EvidenceError("function size does not match its exact start/end record")
         _exact_int(count, "function instruction count", 1)
         _exact_int(offset, "function file offset")
         _exact_hex(digest, "function sha256", 64)
@@ -262,8 +276,7 @@ def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, 
 
 
 def collect(binary: Path) -> dict:
-    if not isinstance(binary, Path):
-        raise EvidenceError("binary is not an exact Path record")
+    _exact_path(binary, "binary")
     try:
         data = binary.read_bytes()
     except OSError as exc:
@@ -365,8 +378,7 @@ def collect(binary: Path) -> dict:
 
 def write_packet(result: dict, out: Path) -> None:
     _result_snapshot(result)
-    if not isinstance(out, Path):
-        raise EvidenceError("output is not an exact Path record")
+    _exact_path(out, "output")
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}

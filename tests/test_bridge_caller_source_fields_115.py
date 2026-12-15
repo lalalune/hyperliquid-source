@@ -123,6 +123,10 @@ class ExactRecordTests(unittest.TestCase):
             T.section_by_name([{"name": 1}], True)
         with self.assertRaisesRegex(ValueError, "expected one .nope section"):
             T.section_by_name(self.ROWS, ".nope")
+        with self.assertRaises(T.EvidenceError):
+            T.section_by_name([{**self.ROWS[0], "bogus": 1}], ".rela.dyn")
+        with self.assertRaises(T.EvidenceError):
+            T.section_by_name([{**self.ROWS[0], "flags": True}], ".rela.dyn")
 
     def test_inexact_relocation_records_are_refused(self):
         one = [{"name": ".rela.dyn", "offset": 0, "size": 24}]
@@ -163,6 +167,7 @@ class ExactRecordTests(unittest.TestCase):
                 lambda r: r.update(bogus=1),
                 lambda r: r.update(functions=[(True, 0x1100, 256, 10, 0x40, "b" * 64)]),
                 lambda r: r.update(functions=[(0x1000, 0x1100, 256, 10, 0x40, "zz")]),
+                lambda r: r.update(functions=[(0x1000, 0x1100, 255, 10, 0x40, "b" * 64)]),
                 lambda r: r.update(instructions=[(0x1000, 0x1000, 3.0, "4889d8", "mov", "x")]),
                 lambda r: r.update(source_spans=[("tag9", "r8+0x0", "rsp+0x1d0", 16, 0x1000, "4889d8", 0x1003, "4889d8")]),
                 lambda r: r.update(source_spans=[("tag4", "r8+0x0", "rsp+0x1d0", -1, 0x1000, "4889d8", 0x1003, "4889d8")]),
@@ -176,4 +181,11 @@ class ExactRecordTests(unittest.TestCase):
             T.write_packet([], Path("unused"))
         with self.assertRaises(T.EvidenceError):
             T.collect("x")
+        class SubPath(Path):
+            pass
+        with self.assertRaises(T.EvidenceError):
+            T.collect(SubPath("x"))
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(T.EvidenceError):
+                T.write_packet(good, SubPath(d))
 
