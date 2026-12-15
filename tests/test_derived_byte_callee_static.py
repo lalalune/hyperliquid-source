@@ -128,5 +128,55 @@ class DerivedByteCalleeTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        m = subject
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m.slot_bindings('x'),
+                     lambda: m.drop_guard_fires(True),
+                     lambda: m.drop_guard_fires(1.0),
+                     lambda: m.drop_guard_fires(-1),
+                     lambda: m.drop_guard_fires(1 << 64),
+                     lambda: m.record_variant(True),
+                     lambda: m.record_variant(3.0),
+                     lambda: m.record_variant(256),
+                     lambda: m.record_variant(-1),
+                     lambda: m.address_as_data_count(LyingBytes(b'x')),
+                     lambda: m.direct_call_sites('x'),
+                     lambda: m._pin(LyingBytes(b'\x90'), 0, 0, '90', 'w', 'who'),
+                     lambda: m._pin(b'\x90', True, 0, '90', 'w', 'who'),
+                     lambda: m._pin(b'\x90', 0, 0, AliasStr('90'), 'w', 'who'),
+                     lambda: m._pin(b'\x90', 0, 0, '9', 'w', 'who'),
+                     lambda: m._pin(b'\x90', 0, 0, 'zz', 'w', 'who'),
+                     lambda: m._pin(b'\x90', 0, 0, '90', AliasStr('w'), 'who'),
+                     lambda: m._rip(LyingBytes(b'x'), 0, 0, 5, 1),
+                     lambda: m._rip(b'\x00' * 5, 0, True, 5, 1),
+                     lambda: m._rip8(b'\x00' * 5, 0, 0, 5, True),
+                     lambda: m.callee_trace('x'),
+                     lambda: m.consumer_derived_trace(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertFalse(m.drop_guard_fires(0))
+        self.assertFalse(m.drop_guard_fires(m.SENTINEL))
+        self.assertTrue(m.drop_guard_fires(1))
+        self.assertEqual(m.record_variant(0), 'register')
+        self.assertEqual(m.record_variant(1), 'sentinel')
+        self.assertEqual(m.record_variant(255), 'sentinel')
+        self.assertIsNone(m._pin(b'\x90', 0, 0, '90', 'w', 'who'))
+        self.assertEqual(m._rip(b'\x00' * 5, 0, 0, 5, 1), 5)
+        self.assertEqual(m._rip8(b'\x00' * 5, 0, 0, 5, 1), 5)
+
+
 if __name__=='__main__':
     unittest.main()
