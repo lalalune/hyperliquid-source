@@ -356,5 +356,23 @@ class CheckpointPolicyTests(unittest.TestCase):
         self.assertIn('no target execution',summary['limitations'])
 
 
+
+class Node115EvmPrunePolicyExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        params = {'name_bias': 0xed, 'name_last': 1}
+        with self.assertRaises(ValueError):
+            tool.name_suppressed(19, {'name_bias': True, 'name_last': 1})
+        with self.assertRaises(ValueError):
+            tool.parse_component(type('B', (bytes,), {})(b'1'))
+        with self.assertRaises(ValueError):
+            tool.decode_branch(b'\x75\x00', True)
+        with self.assertRaises(ValueError):
+            tool.owner([{'start': 0, 'end': 4}], True)
+        with self.assertRaises(ValueError):
+            tool.Image(b'', type('S', (str,), {})('x'))
+        self.assertEqual(tool.parse_component(b'12'), 12)
+
+
 if __name__ == '__main__':
     unittest.main()
