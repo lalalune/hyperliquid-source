@@ -164,6 +164,31 @@ def test_packet_checks():
         assert (packet / name).exists()
 
 
+def test_dict_subclass_nodes_and_bad_handler_refused():
+    class Fabricating(dict):
+        pass
+
+    recv = chain([0x1111])
+    for make in (lambda: run_sentinel(Fabricating(recv), 0x70),
+                 lambda: run_sentinel(
+                     {"slot_id": 0, "handler": lambda n: "x",
+                      "next": Fabricating(recv["next"])}, 0x70),
+                 lambda: run_sentinel(
+                     {"slot_id": 0, "handler": lambda n: "x",
+                      "next": {"slot_id": 0x1111, "handler": None,
+                               "next": None}}, 0x70)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    # A matching node's handler is never read.
+    recv = chain([SENT70, 0x2222])
+    recv["next"]["handler"] = None
+    assert run_sentinel(recv, 0x70) == "r1"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
