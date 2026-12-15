@@ -154,5 +154,36 @@ class TestContextMerge(unittest.TestCase):
                 verifier.PACKET = old
 
 
+
+class Node115LuContextMergeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_context_merge.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 0x2000)
+        with self.assertRaises(ValueError):
+            tool.mnemonic(b' 1000:\\taa\\tmov')
+        with self.assertRaises(ValueError):
+            tool.rel32_call(True, b'\\x00' * 8192)
+        with self.assertRaises(ValueError):
+            tool.rel32_call(0x1000, 'x' * 8192)
+        with self.assertRaises(ValueError):
+            tool.record_intervals(123)
+        tool.check('x', True)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        self.assertEqual(tool.mnemonic(' 1000:' + chr(9) + 'aa' + chr(9) + 'mov'), 'mov')
+        self.assertEqual(tool.record_intervals({'range': '0x10..0x20'}),
+                         {(16, 32)})
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
