@@ -156,5 +156,38 @@ class TestContextReset(unittest.TestCase):
                 verifier.PACKET = old
 
 
+
+class Node115LuContextResetExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_context_reset.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(0x1000, 1.5)
+        with self.assertRaises(ValueError):
+            tool.mnemonic(b' 1000:\\taa\\tmov')
+        with self.assertRaises(ValueError):
+            tool.jump_target(b' 1000:\\taa\\tjmp 63d8be0')
+        with self.assertRaises(ValueError):
+            tool.rel32_jump(True, 5)
+        with self.assertRaises(ValueError):
+            tool.rel32_jump(0x1000, True)
+        with self.assertRaises(ValueError):
+            tool.normalized_disassembly(b'x')
+        tool.check('x', True)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        self.assertEqual(tool.jump_target(' 1000:\\taa\\tjmp 63d8be0'),
+                         0x63d8be0)
+        self.assertEqual(tool.normalized_disassembly('mov'), 'mov')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
