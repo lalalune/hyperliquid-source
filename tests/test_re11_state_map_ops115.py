@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -110,6 +111,30 @@ class StateMapOps(unittest.TestCase):
         ctrl[0] = 0x11
         ctrl[17:20] = b"\xff\xff\xff"
         self.assertEqual(t.insert_slot(ctrl, 3, 0) in (1, 2, 3), True)
+
+
+
+class Re11StateMapOps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_state_map_ops115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.w64('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab')
+        with self.assertRaises(ValueError):
+            tool.hash_key('ab', 1, 2)
+        with self.assertRaises(ValueError):
+            tool.imm_size(True)
+        self.assertEqual(tool.fold(3, 5), 15)
+        self.assertEqual(tool.tsv([('a', 'b')]), 'a\tb\n')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
