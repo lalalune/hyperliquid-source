@@ -22,10 +22,30 @@ BOUNDS = [(0x44681e0, 0x4468b62), (0x15028f0, 0x1502b78),
           (0x1500a60, 0x1500b83), (0x1500d20, 0x1500e43)]
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def mapping(data):
+    data = _exact_data(data)
     secs = sections(data)
 
     def read(va, size):
+        _exact_int(va, 'va')
+        _exact_int(size, 'size')
         matches = [s for s in secs if s['type'] != 8 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:
@@ -62,6 +82,9 @@ def predicates(data):
 
 
 def command_projection(data, mode):
+    # Checked before the image is touched, so a bool/float mode
+    # cannot select a flag spelling the branch never recorded.
+    _exact_int(mode, 'mode')
     if not 0 <= mode <= 255:
         raise ValueError('mode must be an input byte')
     p = predicates(data)
@@ -72,6 +95,7 @@ def command_projection(data, mode):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if capstone.__version__ != '5.0.7':
         raise ValueError('Capstone 5.0.7 required')
     secs, read = mapping(data)
