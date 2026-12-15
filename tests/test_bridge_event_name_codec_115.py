@@ -351,6 +351,12 @@ class ExactRecordTests(unittest.TestCase):
             with self.assertRaises(codec.Reject):
                 fn()
         self.assertEqual(codec.tsv(('h',), [('x',)]), 'h\nx\n')
+        rendered = codec.render({'functions': [{'role': 'visitor', 'va': 1}], 'instructions': [],
+                                 'length_tables': [], 'literals': [], 'variant_refs': [],
+                                 'variant_tables': [], 'callees': [], 'visitor': [], 'paths': [],
+                                 'negatives': [], 'summary': {}})
+        self.assertEqual(rendered['functions.tsv'], 'role\tva\nvisitor\t1\n')
+        self.assertEqual(rendered['summary.json'], '{}\n')
 
 
 if __name__ == '__main__':

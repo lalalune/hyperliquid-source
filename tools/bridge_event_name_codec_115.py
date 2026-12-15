@@ -1274,7 +1274,7 @@ def render(result):
     f = result['functions']
     if type(f) is not list or not f or any(type(r) is not dict for r in f):
         raise Reject('render functions are not exact records')
-    keys = list(f[0].keys())
+    keys = tuple(f[0].keys())
     return {
         'functions.tsv': tsv(keys, [[row[k] for k in keys] for row in f]),
         'instructions.tsv': tsv(('role', 'function', 'va', 'length', 'bytes', 'op', 'target'), result['instructions']),
