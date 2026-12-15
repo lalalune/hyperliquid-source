@@ -1193,11 +1193,81 @@ EXPECTED = {'bodies': 21, 'rows': 5506, 'alloc_sites': 27, 'alloc_leaf_0x7f8': 1
 _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s)+)(.*)$')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def _section_bytes(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
@@ -1206,10 +1276,26 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
 def _decode(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -1232,6 +1318,12 @@ def _decode(data, secs, start, end):
 
 
 def _check_pins(rows, pins, what):
+    for _t in (rows, pins):
+        _exact_dict(_t, 'pin table')
+        for _k, _v in _t.items():
+            _exact_int(_k, 'pin address'); _exact_tuple(_v, 'pin row')
+            _exact_str(_v[0], 'pin bytes'); _exact_str(_v[1], 'pin text')
+    _exact_str(what, 'what')
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
             if rows.get(address) != pins.get(address):
@@ -1244,6 +1336,13 @@ def _check_pins(rows, pins, what):
 
 def _rela_entries(data, secs):
     """All (offset, type, sym, addend) tuples from SHT_RELA sections."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -1259,6 +1358,14 @@ def _rela_entries(data, secs):
 
 def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(index, 'index')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
@@ -1275,6 +1382,23 @@ def _dynsym_name(data, secs, index):
 
 def _slot_fact(data, secs, relas, slot, want_type, want_addend=None,
                want_sym=None):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(relas, 'relas')
+    for _e in relas:
+        _exact_tuple(_e, 'rela entry')
+        for _v in _e:
+            _exact_int(_v, 'rela field')
+    _exact_int(slot, 'slot'); _exact_int(want_type, 'want_type')
+    if want_addend is not None:
+        _exact_int(want_addend, 'want_addend')
+    if want_sym is not None:
+        _exact_str(want_sym, 'want_sym')
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise AssertionError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -1337,6 +1461,7 @@ _KNOWN = {'mov', 'movabs', 'lea', 'add', 'sub', 'imul', 'call', 'cmp',
 
 
 def _base_mnem(mnem):
+    _exact_str(mnem, 'mnem')
     if mnem in _KNOWN:
         return mnem
     if mnem and mnem[-1] in 'bwlq' and mnem[:-1] in _KNOWN:
@@ -1345,6 +1470,7 @@ def _base_mnem(mnem):
 
 
 def _reg_of(tok):
+    _exact_str(tok, 'tok')
     tok = tok.strip()
     if tok.startswith('%'):
         return _REG64.get(tok[1:])
@@ -1352,6 +1478,7 @@ def _reg_of(tok):
 
 
 def _parse_mem(tok):
+    _exact_str(tok, 'tok')
     match = _MEMFULL_RE.match(tok.strip())
     if not match:
         return None
@@ -1363,6 +1490,7 @@ def _parse_mem(tok):
 
 
 def _split_ops(text):
+    _exact_str(text, 'text')
     parts = text.split(None, 1)
     if len(parts) < 2:
         return (parts[0] if parts else ''), []
@@ -1393,6 +1521,14 @@ def _census_body(data, secs, start, end):
     clears, and a call clears the caller-saved registers.  A store is
     element-derived when its base or index register is tainted.
     """
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     rows = _decode(data, secs, start, end)
     taint = {r: set() for r in set(_REG64.values())}
     caller_saved = {'rax', 'rcx', 'rdx', 'rsi', 'rdi',
@@ -1535,6 +1671,20 @@ def _census_body(data, secs, start, end):
 
 def _e8_callers(data, secs, ordered, targets):
     """Binary-wide E8 census: target -> [(site, (fde_start, fde_end))]."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(ordered, 'ordered')
+    for _o in ordered:
+        _exact_dict(_o, 'ordered entry')
+        _exact_int(_o['start'], 'ordered start'); _exact_int(_o['end'], 'ordered end')
+    _exact_dict(targets, 'targets')
+    for _k, _v in targets.items():
+        _exact_int(_k, 'target va'); _exact_str(_v, 'target name')
     text_sec = next(s for s in secs if s['name'] == '.text')
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
@@ -1564,6 +1714,7 @@ def _e8_callers(data, secs, ordered, targets):
 
 
 def analyze(data):
+    data = _exact_data(data)
     secs = sections(data)
     summary, ordered, _gaps = fde_extents(data)
     by_start = {o['start']: o for o in ordered}
@@ -1806,6 +1957,7 @@ def analyze(data):
 
 
 def _frames(data):
+    data = _exact_data(data)
     retained = {tuple(b['range']) for b in BODIES.values()}
     retained.add(SIBLING)
     retained.add(CALLEE)
@@ -1832,6 +1984,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -1846,6 +1999,7 @@ def _body_export(data, start, end):
 
 
 def _export_name(name, start, end):
+    _exact_str(name, 'name'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
 
 
@@ -1854,6 +2008,7 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data); _exact_path(out_dir, 'out_dir')
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 \
             or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
@@ -1871,6 +2026,9 @@ def generate(data, out_dir):
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
+    for _a in argv:
+        _exact_str(_a, 'argv entry')
     if len(argv) != 3 or argv[1] != 'generate':
         raise SystemExit(
             'usage: element_builder_static.py generate <out-dir>')
