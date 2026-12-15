@@ -78,5 +78,41 @@ class DbHubKeyTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        p = {'continue_comparison': 255}
+        for make in (lambda: subject.reader(LyingBytes(b'ELF')),
+                     lambda: subject.reader('ELF'),
+                     lambda: subject.local_scan(LyingDict(p), [1], 1),
+                     lambda: subject.local_scan(p, LyingList([1]), 1),
+                     lambda: subject.local_scan(p, (1,), 1),
+                     lambda: subject.local_scan(p, [1], True),
+                     lambda: subject.local_scan(p, [1], 1.0),
+                     lambda: subject.local_scan(p, [True], 1),
+                     lambda: subject.local_scan(p, [Alias(1)], 1),
+                     lambda: subject.local_scan(
+                         {'continue_comparison': True}, [1], 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        # Exact spellings still scan; empty keys never read p's operand.
+        self.assertEqual(subject.local_scan(p, [1, 5], 5),
+                         {'index': 1, 'equal': True})
+        self.assertEqual(subject.local_scan({}, [], 0),
+                         {'index': 0, 'equal': False})
+
+
 if __name__ == '__main__':
     unittest.main()
