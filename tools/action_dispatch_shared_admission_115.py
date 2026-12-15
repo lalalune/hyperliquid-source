@@ -25,7 +25,40 @@ class EvidenceError(ValueError):
     pass
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so section bounds would not describe the buffer
+    # actually read. Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise EvidenceError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_text(text):
+    if type(text) is not dict:
+        raise EvidenceError("text section is not an exact dict")
+    for key in ('address', 'offset', 'size'):
+        _exact_int(text[key], 'text ' + key)
+    return text
+
+
 def parse_site_values(value, fields):
+    _exact_str(value, 'site values')
+    _exact_int(fields, 'fields')
     if value == '-':
         return []
     result = []
@@ -38,6 +71,11 @@ def parse_site_values(value, fields):
 
 
 def verify_call(data, text, site, kind, expected):
+    data = _exact_data(data)
+    _exact_text(text)
+    _exact_int(site, 'site')
+    _exact_str(kind, 'kind')
+    _exact_int(expected, 'expected')
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'call outside .text: {site:#x}')
@@ -58,6 +96,12 @@ def verify_call(data, text, site, kind, expected):
 
 
 def verify_marker(data, text, site, expected, marker):
+    data = _exact_data(data)
+    _exact_text(text)
+    _exact_int(site, 'site')
+    if type(expected) is not bytes:
+        raise EvidenceError('expected marker is not exact bytes')
+    _exact_str(marker, 'marker')
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'marker outside .text: {site:#x}')
@@ -76,6 +120,9 @@ def verify_marker(data, text, site, expected, marker):
 
 
 def verify_records(data, rows):
+    data = _exact_data(data)
+    if type(rows) is not list:
+        raise EvidenceError('rows is not an exact list')
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f'node #115 digest mismatch: {digest}')
@@ -93,6 +140,12 @@ def verify_records(data, rows):
     call_count = 0
     code_exceptions = []
     for index, row in enumerate(rows):
+        if type(row) is not dict:
+            raise EvidenceError('handler row is not an exact dict')
+        for key in ('index', 'tag', 'handler_va', 'fde_end',
+                    'calls_to_second_gate', 'code120_sites',
+                    'tag0f_sites'):
+            _exact_str(row[key], 'row ' + key)
         va = HANDLERS[index]
         if int(row['index']) != index or int(row['tag'], 16) != 0x86 + index:
             raise EvidenceError(f'bad router index/tag at row {index}')
