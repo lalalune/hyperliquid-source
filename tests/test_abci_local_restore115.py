@@ -1,3 +1,4 @@
+import os
 """Byte-backed controls for the selected node 115 local-state restore path."""
 from contextlib import contextmanager
 import csv
@@ -295,6 +296,25 @@ class LocalStateRestoreTests(unittest.TestCase):
         reader = [row for row in rows if row[0] == 'path_reader']
         self.assertTrue(any(int(row[4], 16) <= 0x26a38aa < int(row[5], 16) and row[6] for row in reader))
         self.assertTrue(any(row[0] == 'future' and row[6] for row in rows))
+
+
+
+class AbciLocalRestore115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_local_restore115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.checked_digest('ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.tsv_bytes(123, [])
+        self.assertEqual(tool.checked_word(3, 8), 3)
+        self.assertEqual(tool.saturated_increment(3), 4)
+        self.assertEqual(tool.tsv_bytes(['a'], [['b']]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
