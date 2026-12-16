@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -128,3 +129,30 @@ class FieldAdapterTableShimTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class FieldAdapterTableShimStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'field_adapter_table_shim_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.transform(True, 2, 3, 4, 5, 6)
+        with self.assertRaises(ValueError):
+            tool.transform(_S('a1'), 2, 3, 4, 5, 6)
+        with self.assertRaises(ValueError):
+            tool.transform(1, 2, 3, 4, 5, 1.5)
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        out = tool.transform(1, 2, 3, 4, 5, 6)
+        self.assertEqual((out['rdi'], out['rdx'], out['rcx']), (1, 2, 3))
+        self.assertEqual(out['rsi'], tool.TABLE)
+
