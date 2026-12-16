@@ -5,6 +5,7 @@ Run with pytest when available, or directly: python3 this file.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from selector_dispatch_6a820_115 import (
@@ -272,6 +273,27 @@ def test_packet_records_match_model_windows():
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
+
+
+class SelectorDispatch6a820115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'selector_dispatch_6a820_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.user_slice([b"abcd", 12])
+        with self.assertRaises(ValueError):
+            tool._slice([b"a", 1])
+        with self.assertRaises(ValueError):
+            tool._build(None)
+        with self.assertRaises(ValueError):
+            tool.SelectorDispatch(0, 0, "ab", None, None, lambda a, b: 0, lambda x: 0)
+        self.assertEqual(tool.user_slice((b"abcd", 12)), (b"abcd", 4))
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     for fn in TESTS:
