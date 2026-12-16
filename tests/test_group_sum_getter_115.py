@@ -197,6 +197,37 @@ def test_bool_and_float_fields_refuse():
     assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
     assert out == [0]
 
+def test_getter_out_exact_one_element_list_before_callee():
+    obj = _obj([(1, [{"field28": "A"}])], [], 1)
+    for bad_out in ({}, (None,), [], [None, None], "out"):
+        calls = []
+        try:
+            m.getter("x", bad_out, obj,
+                     lambda *a: calls.append(a) or 4)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out did not raise: %r" % (bad_out,))
+        assert calls == []
+    # Null-object arm validates out too, and a non-callable callee is
+    # refused before any call on a counted group (unread at total 0).
+    try:
+        m.getter("x", {}, None, lambda *a: 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict out on null arm did not raise")
+    try:
+        m.group_sum(obj, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable callee did not raise")
+    assert m.group_sum(_obj([], [], 0), None) == 0
+    out = [None]
+    assert m.getter("x", out, obj, lambda *a: 4) == 1 and out == [4]
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
