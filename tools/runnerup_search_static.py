@@ -1033,11 +1033,30 @@ def _sha256(body):
 
 
 def _section_bytes(sections_, data, start, end):
+    # Exactly one alloc file-backed mapping may cover the range: a
+    # non-alloc or overlapping shadow section must not decide (by
+    # first-wins order) which bytes are read, and a mapping that runs
+    # past the end of the file must refuse instead of returning a
+    # short slice.
+    if end < start:
+        raise PacketError(f'inverted range {start:#x}..{end:#x}')
+    matches = []
     for sec in sections_:
-        if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
-            off = sec['offset'] + (start - sec['address'])
-            return data[off:off + end - start]
-    raise PacketError(f'no file-backed section covers {start:#x}..{end:#x}')
+        if not (sec['type'] != 8 and sec['flags'] & 2
+                and sec['address'] <= start
+                and end <= sec['address'] + sec['size']):
+            continue
+        off = sec['offset'] + (start - sec['address'])
+        if not (0 <= off and off + end - start <= len(data)):
+            raise PacketError(
+                f"section {sec['name']} maps {start:#x}..{end:#x} "
+                'outside the file')
+        matches.append(data[off:off + end - start])
+    if len(matches) != 1:
+        raise PacketError(
+            f'{len(matches)} alloc file-backed sections cover '
+            f'{start:#x}..{end:#x}')
+    return matches[0]
 
 
 _LINE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
@@ -1082,10 +1101,34 @@ def _check_calls(rows, calls, what):
 
 
 def _branch_sites(data, secs, target):
-    direct, tail = set(), set()
+    # Only alloc executable PROGBITS sections are code the loader
+    # maps; a non-alloc or non-PROGBITS exec-flagged shadow, a
+    # duplicated exec section name, overlapping exec ranges, or a
+    # section running past the end of the file must not silently
+    # add or hide call sites.
+    eligible = []
     for sec in secs:
         if not (sec['flags'] & 4 and sec['size']):
             continue
+        if not (sec['type'] == 1 and sec['flags'] & 2):
+            raise PacketError(
+                f"exec-flagged section {sec['name']} is not alloc "
+                'PROGBITS')
+        if not (0 <= sec['offset']
+                and sec['offset'] + sec['size'] <= len(data)):
+            raise PacketError(
+                f"exec section {sec['name']} runs outside the file")
+        eligible.append(sec)
+    names = [sec['name'] for sec in eligible]
+    if len(set(names)) != len(names):
+        raise PacketError('duplicate executable section name')
+    spans = sorted((sec['address'], sec['address'] + sec['size'])
+                   for sec in eligible)
+    for (_, prev_end), (start, _end) in zip(spans, spans[1:]):
+        if start < prev_end:
+            raise PacketError('overlapping executable sections')
+    direct, tail = set(), set()
+    for sec in eligible:
         body = data[sec['offset']:sec['offset'] + sec['size']]
         base = sec['address']
         for op, acc in ((0xE8, direct), (0xE9, tail)):
