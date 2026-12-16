@@ -129,9 +129,28 @@ def test_native_width_exactness():
     assert leaf_value((1 << 64) + 38) == 100
     assert sums([{"f10": 38, "e50": (1 << 64) + 25}]) == (100, 25)
 
+
+def test_entries_must_be_exact_range_of_dicts():
+    class SubDict(dict):
+        pass
+
+    good = {"f10": 38, "e50": 25}
+    assert sums((good,)) == (100, 25)  # tuple range still works
+    for bad in ({"f10": 38}, "ab", (e for e in [good]), {0: good},
+                [SubDict(good)], ["ab"], [None]):
+        for fn in (lambda: sums(bad), lambda: report(bad)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad entries accepted: {bad!r}")
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
         fn()
         print(f"PASS {name}")
     print(f"{len(tests)} tests passed")
+
