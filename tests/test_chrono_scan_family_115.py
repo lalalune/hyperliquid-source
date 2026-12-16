@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -163,6 +164,33 @@ class ChronoScanFamilyTest(unittest.TestCase):
         source = pathlib.Path(tool.__file__).read_text()
         for word in ("subprocess", "os.system", "objdump", "readelf"):
             self.assertNotIn(word + "(", source)
+
+
+
+class ChronoScanFamily115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chrono_scan_family_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.Case('x', b'ab')
+        with self.assertRaises(ValueError):
+            tool.Case(tool.NUMBER, [97])
+        with self.assertRaises(ValueError):
+            tool.Spec.boundary('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.Spec('ab')
+        self.assertTrue(tool.Spec.boundary(b'ab', 0))
+        self.assertEqual(len(tool.named_cases()), 78)
+        self.assertEqual(tool.Spec().run(tool.named_cases()[0])[0], 'out')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
