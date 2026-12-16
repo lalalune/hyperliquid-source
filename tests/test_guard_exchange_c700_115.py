@@ -209,6 +209,46 @@ def test_int_subclass_fields_refused():
     assert release(make_state(gate=0), {"value": SubInt(5)}) == 0
 
 
+def test_exact_maps():
+    # Plain-dict shapes are read exactly: a dict subclass faking
+    # gate/object/field30/slot, and non-dict shapes, are refused
+    # with ValueError; a malformed slot leaves field30 untouched.
+    class FakeState(dict):
+        def __getitem__(self, key):
+            return {"gate": GATE,
+                    "object": {"flag": 1, "field30": 7}}[key]
+
+    class FakeObj(dict):
+        def __getitem__(self, key):
+            return {"flag": 1, "field30": 7}[key]
+
+        def __setitem__(self, key, value):
+            pass
+
+    for fn in (lambda: guard_exchange(FakeState(), 9),
+               lambda: guard_exchange([1, 2], 9),
+               lambda: exchange({"gate": GATE, "object": FakeObj()}, 9),
+               lambda: gated_object({"object": FakeObj()}),
+               lambda: release(make_state(), [0])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fake/non-dict shape not refused")
+    state = make_state()
+    try:
+        acquire(state, [0], 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list slot not refused")
+    assert state["object"]["field30"] == 0xAAAA
+    # Unread arms stay unread: closed gate never touches object.
+    assert guard_exchange({"gate": 0}, 9) == 0
+    assert gated_object({"object": None}) is None
+
+
 def test_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -241,6 +281,7 @@ TESTS = [
     test_native_width_reads,
     test_unread_value_and_exact_ints,
     test_int_subclass_fields_refused,
+    test_exact_maps,
     test_records,
 ]
 
