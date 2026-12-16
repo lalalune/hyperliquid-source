@@ -1,6 +1,7 @@
 """Tests for RE-015-node115-constants-first-party-100pct-byte-matches."""
 
 from __future__ import annotations
+import os
 
 import importlib.util
 import json
@@ -127,6 +128,33 @@ class ConstantsFirstParty100PctByteMatches115Tests(unittest.TestCase):
     def test_all_four_negative_controls_are_rejected(self) -> None:
         rejected = self.mod.run_negative_controls(self.records, self.data, self.bodies)
         self.assertEqual(rejected, 4)
+
+
+
+class ConstantsFirstParty100pct115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-015-node115-constants-first-party-100pct-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.verify_records(_D({}), _B(b''), _B(b''), rebuild=1)
+        with self.assertRaises(ValueError):
+            tool._assert_first_party_symbol(_S('global_constants'))
+        with self.assertRaises(ValueError):
+            tool.compile_thinlto_workspace(_S('/nonexistent'))
+        self.assertIsNone(tool._assert_first_party_symbol('global_constants'))
+
 
 
 if __name__ == "__main__":
