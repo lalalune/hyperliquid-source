@@ -32,6 +32,20 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _entries(entries):
+    # The entry range is a plain list/tuple of entry dicts. A dict
+    # would iterate its keys, a string its characters, and a
+    # generator would be consumed once; none spells the native
+    # [begin, end) range, so refuse them instead of crashing with
+    # TypeError or summing a phantom range.
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries is not a list or tuple: %r" % (entries,))
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("entry is not a map: %r" % (entry,))
+    return entries
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact_qword(f10, "f10") + 62) & MASK
@@ -40,7 +54,7 @@ def leaf_value(f10):
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
-    for entry in entries:
+    for entry in _entries(entries):
         total = (total + leaf_value(entry["f10"])) & MASK
     return total
 
@@ -48,7 +62,7 @@ def getter_a(entries):
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
     total = 0
-    for entry in entries:
+    for entry in _entries(entries):
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
         total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
@@ -56,8 +70,20 @@ def getter_b(entries):
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
-    entries = outer["member788"]["sub30"]["entries"]
-    return 1, getter(entries)
+    # Only the two modelled getters may run here: an arbitrary
+    # callable would fabricate a total neither getter computes,
+    # and a non-callable crashed with TypeError.
+    if getter is not getter_a and getter is not getter_b:
+        raise ValueError("getter is not getter_a or getter_b: %r" % (getter,))
+    if not isinstance(outer, dict):
+        raise ValueError("outer is not a map: %r" % (outer,))
+    member = outer["member788"]
+    if not isinstance(member, dict):
+        raise ValueError("member788 is not a map: %r" % (member,))
+    sub = member["sub30"]
+    if not isinstance(sub, dict):
+        raise ValueError("sub30 is not a map: %r" % (sub,))
+    return 1, getter(sub["entries"])
 
 
 if __name__ == "__main__":
