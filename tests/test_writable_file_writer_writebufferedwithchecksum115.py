@@ -21,6 +21,7 @@ model's file image).
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -427,6 +428,40 @@ class LiveTests(unittest.TestCase):
         ok, report = m.live_engine_check()
         self.assertTrue(ok, report)
         self.assertEqual(len(report["legs"]), 8)
+
+
+
+class WritableFileWriterWritebufferedwithchecksum115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'writable_file_writer_writebufferedwithchecksum115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.crc32c_extend(True, b'ab')
+        with self.assertRaises(ValueError):
+            tool.crc32c_value('ab')
+        with self.assertRaises(ValueError):
+            tool.crc32c_mask(True)
+        with self.assertRaises(ValueError):
+            tool.roundup(True, 8)
+        with self.assertRaises(ValueError):
+            tool.decide_rate_limiter_priority(True, 1)
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool.write_buffered_with_checksum(tool.make_writer({}, None, None), 'ab', 2, tool.IO_TOTAL)
+        with self.assertRaises(ValueError):
+            tool.write_buffered_with_checksum(tool.make_writer({}, None, None), b'ab', True, tool.IO_TOTAL)
+        self.assertEqual(tool.crc32c_value(b'ab'), 3802278198)
+        self.assertEqual(tool.roundup(9, 8), 16)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
