@@ -272,11 +272,46 @@ def _slot_call(data, site, slot, label):
     require(site + 6 + disp == slot, f'{label} slot changed')
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _refuse_rel_sections(secs):
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+
+
 def _relocations(data, name):
-    s = next(s for s in sections(data) if s['name'] == name)
+    secs = sections(data)
+    _refuse_rel_sections(secs)
+    s = _exact_section(data, secs, name, 4, 0x2)
+    if s['size'] % 24:
+        raise ValueError(f'{name} size is not a whole number of entries')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
+        if offset in out:
+            raise ValueError(f'duplicate relocation slot {offset:#x}')
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
@@ -284,14 +319,25 @@ def _relocations(data, name):
 
 def _dynsym_names(data):
     secs = sections(data)
-    sym = next(s for s in secs if s['name'] == '.dynsym')
-    strs = next(s for s in secs if s['name'] == '.dynstr')
+    sym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    strs = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if sym['size'] % 24:
+        raise ValueError('.dynsym size is not a whole number of entries')
     names = {}
     for i, off in enumerate(range(sym['offset'],
                                   sym['offset'] + sym['size'], 24)):
         noff = struct.unpack_from('<I', data, off)[0]
-        end = data.index(b'\x00', strs['offset'] + noff)
-        names[i] = data[strs['offset'] + noff:end].decode()
+        if noff >= strs['size']:
+            raise ValueError(f'dynstr name offset {noff} out of range')
+        start = strs['offset'] + noff
+        end = data.find(b'\x00', start, strs['offset'] + strs['size'])
+        if end < 0:
+            raise ValueError('unterminated dynstr name')
+        try:
+            names[i] = data[start:end].decode()
+        except UnicodeDecodeError:
+            raise ValueError(
+                'dynamic symbol name is not valid UTF-8') from None
     return names
 
 
@@ -319,7 +365,7 @@ def slot_bindings(data):
 
 def _text(data):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _exact_section(data, secs, '.text', 1, 0x6)
     return data[text['offset']:text['offset'] + text['size']], \
         text['address']
 
