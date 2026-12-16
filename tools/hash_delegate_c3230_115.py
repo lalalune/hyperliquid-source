@@ -94,6 +94,12 @@ def hash_delegate(data, seed):
         raise TypeError("data must be bytes-like")
     data = bytes(data)
     length = len(data)
+    # The parent only delegates lengths in 129..240 here; outside
+    # that range the opening stripes read past the buffer in the
+    # binary, so refuse instead of hashing a short/long slice.
+    if not 129 <= length <= 240:
+        raise ValueError(
+            "data length must be in 129..240, got %d" % length)
     seed = _exact(seed, "seed") & MASK
     acc = (length * PRIME64_1) & MASK
     for i in range(8):
