@@ -5,6 +5,7 @@ Runnable under plain python3 (pytest is not installed on this VM):
 """
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -172,6 +173,37 @@ class TestNativeWidthExactness(unittest.TestCase):
         result = run([[elt()]],
                      virtual=lambda: (1 << 64) + subject.SENTINEL)
         self.assertEqual(result["special"], 0)
+
+
+
+class TwoPhaseFilteredAccum115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'two_phase_filtered_accum_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.accumulate([], {'f10': 1, 'f80': 2, 'f88': 3,
+                                 'f90': 4, 'f98': 0})
+        with self.assertRaises(ValueError):
+            tool.accumulate(tool.new_acc(), 'ab')
+        with self.assertRaises(ValueError):
+            tool.scan([], 'cd', 'ef')
+        with self.assertRaises(ValueError):
+            tool.scan('ab', lambda e: True, lambda: 0)
+        with self.assertRaises(ValueError):
+            tool.scan([], lambda e: True, lambda: 0, acc=[])
+        result = tool.scan([], lambda e: True, lambda: 0)
+        self.assertEqual(result['phase2'], 'not-run')
+        acc = tool.accumulate(tool.new_acc(),
+                              {'f10': 1, 'f80': 2, 'f88': 3,
+                               'f90': 4, 'f98': 0})
+        self.assertEqual(acc['f88'], 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
