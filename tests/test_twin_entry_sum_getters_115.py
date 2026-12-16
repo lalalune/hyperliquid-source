@@ -122,6 +122,28 @@ def test_packet_records_exist():
         assert (packet / name).is_file(), f"missing excerpt {name}"
 
 
+def test_entries_and_getter_read_exactly():
+    class FakeEntry:
+        def __getitem__(self, key):
+            return 0
+
+    for fn in (lambda: getter_a({"f10": 0}),
+               lambda: getter_b("ab"),
+               lambda: getter_a(iter([{"f10": 0, "e50": 0}])),
+               lambda: getter_a([FakeEntry()]),
+               lambda: getter_b([FakeEntry()]),
+               lambda: run_getter(lambda entries: 12345, outer([])),
+               lambda: run_getter(getter_a, {"member788": {"sub30": []}})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fake twin-entry spelling accepted")
+    assert run_getter(getter_a, outer([{"f10": 8, "e50": 3}])) == (1, 70)
+    assert run_getter(getter_b, outer([{"f10": 8, "e50": 3}])) == (1, 3)
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
