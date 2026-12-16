@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -119,6 +120,25 @@ class MapInsertTests(unittest.TestCase):
             raise unittest.SkipTest('packet not generated yet')
         got = json.loads(committed.read_text())
         self.assertEqual(got, self.report)
+
+
+
+class MapInsertStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_insert_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read(b'\x00' * 64, True, 2)
+        with self.assertRaises(ValueError):
+            tool._pin(b'\x00' * 64, 0x1000, 'ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.direct_call_census(b'\x00' * 64, 'ab')
+        self.assertEqual(tool.fnv1a_ff_empty(), '0xaf64724c8602eb6e')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
