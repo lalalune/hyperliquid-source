@@ -341,3 +341,49 @@ def test_slot_release_and_poll_copy_read_native_width():
             pass
         else:
             raise AssertionError("bool field accepted")
+
+
+def test_trailing_u16_and_caller_decisions_read_exactly():
+    # The trailing tag is a u16 read from a raw buffer: oversized
+    # list elements, a length below 2 (negative-index tail read), a
+    # length past the buffer, and bool/float/str spellings refuse.
+    assert trailing_u16(bytes(range(256)), 10) == (
+        0x0908, (10 - 2 - 0x0908) & 0xFFFF)
+    assert trailing_u16(bytearray(b"\x01\x02"), 2) == (0x0201, (-0x0201) & 0xFFFF)
+    for bad in (lambda: trailing_u16([0x1FF, 0x1FF], 2),
+                lambda: trailing_u16(bytes(range(10)), 1),
+                lambda: trailing_u16(b"ab", 5),
+                lambda: trailing_u16(b"ab", True),
+                lambda: trailing_u16(b"ab", 2.0),
+                lambda: trailing_u16("ab", 2),
+                lambda: trailing_u16(None, 2)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed trailing_u16 input accepted")
+    # has_arg4 is an exact bool decision, not truthiness.
+    n = BitmapNode()
+    n.size, n.mag = 8, 1
+    assert materialize_path(n, True) == "fill"
+    assert materialize_path(n, False) == "fresh"
+    for bad_flag in ("no", 1, 0, None):
+        try:
+            materialize_path(n, bad_flag)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("has_arg4 %r accepted" % (bad_flag,))
+    # Only helpers a..e exist; an unknown selector refuses instead
+    # of mapping like b..e.
+    arg1 = {0xCC: 42, 0x08: 0x7000}
+    assert reset_helper_args("a", arg1, None) == (42, 0x7000)
+    assert reset_helper_args("e", arg1, None) == (0, 0x7000)
+    for bad_helper in ("z", "", None, 1, b"a"):
+        try:
+            reset_helper_args(bad_helper, arg1, None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("helper %r accepted" % (bad_helper,))
