@@ -5,7 +5,9 @@ Run directly (pytest is not installed on this VM):
 Prints "all N checks passed" on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -322,6 +324,30 @@ def main():
         check(False, "mutated map collision refused on snapshot")
 
     print("all %d checks passed" % CHECKS[0])
+
+
+
+class TableFactoryRole9115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'table_factory_role9_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool._signed(1, 'x', True)
+        with self.assertRaises(ValueError):
+            tool._signed(1, 'x', 32.0)
+        with self.assertRaises(ValueError):
+            tool.RoleMap([(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.SharedPtr(True, tool.ControlBlock(1))
+        self.assertEqual(tool._signed(-1, 'x'), -1)
+        self.assertEqual(tool.RoleMap({9: 0}).at(9), 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
