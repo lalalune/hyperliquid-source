@@ -5,6 +5,7 @@ and calling every test_* function; verify.py does exactly that.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from deep_tree_teardown_55d50_115 import Node, Ref, dispose_node, teardown
@@ -220,3 +221,32 @@ def test_deep_chain_returns_to_pending_siblings():
     events = []
     teardown(root, events)
     assert _names(events) == [k for i in range(2048) for k in (i, i + 2048)]
+
+
+
+class DeepTreeTeardown55d50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'deep_tree_teardown_55d50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Ref(_S('a'))
+        with self.assertRaises(ValueError):
+            tool.Node(_S('a'))
+        with self.assertRaises(ValueError):
+            tool.teardown(None, 'x')
+        with self.assertRaises(ValueError):
+            tool._qword(_S('x'), 1)
+        events = []
+        tool.teardown(tool.Node('a'), events)
+        self.assertEqual(events, [('delete_node', 'a', 80)])
+
