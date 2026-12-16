@@ -1,0 +1,55 @@
+"""Fail-closed controls for table_context_producers_static section/relocation lookups."""
+import struct, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import table_context_producers_static as subject
+import elf_index
+
+def elf(sections):
+    names=b'\0'; offsets={}
+    for name,_t,_p in sections:
+        if name not in offsets:
+            offsets[name]=len(names); names+=name.encode()+b'\0'
+    shstr=len(names); names+=b'.shstrtab\0'
+    body=bytearray(b'\x7fELF\x02\x01'+b'\0'*58); rows=[(0,0,0,0,0,'')]; addrs={}
+    for name,typ,payload in sections:
+        off=len(body); body+=payload; addrs.setdefault(name,0x1000+off)
+        rows.append((offsets[name],typ,0x1000+off,off,len(payload),name))
+    soff=len(body); body+=names; rows.append((shstr,3,0,soff,len(names),'.shstrtab'))
+    shoff=len(body)
+    for no,typ,addr,off,size,sname in rows:
+        body+=struct.pack('<IIQQQQIIQQ',no,typ,0 if sname.startswith(('.rela.debug','.rel.debug')) else 2 if typ in (4,9) else 6 if typ==1 else 0,addr,off,size,0,0,1,24 if typ==4 else 16 if typ==9 else 24 if typ==11 else 0)
+    struct.pack_into('<Q',body,40,shoff); struct.pack_into('<HHH',body,58,64,len(rows),len(rows)-1)
+    return bytes(body),addrs
+
+def rela(*e): return b''.join(struct.pack('<QQq',o,i,a) for o,i,a in e)
+def rel(*e): return b''.join(struct.pack('<QQ',o,i) for o,i in e)
+
+TEXT=('.text',1,b'\xc3')
+RELA=('.rela.dyn',4,rela((0x2000,8,0x3000)))
+def relocs(data): return subject.only_text_section(data, elf_index.sections(data))['name']
+
+class TextExactTest(unittest.TestCase):
+    def test_valid_text_section_is_read(self):
+        data,_=elf([TEXT,RELA])
+        self.assertEqual(subject.only_text_section(data, elf_index.sections(data))['name'],'.text')
+    def test_duplicate_text_is_refused(self):
+        data,_=elf([TEXT,('.text',1,b'\xc3'),RELA])
+        with self.assertRaises(ValueError):
+            subject.only_text_section(data, elf_index.sections(data))['name']
+    def test_nobits_text_is_refused(self):
+        data,_=elf([('.text',8,b'\xc3'),RELA])
+        with self.assertRaises(ValueError):
+            subject.only_text_section(data, elf_index.sections(data))['name']
+    def test_missing_text_is_refused(self):
+        data,_=elf([RELA])
+        with self.assertRaises(ValueError):
+            subject.only_text_section(data, elf_index.sections(data))['name']
+    def test_truncated_text_is_refused(self):
+        data=bytearray(elf([TEXT,RELA])[0])
+        shoff=struct.unpack_from('<Q',data,40)[0]
+        struct.pack_into('<Q',data,shoff+1*64+32,10**9)
+        with self.assertRaises(ValueError):
+            subject.only_text_section(bytes(data), elf_index.sections(bytes(data)))
+
+if __name__=='__main__': unittest.main()

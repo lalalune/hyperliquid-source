@@ -95,6 +95,25 @@ TRACED_BODIES = (
 DUMP_LIMIT = 2000  # bodies at most this many bytes are exported in full
 
 
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    check(len(rows) == 1,
+          f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    check(section['type'] == 1,  # SHT_PROGBITS
+          f".text has unexpected section type {section['type']}")
+    check(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.text extends past the end of the file')
+    return section
+
+
+
 def _owner(starts, fdes, va):
     i = bisect.bisect_right(starts, va) - 1
     if i < 0:
@@ -105,7 +124,7 @@ def _owner(starts, fdes, va):
 
 def _census(data, secs, fdes, starts, targets, rows_of):
     """Validated direct-E8 census: {target: [(site, caller_start)]}."""
-    text = next(s for s in secs if s["name"] == ".text")
+    text = only_text_section(data, secs)
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     raw = {t: [] for t in targets}
@@ -160,7 +179,7 @@ def _store450_census(data, secs, fdes, starts, rows_of):
     validated against the decoded rows of their containing FDE, so byte
     patterns inside other instructions never count.
     """
-    text = next(s for s in secs if s["name"] == ".text")
+    text = only_text_section(data, secs)
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     disp = struct.pack("<i", 0x450)
