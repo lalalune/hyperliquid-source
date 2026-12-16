@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -38,6 +39,30 @@ class InfoApiClosure115Test(unittest.TestCase):
         self.assertEqual(s["referencing_fde_bytes"], 131304)
         self.assertEqual(s["info_request_variants"], 55)
         self.assertIn("#![forbid(unsafe_code)]", (REPO_ROOT / "src/info-api/src/lib.rs").read_text())
+
+
+
+class InfoApiClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-015-node115-info-api-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.scan_info_api(_D({}))
+        with self.assertRaises(ValueError):
+            tool.run_negative_controls(_D({}))
+
 
 
 if __name__ == "__main__":
