@@ -78,6 +78,28 @@ class BlpModeCallTests(unittest.TestCase):
         # 'move_token from_spot' -> 'move_token frem_spot'
         self._rejects(self._patch(packet.FROM_SPOT[0] + 14, b'e'))
 
+    def test_pinned_tables_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[next(iter(packet.FIXED))] = '00'
+        with self.assertRaises(TypeError):
+            packet.MODE_ARMS[0] = packet.MODE_ARMS[3]
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.table_arm(self.data, True)
+        with self.assertRaises(ValueError):
+            packet.call_target(self.data, True)
+
+    def test_duplicate_framed_extent_is_refused(self):
+        # An empty second FDE for the caller contains no check, so it
+        # used to pass while making that extent ambiguous.
+        fdes = list(self.fdes) + [{'start': packet.CALLER,
+                                   'end': packet.CALLER}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
