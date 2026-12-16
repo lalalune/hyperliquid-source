@@ -1,5 +1,6 @@
 """Node #115 observer line writer 0x14c3370. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -92,6 +93,28 @@ class AbciStepObserverWriterTests(unittest.TestCase):
     def test_flush_gate_offset_rejected(self):
         # lea rdi, [rbx+0x38] -> [rbx+0x40]
         self._rejects(self._patch(0x14c3838 + 3, b'\x40'))
+
+
+
+class AbciStepObserverWriter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_step_observer_writer_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.frame([{'start': 0, 'end': 10}], True)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.fixed(b'\x01\x02', 0, b'0102')
+        self.assertEqual(tool.frame([{'start': 0, 'end': 10}], 5), (0, 10))
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
