@@ -264,5 +264,29 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(calls, [])
 
 
+
+class SystemClockDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'system_clock_dispatch_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool._text('x', 123)
+        with self.assertRaises(ValueError):
+            tool.pattern_matches('a', 'ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.clock_creator(123, 123, 'ab', [])
+        with self.assertRaises(ValueError):
+            tool.FactoryRecord(True, 1, b'\x00' * 16)
+        self.assertEqual(tool._exact(5, 'x', 0xFF), 5)
+        self.assertTrue(tool.pattern_matches('a', [], 'a'))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
