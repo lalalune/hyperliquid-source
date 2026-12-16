@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -45,6 +46,28 @@ class PacketControls(unittest.TestCase):
                 'prologue_hex=', 'prologue_hex=00', 1), encoding='utf-8')
             with self.assertRaisesRegex(AssertionError, 'manifest mismatch'):
                 census.verify_manifest(packet)
+
+
+
+class FoundationFdeBand3cCensusExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_fde_band3c_census.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sha256('ab')
+        with self.assertRaises(ValueError):
+            tool.run('echo hi')
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool.target_sections('ab')
+        self.assertEqual(tool.parse_objdump(' 1000: 90 nop\n'), ([4096], 1))
+        self.assertEqual(len(tool.sha256(b'ab')), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
