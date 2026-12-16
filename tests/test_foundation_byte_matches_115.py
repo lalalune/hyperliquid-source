@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -54,6 +55,34 @@ class FoundationByteMatches115Tests(unittest.TestCase):
             self.assertEqual(
                 hashlib.sha256(target.read_bytes()).hexdigest(), expected_sha
             )
+
+
+
+class FoundationByteMatches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-foundation-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.match_symbol(_L([('3abc17h_x', b'', [])]), _S('abc'))
+        with self.assertRaises(ValueError):
+            tool.build_records(_B(b'\x00' * 64))
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), [])
+        self.assertEqual(tool.match_symbol([('3abc17h_x', b'', [])], 'abc')[0], '3abc17h_x')
+
 
 
 if __name__ == "__main__":
