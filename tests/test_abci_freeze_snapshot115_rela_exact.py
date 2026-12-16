@@ -23,6 +23,7 @@ def elf(sections):
     return bytes(body),addrs
 
 def rela(*e): return b''.join(struct.pack('<QQq',o,i,a) for o,i,a in e)
+def rel(*e): return b''.join(struct.pack('<QQ',o,i) for o,i in e)
 
 TEXT=('.text',1,b'\xc3')
 RELA=('.rela.dyn',4,rela((0x2000,8,0x3000)))
@@ -63,5 +64,19 @@ class RelaExactTest(unittest.TestCase):
         with self.assertRaises(ValueError): relocs(data)
     def test_truncated_rela_dyn_is_refused(self):
         data,_=elf([TEXT,('.rela.dyn',4,rela((0x2000,8,1))+b'\0'*8)])
+        with self.assertRaises(ValueError): relocs(data)
+
+    def test_shadow_jump_slot_in_rel_plt_is_refused(self):
+        data,_=elf([TEXT,RELA,('.rel.plt',9,rel((0x2000,7)))])
+        with self.assertRaises(ValueError): relocs(data)
+    def test_distinct_rel_plt_slot_is_ignored(self):
+        data,_=elf([TEXT,RELA,('.rel.plt',9,rel((0x2008,7)))])
+        self.assertEqual(subject.one_relative(relocs(data),0x2000)[2],0x3000)
+    def test_truncated_rel_table_is_refused(self):
+        data,_=elf([TEXT,RELA,('.rel.plt',9,rel((0x2008,7))+b'\0'*8)])
+        with self.assertRaises(ValueError): relocs(data)
+    def test_shadow_name_rela_plt_is_refused(self):
+        data,_=elf([TEXT,RELA,('.rela.plt',4,rela((0x2008,7,0))),
+                    ('.rela.plt',1,rela((0x2010,7,0)))])
         with self.assertRaises(ValueError): relocs(data)
 if __name__=='__main__': unittest.main()

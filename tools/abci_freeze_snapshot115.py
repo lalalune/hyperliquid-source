@@ -375,16 +375,23 @@ def relative_relocations(data, secs):
     # from .rela.dyn: the loader would apply both records.
     names = {s['name']}
     for other in secs:
-        if other is s or other['type'] != 4:
+        if other is s or other['type'] not in (4, 9):
             continue
         require(other['name'] not in names,
                 'duplicate relocation section: ' + other['name'])
+        require(sum(x['name'] == other['name'] for x in secs) == 1,
+                'duplicate relocation section: ' + other['name'])
         names.add(other['name'])
-        require(other['size'] % 24 == 0 and 0 <= other['offset']
+        # SHT_REL (type 9) tables are applied by the loader too, with
+        # 16-byte records; a REL record on a slot read from .rela.dyn
+        # shadows it exactly like a second RELA table would.
+        entry = 24 if other['type'] == 4 else 16
+        require(other['size'] % entry == 0 and 0 <= other['offset']
                 and other['offset'] + other['size'] <= len(data),
                 'malformed relocation section: ' + other['name'])
-        for off in range(other['offset'], other['offset'] + other['size'], 24):
-            address, info, addend = struct.unpack_from('<QQq', data, off)
+        for off in range(other['offset'],
+                         other['offset'] + other['size'], entry):
+            address = struct.unpack_from('<Q', data, off)[0]
             require(address not in out,
                     'relocation slot shadowed by ' + other['name'])
     return out
