@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -103,3 +104,28 @@ class CliInfoDispatchPacketTests(unittest.TestCase):
             subject.compare(extra, self.recorded)
         with self.assertRaises(AssertionError):
             subject.require_digest('0' * 64, 'control')
+
+
+
+class CliInfoDispatchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cli_info_dispatch.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sha256_file(123)
+        with self.assertRaises(ValueError):
+            tool.require_digest(123, 'x')
+        with self.assertRaises(ValueError):
+            tool.scan_references('ab', 0, 0)
+        with self.assertRaises(ValueError):
+            tool.read_uleb(b'\x01', True, 1)
+        with self.assertRaises(ValueError):
+            tool.compare([], {})
+        self.assertEqual(tool.scan_references(
+            b'\x48\x8d\x35\x00\x00\x00\x00', 0, 7), [0])
+        self.assertEqual(tool.read_uleb(b'\x01', 0, 1), (1, 1))
+        tool._exact_tables()
