@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 in-memory stats history size model
 (tools/stats_history_size_525d0_115.py, routine 0x5d525d0, RE-001)."""
 import unittest
@@ -134,6 +135,30 @@ class TestNativeWidthExactness(unittest.TestCase):
         with self.assertRaises(ValueError):
             trim_history(history, True)
         self.assertEqual(len(history.slices), 1)
+
+
+class StatsHistorySize525d0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_history_size_525d0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Entry(1)
+        with self.assertRaises(ValueError):
+            tool.Slice('ab')
+        with self.assertRaises(ValueError):
+            tool.History('ab')
+        with self.assertRaises(ValueError):
+            tool.oldest_slice_sum('ab')
+        with self.assertRaises(ValueError):
+            tool.stats_history_size('ab')
+        self.assertEqual(tool.Entry(True).contribution(), 55)
+        self.assertEqual(tool.stats_history_size(tool.History([])), 48)
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     unittest.main()
