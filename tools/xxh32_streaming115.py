@@ -292,18 +292,27 @@ class XXH32StreamingState:
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
         if self.freed:
             raise ValueError('reset after freeState')
+        # Validate and compute the lanes before mutating anything: a
+        # bad seed must not clear a live state and leave it initialised
+        # with the old lanes (digest would hash empty input, old seed).
+        if type(seed) is not int:
+            raise TypeError('seed must be an int')
+        # 0x61daaa9..0x61daab6: v3 = seed; v1 = seed+P1+P2;
+        # v2 = seed+P2; v4 = seed-P1 (the .rodata vector at 0x451ae0).
+        v1 = (seed + P1 + P2) & MASK32
+        v2 = (seed + P2) & MASK32
+        v3 = seed & MASK32
+        v4 = (seed - P1) & MASK32
         # 0x61daa9e..0x61daaa9: three movups stores zero the whole
         # 0x30-byte state (the 44-byte struct plus 4 padding bytes).
         self.total_len = 0
         self.large_len = 0
         self.mem = bytearray(16)
         self.memsize = 0
-        # 0x61daaa9..0x61daab6: v3 = seed; v1 = seed+P1+P2;
-        # v2 = seed+P2; v4 = seed-P1 (the .rodata vector at 0x451ae0).
-        self.v1 = (seed + P1 + P2) & MASK32
-        self.v2 = (seed + P2) & MASK32
-        self.v3 = seed & MASK32
-        self.v4 = (seed - P1) & MASK32
+        self.v1 = v1
+        self.v2 = v2
+        self.v3 = v3
+        self.v4 = v4
         self.initialised = True
         return 0
 
