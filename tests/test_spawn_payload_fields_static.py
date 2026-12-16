@@ -187,5 +187,52 @@ class SpawnPayloadFieldsStaticTest(unittest.TestCase):
             subject.analyze(bytes(mutated))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = subject
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m._pats(AliasStr('rsp'), 0, (1,)),
+                     lambda: m._pats('rsp', True, (1,)),
+                     lambda: m._pats('rsp', 0, [1]),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0x1000, LyingBytes(b'x'), 1),
+                     lambda: m.read(0x1000, b'x', 1.0),
+                     lambda: m.read_string(True, b'x'),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.owners('x'),
+                     lambda: m.check_pins(LyingBytes(b'x')),
+                     lambda: m.check_call(b'x', True, 0x2000),
+                     lambda: m.check_call(b'x', 0x1000, 0.0),
+                     lambda: m.check_call_targets('x'),
+                     lambda: m.frame_lines(LyingBytes(b'x')),
+                     lambda: m.objdump_text(b'x', AliasStr('spawn_d')),
+                     lambda: m.exports(b'x', AliasStr('spawn_d')),
+                     lambda: m.spawn_access_census('x'),
+                     lambda: m.classify_accesses(AliasStr('x'), ('r14',)),
+                     lambda: m.classify_accesses('x', ['r14']),
+                     lambda: m._counts(AliasDict({})),
+                     lambda: m._hexsites(AliasDict({})),
+                     lambda: m.classified_census(LyingBytes(b'x')),
+                     lambda: m.caller_census('x'),
+                     lambda: m.rela_entries(LyingBytes(b'x')),
+                     lambda: m.rip_references(b'x', True),
+                     lambda: m.got_census('x'),
+                     lambda: m._window_raw_scan(LyingBytes(b'x')),
+                     lambda: m._synced_instructions(b'x', True, 1),
+                     lambda: m.table_census('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m._pats('rsp', 0x10, (0x20,)), ['[rsp+0x30]'])
+        self.assertEqual(m._counts({}), {})
+
+
 if __name__ == '__main__':
     unittest.main()
