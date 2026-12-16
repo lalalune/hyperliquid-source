@@ -86,3 +86,25 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder)
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_int_subclass_count_and_holder_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    # MaskToZero(3) freed the inner at size 0 and MaskToOne(0)
+    # at size 8, through the subclass __and__; a subclass holder
+    # crashed on the dict subscript.
+    for holder in ({"inner_count": MaskToZero(3), "slots": []},
+                   {"inner_count": MaskToOne(0), "slots": []},
+                   MaskToZero(0)):
+        try:
+            chunked_array_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("int-subclass input accepted: %r" % (holder,))
