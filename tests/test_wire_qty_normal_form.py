@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -114,3 +115,26 @@ class WireQtyNormalFormTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class WireQtyNormalFormExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'wire_qty_normal_form.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.normal_form(True)
+        with self.assertRaises(ValueError):
+            tool.divisible_ten(True, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.reciprocal(True, 1, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.limb_relation(True, {'high': [], 'inverse_five': 1, 'divisibility_bound': 1, 'low_multiplier': 1})
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.normal_form(1200), (12, 6))
+        tool._exact_tables()
