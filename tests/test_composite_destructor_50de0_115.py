@@ -10,7 +10,9 @@ destroy-then-delete pairs, and the container-state resets -- all
 read from the whole-function excerpt in the packet.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -263,6 +265,29 @@ def main():
           "unread pointer slot junk stays unread")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class CompositeDestructor50de0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'composite_destructor_50de0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._plan_walk('ab', [], 0, 'x')
+        with self.assertRaises(ValueError):
+            tool.destroy_composite('ab')
+        with self.assertRaises(ValueError):
+            tool._qword(True, 5)
+        with self.assertRaises(ValueError):
+            tool._snapshot_chunk('ab', 'x')
+        self.assertEqual(tool._plan_walk([1], [], 1, 'x'), (1,))
+        self.assertEqual(len(tool.destroy_composite(
+            tool.CompositeObject('o'))), 4)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
