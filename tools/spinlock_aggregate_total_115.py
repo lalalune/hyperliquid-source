@@ -64,6 +64,8 @@ def s64(x):
 
 def sar_diff(a, b, shift=3):
     """Arithmetic shift of the wrapped signed difference a - b."""
+    if type(shift) is not int or not 0 <= shift <= 63:
+        raise ValueError("shift must be an exact integer in 0..63")
     return s64(a - b) >> shift
 
 
@@ -99,6 +101,12 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
     pause counter at each PAUSE / sched_yield, so tests can script
     a contender (e.g. clearing the byte after N observations).
     """
+    if not callable(getattr(lock, "read", None)) or \
+            not callable(getattr(lock, "cmpxchg", None)):
+        raise ValueError("lock must provide read() and cmpxchg()")
+    for hook in (on_pause, on_yield):
+        if hook is not None and not callable(hook):
+            raise ValueError("pause/yield hooks must be callable")
     pauses = yields = 0
     counter = 0
     while True:
@@ -113,7 +121,14 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
                 yields += 1
             counter += 1
             continue
-        ok, _actual = lock.cmpxchg(observed, 1)
+        result = lock.cmpxchg(observed, 1)
+        # A fake result like "ab" must not spell a successful claim:
+        # only an exact (bool, byte) pair is a cmpxchg outcome.
+        if type(result) is not tuple or len(result) != 2 or \
+                type(result[0]) is not bool:
+            raise ValueError("cmpxchg must return an exact (bool, byte)")
+        _exact(result[1], "lock byte")
+        ok = result[0]
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
@@ -135,6 +150,20 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     ``query_a58`` are the +0x78 virtual results (callables taking no
     arguments). Returns a dict with the outcome and intermediates.
     """
+    # Exact shapes, validated before either query runs: a dict
+    # entry_fields would alias its values by index key, and a bad
+    # late host field must not leave query side effects behind.
+    if type(host) is not dict:
+        raise ValueError("host must be an exact dict")
+    if type(entry_fields) is not list:
+        raise ValueError("entry_fields must be an exact list")
+    if not callable(query_a50) or not callable(query_a58):
+        raise ValueError("queries must be callable")
+    if type(triple) not in (list, tuple) or len(triple) != 3:
+        raise ValueError("triple must hold exactly three qwords")
+    for field in ("f928", "f938", "f940", "f948", "f950", "f960",
+                  "f9d0", "f9e0", "c88", "c98"):
+        u64(host[field])
     capacity = 1 << ((_exact(host["f0_shift"], "shift byte") & 0xFF) & 0x3F)
     if len(entry_fields) < capacity:
         raise ValueError("table holds fewer entries than capacity")
