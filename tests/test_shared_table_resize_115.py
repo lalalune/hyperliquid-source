@@ -6,6 +6,7 @@ Run under plain python3 (pytest is not installed on this VM):
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -180,6 +181,31 @@ def main():
         print("PASS", test.__name__)
     print("all %d tests passed" % len(TESTS))
     return 0
+
+
+
+class SharedTableResize115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_table_resize_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.size_for_hw(True)
+        with self.assertRaises(ValueError):
+            tool.allocation_bytes(True)
+        with self.assertRaises(ValueError):
+            tool.Table(1, "ab")
+        with self.assertRaises(ValueError):
+            tool.release_entry(tool.Control(2, 2), "false")
+        with self.assertRaises(ValueError):
+            tool.replace(tool.Obj(), True)
+        self.assertEqual(tool.size_for_hw(9), (4, 16))
+        self.assertEqual(tool.allocation_bytes(8), 136)
+        self.assertFalse(tool.replace(tool.Obj(), 8)["released"])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
