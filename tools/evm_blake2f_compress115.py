@@ -88,21 +88,41 @@ class Image:
             raise EvidenceError("not an FDE start: %#x" % va)
         return start, end
 
+    def _only_section(self, name, types):
+        """The one section called name, of an expected type, inside the blob."""
+        rows = [s for s in self.sections if s["name"] == name]
+        if len(rows) != 1:
+            raise EvidenceError("expected exactly one %s section, found %d" % (name, len(rows)))
+        if rows[0]["type"] not in types:
+            raise EvidenceError("%s has unexpected section type %d" % (name, rows[0]["type"]))
+        if rows[0]["offset"] + rows[0]["size"] > len(self.blob):
+            raise EvidenceError("%s extends past the end of the file" % name)
+        return rows[0]
+
     def text_bytes(self):
-        text = self.named[".text"]
+        text = self._only_section(".text", {1})  # SHT_PROGBITS
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
-        rela = self.named[".rela.dyn"]
+        rela = self._only_section(".rela.dyn", {4})  # SHT_RELA
+        if rela["size"] % 24:
+            raise EvidenceError("truncated RELA section")
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
-        if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
-        return self.relative_map
+        """RELATIVE relocation map; a slot also written by another record is refused."""
+        relative = {}
+        seen = {}
+        for slot, kind, addend, _ in self.relocations():
+            if slot in seen and (kind == 8 or seen[slot] == 8):
+                raise EvidenceError("duplicate relocation for RELATIVE slot %#x" % slot)
+            seen.setdefault(slot, kind)
+            if kind == 8:
+                relative[slot] = addend
+        return relative
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
