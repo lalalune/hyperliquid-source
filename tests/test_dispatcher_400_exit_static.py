@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -220,6 +221,29 @@ class AuthenticatedDispatcher400ExitTest(unittest.TestCase):
         changed = mutate(self.capture, 0x5BBAFF8 + 1, 0x00)
         with self.assertRaises(ValueError):
             disp400.analyse(changed)
+
+
+
+class Dispatcher400ExitStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dispatcher_400_exit_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.shx(True)
+        with self.assertRaises(ValueError):
+            tool.sections('ab')
+        with self.assertRaises(ValueError):
+            tool.split_operands(123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.hx(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
