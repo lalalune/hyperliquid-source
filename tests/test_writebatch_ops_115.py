@@ -12,7 +12,9 @@ middle excerpts.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -344,6 +346,27 @@ def main():
     test_native_width_fields()
     print("all %d checks passed" % CHECKS[0])
     return 0
+
+
+
+class WritebatchOps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'writebatch_ops_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.run_operation('put', tool.Status(), tool.CfResolve(), 'ab', b'v')
+        with self.assertRaises(ValueError):
+            tool.run_operation('merge', tool.Status(), tool.CfResolve(), b'k', b'v', merge_operator_present='false')
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.put_varint32(True)
+        self.assertEqual(tool.put_varint32(300), b'\xac\x02')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
