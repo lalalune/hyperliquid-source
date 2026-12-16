@@ -123,6 +123,23 @@ class XXH32StreamingTests(unittest.TestCase):
         self.assertEqual(state.digest(), m.xxh32_reference(
             b'0123456789abcdef', 7))
 
+    def test_bad_seed_reset_leaves_live_state_untouched(self):
+        state = m.XXH32StreamingState.create()
+        state.reset(7)
+        state.update(b'abc')
+        before = (state.total_len, state.large_len, state.memsize,
+                  bytes(state.mem), state.v1, state.v2, state.v3,
+                  state.v4, state.digest())
+        for bad in (1.5, '7', True, None):
+            with self.assertRaises(TypeError):
+                state.reset(bad)
+            after = (state.total_len, state.large_len, state.memsize,
+                     bytes(state.mem), state.v1, state.v2, state.v3,
+                     state.v4, state.digest())
+            self.assertEqual(before, after)
+        self.assertEqual(state.reset(8), 0)
+        self.assertEqual(state.digest(), m.xxh32_reference(b'', 8))
+
     def test_state_layout_after_updates(self):
         state = m.XXH32StreamingState.create()
         state.reset(0)
