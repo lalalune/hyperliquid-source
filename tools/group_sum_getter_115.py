@@ -62,6 +62,13 @@ def _signed64(value):
     return value - (1 << 64) if value >> 63 else value
 
 
+def _exact_shape(value, kinds, name):
+    if type(value) not in kinds:
+        raise ValueError("%s must be an exact %s"
+                         % (name, "/".join(k.__name__ for k in kinds)))
+    return value
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -72,6 +79,7 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
+    _exact_shape(obj, (dict,), "sum object")
     total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
                          - _exact_qword(obj["vec_begin"],
                                         "vec_begin")) >> 4)
@@ -82,13 +90,26 @@ def group_sum(obj, callee):
         return 0
     result = 0
     for i in range(total):
-        if i <= 7:
-            count, items = obj["inline_descs"][i]
-        else:
-            count, items = obj["vec_descs"][i - 8]
+        descs = _exact_shape(
+            obj["inline_descs" if i <= 7 else "vec_descs"], (list,),
+            "inline_descs" if i <= 7 else "vec_descs")
+        descriptor = _exact_shape(descs[i if i <= 7 else i - 8],
+                                  (tuple, list), "group descriptor")
+        if len(descriptor) != 2:
+            raise ValueError("group descriptor must be a (count, items) pair")
+        count, items = descriptor
         count = _exact_qword(count, "descriptor count")
+        if count:
+            # Refuse a non-callable callee / malformed item list before
+            # the first call, not after earlier groups' side effects
+            # are the only ones that happened. A zero-count group
+            # never reaches the callee, so it stays unread there.
+            if not callable(callee):
+                raise ValueError("callee is not callable: %r" % (callee,))
+            _exact_shape(items, (list, tuple), "descriptor items")
         for j in range(count):
-            field10 = obj["field10"]
+            field10 = _exact_shape(obj["field10"], (dict,), "field10")
+            _exact_shape(items[j], (dict,), "descriptor item")
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.
@@ -108,6 +129,13 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
+    # Validate the store target before the callee runs: ``out`` is
+    # the documented one-element list, not any object accepting
+    # [0] = x (a dict silently took the store at key 0, and a tuple
+    # raised TypeError only after the callee's side effects).
+    _exact_shape(out, (list,), "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     if obj is None or (type(obj) is int
                        and obj & MASK64 == 0):
         out[0] = 0
