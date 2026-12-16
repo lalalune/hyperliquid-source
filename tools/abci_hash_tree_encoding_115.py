@@ -37,7 +37,7 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
-from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
+from freeze_snapshot_115 import direct_calls, read_va, relative_relocations
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -126,8 +126,131 @@ SLOT_CALLS = ((0x41c5203, HEX_SLOT), (0x41c7a37, HEX_SLOT))
 TABLE_REFS = ((0x2eabb89, b'\x48\x8d\x05'), (0x2eabbaa, b'\x4c\x8d\x15'))
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused instead of credited or leaked."""
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise EvidenceError('evidence data must be exact bytes')
+    return data
+
+
+def _exact_int(value, label):
+    if type(value) is not int:
+        raise EvidenceError(f'{label} must be an exact int')
+    return value
+
+
+def _exact_bytes(value, label, size=None):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{label} must be exact bytes')
+    if size is not None and len(value) != size:
+        raise EvidenceError(f'{label} must carry exactly {size} bytes')
+    return value
+
+
+def _read_exact(data, va, size, label):
+    return _exact_bytes(read_va(data, va, size), label, size)
+
+
+_REQUIRED_FNS = (ROOT_FN, NODE, ELEMENT, INDEX, ARRAY_LEN, MARKER, UINT, STR, HEX)
+
+
+def _fde_records(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE record must be an exact list')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError('FDE record entries must be exact dicts')
+        start = _exact_int(fde.get('start'), 'FDE start')
+        end = _exact_int(fde.get('end'), 'FDE end')
+        if end < start:
+            raise EvidenceError('FDE end must not precede its start')
+    for required in _REQUIRED_FNS:
+        covering = [f for f in fdes if f['start'] <= required < f['end']]
+        if len(covering) != 1:
+            raise EvidenceError(f'FDE record must cover {required:#x} exactly once')
+    return fdes
+
+
+def _relocations(rel):
+    if type(rel) is not dict:
+        raise EvidenceError('relocation record must be an exact dict')
+    for slot, target in rel.items():
+        _exact_int(slot, 'relocation slot')
+        _exact_int(target, 'relocation target')
+    return rel
+
+
+def _call_record(calls, label):
+    if type(calls) is not list:
+        raise EvidenceError(f'{label} call record must be an exact list')
+    for site in calls:
+        _exact_int(site, f'{label} call site')
+    return calls
+
+
+def _json_record(value, path='result'):
+    import math
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise EvidenceError(f'{path} keys must be exact strings')
+            _json_record(item, f'{path}.{key}')
+        return value
+    if type(value) is list:
+        for item in value:
+            _json_record(item, f'{path}[]')
+        return value
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise EvidenceError(f'{path} contains a non-finite JSON number')
+        if value == 0.0 and math.copysign(1.0, value) < 0.0:
+            raise EvidenceError(f'{path} contains negative zero')
+        return value
+    if value is None or type(value) in (str, bool, int):
+        return value
+    raise EvidenceError(f'{path} contains unsupported {type(value).__name__}')
+
+
+def _identity_record(identity):
+    if type(identity) is not dict:
+        raise EvidenceError('manifest identity must be an exact dict')
+    digest = identity.get('sha256')
+    if type(digest) is not str or len(digest) != 64 or any(
+            c not in '0123456789abcdef' for c in digest):
+        raise EvidenceError('manifest identity sha256 must be exact lowercase hex')
+    return identity
+
+
+def fixed(data, va, expect):
+    _exact_data(data)
+    _exact_int(va, 'instruction address')
+    if type(expect) is not str or len(expect) % 2 or any(
+            c not in '0123456789abcdef' for c in expect):
+        raise EvidenceError('expected instruction must be exact lowercase hex')
+    if _read_exact(data, va, len(expect) // 2, 'instruction bytes') != bytes.fromhex(expect):
+        raise ValueError(f'instruction at {va:#x} changed')
+
+
+def rip_target(data, va, prefix, length):
+    _exact_data(data)
+    _exact_int(va, 'instruction address')
+    _exact_bytes(prefix, 'instruction prefix')
+    _exact_int(length, 'instruction length')
+    if not prefix or length < len(prefix) + 4:
+        raise EvidenceError('instruction length must cover the prefix and disp32')
+    raw = _read_exact(data, va, length, 'instruction bytes')
+    if raw[:len(prefix)] != prefix:
+        raise ValueError(f'instruction at {va:#x} changed')
+    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+
+
 def call_target(data, va):
-    raw = read_va(data, va, 5)
+    _exact_data(data)
+    _exact_int(va, 'instruction address')
+    raw = _read_exact(data, va, 5, 'call instruction bytes')
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
     return va + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -135,6 +258,9 @@ def call_target(data, va):
 
 # Derived encoder: built only from the bound rules above.
 def enc_array_len(n):
+    _exact_int(n, 'array length')
+    if not 0 <= n <= 0xffffffff:
+        raise EvidenceError('array length must fit the u32 header')
     if n < 0x10:
         return bytes([0x90 | n])
     if n < 0x10000:
@@ -143,6 +269,9 @@ def enc_array_len(n):
 
 
 def enc_uint(v):
+    _exact_int(v, 'uint value')
+    if not 0 <= v < 1 << 64:
+        raise EvidenceError('uint value must fit the u64 encoding')
     if v < 0x80:
         return bytes([v])
     if v < 0x100:
@@ -155,18 +284,34 @@ def enc_uint(v):
 
 
 def enc_leaf(digest):
+    _exact_bytes(digest, 'leaf digest', 32)
     s = b'0x' + digest.hex().encode()
     return (bytes([0xa0 | len(s)]) if len(s) < 0x20 else b'\xd9' + bytes([len(s)])) + s
 
 
+def _enc_tree(tree, depth, seen):
+    if type(tree) is bytes:
+        return enc_leaf(tree)
+    if type(tree) is not list:
+        raise EvidenceError('tree node must be exact bytes or an exact list')
+    if depth > 256 or id(tree) in seen:
+        raise EvidenceError('tree nesting must be finite and bounded')
+    seen.add(id(tree))
+    try:
+        out = enc_array_len(len(tree))
+        for element in tree:
+            if type(element) is not tuple or len(element) != 2:
+                raise EvidenceError('tree elements must be exact (index, subtree) pairs')
+            index, child = element
+            out += enc_array_len(2) + enc_uint(index) + _enc_tree(child, depth + 1, seen)
+        return out
+    finally:
+        seen.discard(id(tree))
+
+
 def enc_tree(tree):
     """tree: 32-byte digest (leaf) or list of (index, subtree) (node)."""
-    if isinstance(tree, (bytes, bytearray)):
-        return enc_leaf(bytes(tree))
-    out = enc_array_len(len(tree))
-    for index, child in tree:
-        out += enc_array_len(2) + enc_uint(index) + enc_tree(child)
-    return out
+    return _enc_tree(tree, 0, set())
 
 
 def derived_example():
@@ -183,23 +328,29 @@ def derived_example():
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _fde_records(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for site, target in CALLS:
-        if call_target(data, site) != target:
+        if _exact_int(call_target(data, site), 'call target') != target:
             raise ValueError(f'call at {site:#x} changed')
     for site, slot in SLOT_CALLS:
-        if rip_target(data, site, b'\xff\x15', 6) != slot:
+        if _exact_int(rip_target(data, site, b'\xff\x15', 6), 'slot target') != slot:
             raise ValueError(f'slot call at {site:#x} changed')
-    if relative_relocations(data).get(HEX_SLOT) != HEX:
+    if _relocations(relative_relocations(data)).get(HEX_SLOT) != HEX:
         raise ValueError('hex slot relocation changed')
     for site, prefix in TABLE_REFS:
-        if rip_target(data, site, prefix, 7) != HEX_TABLE:
+        if _exact_int(rip_target(data, site, prefix, 7), 'table target') != HEX_TABLE:
             raise ValueError(f'hex table reference at {site:#x} changed')
-    if read_va(data, HEX_TABLE, 16) != b'0123456789abcdef':
+    if _read_exact(data, HEX_TABLE, 16, 'hex table bytes') != b'0123456789abcdef':
         raise ValueError('hex table changed')
-    node_calls = direct_calls(data, NODE)
-    element_calls = direct_calls(data, ELEMENT)
+    node_calls = _call_record(direct_calls(data, NODE), 'node')
+    if node_calls != [0x41c51a5, 0x41c7893]:
+        raise ValueError('node call census changed')
+    element_calls = _call_record(direct_calls(data, ELEMENT), 'element')
+    if element_calls != [0x4144559, 0x4144689]:
+        raise ValueError('element call census changed')
     return {
         'target': RELATIVE,
         'sha256': SHA256,
@@ -241,16 +392,22 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    _json_record(result)
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    identity = _identity_record(manifest_item(ROOT, RELATIVE))
     check(binary, identity)
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes(), 'binary data')
+    extents = fde_extents(data)
+    if type(extents) is not tuple or len(extents) != 3:
+        raise EvidenceError('FDE extents record must be a 3-tuple')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
