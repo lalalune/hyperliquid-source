@@ -1,3 +1,4 @@
+import os
 """Controls for the node #115 ComputeBuiltinChecksumWithLastByte xxhash arm."""
 import hashlib
 import json
@@ -155,6 +156,31 @@ class Xxh32LastByteTests(unittest.TestCase):
                 committed = (m.PACKET / name).read_bytes()
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
+
+
+
+class Xxh32LastByte115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh32_last_byte115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.rol32(True, 1)
+        with self.assertRaises(ValueError):
+            tool.xxh32_oneshot(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool.checksum_xxh32_arm(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.XXH32State(True)
+        self.assertEqual(tool.xxh32_oneshot(b'ab', 0), 1234828371)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
