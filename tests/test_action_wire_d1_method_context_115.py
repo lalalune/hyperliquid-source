@@ -2,6 +2,7 @@ import json
 import unittest
 from pathlib import Path
 import struct
+import os
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,25 @@ class D1MethodContextTests(unittest.TestCase):
         changed[frame['offset'] + 8] ^= 1
         with self.assertRaises(ValueError):
             subject.extract(bytes(changed), expected_digest=None)
+
+
+
+class ActionWireD1MethodContext115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_d1_method_context_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.extract(b'x', expected_digest=123)
+        tool.require(True, 'x')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
