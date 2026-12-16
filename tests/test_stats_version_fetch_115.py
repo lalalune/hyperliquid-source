@@ -13,7 +13,9 @@ caller's both-OK gate and error-log line all come from the
 excerpts and records in that packet.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -480,6 +482,30 @@ def main():
     test_caller()
     test_exactness_hardening()
     print("%d checks passed" % CHECKS[0])
+
+
+
+class StatsVersionFetch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_version_fetch_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.caller_gate(1, 2)
+        with self.assertRaises(ValueError):
+            tool.parse_u64('12')
+        with self.assertRaises(ValueError):
+            tool.chain_destroy('ab')
+        self.assertEqual(tool.parse_u64(b'12'), 12)
+        self.assertEqual(tool.select_key(0), (b'', None))
+        self.assertEqual(tool.not_found_message(b'k'),
+                         b'Persistent stats version key k not found.: k')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
