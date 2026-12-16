@@ -233,13 +233,65 @@ def _slot_call(data, site, slot, label):
     require(site + 6 + disp == slot, f'{label} slot changed')
 
 
+def _relocation_sections(data, rows):
+    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # a duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)]
+    for section in tables:
+        require(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        require(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    require(len(rows) == 1,
+          f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    require(section['type'] == 1,  # SHT_PROGBITS
+          f".text has unexpected section type {section['type']}")
+    require(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.text extends past the end of the file')
+    return section
+
+
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
-    for off in range(s['offset'], s['offset'] + s['size'], 24):
-        offset, info, addend = struct.unpack_from('<QQq', data, off)
-        out[offset] = {'type': info & 0xffffffff,
-                       'symbol': info >> 32, 'addend': addend}
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                require(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                require(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            require(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            require(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                require(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out[offset] = {'type': kind,
+                           'symbol': info >> 32, 'addend': addend}
     return out
 
 
@@ -357,7 +409,7 @@ def header_census(data):
 
 
 def direct_call_census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = only_text_section(data, sections(data))
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
