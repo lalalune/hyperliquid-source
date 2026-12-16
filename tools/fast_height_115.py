@@ -29,6 +29,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -52,7 +53,7 @@ ASSERT_SLOT = 0x64e1e68
 THRESHOLD = 0x459608
 NANOS = 0x458d50
 
-FIXED = {
+FIXED = MappingProxyType({
     # 0x5a6bfb0: tracked read of fast_height on allocation +0x140
     0x5a6c349: '4c89f7',                    # mov rdi, r14
     0x5a6c34c: '4881c740010000',            # add rdi, 0x140
@@ -100,7 +101,7 @@ FIXED = {
     0x5a06e30: '498b8f58040000',            # mov rcx, [r15+0x458]
     0x5a06e37: 'f048ff4110',                # lock inc [rcx+0x10]
     0x5a06e4f: '4839c8',                    # cmp rax, rcx
-}
+})
 REFERENCES = (
     (0x5a6c322, b'\x48\x8d\x05', 7, NAME[0]),
     (0x5a6c353, b'\x4c\x8d\x05', 7, LOC_NODE),
@@ -118,14 +119,28 @@ REFERENCES = (
 
 
 def location(data, va):
+    if type(va) is not int:
+        raise ValueError('Location record changed')
     ptr = relative_relocations(data).get(va)
-    if ptr is None:
+    if type(ptr) is not int:
         raise ValueError(f'Location {va:#x} has no relocation')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, ptr, length).decode(), line, col
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('image or FDE records changed')
+    for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            raise ValueError('FDE extents changed')
+    # A second record for a step wrapper (even an empty one that contains
+    # neither wrapper check) makes that wrapper's extent ambiguous;
+    # refuse it instead of crediting whichever record contains the check.
+    for start in (WRAP_A, WRAP_B):
+        if sum(1 for f in fdes if f['start'] == start) != 1:
+            raise ValueError(f'extent of {start:#x} changed')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
