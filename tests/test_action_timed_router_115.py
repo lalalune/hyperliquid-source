@@ -2,6 +2,7 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -148,6 +149,29 @@ class TimedRouterTests(unittest.TestCase):
         self.assertEqual(tr.le(0x1A2, 2), b"\xa2\x01")
         a, b = tr.Lcg(1), tr.Lcg(1)
         self.assertEqual([a.next(100) for _ in range(5)], [b.next(100) for _ in range(5)])
+
+
+
+class ActionTimedRouter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_timed_router_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2.0)
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.le(True, 2)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.to_bits(1.5), 4609434218613702656)
+        self.assertEqual(tool.le(258, 2), b'\x02\x01')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
