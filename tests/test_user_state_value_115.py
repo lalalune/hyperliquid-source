@@ -1,4 +1,5 @@
 """Node #115 per-user state value fields and types. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -90,6 +91,31 @@ class UserStateValueTests(unittest.TestCase):
     def test_s_writer_call_rejected(self):
         # retarget the S call by one byte
         self._rejects(self._patch(0x3beafea, b'\x00'))
+
+
+
+class UserStateValue115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_state_value_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.read_va(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.rip_target(b'x', 0, 'ab', 7)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.bind('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
