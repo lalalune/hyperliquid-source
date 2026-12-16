@@ -1,3 +1,4 @@
+import os
 """RE-010. Order preparation entry, clone and priority controls."""
 from collections import Counter
 import csv
@@ -57,3 +58,21 @@ class OrderBatchHandler(unittest.TestCase):
                 finally:
                     image.data[pos] ^= 1
                     image.cache.clear()
+
+
+
+class ActionDispatchOrderBatchHandler115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-order-batch-handler', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.drive(object(), 0, True, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+
