@@ -7,6 +7,7 @@ and the verbatim objdump excerpts in that packet.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import tombstone_cache_destruction_115 as m
@@ -344,3 +345,40 @@ def test_native_width_counters_flags_and_counts():
 
 
 test_native_width_counters_flags_and_counts()
+
+
+
+class TombstoneCacheDestruction115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tombstone_cache_destruction_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 1)
+        with self.assertRaises(ValueError):
+            tool._gate('ab')
+        with self.assertRaises(ValueError):
+            tool.depth_limit(True)
+        with self.assertRaises(ValueError):
+            tool.sort_index('ab')
+        with self.assertRaises(ValueError):
+            tool.dedup_sorted('ab')
+        with self.assertRaises(ValueError):
+            tool.dispose('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.rb_erase('ab', True)
+        with self.assertRaises(ValueError):
+            tool.destroy_flush_job_info('ab')
+        with self.assertRaises(ValueError):
+            tool.concurrent_arena_d1('ab')
+        with self.assertRaises(ValueError):
+            tool.Cache(entries='ab')
+        with self.assertRaises(ValueError):
+            tool.WriteBufferManager(first=True)
+        self.assertEqual(tool.depth_limit(8), 6)
+        self.assertEqual(tool.dedup_sorted([(1, 0), (1, 0), (2, 0)]), [(1, 0), (2, 0)])
+        self.assertTrue(tool._gate(1))
+        tool._exact_tables()
