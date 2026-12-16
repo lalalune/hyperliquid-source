@@ -78,22 +78,47 @@ def _hx(value):
 FROZEN = {'bodies': {'inner_c750': [45860688, 45863075, '1e485c8260263eee0fb80e2871c1aaabde9f381b30e9159662d64e5a991a04fa'], 'inner_fam_b1': [88682624, 88685613, '3f64074e76c5885610e7e95dd1b66853e70f74d1e0b406fb3b9e25ac2c9abae3'], 'inner_fam_b2': [88685616, 88688410, 'ce21c020d8136334be1bb89799253a295aeab1ab10c688d4d5ef4744294f0c9e'], 'inner_fam_b3': [88688416, 88690803, '22fd22d11c09bf61900af25dcb36f4d1cf63865c696382add27794a1004db4ee'], 'inner_ca': [45857696, 45860685, 'f3e69ec027f6e24352c49415a533d2cc5e75443ce6681b3c6b51331a3446fa35'], 'inner_s3': [45863088, 45865882, '889874f504716879ed3af8bfab1a9f7909972bfee409b4125910ce5a114c1a6e']}, 'caller_digests': {'2a8a000-2a8a353': ['04a0a2001c365010a367114592cbc7389e5722d02205397d1ac99cad5ce790b0'], '2a8a360-2a8a5f2': ['5708405efc97313985930b07270964ce566d7fdac06a671c5485fb86d9f5c45d'], '2bb7270-2bb9893': ['6dbf7f8390953d24bdd5b7a225e83f3e1614fb79ee6b3f40d423f8728d44234b'], '2bb98a0-2bba0f5': ['c2a3d152b392078059824faab212a9ffbcce4fe16491afd70a968fd6cf4554e8'], '2bba100-2bbad77': ['19e6440ce606792af59b7315575552b625049198043174ce1c6e84eaa93e7ed1'], '2bbbb40-2bbbb96': ['e813a8fefda38cde3ac3e2880a9f77ba095fb643240c41fed70334911d2e81fe'], '2bdf8f0-2beafa1': ['225649f70f438609a3bf19555e1a01ce18bee7dfa80fb5179ba16225e4fa437c'], '2c62820-2c64862': ['9176b5c3361b91321a3b0cd99c2e90bf4538c1d7b21a68d63f68d5082e33fe96'], '548ebd0-548f424': ['d7152e5e368f3cc257a2043f31de8bd8d8f87909b49ef60a857da1fa330a1a39'], '548f430-54900a7': ['46ac35608029b946108866412311b1b42c3b6c4d178f143e16adbd67139148b2'], '5493020-5493076': ['cd2511971d2c4312923d3dec15b2eddf9d7aad54a818f0e3480b219bb053c70e'], '54a9c70-54b66a2': ['c8b4563b262d24c124d4ee54a7e00146f41aeb8dc57799cdf5db6970562fceac'], '54b66b0-54c2ae8': ['824ba23a3fbf24fe416e3f682d908c73e0c3504d82c6f1c8f20c79a61ee44d03'], '55a1de0-55a2044': ['ad83b6d25c3ca802603ebe57cb044f94f705516ab8f1cf7cab8c26c32945af1d'], '55a2050-55a22b4': ['25b2daca6bba5b9b7683215326b80fc163ec77df0567c4d1c9204268a262bf73'], '55a22c0-55a254f': ['f25ad7238419beb1b70fe6470fdce8e9dfea17eb9f8926073d0421a7fb81772b'], '55a2550-55a27df': ['c10d8e2cccf4fb9b5480dfc6b20c2febb72dce40a9bb9b15db2cb4a788f15bb2'], '55defd0-55e16ca': ['33773d4f76f1b5f3cb9790d204e74484410ba56dedeb90451221ee829c785c64'], '55e16d0-55e3762': ['22651e5a99e6a1279013c659838c4b561df8dd2d2e6ad97b0f8ce31b6b783b30']}, 'site_pins': {'0x2a8a054': ['e8f7261300', 'call   0x2bbc750'], '0x2a8a483': ['e8c8221300', 'call   0x2bbc750'], '0x2bb9f7f': ['e8cc270000', 'call   0x2bbc750'], '0x2bba400': ['e84b230000', 'call   0x2bbc750'], '0x2bba847': ['e8041f0000', 'call   0x2bbc750'], '0x2bbbb53': ['e8f80b0000', 'call   0x2bbc750'], '0x2be7e17': ['e83449fdff', 'call   0x2bbc750'], '0x2be8b84': ['e8c73bfdff', 'call   0x2bbc750'], '0x2be9991': ['e8ba2dfdff', 'call   0x2bbc750'], '0x2bb7bb9': ['e8e23f0000', 'call   0x2bbbba0'], '0x2bb8f8c': ['e80f2c0000', 'call   0x2bbbba0'], '0x2bb9515': ['e886260000', 'call   0x2bbbba0'], '0x55dfb48': ['e83335ebff', 'call   0x5493080'], '0x55dff4d': ['e82e31ebff', 'call   0x5493080'], '0x55e10b9': ['e8c21febff', 'call   0x5493080'], '0x55e1eb8': ['e8731debff', 'call   0x5493c30'], '0x55e2446': ['e8e517ebff', 'call   0x5493c30'], '0x55e33d2': ['e85908ebff', 'call   0x5493c30'], '0x548f278': ['e8a3540000', 'call   0x5494720'], '0x548f730': ['e8eb4f0000', 'call   0x5494720'], '0x548fb77': ['e8a44b0000', 'call   0x5494720'], '0x5493033': ['e8e8160000', 'call   0x5494720'], '0x54b3288': ['e89314feff', 'call   0x5494720'], '0x54b4304': ['e81704feff', 'call   0x5494720'], '0x54b4f9d': ['e87ef7fdff', 'call   0x5494720'], '0x54bf8a9': ['e8724efdff', 'call   0x5494720'], '0x54c0884': ['e8973efdff', 'call   0x5494720'], '0x54c150d': ['e80e32fdff', 'call   0x5494720'], '0x55a1e32': ['e8e928efff', 'call   0x5494720'], '0x55a20a2': ['e87926efff', 'call   0x5494720'], '0x55a23e3': ['e83823efff', 'call   0x5494720'], '0x55a2673': ['e8a820efff', 'call   0x5494720'], '0x2c62ff8': ['e8b3a0f5ff', 'call   0x2bbd0b0'], '0x2c63586': ['e8259bf5ff', 'call   0x2bbd0b0'], '0x2c644d2': ['e8d98bf5ff', 'call   0x2bbd0b0']}}
 
 
+def _text_blob(data, secs):
+    """The one alloc executable PROGBITS .text, fully inside the file.
+
+    A duplicated, non-alloc, non-exec or SHT_NOBITS .text, or one
+    running past the end of the file, must refuse instead of letting
+    first-match order or a short slice decide the census.
+    """
+    rows = [sec for sec in secs if sec['name'] == '.text']
+    if len(rows) != 1:
+        raise PacketError(f'expected exactly one .text, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise PacketError(f'.text {field} is not an exact int')
+    if sec['type'] != 1 or sec['flags'] & 6 != 6:
+        raise PacketError('.text is not alloc executable PROGBITS')
+    if sec['address'] < 0 or sec['size'] <= 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise PacketError('.text runs outside the file')
+    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+
+
 def _raw_ref_scan(data, secs, targets, slots):
     """Raw references to any target start in .text (superset scan)."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
-    va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
-    blob = data[fo0:fo0 + size]
+    va0, blob = _text_blob(data, secs)
+    size = len(blob)
     wanted = set(targets)
     out = {t: {'call': [], 'jmp': [], 'lea': [], 'load': [],
                'slot_call': [], 'slot_jmp': []} for t in targets}
     for match in re.finditer(rb'\xe8', blob):
         i = match.start()
+        if i + 5 > size:
+            continue
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
             out[tgt]['call'].append(va)
     for match in re.finditer(rb'\xe9', blob):
         i = match.start()
+        if i + 5 > size:
+            continue
         va = va0 + i
         tgt = va + 5 + struct.unpack_from('<i', blob, i + 1)[0]
         if tgt in wanted:
@@ -109,10 +134,10 @@ def _raw_ref_scan(data, secs, targets, slots):
             if slot in slots:
                 kind = 'slot_call' if b1 == 0x15 else 'slot_jmp'
                 out[slots[slot]][kind].append(va)
-    for i in range(size - 7):
+    for i in range(max(0, size - 5)):
         va = va0 + i
         b0, b1 = blob[i], blob[i + 1]
-        if 0x48 <= b0 <= 0x4F and b1 in (0x8B, 0x8D) \
+        if i + 7 <= size and 0x48 <= b0 <= 0x4F and b1 in (0x8B, 0x8D) \
                 and (blob[i + 2] & 0xC7) == 0x05:
             tgt = va + 7 + struct.unpack_from('<i', blob, i + 3)[0]
             if tgt in wanted:
