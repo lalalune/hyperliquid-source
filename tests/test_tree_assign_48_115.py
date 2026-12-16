@@ -5,7 +5,9 @@ Run from the repository root:
 Prints "<n> checks pass" on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -304,6 +306,38 @@ def test_tag_extra_and_count_at_native_width():
     dst = Container(root=Node("old"), count=1)
     assign(dst, Container(root=None, count=True), [])
     check(dst.root is None and dst.count == 0, "empty src count unread")
+
+
+
+class TreeAssign48115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tree_assign_48_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Node(123, True)
+        with self.assertRaises(ValueError):
+            tool.Node('a', s=123)
+        with self.assertRaises(ValueError):
+            tool.Node('a', link=123)
+        with self.assertRaises(ValueError):
+            tool.Node('a', child='ab')
+        with self.assertRaises(ValueError):
+            tool.Container(slot20=123)
+        with self.assertRaises(ValueError):
+            tool.assign(tool.Container(), tool.Container(), 'ab')
+        with self.assertRaises(ValueError):
+            tool._pop('ab')
+        with self.assertRaises(ValueError):
+            tool.rebuilder(tool.Node('a'), 'header', [None, None], [], 'ab')
+        dst, src, events = tool.Container(), tool.Container(), []
+        tool.assign(dst, src, events)
+        self.assertEqual((dst.count, events), (0, []))
+        self.assertEqual(tool.Node('a', 1, extra40=2).extra40, 2)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
