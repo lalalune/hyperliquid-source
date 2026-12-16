@@ -4,7 +4,9 @@ itself follows the binary's threshold, divide-by-10000 count and
 divide-by-100 pair-fill structure.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -124,6 +126,31 @@ def main():
     expect_raises(TypeError, lambda: format_uint(False),
                   "False rejected")
     print("%d checks pass" % CHECKS[0])
+
+
+
+class UintDecimalString115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'uint_decimal_string_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._digit_count(True)
+        with self.assertRaises(ValueError):
+            tool._digit_count(1.5)
+        with self.assertRaises(ValueError):
+            tool._digit_count('ab')
+        with self.assertRaises(TypeError):
+            tool.format_uint('42')
+        with self.assertRaises(TypeError):
+            tool.format_uint(True)
+        self.assertEqual(tool.format_uint(42), '42')
+        self.assertEqual(tool.format_uint(0), '0')
+        self.assertEqual(tool._digit_count(1000), 4)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
