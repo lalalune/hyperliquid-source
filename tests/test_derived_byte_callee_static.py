@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -130,3 +131,34 @@ class DerivedByteCalleeTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class DerivedByteCalleeStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'derived_byte_callee_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.drop_guard_fires(True)
+        with self.assertRaises(ValueError):
+            tool.record_variant(True)
+        with self.assertRaises(ValueError):
+            tool._pin(_BA(b'ab'), 0, 0, '6162', 'w', 'who')
+        with self.assertRaises(ValueError):
+            tool._pin(b'ab', 0, 0, _S('6162'), 'w', 'who')
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertTrue(tool.drop_guard_fires(5))
+        self.assertEqual(tool.record_variant(3), 'sentinel')
+        self.assertEqual(tool.record_variant(2), 'register')
+
