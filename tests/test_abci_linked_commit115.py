@@ -372,5 +372,139 @@ class LinkedCommitEvidenceTests(unittest.TestCase):
             packet.checked_windows(self.data, self.secs)
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Respelled or malformed records must fail closed, not credit or leak."""
+
+    def setUp(self):
+        self.data = bytearray(0x2000)
+        self.data[0:5] = b'\xe8\x00\x00\x00\x00'
+        struct.pack_into('<QQq', self.data, 0x1000, 0x3000, 8, 0x42)
+        struct.pack_into('<IBBHQQ', self.data, 0x1100 + 24, 1, 0x12, 0, 0, 0, 0)
+        self.data[0x1200:0x1208] = b'\x00memcpy\x00'
+        self.secs = [
+            {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x1000},
+            {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0x2000, 'offset': 0x1000, 'size': 24},
+            {'name': '.dynsym', 'type': 11, 'flags': 2, 'address': 0x2100, 'offset': 0x1100, 'size': 48},
+            {'name': '.dynstr', 'type': 3, 'flags': 2, 'address': 0x2200, 'offset': 0x1200, 'size': 8},
+        ]
+        self.constants = {
+            'uint_positive_limit': 128, 'uint_u8_limit': 256, 'uint_u16_limit': 65536,
+            'uint_u32_limit': 1 << 32, 'uint_markers': [0xcc, 0xcd, 0xce, 0xcf],
+            'map_small_base': 0x80, 'map_small_limit': 16, 'map16_marker': 0xde,
+            'map32_marker': 0xdf, 'string_small_base': 0xa0, 'string_small_limit': 32,
+            'selected_map_counts': [1, 59, 17, 13],
+        }
+
+    def test_section_records_exact(self):
+        float_addr = [dict(self.secs[0], address=4096.0)]
+        with self.assertRaises(ValueError):
+            packet.file_mapping(float_addr, 0x1000, 4)
+        bool_size = [dict(self.secs[0], size=True)]
+        with self.assertRaises(ValueError):
+            packet.file_mapping(bool_size, 0x1000, 1)
+        missing = [{k: v for k, v in self.secs[0].items() if k != 'offset'}]
+        with self.assertRaises(ValueError):
+            packet.file_mapping(missing, 0x1000, 1)
+        float_type = [dict(self.secs[1], type=4.0)]
+        with self.assertRaises(ValueError):
+            packet.unique_section(float_type, '.rela.dyn', 4)
+        with self.assertRaises(ValueError):
+            packet.file_mapping(self.secs, 0x1000, 4, executable=1)
+
+    def test_relocation_and_symbol_records_exact(self):
+        with self.assertRaises(ValueError):
+            packet.read_relocations(self.data, self.secs, {0x3000: (8.0, 0, 0x42)})
+        with self.assertRaises(ValueError):
+            packet.read_relocations(self.data, self.secs, {float(0x3000): (8, 0, 0x42)})
+        with self.assertRaises(ValueError):
+            packet.symbol_name(self.data, self.secs, 1.0)
+        with self.assertRaises(ValueError):
+            packet.symbol_name(self.data, self.secs, True)
+        with self.assertRaises(ValueError):
+            packet.checked_locations(self.data, self.secs, {})
+
+    def test_spec_labels_exact_and_unique(self):
+        edge = ('e', 'owned', 0x1000, 'call', 0x1005)
+        with mock.patch.object(packet, 'EDGES', [edge, edge]):
+            with self.assertRaises(ValueError):
+                packet.checked_edges(self.data, self.secs)
+        with mock.patch.object(packet, 'EDGES', [('e', 'owned', 0x1000, 'call', 4101.0)]):
+            with self.assertRaises(ValueError):
+                packet.checked_edges(self.data, self.secs)
+        with mock.patch.object(packet, 'WINDOWS', [(7, 'owned', 0x1000, 'e800000000')]):
+            with self.assertRaises(ValueError):
+                packet.checked_windows(self.data, self.secs)
+        with mock.patch.object(packet, 'OPERANDS', [('o', 0x1000, 'e800000000', -1, 1, 0)]):
+            with self.assertRaises(ValueError):
+                packet.checked_operands(self.data, self.secs)
+        with mock.patch.object(packet, 'OPERANDS', [('o', 0x1000, 'e800000000', 0, 0, 0)]):
+            with self.assertRaises(ValueError):
+                packet.checked_operands(self.data, self.secs)
+
+    def test_fde_and_unwind_records_exact(self):
+        fde = {'start': 0x1000, 'end': 0x1010, 'fde': 0x40, 'cie': 0x20, 'lsda': None}
+        header = [{'start': 0x1000, 'fde': 0x40, 'index': 0}]
+        with mock.patch.object(packet, 'FUNCTIONS', [('f', 0x1000, 0x1010)]), \
+                mock.patch.object(packet, 'CONTEXT_FUNCTIONS', []), \
+                mock.patch.object(packet, 'WINDOWS', [('w', 'owned', 0x1000, 'e800000000')]), \
+                mock.patch.object(packet, 'unwind_index', return_value=(None, header)), \
+                mock.patch.object(packet, 'eh_frame_records',
+                                  return_value=(None, [dict(fde, start=4096.0)])):
+            with self.assertRaises(ValueError):
+                packet.checked_fdes(self.data, self.secs)
+        with mock.patch.object(packet, 'FUNCTIONS', [('f', 0x1000, 0x1010)]), \
+                mock.patch.object(packet, 'CONTEXT_FUNCTIONS', []), \
+                mock.patch.object(packet, 'WINDOWS', [('w', 'owned', 0x1000, 'e800000000')]), \
+                mock.patch.object(packet, 'unwind_index', return_value=(None, header)), \
+                mock.patch.object(packet, 'eh_frame_records',
+                                  return_value=(None, [{k: v for k, v in fde.items() if k != 'cie'}])):
+            with self.assertRaises(ValueError):
+                packet.checked_fdes(self.data, self.secs)
+        missing_lsda = {0x1000: {k: v for k, v in fde.items() if k != 'lsda'}}
+        with mock.patch.object(packet, 'UNWIND_WITNESSES', [('w', 0x1000, 0x1004)]):
+            with self.assertRaises(ValueError):
+                packet.checked_unwind(self.data, self.secs, missing_lsda)
+        with mock.patch.object(packet, 'UNWIND_WITNESSES', [('w', 0x1000, 0x0ff0)]):
+            with self.assertRaises(ValueError):
+                packet.checked_unwind(self.data, self.secs, {0x1000: fde})
+
+    def test_constants_records_exact(self):
+        with self.assertRaises(ValueError):
+            packet.encode_uint(200, dict(self.constants, uint_u8_limit=256.0))
+        with self.assertRaises(ValueError):
+            packet.encode_uint(200, dict(self.constants, uint_markers=[True, 0xcd, 0xce, 0xcf]))
+        with self.assertRaises(ValueError):
+            packet.encode_uint(200, {k: v for k, v in self.constants.items() if k != 'uint_u8_limit'})
+        with self.assertRaises(ValueError):
+            packet.map_header(3, dict(self.constants, map_small_base=128.0))
+        with self.assertRaises(ValueError):
+            packet.short_string(b'ab', dict(self.constants, string_small_limit=32.0))
+        with self.assertRaises(ValueError):
+            packet.synthetic_models({k: v for k, v in self.constants.items()
+                                     if k != 'selected_map_counts'})
+
+    def test_selector_and_immediate_exact(self):
+        selector = {'key_length': 10, 'key_first_u64': int.from_bytes(b'abci_sta', 'little'),
+                    'key_last_u16': int.from_bytes(b'te', 'little'),
+                    'matched_suffix': 'rmp', 'other_suffix': 'json'}
+        self.assertEqual(packet.select_suffix(b'abci_state', selector), 'rmp')
+        with self.assertRaises(ValueError):
+            packet.select_suffix(b'abci_state', dict(selector, key_length=10.0))
+        with self.assertRaises(ValueError):
+            packet.select_suffix(b'abci_state', dict(selector, matched_suffix=7))
+        with self.assertRaises(ValueError):
+            packet.immediate(self.data, self.secs, 0x1000, b'\xe8', 0)
+        with self.assertRaises(ValueError):
+            packet.immediate(self.data, self.secs, 0x1000, 'x', 4)
+
+    def test_output_writers_exact(self):
+        with self.assertRaises(ValueError):
+            packet.render_tsv('ab', [('x', 'y')])
+        with self.assertRaises(ValueError):
+            packet.render_tsv(('a', 'b'), 'xy')
+        with self.assertRaises(ValueError):
+            packet.render_json({'x': {1, 2}})
+
+
 if __name__ == '__main__':
     unittest.main()
