@@ -10,7 +10,9 @@ guards. Run from the repository root:
     python3 tests/test_control_block_9520_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -182,6 +184,33 @@ def main():
     test_guards()
     test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
+
+
+
+class ControlBlock9520115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'control_block_9520_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _L(list):
+            pass
+        tool._exact_tables()
+        target = tool.Target(1)
+        with self.assertRaises(ValueError):
+            tool.make_control_block(_L([None]), target)
+        with self.assertRaises(ValueError):
+            tool.Target(True)
+        out = [None]
+        result, events = tool.make_control_block(out, target)
+        self.assertIs(result, out)
+        self.assertEqual(target.use_count, 2)
+        self.assertEqual(tool.reset_control_block(out[0]), 1)
+        self.assertEqual(tool.delete_control_block(out[0]), 16)
+
 
 
 if __name__ == "__main__":
