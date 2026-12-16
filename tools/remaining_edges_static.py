@@ -225,16 +225,83 @@ STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
                'decq', 'incq', 'or'}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def read(va, data, size=None):
+    _exact_int(va, 'va')
+    data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -248,6 +315,7 @@ def read(va, data, size=None):
 
 
 def fde_extents(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -269,6 +337,10 @@ def fde_extents(data):
 
 
 def body_record(data, start, end, want_sha, extents):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end'); _exact_str(want_sha, 'want_sha')
+    _exact_set(extents, 'extents')
+    for _e in extents:
+        _exact_tuple(_e, 'extent'); _exact_int(_e[0], 'extent start'); _exact_int(_e[1], 'extent end')
     check((start, end) in extents,
           f'no FDE for body {start:#x}')
     raw = read(start, data, end - start)
@@ -286,6 +358,7 @@ def body_record(data, start, end, want_sha, extents):
 
 
 def owners(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end) in OWNERS.items():
@@ -295,6 +368,7 @@ def owners(data):
 
 
 def pinned_bodies(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end, want) in PINNED_BODIES.items():
@@ -305,6 +379,7 @@ def pinned_bodies(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -326,6 +401,7 @@ def frame_lines(data):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -336,6 +412,7 @@ def exports(data, role):
 
 
 def disasm_rows(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -364,6 +441,11 @@ def store_census(data, start, end, bases=None):
     operand; it is a memory operand iff it contains '('
     or starts with '%fs:'.
     """
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
+    if bases is not None:
+        _exact_set(bases, 'bases')
+        for _b in bases:
+            _exact_str(_b, 'base')
     found = []
     for va, ins in disasm_rows(data, start, end):
         text = ins.split('#')[0].strip()
@@ -405,6 +487,14 @@ def access_census(data, start, end, disps, bases=None):
     A store is an instruction whose mnemonic writes
     memory and whose matched operand is its last
     (destination) operand in AT&T order."""
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
+    _exact_set(disps, 'disps')
+    for _d in disps:
+        _exact_int(_d, 'disp')
+    if bases is not None:
+        _exact_set(bases, 'bases')
+        for _b in bases:
+            _exact_str(_b, 'base')
     found = []
     for va, ins in disasm_rows(data, start, end):
         text = ins.split('#')[0].strip()
@@ -446,6 +536,7 @@ def byte_store_census(data, start, end):
     AT&T mnemonic carries a 'b' suffix for immediate
     forms, otherwise the source register is a byte
     register."""
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     found = []
     for va, ins in disasm_rows(data, start, end):
         text = ins.split('#')[0].strip()
@@ -485,6 +576,7 @@ def store_censuses(data):
     # advance: wheel-base (rbx) stores.  The horizon field
     # [wheel+0x28] has exactly one store; the flag byte
     # [wheel+0x30] is never accessed at all by this body.
+    data = _exact_data(data)
     adv_rbx = store_census(data, *OWNERS['advance'],
                            bases={'rbx'})
     horizon = [e for e in adv_rbx if e['disp'] == 0x28]
@@ -582,6 +674,7 @@ CALL_TARGETS = {
 
 
 def call_censuses(data):
+    data = _exact_data(data)
     text = next(s for s in sections(data) if s['name'] == '.text')
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
@@ -616,6 +709,7 @@ def call_censuses(data):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -629,6 +723,7 @@ def rela_entries(data):
 
 
 def relative_refs(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     by_target = {}
     for off, (typ, _sym, addend) in entries.items():
@@ -648,6 +743,7 @@ def relative_refs(data):
 
 
 def slots_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for slot, target in SLOT_TARGETS.items():
@@ -661,6 +757,7 @@ def slots_census(data):
 
 
 def strings_census(data):
+    data = _exact_data(data)
     records = {}
     for role, (va, size, text) in STRINGS.items():
         raw = read(va, data, size)
@@ -670,6 +767,7 @@ def strings_census(data):
 
 
 def locations_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for va, (ptr, length, line, col) in LOCATIONS.items():
@@ -694,6 +792,7 @@ def locations_census(data):
 def tls_census(data):
     # PT_TLS program header (ELF64 phdr: type, flags, off,
     # vaddr, paddr, filesz, memsz, align; 56 bytes each).
+    data = _exact_data(data)
     e_phoff = struct.unpack_from('<Q', data, 0x20)[0]
     e_phentsize = struct.unpack_from('<H', data, 0x36)[0]
     e_phnum = struct.unpack_from('<H', data, 0x38)[0]
@@ -733,6 +832,7 @@ def tls_census(data):
 
 
 def pins_census(data):
+    data = _exact_data(data)
     records = {}
     for site, want in PINS.items():
         raw = read(site, data, len(bytes.fromhex(want)))
@@ -933,6 +1033,7 @@ OPEN_EDGES = [
 
 
 def derive(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size mismatch')
     check(sha(data) == TARGET_SHA256, 'artifact sha256 mismatch')
     return {
@@ -955,10 +1056,12 @@ def derive(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     return derive(data)
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
