@@ -80,11 +80,15 @@ def _section_bytes(data, secs, start, end):
                and end <= sec['address'] + sec['size']
                and 0 <= sec['offset'] + start - sec['address']
                and sec['offset'] + end - sec['address'] <= len(data)]
-    if len(matches) != 1:
+    blobs = {data[sec['offset'] + start - sec['address']:
+                  sec['offset'] + end - sec['address']]
+             for sec in matches}
+    # Overlapping alloc sections are accepted only when every
+    # mapping yields identical bytes (an alias view); differing
+    # bytes are the shadow ambiguity this reader refuses.
+    if len(blobs) != 1:
         raise AssertionError(f'no unique alloc section covers {start:#x}..{end:#x}')
-    sec = matches[0]
-    off = sec['offset'] + (start - sec['address'])
-    return data[off:off + end - start]
+    return blobs.pop()
 
 
 def _relocation_tables(data, secs):
@@ -145,10 +149,16 @@ def _call_census(data, secs):
     """Direct/tail call census over alloc file-backed sections
     only; non-alloc debug bytes must not fabricate call sites."""
     census = {slug: {'e8': [], 'e9': []} for slug in BODIES}
+    scanned = set()
     for sec in secs:
         if sec['type'] == 8 or not sec['flags'] & 2 or sec['size'] == 0:
             continue
         blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
+        # An alias section over identical bytes at the same address
+        # must not double-count its call sites.
+        if (sec['address'], blob) in scanned:
+            continue
+        scanned.add((sec['address'], blob))
         for opcode, key in ((0xE8, 'e8'), (0xE9, 'e9')):
             pos = 0
             while True:

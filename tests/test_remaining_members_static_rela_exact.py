@@ -100,4 +100,15 @@ class SectionExactTest(unittest.TestCase):
         out=subject._call_census(data,subject.sections(data))
         self.assertEqual(out[SLUG]['e8'],[0x6000])
 
+    def test_section_bytes_overlapping_identical_alloc_accepted(self):
+        data=elf([TEXT,RELA,('.data',1,b'\x01\x02\x03\x04',3,0x5000),
+                  ('.rodata',1,b'\x01\x02\x03\x04',2,0x5000)])
+        self.assertEqual(subject._section_bytes(data,subject.sections(data),0x5000,0x5004),b'\x01\x02\x03\x04')
+    def test_call_census_alias_section_not_double_counted(self):
+        disp=START-(0x6000+5)
+        blob=b'\xe8'+struct.pack('<i',disp)
+        data=elf([('.text',1,blob,6,0x6000),('.text_alias',1,blob,6,0x6000),RELA])
+        out=subject._call_census(data,subject.sections(data))
+        self.assertEqual(out[SLUG]['e8'],[0x6000])
+
 if __name__=='__main__': unittest.main()
