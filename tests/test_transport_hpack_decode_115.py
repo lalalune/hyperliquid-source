@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -316,6 +317,41 @@ class HpackDecodeTests(unittest.TestCase):
         summary = json.loads((WORK / "measure.json").read_text())
         self.assertGreaterEqual(summary["cases"], 10000)
         self.assertEqual(summary["negative_detected"] + summary["equivalent"], summary["negative_controls"])
+
+
+
+class TransportHpackDecode115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_hpack_decode_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.encode_int7(True)
+        with self.assertRaises(ValueError):
+            tool.encode_tail(True)
+        with self.assertRaises(ValueError):
+            tool.static_header(True)
+        with self.assertRaises(ValueError):
+            tool.method_of('ab')
+        with self.assertRaises(ValueError):
+            tool.name_of('ab')
+        with self.assertRaises(ValueError):
+            tool.model_int('ab', True, 'cd')
+        with self.assertRaises(ValueError):
+            tool.build(123)
+        self.assertEqual(tool.encode_int7(5), b'\x05')
+        self.assertEqual(tool.static_header(1), ('authority', b''))
+        self.assertEqual(tool.fmt(b'\xab'), 'ab')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
