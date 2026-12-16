@@ -1,6 +1,7 @@
 import itertools
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -265,6 +266,33 @@ class Controls(Fixture):
             path = pathlib.Path(folder) / "one.tsv"
             tool.write_lines(path, first)
             self.assertEqual(path.read_text().count("\n"), len(first))
+
+
+
+class ChronoRfc2822Parse115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chrono_rfc2822_parse_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.word(True, 5)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.Case('x', b'ab')
+        with self.assertRaises(ValueError):
+            tool.Case(tool.P2822, [97])
+        with self.assertRaises(ValueError):
+            tool.Spec('ab')
+        self.assertEqual(tool.word(1, 5), b'\x01\x00\x00\x00\x05\x00\x00\x00')
+        self.assertEqual(len(tool.named_cases()), 54)
+        self.assertEqual(tool.Spec().run(tool.named_cases()[0])[0], 'out')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
