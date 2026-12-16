@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -72,6 +73,28 @@ class BaseFoundationMap115Tests(unittest.TestCase):
         bad['files']['time.rs']['locations'][0]['first_xref_site'] = '0x15027d0'
         with self.assertRaisesRegex(ValueError, 'not RIP-relative LEA|does not target'):
             base_verify.verify_records(bad, self.elf, self.secs)
+
+
+
+class BaseFoundationMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-base-foundation-map', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact'):
+            tool.verify_records(_D({}), _B(b''), _L([]))
+
 
 
 if __name__ == '__main__':
