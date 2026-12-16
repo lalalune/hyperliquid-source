@@ -1,3 +1,4 @@
+import os
 import hashlib
 import tempfile
 import unittest
@@ -98,6 +99,26 @@ class InnermostRecordsPacketTests(unittest.TestCase):
         off = _file_offset(self.data, int(site, 16) - 16)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off))
+
+
+
+class InnermostRecordsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'innermost_records_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._stores('ab')
+        with self.assertRaises(ValueError):
+            tool._lea_named('ab', set())
+        self.assertEqual(tool._hx(0x2a), '0x2a')
+        self.assertEqual(tool._split_ops('mov %rax,%rbx'), ('mov', ['%rax', '%rbx']))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
