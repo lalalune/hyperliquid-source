@@ -579,7 +579,8 @@ def imported_symbol(data, secs, relocs, slot, expected_name):
     name = data[name_at:end]
     if name != expected_name:
         raise ValueError('unexpected imported symbol')
-    return [hex(slot), hex(off), kind, sym, hex(symbol_off), section_index,
+    return [_exact_address_hex(hex(slot)), _exact_address_hex(hex(off)), kind, sym,
+            _exact_address_hex(hex(symbol_off)), section_index,
             name.decode('ascii'), data[off:off + 24].hex(), data[symbol_off:symbol_off + 24].hex()]
 
 
@@ -593,8 +594,10 @@ def read_location(data, secs, relocs, va):
     name = read_va(data, secs, path_va, length)
     if not name.endswith(PATH_SUFFIX):
         raise ValueError('unexpected source location suffix')
-    return {'location_va': hex(va), 'file_offset': hex(mapped_offset(data, secs, va, 24)[0]),
-            'relocation_file_offset': hex(reloff), 'source_va': hex(path_va),
+    return {'location_va': _exact_address_hex(hex(va)),
+            'file_offset': _exact_address_hex(hex(mapped_offset(data, secs, va, 24)[0])),
+            'relocation_file_offset': _exact_address_hex(hex(reloff)),
+            'source_va': _exact_address_hex(hex(path_va)),
             'source_length': length, 'source_suffix': PATH_SUFFIX.decode('ascii'),
             'line': line, 'column': col}
 
@@ -655,8 +658,10 @@ def selected_functions(data, secs, table, fdes):
         if sec != '.text':
             raise ValueError('selected FDE outside text')
         raw = read_va(data, secs, start, end - start)
-        rows.append([label, hex(start), hex(end), hex(offset), len(raw),
-                     hex(f['fde']), hex(f['cie']), hex(f['lsda']) if f['lsda'] is not None else '',
+        rows.append([label, _exact_address_hex(hex(start)), _exact_address_hex(hex(end)),
+                     _exact_address_hex(hex(offset)), len(raw),
+                     _exact_address_hex(hex(f['fde'])), _exact_address_hex(hex(f['cie'])),
+                     _exact_address_hex(hex(f['lsda'])) if f['lsda'] is not None else '',
                      idx['index'], hashlib.sha256(raw).hexdigest()])
     return rows
 
@@ -786,8 +791,9 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
         target = base + rel
         if not 0x3c741e0 <= target < 0x3c748a2:
             raise ValueError('selected JSON table target outside FDE')
-        rows.append([i, hex(i + first_byte), hex(base + 4 * i),
-                     raw[4 * i:4 * i + 4].hex(), hex(target)])
+        rows.append([i, _exact_address_hex(hex(i + first_byte)),
+                     _exact_address_hex(hex(base + 4 * i)),
+                     raw[4 * i:4 * i + 4].hex(), _exact_address_hex(hex(target))])
     return rows
 
 
@@ -796,10 +802,15 @@ def tsv(header, rows):
         raise EvidenceError('TSV header must be an exact list of exact strs')
     if type(rows) is not list or any(type(r) is not list for r in rows):
         raise EvidenceError('TSV rows must be an exact list of exact lists')
+    cells = []
+    for row in rows:
+        if any(type(cell) not in (str, int) for cell in row):
+            raise EvidenceError('TSV cells must be exact strs or exact ints')
+        cells.append([cell if type(cell) is str else str(cell) for cell in row])
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
-    writer.writerows(rows)
+    writer.writerows(cells)
     return stream.getvalue()
 
 
@@ -822,7 +833,8 @@ def collect(data):
         raw = read_va(data, secs, va, len(want))
         exact_window(raw, want)
         scope = evidence_scope(va, len(raw))
-        window_rows.append([label, scope, hex(va), hex(mapped_offset(data, secs, va, len(raw))[0]),
+        window_rows.append([label, scope, _exact_address_hex(hex(va)),
+                            _exact_address_hex(hex(mapped_offset(data, secs, va, len(raw))[0])),
                             len(raw), raw.hex()])
 
     def transfers(spec):
@@ -832,8 +844,9 @@ def collect(data):
             raw = read_va(data, secs, va, len(want))
             validate_transfer(va, raw, want, target)
             scope = evidence_scope(va, len(raw))
-            rows.append([label, scope, hex(va), hex(mapped_offset(data, secs, va, len(raw))[0]),
-                         raw.hex(), hex(decode_transfer(va, raw))])
+            rows.append([label, scope, _exact_address_hex(hex(va)),
+                         _exact_address_hex(hex(mapped_offset(data, secs, va, len(raw))[0])),
+                         raw.hex(), _exact_address_hex(hex(decode_transfer(va, raw)))])
         return rows
 
     edge_rows, branch_rows = transfers(EDGES), transfers(BRANCHES)
@@ -850,7 +863,9 @@ def collect(data):
         scope = ('prior-boundary' if label in ('root_field_visit', 'root_field_create', 'growth_slot',
                                                'allocation_slot', 'allocation_error_slot', 'release_slot')
                  else 'new-link')
-        relocation_rows.append([label, scope, hex(slot), hex(off), typ, sym, hex(addend),
+        relocation_rows.append([label, scope, _exact_address_hex(hex(slot)),
+                                _exact_address_hex(hex(off)), typ, sym,
+                                _exact_address_hex(hex(addend)),
                                 data[off:off + 24].hex()])
     imports = [
         ['prior-boundary'] + imported_symbol(data, secs, relocs, 0x64dfb50, b'memcmp'),
@@ -870,7 +885,8 @@ def collect(data):
     for label, va, expected in literal_spec:
         raw = read_va(data, secs, va, len(expected))
         exact_window(raw, expected)
-        literals.append([label, hex(va), hex(mapped_offset(data, secs, va, len(raw))[0]),
+        literals.append([label, _exact_address_hex(hex(va)),
+                         _exact_address_hex(hex(mapped_offset(data, secs, va, len(raw))[0])),
                          len(raw), raw.hex(), raw.decode('ascii')])
 
     # This table is 33 signed PC-independent offsets from one base, entered

@@ -276,6 +276,26 @@ class ScheduledCancelStudy(unittest.TestCase):
             with self.subTest(events=events), self.assertRaises(ValueError):
                 study.field_events(events)
 
+    def test_emitted_address_fields_are_canonical(self):
+        loc = study.read_location(self.data, self.secs, self.relocs, 0x64767a8)
+        for field in ('location_va', 'file_offset', 'relocation_file_offset', 'source_va'):
+            self.assertEqual(study._exact_address_hex(loc[field]), loc[field])
+        for row in study.selected_functions(self.data, self.secs, self.table, self.fdes):
+            for cell in row[1:4] + row[5:7]:
+                self.assertEqual(study._exact_address_hex(cell), cell)
+            if row[7]:
+                self.assertEqual(study._exact_address_hex(row[7]), row[7])
+        raw = study.read_va(self.data, self.secs, 0x7b3f00, 33 * 4)
+        for row in study.decode_dispatch(raw, 0x7b3f00, 0x5b, hashlib.sha256(raw).hexdigest()):
+            for cell in row[1:3] + row[4:5]:
+                self.assertEqual(study._exact_address_hex(cell), cell)
+        for name in ('windows.tsv', 'transfers.tsv', 'branches.tsv', 'relocations.tsv',
+                     'imports.tsv', 'literals.tsv', 'functions.tsv', 'json-dispatch.tsv'):
+            for line in self.files[name].splitlines()[1:]:
+                for cell in line.split('\t'):
+                    if cell.startswith('0x'):
+                        self.assertEqual(study._exact_address_hex(cell), cell)
+
     def test_generated_evidence_and_layout(self):
         expected = {'functions.tsv', 'windows.tsv', 'transfers.tsv', 'branches.tsv',
                     'relocations.tsv', 'imports.tsv', 'literals.tsv', 'json-dispatch.tsv',
@@ -363,6 +383,13 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.json_text({'a': float('nan')})
         self.assertEqual(study.tsv(['a'], [['x']]), 'a\nx\n')
+        # Header-valid rows pin the cell gate the masked case above cannot:
+        # exact int cells serialize exactly, every other cell type is refused.
+        self.assertEqual(study.tsv(['a'], [[2]]), 'a\n2\n')
+        self.assertEqual(study.tsv(['a', 'b'], [['x', 3]]), 'a\tb\nx\t3\n')
+        for bad in (2.0, True, None, b'x', ['x'], {'a': 1}):
+            with self.subTest(cell=bad), self.assertRaises(ValueError):
+                study.tsv(['a'], [[bad]])
 
     def test_non_exact_address_hex_refused(self):
         for bad in ('1_0', '+0x10', '0x010', '0X10', '10'):
