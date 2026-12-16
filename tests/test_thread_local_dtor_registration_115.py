@@ -12,6 +12,7 @@ import json
 import runpy
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -258,6 +259,34 @@ def main():
 
     print(f"{n} checks passed")
     return 0
+
+
+
+class ThreadLocalDtorRegistration115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'thread_local_dtor_registration_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool._count(1, 123)
+        with self.assertRaises(ValueError):
+            tool._signed(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.DtorRegistry().register_dtor(1, 123)
+        with self.assertRaises(ValueError):
+            tool.GuardObject.alloc((1,))
+        with self.assertRaises(ValueError):
+            tool.TlsObject(0, discriminant=0, refcount=1).arc_dec_drop(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.TlsObject(0).inner_counter_callback('ab', 123)
+        self.assertEqual(tool.grow_capacity(3), 6)
+        self.assertEqual(tool.census_summary()['sites'], 1153)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
