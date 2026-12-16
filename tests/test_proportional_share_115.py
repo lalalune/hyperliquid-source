@@ -167,6 +167,33 @@ def test_packet_records():
     assert "5f6ad70:" in text and "5f6aec9:" in text
 
 
+def test_object_shape_exact():
+    class Fake:
+        total = 0
+    class Sub(ShareObject):
+        pass
+    for obj in (Fake(), Sub(0, 100, 0, 1, [(0, 800)]), None, {}):
+        try:
+            proportional_share(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (obj,))
+    missing = ShareObject(10, 100, 30, 1, [(0, 800)])
+    del missing.entries
+    extra = ShareObject(0, None, None, None, None)
+    extra.extra = 1
+    for obj in (missing, extra):
+        try:
+            proportional_share(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for slots")
+    # Exact-shape control, early arm still leaves values unread.
+    assert share(0, None, None, None, None) == 0
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
