@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import os
 import sys
 import unittest
 
@@ -43,6 +44,31 @@ class TestFoundationClosure115(unittest.TestCase):
         self.assertIn("247/247 Locations (0 unreferenced)", proc.stdout)
         self.assertIn("839/839 Location FDEs", proc.stdout)
         self.assertIn("4/4 negative controls rejected", proc.stdout)
+
+
+
+class FoundationClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-foundation-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.check_target_digest(_B(b'x'), _S('y'))
+        with self.assertRaises(ValueError):
+            tool.verify(self_test=1)
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), {})
+
 
 
 if __name__ == "__main__":
