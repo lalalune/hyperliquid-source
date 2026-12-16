@@ -6,7 +6,9 @@ prints ``N tests passed`` on success.
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -167,6 +169,37 @@ def main():
         test()
     print("%d tests passed" % len(TESTS))
     return 0
+
+
+
+class DecimalIndexGroupCount115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'decimal_index_group_count_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._exact(1, _S('x'))
+        with self.assertRaises(TypeError):
+            tool.parse_decimal_u64(_B(b'12'))
+        with self.assertRaises(ValueError):
+            tool.decimal_index_group_count(10, _L([(0, 8)]), b'0')
+        with self.assertRaises(TypeError):
+            tool.decimal_index_group_count(10, [(0, 8)], _B(b'0'))
+        self.assertEqual(tool.parse_decimal_u64(b'12'), (True, 12, b''))
+        self.assertEqual(tool.decimal_index_group_count(10, [(0, 8)], b'0'),
+                         (True, '1'))
+
 
 
 if __name__ == "__main__":
