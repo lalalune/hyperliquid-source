@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 tag-3 supply packet.
 
 The tool re-derives, from the authenticated hl-node
@@ -163,6 +164,33 @@ class Tag3SupplyPacketTests(unittest.TestCase):
         self.assertEqual(pins['0x5ce06a4'], '48c70303000000')
         self.assertEqual(pins['0x5ce06a0'], '4c897b08')
         self.assertEqual(pins['0x5cf970e'], '48c70302000000')
+
+
+
+class Tag3SupplyStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tag3_supply_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.body_record('ab', [], 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool.disasm_rows('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._writes_reg(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.reg_write_scan('ab', True, True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.frame_lines('ab')
+        self.assertEqual(tool._writes_reg('mov %rax,%rcx', {'%rcx'}), True)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
