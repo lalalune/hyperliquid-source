@@ -63,22 +63,50 @@ def _signed32(value, name="field1440"):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    The state shapes above are plain dicts and ``out`` is a
+    one-element list.  Without this gate a dict ``out`` silently
+    takes the store at key 0, a longer list silently keeps its
+    tail, and a dict subclass can answer field reads with values
+    that are not in the object -- none of which is the documented
+    shape.  A missing field on a plain dict still raises KeyError.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _exact_out(out):
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    return out
+
+
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
-    slot = obj["vptr"]["slot478"]
+    _exact_out(out)
+    _exact_shape(obj, dict, "obj")
+    slot = _exact_shape(obj["vptr"], dict, "vptr")["slot478"]
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
 
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
-    member = outer["field788"]
+    _exact_out(out)
+    _exact_shape(outer, dict, "outer")
+    member = _exact_shape(outer["field788"], dict, "member")
     out[0] = _u64(target(member["field28"]))
     return 1
 
 
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
+    _exact_out(out)
+    _exact_shape(obj, dict, "obj")
     refresh(obj["field700"])
     out[0] = _signed32(obj["field1440"])
     return 1
