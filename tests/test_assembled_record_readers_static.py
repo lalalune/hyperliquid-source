@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -127,6 +128,35 @@ class AssembledRecordReadersTests(unittest.TestCase):
     def test_owner_body_mutation_rejected(self):
         with self.assertRaises(ValueError):
             subject.analyze(bytes(self.mutate(0x4749d70)))
+
+
+
+class AssembledRecordReadersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'assembled_record_readers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(_S(''))
+        with self.assertRaises(ValueError):
+            tool._region(True)
+        with self.assertRaises(ValueError):
+            tool.stack_census(_D({}))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.parse_objdump(''), {})
+        self.assertEqual(tool._region(0), 'pre_phase2')
+        self.assertEqual(tool.stack_census({})[tool.CENSUS_SLOTS[0]], [])
+
 
 
 if __name__ == '__main__':
