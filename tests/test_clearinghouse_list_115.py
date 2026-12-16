@@ -86,6 +86,35 @@ class ClearinghouseListTests(unittest.TestCase):
         # call 0x55817e0 retargeted by one byte
         self._rejects(self._patch(0x5583118, b'\xc5'))
 
+    def test_pinned_tables_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x57c9fb0] = '00'
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x648b990] = (b'rewritten.rs', 1, 1)
+        # spaced / odd-length hex spellings read a shorter instruction
+        with self.assertRaises(ValueError):
+            packet.fixed(self.data, 0x57c9fb0, '48 8b 5e 38')
+        with self.assertRaises(ValueError):
+            packet.fixed(self.data, 0x57c9fb0, '488b5e3')
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {True: 0x648b990}, True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': 1}])
+
+    def test_duplicate_caller_extent_is_refused(self):
+        # An empty second FDE for a caller's frame contains no caller, so
+        # it used to pass while making that frame's extent ambiguous.
+        caller = packet.direct_calls(self.data, packet.CALLEES[0])[0]
+        start = next(f['start'] for f in self.fdes
+                     if f['start'] <= caller < f['end'])
+        fdes = list(self.fdes) + [{'start': start, 'end': start}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
