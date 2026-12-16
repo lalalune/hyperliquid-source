@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 record copy model (0x5d4fce0, RE-001)."""
 import unittest
 
@@ -161,6 +162,29 @@ class RecordCopyTest(unittest.TestCase):
             copy_record(None, src, tracker)
         with self.assertRaises(NullRecordError):
             copy_record(src, None, tracker)
+
+
+
+class RecordCopy4fce0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_copy_4fce0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.clone_string("x", [])
+        with self.assertRaises(ValueError):
+            tool.copy_record([], {"field32": 1, "field16": 2, "text": None}, {"strings": {}, "freed": set()})
+        with self.assertRaises(ValueError):
+            tool.copy_record({"text": None}, {"field32": 1, "field16": 2, "text": None}, [])
+        dest = {"field32": 0, "field16": 0, "pad": 7, "text": "alloc0"}
+        src = {"field32": 0x123456789, "field16": 0x12345, "pad": 9, "text": "alloc1"}
+        tracker = {"strings": {"alloc0": "old", "alloc1": "new"}, "freed": set()}
+        self.assertEqual(tool.copy_record(dest, src, tracker), {"dropped_old": "alloc0", "freed": []})
+        self.assertEqual((dest["field32"], dest["field16"], dest["pad"]), (0x23456789, 0x2345, 7))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
