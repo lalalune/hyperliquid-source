@@ -191,7 +191,29 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+
+def test_obj_must_be_exact_offset_mapping():
+    # A list containing 0x10, a float key, or a dict subclass is
+    # not the documented offset mapping and must refuse before
+    # the scan runs.
+    class SubDict(dict):
+        pass
+
+    for bad_obj in (list(range(20)), {16.0: 0x1000},
+                    SubDict({0x10: 0x1000}), "x", None):
+        calls = []
+        try:
+            dispatch(bad_obj, "ARG", 1,
+                     lambda obj: calls.append("scan"),
+                     lambda *a: None)
+            raise AssertionError("bad obj did not raise: %r" % (bad_obj,))
+        except ValueError:
+            pass
+        assert calls == []
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
+    test_obj_must_be_exact_offset_mapping()
+
