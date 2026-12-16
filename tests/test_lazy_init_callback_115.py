@@ -178,6 +178,36 @@ def test_packet_checks():
         assert (PACKET_DIR / name).exists(), name
 
 
+
+def test_exact_shapes_and_null_first_spellings_refuse():
+    for bad_first in (0, False, "", []):
+        inner = {"first": bad_first, "field20": 0, "field18": 100}
+        try:
+            callback(inner, 5)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad first %r accepted" % (bad_first,))
+        assert inner["field18"] == 100
+    for holder in ({"inner": 0, "cb_arg": 1, "flag10": 0},
+                   {"inner": [], "cb_arg": 1, "flag10": 0},
+                   []):
+        try:
+            lazy_init(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad holder %r accepted" % (holder,))
+    class FakeDict(dict):
+        pass
+    try:
+        lazy_init(FakeDict(inner=None, cb_arg=1, flag10=0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict subclass holder accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
