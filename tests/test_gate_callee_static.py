@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -103,6 +104,28 @@ class GateCalleePacketTests(unittest.TestCase):
         off = _file_offset(self.data, 0x369D2C0)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off + 50))
+
+
+
+class GateCalleeStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'gate_callee_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._split_ops(123)
+        with self.assertRaises(ValueError):
+            tool._flag_of('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._hx(255), '0xff')
+        self.assertEqual(tool._flag_of(None), 'unknown')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
