@@ -10,6 +10,7 @@ table, caller wrappers).
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -162,6 +163,28 @@ class BinaryGroundingTests(unittest.TestCase):
             self.assertEqual(result["total_cases"], 2400)
             self.assertEqual(result["mismatches"], 0)
             self.assertEqual(len(result["cases"]), 2400)
+
+
+
+class Xxh3128bits115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh3_128bits115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.xxh3_128bits('ab')
+        with self.assertRaises(ValueError):
+            tool.xxh3_128bits_with_seed(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool._bswap64(True)
+        with self.assertRaises(ValueError):
+            tool._rotl32(True, 1)
+        self.assertEqual(tool.xxh3_128bits(b'ab'),
+                         (12138170336140424028, 9927726592322104236))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
