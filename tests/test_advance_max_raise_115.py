@@ -212,5 +212,30 @@ def main():
     print("%d model checks passed" % count)
 
 
+def test_obj_must_be_exact_dict():
+    # A dict subclass flipping 0xd8 after pre-validation would let
+    # the max-store apply before advance-past refuses; refuse the
+    # mapping itself so a refused triple applies no store.
+    class Flip(dict):
+        def __getitem__(self, key):
+            if key == 0xD8 and getattr(self, "seen", False):
+                return True
+            self.seen = True
+            return super().__getitem__(key)
+
+    for fn, args in ((advance_past, (1,)), (max_store, (1,)),
+                     (shared_caller_sequence, (30, 20, 10))):
+        obj = Flip({0xD8: 0, 0xE0: 0})
+        try:
+            fn(obj, *args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dict subclass obj not refused")
+        assert dict(obj) == {0xD8: 0, 0xE0: 0}
+    print("ok exact dict obj")
+
+
 if __name__ == "__main__":
     main()
+    test_obj_must_be_exact_dict()
