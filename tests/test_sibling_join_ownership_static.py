@@ -170,5 +170,57 @@ class SiblingJoinOwnershipTests(unittest.TestCase):
             owners(bytes(raw))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import sibling_join_ownership_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0x1000, LyingBytes(b'x'), 1),
+                     lambda: m.read(0x1000, b'x', 1.0),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.owners('x'),
+                     lambda: m.check_pins(LyingBytes(b'x')),
+                     lambda: m.rela_entries('x'),
+                     lambda: m.relative_map(LyingBytes(b'x')),
+                     lambda: m.sym_names('x'),
+                     lambda: m.tables(LyingBytes(b'x')),
+                     lambda: m.slots('x'),
+                     lambda: m._text(LyingBytes(b'x')),
+                     lambda: m._starts('x'),
+                     lambda: m._containing(AliasList([0x1000]), 0x1000),
+                     lambda: m._containing([True], 0x1000),
+                     lambda: m._containing([0x1000], True),
+                     lambda: m.lea_census(LyingBytes(b'x')),
+                     lambda: m._e8_census(b'x', AliasDict({})),
+                     lambda: m._e8_census(b'x', {AliasStr('a'): 0x1000}),
+                     lambda: m._e8_census(b'x', {'a': True}),
+                     lambda: m.spawn_call_census('x'),
+                     lambda: m.take_idiom_census(LyingBytes(b'x')),
+                     lambda: m._slot_sites(b'x', True),
+                     lambda: m.pthread_census('x'),
+                     lambda: m.detach_census(LyingBytes(b'x')),
+                     lambda: m.join_census('x'),
+                     lambda: m.fates(LyingBytes(b'x')),
+                     lambda: m.prev_packet_check('x'),
+                     lambda: m.objdump_range(b'x', True, 1),
+                     lambda: m.objdump_range(b'x', 0, 1.0),
+                     lambda: m.exports(b'x', AliasStr('join_a')),
+                     lambda: m.frame_lines(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m._containing([0x1000, 0x2000], 0x1800), 0x1000)
+        self.assertTrue(m.fates(b'x'))
+        self.assertTrue(m.prev_packet_check(b'x'))
+
+
 if __name__ == '__main__':
     unittest.main()
