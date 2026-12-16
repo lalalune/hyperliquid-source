@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -123,6 +124,35 @@ class FeeScheduleFiniteTests(unittest.TestCase):
                 subject._analyze(self.mutate(va, raw))
         with self.assertRaises(ValueError):
             subject.analyze(self.data[:-1])
+
+
+
+class FeeScheduleFiniteStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fee_schedule_finite_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _F(float):
+            pass
+        tool._exact_tables()
+        args = (0x7fffffffffffffff, 0x7fefffffffffffff)
+        with self.assertRaises(ValueError):
+            tool.nonfinite(_F(1.0), args[0], args[1], 'jg')
+        with self.assertRaises(ValueError):
+            tool.nonfinite(1.0, args[0], args[1], _S('jg'))
+        with self.assertRaises(ValueError):
+            tool.store_bases(_S(''))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertFalse(tool.nonfinite(1.0, args[0], args[1], 'jg'))
+        self.assertEqual(tool.store_bases(''), [])
+
 
 
 if __name__ == '__main__':
