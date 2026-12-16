@@ -402,17 +402,48 @@ def authenticate(data):
 
 
 def relative_relocations(data):
+    rows = sections(data)
+    # A duplicated relocation-section name (including a non-RELA shadow
+    # reusing the name) must not silently decide which table is read.
+    rela_names = [s['name'] for s in rows if s['type'] == 4]
+    for name in set(rela_names):
+        require(sum(s['name'] == name for s in rows) == 1,
+                f'Duplicate relocation section: {name}')
     result = {}
-    for section in sections(data):
-        if section['name'] == '.rela.dyn':
-            blob = data[section['offset']:
-                        section['offset'] + section['size']]
-            for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from(
-                    '<QQq', blob, cursor)
-                if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
-                    result[offset] = addend
+    seen = {}
+    for section in rows:
+        if section['type'] != 4:
+            continue
+        require(section['size'] % 24 == 0
+                and section['offset'] + section['size'] <= len(data),
+                f"Malformed relocation section: {section['name']}")
+        blob = data[section['offset']:section['offset'] + section['size']]
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            require(kind != 8 or info >> 32 == 0,
+                    'RELATIVE relocation carries a symbol index')
+            require(offset not in seen
+                    or (kind != 8 and seen[offset] != 8),
+                    f'Duplicate relocation for slot: {hx(offset)}')
+            seen.setdefault(offset, kind)
+            if kind == 8:  # R_X86_64_RELATIVE
+                require(addend >= 0,
+                        'RELATIVE relocation has a negative addend')
+                result[offset] = addend
     return result
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    require(len(rows) == 1,
+            f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    require(section['type'] == 1,  # SHT_PROGBITS
+            f".text has unexpected section type {section['type']}")
+    require(section['offset'] + section['size'] <= len(data),
+            '.text extends past the end of the file')
+    return section
 
 
 def read(data, section_list, va, size):
@@ -578,8 +609,7 @@ def analyze(data, binary=TARGET):
             'An owner or boundary body is reached through an '
             'unrecorded relocation')
 
-    text = next(section for section in section_list
-                if section['name'] == '.text')
+    text = only_text_section(data, section_list)
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode, targets):
