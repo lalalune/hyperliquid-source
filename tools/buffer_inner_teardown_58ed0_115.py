@@ -29,15 +29,28 @@ def buffer_inner_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    if isinstance(holder, int):
+        # An int subclass spells the inner pointer through its own
+        # __and__: it fell through the exact-int null check above
+        # and crashed on the dict subscript instead of being
+        # refused as a pointer spelling.
+        raise ValueError("holder must be None, a dict, or a qword")
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
-        if isinstance(begin, bool) or not isinstance(begin, int):
+        if type(begin) is not int:
+            # Exact int only: an int subclass spells the pointer
+            # through its own __and__, so a non-null begin could
+            # mask to null (free skipped) or a null begin mask to
+            # non-null (a buffer the binary never frees).
             raise ValueError("buffer_begin must be a qword pointer")
         begin &= MASK64
     if begin:
         cap_end = holder["buffer_cap_end"]
-        if isinstance(cap_end, bool) or not isinstance(cap_end, int):
+        if type(cap_end) is not int:
+            # Exact int only: the sized-delete size is computed
+            # with cap_end's own __sub__ for a subclass, so the
+            # freed size was whatever the subclass returned.
             raise ValueError("buffer_cap_end must be a qword pointer")
         # The sized delete size is the unchecked qword subtraction.
         ops.append(("free_buffer", (cap_end - begin) & MASK64))
