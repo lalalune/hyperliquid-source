@@ -86,3 +86,30 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder)
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_exact_count_and_slot_range_spellings():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 999
+
+    class SubInt(int):
+        pass
+
+    for bad_count in (EvilAnd(3), SubInt(3)):
+        try:
+            chunked_array_teardown({"inner_count": bad_count, "slots": []})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass inner_count accepted")
+    for bad_slots in ("abc", b"abc", {"a": 1, "b": 2}, {"a", "b"}):
+        try:
+            chunked_array_teardown({"inner_count": 1, "slots": bad_slots})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"fake slot range accepted: {bad_slots!r}")
+    # Genuine spellings still walk in order.
+    assert chunked_array_teardown({"inner_count": 1, "slots": ["a"]}) == [
+        ("free_chunk", 0x200), ("free_inner", 8)]
