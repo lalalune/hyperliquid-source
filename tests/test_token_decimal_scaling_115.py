@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -319,6 +320,43 @@ class Generated(unittest.TestCase):
         for line in (FOLDER / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class TokenDecimalScaling115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'token_decimal_scaling_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.words(True)
+        with self.assertRaises(ValueError):
+            tool.words(1.5)
+        with self.assertRaises(ValueError):
+            tool.unwords('ab')
+        with self.assertRaises(ValueError):
+            tool.scale_of(True, 1.5, 'ab')
+        with self.assertRaises(ValueError):
+            tool.spec('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.directed(True)
+        with self.assertRaises(ValueError):
+            tool.make_case(True)
+        with self.assertRaises(ValueError):
+            tool.check_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.raises(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.write_lines(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.patched_image('ab', 'cd')
+        self.assertEqual(tool.words(1), (1, 0, 0, 0))
+        self.assertEqual(tool.unwords((1, 0, 0, 0)), 1)
+        self.assertEqual(tool.scale_of(0, 2), 100)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
