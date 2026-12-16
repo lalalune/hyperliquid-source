@@ -1,3 +1,4 @@
+import os
 """RE-010. Single order modification and TWAP cancellation."""
 import importlib.util
 import json
@@ -92,3 +93,26 @@ class SingleOrderHandlers(unittest.TestCase):
                 changed[pos-va] ^= 1
                 with self.assertRaisesRegex(ValueError, "non-relocation difference"):
                     h.check(*head, changed, target, fields, {})
+
+
+
+class ActionDispatchSingleOrderHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-single-order-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(_S('x'), _S('central'), True)
+        with self.assertRaises(ValueError):
+            tool.operands(_B(b'\xc3'), True)
+        self.assertEqual(tool.operands(b'\xc3', 0), {})
+
