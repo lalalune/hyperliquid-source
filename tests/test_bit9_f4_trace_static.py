@@ -145,5 +145,49 @@ class AuthenticatedBit9F4TraceTest(unittest.TestCase):
             f4.analyse(changed)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "flags": 6,
+               "address": 0x1000, "offset": 0, "size": 4}
+        insn = f4.Insn(0x1000, b"\xeb\x00", "jmp 1002 <x>")
+        bad = f4.Insn(True, b"x", "ret")
+        for make in (lambda: f4.hx(True),
+                     lambda: f4.sections(LyingBytes(b"x")),
+                     lambda: f4.va_to_offset(AliasList([sec]), 0x1000),
+                     lambda: f4.va_to_offset([AliasDict(sec)], 0x1000),
+                     lambda: f4.va_to_offset([dict(sec, size=True)], 0x1000),
+                     lambda: f4.va_to_offset([sec], True),
+                     lambda: f4.va_to_offset([sec], 0x1000, True),
+                     lambda: f4.split_operands(AliasStr("rax")),
+                     lambda: f4.parse_memory(AliasStr("[rax]")),
+                     lambda: f4.parse_operand(AliasStr("rax")),
+                     lambda: f4.body_sha256(LyingBytes(b"x"), [sec], 0x1000, 0x1001),
+                     lambda: f4.build_blocks([insn], [0x1000, 0x1002]),
+                     lambda: f4.build_blocks([bad], (0x1000, 0x1002)),
+                     lambda: f4.normalised_stream(AliasList([insn]), (0x1000, 0x1002)),
+                     lambda: f4.parse_range(AliasStr("1000..1002")),
+                     lambda: f4.classify_region(AliasList([]), 0x1000, []),
+                     lambda: f4.classify_region([], True, []),
+                     lambda: f4.classify_region([], 0x1000, [object()]),
+                     lambda: f4.nibble_order([], True),
+                     lambda: f4.set_length_const(AliasList([])),
+                     lambda: f4.analyse(LyingBytes(b"x")),
+                     lambda: f4.authenticate(LyingBytes(b"x")),
+                     lambda: f4.trace_f4_instance(b"x", [sec], [], [0x1000, 0x1002]),
+                     lambda: f4.trace_f4_instance(b"x", [sec], [], (0x1000, True))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(f4.va_to_offset([sec], 0x1001, 2), 1)
+        self.assertEqual(f4.split_operands("rax,[rbx+0x8]"), ["rax", "[rbx+0x8]"])
+        self.assertEqual(f4.parse_range("1000..1002"), (0x1000, 0x1002))
+        self.assertEqual(f4.normalised_stream([insn], (0x1000, 0x1002)), ["jmp @self+0x2"])
+        self.assertEqual(len(f4.build_blocks([insn], (0x1000, 0x1002))[0]), 1)
+        self.assertIsNone(f4.set_length_const([]))
+        self.assertEqual(f4.nibble_order([], 0x1000), [])
+
 if __name__ == "__main__":
     unittest.main()
