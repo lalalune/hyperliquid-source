@@ -130,7 +130,70 @@ DELETED_CONST = 0x454f80
 PANIC_LITERAL = 0x49bd80
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data)
+    _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -141,16 +204,26 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data)
+    _exact_int(site, 'site'); _exact_bytes(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table')
+    for _l, _e in table.items():
+        _exact_str(_l, 'pin label'); _exact_tuple(_e, 'pin entry')
+        _exact_int(_e[0], 'pin site'); _exact_bytes(_e[1], 'pin bytes')
+    _exact_str(role, 'role')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data)
+    _exact_int(site, 'site'); _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')
@@ -159,6 +232,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
+    data = _exact_data(data)
     s = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     if s is None:
         raise ValueError('missing.rela.dyn section')
@@ -173,6 +247,8 @@ def _relocations(data):
 
 
 def _dynsym_name(data, index):
+    data = _exact_data(data)
+    _exact_int(index, 'index')
     ds = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
     if ds is None:
         raise ValueError('missing.dynsym section')
@@ -188,6 +264,7 @@ def _dynsym_name(data, index):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     wanted = {
         'set_init': 0x64eaf88, 'alloc': 0x64df480,
@@ -207,6 +284,7 @@ def slot_bindings(data):
 
 
 def descriptor_template(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     out = {}
     for slot in DESCRIPTOR_SLOTS:
@@ -228,6 +306,7 @@ def descriptor_template(data):
 
 
 def template_image(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     ctrl32 = read(data, IMAGE_BASE, 32)[1]
     if ctrl32.hex() != IMAGE_CTRL32:
@@ -260,6 +339,7 @@ def template_image(data):
 
 
 def body_call_census(data):
+    data = _exact_data(data)
     _, raw = read(data, INIT, INIT_END - INIT)
     slot_calls = {}
     i = raw.find(b'\xff\x15')
@@ -294,6 +374,7 @@ def buckets_to_capacity(buckets):
     """Mirror of the two capacity computations in the body
     (0x47439b6..0x47439d3 and 0x4743afe..0x4743b13): buckets <= 8
     yield buckets - 1, larger tables yield buckets - buckets // 8."""
+    _exact_int(buckets, 'buckets')
     if buckets <= 8:
         return buckets - 1
     return buckets - buckets // 8
@@ -336,6 +417,7 @@ def first_init_trace():
 
 
 def analyze(data):
+    data = _exact_data(data)
     bindings = slot_bindings(data)
     _pins(data, INIT_PINS, 'set_initializer')
     _pins(data, DELEGATE_PINS, 'merge_delegate')
@@ -506,6 +588,7 @@ def analyze(data):
 
 
 def _objdump(path, start, end):
+    _exact_path(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -513,6 +596,7 @@ def _objdump(path, start, end):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
