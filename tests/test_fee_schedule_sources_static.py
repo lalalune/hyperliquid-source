@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -135,6 +136,37 @@ class FeeScheduleSourcesTests(unittest.TestCase):
                 subject._analyze(self.mutate(va, raw))
         with self.assertRaises(ValueError):
             subject.analyze(self.data[:-1])
+
+
+
+class FeeScheduleSourcesStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fee_schedule_sources_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.disp(_BA(b'\x01'))
+        with self.assertRaises(ValueError):
+            tool.model_slices(_D(tiers=[], second=[]), [], {})
+        with self.assertRaises(ValueError):
+            tool.model_slices({'tiers': [], 'second': []}, _L([]), {})
+        with self.assertRaises(ValueError):
+            tool.gate_passes(_D(), {}, [])
+        self.assertEqual(tool.disp(b'\x01'), 1)
+        self.assertEqual(tool.model_slices(
+            {'tiers': [], 'second': []}, [], {}), {})
+
 
 
 if __name__ == '__main__':
