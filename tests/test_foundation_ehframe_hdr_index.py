@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,28 @@ class EhFrameHdrIndexTests(unittest.TestCase):
                     with self.assertRaises(AssertionError, msg=name):
                         subject.check_excerpts(self.derived)
                     path.write_bytes(saved)
+
+
+
+class FoundationEhframeHdrIndexExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_ehframe_hdr_index.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u16(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.pick({'a': 1}, 'ab')
+        with self.assertRaises(ValueError):
+            tool.find_section('ab', '.text')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.u16(b'\x01\x02', 0), 513)
+        self.assertEqual(tool.pick({'a': 1}, ['a']), 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
