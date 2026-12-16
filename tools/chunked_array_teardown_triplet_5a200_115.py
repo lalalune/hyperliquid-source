@@ -46,6 +46,10 @@ def _qword(name, value):
 def visited_slot_count(slot_start_index, slot_bound_index):
     """Slots visited when the cursor runs from slot_start_index while
     below slot_bound_index + 1 (the bound slot itself is included)."""
+    # Slot indices are exact integers: bool/float/subclass spellings
+    # would otherwise return a fractional or aliased visit count.
+    if type(slot_start_index) is not int or type(slot_bound_index) is not int:
+        raise ValueError("slot indices must be exact integers")
     return max(0, slot_bound_index - slot_start_index + 1)
 
 
@@ -55,8 +59,19 @@ def chunked_array_teardown(holder, chunk_size):
     Returns the ordered op list."""
     if holder is None:
         return []
+    # chunk_size is one of the routines' fixed sized-delete sizes:
+    # an exact int, refused before the slot range is consumed.
+    if type(chunk_size) is not int:
+        raise ValueError("chunk_size must be an exact integer")
+    slots = holder["slots"]
+    # The slot range is an ordered range of chunk pointers: a
+    # str/bytes/dict/set spelling would free one chunk per
+    # character/key/member, which no slot range does. (A list or
+    # other ordered iterable of slots still walks as before.)
+    if type(slots) in (str, bytes, bytearray, dict, set, frozenset):
+        raise ValueError("slots must be an ordered slot range")
     ops = []
-    for _slot in holder["slots"]:
+    for _slot in slots:
         ops.append(("free_chunk", chunk_size))
     # The tail reads +0x08 only after traversing the slot range.
     count = _qword("inner_count", holder["inner_count"])
