@@ -1,4 +1,5 @@
 """Node #115 ExchangeMisc scalar field readers. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -72,6 +73,34 @@ class ExchangeMiscReadersTests(unittest.TestCase):
 
     def test_dispatcher_store_rejected(self):
         self._rejects(self._patch(0x539e19c + 3, b'\x40'))      # +0x4538 -> +0x4540
+
+
+
+class ExchangeMiscReaders115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'exchange_misc_readers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.naive_date(True)
+        with self.assertRaises(ValueError):
+            tool.frame_of(_L([{'start': 1, 'end': 2}]))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.main(_L(['--check']))
+        self.assertEqual(tool.naive_date(tool.EPOCH_DATE), (1970, 1))
+        self.assertEqual(tool.frame_of([{'start': 1, 'end': 2}])(1), 1)
+
 
 
 if __name__ == '__main__':
