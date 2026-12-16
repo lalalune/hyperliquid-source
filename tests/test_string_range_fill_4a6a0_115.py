@@ -124,5 +124,41 @@ class TestNativeWidth(unittest.TestCase):
         self.assertIs(dest.capacity, True)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_bytes_subclass_lying_about_len_refused(self):
+        class Short(bytes):
+            def __len__(self):
+                return 3
+
+        class Long(bytes):
+            def __len__(self):
+                return 20
+
+        for source in (Short(b"A" * 20), Long(b"abc")):
+            dest = fresh_string()
+            with self.assertRaises(TypeError):
+                string_range_fill(dest, source)
+            self.assertEqual(dest.size, 0)
+            self.assertEqual(len(dest.buffer), 16)
+
+    def test_bytearray_subclass_buffer_refused_on_short_path(self):
+        class Fake(bytearray):
+            def __len__(self):
+                return 64
+
+        dest = fresh_string()
+        dest.buffer = Fake(4)
+        with self.assertRaises(ValueError):
+            string_range_fill(dest, b"1234567890")
+        self.assertEqual(dest.size, 0)
+
+    def test_non_bool_inline_refused_on_long_path(self):
+        dest = fresh_string()
+        dest.inline = "yes"
+        with self.assertRaises(ValueError):
+            string_range_fill(dest, b"0123456789abcdef")
+        self.assertEqual(dest.size, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
