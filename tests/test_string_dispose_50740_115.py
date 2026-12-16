@@ -107,6 +107,40 @@ def main():
         make_record([False, True, True, True], [True, 0, 0, 0])),
         "bool heap capacity refused")
 
+    # Exact-shape reads: fake fields, a faking fields map, a
+    # truthy non-bool inline and an int-subclass capacity whose
+    # __add__ aliases capacity + 1 are all refused; a genuine
+    # record still disposes as before (checked above).
+    class FakeField:
+        pointer = "p"
+        capacity = 5
+        inline = False
+
+    expect_raises(ValueError, lambda: dispose_record_strings(
+        Record({off: FakeField() for off in FIELD_OFFSETS})),
+        "fake field objects refused")
+
+    class FakeFields(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return StringField("ghost", 3, False)
+
+    expect_raises(ValueError, lambda: Record(FakeFields()),
+                  "faking fields map refused")
+    expect_raises(ValueError, lambda: dispose_record_strings(
+        make_record(["yes"] + [True] * 3, [5, 0, 0, 0])),
+        "truthy non-bool inline refused")
+
+    class Flip(int):
+        def __add__(self, other):
+            return 999
+
+    expect_raises(TypeError, lambda: dispose_record_strings(
+        make_record([False] + [True] * 3, [Flip(5), 0, 0, 0])),
+        "int-subclass heap capacity refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
