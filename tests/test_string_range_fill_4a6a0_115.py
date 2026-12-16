@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 string range-fill model 0x5d4a6a0 (RE-001)."""
 import unittest
 
@@ -122,6 +123,29 @@ class TestNativeWidth(unittest.TestCase):
         string_range_fill(dest, b"hi")
         self.assertEqual(dest.size, 2)
         self.assertIs(dest.capacity, True)
+
+
+
+class StringRangeFill4a6a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'string_range_fill_4a6a0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.StringObject(buffer=123)
+        with self.assertRaises(ValueError):
+            tool.StringObject(inline="false")
+        with self.assertRaises(ValueError):
+            tool.string_range_fill([], b"ab")
+        with self.assertRaises(ValueError):
+            tool.string_range_fill(tool.fresh_string(), type("B", (bytes,), {})(b"ab"))
+        self.assertEqual(tool.string_range_fill(tool.fresh_string(), b"ab").data, b"ab")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
