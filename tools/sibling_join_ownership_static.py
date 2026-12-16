@@ -524,19 +524,66 @@ def check_pins(data):
     return records
 
 
+def _relocation_sections(data, rows):
+    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # a duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    check(len(rows) == 1,
+          f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    check(section['type'] == 1,  # SHT_PROGBITS
+          f".text has unexpected section type {section['type']}")
+    check(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.text extends past the end of the file')
+    return section
+
+
 def rela_entries(data):
     """All rela rows: offset -> [(type, sym_index, addend)]."""
-    secs = sections(data)
     out = {}
-    for name in ('.rela.dyn', '.rela.plt'):
-        dyn = next((s for s in secs if s['name'] == name), None)
-        if dyn is None:
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
             continue
-        for i in range(dyn['size'] // 24):
-            off, info, add = struct.unpack_from(
-                '<QQq', data, dyn['offset'] + i * 24)
-            out.setdefault(off, []).append(
-                (info & 0xffffffff, info >> 32, add))
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out.setdefault(offset, []).append(
+                (kind, info >> 32, addend))
     return out
 
 
@@ -546,15 +593,27 @@ def relative_map(data):
 
 
 def sym_names(data):
-    secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    rows = sections(data)
+    tables = {}
+    for sec_name, want_type in (('.dynsym', 11), ('.dynstr', 3)):
+        found = [s for s in rows if s['name'] == sec_name]
+        check(len(found) == 1 and found[0]['type'] == want_type
+              and 0 <= found[0]['offset']
+              and found[0]['offset'] + found[0]['size'] <= len(data),
+              f'Missing, duplicate or malformed {sec_name} section')
+        tables[sec_name] = found[0]
+    dynsym, dynstr = tables['.dynsym'], tables['.dynstr']
     table = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
 
     def name(idx):
-        off = dynsym['offset'] + idx * 24
-        name_off = struct.unpack_from('<I', data, off)[0]
+        check(idx >= 0 and idx * 24 + 4 <= dynsym['size'],
+              'dynamic symbol index out of range')
+        name_off = struct.unpack_from(
+            '<I', data, dynsym['offset'] + idx * 24)[0]
+        check(name_off < dynstr['size'],
+              'dynamic symbol name out of range')
         end = table.find(b'\0', name_off)
+        check(end != -1, 'unterminated dynamic symbol name')
         return table[name_off:end].decode('utf-8', 'replace')
     return name
 
@@ -614,7 +673,7 @@ def slots(data):
 
 
 def _text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = only_text_section(data, sections(data))
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
