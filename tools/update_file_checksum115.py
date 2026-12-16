@@ -102,7 +102,24 @@ CASES = PACKET / "cases.tsv"
 
 
 def _u64(v):
+    # size_t operand: exact non-negative int (bool/float/negative
+    # must not silently alias or wrap); wider exact ints still
+    # truncate to 64 bits as the native register read does.
+    if type(v) is not int or v < 0:
+        raise ValueError("len must be an exact non-negative int")
     return v & 0xFFFFFFFFFFFFFFFF
+
+
+def _exact_dict(name, value):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _exact_str(name, value):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact str" % name)
+    return value
 
 
 def update(writer, data):
@@ -112,7 +129,13 @@ def update(writer, data):
     data: {"ptr": str (deterministic id), "len": int (size_t)}.
     Returns {"called": bool, "update_call": None | {...}}.
     """
+    _exact_dict("writer", writer)
+    _exact_dict("data", data)
     gen = writer["checksum_generator"]
+    if gen is not None:
+        _exact_dict("checksum_generator", gen)
+        _exact_str("checksum_generator name", gen["name"])
+    _exact_str("data ptr", data["ptr"])
     n = _u64(data["len"])
     if gen is None:
         return {"called": False, "update_call": None}
@@ -127,6 +150,11 @@ def update(writer, data):
 def run_case(inputs):
     """Run one case: inputs has generator (None or name string),
     data_ptr (str) and data_len (int), and optionally invariant."""
+    _exact_dict("inputs", inputs)
+    if inputs["generator"] is not None:
+        _exact_str("generator", inputs["generator"])
+    _exact_str("data_ptr", inputs["data_ptr"])
+    _u64(inputs["data_len"])
     writer = {"checksum_generator":
               None if inputs["generator"] is None
               else {"name": inputs["generator"]}}
@@ -145,6 +173,7 @@ def run_case(inputs):
 
 def invariant_value(name):
     """The recorded expected value of a binding invariant."""
+    _exact_str("invariant name", name)
     if name == "body_sha256":
         return BODY_SHA256
     if name == "source_sha256":
