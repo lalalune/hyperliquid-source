@@ -9,6 +9,7 @@ level gates exactly as the excerpts show.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import statistics_shard_record_115 as m  # noqa: E402
@@ -297,6 +298,29 @@ def main():
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0
+
+
+
+class StatisticsShardRecord115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'statistics_shard_record_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool._signed(1, 'x', 32.0)
+        with self.assertRaises(ValueError):
+            tool.StatisticsImpl(delegate=123)
+        with self.assertRaises(ValueError):
+            tool.Histogram().percentile(True)
+        self.assertEqual(tool._exact(5, 'x'), 5)
+        self.assertEqual(tool.bucket_index(5), 4)
+        self.assertEqual(tool.mersenne_step(1), 16807)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
