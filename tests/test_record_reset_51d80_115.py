@@ -16,7 +16,9 @@ callees do with their arguments is not claimed, so both are
 test doubles here.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -245,6 +247,29 @@ def main():
     check(events[-1] == "delete temp pointer size 42",
           "throwing emit disposes at qword width")
     print("%d checks pass" % CHECKS[0])
+
+
+
+class RecordReset51d80115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_reset_51d80_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.record_reset([], {"byte_0x00": 0, "ptr_0x08": None}, lambda s, r: None, lambda *a: None, [])
+        with self.assertRaises(ValueError):
+            tool.record_reset({"flag_0x333": 0}, [], lambda s, r: None, lambda *a: None, [])
+        with self.assertRaises(ValueError):
+            tool.record_reset({"flag_0x333": 0}, {"byte_0x00": 0, "ptr_0x08": None}, lambda s, r: None, lambda *a: None, ())
+        with self.assertRaises(ValueError):
+            tool.TempString("t", 0, "false")
+        events = []
+        self.assertEqual(tool.record_reset({"flag_0x333": 0}, {"byte_0x00": 0, "ptr_0x08": None}, lambda s, r: None, lambda *a: None, events), "returned")
+        self.assertEqual(events, ["early-return: record gate byte zero"])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
