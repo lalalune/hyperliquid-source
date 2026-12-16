@@ -84,5 +84,30 @@ class TestActionWireI3912MultisigRmpSerializers115(unittest.TestCase):
                 self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
 
+
+class ActionWireI3912MultisigRmpSerializers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-005-i3912-multisig-rmp-serializers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256_bytes(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.parse_obj_funcs(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.self_test(_S('/nonexistent'))
+        self.assertEqual(len(tool.sha256_bytes(b'x')), 64)
+
+
+
 if __name__ == "__main__":
     unittest.main()
