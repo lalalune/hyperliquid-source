@@ -92,8 +92,13 @@ def build_record(g, x, y, events):
     x = _bytes_like(x, "X")
     if len(x) < 32:
         raise ValueError("X shorter than 32 bytes")
-    if len(y) != 1:
-        raise ValueError("Y must hold exactly one qword")
+    # y is zeroed in place and events appended to below: refuse a
+    # non-list spelling of either before that side effect, instead of
+    # zeroing [Y] and then raising TypeError on the append/assignment.
+    if type(y) is not list or len(y) != 1:
+        raise ValueError("Y must be a list holding exactly one qword")
+    if type(events) is not list:
+        raise ValueError("events must be a list")
     moved = _qword(y[0], "[Y]")
     record = Record(g, x[:32], moved)
     y[0] = 0
@@ -109,6 +114,11 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     builder supplies the record object on success."""
     if slot is None or out is None:
         raise ValueError("null slot or out")
+    # events is appended to on both arms (and out written on the
+    # cached arm before the release append): refuse a non-list events
+    # before any of that, not after out has been written.
+    if type(events) is not list:
+        raise ValueError("events must be a list")
     events.append(("acquire",))
     if slot.record is not None:
         out.write_dword(0x00, 11)
@@ -122,9 +132,17 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     x = _bytes_like(x, "X")
     if len(x) < KEY_SIZE:
         raise ValueError("X shorter than the 25-byte key")
-    if len(y) != 1:
-        raise ValueError("Y must hold exactly one qword")
+    if type(y) is not list or len(y) != 1:
+        raise ValueError("Y must be a list holding exactly one qword")
     _qword(y[0], "[Y]")
+    # The allocate hook runs after the key copy and the notifier only
+    # after the record is published and present is set, so a
+    # non-callable spelling of either used to raise TypeError with the
+    # slot already mutated/published. Refuse both up front.
+    if allocate is not None and not callable(allocate):
+        raise ValueError("allocate must be callable or None")
+    if notifier is not None and not callable(notifier):
+        raise ValueError("notifier must be callable or None")
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
