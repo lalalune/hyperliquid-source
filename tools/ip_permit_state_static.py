@@ -87,17 +87,20 @@ def _mapped_section(data, secs, va, n):
     """The one alloc file-backed section mapping [va, va+n)."""
     if type(va) is not int or type(n) is not int or va < 0 or n < 0:
         raise ValueError('mapping span is not an exact non-negative span')
-    matches = [s for s in secs if s['type'] != 8
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s[field]) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
                and s['address'] <= va
                and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
     sec = matches[0]
-    for field in ('type', 'flags', 'address', 'offset', 'size'):
-        if type(sec[field]) is not int:
-            raise ValueError(f"section {field} is not an exact int")
-    if not sec['flags'] & 0x2:
-        raise ValueError('mapping section is not alloc')
     if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
             or sec['offset'] + sec['size'] > len(data):
         raise ValueError('mapping section runs outside the file')
