@@ -358,3 +358,209 @@ class StaticPathTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class _FakeCaptureImage:
+    def __init__(self, blob):
+        self.blob = blob
+
+    def read(self, va, size, executable=False):
+        for base, data in self.blob.items():
+            if base <= va and va + size <= base + len(data):
+                return data[va - base:va - base + size]
+        raise ValueError('unmapped read')
+
+    def offset(self, va, size, executable=False):
+        return va
+
+
+def _capture_blob(first_store_dest):
+    base = 0x4e34346
+    out = bytearray()
+    out += bytes.fromhex('498d87') + struct.pack('<I', 0x55) \
+        + bytes.fromhex('4c89bc24') + struct.pack('<I', 0x100)
+    out += bytes.fromhex('48898424') + struct.pack('<I', first_store_dest)
+    pos, dest = base + 23, 0x108 if first_store_dest == 0x100 else 0x110
+    while pos < 0x4e34795:
+        out += bytes.fromhex('498d87') + struct.pack('<I', 0x20 + (dest - 0x100)) \
+            + bytes.fromhex('48898424') + struct.pack('<I', dest)
+        dest += 8
+        pos += 15
+    return {base: bytes(out)}
+
+
+class _FakeRelocationImage:
+    def __init__(self, section, data):
+        self.by_name = {'.rela.dyn': section}
+        self.data = data
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed or respelled records must be refused, not credited."""
+
+    def test_capture_first_store_duplicate_slot_refused(self):
+        genuine = study.captures(_FakeCaptureImage(_capture_blob(0x108)))
+        self.assertEqual(genuine[0]['state_offset'], '0x0')
+        with self.assertRaises(ValueError):
+            study.captures(_FakeCaptureImage(_capture_blob(0x100)))
+
+    def test_relocation_table_outside_input_refused(self):
+        data = struct.pack('<QQq', 0x5000, 8, 0x6000)
+        section = {'name': '.rela.dyn', 'type': 7, 'flags': 2,
+                   'address': 0, 'size': 24, 'offset': 0}
+        self.assertEqual(study.parse_relocations(_FakeRelocationImage(section, data)),
+                         {0x5000: [(8, 0x6000, 0)]})
+        for bad in (dict(section, offset=1000), dict(section, offset=-24),
+                    dict(section, size=True)):
+            with self.assertRaises(ValueError):
+                study.parse_relocations(_FakeRelocationImage(bad, data))
+
+    def test_models_refuse_bool_and_dict_aliases(self):
+        magic = 0x9e3779b97f4a7c15
+        calls = [
+            lambda: study.periodic_test(True, magic, 3, 1 << 63),
+            lambda: study.periodic_test(5, magic, True, 1 << 63),
+            lambda: study.entry_freeze_model(True, 5, 10),
+            lambda: study.begin_height_model(False),
+            lambda: study.begin_words_model((True, 0, 0), (0, 0, 0)),
+            lambda: study.begin_words_model({0: 1, 1: 0, 2: 0}, (0, 0, 0)),
+            lambda: study.selector_model(10000, True, 10000, 0, 7),
+            lambda: study.item_counter_model(True, 0, 0),
+            lambda: study.result_flag_model(True, 1, 5, 6),
+        ]
+        for call in calls:
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(study.entry_freeze_model(1, 5, 10), 'past')
+        self.assertEqual(study.begin_height_model(5), 6)
+        self.assertEqual(study.item_counter_model(3, 4, 0x1a2), (4, 5))
+
+    def test_image_offset_refuses_bool(self):
+        image = object.__new__(study.Image)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 6,
+                           'address': 0, 'size': 0x10000, 'offset': 0}]
+        self.assertEqual(image.offset(0x100, 8), 0x100)
+        with self.assertRaises(ValueError):
+            image.offset(True, 8)
+
+    def test_image_refuses_malformed_records(self):
+        vas = [va for _, va in study.FUNCTIONS]
+        sections = [
+            {'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+             'size': 0x10000000, 'offset': 0},
+            {'name': '.rela.dyn', 'type': 7, 'flags': 2, 'address': 0x2000000,
+             'size': 0, 'offset': 0},
+        ]
+        index = [{'start': va, 'fde': 0x500000 + i * 16} for i, va in enumerate(vas)]
+        fdes = [{'start': va, 'end': va + 0x100, 'fde': 0x500000 + i * 16,
+                 'cie': 0x400000, 'lsda': None} for i, va in enumerate(vas)]
+
+        def build(sections=sections, index=index, fdes=fdes):
+            with mock.patch.object(study, 'sections', lambda data: sections), \
+                    mock.patch.object(study, 'unwind_index', lambda data: (None, index)), \
+                    mock.patch.object(study, 'eh_frame_records',
+                                      lambda data, secs: (None, fdes)):
+                return study.Image(b'x', verify=False)
+
+        self.assertEqual(sorted(build().fdes), sorted(vas))
+        bad_index = [dict(r) for r in index]
+        del bad_index[0]['fde']
+        with self.assertRaises(ValueError):
+            build(index=bad_index)
+        bad_fdes = [dict(r) for r in fdes]
+        bad_fdes[0]['lsda'] = 'x'
+        with self.assertRaises(ValueError):
+            build(fdes=bad_fdes)
+        bad_sections = [dict(sections[0], size=True), sections[1]]
+        with self.assertRaises(ValueError):
+            build(sections=bad_sections)
+
+
+_COUNT = 15
+_TABLE0 = 0x600000
+
+
+def _lea_desc(reg, pos, table):
+    return bytes([0x48, 0x8d, (reg << 3) | 5]) + struct.pack('<i', table - (pos + 7))
+
+
+def _cap_load(reg, idx):
+    return bytes([0x48, 0x8b, 0x80 | (reg << 3) | 7]) + struct.pack('<i', idx * 8)
+
+
+def _store2(reg, dest):
+    return bytes([0x48, 0x89, 0x80 | (reg << 3) | 4, 0x24]) + struct.pack('<I', dest)
+
+
+def _store1(reg, disp8):
+    return bytes([0x48, 0x89, 0x40 | (reg << 3) | 4, 0x24, disp8 & 0xff])
+
+
+def _descriptor_stream(attack):
+    start, end = 0x54423c7, 0x5442a1e
+    insns, pos = [], start
+    budget = [14 if attack else 8]
+
+    def store(reg, dest):
+        nonlocal pos
+        if dest < 128 and budget[0] > 0:
+            budget[0] -= 1
+            insns.append(_store1(reg, dest)); pos += 5
+        else:
+            insns.append(_store2(reg, dest)); pos += 8
+
+    for i in range(_COUNT):
+        insns.append(_lea_desc(1, pos, _TABLE0 + i * 0x100)); pos += 7
+        store(1, 0x18 + i * 16)
+        if i == 0:
+            store(7, 0x10)
+        else:
+            insns.append(_cap_load(2, i)); pos += 7
+            if attack and i == 14:
+                insns.append(_store1(2, 0xf0)); pos += 5
+            else:
+                store(2, 0x10 + i * 16)
+    assert (end - pos) % 7 == 0
+    for _ in range((end - pos) // 7):
+        insns.append(_lea_desc(3, pos, _TABLE0)); pos += 7
+    assert pos == end
+    return b''.join(insns)
+
+
+class _FakeDescriptorImage:
+    def __init__(self, stream):
+        self.stream = stream
+        self.relocations = {}
+        for i in range(_COUNT):
+            table = _TABLE0 + i * 0x100
+            self.relocations[table + 24] = [(8, 0x700000 + i * 16, 0)]
+            self.relocations[table + 32] = [(8, 0x700008 + i * 16, 0)]
+
+    def read(self, va, size, executable=False):
+        if va == 0x54423c0:
+            return bytes.fromhex('4881ec') + b'\x00' * 4
+        if 0x54423c7 <= va < 0x5442a1e:
+            off = va - 0x54423c7
+            return self.stream[off:off + size]
+        if va == 0x4e3493d:
+            return bytes.fromhex('48c7442418') + struct.pack('<I', _COUNT)
+        if va == 0x4e34795:
+            return b'\xbf' + struct.pack('<I', _COUNT * 24)
+        if _TABLE0 <= va < _TABLE0 + _COUNT * 0x100:
+            return struct.pack('<QQ', 32, 8)
+        raise ValueError('unmapped read')
+
+    def offset(self, va, size, executable=False):
+        return va
+
+
+class DescriptorStreamTests(unittest.TestCase):
+    def test_negative_disp8_store_is_not_slot_240(self):
+        rows = [{'state_offset': hex(0x40 + i * 8)} for i in range(_COUNT)]
+        jobs, count, alloc, group = study.parse_descriptor_stream(
+            _FakeDescriptorImage(_descriptor_stream(False)), rows)
+        self.assertEqual((count, alloc, group), (_COUNT, _COUNT * 24, 1))
+        self.assertEqual(jobs[14]['capture_index'], '14')
+        with self.assertRaises(ValueError):
+            study.parse_descriptor_stream(
+                _FakeDescriptorImage(_descriptor_stream(True)), rows)

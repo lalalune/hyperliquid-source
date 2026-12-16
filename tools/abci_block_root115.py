@@ -284,15 +284,32 @@ class Image:
         if verify and hashlib.sha256(data).hexdigest() != DIGEST:
             raise ValueError('input digest mismatch')
         self.sections = sections(data)
+        for s in self.sections:
+            if not isinstance(s, dict) or not isinstance(s.get('name'), str) or any(
+                    type(s.get(field)) is not int or s[field] < 0
+                    for field in ('type', 'flags', 'address', 'size', 'offset')):
+                raise ValueError('malformed ELF section record')
         names = [s['name'] for s in self.sections]
         if len(names) != len(set(names)):
             raise ValueError('duplicate ELF section names')
         self.by_name = {s['name']: s for s in self.sections}
         _, index = unwind_index(data)
+        for r in index:
+            if not isinstance(r, dict) or any(
+                    type(r.get(field)) is not int or r[field] < 0
+                    for field in ('start', 'fde')):
+                raise ValueError('malformed unwind index record')
         self.index = {r['start']: r for r in index}
         if len(self.index) != len(index):
             raise ValueError('duplicate unwind starts')
         _, fdes = eh_frame_records(data, self.sections)
+        for f in fdes:
+            if not isinstance(f, dict) or any(
+                    type(f.get(field)) is not int or f[field] < 0
+                    for field in ('start', 'end', 'fde', 'cie')) or not (
+                    f.get('lsda') is None
+                    or (type(f.get('lsda')) is int and f['lsda'] >= 0)):
+                raise ValueError('malformed FDE record')
         self.all_fdes = sorted(fdes, key=lambda f: (f['start'], f['end'], f['fde']))
         self.starts = [f['start'] for f in self.all_fdes]
         wanted = {va for _, va in FUNCTIONS}
@@ -313,7 +330,7 @@ class Image:
         self.relocations = parse_relocations(self)
 
     def offset(self, va, size, executable=False):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+        if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError('invalid address range')
         matches = [s for s in self.sections if s['type'] != 8 and (s['flags'] & 2)
                    and (not executable or s['flags'] & 4)
@@ -346,7 +363,10 @@ def check_extent_overlaps(selected, all_fdes):
 
 def parse_relocations(image):
     s = image.by_name.get('.rela.dyn')
-    if s is None or s['type'] == 8 or s['size'] % 24:
+    if s is None or type(s.get('type')) is not int or type(s.get('size')) is not int \
+            or type(s.get('offset')) is not int or s['type'] == 8 or s['size'] < 0 \
+            or s['offset'] < 0 or s['size'] % 24 \
+            or s['offset'] + s['size'] > len(image.data):
         raise ValueError('invalid relocation table')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
@@ -455,6 +475,7 @@ def captures(image):
     store = image.read(pos, 8, executable=True)
     need(store[:4] == bytes.fromhex('48898424'), 'first capture store changed')
     stack_offset = struct.unpack_from('<I', store, 4)[0]
+    need(stack_offset not in result, 'duplicate capture stack slot')
     result[stack_offset] = {'state_offset': pending, 'site': pos, 'lea_site': pos - 15}
     pos += 8
     while pos < 0x4e34795:
@@ -497,13 +518,15 @@ def parse_descriptor_stream(image, capture_rows):
             regs[reg] = ('descriptor', pos + 7 + struct.unpack_from('<i', b, 3)[0])
             pos += 7
         elif rex in (0x48, 0x4c) and op == 0x8b and mode == 2 and rm == 7:
-            disp = struct.unpack_from('<I', b, 3)[0]
-            need(disp % 8 == 0 and disp // 8 < len(capture_rows), 'bad capture index')
+            disp = struct.unpack_from('<i', b, 3)[0]
+            need(0 <= disp and disp % 8 == 0 and disp // 8 < len(capture_rows),
+                 'bad capture index')
             regs[reg] = ('capture', disp // 8)
             pos += 7
         elif rex in (0x48, 0x4c) and op == 0x89 and rm == 4 and b[3] == 0x24 and mode in (1, 2):
             size = 5 if mode == 1 else 8
-            dest = b[4] if mode == 1 else struct.unpack_from('<I', b, 4)[0]
+            dest = (b[4] - 256 if b[4] >= 128 else b[4]) if mode == 1 \
+                else struct.unpack_from('<I', b, 4)[0]
             need(reg in regs and dest not in stack, 'undefined register or repeated stack slot')
             stack[dest] = (regs[reg], pos)
             pos += size
@@ -675,8 +698,8 @@ def constants(image, count, alloc_size, group_size):
 
 def periodic_test(height, magic, rotate, threshold):
     """Model only the pinned unsigned multiply/rotate comparison."""
-    need(isinstance(height, int) and 0 <= height < 1 << 64, 'height is not u64')
-    need(isinstance(rotate, int) and 0 < rotate < 64, 'bad rotate')
+    need(type(height) is int and 0 <= height < 1 << 64, 'height is not u64')
+    need(type(rotate) is int and 0 < rotate < 64, 'bad rotate')
     mask = (1 << 64) - 1
     product = (height * magic) & mask
     rotated = ((product >> rotate) | (product << (64 - rotate))) & mask
@@ -686,7 +709,7 @@ def periodic_test(height, magic, rotate, threshold):
 def entry_freeze_model(tag, target, height):
     """Model the selected engine-entry qword comparison only."""
     for value in (tag, target, height):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'entry value is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'entry value is not u64')
     if tag == 1 and target < height:
         return 'past'
     if tag == 1 and target == height:
@@ -695,15 +718,16 @@ def entry_freeze_model(tag, target, height):
 
 
 def begin_height_model(height):
-    need(isinstance(height, int) and 0 <= height < 1 << 64, 'height is not u64')
+    need(type(height) is int and 0 <= height < 1 << 64, 'height is not u64')
     return min(height + 1, (1 << 64) - 1)
 
 
 def begin_words_model(incoming, current):
     """Return whether the selected mixed-signedness comparison replaces words."""
-    need(len(incoming) == 3 and len(current) == 3, 'word tuple length is not three')
+    need(type(incoming) in (list, tuple) and type(current) in (list, tuple)
+         and len(incoming) == 3 and len(current) == 3, 'word tuple length is not three')
     for value in (*incoming, *current):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'word is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'word is not u32')
     def signed32(value):
         return value if value < 1 << 31 else value - (1 << 32)
     return (signed32(incoming[0]), incoming[1], incoming[2]) > (
@@ -713,9 +737,9 @@ def begin_words_model(incoming, current):
 def selector_model(height, tag, target, mode, period):
     """Partial branch model; no node instructions are executed."""
     for value in (height, target, period):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'value is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'value is not u64')
     for value in (tag, mode):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'tag is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'tag is not u32')
     periodic = height % 10000 == 0
     if not periodic and tag == 1 and target < height:
         return 'past_first'
@@ -741,8 +765,8 @@ def leaf_preimage(digest):
 def item_counter_model(first, second, result_tag):
     """Model the two local stores, assuming intervening calls preserve them."""
     for value in (first, second):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'counter is not u64')
-    need(isinstance(result_tag, int) and 0 <= result_tag < 1 << 16, 'tag is not u16')
+        need(type(value) is int and 0 <= value < 1 << 64, 'counter is not u64')
+    need(type(result_tag) is int and 0 <= result_tag < 1 << 16, 'tag is not u16')
     maximum = (1 << 64) - 1
     first = min(first + 1, maximum)
     if result_tag == 0x1a2:
@@ -753,9 +777,9 @@ def item_counter_model(first, second, result_tag):
 def result_flag_model(old_tag, new_tag, old_value, new_value):
     """Model the low output byte from the selected engine-result branch."""
     for value in (old_tag, new_tag):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'tag is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'tag is not u32')
     for value in (old_value, new_value):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'payload is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'payload is not u64')
     if old_tag & new_tag:
         return int(old_value != new_value)
     return (old_tag | new_tag) & 0xff
