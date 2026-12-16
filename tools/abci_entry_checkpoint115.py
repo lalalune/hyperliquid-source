@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -256,7 +257,9 @@ def _exact_int(value, message, minimum=None, maximum=None):
 
 def _evidence(data):
     require(type(data) in (bytes, bytearray, memoryview), 'evidence bytes are malformed')
-    return data
+    # A memoryview has no find(), so normalize it to bytes at the gate
+    # instead of leaking AttributeError from a later table read.
+    return bytes(data) if type(data) is memoryview else data
 
 
 def _section(record):
@@ -298,7 +301,7 @@ def named_section(secs, name):
 
 
 def file_offset(data, secs, va, size, executable=False):
-    _evidence(data)
+    data = _evidence(data)
     _exact_int(va, 'invalid address or size', 0)
     _exact_int(size, 'invalid address or size', 1)
     require(type(executable) is bool, 'invalid address or size')
@@ -339,7 +342,7 @@ def verify_windows(data, secs, specs=WINDOWS):
 
 
 def read_relocations(data, secs, expected=RELOCATIONS):
-    _evidence(data)
+    data = _evidence(data)
     section = named_section(secs, '.rela.dyn')
     require(section['size'] % 24 == 0, 'invalid relocation table length')
     require(section['offset'] + section['size'] <= len(data), 'relocation table exceeds file')
@@ -371,7 +374,7 @@ def read_relocations(data, secs, expected=RELOCATIONS):
 
 
 def dynamic_symbol(data, secs, index):
-    _evidence(data)
+    data = _evidence(data)
     _exact_int(index, 'invalid dynamic symbol index', 0)
     sym = named_section(secs, '.dynsym')
     strings = named_section(secs, '.dynstr')
@@ -493,16 +496,17 @@ def selected_fdes(data, secs, table, fdes):
 
 
 def lsda_rows(data, secs, fde):
-    _evidence(data)
+    data = _evidence(data)
     require(type(fde) is dict, 'FDE record is malformed')
     _exact_int(fde.get('start'), 'FDE record is malformed', 0)
     _exact_int(fde.get('end'), 'FDE record is malformed', 0)
     require(fde['end'] > fde['start'], 'FDE record is malformed')
-    require(fde['lsda'] is not None, 'selected runtime has no LSDA')
-    _exact_int(fde['lsda'], 'FDE record is malformed', 0)
+    lsda = fde.get('lsda')
+    require(lsda is not None, 'selected runtime has no LSDA')
+    _exact_int(lsda, 'FDE record is malformed', 0)
     sec = named_section(secs, '.gcc_except_table')
     require(sec['offset'] + sec['size'] <= len(data), 'LSDA section exceeds file')
-    va = fde['lsda']
+    va = lsda
     require(sec['address'] <= va < sec['address'] + sec['size'], 'LSDA outside section')
     pos = file_offset(data, secs, va, 2)
     limit = sec['offset'] + sec['size']
@@ -629,22 +633,27 @@ def bucket_formula(n, multiplier, shift, period):
 
 def verify_location(data, secs, relocs):
     loc = 0x64767a8
-    record = read_va(data, secs, loc, 24)
-    length, line, column = struct.unpack_from('<QII', record, 8)
+    raw = read_va(data, secs, loc, 24)
+    length, line, column = struct.unpack_from('<QII', raw, 8)
     require(type(relocs) in (list, tuple), 'relocation record is malformed')
     pointer = None
     for record in relocs:
         require(type(record) is dict and type(record.get('label')) is str, 'relocation record is malformed')
         if record['label'] == 'source_location_path':
-            try:
-                pointer = int(record['addend'], 16)
-            except (KeyError, TypeError, ValueError):
-                raise ValueError('relocation record is malformed')
+            # One location pointer only: a second record must not silently
+            # replace the first, and the addend must keep the exact hex
+            # spelling the producer emits (hex()), not int()'s looser
+            # grammar (' +10 ', '1_0', '0X10').
+            require(pointer is None, 'relocation record is malformed')
+            addend = record.get('addend')
+            require(type(addend) is str and re.fullmatch(r'0x[0-9a-f]+', addend) is not None,
+                    'relocation record is malformed')
+            pointer = int(addend, 16)
     require(pointer is not None and pointer >= 0, 'relocation record is malformed')
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
-            'record_raw_hex': record.hex(), 'path_va': hex(pointer), 'path_length': length,
+            'record_raw_hex': raw.hex(), 'path_va': hex(pointer), 'path_length': length,
             'path': path.decode('ascii'), 'line': line, 'column': column}
 
 

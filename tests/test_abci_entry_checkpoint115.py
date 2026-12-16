@@ -407,3 +407,45 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.verify_location(bytes(64), self.section(address=0x64767a8, size=64),
                                    [{'label': 'source_location_path', 'addend': 123}])
+
+    def test_memoryview_evidence_is_normalized_not_leaked(self):
+        symsec = [{'name': '.dynsym', 'type': 11, 'flags': 0, 'address': 0x9000, 'offset': 0, 'size': 48},
+                  {'name': '.dynstr', 'type': 3, 'flags': 0, 'address': 0xa000, 'offset': 48, 'size': 18}]
+        symdata = struct.pack('<I', 0) + bytes(20) + struct.pack('<I', 1) + bytes(20) + b'\x00libc_start_main\x00\x00\x00'
+        self.assertEqual(packet.dynamic_symbol(memoryview(symdata), symsec, 1), 'libc_start_main')
+        self.assertEqual(packet.digest(memoryview(symdata)), packet.digest(symdata))
+        body = bytes([0, 5, 3, 0])
+        data = bytes([0xff, 0xff, 1, len(body)]) + body + bytes(8)
+        lsda_sec = [{'name': '.gcc_except_table', 'type': 1, 'flags': 0,
+                     'address': 0x8000, 'offset': 0, 'size': len(data)}]
+        fde = {'start': 0x1000, 'end': 0x1010, 'fde': 0x2000, 'cie': 0x1f00, 'lsda': 0x8000}
+        self.assertEqual(packet.lsda_rows(memoryview(data), lsda_sec, fde),
+                         packet.lsda_rows(data, lsda_sec, fde))
+
+    def test_lsda_missing_lsda_key_is_refused_not_leaked(self):
+        body = bytes([0, 5, 3, 0])
+        data = bytes([0xff, 0xff, 1, len(body)]) + body + bytes(8)
+        lsda_sec = [{'name': '.gcc_except_table', 'type': 1, 'flags': 0,
+                     'address': 0x8000, 'offset': 0, 'size': len(data)}]
+        fde = {'start': 0x1000, 'end': 0x1010, 'fde': 0x2000, 'cie': 0x1f00}
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(data, lsda_sec, fde)
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(data, lsda_sec, dict(fde, lsda=None))
+
+    def test_location_duplicate_and_addend_spellings_are_refused(self):
+        loc = 0x64767a8
+        path = b'l1/src/abci/state.rs'
+        record = bytes(8) + struct.pack('<QII', len(path), 123, 37)
+        data = record + path + bytes(64)
+        secs = self.section(address=loc, size=len(data))
+        genuine = [{'label': 'source_location_path', 'addend': hex(loc + len(record))}]
+        self.assertEqual(packet.verify_location(data, secs, genuine)['path'], path.decode('ascii'))
+        with self.assertRaises(ValueError):
+            packet.verify_location(data, secs, genuine + genuine)
+        for spelling in (' +10 ', '1_0', '0X10', '0x', '-0x1', 123, None):
+            with self.assertRaises(ValueError):
+                packet.verify_location(data, secs,
+                                       [{'label': 'source_location_path', 'addend': spelling}])
+        with self.assertRaises(ValueError):
+            packet.verify_location(data, secs, [{'label': 'source_location_path'}])
