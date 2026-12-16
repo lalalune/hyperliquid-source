@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Exercise the RE-001 node #115 static-initializer census checker.
 
@@ -147,6 +148,28 @@ class InitArrayCensusTest(unittest.TestCase):
         self.checker.check_excerpts(packet, self.lines, tampered, mismatches)
         self.assertEqual(
             [path for path, _, _ in mismatches], ['excerpts.' + first])
+
+
+
+class FoundationInitArrayCensusExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_init_array_census.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.digest_lines('ab')
+        with self.assertRaises(ValueError):
+            tool.section_table('ab')
+        with self.assertRaises(ValueError):
+            tool.fde_for(True, [])
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(len(tool.digest_lines(['a', 'b'])), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
