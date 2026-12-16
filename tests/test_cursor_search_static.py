@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -156,6 +157,41 @@ class CursorSearchStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(PacketError, message):
                     analyze(self.mutate_va_byte(va), TARGET)
+
+
+
+class CursorSearchStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cursor_search_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.walk_signature(_D())
+        with self.assertRaises(ValueError):
+            tool.check_pins('n', _D(), {})
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(sorted(tool.walk_signature({'a': 'x'})),
+                         ['child', 'count', 'keycmp', 'seta_sbb'])
+
 
 
 if __name__ == '__main__':
