@@ -54,6 +54,12 @@ def _exact_int(value, name):
     return value
 
 
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def default_predicate(obj, arg):
     """Default implementation 0x5d89610: returns 0, ignores args."""
     return 0
@@ -66,16 +72,27 @@ def predicate_getter(outer, out):
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
-    member = outer["field788"]
-    obj = member["field950"]
+    _exact_dict(outer, "outer")
+    member = _exact_dict(outer["field788"], "member")
+    obj = _exact_dict(member["field950"], "obj")
     slot = obj["slot"]
+    # Validate the store target and the slot before any call: out
+    # is the documented one-element list (a dict would silently
+    # take the store at key 0, after the override already ran),
+    # and a non-default slot must be callable (an exact str only
+    # for the default sentinel; a str subclass can fake equality).
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    if not ((type(slot) is str and slot == DEFAULT_SLOT)
+            or callable(slot)):
+        raise ValueError("slot must be DEFAULT_SLOT or callable")
     # The binary compares the slot against the default
     # implementation's address by value. The model carries that
     # address as a plain string, so an equal string rebuilt by
     # the caller (joined, decoded, deserialized) is the same
     # default slot; an identity check sent it down the override
     # arm, which then tried to call the string.
-    if isinstance(slot, str) and slot == DEFAULT_SLOT:
+    if type(slot) is str and slot == DEFAULT_SLOT:
         out[0] = 0
         return 1
     arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64
