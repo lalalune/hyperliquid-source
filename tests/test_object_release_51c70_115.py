@@ -10,7 +10,9 @@ non-null, and the +0x00 head released last via a tail jump -- all
 read from the whole-function excerpt in the packet.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -131,6 +133,32 @@ def main():
           "negative capacity wraps at qword width")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class ObjectRelease51c70115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'object_release_51c70_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.ReleaseObject(123)
+        with self.assertRaises(ValueError):
+            tool.ReleaseObject('g', elements='ab', buffer='b', capacity_slots=2)
+        with self.assertRaises(ValueError):
+            tool.release_object('ab')
+        self.assertEqual(
+            tool.release_object(tool.ReleaseObject(
+                'g', head='h', single='s', elements=('a', None),
+                buffer='b', capacity_slots=2)),
+            [('release', 32, 's'), ('release', 8, 'a'),
+             ('delete_buffer', 'b', 16), ('release_tail', 0, 'h')])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
