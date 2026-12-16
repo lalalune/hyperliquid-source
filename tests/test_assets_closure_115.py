@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -53,6 +54,28 @@ class AssetsClosure115Test(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+
+
+
+class AssetsClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-004-node115-assets-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.scan_assets_locations(_B(b'\x00' * 64), _D({}))
+
 
 
 if __name__ == "__main__":
