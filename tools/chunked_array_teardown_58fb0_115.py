@@ -30,12 +30,21 @@ def chunked_array_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    if isinstance(holder, int):
+        # An int subclass spells the inner pointer through its own
+        # __and__: it fell through the exact-int null check above
+        # and crashed on the dict subscript instead of being
+        # refused as a pointer spelling.
+        raise ValueError("holder must be None, a dict, or a qword")
     ops = []
     for _slot in holder["slots"]:
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range.
     count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool):
+    if type(count) is not int:
+        # Exact int only: an int subclass spells the count
+        # through its own __and__, so the tail sized delete got
+        # a size unrelated to the count's face value.
         raise ValueError("inner_count must be a qword integer")
     ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
     return ops
