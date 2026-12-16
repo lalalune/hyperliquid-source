@@ -43,8 +43,8 @@ def _parse_prefix_number(prefix):
     (out_of_range). The input is treated as a C string for the
     strtoull step: parsing stops at the first NUL byte.
     """
-    if not isinstance(prefix, str):
-        raise TypeError("prefix must be a string")
+    if type(prefix) is not str:
+        raise TypeError("prefix must be an exact string")
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
     # original string at the consumed index.
@@ -84,6 +84,8 @@ def _parse_prefix_number(prefix):
 
 def _extract_suffix(text, pos):
     """Return text[pos:], mirroring the substr bounds check."""
+    if type(text) is not str:
+        raise TypeError("text must be an exact string")
     # pos is a size_t: bool/float spellings never alias an index,
     # and a negative spelling is out of range, not from-the-end.
     if type(pos) is not int or pos < 0:
@@ -103,12 +105,10 @@ def parse_delimited_key(input_string, bound):
     sequence is a u64; 0xffffffffffffffff is the reject sentinel used
     for both the no-separator path and the below-bound path.
     """
-    if input_string is None:
-        raise TypeError("input_string must be a string, got None")
-    if not isinstance(input_string, str):
-        raise TypeError("input_string must be a string")
-    if not isinstance(bound, int) or isinstance(bound, bool):
-        raise TypeError("bound must be an integer")
+    if type(input_string) is not str:
+        raise TypeError("input_string must be an exact string")
+    if type(bound) is not int:
+        raise TypeError("bound must be an exact integer")
     # Bound is compared unsigned against the parsed u64, so it is
     # read at qword width: bits above bit 63 never participate.
     bound &= MASK64
