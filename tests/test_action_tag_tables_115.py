@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -132,6 +133,28 @@ class EvidenceTests(unittest.TestCase):
             measure = json.loads((Path(a) / 'x' / 'measure.json').read_text())
             self.assertEqual(measure['mismatches'], 0)
             self.assertEqual(measure['negative_controls'], measure['negative_detected'])
+
+
+
+class ActionTagTables115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_tag_tables_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tag_index(True)
+        with self.assertRaises(ValueError):
+            tool.stack_view([1, 2])
+        with self.assertRaises(ValueError):
+            tool.Rng(1).below(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.tag_index(134), 0)
+        self.assertEqual(tool.stack_view({0: 7})[0], 7)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
