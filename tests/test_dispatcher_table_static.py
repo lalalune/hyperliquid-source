@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -199,6 +200,37 @@ class DispatcherTableStaticTest(unittest.TestCase):
         mutated = bytes(data)
         with self.assertRaises(ValueError):
             slot_records(mutated, relocations(mutated))
+
+
+
+class DispatcherTableStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dispatcher_table_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.decode_export(_S(''), 0, 0, b'')
+        with self.assertRaises(ValueError):
+            tool.decode_export('', 0, 0, _B(b''))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.decode_export('', 0, 0, b''), set())
+
 
 
 if __name__ == '__main__':
