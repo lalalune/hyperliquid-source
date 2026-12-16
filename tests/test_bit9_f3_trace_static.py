@@ -181,5 +181,53 @@ class AuthenticatedBit9F3TraceTest(unittest.TestCase):
             f3.analyse(changed)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "flags": 6,
+               "address": 0x1000, "offset": 0, "size": 4}
+        insn = f3.Insn(0x1000, b"\xeb\x00", "jmp 1002 <x>")
+        bad = f3.Insn(True, b"x", "ret")
+        for make in (lambda: f3.hx(True),
+                     lambda: f3.sections(LyingBytes(b"x")),
+                     lambda: f3.va_to_offset(AliasList([sec]), 0x1000),
+                     lambda: f3.va_to_offset([AliasDict(sec)], 0x1000),
+                     lambda: f3.va_to_offset([dict(sec, size=True)], 0x1000),
+                     lambda: f3.va_to_offset([sec], True),
+                     lambda: f3.va_to_offset([sec], 0x1000, True),
+                     lambda: f3.split_operands(AliasStr("rax")),
+                     lambda: f3.parse_memory(AliasStr("[rax]")),
+                     lambda: f3.parse_operand(AliasStr("rax")),
+                     lambda: f3.body_sha256(LyingBytes(b"x"), [sec], 0x1000, 0x1001),
+                     lambda: f3.build_blocks([insn], [0x1000, 0x1002]),
+                     lambda: f3.build_blocks([bad], (0x1000, 0x1002)),
+                     lambda: f3.normalised_stream(AliasList([insn]), (0x1000, 0x1002)),
+                     lambda: f3.parse_range(AliasStr("1000..1002")),
+                     lambda: f3.classify_region(AliasList([]), 0x1000, []),
+                     lambda: f3.classify_region([], True, []),
+                     lambda: f3.classify_region([], 0x1000, [object()]),
+                     lambda: f3.nibble_order([], True),
+                     lambda: f3.set_length_const(AliasList([])),
+                     lambda: f3.analyse(LyingBytes(b"x")),
+                     lambda: f3.authenticate(LyingBytes(b"x")),
+                     lambda: f3.trace_f3_instance(b"x", [sec], [], [0x1000, 0x1002]),
+                     lambda: f3.trace_f3_instance(b"x", [sec], [], (0x1000, True)),
+                     lambda: f3.direct_transfer_census(b"x", [sec], "s", [[1, 2]], 0x1000),
+                     lambda: f3.direct_transfer_census(b"x", [sec], "s", [(1, True)], 0x1000),
+                     lambda: f3.consumer_downstream(AliasStr("0x1..0x2"), []),
+                     lambda: f3.consumer_downstream("0x1..0x2", AliasList([]))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(f3.va_to_offset([sec], 0x1001, 2), 1)
+        self.assertEqual(f3.split_operands("rax,[rbx+0x8]"), ["rax", "[rbx+0x8]"])
+        self.assertEqual(f3.parse_range("1000..1002"), (0x1000, 0x1002))
+        self.assertEqual(f3.normalised_stream([insn], (0x1000, 0x1002)), ["jmp @self+0x2"])
+        self.assertEqual(len(f3.build_blocks([insn], (0x1000, 0x1002))[0]), 1)
+        self.assertIsNone(f3.set_length_const([]))
+        self.assertEqual(f3.nibble_order([], 0x1000), [])
+
 if __name__ == "__main__":
     unittest.main()
