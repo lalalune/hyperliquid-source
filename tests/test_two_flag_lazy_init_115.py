@@ -7,7 +7,9 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -336,6 +338,32 @@ def main():
         fn()
     print("ALL TESTS PASSED (%d tests)" % len(TESTS))
     return 0
+
+
+
+class TwoFlagLazyInit115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'two_flag_lazy_init_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._is_null_ptr(None, 123)
+        with self.assertRaises(ValueError):
+            tool._flag_byte(123, 1)
+        with self.assertRaises(ValueError):
+            tool.callback([], 1, lambda o: None, lambda o: None)
+        with self.assertRaises(ValueError):
+            tool.variant_init([], lambda x: None, lambda *a: None)
+        with self.assertRaises(ValueError):
+            tool.variant_init({"inner": {"first": object(), "field20": 0, "field10": 10}, "cb_arg": 3, "flag10": 1, "flag11": 0}, "x", lambda *a: None)
+        holder = {"inner": {"first": object(), "field20": 0, "field10": 10}, "cb_arg": 3, "flag10": 1, "flag11": 0}
+        tool.variant_init(holder, lambda x: None, lambda *a: None)
+        self.assertEqual(holder["flag11"], 1)
+        tool.callback({"first": object(), "field20": 1, "field10": 10}, "unread", lambda o: None, lambda o: None)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
