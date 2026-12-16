@@ -249,3 +249,31 @@ def test_cases_tsv_matches():
             want = m.internal_unique_id_to_human_string_model(
                 words, bool(int(row["extended"])))
             assert want == row["out"]
+
+
+def test_inputs_read_exactly():
+    import pytest
+    for bad in (bytearray(16), [0] * 16, "00" * 16):
+        with pytest.raises(ValueError):
+            m.unique_id_to_human_string(bad)
+        with pytest.raises(ValueError):
+            m.unique_id_to_human_string_model(bad)
+    for bad_flag in (1, 0, "yes", None):
+        with pytest.raises(ValueError):
+            m.slice_to_string(b"\xab", bad_flag)
+    for bad_n in (-5, -1, 1 << 64, True, 1.0, "7"):
+        with pytest.raises(ValueError):
+            m.format_u64_decimal(bad_n)
+    assert m.format_u64_decimal(0) == "0"
+    assert m.format_u64_decimal(M64) == str(M64)
+    for bad_words, ext in (((0.0, 0, 0), False), ((True, 0, 0), False),
+                           ((-1, 0, 0), False), ((0, 0), True),
+                           ("abc", False)):
+        with pytest.raises(ValueError):
+            m.internal_unique_id_to_human_string(bad_words, ext)
+    with pytest.raises(ValueError):
+        m.internal_unique_id_to_human_string((0, 0, 0), 1)
+    with pytest.raises(ValueError):
+        m.to_hex(True)
+    with pytest.raises(ValueError):
+        m.to_hex(16)
