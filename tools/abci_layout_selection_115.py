@@ -53,6 +53,8 @@ A_STEP, B_STEP = 0x5a07ec0, 0x5a08720
 INSERT = 0x548ce30
 TWINS = (0x5490540, 0x54905d0)
 TWIN_LEN = 0x8e
+# slot each twin RIP-relative call must name (committed evidence record)
+TWIN_SLOTS = {0x22: 0x64e6480, 0x4a: 0x64df508, 0x72: 0x64e6488}
 
 FIXED = {
     # pollers: identical slot calls
@@ -146,8 +148,13 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size'] or len(blob) % 24:
+            raise ValueError('relative relocation section is truncated')
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -156,13 +163,16 @@ def twin_diff(data):
     """Byte offsets where the twins differ; each must sit in a RIP disp32 naming one address."""
     a, b = TWINS
     ra, rb = read_va(data, a, TWIN_LEN), read_va(data, b, TWIN_LEN)
+    if len(ra) != TWIN_LEN or len(rb) != TWIN_LEN:
+        raise ValueError('twin body truncated')
     diffs = [i for i in range(TWIN_LEN) if ra[i] != rb[i]]
-    # disp32 fields: call [rip+x] at +0x22, call [rip+x] at +0x4a, call [rip+x] at +0x72
+    # disp32 fields: call [rip+x] at +0x22, call [rip+x] at +0x4a, call [rip+x] at +0x72;
+    # each must name its recorded slot, not merely agree between the twins
     fields = []
-    for ins in (0x22, 0x4a, 0x72):
+    for ins, expect in TWIN_SLOTS.items():
         da = a + ins + 6 + struct.unpack_from('<i', ra, ins + 2)[0]
         db = b + ins + 6 + struct.unpack_from('<i', rb, ins + 2)[0]
-        if ra[ins:ins + 2] != b'\xff\x15' or rb[ins:ins + 2] != b'\xff\x15' or da != db:
+        if ra[ins:ins + 2] != b'\xff\x15' or rb[ins:ins + 2] != b'\xff\x15' or da != expect or db != expect:
             raise ValueError('twin slot call changed')
         fields.append((ins + 2, da))
     covered = {o for start, _ in fields for o in range(start, start + 4)}
@@ -191,7 +201,15 @@ def bind(data, fdes):
         if got != expect:
             raise ValueError(f'call census of {target:#x} changed: {[hex(v) for v in got]}')
         census[hex(target)] = [hex(v) for v in got]
-    starts = {f['start']: f['end'] for f in fdes}
+    starts = {}
+    for f in fdes:
+        try:
+            start, end = f['start'], f['end']
+        except (KeyError, TypeError) as error:
+            raise ValueError('malformed FDE record') from error
+        if start in starts:
+            raise ValueError(f'duplicate FDE start {start:#x}')
+        starts[start] = end
     if starts.get(SELECT) != 0x5a6c8ec or starts.get(A_WRAP) != 0x5a090c2:
         raise ValueError('FDE extents changed')
     if not (SELECT <= 0x5a6c16a < 0x5a6c5f8 < 0x5a6c8ec):
