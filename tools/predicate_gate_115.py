@@ -20,6 +20,18 @@ def _exact_int(value, name):
     return value
 
 
+def _field(record, name):
+    # A record is a plain dict shape (dict subclasses stay readable so
+    # load-counting models keep working); a non-dict record or a
+    # missing field is a modelling gap, refused with ValueError like
+    # the exact-integer checks instead of TypeError/KeyError crashes.
+    if not isinstance(record, dict):
+        raise ValueError("record is not a map: %r" % (record,))
+    if name not in record:
+        raise ValueError("record is missing %r field" % (name,))
+    return record[name]
+
+
 def _s32(value):
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -27,21 +39,21 @@ def _s32(value):
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
-    flag = _exact_int(record["flag"], "flag") & 0xFF
-    value = _s32(_exact_int(record["value"], "value"))
+    flag = _exact_int(_field(record, "flag"), "flag") & 0xFF
+    value = _s32(_exact_int(_field(record, "value"), "value"))
     if flag != 0 and value > 0:
         return flag
     # The signed jg at 0x5f132b1 skips the +0x04 load.
-    threshold = _s32(_exact_int(record["threshold"], "threshold"))
+    threshold = _s32(_exact_int(_field(record, "threshold"), "threshold"))
     return 1 if threshold <= value else 0
 
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
-    link_value = record["link_value"]
+    link_value = _field(record, "link_value")
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
-    own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
+    own64 = _s32(_exact_int(_field(record, "value"), "value")) % (1 << 64)
     if own64 != (_exact_int(link_value, "link_value") & MASK64):
         return 1
     return flag_compare(record)
