@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -181,6 +182,29 @@ class X4DrainReachabilityStaticTest(unittest.TestCase):
         data[off] ^= 0x01
         with self.assertRaises(ValueError):
             subject.owners(bytes(data))
+
+
+
+class X4DrainReachabilityStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'x4_drain_reachability_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.covering([], True)
+        with self.assertRaises(ValueError):
+            tool.body_branches(123)
+        with self.assertRaises(ValueError):
+            tool.read(True, b'x' * 10, 1)
+        self.assertEqual(tool.sha(b'ab')[:12], 'fb8e20fc2e4c')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
