@@ -10,7 +10,9 @@ the repository root:
     python3 tests/test_two_run_search_57f8bb0_115.py
 """
 
+import os
 import sys
+import unittest
 from bisect import bisect_left
 from pathlib import Path
 
@@ -139,6 +141,28 @@ def run_tests():
           two_run_search(8, 6, 1 << 64, [True, 1.5, "x"], 40), (1, 0))
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class TwoRunSearch57f8bb0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'two_run_search_57f8bb0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._word(123, 5)
+        with self.assertRaises(ValueError):
+            tool._word("f0", type("I", (int,), {})(5))
+        with self.assertRaises(ValueError):
+            tool.two_run_search(8, 6, 5, "abcde", 40)
+        with self.assertRaises(ValueError):
+            tool.two_run_search(8, 6, 5, type("L", (list,), {})([10, 20, 30, 40, 50]), 40)
+        self.assertEqual(tool.two_run_search(8, 6, 5, [10, 20, 30, 40, 50], 30), (0, 4))
+        self.assertEqual(tool.two_run_search(8, 6, 0, [True, "x"], 40), (1, 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
