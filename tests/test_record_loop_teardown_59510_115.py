@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from record_loop_teardown_59510_115 import (  # noqa: E402
@@ -141,3 +142,24 @@ def test_exact_shapes_refused():
         record = [field] + [SHORT] * 10
         _expect_value_error(lambda record=record: record_loop_teardown(
             {"records": [record], "buffer_size": 0x1D8}))
+
+
+
+class RecordLoopTeardown59510115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_loop_teardown_59510_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.record_loop_teardown([])
+        with self.assertRaises(ValueError):
+            tool.dispose_string(["short"])
+        ops = tool.record_loop_teardown({"records": [[("short",)] * 11], "buffer_size": 472})
+        self.assertEqual(ops[-1], ("free_buffer", 472))
+        self.assertEqual(len(ops), 12)
+        tool._exact_tables()
