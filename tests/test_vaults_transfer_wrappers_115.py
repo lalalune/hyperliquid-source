@@ -1,6 +1,7 @@
 import json
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -385,6 +386,33 @@ class Regeneration(unittest.TestCase):
                 text = path.read_text()
                 for name in ("ho" + "me", "m" + "nt", "s" + "rv", "ro" + "ot", "t" + "mp", "o" + "pt", "v" + "ar", "e" + "tc"):
                     self.assertNotIn("/" + name + "/", text, path.name)
+
+
+
+class VaultsTransferWrappers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'vaults_transfer_wrappers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.f64_bits('1.5')
+        with self.assertRaises(ValueError):
+            tool.f64_bits(True)
+        with self.assertRaises(ValueError):
+            tool.tag_of('ab')
+        with self.assertRaises(ValueError):
+            tool.record(1, 'ab')
+        with self.assertRaises(ValueError):
+            tool.put16(bytearray(4), True, 1)
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.tag_of(b'\x02\x00'), 2)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
