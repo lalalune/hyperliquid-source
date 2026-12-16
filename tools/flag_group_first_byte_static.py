@@ -123,12 +123,67 @@ LIMITS=('Flag-group first byte only, in the large consumer '
  '#94 correspondence, or reconstruction gate is claimed.')
 
 
-def read(data,va,n):
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
-    if len(matches)!=1:
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    # Validate every row with .get() first: a row missing a
+    # field must refuse as ValueError, not escape as KeyError.
+    for row in secs:
+        if type(row.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        if type(s.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
-    s=matches[0];o=s['offset']+va-s['address']
-    return o,bytes(data[o:o+n])
+    sec = matches[0]
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(data,va,n):
+    s=_mapped_section(data,sections(data),va,n)
+    off=s['offset']+va-s['address']
+    raw=bytes(data[off:off+n])
+    if len(raw)!=n:
+        raise ValueError('mapping runs outside the file')
+    return off,raw
+
 
 
 def _pin(body,base,va,hexbytes,what):
@@ -146,7 +201,7 @@ def _rip8(body,base,va,insn_len,disp_at):
 
 
 def direct_call_sites(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_exact_section(data,sections(data),'.text',1,0x6)
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
