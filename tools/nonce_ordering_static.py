@@ -69,6 +69,77 @@ def ordered(params,physical,head,count):
     return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in obligations(len(physical),head,count))
 
 
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _relocation_sections(data, rows):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
+    # A duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = []
+    if tables:
+        check(len(data) >= 64, 'Malformed ELF header')
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize, shnum = struct.unpack_from('<HH', data, 58)
+        check(shentsize >= 64 and shnum == len(rows)
+              and shoff + shentsize * shnum <= len(data),
+              'Malformed ELF section table')
+        entry_sizes = [struct.unpack_from(
+            '<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(entry_sizes[rows.index(section)] == entry,
+              f"Malformed relocation section: {section['name']}")
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def relocations(data):
+    out = {}
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out[offset] = (info, addend)
+    return out
+
+
 def analyze(data):
     spec=specification();params={}
     for a,(first,second) in BRANCHES.items():
@@ -87,8 +158,7 @@ def analyze(data):
         for site,row in o['rip_bindings'].items():
             site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('nonce RIP binding changed')
-    s=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
+    rels=relocations(data)
     if any(rels.get(int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('nonce relocation changed')
     path=b'l1/src/nonce_set.rs'
     if read(data,0x4424eb,len(path))[1]!=path or read(data,0x6484000,16)[1]!=struct.pack('<QII',len(path),141,13):raise ValueError('nonce source Location changed')
