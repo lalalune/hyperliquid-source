@@ -1,3 +1,4 @@
+import os
 import copy
 import importlib.util
 import json
@@ -42,6 +43,26 @@ class SubDeployerHandoffTests(unittest.TestCase):
         records["anchors"][1]["target"] = "0x2ce6f91"
         with self.assertRaisesRegex(ValueError, "direct target mismatch"):
             verify_bytes(self.data, records)
+
+
+
+class DexRegistrySubDeployerHandoff115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'dex-registry-sub-deployer-handoff-115', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.verify_bytes(_B(b'x'), _D({}))
+
 
 
 if __name__ == "__main__":
