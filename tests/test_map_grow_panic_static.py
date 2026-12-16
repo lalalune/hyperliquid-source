@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -201,6 +202,29 @@ class MapGrowPanicStaticTests(unittest.TestCase):
                   'records.json')
         recorded = json.loads(packet.read_text())
         self.assertEqual(recorded, self.report)
+
+
+
+class MapGrowPanicStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_grow_panic_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._slot_bytes(True, 0x2000)
+        with self.assertRaises(ValueError):
+            tool._direct_call(True, 0x2000)
+        with self.assertRaises(ValueError):
+            tool._uleb('ab', 0)
+        with self.assertRaises(ValueError):
+            tool._uleb(b'\x05', True)
+        self.assertEqual(tool._uleb(b'\x85\x01', 0), (133, 2))
+        self.assertEqual(tool._direct_call(0x1000, 0x2000).hex(),
+                         'e8fb0f0000')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
