@@ -33,13 +33,18 @@ def run_wrapper(op, mutex, result, error_text):
     events lists the observable steps in order; on the fatal
     path the final event is "abort", after which nothing runs.
     """
-    if op not in OPS:
+    if type(op) is not str or op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
-    if isinstance(mutex, bool):
-        raise ValueError("mutex pointer must not be a bool")
-    if mutex is None or (isinstance(mutex, int)
+    # An int subclass is refused outright: its __and__ can spell a
+    # nonzero pointer as qword zero (refused as null) or a null
+    # pointer as nonzero (passed to pthread), so its face value is
+    # not the pointer the wrapper receives.
+    if isinstance(mutex, bool) or (isinstance(mutex, int)
+                                   and type(mutex) is not int):
+        raise ValueError("mutex pointer must not be a bool or int subclass")
+    if mutex is None or (type(mutex) is int
                          and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
