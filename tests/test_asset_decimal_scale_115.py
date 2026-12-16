@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -191,6 +192,33 @@ class DecimalScaleTest(unittest.TestCase):
         self.assertEqual(sorted(listed), names)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class AssetDecimalScale115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'asset_decimal_scale_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ladder(True, 2)
+        with self.assertRaises(ValueError):
+            tool.rule_pow(_D(lo=0, hi=2), None)
+        with self.assertRaises(ValueError):
+            tool.agree(True, 1)
+        with self.assertRaises(ValueError):
+            list(tool.stream_cases(True))
+        with self.assertRaises(ValueError):
+            tool.mkcase(True, 'x')
+        self.assertEqual(tool.ladder(0, 2), 100)
+        self.assertEqual(tool.rule_pow({'lo': 0, 'hi': 2}, None), ('ret', 100))
+
 
 
 if __name__ == "__main__":
