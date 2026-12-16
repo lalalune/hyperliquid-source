@@ -96,5 +96,31 @@ class CacheReadbackSectionExactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.body_sha256(DATA, [sec(off=0x2000), sec()], VA, VA + 5)
 
+    def test_duplicate_slot_refused(self):
+        data = blob((0x1000, CALL + b'\xc3' * 0xfb), (0x2000, RELA),
+                    (0x2018, struct.pack('<QQq', subject.SLOT_PTR, 8,
+                                         subject.CACHE_BASE + 8)))
+        with self.assertRaises(ValueError):
+            subject.relocations(data, [rela_sec(size=48)])
+
+    def test_sht_rel_section_refused(self):
+        shadow = rela_sec(name='.rel.dyn', typ=9, off=0x3000, size=16)
+        with self.assertRaises(ValueError):
+            subject.relocations(DATA, [rela_sec(), shadow])
+
+    def test_other_sht_rela_duplicate_slot_refused(self):
+        # A second binding hidden in .rela.plt must refuse, while
+        # a distinct .rela.plt slot keeps the census passing.
+        plt = rela_sec(name='.rela.plt', off=0x3000)
+        dup = blob((0x1000, CALL + b'\xc3' * 0xfb), (0x2000, RELA),
+                   (0x3000, struct.pack('<QQq', subject.SLOT_PTR, 8,
+                                        subject.CACHE_BASE + 8)))
+        with self.assertRaises(ValueError):
+            subject.relocations(dup, [rela_sec(), plt])
+        ok = blob((0x1000, CALL + b'\xc3' * 0xfb), (0x2000, RELA),
+                  (0x3000, struct.pack('<QQq', subject.SLOT_PTR + 8, 8,
+                                       subject.CACHE_BASE + 8)))
+        self.assertEqual(len(subject.relocations(ok, [rela_sec(), plt])), 1)
+
 if __name__ == '__main__':
     unittest.main()

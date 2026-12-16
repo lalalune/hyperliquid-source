@@ -180,14 +180,40 @@ def _exec_sections(data, secs):
 
 
 def relocations(data, secs):
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec["type"] == 9 for sec in secs):
+        raise ValueError("unexpected SHT_REL section")
     rela = _exact_section(data, secs, ".rela.dyn", 4, 0x2)
     if rela["size"] % 24:
         raise ValueError(".rela.dyn size is not a whole number of entries")
     rows = []
+    seen = set()
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
             "<QQq", data, rela["offset"] + i * 24)
+        if off in seen:
+            raise ValueError(f"duplicate relocation slot {off:#x}")
+        seen.add(off)
         rows.append((off, info, add))
+    # Any other SHT_RELA section (e.g. .rela.plt) can carry a
+    # second binding for a slot this census checks, so fold its
+    # slots into the duplicate check instead of ignoring it.
+    # The returned census stays the .rela.dyn bindings only.
+    for other in secs:
+        if other is rela or other["type"] != 4:
+            continue
+        _exact_section(data, [other], other["name"], 4, 0x2)
+        if other["size"] % 24:
+            raise ValueError(
+                f"{other['name']} size is not a whole number of entries")
+        for address, _info, _addend in struct.iter_unpack(
+                "<QQq",
+                data[other["offset"]:other["offset"] + other["size"]]):
+            if address in seen:
+                raise ValueError(
+                    f"duplicate relocation slot {address:#x}")
+            seen.add(address)
     return rows
 
 
