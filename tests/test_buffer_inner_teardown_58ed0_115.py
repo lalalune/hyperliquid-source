@@ -101,3 +101,37 @@ def test_pointers_read_at_qword_width():
     assert buffer_inner_teardown(1 << 64) == []
     assert buffer_inner_teardown(
         {"buffer_begin": 1 << 64}) == [("free_inner", 24)]
+
+
+def test_exact_pointer_spellings():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0x1000
+
+    class EvilSub(int):
+        def __sub__(self, other):
+            return 999
+
+    class SubInt(int):
+        pass
+
+    for bad_begin in (EvilAnd(0x2000), SubInt(0x1000)):
+        try:
+            buffer_inner_teardown(
+                {"buffer_begin": bad_begin, "buffer_cap_end": 0x2100})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass buffer_begin accepted")
+    for bad_cap in (EvilSub(0x1100), SubInt(0x1100)):
+        try:
+            buffer_inner_teardown(
+                {"buffer_begin": 0x1000, "buffer_cap_end": bad_cap})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass buffer_cap_end accepted")
+    # Genuine spellings still free in order.
+    assert buffer_inner_teardown(
+        {"buffer_begin": 0x1000, "buffer_cap_end": 0x1100}) == [
+        ("free_buffer", 0x100), ("free_inner", 24)]
