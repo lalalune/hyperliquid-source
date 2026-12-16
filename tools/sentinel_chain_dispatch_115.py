@@ -60,6 +60,12 @@ def run_sentinel(receiver, slot_offset):
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer: %r"
                          % (slot_offset,))
+    if slot_offset not in SENTINELS:
+        raise ValueError("slot_offset must be 0x70, 0x78, or 0x98: %r"
+                         % (slot_offset,))
+    if type(receiver) is not dict:
+        raise ValueError("receiver must be an exact node dict: %r"
+                         % (receiver,))
     sentinel = SENTINELS[slot_offset]
     node = receiver
     prev = sentinel
@@ -67,8 +73,15 @@ def run_sentinel(receiver, slot_offset):
         node = node["next"]
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
+        if type(node) is not dict:
+            raise ValueError("chain node must be an exact dict: %r"
+                             % (node,))
         slot_id = _qword("slot_id", node["slot_id"])
         if i == MAX_NODES or slot_id != prev:
-            return node["handler"](node)
+            handler = node["handler"]
+            if not callable(handler):
+                raise ValueError("handler must be callable: %r"
+                                 % (handler,))
+            return handler(node)
         prev = slot_id
     raise AssertionError("unreachable")
