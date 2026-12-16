@@ -488,6 +488,19 @@ impl SpotClearinghouse {
             SpotClearinghouseError::GenesisFailed(ERR_MISSING_TOKEN_GENESIS_INFO),
         )?;
 
+        // A balance staged before its user was blacklisted (the blacklist
+        // update itself carries no balances, so the update check never sees
+        // the pair together) must not pass genesis validation either.
+        if genesis
+            .user_balances
+            .keys()
+            .any(|user| genesis.blacklist_users.contains(user))
+        {
+            return Err(SpotClearinghouseError::GenesisFailed(
+                ERR_BLACKLISTED_USER_BALANCE_UPDATE,
+            ));
+        }
+
         let hl_balance = genesis
             .user_balances
             .get(&HYPERLIQUIDITY_ADDRESS)
