@@ -155,5 +155,35 @@ class EvidenceTests(Base):
         self.assertEqual(measure["negative_detected"], summary["negative_detected"])
 
 
+
+class ExactInputTests(unittest.TestCase):
+    def test_hash_and_probe_read_inputs_exactly(self):
+        with self.assertRaises(ValueError):
+            t.hash32(bytearray(b"key"))
+        with self.assertRaises(ValueError):
+            t.hash32(b"key", seed=True)
+        with self.assertRaises(ValueError):
+            t.hash32(b"key", seed=1 << 32)
+        with self.assertRaises(ValueError):
+            t.hash32(b"key", mut="zext")
+        with self.assertRaises(ValueError):
+            t.rol32(1 << 32, 0)
+        with self.assertRaises(ValueError):
+            t.sext8(256)
+        with self.assertRaises(ValueError):
+            t.probe(bytes(64), 0, True, 0, 6)
+        with self.assertRaises(ValueError):
+            t.line_offset(0, 0, 6)
+        with self.assertRaises(ValueError):
+            t.multi_may_match(bytes(64), 1, 1, 6, [])
+        with self.assertRaises(ValueError):
+            t.add_key([True], 4, b"k")
+        with self.assertRaises(ValueError):
+            t.set_bits(bytes(64), 1, 6, b"k", 1)
+        # valid shapes still work
+        self.assertEqual(t.sext8(0x80), -128)
+        self.assertTrue(t.single_may_match(bytes(64), 0, 1, 6, b"k"))
+
+
 if __name__ == "__main__":
     unittest.main()
