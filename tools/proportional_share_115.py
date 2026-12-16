@@ -44,6 +44,8 @@ def _exact_int(value, name):
 
 
 def _qword(value, name):
+    if type(MASK64) is not int or MASK64 != (1 << 64) - 1:
+        raise ValueError("MASK64 must be the exact 64-bit mask")
     return _exact_int(value, name) & MASK64
 
 
@@ -64,6 +66,8 @@ def _trunc_double_to_u64(x):
     converts with truncation, then flips bit 63. Out-of-range values
     (>= 2**64) yield the integer indefinite, which the flip turns to 0.
     """
+    if type(TWO63) is not int or TWO63 != 1 << 63:
+        raise ValueError("TWO63 must be the exact 2**63 constant")
     two63 = float(TWO63)
     if x >= two63:
         y = x - two63
@@ -104,20 +108,32 @@ def proportional_share(obj):
     or raising TypeError. Fields on an early-return arm the routine
     skips stay unread, as before.
     """
-    total = _qword(obj.total, "total")
+    # Read the object exactly: a fake/subclass object can spell
+    # the fields through properties that change between the
+    # early-return tests and the loop, and a missing slot crashed
+    # with AttributeError. Slot names are checked without reading
+    # the values, so early-return arms still leave them unread.
+    if type(obj) is not ShareObject:
+        raise ValueError("obj must be an exact ShareObject")
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or set(state) != {
+            "total", "hi", "lo", "count", "entries"} or any(
+            type(key) is not str for key in state):
+        raise ValueError("obj slots are not exact: %r" % (obj,))
+    total = _qword(state["total"], "total")
     if total == 0:
         return 0
-    hi = _qword(obj.hi, "hi")
-    lo = _qword(obj.lo, "lo")
+    hi = _qword(state["hi"], "hi")
+    lo = _qword(state["lo"], "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    count = _s32(obj.count)
+    count = _s32(state["count"])
     if count <= 0:
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
-    entries = iter(obj.entries)
+    entries = iter(state["entries"])
     total_sum = 0
     for _ in range(count):
         try:
