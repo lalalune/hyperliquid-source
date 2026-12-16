@@ -15,7 +15,9 @@ layouts, and the zero-out path.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -339,6 +341,36 @@ def test_build_and_frame_reject_bool_fields():
             pass
         else:
             raise AssertionError("bool/negative field accepted")
+
+
+
+class Tag13Query2cf0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tag13_query_2cf0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123)
+        with self.assertRaises(ValueError):
+            tool.set_bit(True, True)
+        with self.assertRaises(ValueError):
+            tool.check_append_room(True, True)
+        with self.assertRaises(ValueError):
+            tool.join_mismatch_message(123, 456)
+        with self.assertRaises(ValueError):
+            tool.Obj('ab', True, 1.5, 'x', 123, 456)
+        with self.assertRaises(ValueError):
+            tool.pick_handler('ab')
+        with self.assertRaises(ValueError):
+            tool.build_s2('ab')
+        with self.assertRaises(ValueError):
+            tool.frame(1, 13, 'ab')
+        self.assertEqual(tool.set_bit(0, 8), (256, 1))
+        self.assertEqual(tool.join_mismatch_message(b'a', b''), b'a')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
