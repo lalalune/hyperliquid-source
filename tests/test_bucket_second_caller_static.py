@@ -15,6 +15,7 @@ than silently rewrite the packet.
 import importlib.util
 import json
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -233,6 +234,39 @@ class BucketSecondCallerPacketTests(unittest.TestCase):
         bad_pin[0x5CEB06E - 0x1000] ^= 0xFF
         with self.assertRaises(ValueError):
             TOOL_MOD.analyze(bytes(bad_pin))
+
+
+
+class BucketSecondCallerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bucket_second_caller_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.check(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.check(True, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.expect(_L(), [], 'x')
+        with self.assertRaises(ValueError):
+            tool.read(True, b'x' * 10)
+        tool.check(True, 'x')
+        self.assertEqual(tool.expect([], [], 'x'), [])
+        self.assertEqual(len(tool.sha(b'x')), 64)
+
 
 
 if __name__ == '__main__':
