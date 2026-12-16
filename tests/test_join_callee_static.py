@@ -4,6 +4,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -93,6 +94,27 @@ class JoinCalleeStaticTest(unittest.TestCase):
                          {0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98})
         self.assertEqual(self.records['slot']['rela_addend'], '0x36a0d80')
         self.assertEqual(self.records['callee']['sha256'], m.CALLEE['sha256'])
+
+
+
+class JoinCalleeStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'join_callee_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._check_calls('ab', {0x1000: '0x2000'})
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        self.assertEqual(tool._hx(0x2a), '0x2a')
+        self.assertIsNone(tool._check_calls({0x1000: ('e8', 'call 0x2000')},
+                                            {0x1000: '0x2000'}))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
