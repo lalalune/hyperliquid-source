@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -159,6 +160,28 @@ class WakeVtableCallmutPacketTest(unittest.TestCase):
                                 whole['disp_0x28']['sites'])
         self.assertGreaterEqual(raw['reg_form'],
                                 whole['reg_form']['sites'])
+
+
+
+class WakeVtableCallmutStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'wake_vtable_callmut_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.analyze([1])
+        with self.assertRaises(ValueError):
+            tool._objdump_range('x', 'ab', 1)
+        with self.assertRaises(ValueError):
+            tool._objdump_range('x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.Elf('ab' * 100)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
