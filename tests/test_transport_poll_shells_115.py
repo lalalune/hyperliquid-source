@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -174,6 +175,40 @@ class PollShellTests(unittest.TestCase):
             self.assertEqual(measure['negative_detected'], measure['negative_controls'])
             self.assertGreaterEqual(measure['negative_controls'], 30)
             self.assertEqual(result['mismatches'], 0)
+
+
+
+class TransportPollShells115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_poll_shells_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 123)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.sx(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.hexa(True)
+        with self.assertRaises(ValueError):
+            tool.const_error('ab', 123, True)
+        with self.assertRaises(ValueError):
+            tool.convert_error('ab')
+        with self.assertRaises(ValueError):
+            tool.validate_case('ab')
+        with self.assertRaises(ValueError):
+            tool.mix(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.emit(123, 'ab')
+        self.assertEqual(tool.sx(0xff, 8), -1)
+        self.assertEqual(tool.hexa(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
