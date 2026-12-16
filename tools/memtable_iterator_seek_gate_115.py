@@ -82,7 +82,14 @@ def probe(words, base, rounds, hash32):
     h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
         b0, b1 = mask_bits(h)
-        word = _exact(words[base ^ k], "probe word") & MASK64
+        try:
+            raw_word = words[base ^ k]
+        except (KeyError, IndexError, TypeError):
+            # A missing probe word is a malformed table, not a
+            # bare KeyError/IndexError escaping the model.
+            raise ValueError("probe word missing at index %d"
+                             % (base ^ k))
+        word = _exact(raw_word, "probe word") & MASK64
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
         h = ror12(h)
@@ -134,6 +141,10 @@ def seek_gate(table, holder28, target_len, levels, words, count,
     def inner():
         return ("inner", inner_valid, counters, timer_add)
 
+    if table is not None and not table:
+        # Only None spells the null probe table; False/0/""/[]
+        # must not be read as a present table and sent to probe.
+        raise ValueError("table must be None or a present table")
     if table is None:
         return inner()
     if chain_gate(levels) == "inner":
