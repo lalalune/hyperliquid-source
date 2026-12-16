@@ -25,6 +25,7 @@ import json
 import struct
 import sys
 from pathlib import Path
+from types import MappingProxyType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -40,7 +41,7 @@ ACTION_END = 0x5585283
 GATE = 0x3693030
 GATE_SLOT = 0x64e7190
 
-FIXED = {
+FIXED = MappingProxyType({
     # begin_block A: record gates and the call
     0x54c00ef: '41807d3c04',            # cmp byte [r13+0x3c], 4
     0x54c00ff: 'f680b807000001',        # test byte [rax+0x7b8], 1
@@ -87,20 +88,25 @@ FIXED = {
     0x369315a: 'b001',                  # mov al, 1
     0x3693180: '48837a0800',            # cmp qword [rdx+0x8], 0
     0x36931d6: '31c0',                  # xor eax, eax
-}
-CALL_SITES = {0x54c0345: 0x54b66b0, 0x5588e32: 0x5588d90, 0x558b7c6: 0x558b730, 0x558b9a0: 0x558b730}
-LOCATIONS = {
+})
+CALL_SITES = MappingProxyType({0x54c0345: 0x54b66b0, 0x5588e32: 0x5588d90, 0x558b7c6: 0x558b730, 0x558b9a0: 0x558b730})
+LOCATIONS = MappingProxyType({
     0x648b990: ('l1/src/dex_registry/clearinghouses.rs', 11, 29),
     0x6476588: ('l1/src/qtys/mod.rs', 847, 1),
     0x64765a0: ('l1/src/qtys/impl_ntl.rs', 70, 1),
     0x6487478: ('l1/src/qtys/impl_wei.rs', 6, 1),
-}
+})
 LOCATION_LEAS = (0x5584dff, 0x5584e36, 0x5584e6d)
 
 
 def location(data, rel, va):
+    # Exact operands: a float va hashes/compares equal to the pinned
+    # integer Location address, and a dict-subclass rel map can
+    # answer .get() differently from its contents.
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('Location operands must be exact bytes/dict/int')
     ptr = rel.get(va)
-    if ptr is None:
+    if type(ptr) is not int:
         raise ValueError(f'no relocation for Location {va:#x}')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
     line, col = struct.unpack('<II', read_va(data, va + 16, 8))
@@ -108,6 +114,12 @@ def location(data, rel, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind inputs must be exact bytes/list')
+    for fde in fdes:
+        if (type(fde) is not dict or type(fde.get('start')) is not int
+                or type(fde.get('end')) is not int):
+            raise ValueError('fde records must be exact dicts with int bounds')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
