@@ -176,6 +176,45 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+
+def test_exact_shapes_out_and_slot_refuse_before_call():
+    calls = []
+    def override(obj, arg):
+        calls.append(arg)
+        return 7
+    outer = {"field788": {"field950": {"slot": override},
+                          "field30": 0}}
+    for bad_out in ({}, [None, None], (None,)):
+        try:
+            predicate_getter(outer, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out %r accepted" % (bad_out,))
+    assert calls == []
+    for bad_slot in (123, None, "other"):
+        try:
+            predicate_getter(
+                {"field788": {"field950": {"slot": bad_slot},
+                              "field30": 0}}, [None])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad slot %r accepted" % (bad_slot,))
+    class FakeStr(str):
+        def __eq__(self, other):
+            return True
+        __hash__ = str.__hash__
+    try:
+        predicate_getter(
+            {"field788": {"field950": {"slot": FakeStr("nope")}}},
+            [None])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str subclass slot accepted")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
