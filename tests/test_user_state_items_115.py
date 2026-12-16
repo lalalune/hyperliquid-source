@@ -1,4 +1,5 @@
 """Node #115 per-user p.p and D item layouts. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,31 @@ class UserStateItemsTests(unittest.TestCase):
     def test_u32_formatter_rejected(self):
         # mov eax,0xa -> mov eax,0xb
         self._rejects(self._patch(0x46ef432, b'\x0b'))
+
+
+
+class UserStateItems115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_state_items_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render([1, 2])
+        with self.assertRaises(ValueError):
+            tool.read_va(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.rip_target(b'x', 0, 'ab', 7)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.bind('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
