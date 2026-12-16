@@ -111,7 +111,37 @@ LOCATIONS = {
 }
 
 
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    return data
+
+
+def _exact_va(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError('%s must be an exact address' % label)
+    return value
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise ValueError('fdes must be an exact list')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise ValueError('fde entries must be exact dicts')
+        _exact_va(fde.get('start'), 'fde start')
+        _exact_va(fde.get('end'), 'fde end')
+    return fdes
+
+
 def location(data, rel, va):
+    _exact_data(data)
+    _exact_va(va, 'va')
+    if type(rel) is not dict:
+        raise ValueError('rel must be an exact dict')
+    for slot, target in rel.items():
+        _exact_va(slot, 'relocation slot')
+        _exact_va(target, 'relocation target')
     ptr = rel.get(va)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
@@ -122,6 +152,13 @@ def location(data, rel, va):
 
 def call_census(data, targets):
     """Direct rel32 calls to each target, from one pass over .text."""
+    _exact_data(data)
+    if type(targets) is not tuple or not targets:
+        raise ValueError('targets must be an exact nonempty tuple')
+    for target in targets:
+        _exact_va(target, 'target')
+    if len(set(targets)) != len(targets):
+        raise ValueError('targets must be distinct')
     base, code = text(data)
     found = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
@@ -135,6 +172,8 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _exact_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -206,6 +245,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('result must be an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
