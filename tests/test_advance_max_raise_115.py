@@ -214,3 +214,28 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_exact_obj_shape():
+    class FakeObj(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 999
+
+    for bad in ([0xD8], {0xD8}, {0xE0}, FakeObj(), "obj", None):
+        for leaf in (advance_past, max_store):
+            try:
+                leaf(bad, 1)
+                raise AssertionError("fake obj accepted: %r" % (bad,))
+            except ValueError:
+                pass
+        try:
+            shared_caller_sequence(bad, 1, 2, 3)
+            raise AssertionError("fake obj accepted by sequence")
+        except ValueError:
+            pass
+    obj = {0xD8: 0, 0xE0: 0}
+    shared_caller_sequence(obj, 10, 20, 30)
+    assert obj == {0xD8: 31, 0xE0: 10}
