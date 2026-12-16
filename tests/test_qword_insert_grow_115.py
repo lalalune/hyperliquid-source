@@ -150,6 +150,7 @@ def main():
     test_packet_census()
     test_group_append_caller()
     test_native_width_exactness()
+    test_exact_index_spelling()
     print("%d checks passed" % len(CHECKS))
 
 
@@ -186,6 +187,30 @@ def test_native_width_exactness():
     except QwordInsertGrowError:
         pass
     check("inplace bool element group unchanged", groups == [[True]])
+
+def test_exact_index_spelling():
+    class EvilIndex(int):
+        def __lt__(self, other):
+            return False
+        def __gt__(self, other):
+            return False
+        def __ge__(self, other):
+            return False
+    for bad in (EvilIndex(99), EvilIndex(-1), EvilIndex(1)):
+        try:
+            insert_grow([10, 20, 30], bad, 7)
+            raise AssertionError("subclass index accepted")
+        except QwordInsertGrowError:
+            pass
+    groups, capacities, refcounts = [[10], [20]], [2, 2], {}
+    try:
+        append_group_element(groups, capacities, EvilIndex(99), 7,
+                             refcounts)
+        raise AssertionError("subclass group index accepted")
+    except QwordInsertGrowError:
+        pass
+    check("subclass group index leaves groups unchanged",
+          groups == [[10], [20]] and refcounts == {})
 
 if __name__ == "__main__":
     main()
