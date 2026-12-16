@@ -289,22 +289,57 @@ def _slot_call(data, site, slot, label):
     require(site + 6 + disp == slot, f'{label} slot changed')
 
 
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes are read.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = _exact_section(data, sections(data), '.rela.dyn', 4, 0x2)
+    if s['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
+        if offset in out:
+            raise ValueError(f'duplicate relocation offset {offset:#x}')
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
 
 
 def _dynsym_name(data, index):
-    ds = next(s for s in sections(data) if s['name'] == '.dynsym')
-    dstr = next(s for s in sections(data) if s['name'] == '.dynstr')
+    secs = sections(data)
+    ds = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    dstr = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if type(index) is not int or index < 0 \
+            or (index + 1) * 24 > ds['size']:
+        raise ValueError(f'dynsym index {index!r} out of range')
     name_off = struct.unpack_from('<I', data, ds['offset'] + index * 24)[0]
+    if name_off >= dstr['size']:
+        raise ValueError(f'dynstr name offset {name_off} out of range')
     start = dstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)].decode()
+    end = data.find(b'\0', start, dstr['offset'] + dstr['size'])
+    if end < 0:
+        raise ValueError('unterminated dynstr name')
+    return data[start:end].decode()
 
 
 def slot_bindings(data):
@@ -362,7 +397,7 @@ def stack_census(textmap):
 
 
 def direct_call_census(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
