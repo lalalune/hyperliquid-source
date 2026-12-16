@@ -255,6 +255,49 @@ def test_native_width_exactness():
           and hooks.events == [])
 
 
+def test_exact_key_node_and_tree_shapes_refuse():
+    class FakeKey:
+        root = TreeNode(10)
+        header = object()
+
+    class FakeNode:
+        key = None
+        fields = {}
+
+    class SubKey(Key):
+        pass
+
+    class SubTreeNode(TreeNode):
+        pass
+
+    for fn in (lambda: lookup_52660(FakeKey(), 5, 20, Node(),
+                                    RecordingHooks()),
+               lambda: lookup_52660(SubKey(TreeNode(10)), 5, 20,
+                                    Node(), RecordingHooks()),
+               lambda: lookup_52660(Key(TreeNode(10)), 5, 20,
+                                    FakeNode(), RecordingHooks()),
+               lambda: finalize_6c680(FakeNode(), 1, 2,
+                                      RecordingHooks()),
+               lambda: lookup_52660(Key(SubTreeNode(10)), 5, 20,
+                                    Node(), RecordingHooks())):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fake shape accepted")
+    # The header sentinel aliased as the root is not a match.
+    key = Key(None)
+    key.header = TreeNode(10)
+    key.root = key.header
+    try:
+        lookup_52660(key, 5, 20, Node(key), RecordingHooks())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("header-as-root accepted")
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -271,6 +314,7 @@ def main():
     test_unsigned_max_boundaries()
     test_comparisons_at_qword_width()
     test_native_width_exactness()
+    test_exact_key_node_and_tree_shapes_refuse()
     print("%d checks pass" % len(CHECKS))
 
 
