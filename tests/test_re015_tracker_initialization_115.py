@@ -212,6 +212,22 @@ class TrackerEvidenceTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             tracker.device_match(self.image, 'device')
 
+    def test_device_candidate_read_as_exact_bytes(self):
+        candidate = bytes.fromhex('2f6465762f6e756c6c')
+
+        class Lying(bytes):
+            def __len__(self):
+                return 9
+
+            def __getitem__(self, key):
+                return candidate[key]
+
+        with self.assertRaises(TypeError):
+            tracker.device_match(self.image, Lying(bytes(9)))
+        with self.assertRaises(TypeError):
+            tracker.device_match(self.image, bytearray(candidate))
+        self.assertTrue(tracker.device_match(self.image, candidate))
+
     def test_device_instruction_corruption_rejected(self):
         with self.changed(0x1504369, b'\x00'):
             with self.assertRaises(ValueError):
