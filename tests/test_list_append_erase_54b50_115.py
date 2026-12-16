@@ -7,7 +7,9 @@ Runnable with pytest, or by invoking each test_* function directly.
 from tools.list_append_erase_54b50_115 import (
     CELL_SIZE,
     NODE_SIZE,
+    Cell,
     Holder,
+    Node,
     Slot,
     append,
     erase,
@@ -169,3 +171,54 @@ def test_bool_size_refused_but_unread_on_null_erase():
     assert holder.sentinel.prev is holder.sentinel
     # A null slot is a no-op: the size field is never read.
     assert erase(holder, Slot()) == []
+
+
+def test_int_subclass_size_refused():
+    class Flip(int):
+        def __and__(self, other):
+            return 999
+
+    holder = Holder("v")
+    holder.size = Flip(0)
+    try:
+        append(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass size accepted")
+    assert holder.values() == []
+
+
+def test_shared_cell_cannot_erase_twice():
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    alias = Slot()
+    alias.cell = slot.cell
+    assert erase(holder, slot) == [("node", NODE_SIZE), ("cell", CELL_SIZE)]
+    try:
+        erase(holder, alias)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("shared cell erased twice")
+    assert holder.size == 0
+    assert holder.values() == []
+
+
+def test_fake_shapes_refused():
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    slot.cell = Cell(node)
+    slot.cell.node = object()
+    try:
+        erase(holder, slot)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fake node accepted")
+    assert holder.size == 1
+    assert holder.values() == ["v"]
+    assert isinstance(node, Node)
