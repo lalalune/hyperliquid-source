@@ -4,6 +4,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -100,3 +101,27 @@ class NonceOrderingTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class NonceOrderingStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'nonce_ordering_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parameters(b'\x00' * 64, True)
+        with self.assertRaises(ValueError):
+            tool.obligations(True, 0, True)
+        with self.assertRaises(ValueError):
+            tool.relation(0x72, True, 2)
+        with self.assertRaises(ValueError):
+            tool.ordered([0x72, 0x72], 'ab', 0, 2)
+        with self.assertRaises(ValueError):
+            tool.generate('x', 'y')
+        self.assertEqual(tool.obligations(4, 0, 3), [(0, 0, 1), (0, 1, 2)])
+        self.assertIs(tool.ordered([0x72, 0x72], [1, 2, 3], 0, 3), True)
+        tool._exact_tables()
