@@ -14,6 +14,7 @@ delegation boundaries (129..240 -> 0x61c3230, 241+ -> 0x61c2cb0).
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -135,6 +136,25 @@ def _run_all():
         fn()
         print("ok", name)
     print("all %d tests passed" % len(fns))
+
+
+
+class HashCallee61c3530115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_callee_61c3530_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._rd64(b'\x01\x00\x00\x00\x00\x00\x00\x00\x02\x00', True)
+        with self.assertRaises(ValueError):
+            tool._fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool._pair(b'\x00' * 16, 0, 8, True, 2, 0)
+        self.assertEqual(tool.hash_callee(b'abc', 7), tool.hash_callee(bytearray(b'abc'), 7))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
