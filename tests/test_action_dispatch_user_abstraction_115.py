@@ -1,4 +1,5 @@
 """RE-010. Check both sets of callee addresses and all user abstraction entries."""
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -67,3 +68,26 @@ class UserAbstraction(unittest.TestCase):
                 changed[pos] ^= 1
                 with self.assertRaisesRegex(ValueError, "non-relocation difference"):
                     h.check(crate, family, start, changed, target, fields, {})
+
+
+
+class ActionDispatchUserAbstraction115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-user-abstraction', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(_S('ad_val_ref'), _S('authorize'))
+        with self.assertRaises(ValueError):
+            tool.compile_handlers(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(len(tool.expected('ad_val_ref', 'authorize')), 4)
+
