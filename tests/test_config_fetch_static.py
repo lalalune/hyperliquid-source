@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -208,6 +209,41 @@ class ConfigFetchStaticTest(unittest.TestCase):
         mutated[hit] ^= 1
         with self.assertRaises(ValueError):
             subject.analyze(bytes(mutated))
+
+
+
+class ConfigFetchStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'config_fetch_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.check(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.classify_accesses(_S(''), {'rdi'})
+        with self.assertRaises(ValueError):
+            tool.classify_accesses('', _L(['rdi']))
+        with self.assertRaises(ValueError):
+            tool._hexsites(_D())
+        tool.check(True, 'x')
+        self.assertEqual(len(tool.sha(b'x')), 64)
+        self.assertEqual(tool.classify_accesses('', {'rdi'}), ({}, {}, {}, {}))
+
 
 
 if __name__ == '__main__':
