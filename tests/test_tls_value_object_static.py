@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 TLS value-object packet tool.
 
 The tool re-derives, from the authenticated hl-node 115
@@ -187,6 +188,40 @@ class TlsValueObjectPacketTests(unittest.TestCase):
         on_disk = json.loads(
             (PACKET / 'records.json').read_text())
         self.assertEqual(on_disk, self.records)
+
+
+
+class TlsValueObjectStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tls_value_object_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check(1, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, 'ab', True)
+        with self.assertRaises(ValueError):
+            tool.exports('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.disasm_rows('ab', True, 1.5)
+        with self.assertRaises(ValueError):
+            tool._verified_sites('ab', 'cd', True)
+        with self.assertRaises(ValueError):
+            tool.rel32_census('ab', True)
+        with self.assertRaises(ValueError):
+            tool.slot_ref_census('ab', True)
+        with self.assertRaises(ValueError):
+            tool.rela_refs('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate('ab')
+        self.assertEqual(tool.check(True, 'x'), None)
+        self.assertEqual(tool.sha(b''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
