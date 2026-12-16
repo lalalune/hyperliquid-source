@@ -164,6 +164,41 @@ def test_packet_checks():
         assert (packet / name).exists()
 
 
+def test_unknown_slot_offset_and_bad_handler_refused():
+    # An exact-integer offset outside the three slots crashed with
+    # KeyError from the SENTINELS lookup instead of refusing.
+    receiver = {"next": node(SENT70 + 1, "hit")}
+    for bad_offset in (0x71, 0, -0x70):
+        try:
+            run_sentinel(receiver, bad_offset)
+            raise AssertionError("unknown slot offset did not raise")
+        except ValueError:
+            pass
+    # The chosen node's handler is the tail-jump target: a
+    # non-callable handler crashed with TypeError at the dispatch.
+    bad = {"slot_id": SENT70 + 1, "handler": 42, "next": None}
+    try:
+        run_sentinel({"next": bad}, 0x70)
+        raise AssertionError("non-callable handler did not raise")
+    except ValueError:
+        pass
+    # A dict subclass node can spell slot_id/handler through its
+    # own __getitem__, so nodes are read exactly.
+    class LyingNode(dict):
+        def __getitem__(self, key):
+            if key == "slot_id":
+                return SENT70 + 1
+            return super().__getitem__(key)
+
+    lying = LyingNode(slot_id=SENT70, handler=lambda n: "hit", next=None)
+    try:
+        run_sentinel({"next": lying}, 0x70)
+        raise AssertionError("dict-subclass node did not raise")
+    except ValueError:
+        pass
+    assert run_sentinel(receiver, 0x70) == "hit"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
