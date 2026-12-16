@@ -58,27 +58,46 @@ def _destroy_node(node_id, node, depth, ops):
 
 
 def _destroy_chain(head_id, nodes, depth, ops, seen):
-    """Destroy a +0x10 sibling chain at absolute depth `depth`."""
-    cur = head_id
-    while cur is not None:
-        try:
-            known = cur in nodes
-        except TypeError:
-            raise ValueError("node id is not hashable: %r" % (cur,))
-        if cur in seen:
-            raise ValueError(f"cyclic or shared graph at node {cur!r}")
-        if not known:
-            raise ValueError("missing node %r" % (cur,))
-        node = nodes[cur]
-        if type(node) is not dict or set(node) != {"next", "child",
-                                                   "string"} or any(
-                type(key) is not str for key in node):
-            raise ValueError("node is not an exact map: %r" % (node,))
-        seen.add(cur)
-        if node["child"] is not None:
-            _destroy_chain(node["child"], nodes, depth + 1, ops, seen)
-        _destroy_node(cur, node, depth, ops)
-        cur = node["next"]
+    """Destroy a +0x10 sibling chain at absolute depth `depth`.
+
+    Explicit work stack instead of recursion: a deep child chain is a
+    well-formed tree, but one Python frame per level raised
+    RecursionError once the chain passed the interpreter limit, even
+    though the sibling walk was already iterative. Stack entries are
+    ("chain", head_id, depth) and ("node", node_id, node, depth);
+    pushing next-sibling, then destroy, then child preserves the
+    post-order (child subtree, node, next sibling) and defers sibling
+    validation until after the subtree, as the recursion did.
+    """
+    stack = [("chain", head_id, depth)]
+    while stack:
+        entry = stack.pop()
+        if entry[0] == "node":
+            _destroy_node(entry[1], entry[2], entry[3], ops)
+            continue
+        cur, cur_depth = entry[1], entry[2]
+        while cur is not None:
+            try:
+                known = cur in nodes
+            except TypeError:
+                raise ValueError("node id is not hashable: %r" % (cur,))
+            if cur in seen:
+                raise ValueError(f"cyclic or shared graph at node {cur!r}")
+            if not known:
+                raise ValueError("missing node %r" % (cur,))
+            node = nodes[cur]
+            if type(node) is not dict or set(node) != {"next", "child",
+                                                       "string"} or any(
+                    type(key) is not str for key in node):
+                raise ValueError("node is not an exact map: %r" % (node,))
+            seen.add(cur)
+            if node["child"] is not None:
+                stack.append(("chain", node["next"], cur_depth))
+                stack.append(("node", cur, node, cur_depth))
+                stack.append(("chain", node["child"], cur_depth + 1))
+                break
+            _destroy_node(cur, node, cur_depth, ops)
+            cur = node["next"]
 
 
 def teardown(root_id, nodes):
