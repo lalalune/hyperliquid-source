@@ -1,4 +1,5 @@
 """Node #115 third abci step 0x2d25620. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,36 @@ class ThirdStepCallerTests(unittest.TestCase):
     def test_digest_call_rejected(self):
         # call 0x2bb37c0 -> call +1
         self._rejects(self._patch(0x2d25712 + 1, b'\xaa'))
+
+
+
+class ThirdStepCaller115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'third_step_caller_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fixed('ab', True, 123)
+        with self.assertRaises(ValueError):
+            tool.call_target('ab', True)
+        with self.assertRaises(ValueError):
+            tool.extent('ab', True)
+        with self.assertRaises(ValueError):
+            tool.location('ab', 'cd', True)
+        with self.assertRaises(ValueError):
+            tool.twin_diff('ab', 'cd', True, 1.5, 'x')
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.extent([{'start': 16, 'end': 32}], 20), (16, 32))
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
