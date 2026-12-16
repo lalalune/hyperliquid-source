@@ -547,9 +547,33 @@ def check_pins(data):
     return records
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if dyn['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -560,19 +584,37 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, sym, add in rows if typ == 8}
+    out = {}
+    for off, rows in rela_entries(data).items():
+        for typ, sym, add in rows:
+            if typ != 8:
+                continue
+            if off in out:
+                raise ValueError(
+                    f'duplicate RELATIVE relocation offset {off:#x}')
+            out[off] = add
+    return out
 
 
 def dynsym_name(data, index):
     secs = sections(data)
-    sym = next(s for s in secs if s['name'] == '.dynsym')
-    strs = next(s for s in secs if s['name'] == '.dynstr')
+    sym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    strs = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if type(index) is not int or index < 0 \
+            or (index + 1) * 24 > sym['size']:
+        raise ValueError(f'dynsym index {index!r} out of range')
     name_off = struct.unpack_from(
         '<I', data, sym['offset'] + index * 24)[0]
+    if name_off >= strs['size']:
+        raise ValueError(f'dynstr name offset {name_off} out of range')
     begin = strs['offset'] + name_off
-    end = data.index(b'\0', begin)
-    return data[begin:end].decode()
+    end = data.find(b'\0', begin, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('unterminated dynstr name')
+    try:
+        return data[begin:end].decode()
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
 
 def slots(data):
@@ -581,6 +623,8 @@ def slots(data):
     for name, slot in SLOTS.items():
         rows = rela.get(slot)
         check(rows, f'slot {name} {slot:#x} has no relocation')
+        check(len(rows) == 1,
+              f'slot {name} {slot:#x} has duplicate relocations')
         typ, sym, add = rows[0]
         record = {'slot': hex(slot), 'type': typ,
                   'target': hex(add) if typ == 8 else None}
@@ -625,7 +669,7 @@ def location_at(data, rel, va):
 def scoped_location_census(data):
     rel = relative_map(data)
     secs = sections(data)
-    sec = next(s for s in secs if s['name'] == '.data.rel.ro')
+    sec = _exact_section(data, secs, '.data.rel.ro', 1, 0x3)
     found = []
     va = sec['address']
     while va < sec['address'] + sec['size'] - 24:
@@ -667,8 +711,8 @@ def panic_message(data):
 
 
 def text_section(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
-    _, raw = read(sec['address'], data, sec['size'])
+    sec = _exact_section(data, sections(data), '.text', 1, 0x6)
+    raw = bytes(data[sec['offset']:sec['offset'] + sec['size']])
     return sec['address'], raw
 
 
