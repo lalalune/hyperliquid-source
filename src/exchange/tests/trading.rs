@@ -987,6 +987,32 @@ fn caps_use_the_opening_remainder_and_live_oracle_after_pretrade() {
         .reference_prices
         .insert(asset, 9800);
     assert_eq!(check(&ex), market(13));
+
+    // A zero reference price is not a usable band anchor: unguarded, the
+    // ask side computes -inf and passes the 1% near-cap band at any price
+    // while the bid side is rejected. Both sides must refuse it as the
+    // same missing-oracle state as an absent reference price. Non-crossing
+    // orders isolate the band check from the later at-cap rejection.
+    ex.dex_registry
+        .get_mut(Slot(0))
+        .unwrap()
+        .clearinghouse
+        .order_caps
+        .reference_prices
+        .insert(asset, 0);
+    let mut resting_bid = checked;
+    resting_bid.crosses = false;
+    assert_eq!(
+        ex.check_perp_caps(&resting_bid, &ctx, |_| panic!()),
+        Err(OrderError::MissingOracle(asset))
+    );
+    let mut resting_ask = resting_bid;
+    resting_ask.side = Side::Ask;
+    resting_ask.price = 1;
+    assert_eq!(
+        ex.check_perp_caps(&resting_ask, &ctx, |_| panic!()),
+        Err(OrderError::MissingOracle(asset))
+    );
 }
 
 #[test]
