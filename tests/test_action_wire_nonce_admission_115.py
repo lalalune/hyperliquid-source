@@ -342,6 +342,32 @@ class NonceAdmission115(unittest.TestCase):
                 bad += 1
         self.assertGreater(bad, 0)
 
+
+    def test_admission_reads_its_words_exactly(self):
+        now = T.clock_ms(T.pack_date(2025, 100), 0, 0, T.DEFAULT)
+        ring = [now + 10, now + 20]
+        date = T.pack_date(2025, 100)
+        self.assertEqual(T.admit(ring, now + 15, None, date, 0, 0, 0, 0)[0], (T.TAG_OK, 1, 1))
+        for bad_ring, bad_nonce, bad_sec, bad_date, bad_secs, bad_nanos, bad_fa, bad_fb in [
+            ({now + 10: "x"}, now + 15, None, date, 0, 0, 0, 0),
+            (tuple(ring), now + 15, None, date, 0, 0, 0, 0),
+            ([float(now + 10)], now + 15, None, date, 0, 0, 0, 0),
+            (ring, True, None, date, 0, 0, 0, 0),
+            (ring, float(now + 15), None, date, 0, 0, 0, 0),
+            (ring, now + 15, ["tree", [now]], date, 0, 0, 0, 0),
+            (ring, now + 15, ("bogus", [now]), date, 0, 0, 0, 0),
+            (ring, now + 15, ("tree", [float(now)]), date, 0, 0, 0, 0),
+            (ring, now + 15, None, float(date), 0, 0, 0, 0),
+            (ring, now + 15, None, date, True, 0, 0, 0),
+            (ring, now + 15, None, date, 0, "0", 0, 0),
+            (ring, now + 15, None, date, 0, 0, "x", 0),
+            (ring, now + 15, None, date, 0, 0, 0, 0.0),
+        ]:
+            with self.assertRaises(ValueError):
+                T.admit(bad_ring, bad_nonce, bad_sec, bad_date, bad_secs, bad_nanos, bad_fa, bad_fb)
+        with self.assertRaises(ValueError):
+            T.clock_ms(date, 0, 1 << 32, T.DEFAULT)
+
     def test_small_proof_run(self):
         saved = (T.FRONT_CASES, T.FRONT_PATCH, T.LOOKUP_CASES, T.HASH_CASES, T.LOOKUP_PATCH)
         T.FRONT_CASES, T.FRONT_PATCH, T.LOOKUP_CASES, T.HASH_CASES, T.LOOKUP_PATCH = 60, 30, 60, 30, 30
