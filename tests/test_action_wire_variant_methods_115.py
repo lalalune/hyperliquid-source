@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +25,24 @@ class VariantMethods115Tests(unittest.TestCase):
             path.write_bytes(TARGET.read_bytes() + b'changed')
             with self.assertRaisesRegex(ValueError, 'wrong node #115 digest'):
                 load(path)
+
+
+
+class ActionWireVariantMethods115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_variant_methods_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.load(123)
+        with self.assertRaises(ValueError):
+            tool.load('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(tool.TARGET, 'ab')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
