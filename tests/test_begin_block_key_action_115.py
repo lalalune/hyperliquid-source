@@ -79,6 +79,30 @@ class BeginBlockKeyActionTests(unittest.TestCase):
         # cmp qword [rcx+0x10], 0 -> [rcx+0x18]
         self._rejects(self._patch(0x3693150 + 3, b'\x18'))
 
+    def test_pinned_tables_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x54c00ef] = '00'
+        with self.assertRaises(TypeError):
+            packet.CALL_SITES[0x54c0345] = packet.ACTION
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x648b990] = ('rewritten.rs', 1, 1)
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {True: 0x648b990}, True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': 1}])
+
+    def test_duplicate_action_extent_is_refused(self):
+        # An empty second FDE for the action contains no call site, so it
+        # used to pass while making the action's extent ambiguous.
+        fdes = list(self.fdes) + [{'start': packet.ACTION,
+                                   'end': packet.ACTION}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
