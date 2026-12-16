@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -140,3 +141,30 @@ class FieldAdapterByteArmTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class FieldAdapterByteArmStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'field_adapter_byte_arm_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.byte_arm(1, 0, 10)
+        with self.assertRaises(ValueError):
+            tool.byte_arm(True, True, 10)
+        with self.assertRaises(ValueError):
+            tool.byte_arm(False, 0, True)
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertTrue(tool.byte_arm(False, 0, 10)['flag_value'])
+        self.assertEqual(tool.byte_arm(True, 1, 97)['outcome'],
+                         'early_return_al_1')
+
