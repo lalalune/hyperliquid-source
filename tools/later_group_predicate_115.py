@@ -43,8 +43,12 @@ class LaterGroupPredicate:
         when group == 0; selector: callable(later_group_index) -> 0/1."""
         if type(group) is not int or group < 0:
             raise ValueError("group must be a non-negative index")
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries must be an exact list or tuple")
         self.count = _s32(_exact_int(count, "count"))
-        self.entries = list(entries)
+        # Pin the entry array: a mutable copy would let a caller
+        # rewrite a group after construction and change the outcome.
+        self.entries = tuple(entries)
         self.group = group & MASK32
         # r8d is read only on the group == 0 arm, so carry elem_index
         # untouched here and mask it there; masking eagerly crashed on
@@ -55,7 +59,15 @@ class LaterGroupPredicate:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        begin, end = self.entries[index]
+        entry = self.entries[index]
+        # An entry is the exact (begin, end) pair: unpacking alone
+        # would read a bytes/bytearray entry as its two byte values,
+        # a dict as its two keys, or a mutable list a caller can
+        # rewrite after construction, none of which is the pair
+        # shape the entry array carries.
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be an exact (begin, end) tuple")
+        begin, end = entry
         # Begin/end are qwords in the entry array: the native equality
         # test compares the stored 64-bit patterns, so bits above bit 63
         # in a Python representation cannot make an empty group nonempty.
@@ -80,7 +92,15 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                if not callable(self.selector):
+                    raise ValueError("selector must be callable")
+                # The oracle returns 0 or 1: read it exactly, so a
+                # truthy "false"/2/True/1.0 cannot decide against
+                # the element as if the selector had returned 1.
+                result = self.selector(nxt)
+                if type(result) is not int or result not in (0, 1):
+                    raise ValueError("selector must return exact 0 or 1")
+                if result == 1:
                     return 1
             nxt = _s32(nxt + 1)
         return 0
