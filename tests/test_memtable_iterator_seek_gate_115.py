@@ -212,6 +212,25 @@ def test_native_width_exactness():
     assert out[0] == "inner" and out[3] is None
 
 
+def test_table_null_spellings_and_missing_probe_word_refuse():
+    levels = [(1, True)] * 4
+    for bad_table in (False, 0, "", [], {}):
+        try:
+            seek_gate(bad_table, 0, 100, levels, {0: 0}, 0, 0, 0,
+                      0, 0, 0, True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("null-spelling table accepted")
+    for words in ({}, [], [0]):
+        try:
+            probe(words, 5, 1, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing probe word accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
