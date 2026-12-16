@@ -41,6 +41,15 @@ def _byte(value, name):
     return _exact(value, name, 0xFF)
 
 
+def _exact_trace(trace):
+    # A trace is the caller's exact list of event strings; a str/tuple/
+    # subclass spelling would crash on append after a release or a
+    # use-count bump already landed, so refuse it before any effect.
+    if type(trace) is not list:
+        raise ValueError("trace must be an exact list")
+    return trace
+
+
 def _dword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -106,6 +115,7 @@ class ControlBlock:
         self.destroyed = False
 
     def dispose(self, trace):
+        _exact_trace(trace)
         # _M_dispose order (NewInstance block): parent release, map tree,
         # names, libraries. The model records the order, not the contents.
         trace.append("dispose: release parent, destroy map, destroy names, "
@@ -113,6 +123,7 @@ class ControlBlock:
         self.disposed = True
 
     def destroy(self, trace):
+        _exact_trace(trace)
         trace.append("destroy: operator delete 0xd0")
         self.destroyed = True
 
@@ -131,6 +142,7 @@ class SharedPtr:
         0); False models the plain-addl path. The (1,1) fast path calls
         the vtable dispose slot then the destroy slot.
         """
+        _exact_trace(trace)
         # A null control block returns without reading the
         # selector byte at all (unread on that arm).
         if self.cb is None:
@@ -242,6 +254,8 @@ class ConfigOptions:
 
     def apply_override(self, offset, value):
         """Apply one post-ctor site override, by field offset."""
+        if type(offset) is not str:
+            raise ValueError("unknown ConfigOptions offset %r" % (offset,))
         if offset == "+0x00":
             self.set_flag(0, value)
         elif offset == "+0x01":
@@ -270,7 +284,14 @@ class ConfigOptions:
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
         shared_ptr (+0x48 control block), then dispose the delimiter
         string (+0x08). The raw env pointer is not released."""
-        trace = [] if trace is None else trace
+        trace = [] if trace is None else _exact_trace(trace)
+        # Validate the delimiter and registry shape before the
+        # release: a malformed delimiter otherwise raised only after
+        # the control block was already disposed and destroyed.
+        if type(self.delimiter) is not str:
+            raise ValueError("delimiter must be exact text")
+        if type(self.registry) is not SharedPtr:
+            raise ValueError("registry must be a SharedPtr")
         self.registry.release(trace)
         if len(self.delimiter) > 15:
             trace.append("dispose delimiter: heap buffer freed")
@@ -283,7 +304,7 @@ class ConfigOptions:
         (0x60d2820..0x60d290f): flags dword + flag byte, delimiter via the
         string copy helper, u32/u8/qword scalars, env pointer, registry
         shared_ptr with the use-count bump."""
-        trace = [] if trace is None else trace
+        trace = [] if trace is None else _exact_trace(trace)
         # Validate every copied field before the use-count bump.
         flags = self.flags()
         if type(self.delimiter) is not str:
@@ -332,7 +353,11 @@ def site_config(call_site):
 def bbtopen_gate(name_present, transform_present):
     """BlockBasedTable::Open constructs only when a stored prefix-extractor
     name exists and no transform is instantiated yet."""
-    return bool(name_present) and not bool(transform_present)
+    # Presence flags are exact bools: a text/list spelling must not
+    # alias present/absent through truthiness.
+    if type(name_present) is not bool or type(transform_present) is not bool:
+        raise ValueError("gate flags must be exact bools")
+    return name_present and not transform_present
 
 
 def persist_scalar30(db_options_220):
