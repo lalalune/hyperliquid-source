@@ -1,6 +1,7 @@
 """RE-011: node #115 evm-rpc field-identifier expecting byte identity (0x174c730, 0x17577e0)."""
 
 from __future__ import annotations
+import os
 
 import importlib.util
 import json
@@ -52,6 +53,33 @@ class EvmRpcFieldIdentifierExpectingIdentity115(unittest.TestCase):
 
     def test_negative_controls_are_rejected(self) -> None:
         self.assertEqual(self.mod.negative_controls(self.doc, self.blob, self.target), 5)
+
+
+
+class EvmRpcFieldIdentifierExpectingIdentity115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-011-node115-evm-rpc-field-identifier-expecting-identity', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.reloc_rows(_B(b'ab'), _B(b'ab'), _L([]))
+        with self.assertRaises(ValueError):
+            tool.summarize(_L([]))
+        self.assertEqual(len(tool.sha(b'x')), 64)
+        self.assertEqual(tool.reloc_rows(b'ab', b'ab', []), [])
+        self.assertEqual(tool.summarize([])['windows'], 0)
+
 
 
 if __name__ == "__main__":
