@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -154,6 +155,27 @@ class ActionWireErrorDisplay115(unittest.TestCase):
         self.assertTrue(PACKET.exists())
         for name, text in self.files.items():
             self.assertEqual((PACKET / name).read_text(), text, name)
+
+
+
+class ActionWireErrorDisplay115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_error_display_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.esc('ab')
+        with self.assertRaises(ValueError):
+            tool.payload_for(True, 0)
+        with self.assertRaises(ValueError):
+            tool.canon_ptr(object(), True)
+        self.assertEqual(tool.esc(b'a\x01'), 'a\\x01')
+        self.assertEqual(tool.payload_for(134, 0)[:4], b'\x0c\x05\xbf\xab')
+        self.assertEqual(tool.canon_ptr(object(), 123), 'V7b')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
