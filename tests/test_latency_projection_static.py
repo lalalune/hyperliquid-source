@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -94,3 +95,25 @@ class LatencyProjectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class LatencyProjectionStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'latency_projection_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.corrected_pair(True, 5)
+        with self.assertRaises(ValueError):
+            tool.corrected_pair(1.5, 0)
+        with self.assertRaises(ValueError):
+            tool.numeric_projection('ab', 1, 0)
+        self.assertEqual(tool.corrected_pair(-1, 500000000), (0, -500000000))
+        self.assertEqual(tool.numeric_projection(
+            {'divisor': 1e9, 'cap': 60.0, 'second_correction': -1000000000},
+            120, 0), {'observer_value': 60.0, 'record_value': 120.0})
+        tool._exact_tables()
