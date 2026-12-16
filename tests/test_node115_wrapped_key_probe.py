@@ -7,6 +7,7 @@ import mmap
 from pathlib import Path
 import re
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -268,6 +269,34 @@ class WrappedKeyProbeTests(unittest.TestCase):
                 handle.write(' ')
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
                 verifier.check_manifest(packet, root)
+
+
+
+class Node115WrappedKeyProbeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_wrapped_key_probe.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.demand('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.reg(True, 64, 0)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.check_semantics('ab')
+        with self.assertRaises(ValueError):
+            tool.validate_inputs([1, True], 0, 2, 1)
+        with self.assertRaises(ValueError):
+            tool.rule_model([1, 2], 0, True, 1)
+        with self.assertRaises(ValueError):
+            tool.render_walk('ab')
+        self.assertEqual(tool.reg(0, 64, 0), 'rax')
+        self.assertEqual(tool.rule_model([2, 4, 9], 0, 3, 4), (0, 1))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
