@@ -136,5 +136,39 @@ class RemainingEdgesTests(unittest.TestCase):
         self.assertNotEqual(bad, self.records)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasSet(set): pass
+        m = packet
+        for make in (lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sha('x'),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read(0, b'x', 1.0),
+                     lambda: m.fde_extents('x'),
+                     lambda: m.body_record(b'x', 0, 1, AliasStr('a'), {(0, 1)}),
+                     lambda: m.body_record(b'x', 0, 1, 'a', [(0, 1)]),
+                     lambda: m.body_record(b'x', 0, 1, 'a', {(True, 1)}),
+                     lambda: m.exports(b'x', AliasStr('advance')),
+                     lambda: m.disasm_rows(b'x', True, 1),
+                     lambda: m.store_census(b'x', 0, 1, bases=['rbx']),
+                     lambda: m.store_census(b'x', 0, 1, bases={AliasStr('rbx')}),
+                     lambda: m.access_census(b'x', 0, 1, [0x30]),
+                     lambda: m.access_census(b'x', 0, 1, {True}),
+                     lambda: m.access_census(b'x', 0, 1, {0x30}, bases=AliasSet({'rbx'})),
+                     lambda: m.byte_store_census(LyingBytes(b'x'), 0, 1),
+                     lambda: m.derive('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'ok')
+        self.assertEqual(len(m.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
