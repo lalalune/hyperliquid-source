@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 MessagePack string writer model
 (tools/msgpack_write_str_cf5d0_115.py, routine 0x57cf5d0,
 RE-001)."""
@@ -174,6 +175,39 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(buf.bytes(), b"\xa2ab")
         buf, out = run(bytearray(b"ab"))
         self.assertEqual(buf.bytes(), b"\xa2ab")
+
+
+class MsgpackWriteStrCf5d0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'msgpack_write_str_cf5d0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123)
+        with self.assertRaises(ValueError):
+            tool._bytes_like(_B(b"ab"), "x")
+        with self.assertRaises(ValueError):
+            tool.Buffer(capacity=4, contents=_B(b"ab"))
+        with self.assertRaises(ValueError):
+            tool.pinned_growth(True)
+        with self.assertRaises(ValueError):
+            tool.write_str(None, b"a", lambda length, additional: None)
+        buf = tool.Buffer(capacity=8)
+        with self.assertRaises(ValueError):
+            tool.write_str(buf, _B(b"hi"), tool.pinned_growth(buf))
+        with self.assertRaises(ValueError):
+            tool.write_str(buf, b"hi", True)
+        self.assertEqual(tool.header_bytes(0x20), b"\xd9\x20")
+        buf2 = tool.Buffer(capacity=8)
+        self.assertEqual(tool.write_str(buf2, b"hi", tool.pinned_growth(buf2)), (2, 0))
+        self.assertEqual(buf2.bytes(), b"\xa2hi")
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     unittest.main()
