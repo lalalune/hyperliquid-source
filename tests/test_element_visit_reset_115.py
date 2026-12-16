@@ -128,6 +128,34 @@ def main():
           element_visit_reset({0x00: 1, 0x08: limit + 0x1000, 0x10: limit + 0x1000}, lambda p: None) == [])
     check("skipped arm leaves stack unread", site2_call_arg(object(), empty_arm_byte=1) is None)
 
+    # Non-callable visit refuses before the field-0 store; the empty
+    # range never reads visit. Non-dict obj / store_byte refuse too.
+    obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1180}
+    try:
+        element_visit_reset(obj, None)
+        raise AssertionError("non-callable visit not raised")
+    except ValueError:
+        pass
+    check("non-callable visit leaves field 0", obj[0x00] == 7)
+    check("empty range leaves visit unread",
+          element_visit_reset({0x00: 1, 0x08: 0x1000, 0x10: 0x1000},
+                              None) == [])
+    for bad_obj in ([0, 0x1000, 0x1000], "obj", None):
+        try:
+            element_visit_reset(bad_obj, lambda p: None)
+            raise AssertionError("non-dict obj not raised")
+        except ValueError:
+            pass
+    check("non-dict obj raises", True)
+    try:
+        site1_call_arg(0x1000, store_byte=1)
+        raise AssertionError("non-callable store_byte not raised")
+    except ValueError:
+        pass
+    check("non-callable store_byte raises", True)
+    check("null site1 leaves store_byte unread",
+          site1_call_arg(0, store_byte=1) is None)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
