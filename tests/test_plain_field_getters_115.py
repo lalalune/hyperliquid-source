@@ -157,6 +157,32 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+def test_shapes_read_exactly():
+    class Alias(dict):
+        def __getitem__(self, key):
+            return {"fieldb30": 999}
+
+    # Dict-subclass / list shapes and a dict or multi-element out
+    # refuse with ValueError; a well-formed out stays untouched.
+    outer = _outer()
+    outer["field788"]["field30"] = Alias(fieldb30=-42)
+    out = ["untouched"]
+    for fn in (lambda: getter_a(outer, out),
+               lambda: getter_a(Alias(field788=_outer()["field788"]),
+                                out),
+               lambda: getter_f(["field788"], out),
+               lambda: getter_f(_outer(), {0: None}),
+               lambda: getter_f(_outer(), [None, None]),
+               lambda: getter_f(_outer(), [])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact shape accepted")
+    assert out == ["untouched"]
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -167,6 +193,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
+    test_shapes_read_exactly,
     test_packet_checks,
 ]
 
