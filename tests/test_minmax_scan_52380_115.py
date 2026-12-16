@@ -188,3 +188,29 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+
+def test_exact_holder_shapes():
+    class FakeNodes(dict):
+        def __getitem__(self, key):
+            return {"next": "root", "kind": 3, "nxt": None,
+                    "down": None, "a": 1, "b": 1, "flag": 0}
+
+    for bad in (FakeNodes(), ["root"], "nodes", None):
+        for fn in (lambda bad=bad: scan_list(bad, "root"),
+                   lambda bad=bad: walk_chain(bad, "h", "s")):
+            try:
+                fn()
+                raise AssertionError("fake nodes accepted: %r" % (bad,))
+            except ValueError:
+                pass
+    # A fake node record inside an exact holder is refused too.
+    for nodes, fn in (
+            ({"root": FakeNodes()}, lambda n: scan_list(n, "root")),
+            ({"h": [3, None, None]}, lambda n: walk_chain(n, "h", "s"))):
+        try:
+            fn(nodes)
+            raise AssertionError("fake node record accepted")
+        except ValueError:
+            pass
+    assert scan_list({"root": {"next": "root"}}, "root") is None
