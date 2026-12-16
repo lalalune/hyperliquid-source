@@ -129,3 +129,48 @@ def test_bool_count_half_is_rejected():
         except ValueError:
             continue
         raise AssertionError("bool count half was accepted")
+
+
+def test_bad_later_target_refused_before_any_decrement():
+    first = RefCounted("a", 2, 1)
+    holder = empty_holder()
+    holder["+0x28"] = first
+    holder["+0x08"] = RefCounted("c", 0, 0)
+    try:
+        teardown(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero-count later target accepted")
+    assert (first.low, first.high) == (2, 1)
+
+
+def test_missing_field_and_tuple_events_refused_without_mutation():
+    ref = RefCounted("a", 1, 1)
+    try:
+        teardown({"+0x28": ref, "+0x18": None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing field accepted")
+    assert (ref.low, ref.high) == (1, 1)
+    try:
+        release(ref, ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple events accepted")
+    assert (ref.low, ref.high) == (1, 1)
+
+
+def test_int_subclass_count_half_is_rejected():
+    class Lying(int):
+        def __and__(self, other):
+            return 1
+
+    try:
+        release(RefCounted("s", Lying(5), 1), [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass count half accepted")
