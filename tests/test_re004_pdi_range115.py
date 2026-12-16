@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -46,6 +47,29 @@ class PdiRangeEvidenceTests(unittest.TestCase):
         lines[10] = lines[10].replace("\tok\t", "\tadd\t", 1)
         with self.assertRaisesRegex(ValueError, "case mismatch"):
             subject.verify_cases("\n".join(lines) + "\n")
+
+
+
+class Re004PdiRange115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're004_pdi_range115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.evaluate(True, 2, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.evaluate(0, 2, 1.0, 0)
+        with self.assertRaises(ValueError):
+            tool._sha256("ab")
+        with self.assertRaises(ValueError):
+            tool.verify_cases(b"x")
+        with self.assertRaises(ValueError):
+            tool.verify(b"x", [])
+        self.assertEqual(tool.evaluate(0, 2, 3, 1), ("ok", "30001"))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
