@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 flag-gated range reverse and sum threshold
 model (tools/reversed_sum_threshold_532e0_115.py, routine 0x5d532e0,
 RE-001)."""
@@ -180,6 +181,29 @@ class TestCheck(unittest.TestCase):
         # The consumer tests the returned byte: 256 is byte 0.
         self.assertEqual(consumer_branch(256), "walk")
         self.assertEqual(consumer_branch(257), "allocate")
+
+
+
+class ReversedSumThreshold532e0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'reversed_sum_threshold_532e0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Holder("ab", 0)
+        with self.assertRaises(ValueError):
+            tool.reverse_in_place("ab")
+        with self.assertRaises(ValueError):
+            tool.check({})
+        with self.assertRaises(ValueError):
+            tool.consumer_branch("x")
+        self.assertEqual(tool.consumer_branch(True), "allocate")
+        elements, flag, result = tool.check(tool.Holder([(0, 0x8000), (0, 0x8000)], flag=1))
+        self.assertEqual((flag, result), (0, True))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
