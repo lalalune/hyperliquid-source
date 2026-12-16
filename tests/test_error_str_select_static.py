@@ -7,6 +7,7 @@ either RIP-relative message LEA, a selected rodata byte, the FDE extent or the
 publishing relocation must break analysis.
 """
 import hashlib
+import os
 import sys
 import tempfile
 import unittest
@@ -109,6 +110,35 @@ class ErrorStrSelect(unittest.TestCase):
         else:
             self.fail('publishing relocation not found')
         self._expect_fail(self.data, 'vtable relocation changed')
+
+
+
+class ErrorStrSelectStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'error_str_select_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        spec = {'parameters': {'length_factor': 3, 'xor_immediate': 1,
+                               'length_base': 14, 'zero_pointer': 111,
+                               'nonzero_pointer': 222}}
+        with self.assertRaises(ValueError):
+            tool.model(spec, True)
+        with self.assertRaises(ValueError):
+            tool.model(_D(spec), 0)
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.model(spec, 0), (111, 17))
+        self.assertEqual(tool.model(spec, 1), (222, 14))
+
 
 
 if __name__ == '__main__':
