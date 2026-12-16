@@ -7,6 +7,7 @@ in research/work-items/RE-001-configoptions-default-ctor-115/.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -274,3 +275,31 @@ else:
     check(False, "float registry ptr copy refused")
 
 print("%d tests passed" % N)
+
+
+
+class ConfigoptionsDefaultCtor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'configoptions_default_ctor_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.bbtopen_gate(1, 0)
+        with self.assertRaises(ValueError):
+            tool.bbtopen_gate(_S('x'), None)
+        with self.assertRaises(ValueError):
+            tool.Env(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.site_config(_S('0x5ffad84'))
+        self.assertTrue(tool.bbtopen_gate(True, False))
+        self.assertFalse(tool.bbtopen_gate(True, True))
+        self.assertEqual(tool.site_config('0x5ffad84').flags(),
+                         (0, 1, 1, 1, 0))
+
