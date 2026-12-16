@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -176,6 +177,36 @@ class HpackEncodeTests(unittest.TestCase):
             self.assertEqual(rows[name][-1].next, self.image.fde_ends[entry])
             body = self.image.blob[self.image.offset(entry):self.image.offset(entry) + self.image.fde_ends[entry] - entry]
             self.assertEqual(len(hashlib.sha256(body).hexdigest()), 64)
+
+
+
+class TransportHpackEncode115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_hpack_encode_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2)
+        with self.assertRaises(ValueError):
+            tool.varint_ref(True)
+        with self.assertRaises(ValueError):
+            tool.huffman_ref('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.string_ref('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.make_case(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.probe_selection(True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.write_tsv(123, 'ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.build(123)
+        self.assertEqual(tool.varint_ref(5), b'\x05')
+        self.assertEqual(tool.make_case('huffman', b'ab')['kind'], 'huffman')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
