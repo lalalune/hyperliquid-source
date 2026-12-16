@@ -8,7 +8,9 @@ tools/statisticsimpl_vtable_115.py and the evidence packet
 research/work-items/RE-001-statisticsimpl-vtable-115/.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -303,3 +305,30 @@ check(1 <= seed_a.state <= m.PARK_MILLER_MOD - 1,
       "thread seed is in range")
 
 print("%d checks passed" % CHECKS)
+
+
+
+class StatisticsimplVtable115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'statisticsimpl_vtable_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.bucket_index(True)
+        with self.assertRaises(ValueError):
+            tool.u64_to_f64(True)
+        with self.assertRaises(ValueError):
+            tool.cpu_shard_pick(True, True)
+        with self.assertRaises(ValueError):
+            tool._hash_bytes('ab', True)
+        with self.assertRaises(ValueError):
+            tool.HistogramRecord().record(True)
+        with self.assertRaises(ValueError):
+            tool.StatisticsImpl().get_ticker_count(True)
+        self.assertEqual(tool.bucket_index(5), 4)
+        self.assertEqual(tool.u64_to_f64(3), 3.0)
+        self.assertEqual(tool.StatisticsImpl().name(), 'BasicStatistics')
+        tool._exact_tables()
