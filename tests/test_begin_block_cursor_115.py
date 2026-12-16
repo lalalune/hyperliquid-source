@@ -75,6 +75,31 @@ class BeginBlockCursorTests(unittest.TestCase):
         # call 0x5582180 retargeted by one
         self._rejects(self._patch(0x54c0345 + 1, b'\x37'))
 
+    def test_pinned_tables_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x54bfe17] = '00'
+        with self.assertRaises(TypeError):
+            packet.CALLS[0x54c0345] = packet.BEGIN_BLOCK_A
+        with self.assertRaises(TypeError):
+            packet.FIELDS['pmn'] = 'rewritten'
+        self.assertIsNot(self.result['fields'], packet.FIELDS)
+        with self.assertRaises(ValueError):
+            packet.call_target(self.data, True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': 1}])
+
+    def test_duplicate_begin_block_extent_is_refused(self):
+        # An empty second FDE for begin_block A does not contain the loop,
+        # so it used to pass while making the function's extent ambiguous.
+        fdes = list(self.fdes) + [{'start': packet.BEGIN_BLOCK_A,
+                                   'end': packet.BEGIN_BLOCK_A}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
