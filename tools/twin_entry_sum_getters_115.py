@@ -37,10 +37,27 @@ def leaf_value(f10):
     return (_exact_qword(f10, "f10") + 62) & MASK
 
 
+def _entry_range(entries):
+    # The entry range is read exactly: a dict/str/generator spelling
+    # is not the [begin, end) range the getters walk.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    return entries
+
+
+def _entry(entry):
+    # A fake mapping could answer f10/e50 differently per read;
+    # only an exact dict models the plain-data entry.
+    if type(entry) is not dict:
+        raise ValueError("entry must be an exact dict")
+    return entry
+
+
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
-    for entry in entries:
+    for entry in _entry_range(entries):
+        _entry(entry)
         total = (total + leaf_value(entry["f10"])) & MASK
     return total
 
@@ -48,7 +65,8 @@ def getter_a(entries):
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
     total = 0
-    for entry in entries:
+    for entry in _entry_range(entries):
+        _entry(entry)
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
         total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
@@ -56,7 +74,19 @@ def getter_b(entries):
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    # Only the two modelled getters run here; any other callable
+    # could return a total neither getter computes.
+    if getter is not getter_a and getter is not getter_b:
+        raise ValueError("getter must be getter_a or getter_b")
+    if type(outer) is not dict:
+        raise ValueError("outer must be an exact dict")
+    member = outer["member788"]
+    if type(member) is not dict:
+        raise ValueError("member788 must be an exact dict")
+    sub = member["sub30"]
+    if type(sub) is not dict:
+        raise ValueError("sub30 must be an exact dict")
+    entries = sub["entries"]
     return 1, getter(entries)
 
 
