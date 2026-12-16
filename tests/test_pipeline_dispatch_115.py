@@ -191,7 +191,36 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+
+def test_obj_record_read_exactly():
+    # The obj record is an exact dict: a dict subclass overriding
+    # __contains__/__getitem__ could fabricate field 0x10 its
+    # underlying mapping does not hold, so it refuses before the
+    # flag read and before any scan/prologue call.
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 0x1000
+
+    class SubDict(dict):
+        pass
+
+    for bad_obj in (LyingDict(), SubDict({0x10: 0x1000}), [(0x10, 0x1000)], None):
+        calls = []
+        try:
+            dispatch(bad_obj, "ARG", 1,
+                     lambda obj: calls.append("scan"),
+                     lambda *a: calls.append("prologue"))
+            raise AssertionError("non-exact obj did not raise: %r" % (bad_obj,))
+        except ValueError:
+            pass
+        assert calls == []
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
+    test_obj_record_read_exactly()
