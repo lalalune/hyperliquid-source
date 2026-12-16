@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -141,6 +142,38 @@ class MergeDelegateTests(unittest.TestCase):
             self.fail('descriptor relocation not found')
         with self.assertRaises(ValueError):
             subject.analyze(bytes(b))
+
+
+
+class MergeDelegateStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'merge_delegate_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        data = bytearray(256)
+        data[:6] = b'\x7fELF\x02\x01'
+        tool.struct.pack_into('<Q', data, 40, 64)
+        tool.struct.pack_into('<HHH', data, 58, 64, 2, 1)
+        tool.struct.pack_into('<IIQQQQIIQQ', data, 64,
+                              0, 1, 0, 0x1000, 192, 16, 0, 0, 1, 0)
+        tool.struct.pack_into('<IIQQQQIIQQ', data, 128,
+                              0, 3, 0, 0, 208, 1, 0, 0, 1, 0)
+        data[192:194] = b'\x01\x02'
+        data = bytes(data)
+        with self.assertRaises(ValueError):
+            tool._pins(b'\x00' * 64, [('a', (1, b'x'))], 'r')
+        with self.assertRaises(ValueError):
+            tool.generate('x', 'y')
+        with self.assertRaises(ValueError):
+            tool._pin(data, 0x1000, bytearray(b'\x01\x02'), 'x')
+        with self.assertRaises(ValueError):
+            tool.read(data, 0x1000, True)
+        self.assertEqual(tool.read(data, 0x1000, 2), (192, b'\x01\x02'))
+        self.assertIsNone(tool._pin(data, 0x1000, b'\x01\x02', 'x'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
