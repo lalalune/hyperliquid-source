@@ -1,5 +1,6 @@
 import hashlib
 from pathlib import Path
+import os
 import sys
 import unittest
 from unittest import mock
@@ -56,6 +57,28 @@ class OwnerCaptureIdentityTests(unittest.TestCase):
         with mock.patch.object(Path, 'read_text', return_value=original.replace('0x840', '0x848')):
             with self.assertRaisesRegex(ValueError, 'projection changed'):
                 subject.analyze(self.data)
+
+
+
+class AbciOwnerCaptureIdentity115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_owner_capture_identity115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.file_bytes([], b'', True, 1)
+        tool.require(True, 'x')
+        self.assertEqual(tool.file_bytes(
+            [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}],
+            b'0123456789', 2, 3), (2, b'234'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
