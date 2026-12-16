@@ -161,6 +161,33 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+
+def test_exact_dict_spelling():
+    class LyingObj(dict):
+        def __contains__(self, k):
+            return True
+
+        def __getitem__(self, k):
+            return 999
+
+        def __setitem__(self, k, v):
+            pass
+
+    obj = LyingObj({0x70: 1, 0x18: 2})
+    for fn in (lambda: get_field70(obj), lambda: get_field18(obj),
+               lambda: raise_field70(obj, 12345)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying dict not refused")
+    assert dict(obj) == {0x70: 1, 0x18: 2}
+    plain = {0x70: 1}
+    raise_field70(plain, 5)
+    assert plain[0x70] == 5
+
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +208,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("exact dict spelling", test_exact_dict_spelling),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
