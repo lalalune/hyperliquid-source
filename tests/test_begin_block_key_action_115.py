@@ -35,6 +35,24 @@ class BeginBlockKeyActionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_bind_and_location_read_inputs_exactly(self):
+        float_fdes = [dict(f, end=float(f['end'])) for f in self.fdes]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, float_fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        # A float va aliases the pinned integer Location address in a
+        # dict lookup; exact operands refuse it before any read.
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {0x648b990: 0x648b990},
+                            float(0x648b990))
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {0x648b990: float(0x648b990)},
+                            0x648b990)
+        for table in (packet.FIXED, packet.CALL_SITES, packet.LOCATIONS):
+            with self.assertRaises(TypeError):
+                table[0] = 'x'
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
