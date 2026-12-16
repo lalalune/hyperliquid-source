@@ -347,5 +347,94 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.parse_lsda(data, secs, fde)
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused, not credited or leaked."""
+
+    @staticmethod
+    def captures_stream(neg_state_at=None):
+        raw = bytearray()
+        raw += b'\x49\x8d\x87' + struct.pack('<i', 0x40)
+        raw += b'\x4c\x89\xbc\x24' + struct.pack('<i', 0x100)
+        raw += b'\x48\x89\x84\x24' + struct.pack('<i', 0x108)
+        for i in range(72):
+            state = -16 if neg_state_at == i else 0x48 + i * 8
+            raw += b'\x49\x8d\x87' + struct.pack('<i', state)
+            raw += b'\x48\x89\x84\x24' + struct.pack('<i', 0x100 + (i + 2) * 8)
+        return bytes(raw)
+
+    def test_negative_capture_state_displacement_refused(self):
+        rows = subject.parse_captures(self.captures_stream())
+        self.assertEqual(len(rows), 74)
+        with self.assertRaises(ValueError):
+            subject.parse_captures(self.captures_stream(neg_state_at=3))
+
+    def test_short_instruction_reads_refused(self):
+        with self.assertRaises(ValueError):
+            subject.direct_transfer(lambda a, n: b'', 0x1000)
+        with self.assertRaises(ValueError):
+            subject.direct_transfer(lambda a, n: b'\xe8\x01\x02'[:n], 0x1000)
+        with self.assertRaises(ValueError):
+            subject.rip_target(lambda a, n: b'\x48\x8d\x0d\x01'[:n], 0x1000, b'\x48\x8d\x0d')
+        with self.assertRaises(ValueError):
+            subject.immediate(lambda a, n: b'\x48\x8b\x44\x24'[:n], 0x1000, b'\x48\x8b\x44\x24', '<I')
+        with self.assertRaises(ValueError):
+            subject.queue_geometry(lambda a, n: b'\x48\x8d\x04'[:n], 7, 320)
+
+    def test_malformed_section_records_refused(self):
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 10, 'offset': 0, 'size': 64}
+        self.assertEqual(subject.mapping([sec], 12, 4, True)[1], 2)
+        with self.assertRaises(ValueError):
+            subject.mapping([dict(sec, flags='6')], 12, 4)
+        with self.assertRaises(ValueError):
+            subject.mapping([{k: v for k, v in sec.items() if k != 'size'}], 12, 4)
+        negative = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0, 'offset': -4, 'size': 64}
+        with self.assertRaises(ValueError):
+            subject.read_va(bytes(range(8)), [negative], 0, 12)
+
+    def test_malformed_fde_records_refused(self):
+        sec = {'name': '.gcc_except_table', 'type': 1, 'flags': 2, 'address': 0, 'offset': 0, 'size': 64}
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(bytes(64), [sec], {'start': 0, 'end': 16, 'lsda': 'x'})
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(bytes(64), [sec], {'start': 0, 'end': 16})
+        with self.assertRaises(ValueError):
+            subject.ensure_no_fde_overlap({'start': 10, 'end': True}, [{'start': 0, 'end': 5}])
+
+    def test_bool_and_float_aliasing_refused(self):
+        self.assertEqual(subject.map_copy(0x108, 0x100, 0x200, 16, 8), 0x208)
+        with self.assertRaises(ValueError):
+            subject.map_copy(True, 0, 100, 16, 8)
+        with self.assertRaises(ValueError):
+            subject.work_queue_geometry(True, 40, 80)
+        with self.assertRaises(ValueError):
+            subject.work_queue_geometry(7, 40.0, 320)
+        rows = [(0, 0x1000, 0x1010, 0x1005, 1, b'')]
+        with self.assertRaises(ValueError):
+            subject.callsite_witness(rows, 0x1004, True)
+        with self.assertRaises(ValueError):
+            subject.callsite_witness([(0,)], 0x1004, 5)
+        data = struct.pack('<QQq', 1, 8, 0x5678)
+        sec = {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0, 'offset': 0, 'size': len(data)}
+        with self.assertRaises(ValueError):
+            subject.relative_relocations(data, [sec], [True])
+
+    def test_projection_field_records_refused(self):
+        fields = {'apply_callback_body_stack': 0x180, 'apply_callback_input_stack': 0x100,
+                  'apply_wrapper_owner_stack': 0x90, 'apply_dispatch_input_stack': 0x50,
+                  'apply_callback_owner_pointer': 0x18, 'callback_owner_slot': 0x18,
+                  'apply_callback_body_adjustment': 0x58, 'callback_owner_body': 0x58,
+                  'apply_wrapper_owner_input': 0x80, 'gate_compact_pointer_slot': 0xB0}
+        context = {'existing_owner_context': 0xA0, 'existing_context_state_slot': 0x10,
+                   'existing_owner_input': 0x40}
+        self.assertEqual(subject.check_apply_projection(fields, context), (0x80, 0x40, 0xB0))
+        with self.assertRaises(ValueError):
+            subject.check_apply_projection({}, context)
+        forged = dict(fields, apply_callback_owner_pointer=True, callback_owner_slot=1)
+        with self.assertRaises(ValueError):
+            subject.check_apply_projection(forged, context)
+        with self.assertRaises(ValueError):
+            subject.check_write_capture({})
+
+
 if __name__ == '__main__':
     unittest.main()

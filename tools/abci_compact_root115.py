@@ -197,9 +197,51 @@ def verify_digest(data, expected=TARGET):
         raise ValueError('artifact SHA-256 mismatch')
 
 
+def _exact_int(value, context):
+    if type(value) is not int:
+        raise ValueError(f'{context} must be an exact int')
+    return value
+
+
+def _section_record(sec):
+    if type(sec) is not dict:
+        raise ValueError('section record must be an exact object')
+    for key in ('type', 'flags', 'address', 'offset', 'size'):
+        if key not in sec:
+            raise ValueError('section record is missing a field')
+        _exact_int(sec[key], f'section {key}')
+    if sec['address'] < 0 or sec['offset'] < 0 or sec['size'] < 0:
+        raise ValueError('section record has a negative field')
+    return sec
+
+
+def _fde_extent(fde):
+    if type(fde) is not dict:
+        raise ValueError('FDE record must be an exact object')
+    for key in ('start', 'end'):
+        if key not in fde:
+            raise ValueError('FDE record is missing a field')
+        _exact_int(fde[key], f'FDE {key}')
+    return fde
+
+
+def _field(fields, name):
+    if type(fields) is not dict or name not in fields:
+        raise ValueError(f'missing field record: {name}')
+    return _exact_int(fields[name], name)
+
+
+def _read_exact(read, address, length):
+    raw = read(address, length)
+    if type(raw) is not bytes or len(raw) != length:
+        raise ValueError('short or malformed instruction read')
+    return raw
+
+
 def mapping(secs, address, length, executable=False):
     if type(address) is not int or type(length) is not int or address < 0 or length <= 0:
         raise ValueError('invalid file mapping request')
+    secs = [_section_record(s) for s in secs]
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= address and address + length <= s['address'] + s['size']]
@@ -210,14 +252,16 @@ def mapping(secs, address, length, executable=False):
 
 
 def ensure_no_fde_overlap(fde, all_fdes):
+    _fde_extent(fde)
     for other in all_fdes:
+        _fde_extent(other)
         if other is not fde and fde['start'] < other['end'] and other['start'] < fde['end']:
             raise ValueError('selected unwind range overlaps another FDE')
 
 
 def read_va(data, secs, address, length, executable=False):
     _, off = mapping(secs, address, length, executable)
-    if off + length > len(data):
+    if off < 0 or off + length > len(data):
         raise ValueError('mapping extends beyond file')
     return data[off:off + length]
 
@@ -230,18 +274,18 @@ def require_bytes(read, addr, expected):
 
 
 def direct_transfer(read, addr):
-    op = read(addr, 1)[0]
+    op = _read_exact(read, addr, 1)[0]
     names = {0x70: 'jo', 0x71: 'jno', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
              0x79: 'jns', 0x7c: 'jl', 0x7d: 'jge', 0x7e: 'jle', 0x7f: 'jg'}
     if op in (0xe8, 0xe9):
-        raw = read(addr, 5)
+        raw = _read_exact(read, addr, 5)
         return ('call' if op == 0xe8 else 'jmp', addr + 5 + struct.unpack_from('<i', raw, 1)[0], raw)
     if op in names:
-        raw = read(addr, 2)
+        raw = _read_exact(read, addr, 2)
         return names[op], addr + 2 + struct.unpack_from('<b', raw, 1)[0], raw
     if op == 0x0f:
-        raw = read(addr, 6)
+        raw = _read_exact(read, addr, 6)
         if raw[1] - 0x10 in names:
             return names[raw[1] - 0x10], addr + 6 + struct.unpack_from('<i', raw, 2)[0], raw
     raise ValueError('unsupported direct transfer')
@@ -255,6 +299,9 @@ def checked_transfer(read, site, expected_op, expected_target):
 
 
 def relative_relocations(data, secs, wanted):
+    secs = [_section_record(s) for s in secs]
+    if any(type(s.get('name')) is not str for s in secs):
+        raise ValueError('section record name must be an exact string')
     candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(candidates) != 1 or candidates[0]['size'] % 24:
         raise ValueError('invalid relocation section')
@@ -262,7 +309,7 @@ def relative_relocations(data, secs, wanted):
     raw = data[sec['offset']:sec['offset'] + sec['size']]
     if len(raw) != sec['size']:
         raise ValueError('truncated relocation section')
-    wanted = set(wanted)
+    wanted = {_exact_int(slot, 'relocation slot') for slot in wanted}
     found = {}
     for i, (slot, info, addend) in enumerate(struct.iter_unpack('<QQq', raw)):
         if slot in wanted:
@@ -280,9 +327,11 @@ def parse_captures(raw, start=0x4e34d06):
         raise ValueError('invalid first capture')
     if raw[7:11] != b'\x4c\x89\xbc\x24' or raw[15:19] != b'\x48\x89\x84\x24':
         raise ValueError('invalid initial stores')
-    first_state = struct.unpack_from('<I', raw, 3)[0]
-    base = struct.unpack_from('<I', raw, 11)[0]
-    first_slot = struct.unpack_from('<I', raw, 19)[0]
+    first_state = struct.unpack_from('<i', raw, 3)[0]
+    base = struct.unpack_from('<i', raw, 11)[0]
+    first_slot = struct.unpack_from('<i', raw, 19)[0]
+    if base < 0 or first_state < 0:
+        raise ValueError('negative capture displacement')
     if first_slot != base + 8:
         raise ValueError('discontinuous initial captures')
     rows = [(0, start + 7, base, 0), (1, start, first_slot, first_state)]
@@ -290,8 +339,10 @@ def parse_captures(raw, start=0x4e34d06):
     while pos < len(raw):
         if pos + 15 > len(raw) or raw[pos:pos + 3] != b'\x49\x8d\x87' or raw[pos + 7:pos + 11] != b'\x48\x89\x84\x24':
             raise ValueError('unsupported capture instruction')
-        state = struct.unpack_from('<I', raw, pos + 3)[0]
-        stack = struct.unpack_from('<I', raw, pos + 11)[0]
+        state = struct.unpack_from('<i', raw, pos + 3)[0]
+        stack = struct.unpack_from('<i', raw, pos + 11)[0]
+        if state < 0:
+            raise ValueError('negative capture displacement')
         if stack != base + len(rows) * 8:
             raise ValueError('capture stack slots not contiguous')
         rows.append((len(rows), start + pos, stack, state))
@@ -324,8 +375,14 @@ def parse_descriptor_stores(raw, start=0x4e35173):
 
 def parse_lsda(data, secs, fde):
     """Read selected call-site records, without interpreting their action tables."""
+    _fde_extent(fde)
+    if 'lsda' not in fde or not (fde['lsda'] is None or type(fde['lsda']) is int):
+        raise ValueError('FDE lsda must be None or an exact int')
     if fde['lsda'] is None:
         return []
+    secs = [_section_record(s) for s in secs]
+    if any(type(s.get('name')) is not str for s in secs):
+        raise ValueError('section record name must be an exact string')
     matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
     if len(matches) != 1:
         raise ValueError('missing exception section')
@@ -364,8 +421,15 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(rows, site, length):
+    _exact_int(site, 'call site')
+    _exact_int(length, 'call length')
     if length <= 0:
         raise ValueError('invalid call length')
+    for r in rows:
+        if type(r) is not tuple or len(r) < 3:
+            raise ValueError('call-site record must be an exact tuple')
+        _exact_int(r[1], 'call-site start')
+        _exact_int(r[2], 'call-site end')
     partial = [r for r in rows if site < r[2] and r[1] < site + length
                and not (r[1] <= site and site + length <= r[2])]
     if partial:
@@ -377,6 +441,9 @@ def callsite_witness(rows, site, length):
 
 
 def map_copy(position, source, destination, size, width):
+    for value, context in ((position, 'position'), (source, 'source'),
+                           (destination, 'destination'), (size, 'size'), (width, 'width')):
+        _exact_int(value, context)
     if min(position, source, destination) < 0 or size < 0 or width <= 0 or position < source or position + width > source + size:
         raise ValueError('tracked bytes outside copy')
     return destination + position - source
@@ -430,7 +497,7 @@ def validate_historical(data):
 
 
 def rip_target(read, site, opcode):
-    raw = read(site, len(opcode) + 4)
+    raw = _read_exact(read, site, len(opcode) + 4)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
     return site + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0], raw
@@ -438,7 +505,7 @@ def rip_target(read, site, opcode):
 
 def immediate(read, site, opcode, fmt):
     count = struct.calcsize(fmt)
-    raw = read(site, len(opcode) + count)
+    raw = _read_exact(read, site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected immediate encoding')
     return struct.unpack_from(fmt, raw, len(opcode))[0], raw
@@ -448,30 +515,30 @@ def selected_copies(read):
     """Decode matching fixed-register load/store pairs on the selected return arm."""
     specs = [
         # label, width, load VA/prefix/format, store VA/prefix/format
-        ('gate_height_chunk', 16, 0x4fc37e2, '660f109424', '<I', 0x4fc37eb, '660f295424', '<B'),
-        ('gate_mix_first', 16, 0x4fc37b0, '0f108424', '<I', 0x4fc37b8, '0f298424', '<I'),
-        ('gate_mix_second', 16, 0x4fc37a0, '0f108424', '<I', 0x4fc37a8, '0f298424', '<I'),
-        ('gate_out_height_chunk', 16, 0x4fc3c64, '0f285c24', '<B', 0x4fc3c69, '0f115b', '<B'),
-        ('gate_out_mix_first', 16, 0x4fc3c49, '0f288424', '<I', 0x4fc3c51, '0f1143', '<B'),
-        ('gate_out_mix_second', 16, 0x4fc3c3d, '0f288424', '<I', 0x4fc3c45, '0f1143', '<B'),
-        ('wrapper_out_height_chunk', 16, 0x5647c30, '0f109c24', '<I', 0x5647c38, '410f115f', '<B'),
-        ('wrapper_out_mix_first', 16, 0x5647c0b, '0f108424', '<I', 0x5647c13, '410f1147', '<B'),
-        ('wrapper_out_mix_second', 16, 0x5647bfe, '0f108424', '<I', 0x5647c06, '410f1147', '<B'),
-        ('callback_height_chunk', 16, 0x5a344f4, '0f109c24', '<I', 0x5a344fc, '0f295c24', '<B'),
-        ('callback_mix_first', 16, 0x5a344ca, '0f108424', '<I', 0x5a344d2, '0f298424', '<I'),
-        ('callback_mix_second', 16, 0x5a344ba, '0f108424', '<I', 0x5a344c2, '0f298424', '<I'),
-        ('record_height', 8, 0x5a34520, '488b4424', '<B', 0x5a34547, '48898424', '<I'),
-        ('record_mix_first', 16, 0x5a34525, '0f288424', '<I', 0x5a3452d, '0f118424', '<I'),
-        ('record_mix_second', 16, 0x5a34535, '660f288424', '<I', 0x5a3453e, '660f118424', '<I'),
-        ('write_callback_first', 16, 0x5a34f43, '660f108424', '<I', 0x5a34f5b, '660f294424', '<B'),
-        ('write_callback_second', 16, 0x5a34f4c, '660f108c24', '<I', 0x5a34f55, '660f294c24', '<B'),
-        ('write_callback_last', 8, 0x5a34f36, '488b8424', '<I', 0x5a34f3e, '48894424', '<B'),
-        ('write_stage_first', 16, 0x4fcbe7b, '660f1007', 'zero', 0x4fcbe8a, '660f294424', '<B'),
-        ('write_stage_second', 16, 0x4fcbe7f, '660f104f', '<B', 0x4fcbe84, '660f294c24', '<B'),
-        ('write_stage_last', 8, 0x4fcbe72, '488b47', '<B', 0x4fcbe76, '48894424', '<B'),
-        ('write_store_first', 16, 0x4fcc081, '660f284424', '<B', 0x4fcc092, '660f1145', '<B'),
-        ('write_store_second', 16, 0x4fcc087, '660f284c24', '<B', 0x4fcc08d, '660f114d', '<B'),
-        ('write_store_last', 8, 0x4fcc078, '488b4424', '<B', 0x4fcc07d, '488945', '<B'),
+        ('gate_height_chunk', 16, 0x4fc37e2, '660f109424', '<i', 0x4fc37eb, '660f295424', '<b'),
+        ('gate_mix_first', 16, 0x4fc37b0, '0f108424', '<i', 0x4fc37b8, '0f298424', '<i'),
+        ('gate_mix_second', 16, 0x4fc37a0, '0f108424', '<i', 0x4fc37a8, '0f298424', '<i'),
+        ('gate_out_height_chunk', 16, 0x4fc3c64, '0f285c24', '<b', 0x4fc3c69, '0f115b', '<b'),
+        ('gate_out_mix_first', 16, 0x4fc3c49, '0f288424', '<i', 0x4fc3c51, '0f1143', '<b'),
+        ('gate_out_mix_second', 16, 0x4fc3c3d, '0f288424', '<i', 0x4fc3c45, '0f1143', '<b'),
+        ('wrapper_out_height_chunk', 16, 0x5647c30, '0f109c24', '<i', 0x5647c38, '410f115f', '<b'),
+        ('wrapper_out_mix_first', 16, 0x5647c0b, '0f108424', '<i', 0x5647c13, '410f1147', '<b'),
+        ('wrapper_out_mix_second', 16, 0x5647bfe, '0f108424', '<i', 0x5647c06, '410f1147', '<b'),
+        ('callback_height_chunk', 16, 0x5a344f4, '0f109c24', '<i', 0x5a344fc, '0f295c24', '<b'),
+        ('callback_mix_first', 16, 0x5a344ca, '0f108424', '<i', 0x5a344d2, '0f298424', '<i'),
+        ('callback_mix_second', 16, 0x5a344ba, '0f108424', '<i', 0x5a344c2, '0f298424', '<i'),
+        ('record_height', 8, 0x5a34520, '488b4424', '<b', 0x5a34547, '48898424', '<i'),
+        ('record_mix_first', 16, 0x5a34525, '0f288424', '<i', 0x5a3452d, '0f118424', '<i'),
+        ('record_mix_second', 16, 0x5a34535, '660f288424', '<i', 0x5a3453e, '660f118424', '<i'),
+        ('write_callback_first', 16, 0x5a34f43, '660f108424', '<i', 0x5a34f5b, '660f294424', '<b'),
+        ('write_callback_second', 16, 0x5a34f4c, '660f108c24', '<i', 0x5a34f55, '660f294c24', '<b'),
+        ('write_callback_last', 8, 0x5a34f36, '488b8424', '<i', 0x5a34f3e, '48894424', '<b'),
+        ('write_stage_first', 16, 0x4fcbe7b, '660f1007', 'zero', 0x4fcbe8a, '660f294424', '<b'),
+        ('write_stage_second', 16, 0x4fcbe7f, '660f104f', '<b', 0x4fcbe84, '660f294c24', '<b'),
+        ('write_stage_last', 8, 0x4fcbe72, '488b47', '<b', 0x4fcbe76, '48894424', '<b'),
+        ('write_store_first', 16, 0x4fcc081, '660f284424', '<b', 0x4fcc092, '660f1145', '<b'),
+        ('write_store_second', 16, 0x4fcc087, '660f284c24', '<b', 0x4fcc08d, '660f114d', '<b'),
+        ('write_store_last', 8, 0x4fcc078, '488b4424', '<b', 0x4fcc07d, '488945', '<b'),
     ]
     result = {}
     for name, width, load, load_op, load_fmt, store, store_op, store_fmt in specs:
@@ -486,6 +553,12 @@ def selected_copies(read):
 
 def track_projection(copies, gate_base, wrapper_base, callback_base, result_offset, width, suffix):
     """Join a result slice through three return copies to the 40-byte queue input."""
+    for value, context in ((gate_base, 'gate_base'), (wrapper_base, 'wrapper_base'),
+                           (callback_base, 'callback_base'), (result_offset, 'result_offset'),
+                           (width, 'width')):
+        _exact_int(value, context)
+    if type(copies) is not dict:
+        raise ValueError('copy records must be an exact object')
     position = gate_base + result_offset
     for name in ('gate_' + suffix, 'gate_out_' + suffix):
         source, destination, size = copies[name][:3]
@@ -506,7 +579,9 @@ def track_projection(copies, gate_base, wrapper_base, callback_base, result_offs
 
 
 def queue_geometry(read, mask, block_group_offset):
-    lea, store = read(0x581a680, 4), read(0x581a688, 5)
+    _exact_int(mask, 'queue index mask')
+    _exact_int(block_group_offset, 'queue block group offset')
+    lea, store = _read_exact(read, 0x581a680, 4), _read_exact(read, 0x581a688, 5)
     if lea[:3] != bytes.fromhex('488d04') or lea[3] & 0x3f != 0x1b:
         raise ValueError('queue index multiplication differs')
     if store[:3] != bytes.fromhex('48894c') or store[3] & 0x3f != 0x02:
@@ -520,25 +595,32 @@ def queue_geometry(read, mask, block_group_offset):
 
 
 def work_queue_geometry(mask, stride, group_offset):
+    _exact_int(mask, 'work queue index mask')
+    _exact_int(stride, 'work queue record stride')
+    _exact_int(group_offset, 'work queue group offset')
     if mask < 0 or stride <= 0 or (mask + 1) * stride != group_offset:
         raise ValueError('work queue record geometry differs')
     return mask + 1, stride
 
 
 def check_apply_projection(fields, context):
-    callback_input = fields['apply_callback_body_stack'] - fields['apply_callback_input_stack']
-    forwarded_input = fields['apply_wrapper_owner_stack'] - fields['apply_dispatch_input_stack']
-    state_slot = context['existing_owner_context'] + context['existing_context_state_slot']
-    if not (fields['apply_callback_owner_pointer'] == fields['callback_owner_slot']
-            and fields['apply_callback_body_adjustment'] == fields['callback_owner_body']
-            and callback_input == fields['apply_wrapper_owner_input']
-            and forwarded_input == context['existing_owner_input']
-            and state_slot == fields['gate_compact_pointer_slot']):
+    callback_input = _field(fields, 'apply_callback_body_stack') - _field(fields, 'apply_callback_input_stack')
+    forwarded_input = _field(fields, 'apply_wrapper_owner_stack') - _field(fields, 'apply_dispatch_input_stack')
+    state_slot = _field(context, 'existing_owner_context') + _field(context, 'existing_context_state_slot')
+    if not (_field(fields, 'apply_callback_owner_pointer') == _field(fields, 'callback_owner_slot')
+            and _field(fields, 'apply_callback_body_adjustment') == _field(fields, 'callback_owner_body')
+            and callback_input == _field(fields, 'apply_wrapper_owner_input')
+            and forwarded_input == _field(context, 'existing_owner_input')
+            and state_slot == _field(fields, 'gate_compact_pointer_slot')):
         raise ValueError('owner and block context projection does not join')
     return callback_input, forwarded_input, state_slot
 
 
 def check_write_projection(copies, result_stack, callback_input_stack):
+    _exact_int(result_stack, 'result_stack')
+    _exact_int(callback_input_stack, 'callback_input_stack')
+    if type(copies) is not dict:
+        raise ValueError('copy records must be an exact object')
     rows = []
     for name, offset, width in [('first', 0, 16), ('second', 16, 16), ('last', 32, 8)]:
         position = result_stack + offset
@@ -554,30 +636,30 @@ def check_write_projection(copies, result_stack, callback_input_stack):
 
 
 def check_write_capture(fields):
-    closure_offset = map_copy(fields['constructor_write_capture_stack'],
-                              fields['constructor_copy_source_stack'], 0,
-                              fields['constructor_copy_length'], 8)
-    input_offset = fields['callback_write_body_stack'] - fields['callback_write_input_stack']
-    if not (fields['constructor_write_arg_save'] == fields['constructor_write_arg_load']
-            and closure_offset == fields['callback_write_owner_slot']
-            and input_offset == fields['write_owner_body_input']):
+    closure_offset = map_copy(_field(fields, 'constructor_write_capture_stack'),
+                              _field(fields, 'constructor_copy_source_stack'), 0,
+                              _field(fields, 'constructor_copy_length'), 8)
+    input_offset = _field(fields, 'callback_write_body_stack') - _field(fields, 'callback_write_input_stack')
+    if not (_field(fields, 'constructor_write_arg_save') == _field(fields, 'constructor_write_arg_load')
+            and closure_offset == _field(fields, 'callback_write_owner_slot')
+            and input_offset == _field(fields, 'write_owner_body_input')):
         raise ValueError('second owner capture does not reach write input')
     return closure_offset, input_offset
 
 
 def project_parent_owner(fields):
-    if fields['parent_return_saved_stack'] != fields['parent_return_load_stack']:
+    if _field(fields, 'parent_return_saved_stack') != _field(fields, 'parent_return_load_stack'):
         raise ValueError('parent saved return slot does not join')
-    position = fields['parent_pointer_stage_stack']
+    position = _field(fields, 'parent_pointer_stage_stack')
     rows = []
     for i in range(1, 5):
-        source = fields['parent_copy_source_' + str(i)]
-        destination = fields['parent_copy_destination_' + str(i)]
-        size = fields['parent_copy_size_' + str(i)]
+        source = _field(fields, 'parent_copy_source_' + str(i))
+        destination = _field(fields, 'parent_copy_destination_' + str(i))
+        size = _field(fields, 'parent_copy_size_' + str(i))
         result = map_copy(position, source, destination, size, 8)
         rows.append((i, position, source, destination, size, result))
         position = result
-    if position != fields['parent_owner_slot']:
+    if position != _field(fields, 'parent_owner_slot'):
         raise ValueError('parent copy chain does not reach owner slot')
     return rows
 
