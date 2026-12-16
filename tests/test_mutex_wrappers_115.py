@@ -10,7 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from mutex_wrappers_115 import (  # noqa: E402
-    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, unlock,
+    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, run_wrapper,
+    unlock,
 )
 
 CHECKS = []
@@ -82,6 +83,30 @@ def main():
         except ValueError:
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+    # An int subclass can spell the pointer through its own __and__:
+    # a nonzero pointer masking to zero was refused as null, and a
+    # null pointer masking to nonzero was passed through.
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    for bad_mutex in (MaskToZero(0x1000), MaskToOne(0)):
+        try:
+            lock(bad_mutex, 0)
+            check("int-subclass mutex %r refused" % (bad_mutex,), False)
+        except ValueError:
+            check("int-subclass mutex %r refused" % (bad_mutex,), True)
+    # An unhashable op refused cleanly instead of crashing in the
+    # OPS membership test.
+    try:
+        run_wrapper(["lock"], "m", 0, "")
+        check("unhashable op refused", False)
+    except ValueError:
+        check("unhashable op refused", True)
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
