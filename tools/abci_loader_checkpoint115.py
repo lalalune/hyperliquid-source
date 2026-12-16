@@ -251,8 +251,9 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name, typ=None):
-    matches = [s for s in secs if s['name'] == name and s['type'] != 8]
-    if len(matches) != 1 or (typ is not None and matches[0]['type'] != typ):
+    matches = [s for s in secs if s['name'] == name]
+    if len(matches) != 1 or matches[0]['type'] == 8 \
+            or (typ is not None and matches[0]['type'] != typ):
         raise ValueError('missing, duplicate or invalid section ' + name)
     return matches[0]
 
@@ -260,6 +261,25 @@ def unique_section(secs, name, typ=None):
 def relative_relocations(data, sec, wanted):
     if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('malformed ELF64 relocation section')
+    # A second relocation table must not shadow a selected slot: the
+    # loader would apply both records, not just the .rela.dyn one.
+    names = {sec['name']}
+    for other in sections(data):
+        if other['type'] != 4:
+            continue
+        if (other['name'] == sec['name'] and other['offset'] == sec['offset']
+                and other['size'] == sec['size']):
+            continue
+        if other['name'] in names:
+            raise ValueError('duplicate relocation section: ' + other['name'])
+        names.add(other['name'])
+        if other['size'] % 24 or other['offset'] < 0 \
+                or other['offset'] + other['size'] > len(data):
+            raise ValueError('malformed relocation section: ' + other['name'])
+        for pos in range(other['offset'], other['offset'] + other['size'], 24):
+            slot, info, addend = struct.unpack_from('<QQq', data, pos)
+            if slot in wanted:
+                raise ValueError('selected relocation shadowed by ' + other['name'])
     found = {}
     for pos in range(sec['offset'], sec['offset'] + sec['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
