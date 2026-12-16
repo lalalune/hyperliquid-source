@@ -1,5 +1,6 @@
 """Node #115 shared value observer: who sets and who reads the x50 flag. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -118,6 +119,28 @@ class AbciStepObserverX50Tests(unittest.TestCase):
         pad = self._pad(7)
         disp = packet.VTABLE - (pad + 7)
         self._rejects(self._patch(pad, b'\x48\x8d\x05' + struct.pack('<i', disp)))
+
+
+
+class AbciStepObserverX50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_step_observer_x50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.writes_r15('ab')
+        with self.assertRaises(ValueError):
+            tool.frame([{'start': 0, 'end': 10}], True)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.writes_r15(b'\x49\x89'), [])
+        self.assertEqual(tool.frame([{'start': 0, 'end': 10}], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
