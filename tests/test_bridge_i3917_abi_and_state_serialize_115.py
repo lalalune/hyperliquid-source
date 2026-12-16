@@ -1,6 +1,7 @@
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -71,6 +72,29 @@ class TestBridgeI3917AbiAndStateSerialize115(unittest.TestCase):
         for rel in ('harness_state/src/main.rs', 'harness_abi/src/main.rs'):
             text = (PACKET / rel).read_text()
             self.assertIn('#![forbid(unsafe_code)]', text)
+
+
+
+class BridgeI3917AbiAndStateSerialize115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-i3917-bridge-abi-and-state-serialize', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256_bytes(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.parse_obj(_S('/nonexistent'))
+        self.assertEqual(len(tool.sha256_bytes(b'x')), 64)
+
 
 
 if __name__ == '__main__':
