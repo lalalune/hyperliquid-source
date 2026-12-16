@@ -13,7 +13,9 @@ the zero-out path.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -325,6 +327,37 @@ def test_native_width_exactness():
     # An absent pair's data stays unread.
     assert build_message(0, (b"A", 1), ([1, 2], 0)) == \
         build_message(0, (b"A", 1))
+
+
+
+class TwinInnerQueries21f02760115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'twin_inner_queries_21f0_2760_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Obj([tool.WALKER] * 12, True, 1, 0, 'target', lambda: 5)
+        with self.assertRaises(ValueError):
+            tool.Obj([tool.WALKER] * 12, 10, 1, 0, 'target', 5)
+        with self.assertRaises(ValueError):
+            tool.build_message(True, (b'A', 1))
+        with self.assertRaises(ValueError):
+            tool.build_message(1, 'ab')
+        with self.assertRaises(ValueError):
+            tool.frame(1, 5, 'ab')
+        with self.assertRaises(ValueError):
+            tool.caller_out_copy([1, 2])
+        with self.assertRaises(ValueError):
+            tool.pick_handler('ab' * 12)
+        with self.assertRaises(ValueError):
+            tool.limit_check('ab')
+        self.assertEqual(tool.uleb128(5), b'\x05')
+        self.assertEqual(tool.caller_out_copy(tool.zero_out_record()),
+                         (0, 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
