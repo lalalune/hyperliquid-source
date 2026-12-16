@@ -13,6 +13,7 @@ RE-001-systemclock-installers-115 packet.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -490,3 +491,28 @@ check(holder_accessor(holder_env) is holder_env.sp_b,
       "accessor returns arg+0x38")
 
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)
+
+
+
+class CompositeEnvWrapper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'composite_env_wrapper_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.selector_is_atomic(True)
+        with self.assertRaises(ValueError):
+            tool.ControlBlock(use=True)
+        with self.assertRaises(ValueError):
+            tool.OptionsVector().append(123, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.CompositeEnvWrapper().is_instance_of(123)
+        with self.assertRaises(ValueError):
+            tool.holder_accessor('ab')
+        self.assertEqual(tool.selector_is_atomic(0), True)
+        self.assertEqual(tool.CompositeEnvWrapper().is_instance_of(
+            'CompositeEnv'), 1)
+        tool._exact_tables()
