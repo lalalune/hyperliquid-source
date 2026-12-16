@@ -1,5 +1,6 @@
 import collections
 import pathlib
+import os
 import sys
 import unittest
 
@@ -252,6 +253,34 @@ class LoopOrderTests(unittest.TestCase):
         self.assertNotEqual(first[0][1], second[0][1])
         self.assertEqual([event for event in first[1]], [("overflow", v.LOC_SIGNED)] * len(first[1]))
         self.assertNotEqual(len(first[1]), len(second[1]))
+
+
+
+class VaultBaseConversion115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'vault_base_conversion115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.hexbits(True)
+        with self.assertRaises(ValueError):
+            tool.reciprocal(True)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.to_bits('ab')
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.signed(5), 5)
+        self.assertEqual(tool.hexbits(1), '0x0000000000000001')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
