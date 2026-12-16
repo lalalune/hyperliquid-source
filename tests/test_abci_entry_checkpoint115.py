@@ -294,3 +294,116 @@ class EntryCheckpointEvidence(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused, not credited or leaked."""
+
+    def section(self, **overrides):
+        record = {'name': '.text', 'type': 1, 'flags': 4,
+                  'address': 0x1000, 'offset': 0, 'size': 16}
+        record.update(overrides)
+        return [record]
+
+    def test_mapping_reads_section_records_exactly(self):
+        raw = bytes(32)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, self.section(address=4096.0), 0x1000, 1)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, self.section(type=True), 0x1000, 1)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, [{'name': '.text'}], 0x1000, 1)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, self.section(flags=4.0), 0x1000, 1, True)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, self.section(address=0), True, 1)
+        with self.assertRaises(ValueError):
+            packet.file_offset(raw, self.section(), 0x1000, True)
+        with self.assertRaises(ValueError):
+            packet.digest('not bytes')
+
+    def test_window_and_transfer_specs_are_exact(self):
+        with self.assertRaises(ValueError):
+            packet.verify_windows(b'\x00\x90\x00\x00', self.section(address=0, size=4),
+                                  [('w', 'context', True, '90')])
+        with self.assertRaises(ValueError):
+            packet.verify_windows(b'\x90', self.section(address=0x1000, size=1),
+                                  [('w', 'context', 0x1000, 144)])
+        window = packet.WINDOWS[0]
+        raw = bytes.fromhex(window[3])
+        with self.assertRaises(ValueError):
+            packet.extract_edges(raw, self.section(address=window[2], size=len(raw)),
+                                 [('e', 0x1419318, 'lea', float(0x2cef8f0))])
+
+    def test_relocation_and_symbol_tables_are_bounded(self):
+        relsec = [{'name': '.rela.dyn', 'type': 4, 'flags': 0, 'address': 0x9000, 'offset': 0, 'size': 48},
+                  {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 48, 'size': 0x9000}]
+        reldata = struct.pack('<QQq', 0x1000, (1 << 32) | 8, 0x1234) + struct.pack('<QQq', 0x1008, 6, 0) + bytes(0x9000)
+        with self.assertRaises(ValueError):
+            packet.read_relocations(reldata, relsec,
+                                    [('a', 4096.0, 8, 1, 0x1234), ('b', 0x1008, 6, 0, 0)])
+        with self.assertRaises(ValueError):
+            packet.read_relocations(reldata[:10], relsec,
+                                    [('a', 0x1000, 8, 1, 0x1234), ('b', 0x1008, 6, 0, 0)])
+        symsec = [{'name': '.dynsym', 'type': 11, 'flags': 0, 'address': 0x9000, 'offset': 0, 'size': 48},
+                  {'name': '.dynstr', 'type': 3, 'flags': 0, 'address': 0xa000, 'offset': 48, 'size': 18}]
+        symdata = struct.pack('<I', 0) + bytes(20) + struct.pack('<I', 1) + bytes(20) + b'\x00libc_start_main\x00\x00\x00'
+        with self.assertRaises(ValueError):
+            packet.dynamic_symbol(symdata, symsec, True)
+        with self.assertRaises(ValueError):
+            packet.dynamic_symbol(symdata, symsec, 1.0)
+
+    def test_fields_refuse_bool_widths_and_negative_displacements(self):
+        window = [('w', 'context', 0x1000, '00' * 8)]
+        with self.assertRaises(ValueError):
+            packet.extract_fields(bytes(8), self.section(size=8), windows=window,
+                                  fields=[('f', 0x1000, 0, True)])
+        with self.assertRaises(ValueError):
+            packet.extract_fields(bytes(8), self.section(size=8), windows=window,
+                                  fields=[('f', 0x1004, -4, 4)])
+        negative = struct.pack('<i', -16)
+        with self.assertRaises(ValueError):
+            packet.extract_fields(negative, self.section(size=4),
+                                  windows=[('w', 'context', 0x1000, negative.hex())],
+                                  fields=[('f', 0x1000, 0, 4)])
+
+    def test_fde_and_lsda_records_are_exact(self):
+        fdes = [{'start': start, 'end': start + 8, 'fde': 0x3000 + i * 16,
+                 'cie': 0x2f00, 'lsda': None}
+                for i, (_, start) in enumerate(packet.NEW_FUNCTIONS)]
+        table = [{'start': start, 'fde': 0x3000 + i * 16, 'index': i}
+                 for i, (_, start) in enumerate(packet.NEW_FUNCTIONS)]
+        big = bytes(0x4000000)
+        secs = [{'name': '.text', 'type': 1, 'flags': 4, 'address': 0, 'offset': 0, 'size': len(big)}]
+        forged = [dict(fdes[0], start=float(fdes[0]['start']))] + fdes[1:]
+        with self.assertRaises(ValueError):
+            packet.selected_fdes(big, secs, table, forged)
+        forged = [dict(fdes[0], lsda=8192.0)] + fdes[1:]
+        with self.assertRaises(ValueError):
+            packet.selected_fdes(big, secs, table, forged)
+        fde = {'start': 0x1000, 'end': 0x1010, 'fde': 0x2000, 'cie': 0x1f00, 'lsda': 0x8000}
+        lsda_sec = [{'name': '.gcc_except_table', 'type': 1, 'flags': 0,
+                     'address': 0x8000, 'offset': 0, 'size': 16}]
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(bytes([0xff, 0xff, 1, 4, 0, 0, 0, 0]) + bytes(8), lsda_sec, fde)
+        body = bytes([0, 5, 3, 0])
+        data = bytes([0xff, 0xff, 1, len(body)]) + body + bytes(8)
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(data, lsda_sec, dict(fde, end=4112.0))
+
+    def test_bucket_and_projection_words_are_exact(self):
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(True, 0x346dc5d63886594b, 11, 10000)
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(100, 0x346dc5d63886594b, 11.0, 10000)
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(100000, 0x346dc5d63886594b, -1, 10000)
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(100000, 0x346dc5d63886594b, 11, 10000.0)
+        with self.assertRaises(ValueError):
+            packet.map_copy(5.0, 0, 100, 16, 1)
+        with self.assertRaises(ValueError):
+            packet.projection({})
+        with self.assertRaises(ValueError):
+            packet.verify_location(bytes(64), self.section(address=0x64767a8, size=64),
+                                   [{'label': 'source_location_path', 'addend': 123}])

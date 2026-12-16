@@ -244,8 +244,44 @@ def require(condition, message):
         raise ValueError(message)
 
 
+
+def _exact_int(value, message, minimum=None, maximum=None):
+    require(type(value) is int, message)
+    if minimum is not None:
+        require(value >= minimum, message)
+    if maximum is not None:
+        require(value <= maximum, message)
+    return value
+
+
+def _evidence(data):
+    require(type(data) in (bytes, bytearray, memoryview), 'evidence bytes are malformed')
+    return data
+
+
+def _section(record):
+    require(type(record) is dict, 'section record is malformed')
+    require(type(record.get('name')) is str, 'section record is malformed')
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        _exact_int(record.get(field), 'section record is malformed', 0)
+    return record
+
+
+def _sections(secs):
+    require(type(secs) in (list, tuple), 'section records are malformed')
+    return [_section(record) for record in secs]
+
+
+def _spec_rows(specs, width, message):
+    require(type(specs) in (list, tuple), message)
+    rows = []
+    for spec in specs:
+        require(type(spec) in (list, tuple) and len(spec) == width, message)
+        rows.append(tuple(spec))
+    return rows
+
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(_evidence(data)).hexdigest()
 
 
 def authenticate(data, expected=TARGET_SHA256):
@@ -255,14 +291,18 @@ def authenticate(data, expected=TARGET_SHA256):
 
 
 def named_section(secs, name):
-    matches = [s for s in secs if s['name'] == name]
+    require(type(name) is str, 'section name is malformed')
+    matches = [s for s in _sections(secs) if s['name'] == name]
     require(len(matches) == 1 and matches[0]['type'] != 8, 'missing, duplicate, or fileless section: ' + name)
     return matches[0]
 
 
 def file_offset(data, secs, va, size, executable=False):
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0, 'invalid address or size')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    _evidence(data)
+    _exact_int(va, 'invalid address or size', 0)
+    _exact_int(size, 'invalid address or size', 1)
+    require(type(executable) is bool, 'invalid address or size')
+    matches = [s for s in _sections(secs) if s['type'] != 8 and s['size'] and
                (not executable or s['flags'] & 4) and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'address is not uniquely file-backed')
@@ -278,10 +318,17 @@ def read_va(data, secs, va, size, executable=False):
 
 def verify_windows(data, secs, specs=WINDOWS):
     seen, rows = set(), []
-    for name, scope, va, expected in specs:
+    for name, scope, va, expected in _spec_rows(specs, 4, 'window specification is malformed'):
+        require(type(name) is str and name and type(scope) is str and scope, 'window specification is malformed')
+        _exact_int(va, 'window specification is malformed', 0)
+        require(type(expected) is str, 'window specification is malformed')
         require(name not in seen, 'duplicate window label')
         seen.add(name)
-        pattern = bytes.fromhex(expected)
+        try:
+            pattern = bytes.fromhex(expected)
+        except ValueError:
+            raise ValueError('window specification is malformed')
+        require(bool(pattern), 'window specification is malformed')
         actual = read_va(data, secs, va, len(pattern), executable=True)
         require(actual == pattern, 'instruction pattern mismatch: ' + name)
         rows.append({'label': name, 'scope': scope, 'start_va': hex(va),
@@ -292,10 +339,20 @@ def verify_windows(data, secs, specs=WINDOWS):
 
 
 def read_relocations(data, secs, expected=RELOCATIONS):
+    _evidence(data)
     section = named_section(secs, '.rela.dyn')
     require(section['size'] % 24 == 0, 'invalid relocation table length')
-    wanted = {slot: (name, typ, sym, addend) for name, slot, typ, sym, addend in expected}
-    require(len(wanted) == len(expected), 'duplicate requested relocation')
+    require(section['offset'] + section['size'] <= len(data), 'relocation table exceeds file')
+    checked = []
+    for name, slot, typ, sym, addend in _spec_rows(expected, 5, 'relocation specification is malformed'):
+        require(type(name) is str and name, 'relocation specification is malformed')
+        _exact_int(slot, 'relocation specification is malformed', 0)
+        _exact_int(typ, 'relocation specification is malformed', 0)
+        _exact_int(sym, 'relocation specification is malformed', 0)
+        _exact_int(addend, 'relocation specification is malformed')
+        checked.append((name, slot, typ, sym, addend))
+    wanted = {slot: (name, typ, sym, addend) for name, slot, typ, sym, addend in checked}
+    require(len(wanted) == len(checked), 'duplicate requested relocation')
     found = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -314,8 +371,12 @@ def read_relocations(data, secs, expected=RELOCATIONS):
 
 
 def dynamic_symbol(data, secs, index):
+    _evidence(data)
+    _exact_int(index, 'invalid dynamic symbol index', 0)
     sym = named_section(secs, '.dynsym')
     strings = named_section(secs, '.dynstr')
+    require(sym['offset'] + sym['size'] <= len(data) and strings['offset'] + strings['size'] <= len(data),
+            'dynamic symbol table exceeds file')
     require(sym['size'] % 24 == 0 and 0 <= index < sym['size'] // 24, 'invalid dynamic symbol index')
     off = sym['offset'] + index * 24
     nameoff = struct.unpack_from('<I', data, off)[0]
@@ -323,10 +384,15 @@ def dynamic_symbol(data, secs, index):
     begin = strings['offset'] + nameoff
     end = data.find(b'\0', begin, strings['offset'] + strings['size'])
     require(end >= 0, 'unterminated dynamic symbol name')
-    return data[begin:end].decode('ascii')
+    try:
+        return bytes(data[begin:end]).decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII')
 
 
 def decode_edge(data, secs, va, kind):
+    _exact_int(va, 'transfer site is malformed', 0)
+    require(type(kind) is str, 'unsupported edge kind')
     if kind == 'call':
         raw = read_va(data, secs, va, 5, True)
         require(raw[0] == 0xe8, 'not a rel32 call')
@@ -352,7 +418,9 @@ def decode_edge(data, secs, va, kind):
 
 def extract_edges(data, secs, specs=EDGES):
     rows = []
-    for label, va, kind, expected in specs:
+    for label, va, kind, expected in _spec_rows(specs, 4, 'transfer specification is malformed'):
+        require(type(label) is str and label, 'transfer specification is malformed')
+        _exact_int(expected, 'transfer specification is malformed', 0)
         raw, target = decode_edge(data, secs, va, kind)
         require(target == expected, 'selected transfer mismatch: ' + label)
         scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))}
@@ -364,14 +432,26 @@ def extract_edges(data, secs, specs=EDGES):
 
 
 def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
-    spans = [(va, va + len(bytes.fromhex(raw))) for _, _, va, raw in windows]
+    spans = []
+    for _, _, va, raw in _spec_rows(windows, 4, 'field specification is malformed'):
+        _exact_int(va, 'field specification is malformed', 0)
+        require(type(raw) is str, 'field specification is malformed')
+        try:
+            spans.append((va, va + len(bytes.fromhex(raw))))
+        except ValueError:
+            raise ValueError('field specification is malformed')
     values, rows = {}, []
-    for label, site, offset, width in fields:
-        require(label not in values and width in (1, 2, 4, 8), 'invalid field specification')
+    for label, site, offset, width in _spec_rows(fields, 4, 'invalid field specification'):
+        require(type(label) is str and label, 'invalid field specification')
+        _exact_int(site, 'invalid field specification', 0)
+        _exact_int(offset, 'invalid field specification', 0)
+        require(type(width) is int and width in (1, 2, 4, 8), 'invalid field specification')
+        require(label not in values, 'invalid field specification')
         require(any(lo <= site and site + offset + width <= hi for lo, hi in spans),
                 'field is not inside a pinned window: ' + label)
         b = read_va(data, secs, site + offset, width, True)
-        value = int.from_bytes(b, 'little')
+        value = int.from_bytes(b, 'little', signed=(width == 4))
+        require(value >= 0, 'field displacement is negative: ' + label)
         values[label] = value
         rows.append({'label': label, 'instruction_va': hex(site), 'operand_va': hex(site + offset),
                      'file_offset': hex(file_offset(data, secs, site + offset, width, True)),
@@ -380,6 +460,20 @@ def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
 
 
 def selected_fdes(data, secs, table, fdes):
+    require(type(table) in (list, tuple) and type(fdes) in (list, tuple), 'FDE record is malformed')
+    for record in table:
+        require(type(record) is dict, 'FDE record is malformed')
+        _exact_int(record.get('start'), 'FDE record is malformed', 0)
+        _exact_int(record.get('fde'), 'FDE record is malformed', 0)
+        _exact_int(record.get('index'), 'FDE record is malformed', 0)
+    for record in fdes:
+        require(type(record) is dict, 'FDE record is malformed')
+        _exact_int(record.get('start'), 'FDE record is malformed', 0)
+        _exact_int(record.get('end'), 'FDE record is malformed', 0)
+        _exact_int(record.get('fde'), 'FDE record is malformed', 0)
+        _exact_int(record.get('cie'), 'FDE record is malformed', 0)
+        require(record.get('lsda') is None or type(record.get('lsda')) is int and record['lsda'] >= 0,
+                'FDE record is malformed')
     result = []
     for label, start in NEW_FUNCTIONS:
         hits = [f for f in fdes if f['start'] == start]
@@ -399,8 +493,15 @@ def selected_fdes(data, secs, table, fdes):
 
 
 def lsda_rows(data, secs, fde):
+    _evidence(data)
+    require(type(fde) is dict, 'FDE record is malformed')
+    _exact_int(fde.get('start'), 'FDE record is malformed', 0)
+    _exact_int(fde.get('end'), 'FDE record is malformed', 0)
+    require(fde['end'] > fde['start'], 'FDE record is malformed')
     require(fde['lsda'] is not None, 'selected runtime has no LSDA')
+    _exact_int(fde['lsda'], 'FDE record is malformed', 0)
     sec = named_section(secs, '.gcc_except_table')
+    require(sec['offset'] + sec['size'] <= len(data), 'LSDA section exceeds file')
     va = fde['lsda']
     require(sec['address'] <= va < sec['address'] + sec['size'], 'LSDA outside section')
     pos = file_offset(data, secs, va, 2)
@@ -423,7 +524,7 @@ def lsda_rows(data, secs, fde):
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(start + size <= fde['end'] - fde['start'], 'LSDA call range outside FDE')
+        require(size >= 1 and start + size <= fde['end'] - fde['start'], 'LSDA call range outside FDE')
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
         rows.append({'entry_file_offset': hex(first), 'start_va': hex(fde['start'] + start),
                      'end_va_exclusive': hex(fde['start'] + start + size),
@@ -461,13 +562,29 @@ def dispatch_tables(data, secs):
 
 
 def map_copy(position, source, destination, length, width):
-    require(width > 0 and source <= position and position + width <= source + length,
+    for value in (position, source, destination, length):
+        _exact_int(value, 'copy projection is malformed', 0)
+    _exact_int(width, 'copy projection is malformed', 1)
+    require(source <= position and position + width <= source + length,
             'tracked field falls outside copy')
     return destination + position - source
 
 
 def projection(values):
-    v = values
+    require(type(values) is dict, 'field values are malformed')
+    v = {}
+    for label in ('parent_result_stack', 'builder_height_offset', 'builder_flag_offset',
+                  'height_lane_source', 'height_lane_destination', 'flag_word_source',
+                  'flag_word_destination', 'copy_a_source', 'copy_a_destination', 'copy_a_length',
+                  'copy_b_destination', 'copy_b_length', 'copy_c_source', 'copy_c_destination',
+                  'copy_c_length', 'parent_source', 'parent_destination', 'parent_copy_length',
+                  'callback_parent_source', 'callback_stack_destination', 'callback_parent_length',
+                  'allocation_stack_source', 'allocation_copy_length', 'allocation_size',
+                  'worker_sink_offset', 'sink_marker_offset', 'sink_marker_store_offset',
+                  'sink_flag_offset', 'parent_mode_saved', 'checkpoint_mode_argument',
+                  'builder_stack_argument', 'builder_frame_size', 'mode_compare',
+                  'worker_mode_one', 'worker_mode_two'):
+        v[label] = _exact_int(values.get(label), 'field values are malformed', 0)
     height = v['parent_result_stack'] + v['builder_height_offset']
     flag = v['parent_result_stack'] + v['builder_flag_offset']
     height = map_copy(height, v['height_lane_source'], v['height_lane_destination'], 16, 8)
@@ -502,7 +619,10 @@ def projection(values):
 
 
 def bucket_formula(n, multiplier, shift, period):
-    require(0 <= n < 1 << 64, 'value outside unsigned 64-bit range')
+    _exact_int(n, 'value outside unsigned 64-bit range', 0, (1 << 64) - 1)
+    _exact_int(multiplier, 'bucket operands are malformed', 0, (1 << 64) - 1)
+    _exact_int(shift, 'bucket operands are malformed', 0, 64)
+    _exact_int(period, 'bucket operands are malformed', 1)
     prior = n - 1 if n else 0
     return ((prior * multiplier) >> (64 + shift)) * period
 
@@ -511,7 +631,16 @@ def verify_location(data, secs, relocs):
     loc = 0x64767a8
     record = read_va(data, secs, loc, 24)
     length, line, column = struct.unpack_from('<QII', record, 8)
-    pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
+    require(type(relocs) in (list, tuple), 'relocation record is malformed')
+    pointer = None
+    for record in relocs:
+        require(type(record) is dict and type(record.get('label')) is str, 'relocation record is malformed')
+        if record['label'] == 'source_location_path':
+            try:
+                pointer = int(record['addend'], 16)
+            except (KeyError, TypeError, ValueError):
+                raise ValueError('relocation record is malformed')
+    require(pointer is not None and pointer >= 0, 'relocation record is malformed')
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
@@ -524,6 +653,7 @@ def check_historical(path):
     authenticate(data, HISTORICAL_SHA256)
     secs = sections(data)
     section = named_section(secs, '.rela.dyn')
+    require(section['offset'] + section['size'] <= len(data), 'historical relocation table exceeds file')
     found = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -546,7 +676,8 @@ def check_historical(path):
 
 
 def as_tsv(rows):
-    require(bool(rows), 'no rows to render')
+    require(type(rows) in (list, tuple) and bool(rows), 'no rows to render')
+    require(all(type(row) is dict for row in rows), 'rows are malformed')
     columns = list(rows[0])
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, fieldnames=columns, delimiter='\t', lineterminator='\n')
