@@ -170,14 +170,84 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _relocation_sections(data, rows):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
+    # A duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = []
+    if tables:
+        require(len(data) >= 64, 'Malformed ELF header')
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize, shnum = struct.unpack_from('<HH', data, 58)
+        require(shentsize >= 64 and shnum == len(rows)
+              and shoff + shentsize * shnum <= len(data),
+              'Malformed ELF section table')
+        entry_sizes = [struct.unpack_from(
+            '<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
+    for section in tables:
+        require(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        require(entry_sizes[rows.index(section)] == entry,
+              f"Malformed relocation section: {section['name']}")
+        require(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    require(len(rows) == 1,
+          f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    require(section['type'] == 1,  # SHT_PROGBITS
+          f".text has unexpected section type {section['type']}")
+    require(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.text extends past the end of the file')
+    return section
+
+
 def relocations(data):
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    by_offset = {}
-    for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
-        by_offset.setdefault(r_offset, []).append(
-         (r_info & 0xffffffff, r_info >> 32, r_addend))
-    return by_offset
+    out = {}
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                require(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                require(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            require(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            require(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                require(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out.setdefault(offset, []).append(
+                (kind, info >> 32, addend))
+    return out
 
 
 def pin(body, rel, expected, message):
@@ -973,7 +1043,7 @@ def census(data):
     """Direct E8 callers and rip-relative lea references for every
     traced function and the four #2433 decoders, plus the reader
     calls that fall inside the traced functions."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = only_text_section(data, sections(data))
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
     _, fs, _ = fde_extents(data)
