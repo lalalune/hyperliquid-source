@@ -176,6 +176,42 @@ def test_native_width_exactness():
     assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
 
 
+def test_bits_and_strings_read_exactly():
+    # A record bit is 0/1 (or bool): "false"/2/[]/None are not
+    # bit spellings, on either bit, when the arm reads them.
+    for bad in ("false", 2, [], None, 1.0):
+        for fn in (lambda b=bad: dispatch_full(0, 0, 1, 1, 0, b, False),
+                   lambda b=bad: dispatch_full(0, 0, 21, 1, 0, False, b)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-bit accepted: %r" % (bad,))
+    assert dispatch_full(0, 0, 1, 1, 0, 1, 0)[0] == BLOCK_B
+    assert dispatch_full(0, 0, 21, 1, 0, 0, 1)[0] == SKIP
+    # Unread arms stay unread: verification skip, block A, and
+    # +0x28 == 2 never read the bits they do not test.
+    assert dispatch_full(4, 0, 1, 1, 0, "false", "false")[0] == SKIP
+    assert dispatch_full(0, 0, 1, 0, 0, "false", "false")[0] == BLOCK_A
+    assert dispatch_full(0, 0, 21, 1, 2, False, "false")[0] == BLOCK_C
+    # Emission strings are exact strings, not concat crashes.
+    for fn in (lambda: emit_entry("", 123, "v", "; "),
+               lambda: emit_entry("", "opt", 0, "; "),
+               lambda: emit_entry(None, "opt", "v", "; "),
+               lambda: emit_entry("", "opt", "v", None),
+               lambda: serialize_map((entry(),)),
+               lambda: serialize_map([["not", "a", "dict"]])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact emission shape accepted")
+    # Empty value emits nothing; prefix/name/delimiter unread.
+    assert emit_entry(None, 123, "", None) == ""
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
