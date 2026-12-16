@@ -62,6 +62,15 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    # The view is bytes: a str crashed with TypeError in the digit
+    # arithmetic and a list of ints silently parsed as the view.
+    if isinstance(text, memoryview):
+        if text.itemsize != 1:
+            raise ValueError("text must be a bytes-like view")
+        text = text.tobytes()
+    if type(text) not in (bytes, bytearray):
+        raise ValueError("text must be bytes-like: %r" % (text,))
+    text = bytes(text)
     if not text:
         return False, 0, text
     value = 0
@@ -110,11 +119,24 @@ def keyed_group_sum(key_text, count, groups):
     # Read count at its native signed 32-bit width and each element
     # key at its native byte width, as the binary does.
     count = to_i32(count)
-    if count > len(groups):
-        raise ValueError("groups are required for count")
     if count > 0:
+        # Groups/elements are the documented plain lists of
+        # (key_byte, value) pairs: a dict group was read as its keys
+        # and a two-byte bytes element as its byte values, silently.
+        # A non-positive count reads no group, so shapes stay unread.
+        if type(groups) is not list:
+            raise ValueError("groups must be an exact list: %r" % (groups,))
+        if count > len(groups):
+            raise ValueError("groups are required for count")
         for group in groups[:count]:
-            for key_byte, value in group:
+            if type(group) is not list:
+                raise ValueError("group must be an exact list: %r" % (group,))
+            for element in group:
+                if type(element) not in (tuple, list) or len(element) != 2:
+                    raise ValueError(
+                        "element must be a (key_byte, value) pair: %r"
+                        % (element,))
+                key_byte, value = element
                 if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
                     # The +0x10 value is read only for a matching
                     # element, so refuse a malformed one only there;
