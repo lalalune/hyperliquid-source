@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -142,6 +143,37 @@ class ArgumentProducersStaticTest(unittest.TestCase):
             self.assertIn('big3', str(ctx.exception))
         finally:
             aps.BODIES['big3']['sha256'] = original
+
+
+
+class ArgumentProducersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'argument_producers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._split_ops(b'mov %rax, %rbx')
+        with self.assertRaises(ValueError):
+            tool._stores([])
+        with self.assertRaises(ValueError):
+            tool._check_pins({}, {}, 123)
+        with self.assertRaises(ValueError):
+            tool._slot_calls({}, True)
+        with self.assertRaises(ValueError):
+            tool._binding_before({}, 123, 0x1000)
+        with self.assertRaises(ValueError):
+            tool._fmt_memcpy([1, 2, 3, 4])
+        with self.assertRaises(ValueError):
+            tool._export_name(123, 0, 1)
+        with self.assertRaises(ValueError):
+            tool.analyze(123)
+
 
 
 if __name__ == '__main__':
