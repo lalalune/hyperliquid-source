@@ -4,6 +4,7 @@
 Runnable with pytest, or by invoking each test_* function directly.
 """
 
+from tools import footer_magic_115 as footer
 from tools.footer_magic_115 import (
     BLOCK_CURRENT,
     BLOCK_LEGACY,
@@ -162,3 +163,31 @@ def test_native_width_exactness():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (pair,))
+
+
+def test_pinned_constants_exact():
+    saved = footer.SUBSTITUTIONS
+    try:
+        footer.SUBSTITUTIONS = {BLOCK_CURRENT: 0,
+                                PAIR2_CURRENT: PAIR2_WRITTEN}
+        try:
+            build_footer(0, 0, BLOCK_CURRENT, (0, 0), (0, 0))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("mutated substitution must raise")
+    finally:
+        footer.SUBSTITUTIONS = saved
+    saved_magic = footer.BLOCK_LEGACY
+    try:
+        footer.BLOCK_LEGACY = 0
+        try:
+            decode_gate(BLOCK_LEGACY, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("mutated magic must raise")
+    finally:
+        footer.BLOCK_LEGACY = saved_magic
+    # Pinned control still builds/decodes.
+    assert len(build_footer(0, 0, BLOCK_CURRENT, (0, 0), (0, 0))) == 48
