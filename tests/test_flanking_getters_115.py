@@ -141,6 +141,52 @@ def test_malformed_results_and_field_refused():
         assert out == [None]
 
 
+def test_malformed_shapes_refused():
+    # Plain shapes only: a dict out must not silently take the
+    # store at key 0, a longer out list must not keep its tail,
+    # and a dict subclass must not answer field reads with values
+    # that are not in the object.  Refusal happens before any
+    # callee runs.
+    calls = []
+
+    def slot(obj):
+        calls.append("slot")
+        return 0x41
+
+    for bad_out in ({}, [None, None], "x"):
+        try:
+            virtual_getter(bad_out, {"vptr": {"slot478": slot}})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out accepted: %r" % (bad_out,))
+    assert calls == []
+
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"field28": 999}
+
+    out = [None]
+    try:
+        delegating_getter(LyingDict(field788={"field28": 5}), out,
+                          lambda sub: sub)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass outer accepted")
+    assert out == [None]
+
+    refreshed = []
+    try:
+        refresh_field_getter({}, {"field700": 1, "field1440": 2},
+                             refreshed.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict out accepted by refresh getter")
+    assert refreshed == []
+
+
 def test_packet_records_present():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
