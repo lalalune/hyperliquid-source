@@ -176,6 +176,49 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+
+def test_exact_slot_record_and_out_spellings():
+    class EvilStr(str):
+        def __eq__(self, other):
+            return True
+
+    class LyingList(list):
+        def __setitem__(self, i, v):
+            pass
+
+    calls = []
+
+    def override(obj, arg):
+        calls.append(arg)
+        return 1
+
+    bad_outers = (
+        {"field788": {"field950": {"slot": EvilStr("not-default")},
+                      "field30": 0}},
+    )
+    for outer in bad_outers:
+        out = [None]
+        try:
+            predicate_getter(outer, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying slot not refused")
+        assert out == [None]
+    outer = {"field788": {"field950": {"slot": override}, "field30": 0}}
+    try:
+        predicate_getter(outer, LyingList([None]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying out not refused")
+    assert calls == []
+    out = [None]
+    assert predicate_getter(
+        {"field788": {"field950": {"slot": DEFAULT_SLOT}}}, out) == 1
+    assert out == [0]
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
