@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 buffer growth model
 (tools/buffer_grow_963a10_115.py, routine 0x5963a10, RE-001)."""
 import unittest
@@ -300,6 +301,35 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
         with self.assertRaises(ValueError):
             grow(Buffer(4, True), 0, 1, 8, 0, ok_allocator())
+
+
+
+class BufferGrow963a10115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'buffer_grow_963a10_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Buffer(True)
+        with self.assertRaises(ValueError):
+            tool.AllocFailure(True, 0)
+        with self.assertRaises(ValueError):
+            tool._exact(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.grow(tool.Buffer(0, 0), 0, 1, 1, 1, _S('a'))
+        self.assertEqual(tool.min_capacity(1), 8)
+        self.assertEqual(tool.new_capacity(0, 0, 1, 1), 8)
+        buf = tool.Buffer(0, 0)
+        self.assertEqual(tool.grow(buf, 0, 1, 1, 1, lambda *a: (0, 7, 0)), 8)
+        self.assertEqual(buf.data_ptr, 7)
+
 
 
 if __name__ == "__main__":
