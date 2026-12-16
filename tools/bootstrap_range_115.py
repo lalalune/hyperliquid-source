@@ -6,6 +6,11 @@ TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca
 STATE=cpu.INPUT;LOW=STATE+0x1000;TARGET_WORD=LOW+8
 class Machine(cpu.Machine):
  def bounds(self,a,n,write=False):
+  # Exact operands: a negative length would satisfy a+n<=lo+size
+  # for an address past the role, a float/bool address or length
+  # aliases an integer slot, and a truthy non-bool write (e.g.
+  # 'false') would silently drop the read-only role.
+  if type(a) is not int or type(n) is not int or n<0 or type(write) is not bool:raise ValueError('unqualified bootstrap115 memory')
   roles=[(STATE+0x288,16),(cpu.STACK+8,8)]
   if not write:roles.append((LOW,16))
   if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('unqualified bootstrap115 memory')
