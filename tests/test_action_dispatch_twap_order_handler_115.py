@@ -1,4 +1,5 @@
 """RE-010. TWAP tag 4, duration checks, exact size and market guards."""
+import os
 from collections import Counter
 import csv
 import importlib.util
@@ -58,3 +59,24 @@ class TwapOrderHandler(unittest.TestCase):
                 finally:
                     image.data[pos] ^= 1
                     image.cache.clear()
+
+
+
+class ActionDispatchTwapOrderHandler115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-twap-order-handler', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.operands(_B(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(tool.operands(b'\xc3', 0), {})
+
