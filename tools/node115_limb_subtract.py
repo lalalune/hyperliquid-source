@@ -102,7 +102,10 @@ def scan_calls(data, text, target=START):
 
 def model(a, b):
     """Value-level model for disjoint valid operands, little-endian u64 limbs."""
-    if len(a) != 4 or len(b) != 4 or any(
+    # Operands are exactly four qword limbs; refuse any other shape
+    # instead of reading a prefix (or a dict's keys) as limbs.
+    if not isinstance(a, (tuple, list)) or not isinstance(b, (tuple, list)) \
+            or len(a) != 4 or len(b) != 4 or any(
             isinstance(x, bool) or not isinstance(x, int) for x in (*a, *b)):
         raise ValueError('Expected four unsigned 64-bit limbs per operand')
     # Each limb is a qword.

@@ -112,6 +112,17 @@ class LimbSubtractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.model([True, 0, 0, 0], [0] * 4)
 
+    def test_malformed_operand_shapes_refused(self):
+        # Non-sequence operands and sequences that merely iterate as
+        # integers (bytes, dict keys) are not four-limb operands.
+        for bad in (5, None, b'\x01\x00\x00\x00', {0: 1, 1: 0, 2: 0, 3: 0}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                bind.model(bad, [0] * 4)
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                bind.model([0] * 4, bad)
+        # Tuples of exactly four limbs stay accepted.
+        self.assertEqual(bind.model((1, 0, 0, 0), (1, 0, 0, 0)), ([0, 0, 0, 0], 0))
+
     def test_model_against_whole_integer(self):
         # Deterministic non-random cross product covers limb carry propagation.
         choices = (0, 1, (1 << 63), (1 << 64) - 1)
