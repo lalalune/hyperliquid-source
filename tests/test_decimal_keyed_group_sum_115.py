@@ -170,6 +170,30 @@ def test_exact_int_fields_refuse_bool_and_float():
     assert keyed_group_sum(b"1x", True, groups) == (False, None)
     assert keyed_group_sum(b"7", 1, [[(8, True)]]) == (True, 0)
 
+def test_exact_text_and_group_shapes():
+    for bad_text in ("42", [52, 50], {52: 50}, 42, None):
+        try:
+            parse_decimal_u64(bad_text)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad text did not raise: %r" % (bad_text,))
+    assert parse_decimal_u64(bytearray(b"42")) == (True, 42, b"")
+    assert parse_decimal_u64(memoryview(b"12x")) == (True, 12, b"x")
+    for bad_groups in ("x", {(7, 10): 1}, [[b"\x07\x0a"]],
+                       [{(7, 10): 1}], [[(7, 10, 11)]]):
+        try:
+            keyed_group_sum(b"7", 1, bad_groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad groups did not raise: %r"
+                                 % (bad_groups,))
+    # Non-positive count reads no group, so shapes stay unread there.
+    assert keyed_group_sum(b"7", 0, "x") == (True, 0)
+    assert keyed_group_sum(b"7", 1, [[(7, 10)]]) == (True, 10)
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-keyed-group-sum-115"
