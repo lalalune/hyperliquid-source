@@ -180,5 +180,26 @@ class GrowFamilyPanicStaticTests(unittest.TestCase):
                                  f'{path.name} did not regenerate')
 
 
+
+class GrowFamilyPanicStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'grow_family_panic_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._uleb(b'\x81\x01', True)
+        with self.assertRaises(ValueError):
+            tool._slot_bytes(True, 0)
+        with self.assertRaises(ValueError):
+            tool._covered('ab', 1)
+        with self.assertRaises(ValueError):
+            list(tool._iter_pattern(b'ab', 0, True))
+        self.assertEqual(tool._uleb(b'\x81\x01', 0), (129, 2))
+        tool._exact_tables()
+
+
 if __name__ == '__main__':
     unittest.main()
