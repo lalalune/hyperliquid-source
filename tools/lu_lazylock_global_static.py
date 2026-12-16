@@ -226,13 +226,60 @@ def require(cond, msg):
         raise ValueError(msg)
 
 
+def _section(data,name):
+    # A duplicated section name must not decide (first/last-wins)
+    # which bytes a census reads.
+    matches=[s for s in sections(data) if s['name']==name]
+    if len(matches)!=1:
+        raise ValueError(f'duplicate or missing section: {name}')
+    return matches[0]
+
+
+def _relocation_tables(data):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug
+    # tables such as .rela.debug_info are section-relative and
+    # never applied.  A duplicated relocation-section name
+    # (including a non-relocation shadow reusing the name) must
+    # not decide which table is read.
+    rows=sections(data)
+    tables=[s for s in rows if s['type'] in (4,9) and s['flags']&2
+            and s['name'] in ('.rela.dyn','.rela.plt',
+                              '.rel.dyn','.rel.plt')]
+    for s in tables:
+        if sum(r['name']==s['name'] for r in rows)!=1:
+            raise ValueError(
+                f"duplicate relocation section: {s['name']}")
+        entry=24 if s['type']==4 else 16
+        if not (s['size']%entry==0 and 0<=s['offset']
+                and s['offset']+s['size']<=len(data)):
+            raise ValueError(
+                f"malformed relocation section: {s['name']}")
+    return tables
+
+
+def _text_section(data):
+    row=_section(data,'.text')
+    if not (row['type']==1 and row['flags']&2 and row['flags']&4
+            and 0<=row['offset']
+            and row['offset']+row['size']<=len(data)):
+        raise ValueError('malformed section: .text')
+    return row
+
+
 def read(data, va, size):
-    for s in sections(data):
-        if (s['type'] != 8 and s['address'] <= va
-                and va + size <= s['address'] + s['size']):
-            off = s['offset'] + va - s['address']
-            return s['name'], data[off:off + size]
-    raise ValueError(f'no section covers {va:#x}')
+    matches = [s for s in sections(data)
+               if s['type'] != 8 and s['flags'] & 2
+               and s['address'] <= va
+               and va + size <= s['address'] + s['size']
+               and 0 <= s['offset'] + va - s['address']
+               and s['offset'] + va - s['address'] + size
+               <= len(data)]
+    if len(matches) != 1:
+        raise ValueError(f'no unique section covers {va:#x}')
+    s = matches[0]
+    off = s['offset'] + va - s['address']
+    return s['name'], data[off:off + size]
 
 
 def word(data, va):
@@ -240,37 +287,72 @@ def word(data, va):
 
 
 def dynsym_name(data, index):
-    sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
-    require(sym is not None, 'missing.dynsym section')
-    strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
-    require(strs is not None, 'missing.dynstr section')
+    sym = _section(data, '.dynsym')
+    strs = _section(data, '.dynstr')
+    require(sym['type'] == 11 and sym['size'] % 24 == 0
+            and 0 <= sym['offset']
+            and sym['offset'] + sym['size'] <= len(data)
+            and strs['type'] == 3
+            and 0 <= strs['offset']
+            and strs['offset'] + strs['size'] <= len(data),
+            'malformed .dynsym/.dynstr section')
+    require(0 <= index < sym['size'] // 24,
+            'dynamic symbol index out of range')
     noff = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
+    require(noff < strs['size'],
+            'dynamic symbol name offset out of range')
     o = strs['offset'] + noff
+    end = data.find(b'\0', o, strs['offset'] + strs['size'])
+    require(end != -1, 'unterminated dynamic symbol name')
     try:
-        return data[o:data.index(b'\0', o)].decode()
+        return data[o:end].decode()
     except UnicodeDecodeError:
         raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
 
 def relocations(data):
-    """offset -> (kind, target) for every .rela.dyn entry: RELATIVE
+    """offset -> (kind, target) for every alloc dynamic RELA entry: RELATIVE
     entries resolve to their addend, GLOB_DAT / JUMP_SLOT entries
     to their dynamic symbol name."""
-    sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
-    require(sec is not None, 'missing.rela.dyn section')
-    require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     out = {}
-    for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        r_off, r_info, r_add = struct.unpack_from('<QQq', data, off)
-        rtype = r_info & 0xffffffff
-        sym = r_info >> 32
-        if rtype == 8:
-            out[r_off] = ('RELATIVE', r_add)
-        elif rtype in (6, 7) and sym:
-            out[r_off] = ('GLOB_DAT' if rtype == 6 else 'JUMP_SLOT',
-                          dynsym_name(data, sym))
-        else:
-            out[r_off] = (f'type{rtype}', r_add)
+    seen_offsets = set()
+    for sec in _relocation_tables(data):
+        if sec['type'] == 9:  # SHT_REL: no addend field
+            for off in range(sec['offset'],
+                             sec['offset'] + sec['size'], 16):
+                r_off, r_info = struct.unpack_from('<QQ', data, off)
+                if r_info & 0xffffffff == 8:
+                    raise ValueError(
+                        'RELATIVE relocation in an SHT_REL table '
+                        'carries an implicit addend this reader '
+                        'cannot verify')
+                if r_off in seen_offsets:
+                    raise ValueError(
+                        f'duplicate relocation for slot: {r_off:#x}')
+                seen_offsets.add(r_off)
+            continue
+        for off in range(sec['offset'],
+                         sec['offset'] + sec['size'], 24):
+            r_off, r_info, r_add = struct.unpack_from('<QQq', data, off)
+            rtype = r_info & 0xffffffff
+            sym = r_info >> 32
+            if rtype == 8 and sym != 0:
+                raise ValueError(
+                    'RELATIVE relocation carries a symbol index')
+            if r_off in seen_offsets:
+                raise ValueError(
+                    f'duplicate relocation for slot: {r_off:#x}')
+            seen_offsets.add(r_off)
+            if rtype == 8 and r_add < 0:
+                raise ValueError(
+                    'RELATIVE relocation has a negative addend')
+            if rtype == 8:
+                out[r_off] = ('RELATIVE', r_add)
+            elif rtype in (6, 7) and sym:
+                out[r_off] = ('GLOB_DAT' if rtype == 6 else 'JUMP_SLOT',
+                              dynsym_name(data, sym))
+            else:
+                out[r_off] = (f'type{rtype}', r_add)
     return out
 
 
@@ -460,7 +542,7 @@ def text_census(data):
     reference census."""
     import bisect
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _text_section(data)
     tb = data[text['offset']:text['offset'] + text['size']]
     tbase = text['address']
     _, rows, _ = fde_extents(data)
@@ -475,7 +557,7 @@ def text_census(data):
 
     def sec_name(off):
         for s in secs:
-            if s['type'] != 8 and s['offset'] <= off < s['offset'] + s['size']:
+            if s['type'] != 8 and s['flags'] & 2 and s['offset'] <= off < s['offset'] + s['size']:
                 return s['name']
         return None
 
