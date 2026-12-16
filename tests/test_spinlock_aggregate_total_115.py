@@ -12,6 +12,7 @@ c88/c98. entry_fields are the table entries' +0x38 fields in order.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from spinlock_aggregate_total_115 import (  # noqa: E402
@@ -259,6 +260,31 @@ def _run_all():
         fn()
         print("ok", name)
     print("all %d tests passed" % len(fns))
+
+
+
+class SpinlockAggregateTotal115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spinlock_aggregate_total_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool.sar_diff(16, 0, True)
+        with self.assertRaises(ValueError):
+            tool.spin_acquire(True)
+        with self.assertRaises(ValueError):
+            tool.spin_acquire(tool.FakeLock(0), on_pause="x")
+        host = {"f0_shift": 0, "f960": 0, "f940": 0, "f9e0": 0, "f9d0": 0, "f948": 0, "f950": 0, "f938": 0, "f928": 0, "c88": 0, "c98": 0}
+        with self.assertRaises(ValueError):
+            tool.aggregate_total(host, [0], lambda: 0, lambda: 0, [0, 0, 0])
+        self.assertEqual(tool.spin_acquire(tool.FakeLock(0)), (0, 0))
+        self.assertEqual(tool.aggregate_total(host, [0], lambda: 0, lambda: 0)["result"], 56)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
