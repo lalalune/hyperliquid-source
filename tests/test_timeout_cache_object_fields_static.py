@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -72,6 +73,27 @@ class TimeoutCacheObjectFieldsStaticTest(unittest.TestCase):
         self.assertEqual(set(refs['cache_key']), {'refresh'})
         self.assertEqual(set(refs['vec_ptr']), {'drain', 'lookup'})
         self.assertEqual(set(refs['vec_len']), {'drain', 'lookup'})
+
+
+
+class TimeoutCacheObjectFieldsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'timeout_cache_object_fields_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pt_loads('ab')
+        with self.assertRaises(ValueError):
+            tool.va2off('ab', True)
+        with self.assertRaises(ValueError):
+            tool.rela_map('ab')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        self.assertEqual(tool.va2off([(0x1000, 0x200, 0x100)], 0x1010), 0x210)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
