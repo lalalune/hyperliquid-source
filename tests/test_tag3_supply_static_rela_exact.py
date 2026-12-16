@@ -106,4 +106,14 @@ class SectionExactTest(unittest.TestCase):
         data=elf([TEXT,('.bss',8,b'\0'*4,3,0x5000),RELA])
         with self.assertRaises((KeyError,ValueError)): subject.read(data,0x5000,4)
 
+    def test_read_negative_size_refused(self):
+        data=elf([TEXT,('.data',1,b'\x01\x02\x03\x04',3,0x5000),RELA])
+        with self.assertRaises(ValueError): subject.read(data,0x5002,-1)
+    def test_read_zero_size_at_section_end_allowed(self):
+        data=elf([TEXT,('.data',1,b'\x01\x02\x03\x04',3,0x5000),RELA])
+        self.assertEqual(subject.read(data,0x5004,0),b'')
+    def test_read_zero_size_outside_section_refused(self):
+        data=elf([TEXT,('.data',1,b'\x01\x02\x03\x04',3,0x5000),RELA])
+        with self.assertRaises((KeyError,ValueError)): subject.read(data,0x6000,0)
+
 if __name__=='__main__': unittest.main()

@@ -615,6 +615,12 @@ def _text_section(data):
 
 
 def read(data, va, size):
+    # size == 0 is allowed only at/inside a unique alloc section
+    # (the match check below still applies); a negative size must
+    # fail closed instead of satisfying the bounds check and
+    # returning a surprising slice.
+    if size < 0:
+        raise ValueError(f'negative read size: {size}')
     matches = [section for section in sections(data)
                if section['type'] != 8 and section['flags'] & 2
                and section['address'] <= va
