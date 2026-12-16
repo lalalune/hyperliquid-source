@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -149,6 +150,47 @@ class ThunkCheckerWindowsTests(unittest.TestCase):
         bad = copy.deepcopy(self.records)
         bad['owners']['thunk']['bytes'] = 1
         self.assertNotEqual(bad, self.records)
+
+
+
+class ThunkCheckerWindowsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'thunk_checker_windows_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check(1, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, 'ab', True)
+        with self.assertRaises(ValueError):
+            tool.fde_extents('ab')
+        with self.assertRaises(ValueError):
+            tool.body_record('ab', True, 1.5, 123, 'cd')
+        with self.assertRaises(ValueError):
+            tool.owners('ab')
+        with self.assertRaises(ValueError):
+            tool.exports('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.rela_refs('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.branch_census('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.store_width(123, 456)
+        with self.assertRaises(ValueError):
+            tool.covering_stores('ab', True, 1.5, 123, 'x')
+        with self.assertRaises(ValueError):
+            tool.decode_table('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate('ab')
+        self.assertEqual(tool.store_width('movb', '%al'), 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
