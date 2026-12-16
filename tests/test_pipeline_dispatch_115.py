@@ -191,7 +191,30 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+def test_non_callable_hooks_refused_before_scan():
+    calls = []
+    try:
+        dispatch({0x10: 0x1000}, "ARG", 1,
+                 lambda obj: calls.append("scan"), None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable prologue not refused")
+    assert calls == []  # scan side effect must not run first
+    try:
+        dispatch({0x10: 0x1000}, "ARG", 1, None, lambda *a: "ok")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable scan not refused")
+    # Zero-flag arm never reads the scan.
+    assert dispatch({0x10: 0}, "ARG", 0, None,
+                    lambda obj, delta, arg2, arg: arg2) == 0x368
+    print("ok non-callable hooks")
+
+
 if __name__ == "__main__":
     main()
+    test_non_callable_hooks_refused_before_scan()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
