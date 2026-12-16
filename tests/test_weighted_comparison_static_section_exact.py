@@ -77,5 +77,15 @@ class WeightedComparisonSectionExactTests(unittest.TestCase):
             subject.read(DATA, 0x400000, True)
         with self.assertRaises(ValueError):
             subject.read(DATA, 0x400000, -1)
+    def test_read_non_alloc_overlap_does_not_block_alloc(self):
+        self.use([TEXT, sec('.debug_info', 1, 0, 0x400000, 0x2000, 16)])
+        off, raw = subject.read(DATA, 0x400000, 8)
+        self.assertEqual((off, raw), (0x2000, RELA[:8]))
+    def test_read_malformed_section_row_refused(self):
+        bad = sec('.text', 1, 6, '0x400000', 0x2000, 16)
+        self.use([bad])
+        with self.assertRaises(ValueError):
+            subject.read(DATA, 0x400000, 8)
+
 if __name__ == '__main__':
     unittest.main()
