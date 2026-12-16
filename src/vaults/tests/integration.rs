@@ -763,6 +763,43 @@ fn vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual() {
     assert_eq!(followers[0].net_deposit, 22_000_000);
     assert_eq!(followers[1].vault_entry_usd, 50_000_000);
     assert_eq!(followers[1].net_deposit, 60_000_000);
+
+    // A weight_fraction outside [0, 1] (or non-finite) is not a normalized
+    // share: the whole distribution is refused and no follower is mutated,
+    // including the valid follower listed before the bad one.
+    for bad_weight in [-0.5, 1.5, f64::NAN, f64::INFINITY] {
+        let mut followers = [
+            VaultFollowerDistributeState {
+                user: f1,
+                weight_fraction: 0.6,
+                vault_entry_usd: 80_000_000,
+                net_deposit: 80_000_000,
+            },
+            VaultFollowerDistributeState {
+                user: f2,
+                weight_fraction: bad_weight,
+                vault_entry_usd: 100_000_000,
+                net_deposit: 100_000_000,
+            },
+        ];
+        assert_eq!(
+            distribute_vault(
+                Some(100_000_000),
+                200_000_000,
+                200_000_000,
+                200_000_000,
+                0.10,
+                &mut followers,
+            ),
+            VaultDistributeOutcome::Rejected {
+                tag: TAG_INVALID_DISTRIBUTE_AMOUNT
+            }
+        );
+        assert_eq!(followers[0].vault_entry_usd, 80_000_000);
+        assert_eq!(followers[0].net_deposit, 80_000_000);
+        assert_eq!(followers[1].vault_entry_usd, 100_000_000);
+        assert_eq!(followers[1].net_deposit, 100_000_000);
+    }
 }
 
 #[test]
