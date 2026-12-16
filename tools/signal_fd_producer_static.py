@@ -189,42 +189,124 @@ def read(data, va, size):
     return data[off:off + size]
 
 
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def _sections(data):
+    # Exact section map: a duplicated section name must not silently
+    # decide (last-wins) which section every reader below consumes.
+    _require(len(data) >= 64, 'Malformed ELF header')
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
     e_shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    _require(e_shentsize >= 64 and e_shnum > 0
+             and e_shoff + e_shentsize * e_shnum <= len(data),
+             'Malformed ELF section table')
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
         raw.append(struct.unpack_from('<IIQQQQIIQQ', data, off))
-    str_off = raw[e_shstrndx][4]
+    _require(0 <= e_shstrndx < len(raw),
+             'Malformed ELF section string table index')
+    strtab = raw[e_shstrndx]
+    _require(strtab[1] == 3 and 0 <= strtab[4]
+             and strtab[4] + strtab[5] <= len(data),
+             'Malformed ELF section string table')
+    strings = data[strtab[4]:strtab[4] + strtab[5]]
     out = {}
     for s in raw:
-        end = data.index(b'\0', str_off + s[0])
-        name = data[str_off + s[0]:end].decode()
+        _require(s[0] < len(strings),
+                 'Section name out of range')
+        end = strings.find(b'\0', s[0])
+        _require(end != -1, 'Unterminated section name')
+        name = strings[s[0]:end].decode()
+        _require(name not in out,
+                 f'Duplicate section: {name}')
         out[name] = s
     return out
+
+
+def _only_text_section(data):
+    secs = _sections(data)
+    _require('.text' in secs, 'Missing .text section')
+    section = secs['.text']
+    _require(section[1] == 1,  # SHT_PROGBITS
+             f".text has unexpected section type {section[1]}")
+    _require(0 <= section[4]
+             and section[4] + section[5] <= len(data),
+             '.text extends past the end of the file')
+    return section
 
 
 def _rela_map(data):
     secs = _sections(data)
     relas = {}
-    s = secs['.rela.dyn']
-    for i in range(s[5] // s[9]):
-        r_off, r_info, r_add = struct.unpack_from(
-            '<QQq', data, s[4] + i * s[9])
-        relas[r_off] = (r_info >> 32, r_info & 0xffffffff, r_add)
+    seen_offsets = set()
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
+    # The declared sh_entsize is verified, never used as a divisor.
+    for name, s in secs.items():
+        if s[1] not in (4, 9) or not s[2] & 2 or name not in (
+                '.rela.dyn', '.rela.plt', '.rel.dyn', '.rel.plt'):
+            continue
+        entry = 24 if s[1] == 4 else 16
+        _require(s[9] == entry and s[5] % entry == 0
+                 and 0 <= s[4] and s[4] + s[5] <= len(data),
+                 f'Malformed relocation section: {name}')
+        blob = data[s[4]:s[4] + s[5]]
+        if s[1] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                r_off, r_info = struct.unpack_from('<QQ', blob, cursor)
+                _require(r_info & 0xffffffff != 8,
+                         'RELATIVE relocation in an SHT_REL table '
+                         'carries an implicit addend this reader '
+                         'cannot verify')
+                _require(r_off not in seen_offsets,
+                         f'Duplicate relocation for slot: {hex(r_off)}')
+                seen_offsets.add(r_off)
+            continue
+        for cursor in range(0, len(blob), 24):
+            r_off, r_info, r_add = struct.unpack_from(
+                '<QQq', blob, cursor)
+            kind = r_info & 0xffffffff
+            _require(kind != 8 or r_info >> 32 == 0,
+                     'RELATIVE relocation carries a symbol index')
+            _require(r_off not in seen_offsets,
+                     f'Duplicate relocation for slot: {hex(r_off)}')
+            seen_offsets.add(r_off)
+            if kind == 8:  # R_X86_64_RELATIVE
+                _require(r_add >= 0,
+                         'RELATIVE relocation has a negative addend')
+            relas[r_off] = (r_info >> 32, kind, r_add)
     return relas, secs
 
 
 def _sym_name(data, secs, idx):
+    _require('.dynsym' in secs and '.dynstr' in secs,
+             'Missing .dynsym or .dynstr section')
     dynsym = secs['.dynsym']
     dynstr = secs['.dynstr']
-    off = dynsym[4] + idx * dynsym[9]
-    name_off = struct.unpack_from('<I', data, off)[0]
-    end = data.index(b'\0', dynstr[4] + name_off)
-    return data[dynstr[4] + name_off:end].decode()
+    _require(dynsym[1] == 11 and dynsym[9] == 24
+             and 0 <= dynsym[4]
+             and dynsym[4] + dynsym[5] <= len(data),
+             'Malformed .dynsym section')
+    _require(dynstr[1] == 3 and 0 <= dynstr[4]
+             and dynstr[4] + dynstr[5] <= len(data),
+             'Malformed .dynstr section')
+    _require(idx >= 0 and idx * 24 + 24 <= dynsym[5],
+             'dynamic symbol index out of range')
+    name_off = struct.unpack_from(
+        '<I', data, dynsym[4] + idx * 24)[0]
+    _require(name_off < dynstr[5],
+             'dynamic symbol name out of range')
+    table = data[dynstr[4]:dynstr[4] + dynstr[5]]
+    end = table.find(b'\0', name_off)
+    _require(end != -1, 'unterminated dynamic symbol name')
+    return table[name_off:end].decode()
 
 
 def resolve_pointer(data, relas, va):
@@ -291,8 +373,7 @@ def rip_census(data):
     point shifted by a 1- or 4-byte immediate) is
     checked alongside and reported separately.
     """
-    secs = _sections(data)
-    tsec = secs['.text']
+    tsec = _only_text_section(data)
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
     text = data[toff:toff + tsize]
     final = {hex(t): [] for t in FIELD_VAS}
@@ -334,8 +415,7 @@ def rip_census(data):
 
 
 def e8_census(data, target):
-    secs = _sections(data)
-    tsec = secs['.text']
+    tsec = _only_text_section(data)
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
     text = data[toff:toff + tsize]
     hits = []
