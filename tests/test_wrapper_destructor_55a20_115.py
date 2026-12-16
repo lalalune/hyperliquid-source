@@ -9,6 +9,7 @@ dynamic fallback path.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -152,3 +153,28 @@ def test_exact_shapes_refused():
     else:
         raise AssertionError("non-callable dispatch accepted")
     assert lazy.dispatched_with is None and lazy.sub.vptr is None
+
+
+
+class WrapperDestructor55a20115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'wrapper_destructor_55a20_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Subobject(tool.DERIVED_DESTRUCTOR, field_48=_S('a'))
+        with self.assertRaises(ValueError):
+            tool.Wrapper(123)
+        with self.assertRaises(ValueError):
+            tool.destroy(123, lambda w: None)
+        with self.assertRaises(ValueError):
+            tool._non_null(_S('a'))
+        w = tool.Wrapper(tool.Subobject(tool.DERIVED_DESTRUCTOR, field_48='a'))
+        self.assertEqual(tool.destroy(w, 123), 'inlined')
+
