@@ -3,6 +3,7 @@ import copy
 import hashlib
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -419,6 +420,29 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(set(files), expected)
         self.assertTrue(all(content.endswith(b'\n') for content in files.values()))
         self.assertIn(evidence.SHA115.encode(), files['summary.json'])
+
+
+
+class AbciExpandedResult115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_expanded_result115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.saturating_add(True, 2)
+        with self.assertRaises(ValueError):
+            tool.sorting_lane(True, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.tsv(123, [])
+        self.assertEqual(tool.saturating_add(3, 4), 7)
+        self.assertEqual(tool.sorting_lane(5, 1, 10), 1)
+        self.assertEqual(tool.tsv(['a'], [['b']]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
