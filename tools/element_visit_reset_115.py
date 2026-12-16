@@ -43,6 +43,8 @@ def element_visit_reset(obj, visit):
     visited element pointers. Mutates ``obj``: 0x00 becomes 0 and
     0x10 becomes the original begin; 0x08 is untouched.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
@@ -54,6 +56,11 @@ def element_visit_reset(obj, visit):
     # stored before the first visit, as the routine does.
     if begin != end and (end < begin or (end - begin) % STEP != 0):
         raise ValueError("range is not a non-negative multiple of 0x180")
+    if begin != end and not callable(visit):
+        # Refuse before the field-0 store: a non-callable visit
+        # otherwise raised TypeError with field 0 already zeroed.
+        # The empty range never calls visit, so it stays unread.
+        raise ValueError("visit is not callable: %r" % (visit,))
     obj[0x00] = 0
     if begin == end:
         return []
@@ -77,6 +84,8 @@ def site1_call_arg(loaded_pointer, *, store_byte=None):
     if pointer == 0:
         return None
     if store_byte is not None:
+        if not callable(store_byte):
+            raise ValueError("store_byte is not callable: %r" % (store_byte,))
         store_byte((pointer + 0x321) & MASK64, 0)
     return (pointer + 0x18) & MASK64
 
