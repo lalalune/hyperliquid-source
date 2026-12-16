@@ -1,6 +1,7 @@
 import hashlib
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -161,6 +162,27 @@ class KeyConsumersPacketTest(unittest.TestCase):
                     struct.pack_into('<q', data, i + 16, 0x150AD01)
         with self.assertRaises(ValueError):
             kc.analyze(bytes(data))
+
+
+
+class KeyConsumersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'key_consumers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        line = ' 1000:\t488b4310\tmov rax,[rbx+0x10]'
+        with self.assertRaises(ValueError):
+            tool.classify_accesses(line, 'rbx')
+        with self.assertRaises(ValueError):
+            tool.check(1, 'm')
+        with self.assertRaises(ValueError):
+            tool._hexsites('ab')
+        self.assertEqual(tool.classify_accesses(line, {'rbx'})[1],
+                         {'rbx': {'+0x10': [4096]}})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
