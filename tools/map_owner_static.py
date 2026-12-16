@@ -198,8 +198,41 @@ def read(data,va,n):
     return o,bytes(data[o:o+n])
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _refuse_rel_sections(secs):
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+
+
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    secs=sections(data)
+    _refuse_rel_sections(secs)
+    sec=_exact_section(data,secs,'.rela.dyn',4,0x2)
+    if sec['size']%24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
@@ -207,11 +240,24 @@ def relocations(data):
 
 
 def dynsym_name(data,index):
-    ds=next(s for s in sections(data) if s['name']=='.dynsym')
-    st=next(s for s in sections(data) if s['name']=='.dynstr')
+    secs=sections(data)
+    ds=_exact_section(data,secs,'.dynsym',11,0x2)
+    st=_exact_section(data,secs,'.dynstr',3,0x2)
+    if ds['size']%24:
+        raise ValueError('.dynsym size is not a whole number of entries')
+    if type(index) is not int or not 0<=index<ds['size']//24:
+        raise ValueError(f'dynsym index {index!r} out of range')
     name_off=struct.unpack_from('<I',data,ds['offset']+24*index)[0]
-    end=data.find(b'\0',st['offset']+name_off)
-    return data[st['offset']+name_off:end].decode('ascii')
+    if name_off>=st['size']:
+        raise ValueError(f'dynstr name offset {name_off} out of range')
+    start=st['offset']+name_off
+    end=data.find(b'\0',start,st['offset']+st['size'])
+    if end<0:
+        raise ValueError('unterminated dynstr name')
+    try:
+        return data[start:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII') from None
 
 
 def slot_bindings(data):
@@ -321,7 +367,7 @@ def handle_census(data):
 def direct_call_census(data):
     """One pass over .text: every E8 rel32 site for the four
     traced targets, each attributed to its containing FDE."""
-    sec=next(s for s in sections(data) if s['name']=='.text')
+    sec=_exact_section(data,sections(data),'.text',1,0x6)
     body=bytes(data[sec['offset']:sec['offset']+sec['size']])
     base=sec['address']
     targets={CONSUMER:'large_consumer',INSERT:'map_insert',
