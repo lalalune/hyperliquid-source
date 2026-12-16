@@ -12,6 +12,7 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import hashlib
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -173,16 +174,103 @@ PROVIDER_FIXED = {
 }
 
 
+def _exact_int(value, message, minimum=None, maximum=None):
+    if type(value) is not int:
+        raise ValueError(message)
+    if minimum is not None and value < minimum:
+        raise ValueError(message)
+    if maximum is not None and value > maximum:
+        raise ValueError(message)
+    return value
+
+
+def _evidence(data):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError('evidence bytes are malformed')
+    return bytes(data)
+
+
+def _section(record):
+    if type(record) is not dict or type(record.get('name')) is not str:
+        raise ValueError('section record is malformed')
+    for field in ('type', 'address', 'offset', 'size'):
+        _exact_int(record.get(field), 'section record is malformed', 0)
+    return record
+
+
+def _sections(data):
+    try:
+        rows = sections(data)
+    except (AttributeError, IndexError, KeyError, OverflowError, struct.error, TypeError) as exc:
+        raise ValueError('section records are malformed') from exc
+    if type(rows) not in (list, tuple):
+        raise ValueError('section records are malformed')
+    return [_section(record) for record in rows]
+
+
+def _fdes(fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('FDE records are malformed')
+    rows = []
+    seen = set()
+    for record in fdes:
+        if type(record) is not dict:
+            raise ValueError('FDE records are malformed')
+        start = _exact_int(record.get('start'), 'FDE records are malformed', 0)
+        end = _exact_int(record.get('end'), 'FDE records are malformed', 0)
+        if end <= start or (start, end) in seen:
+            raise ValueError('FDE records are malformed')
+        seen.add((start, end))
+        rows.append((start, end))
+    return rows
+
+
+def _json_exact(value, seen=None):
+    if seen is None:
+        seen = set()
+    if type(value) is dict:
+        if id(value) in seen:
+            raise ValueError('evidence record is malformed')
+        seen.add(id(value))
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('evidence record is malformed')
+            _json_exact(item, seen)
+        seen.discard(id(value))
+    elif type(value) is list:
+        if id(value) in seen:
+            raise ValueError('evidence record is malformed')
+        seen.add(id(value))
+        for item in value:
+            _json_exact(item, seen)
+        seen.discard(id(value))
+    elif type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError('evidence record is malformed')
+    elif type(value) not in (str, int, bool, type(None)):
+        raise ValueError('evidence record is malformed')
+    return value
+
+
 def read_va(data, va, size):
-    matches = [s for s in sections(data)
+    data = _evidence(data)
+    _exact_int(va, 'read address is malformed', 0)
+    _exact_int(size, 'read size is malformed', 1)
+    matches = [s for s in _sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return off, data[off:off + size]
+    chunk = data[off:off + size]
+    if len(chunk) != size:
+        raise ValueError(f'expected one file-backed mapping at {va:#x}')
+    return off, chunk
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError('instruction prefix is malformed')
+    _exact_int(length, 'instruction length is malformed', len(prefix) + 4)
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -190,23 +278,31 @@ def rip_target(data, va, prefix, length):
 
 
 def fixed(data, va, expect):
+    if type(expect) is not str or not expect or len(expect) % 2 \
+            or any(c not in '0123456789abcdef' for c in expect):
+        raise ValueError('expected instruction is malformed')
     if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def relocations(data):
+    data = _evidence(data)
     rows = []
-    for sec in sections(data):
+    for sec in _sections(data):
         if sec['type'] != 4:
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        rows.extend(struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
+        chunk = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(chunk) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        rows.extend(struct.iter_unpack('<QQq', chunk))
     return rows
 
 
 def frame(fdes, va):
-    rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
+    _exact_int(va, 'frame address is malformed', 0)
+    rows = [(start, end) for start, end in _fdes(fdes) if start <= va < end]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
     return rows[0]
@@ -214,8 +310,16 @@ def frame(fdes, va):
 
 def text_census(data, target, slot):
     """Direct E8/E9 rel32 calls to `target`, and FF15/FF25 rip-relative uses of `slot`, in .text."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    data = _evidence(data)
+    _exact_int(target, 'census target is malformed', 0)
+    _exact_int(slot, 'census slot is malformed', 0)
+    texts = [s for s in _sections(data) if s['name'] == '.text']
+    if len(texts) != 1:
+        raise ValueError('expected one .text section')
+    text = texts[0]
     raw = data[text['offset']:text['offset'] + text['size']]
+    if len(raw) != text['size']:
+        raise ValueError('.text section is truncated')
     direct, through_slot = [], []
     for opcode, width, dest, out in ((b'\xe8', 5, target, direct), (b'\xe9', 5, target, direct),
                                      (b'\xff\x15', 6, slot, through_slot),
@@ -326,16 +430,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('evidence record is malformed')
+    _json_exact(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise ValueError('artifact paths are malformed')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
-    if identity['sha256'] != SHA256:
+    if type(identity) is not dict or type(identity.get('sha256')) is not str \
+            or identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
     data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    try:
+        _, fdes, _ = fde_extents(data)
+    except (AttributeError, IndexError, KeyError, OverflowError, struct.error, TypeError) as exc:
+        raise ValueError('FDE records are malformed') from exc
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))

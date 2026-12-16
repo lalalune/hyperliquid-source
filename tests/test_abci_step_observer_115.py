@@ -3,6 +3,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -91,6 +92,161 @@ class AbciStepObserver115Tests(unittest.TestCase):
         disp = packet.OBSERVER_SLOT - (pad + 6)
         self._rejects(self._patch(pad, b'\xff\x15' + struct.pack('<i', disp)))
 
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Evidence records are gated exactly; respelled or truncated records are refused."""
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x1000, 'offset': 0, 'size': 0x100},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x2000, 'offset': 0x100, 'size': 48},
+    ]
+
+    def _data(self):
+        data = bytearray(b'\x90' * 0x128)
+        data[0:6] = b'\xff\x15' + struct.pack('<i', 0x2000 - 0x1006)
+        data[0x10:0x13] = bytes.fromhex('4885f6')
+        data[0x100:0x118] = struct.pack('<QQq', 0x2000, 8, 0x1000)
+        data[0x118:0x130] = struct.pack('<QQq', 0x2008, 8, 0x1010)
+        return bytes(data)
+
+    def _sections(self, rows=None):
+        rows = self.SECTIONS if rows is None else rows
+        return unittest.mock.patch.object(
+            packet, 'sections', lambda data: [dict(r) if type(r) is dict else r for r in rows])
+
+    def test_read_va_exact(self):
+        data = self._data()
+        with self._sections():
+            self.assertEqual(packet.read_va(data, 0x1000, 6)[1], data[:6])
+            for va, size in ((float(0x1000), 6), (0x1000, 6.0), (0x1000, True),
+                             (0x1000, -1), (0x1000, 0), ('x', 6)):
+                with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+            with self.assertRaises(ValueError):
+                packet.read_va(list(data), 0x1000, 6)
+            with self.assertRaises(ValueError):
+                packet.read_va(data[:0x40], 0x1000, 0x100)
+
+    def test_section_records_exact(self):
+        data = self._data()
+        variants = []
+        for field, value in (('type', 1.0), ('type', True), ('address', float(0x1000)),
+                             ('offset', float(0)), ('size', float(0x100))):
+            rows = [dict(r) for r in self.SECTIONS]
+            rows[0][field] = value
+            variants.append(rows)
+        rows = [dict(r) for r in self.SECTIONS]
+        del rows[0]['size']
+        variants.append(rows)
+        variants.append([[1, 2], dict(self.SECTIONS[1])])
+        for rows in variants:
+            with self.subTest(rows=rows), self._sections(rows), self.assertRaises(ValueError):
+                packet.read_va(data, 0x1000, 6)
+        with unittest.mock.patch.object(packet, 'sections', lambda d: {'a': 1}), \
+                self.assertRaises(ValueError):
+            packet.read_va(data, 0x1000, 6)
+
+    def test_rip_target_exact(self):
+        data = self._data()
+        with self._sections():
+            self.assertEqual(packet.rip_target(data, 0x1000, b'\xff\x15', 6), 0x2000)
+            for prefix, length in ((bytearray(b'\xff\x15'), 6), (memoryview(b'\xff\x15'), 6),
+                                   (b'', 6), (b'\xff\x15', 4), (b'\xff\x15', 6.0)):
+                with self.subTest(prefix=prefix, length=length), self.assertRaises(ValueError):
+                    packet.rip_target(data, 0x1000, prefix, length)
+
+    def test_fixed_exact(self):
+        data = self._data()
+        with self._sections():
+            packet.fixed(data, 0x1010, '4885f6')
+            for expect in ('4885F6', '4885f6 ', b'4885f6', bytearray(b'4885f6'), ''):
+                with self.subTest(expect=expect), self.assertRaises(ValueError):
+                    packet.fixed(data, 0x1010, expect)
+
+    def test_relocations_exact(self):
+        data = self._data()
+        with self._sections():
+            self.assertEqual(packet.relocations(data), [(0x2000, 8, 0x1000), (0x2008, 8, 0x1010)])
+            with self.assertRaises(ValueError):
+                packet.relocations(data[:0x118])
+            with self.assertRaises(ValueError):
+                packet.relocations(list(data))
+        for field, value in (('type', 4.0), ('size', -24), ('offset', -24), ('offset', float(0x100))):
+            rows = [dict(r) for r in self.SECTIONS]
+            rows[1][field] = value
+            with self.subTest(field=field, value=value), self._sections(rows), \
+                    self.assertRaises(ValueError):
+                packet.relocations(data)
+
+    def test_frame_exact(self):
+        fdes = [{'start': 0x1000, 'end': 0x1100}, {'start': 0x2000, 'end': 0x2100}]
+        self.assertEqual(packet.frame(fdes, 0x1000), (0x1000, 0x1100))
+        variants = [
+            [{'start': float(0x1000), 'end': 0x1100}],
+            [{'start': 0x1000, 'end': float(0x1100)}],
+            [{'start': True, 'end': 0x1100}],
+            [{'start': 0x1000}],
+            [[0x1000, 0x1100]],
+            fdes + [{'start': 0x3000, 'end': 0x3000}],
+            fdes + [{'start': 0x3100, 'end': 0x3000}],
+            fdes + [{'start': 0x2000, 'end': 0x2100}],
+        ]
+        for rows in variants:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                packet.frame(rows, 0x1000)
+        for rows in ({'a': 1}, 'x'):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                packet.frame(rows, 0x1000)
+        with self.assertRaises(ValueError):
+            packet.frame(fdes, float(0x1000))
+
+    def test_text_census_exact(self):
+        data = self._data()
+        with self._sections():
+            direct, through = packet.text_census(data, 0x1000, 0x2000)
+            self.assertEqual((direct, through), ([], [(0x1000, 'ff15')]))
+            for target, slot in ((float(0x1000), 0x2000), (0x1000, float(0x2000)),
+                                 (True, 0x2000), (-1, 0x2000), (0x1000, -1)):
+                with self.subTest(target=target, slot=slot), self.assertRaises(ValueError):
+                    packet.text_census(data, target, slot)
+            with self.assertRaises(ValueError):
+                packet.text_census(data[:0x40], 0x1000, 0x2000)
+        rows = [dict(r) for r in self.SECTIONS]
+        rows[0]['name'] = '.txt'
+        with self._sections(rows), self.assertRaises(ValueError):
+            packet.text_census(data, 0x1000, 0x2000)
+        rows = [dict(r) for r in self.SECTIONS] + [dict(self.SECTIONS[0])]
+        with self._sections(rows), self.assertRaises(ValueError):
+            packet.text_census(data, 0x1000, 0x2000)
+
+    def test_render_exact(self):
+        self.assertEqual(packet.render({'a': [1, 2.5, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    2.5,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+        circular = {}
+        circular['self'] = circular
+        for record in ({'v': float('nan')}, {'v': float('inf')}, {1: 'x'}, {1.5: 'x'},
+                       {'v': (1, 2)}, {'v': [(1, 2)]}, {'v': {1, 2}}, {'v': b'x'},
+                       [1, 2], 'x', circular):
+            with self.subTest(record=repr(record)), self.assertRaises(ValueError):
+                packet.render(record)
+
+    def test_generate_inputs_exact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'hl-node'
+            binary.write_bytes(self._data())
+            with self.assertRaises(ValueError):
+                packet.generate(binary=str(binary), output=Path(tmp) / 'out')
+            with self.assertRaises(ValueError):
+                packet.generate(binary=binary, output=str(Path(tmp) / 'out'))
+            with unittest.mock.patch.object(packet, 'manifest_item', lambda root, rel: {}), \
+                    unittest.mock.patch.object(packet, 'check', lambda *a: None), \
+                    self.assertRaises(ValueError):
+                packet.generate(binary=binary, output=Path(tmp) / 'out')
+            with unittest.mock.patch.object(packet, 'manifest_item', lambda root, rel: [packet.SHA256]), \
+                    unittest.mock.patch.object(packet, 'check', lambda *a: None), \
+                    self.assertRaises(ValueError):
+                packet.generate(binary=binary, output=Path(tmp) / 'out')
 
 if __name__ == '__main__':
     unittest.main()
