@@ -221,7 +221,7 @@ def call_census(data):
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
-    rela_hits=sum(1 for i,v in relocations(data).values() if v==LEAF)
+    rela_hits=sum(1 for i,v in relocations(data).values() if i==8 and v==LEAF)
     return sites,rela_hits
 
 

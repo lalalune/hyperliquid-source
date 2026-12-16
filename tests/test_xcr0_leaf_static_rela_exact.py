@@ -110,4 +110,16 @@ class TextSectionTest(unittest.TestCase):
         data,_=elf([RELA])
         with self.assertRaises(ValueError): self.text(data)
 
+
+class RelaHitsKindTest(unittest.TestCase):
+    def test_jump_slot_addend_leaf_not_counted(self):
+        data,_=elf([TEXT,('.rela.dyn',4,rela((0x2000,8,subject.LEAF))),
+                    ('.rela.plt',4,rela((0x2008,(3<<32)|7,subject.LEAF)))])
+        sites,hits=subject.call_census(data)
+        self.assertEqual(hits,1)
+    def test_glob_dat_addend_leaf_not_counted(self):
+        data,_=elf([TEXT,('.rela.dyn',4,rela((0x2000,(3<<32)|6,subject.LEAF)))])
+        sites,hits=subject.call_census(data)
+        self.assertEqual(hits,0)
+
 if __name__=='__main__': unittest.main()
