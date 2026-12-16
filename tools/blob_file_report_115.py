@@ -48,6 +48,20 @@ def _exact(value, name):
     return value & MASK
 
 
+def _exact_entries(entries):
+    # The entry range is a plain list of plain entry dicts: report()
+    # counts len(entries) after sums() iterates it, so a sequence
+    # whose __len__ disagrees with its iteration (or a generator,
+    # which sums() consumes before len() raises) would print a count
+    # that does not match the summed entries.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
+    return entries
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact(f10, "f10") + 62) & MASK
@@ -55,6 +69,7 @@ def leaf_value(f10):
 
 def sums(entries):
     """(leaf_sum, other_sum) over the entry range, both wrapping."""
+    _exact_entries(entries)
     leaf_sum = 0
     other_sum = 0
     for entry in entries:
@@ -75,7 +90,7 @@ def amplification(leaf_sum, other_sum):
 
 def format_double(value):
     """Default ostream double format: 6 significant digits, %g style."""
-    if type(value) is bool or not isinstance(value, (int, float)):
+    if type(value) not in (int, float):
         raise ValueError("value must be a number")
     return format(value, ".6g")
 
