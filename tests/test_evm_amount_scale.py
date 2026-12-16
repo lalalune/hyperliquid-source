@@ -7,6 +7,7 @@ leaves it untouched, and a memory source is loaded (and may fault) whatever
 the condition. A register source's value is unused when the condition is
 false, so an unknown register source must not abort a not-taken CMOV.
 """
+import os
 import sys
 from pathlib import Path
 import unittest
@@ -126,6 +127,27 @@ class CmovTests(unittest.TestCase):
         machine.zf = True
         with self.assertRaises(engine.Unmodelled):
             machine.run(0x1000, stop=(0x1001,))
+
+
+
+class EvmAmountScaleExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_amount_scale.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True, 8)
+        with self.assertRaises(ValueError):
+            tool.sections('ab')
+        with self.assertRaises(ValueError):
+            tool.Image('ab')
+        with self.assertRaises(ValueError):
+            tool.Machine('ab', object(), {})
+        self.assertEqual(tool.signed(255, 8), -1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
