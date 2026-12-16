@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_REL = os.path.join("research", "work-items",
@@ -201,6 +202,37 @@ def main():
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     print("verifier checks in clean run: %d" % verifier_checks)
     return 1 if FAIL else 0
+
+
+
+class Node115BintableinitCaller1walkExtractSizeclass1siteExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_bintableinit_caller_1walk_extract_sizeclass_1site.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.toff(True)
+        with self.assertRaises(ValueError):
+            tool.addr_of(b'63c2f00:\t48\tmov')
+        with self.assertRaises(ValueError):
+            tool.parse_int(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(1.9)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x05\x06', True)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, (), [])
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}],
+                             'flag': True, 'ratio': 1.5}, out, [])
+        self.assertEqual(out, [(16, 32)])
+        self.assertEqual(tool.uleb(b'\x85\x01', 0), (133, 2))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
