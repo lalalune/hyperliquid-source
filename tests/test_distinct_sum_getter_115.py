@@ -183,6 +183,53 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+def test_state_shapes_read_exactly():
+    # Documented shapes are plain dicts/lists: a dict group must
+    # not sum as its keys, bytes groups must refuse with
+    # ValueError, and a dict out must not take the store at key 0.
+    class DictSub(dict):
+        pass
+
+    bad_heads = (
+        DictSub(chain=[]),
+        {"chain": {}},
+        {"chain": "ab"},
+        {"chain": [DictSub(count=0, groups=[])]},
+        {"chain": [node(1, {(1, 7): 0})]},
+        {"chain": [node(1, b"\x01")]},
+        {"chain": [node(1, [{(1, 7): 0, (2, 5): 0}])]},
+        {"chain": [node(1, ["ab"])]},
+        {"chain": [node(1, [[(1, 7, 9)]])]},
+        {"chain": [node(1, [["ab"]])]},
+    )
+    for head in bad_heads:
+        try:
+            distinct_sum(head)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("head %r not refused" % (head,))
+    # Unread arms keep their operands unread: count <= 0 never
+    # reads groups, groups past count are never read, and a
+    # duplicate key's value stays unread.
+    assert distinct_sum({"chain": [node(0, "x")]}) == 0
+    assert distinct_sum({"chain": [node(1, [[(1, 7)], "x"])]}) == 7
+    assert distinct_sum({"chain": [node(1, [[(1, 7), (1, "x")]])]}) == 7
+    assert distinct_sum({"chain": [node(1, [[[1, 7]]])]}) == 7
+    for bad_out in ({}, [], [None, None], "x"):
+        try:
+            distinct_sum_getter(
+                {"field788": {"field28": {"chain": []}}}, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out %r not refused" % (bad_out,))
+    out = [None]
+    assert distinct_sum_getter(
+        {"field788": {"field28": {"chain": []}}}, out) == 1
+    assert out == [0]
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
