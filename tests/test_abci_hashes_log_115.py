@@ -159,6 +159,35 @@ class ExactRecordTests(unittest.TestCase):
                 packet.render(bad)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+    def test_bind_refuses_malformed_fde_entries(self):
+        # frame() reads f['start'] <= va < f['end'] off every entry, so a
+        # non-record entry (or float/bool bounds) must refuse here instead
+        # of leaking KeyError/TypeError or crediting a bogus extent.
+        good = [{'start': 0x548d8c0, 'end': 0x548dad0},
+                {'start': 0x548dad0, 'end': 0x548db00}]
+        self.assertEqual(packet.bind(b'x' * 100, good)['calls'],
+                         {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+        for bad in (['x'], [None], [5], [{'start': 1}], [{'end': 2}],
+                    [{'start': 1.0, 'end': 2}], [{'start': True, 'end': 2}],
+                    [{'start': 3, 'end': 2}]):
+            with self.assertRaises(ValueError):
+                packet.bind(b'x' * 100, bad)
+
+    def test_render_refuses_deeply_nested_records(self):
+        deep = {}
+        node = deep
+        for _ in range(200):
+            node['a'] = {}
+            node = node['a']
+        with self.assertRaises(ValueError):
+            packet.render(deep)
+        shallow = {}
+        node = shallow
+        for _ in range(10):
+            node['a'] = {}
+            node = node['a']
+        self.assertTrue(packet.render(shallow).endswith(b'}\n'))
+
     def test_generate_refuses_malformed_paths(self):
         for bad in ('/tmp/nope', 5, None):
             with self.assertRaises(ValueError):

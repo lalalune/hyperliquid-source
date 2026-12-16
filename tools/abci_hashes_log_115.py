@@ -83,6 +83,13 @@ def _call_record(calls, label):
 def _fde_record(fdes):
     if type(fdes) is not list:
         raise EvidenceError('FDE record must be an exact list')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError('FDE entries must be exact dicts')
+        start = _exact_int(fde.get('start'), 'FDE start')
+        end = _exact_int(fde.get('end'), 'FDE end')
+        if end < start:
+            raise EvidenceError('FDE end precedes its start')
     return fdes
 
 
@@ -90,17 +97,19 @@ def _frame_record(value):
     return _exact_int(value, 'frame start')
 
 
-def _json_record(value, path='result'):
+def _json_record(value, path='result', depth=0):
     import math
+    if depth > 100:
+        raise EvidenceError(f'{path} nested beyond 100 levels')
     if type(value) is dict:
         for key, item in value.items():
             if type(key) is not str:
                 raise EvidenceError(f'{path} keys must be exact strings')
-            _json_record(item, f'{path}.{key}')
+            _json_record(item, f'{path}.{key}', depth + 1)
         return value
     if type(value) is list:
         for item in value:
-            _json_record(item, f'{path}[]')
+            _json_record(item, f'{path}[]', depth + 1)
         return value
     if type(value) is float:
         if not math.isfinite(value):
