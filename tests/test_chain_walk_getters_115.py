@@ -169,6 +169,48 @@ def test_head_and_slot_values_at_qword_width():
     except ValueError:
         pass
 
+def test_slot_offset_out_and_result_read_exactly():
+    class Q(int):
+        pass
+
+    head = node(0x1111, "first")
+    # A float slot offset must not alias 0x70 through dict lookup,
+    # and an unknown offset refuses with ValueError, not KeyError.
+    for bad_offset in (112.0, "0x70", True, 0x80, None):
+        try:
+            run_getter(outer(head), bad_offset, ["x"])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "slot_offset %r did not raise" % (bad_offset,))
+    # `out` is the documented one-element list: a dict must not
+    # silently take the store at key 0, and a malformed out refuses
+    # before the handler runs (no side effects on a refused store).
+    seen = []
+    guarded = {"slot_id": 0x1111,
+               "handler": lambda n: seen.append("called") or 7,
+               "next": None}
+    for bad_out in ({0: "x"}, ("x",), [], ["a", "b"], "x", None):
+        try:
+            run_getter(outer(guarded), 0x70, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out %r did not raise" % (bad_out,))
+    assert seen == []
+    # An int-subclass handler result is not a qword spelling: it
+    # must refuse instead of being stored unmasked.
+    try:
+        run(node(0x1111, Q((1 << 64) + 7)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass result did not raise")
+    # The exact spellings still work.
+    assert run(head) == (1, "first")
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
