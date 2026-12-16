@@ -2,6 +2,7 @@ import copy
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -211,6 +212,33 @@ class Generation(unittest.TestCase):
             for name in ("cases.tsv", "mutants.tsv", "calls.tsv", "summary.json", "measure.json"):
                 self.assertEqual((pathlib.Path(a) / name).read_bytes(), (pathlib.Path(b) / name).read_bytes())
             self.assertEqual(json.loads((pathlib.Path(a) / "measure.json").read_text()), sa["measure"])
+
+
+
+class AbciStateSaveGeneric115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_state_save_generic_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.eq_ignore_ascii_case('A', 'a')
+        with self.assertRaises(ValueError):
+            tool.last_dot('a.rmp')
+        with self.assertRaises(ValueError):
+            tool.extension_of('a.rmp')
+        with self.assertRaises(ValueError):
+            tool.outcome('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.eq_ignore_ascii_case(b'A', b'a'), True)
+        self.assertEqual(tool.last_dot(b'a.rmp'), 1)
+        self.assertEqual(tool.extension_of(b'a.rmp'), b'rmp')
+        self.assertEqual(tool.outcome(('ret', [('a',)])), 'ret/a')
+        self.assertEqual(len(tool.routes(b'a', None)), 14)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
