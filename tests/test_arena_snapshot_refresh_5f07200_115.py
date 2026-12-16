@@ -8,6 +8,7 @@ import os
 import random
 import struct
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -147,6 +148,31 @@ def _run_all():
             print("PASS", name)
     print("%d passed, %d failed" % (len(tests) - failed, failed))
     return 1 if failed else 0
+
+
+
+class ArenaSnapshotRefresh5f07200115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'arena_snapshot_refresh_5f07200_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._load_qword(bytearray(0x970), True)
+        with self.assertRaises(ValueError):
+            tool._store_qword(bytearray(16), 0, True)
+        with self.assertRaises(ValueError):
+            tool.snapshot_refresh(_BA(0x970))
+        with self.assertRaises(ValueError):
+            tool._load_qword('x' * 0x970, 0)
+        obj = bytearray(0x970)
+        self.assertIsNone(tool.snapshot_refresh(obj))
+
 
 
 if __name__ == "__main__":
