@@ -5,7 +5,9 @@ Run from the repository root:
 Prints "checks pass" with the count on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -278,6 +280,31 @@ def main():
     except ValueError:
         check(True, "extra string field raises")
     print("%d checks pass" % CHECKS[0])
+
+
+
+class CountRangeDestroy115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'count_range_destroy_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(5, True)
+        with self.assertRaises(ValueError):
+            tool.Node(123)
+        with self.assertRaises(ValueError):
+            tool.destroy_counted_and_range('ab')
+        with self.assertRaises(ValueError):
+            tool._check_string('ab')
+        self.assertEqual(tool.Node('A').label, 'A')
+        self.assertEqual(tool.destroy_counted_and_range(
+            {'count': 0, 'counted_base_present': True,
+             'counted_elements': [], 'range_begin_present': True,
+             'range_elements': []}), [])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
