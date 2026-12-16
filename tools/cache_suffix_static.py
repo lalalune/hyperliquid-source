@@ -25,12 +25,75 @@ KEYS={0x64b6818:b'node_metadata',0x649dbf8:b'node_artifact_2'}
 BINDINGS={0x64df720:0x167fa70,0x64df6e8:0x141e3a0,0x64df4a0:0x635de30,0x64df9f0:0x5c87d50,0x64e0918:0x64f06c0}
 
 
-def read(data,va,n):
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
-    if len(matches)!=1:
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    return out
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    matches = [s for s in secs if s['type'] != 8
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
-    s=matches[0];o=s['offset']+va-s['address']
-    return o,bytes(data[o:o+n])
+    sec = matches[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f"section {field} is not an exact int")
+    if not sec['flags'] & 0x2:
+        raise ValueError('mapping section is not alloc')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(data,va,n):
+    s=_mapped_section(data,sections(data),va,n)
+    o=s['offset']+va-s['address']
+    raw=bytes(data[o:o+n])
+    if len(raw)!=n:
+        raise ValueError('mapping runs outside the file')
+    return o,raw
 
 
 def selector_constants(body):
@@ -61,8 +124,7 @@ def analyze(data):
     layout=suffix_layout(body)
     if layout!={'special_pointer':0x9382b9,'default_pointer':0x459f60,'base_length':3,'length_without_ten_byte_test':4}:
         raise ValueError('suffix pointer/length layout changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=_relocations(data)
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('cache formatting/global relocation changed')
     literals={0x9382b9:b'rmp',0x459f60:b'json',0x43d024:b'\xc0\x01.\xc0\0',0x44f615:b'\xc0\x12/hyperliquid_data/\xc0\0'}
