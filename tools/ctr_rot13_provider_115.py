@@ -101,6 +101,10 @@ class SharedPtr:
             return False
         use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
         weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
+        if use == 0:
+            # Releasing a dead control would underflow the count
+            # to 0xffffffff and resurrect it.
+            raise ValueError("release of a dead control block")
         self.control.weak_count = weak
         self.control.use_count = (use - 1) & 0xFFFFFFFF
         if self.control.use_count == 0:
@@ -178,6 +182,17 @@ def destroy_provider(provider):
     trace = []
     if provider is None:
         return trace
+    if not isinstance(provider, CTREncryptionProvider):
+        raise ValueError("provider must be a CTREncryptionProvider: %r"
+                         % (provider,))
+    if type(provider.destroyed) is not bool:
+        raise ValueError("destroyed must be an exact bool: %r"
+                         % (provider.destroyed,))
+    if provider.destroyed:
+        # A second deleting-destructor run would release the
+        # cipher again (use count underflows to 0xffffffff) and
+        # free the 0x30 object twice.
+        raise ValueError("provider already destroyed")
     # The deleting-dtor slot is a qword: a float spelling of
     # 0x5ff30b0 must not alias the base destructor.
     # Read into a local: deciding must not rewrite the slot.
@@ -188,6 +203,14 @@ def destroy_provider(provider):
         provider.destroyed = True
         provider.destroy_trace = trace
         return trace
+    # Validate the inline-path shapes before releasing anything:
+    # a malformed cipher/groups must not half-destroy the provider.
+    if provider.cipher is not None and type(provider.cipher) is not SharedPtr:
+        raise ValueError("cipher must be an exact SharedPtr or None")
+    if type(provider.groups) is not list or any(
+            type(g) is not dict or type(g.get("name")) is not str
+            for g in provider.groups):
+        raise ValueError("groups must be an exact list of named groups")
     trace.append(("vtable_reset", VTABLE_CTR))
     if provider.cipher is not None:
         provider.cipher.release()
