@@ -79,5 +79,125 @@ class AbciDigestQuorumLogTests(unittest.TestCase):
         self._rejects(self._patch(0x5a6c42c + 2, b'\x00\x00\x00\x00'))
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records are refused cleanly, never credited or leaked."""
+
+    def setUp(self):
+        import freeze_snapshot_115
+        self._freeze = freeze_snapshot_115
+        self._saved = {n: getattr(packet, n) for n in
+                       ('read_va', 'relative_relocations', 'direct_calls')}
+        self._saved_freeze_read = freeze_snapshot_115.read_va
+        refs = {va: (p, ln, t) for va, p, ln, t in packet.REFERENCES}
+
+        def genuine_bytes(data, va, n):
+            if va in packet.FIXED:
+                return bytes.fromhex(packet.FIXED[va])[:n].ljust(n, b'\x00')
+            if va in refs:
+                p, ln, t = refs[va]
+                raw = bytearray(ln)
+                raw[:len(p)] = p
+                raw[len(p):len(p) + 4] = (t - (va + ln)).to_bytes(4, 'little', signed=True)
+                return bytes(raw)[:n].ljust(n, b'\x00')
+            if va in packet.STRINGS:
+                return packet.STRINGS[va][:n].ljust(n, b'\x00')
+            return b'\x00' * n
+
+        self._genuine_bytes = genuine_bytes
+        packet.read_va = genuine_bytes
+        freeze_snapshot_115.read_va = genuine_bytes
+        packet.relative_relocations = lambda d: dict(packet.RELOCATIONS)
+        calls = {packet.WRITE: [0x5a05c5e, 0x5a0748e], packet.SERIALISE: [0x4e3a15c],
+                 packet.RECORD: [0x50e702e]}
+        packet.direct_calls = lambda d, t: list(calls[t])
+        self.fdes = [{'start': s, 'end': s + 0x1000}
+                     for s in (packet.WRAP_A, packet.WRAP_B, packet.BUILDER)]
+
+    def tearDown(self):
+        for n, v in self._saved.items():
+            setattr(packet, n, v)
+        self._freeze.read_va = self._saved_freeze_read
+
+    def test_genuine_bind(self):
+        result = packet.bind(b'x' * 64, [dict(f) for f in self.fdes])
+        self.assertEqual(result['writes']['calls'],
+                         {'0x5a05c5e': '0x5a04e40', '0x5a0748e': '0x5a06600'})
+        self.assertEqual(result['engine_value']['abci_digest_quorum_writer'], '+0x280')
+        self.assertFalse(result['creation']['flush_byte_set'])
+
+    def test_bind_refuses_inexact_data_and_fdes(self):
+        for data, fdes in (('x' * 64, self.fdes), (bytearray(b'x' * 64), self.fdes),
+                           (b'x', tuple(self.fdes)), (b'x', ['abc']),
+                           (b'x', [{'start': packet.WRAP_A}]),
+                           (b'x', [{'start': float(packet.WRAP_A),
+                                    'end': packet.WRAP_A + 0x1000}]
+                            + [dict(f) for f in self.fdes[1:]]),
+                           (b'x', [{'start': packet.WRAP_A,
+                                    'end': float(packet.WRAP_A + 0x1000)}]
+                            + [dict(f) for f in self.fdes[1:]]),
+                           (b'x', [dict(f) for f in self.fdes] + [{'start': 10, 'end': 5}]),
+                           (b'x', [dict(f) for f in self.fdes[:2]])):
+            with self.assertRaises(ValueError):
+                packet.bind(data, fdes)
+
+    def test_bind_refuses_inexact_delegated_records(self):
+        packet.relative_relocations = lambda d: {**packet.RELOCATIONS, 0x64e0f98: float(0x1546700)}
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.relative_relocations = lambda d: {**packet.RELOCATIONS, 0x999000: packet.WRITE}
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.relative_relocations = lambda d: {**packet.RELOCATIONS, 0x999000: 0x1546700}
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.relative_relocations = lambda d: list(packet.RELOCATIONS.items())
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.relative_relocations = lambda d: dict(packet.RELOCATIONS)
+        packet.read_va = lambda d, va, n: bytearray(self._genuine_bytes(d, va, n))
+        self._freeze.read_va = packet.read_va
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.read_va = lambda d, va, n: (
+            self._genuine_bytes(d, va, n)[:n - 1] if va == 0x5a6c448 and n > 7
+            else self._genuine_bytes(d, va, n))
+        self._freeze.read_va = packet.read_va
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.read_va = self._genuine_bytes
+        self._freeze.read_va = self._genuine_bytes
+        calls = {packet.WRITE: [0x5a05c5e, 0x5a0748e], packet.SERIALISE: [0x4e3a15c],
+                 packet.RECORD: [0x50e702e]}
+        for record in ([float(v) for v in calls[packet.WRITE]], tuple(calls[packet.WRITE]), 'abc'):
+            packet.direct_calls = lambda d, t, r=record: r if t == packet.WRITE else list(calls[t])
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', self.fdes)
+
+    def test_rip_and_fixed_refuse_inexact_arguments(self):
+        va, prefix, length, _ = packet.REFERENCES[0]
+        for args in ((float(va), prefix, length), (va, '\x48\x8d\x35', length),
+                     (va, prefix, float(length)), (va, prefix, 3),
+                     (va, bytearray(prefix), length)):
+            with self.assertRaises(ValueError):
+                packet.rip_target(b'x', *args)
+        with self.assertRaises(ValueError):
+            packet.fixed(b'x', va, 'abc')
+        with self.assertRaises(ValueError):
+            packet.fixed(b'x', float(va), '488d35')
+
+    def test_render_refuses_inexact_json(self):
+        for result in ({'a': float('nan')}, {'a': float('inf')}, {'a': -0.0},
+                       {1: 'x'}, {'a': b'x'}, {'a': (1, 2)}):
+            with self.assertRaises(ValueError):
+                packet.render(result)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+    def test_generate_refuses_non_path(self):
+        with self.assertRaises(ValueError):
+            packet.generate(binary='/tmp/nope', output=Path('/tmp/out-x'))
+        with self.assertRaises(ValueError):
+            packet.generate(binary=Path('/tmp/nope'), output='/tmp/out-x')
+
+
 if __name__ == '__main__':
     unittest.main()

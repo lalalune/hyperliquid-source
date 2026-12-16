@@ -35,11 +35,12 @@ Addresses are ELF virtual addresses.
 """
 import argparse
 import json
+import struct
 from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
-from freeze_snapshot_115 import direct_calls, fixed, frame, read_va, relative_relocations, rip_target
+from freeze_snapshot_115 import direct_calls, read_va, relative_relocations
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -153,31 +154,164 @@ REFERENCES = (
 )
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused instead of credited or leaked."""
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise EvidenceError('evidence data must be exact bytes')
+    return data
+
+
+def _exact_int(value, label):
+    if type(value) is not int:
+        raise EvidenceError(f'{label} must be an exact int')
+    return value
+
+
+def _exact_bytes(value, label, size=None):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{label} must be exact bytes')
+    if size is not None and len(value) != size:
+        raise EvidenceError(f'{label} must carry exactly {size} bytes')
+    return value
+
+
+def _read_exact(data, va, size, label):
+    return _exact_bytes(read_va(data, va, size), label, size)
+
+
+def _fde_records(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE record must be an exact list')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError('FDE record entries must be exact dicts')
+        start = _exact_int(fde.get('start'), 'FDE start')
+        end = _exact_int(fde.get('end'), 'FDE end')
+        if end < start:
+            raise EvidenceError('FDE end must not precede its start')
+    for required in (WRAP_A, WRAP_B, BUILDER):
+        covering = [f for f in fdes if f['start'] == required and f['end'] > required]
+        if len(covering) != 1:
+            raise EvidenceError(f'FDE record must carry exactly one {required:#x} frame')
+    return fdes
+
+
+def _relocations(rel):
+    if type(rel) is not dict:
+        raise EvidenceError('relocation record must be an exact dict')
+    for slot, target in rel.items():
+        _exact_int(slot, 'relocation slot')
+        _exact_int(target, 'relocation target')
+    return rel
+
+
+def _call_record(calls, label):
+    if type(calls) is not list:
+        raise EvidenceError(f'{label} call record must be an exact list')
+    for site in calls:
+        _exact_int(site, f'{label} call site')
+    return calls
+
+
+def _json_record(value, path='result'):
+    import math
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise EvidenceError(f'{path} keys must be exact strings')
+            _json_record(item, f'{path}.{key}')
+        return value
+    if type(value) is list:
+        for item in value:
+            _json_record(item, f'{path}[]')
+        return value
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise EvidenceError(f'{path} contains a non-finite JSON number')
+        if value == 0.0 and math.copysign(1.0, value) < 0.0:
+            raise EvidenceError(f'{path} contains negative zero')
+        return value
+    if value is None or type(value) in (str, bool, int):
+        return value
+    raise EvidenceError(f'{path} contains unsupported {type(value).__name__}')
+
+
+def _identity_record(identity):
+    if type(identity) is not dict:
+        raise EvidenceError('manifest identity must be an exact dict')
+    digest = identity.get('sha256')
+    if type(digest) is not str or len(digest) != 64 or any(
+            c not in '0123456789abcdef' for c in digest):
+        raise EvidenceError('manifest identity sha256 must be exact lowercase hex')
+    return identity
+
+
+def fixed(data, va, expect):
+    _exact_data(data)
+    _exact_int(va, 'instruction address')
+    if type(expect) is not str or len(expect) % 2 or any(
+            c not in '0123456789abcdef' for c in expect):
+        raise EvidenceError('expected instruction must be exact lowercase hex')
+    if _read_exact(data, va, len(expect) // 2, 'instruction bytes') != bytes.fromhex(expect):
+        raise ValueError(f'instruction at {va:#x} changed')
+
+
+def rip_target(data, va, prefix, length):
+    _exact_data(data)
+    _exact_int(va, 'instruction address')
+    _exact_bytes(prefix, 'instruction prefix')
+    _exact_int(length, 'instruction length')
+    if not prefix or length < len(prefix) + 4:
+        raise EvidenceError('instruction length must cover the prefix and disp32')
+    raw = _read_exact(data, va, length, 'instruction bytes')
+    if raw[:len(prefix)] != prefix:
+        raise ValueError(f'instruction at {va:#x} changed')
+    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+
+
+def frame(fdes, va):
+    _exact_int(va, 'frame address')
+    hits = [f for f in fdes if f['start'] <= va < f['end']]
+    if len(hits) != 1:
+        raise ValueError(f'{va:#x} is not in exactly one FDE')
+    return _exact_int(hits[0]['start'], 'frame start')
+
+
 def bind(data, fdes):
+    _exact_data(data)
+    _fde_records(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
-        if rip_target(data, va, prefix, length) != target:
+        if _exact_int(rip_target(data, va, prefix, length), 'reference target') != target:
             raise ValueError(f'reference at {va:#x} changed')
-    rel = relative_relocations(data)
+    rel = _relocations(relative_relocations(data))
     for slot, target in RELOCATIONS.items():
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
+        if sorted(s for s, t in rel.items() if t == target) != [slot]:
+            raise ValueError(f'relocation slot census at {slot:#x} changed')
+    if [s for s, t in rel.items() if t == WRITE]:
+        raise ValueError('writer slot census changed')
     for va, raw in STRINGS.items():
-        if read_va(data, va, len(raw)) != raw:
+        if _read_exact(data, va, len(raw), 'string bytes') != raw:
             raise ValueError(f'string at {va:#x} changed')
 
-    write_calls = direct_calls(data, WRITE)
+    write_calls = _call_record(direct_calls(data, WRITE), 'writer')
     if write_calls != [0x5a05c5e, 0x5a0748e]:
         raise ValueError('writer call census changed')
     if [frame(fdes, v) for v in write_calls] != [WRAP_A, WRAP_B]:
         raise ValueError('writer callers moved')
     if frame(fdes, 0x5a6c42c) != BUILDER:
         raise ValueError('builder moved')
-    if direct_calls(data, SERIALISE) != [0x4e3a15c] or direct_calls(data, RECORD) != [0x50e702e]:
+    if _call_record(direct_calls(data, SERIALISE), 'serialiser') != [0x4e3a15c] or \
+            _call_record(direct_calls(data, RECORD), 'record') != [0x50e702e]:
         raise ValueError('serialiser census changed')
     # no flush-byte store between the conversions and the copies (#5874 pattern: mov byte [..+0xaa], 1)
-    span = read_va(data, 0x5a6c448, 0x5a6c4e8 - 0x5a6c448)
+    span = _read_exact(data, 0x5a6c448, 0x5a6c4e8 - 0x5a6c448, 'conversion span')
     if b'\xaa\x00\x00\x00\x01' in span:
         raise ValueError('a flush byte store appeared')
 
@@ -219,16 +353,22 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    _json_record(result)
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    identity = _identity_record(manifest_item(ROOT, RELATIVE))
     check(binary, identity)
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes(), 'binary data')
+    extents = fde_extents(data)
+    if type(extents) is not tuple or len(extents) != 3:
+        raise EvidenceError('FDE extents record must be a 3-tuple')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
