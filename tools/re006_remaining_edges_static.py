@@ -456,6 +456,66 @@ def _frozen_rows(section, rows, what):
         _check_rows(rows, _pins(pins), what)
 
 
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes are read.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise PacketError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise PacketError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise PacketError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise PacketError(f'{name} runs outside the file')
+    return sec
+
+def _text_blob(data, secs):
+    sec = _exact_section(data, secs, '.text', 1, 0x6)
+    return sec, data[sec['offset']:sec['offset'] + sec['size']]
+
+
+def _e8_call_count(blob, va0, target):
+    n = 0
+    for match in re.finditer(rb'\xe8', blob):
+        i = match.start()
+        if i + 5 > len(blob):
+            continue
+        if va0 + i + 5 + struct.unpack_from('<i', blob, i + 1)[0] \
+                == target:
+            n += 1
+    return n
+
+
+def _plt_section_name(data, secs, addr):
+    rows = []
+    for sec in secs:
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(sec[field]) is not int:
+                raise PacketError(
+                    f"section {sec['name']} {field} is not exact")
+        if sec['address'] <= addr < sec['address'] + sec['size']:
+            rows.append(sec)
+    if len(rows) != 1:
+        raise PacketError(
+            f'expected exactly one section containing {addr:#x}, '
+            f'found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != 1 or sec['flags'] & 0x6 != 0x6 \
+            or sec['offset'] < 0 or sec['size'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise PacketError('PLT section is not alloc exec PROGBITS in file')
+    return sec['name']
+
+
 def analyze(data):
     if len(data) != NODE_SIZE \
             or __import__('hashlib').sha256(data).hexdigest() != NODE_SHA256:
@@ -515,8 +575,7 @@ def analyze(data):
             raise PacketError(f'chain body {name} returns or lacks int3')
     plt_rows = _decode(data, secs, PLT_ADDR, PLT_ADDR + 16)
     _frozen_rows('plt_rows', plt_rows, 'plt stub')
-    plt_sec = next(s['name'] for s in secs
-                   if s['address'] <= PLT_ADDR < s['address'] + s['size'])
+    plt_sec = _plt_section_name(data, secs, PLT_ADDR)
     plt = {'addr': _hx(PLT_ADDR), 'section': plt_sec,
            'rows': [[_hx(a), plt_rows[a][1]] for a in sorted(plt_rows)],
            'slot': _hx(PLT_SLOT),
@@ -525,18 +584,11 @@ def analyze(data):
                     if e[3] == BODIES['panic_shim_len'][0]]
     if fmt0_addends != [[_hx(FMT_SLOT), 8]]:
         raise PacketError(f'formatter rela addends drift: {fmt0_addends}')
-    text_sec = next(s for s in secs if s['name'] == '.text')
-    blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
+    text_sec, blob = _text_blob(data, secs)
     va0 = text_sec['address']
     e8_counts = {}
     for target in (BODIES['panic_shim_len'][0], BODIES['panic_shim_record'][0]):
-        n = 0
-        for match in re.finditer(rb'\xe8', blob):
-            i = match.start()
-            if va0 + i + 5 + struct.unpack_from('<i', blob, i + 1)[0] \
-                    == target:
-                n += 1
-        e8_counts[_hx(target)] = n
+        e8_counts[_hx(target)] = _e8_call_count(blob, va0, target)
     if any(e8_counts.values()):
         raise PacketError(f'direct E8 calls to chain heads: {e8_counts}')
 
