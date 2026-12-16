@@ -146,15 +146,41 @@ def call_target(data, va):
 
 def relative_relocations(data):
     rel = {}
+    seen = {}
+    names = set()
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['name'] in names:
+            raise ValueError(f"duplicate relocation section {sec['name']}")
+        names.add(sec['name'])
+        if sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} extends past the end of the file")
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
-            if info & 0xffffffff == 8:
+            kind = info & 0xffffffff
+            if kind == 8 and info >> 32:
+                raise ValueError('RELATIVE relocation carries a symbol index')
+            if va in seen and (kind == 8 or seen[va] == 8):
+                raise ValueError(f'duplicate relocation for slot {va:#x}')
+            seen.setdefault(va, kind)
+            if kind == 8:
                 rel[va] = addend
     return rel
+
+
+
+def only_section(data, name):
+    rows = [s for s in sections(data) if s['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name} section, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != 1:  # SHT_PROGBITS
+        raise ValueError(f"{name} has unexpected section type {sec['type']}")
+    if sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} extends past the end of the file')
+    return sec
 
 
 def frame_of(fdes, va):
@@ -169,7 +195,7 @@ def frame_of(fdes, va):
 def call_census(data, fdes, lo, hi):
     """E8 calls to an FDE start or PLT stub, and every FF 15 rip-relative call, inside [lo, hi)."""
     starts = {f['start'] for f in fdes}
-    plt = next(s for s in sections(data) if s['name'] == '.plt')
+    plt = only_section(data, '.plt')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\xe8|\xff\x15', code):
@@ -185,7 +211,7 @@ def call_census(data, fdes, lo, hi):
 
 
 def direct_calls(data, target):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = only_section(data, '.text')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
