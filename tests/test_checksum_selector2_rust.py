@@ -106,3 +106,26 @@ class ChecksumRustTests(unittest.TestCase):
             self.assertTrue(row['rejected']);self.assertNotEqual(row['expected'],row['changed'])
 
 if __name__=='__main__':unittest.main()
+
+
+
+class ChecksumSelector2RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'checksum_selector2_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.rol(True, 1)
+        with self.assertRaises(ValueError):
+            tool.check_target('ab')
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.verify(123, 456)
+        with self.assertRaises(ValueError):
+            tool.evaluate(object(), 'ab', 0)
+        self.assertEqual(tool.rol(0x80000000, 1), 1)
+        tool._exact_tables()
