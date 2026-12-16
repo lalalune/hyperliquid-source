@@ -195,6 +195,32 @@ def test_exact_ints_reject_subclass_spellings():
     assert refresh((1 << 64) + 7, True)["cached_total"] == 7
 
 
+
+def test_exact_containers_payload_and_flag_refuse():
+    for bad in ({Payload(1, 1, 1): 1}, (Payload(1, 1, 1),), "x"):
+        try:
+            aggregate(bad, [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad list1 %r accepted" % (bad,))
+    class FakePayload:
+        slot_a50 = slot_a58 = direct = 5
+    try:
+        element_terms(FakePayload())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fake payload accepted")
+    for bad_flag in ("false", 1, 0, None):
+        try:
+            refresh(1, bad_flag)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad flag %r accepted" % (bad_flag,))
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
