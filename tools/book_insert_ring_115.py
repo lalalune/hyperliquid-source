@@ -115,12 +115,14 @@ class Image:
         return start, end
 
     def _only_section(self, name, types):
-        """The one section called name, of an expected type; refuse ambiguity."""
+        """The one section called name, of an expected type, inside the blob."""
         rows = [s for s in self.sections if s["name"] == name]
         if len(rows) != 1:
             raise EvidenceError("expected exactly one %s section, found %d" % (name, len(rows)))
         if rows[0]["type"] not in types:
             raise EvidenceError("%s has unexpected section type %d" % (name, rows[0]["type"]))
+        if rows[0]["offset"] + rows[0]["size"] > len(self.blob):
+            raise EvidenceError("%s extends past the end of the file" % name)
         return rows[0]
 
     def text_bytes(self):
@@ -147,6 +149,15 @@ class Image:
             if kind == 8:
                 relative[slot] = addend
         return relative
+
+    def symbols(self):
+        """Symbol map by slot; a slot written by two records is refused."""
+        symbols = {}
+        for slot, kind, _addend, symbol in self.relocations():
+            if slot in symbols:
+                raise EvidenceError("duplicate relocation for symbol slot %#x" % slot)
+            symbols[slot] = (symbol, kind)
+        return symbols
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
@@ -1013,7 +1024,7 @@ class Harness:
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
         machine = self.machine
         relative = image.relative()
-        symbols = {slot: (symbol, kind) for slot, kind, _, symbol in image.relocations()}
+        symbols = image.symbols()
         if symbols[SLOT_COPY][1] != 6 or symbols[SLOT_COPY][0] == 0:
             raise EvidenceError("copy slot is not an imported symbol")
         machine.memory.statics[SLOT_COPY] = FAKE_COPY
