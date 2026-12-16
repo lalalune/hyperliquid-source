@@ -280,6 +280,37 @@ def check_flag_width():
        "wrapper flag 0x100: 0.9*19 snapped down to 10")
 
 
+def check_exact_inputs():
+    class IntLiar(int):
+        def __and__(self, other):
+            return 100
+
+    class FloatLiar(float):
+        def __add__(self, other):
+            return 999.0
+
+    for bad_flag in (True, 1.0, "1", None, IntLiar(1)):
+        raises(lambda b=bad_flag: M.reference(b, 0.1, 100),
+               (TypeError,), "flag exact reference %r" % (bad_flag,))
+        raises(lambda b=bad_flag: M.round_to_scale(95, 10, b),
+               (TypeError,), "flag exact final %r" % (bad_flag,))
+        raises(lambda b=bad_flag: M.wrapper(0.1, 100, b, 25),
+               (TypeError,), "flag exact wrapper %r" % (bad_flag,))
+    raises(lambda: M.reference(0, FloatLiar(0.1), 100),
+           (TypeError,), "value exact float")
+    raises(lambda: M.reference_closed(0, FloatLiar(0.1), 100),
+           (TypeError,), "value exact float closed")
+    raises(lambda: M.reference(0, 0.1, IntLiar(999999)),
+           (TypeError,), "n exact int")
+    raises(lambda: M.round_to_scale(IntLiar(95), 10, 0),
+           (TypeError,), "ref exact int")
+    raises(lambda: M.round_to_scale(95, IntLiar(10), 0),
+           (TypeError,), "scale exact int")
+    raises(lambda: M.round_leaf_sim(1), (TypeError,), "leaf exact float")
+    raises(lambda: M.reference_sim(1), (TypeError,), "cast exact float")
+    eq(M.wrapper(0.1, 100, 1, 25), 100, "valid wrapper unchanged")
+
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
@@ -287,6 +318,7 @@ def main():
     check_reference(rng)
     check_final(rng)
     check_flag_width()
+    check_exact_inputs()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 
