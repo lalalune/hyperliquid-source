@@ -9,7 +9,9 @@ the repository root:
     python3 tests/test_fallback_lookup_52b60_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -179,6 +181,37 @@ def main():
             check(label, False)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class FallbackLookup52b60115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fallback_lookup_52b60_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        obj = {'array_0xd10': [7], 'default_0xd08': 9}
+        with self.assertRaises(ValueError):
+            tool.fallback_lookup(_D(obj), 1, 0, lambda q, i: None)
+        with self.assertRaises(ValueError):
+            tool.fallback_lookup({'array_0xd10': _L([7]),
+                                  'default_0xd08': 9},
+                                 1, 0, lambda q, i: None)
+        with self.assertRaises(ValueError):
+            tool._ptr(1.5, _S('x'))
+        self.assertEqual(tool.fallback_lookup(obj, 1, 0, lambda q, i: None), 7)
+        self.assertEqual(tool.fallback_lookup(None, 1, 0, lambda q, i: 5), 5)
+
 
 
 if __name__ == "__main__":
