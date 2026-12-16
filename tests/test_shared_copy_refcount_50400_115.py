@@ -4,7 +4,9 @@ Run directly (pytest is not installed on this VM):
     python3 -c "import importlib.util; ..."
 or through the packet's verify.py, which runs every test_* function here.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -193,3 +195,24 @@ def test_native_width_exactness_2300():
         assert control["count"] == 41
     dest, _ = copy_shared(make_source(BASE, ALT, None), None, "unread")
     assert dest == BASE
+
+
+
+class SharedCopyRefcount50400115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_copy_refcount_50400_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        source = tool.make_source(b"\x00" * 16, b"\x00" * 16, None)
+        with self.assertRaises(ValueError):
+            tool.copy_shared([], None, True)
+        with self.assertRaises(ValueError):
+            tool.copy_shared(source, [], True)
+        with self.assertRaises(ValueError):
+            tool.copy_shared_by_address(source, [], 1)
+        dest, ops = tool.copy_shared(source, None, True)
+        self.assertEqual(ops, [("copy", "base")])
+        tool._exact_tables()
