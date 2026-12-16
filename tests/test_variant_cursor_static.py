@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -189,6 +190,35 @@ class VariantCursorStaticTests(unittest.TestCase):
         with self.assertRaisesRegex(
                 PacketError, 'Node 115 artifact hash mismatch'):
             authenticate(self.data[:-1])
+
+
+
+class VariantCursorStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'variant_cursor_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.containing_fde([0, 10], {0: 10, 10: 20}, True)
+        with self.assertRaises(ValueError):
+            tool.slot_reads_for({}, 'ab')
+        with self.assertRaises(ValueError):
+            tool.check_pins('x', [1], {})
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        self.assertIsNone(tool.require(True, 'x'))
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.containing_fde([0, 10], {0: 10, 10: 20}, 5), 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
