@@ -12,7 +12,9 @@ and the merge/replace rules all come from the excerpts and
 records in that packet.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -387,6 +389,33 @@ def main():
     test_caller_build()
     test_native_width_fields()
     print("%d checks passed" % CHECKS[0])
+
+
+
+class StatsSnapshotInsert115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_snapshot_insert_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(True)
+        with self.assertRaises(ValueError):
+            tool.format_seek_bound(True, 0)
+        with self.assertRaises(ValueError):
+            tool.compare_keys("ab", "aa")
+        with self.assertRaises(ValueError):
+            tool.parse_decimal(type("S", (str,), {})("12"))
+        with self.assertRaises(ValueError):
+            tool.MapNode(b"ab", True)
+        with self.assertRaises(ValueError):
+            tool.caller_build({}, None, 0, 1, 123)
+        self.assertEqual(tool.parse_decimal("12K"), 12288)
+        self.assertEqual(tool.compare_keys(b"ab", b"aa"), 1)
+        self.assertEqual(tool.format_seek_bound(5, 3), b"0000000005")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
