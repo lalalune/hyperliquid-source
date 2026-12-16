@@ -41,13 +41,18 @@ def _exact_section(data, secs, name, typ, flags_mask):
     refuse instead of letting first-match order or a short slice
     decide which bytes the census reads.
     """
+    # Validate every row with .get() first: a row missing a
+    # field must refuse as ValueError, not escape as KeyError.
+    for row in secs:
+        if type(row.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
     rows = [sec for sec in secs if sec['name'] == name]
     if len(rows) != 1:
         raise ValueError(f'expected exactly one {name}, found {len(rows)}')
     sec = rows[0]
-    for field in ('type', 'flags', 'address', 'offset', 'size'):
-        if type(sec[field]) is not int:
-            raise ValueError(f'{name} {field} is not an exact int')
     if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
         raise ValueError(f'{name} has unexpected type/flags')
     if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
@@ -109,6 +114,23 @@ def _relocations(data, secs=None):
     return out
 
 
+def _alloc_rela_entries(data, secs=None):
+    """Every alloc SHT_RELA entry, .rela.dyn and others alike.
+
+    A matching binding at a different slot in e.g. .rela.plt
+    must count toward a uniqueness census, not stay invisible
+    because only the .rela.dyn dict was returned.
+    """
+    secs = sections(data) if secs is None else secs
+    _relocations(data, secs)  # validation + duplicate slots
+    entries = []
+    for sec in secs:
+        if sec['type'] == 4 and sec['flags'] & 0x2:
+            entries.extend(struct.iter_unpack(
+                '<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
+    return entries
+
+
 def _mapped_section(data, secs, va, n):
     """The one alloc file-backed section mapping [va, va+n)."""
     if type(va) is not int or type(n) is not int or va < 0 or n < 0:
@@ -118,8 +140,10 @@ def _mapped_section(data, secs, va, n):
     # non-alloc overlap must not block the alloc mapping, and a
     # malformed row must refuse as ValueError, not TypeError.
     for s in secs:
+        if type(s.get('name')) is not str:
+            raise ValueError('section name is not a string')
         for field in ('type', 'flags', 'address', 'offset', 'size'):
-            if type(s[field]) is not int:
+            if type(s.get(field)) is not int:
                 raise ValueError(f"section {field} is not an exact int")
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
                and s['address'] <= va
@@ -199,7 +223,7 @@ def analyze(data):
     # Exactly one slot may publish this leaf: a second matching
     # binding (in .rela.dyn or hidden in another RELA section)
     # refuses instead of last-wins deciding the dispatch slot.
-    matches = [rva for rva, (info, add) in _relocations(data).items()
+    matches = [rva for rva, info, add in _alloc_rela_entries(data)
                if add == a and (info & 0xffffffff) == slot['reloc_info']]
     found = matches[0] if len(matches) == 1 else None
     if found != slot['address']:

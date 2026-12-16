@@ -114,5 +114,33 @@ class ErrorStrSelectSectionExactTests(unittest.TestCase):
         self.use([sec(), sec('.rela.debug_info', 4, 0, 0, 0x3000, 24)])
         self.assertEqual(len(subject._relocations(DATA)), 1)
 
+    def test_missing_field_rows_refused_valueerror(self):
+        # A row missing a field must refuse as ValueError at
+        # every entry point, not escape as KeyError.
+        row = sec('.text', 1, 6, 0x400000, 0x2000, 16); del row['flags']
+        self.use([row])
+        with self.assertRaises(ValueError):
+            subject.read(DATA, 0x400000, 8)
+        row = sec('.text', 1, 6, 0x400000, 0x2000, 16); del row['type']
+        self.use([row])
+        with self.assertRaises(ValueError):
+            subject.read(DATA, 0x400000, 8)
+        row = sec(); del row['name']
+        with self.assertRaises(ValueError):
+            subject._exact_section(DATA, [row], '.rela.dyn', 4, 0x2)
+        row = sec(); del row['size']
+        with self.assertRaises(ValueError):
+            subject._exact_section(DATA, [row], '.rela.dyn', 4, 0x2)
+
+    def test_other_rela_different_slot_entries_counted(self):
+        # A matching binding at a different slot in .rela.plt
+        # is part of the alloc RELA census, not invisible.
+        data = blob((0x2000, RELA),
+                    (0x3000, struct.pack('<QQq', 0x500100, 8, 0x401000)))
+        self.use([sec(), sec('.rela.plt', 4, 2, 0x403000, 0x3000, 24)])
+        entries = subject._alloc_rela_entries(data)
+        self.assertEqual([a for a, i, v in entries if v == 0x401000],
+                         [0x500000, 0x500100])
+
 if __name__ == '__main__':
     unittest.main()
