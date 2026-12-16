@@ -1,3 +1,5 @@
+import os
+import unittest
 """Tests for the node #115 string-field refresh model
 (tools/string_field_refresh_54d10_115.py).
 
@@ -97,3 +99,25 @@ def test_capacities_read_at_qword_width():
     dest, frees = refresh_string_field(
         heap(b"old", -1), heap(b"v", 16))
     assert frees == [("old", 0)]
+
+
+
+class StringFieldRefresh54d10115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'string_field_refresh_54d10_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool._check([], "x")
+        with self.assertRaises(ValueError):
+            tool.assign_produced([], {"data": b"a", "heap": False, "capacity": None})
+        with self.assertRaises(ValueError):
+            tool.refresh_string_field({"data": b"a", "heap": False, "capacity": None}, [])
+        result, frees = tool.refresh_string_field({"data": b"a", "heap": False, "capacity": None}, {"data": b"b", "heap": False, "capacity": None})
+        self.assertEqual((result["data"], frees), (b"b", []))
+        tool._exact_tables()
