@@ -141,6 +141,79 @@ def test_malformed_results_and_field_refused():
         assert out == [None]
 
 
+def test_out_shapes_and_state_dicts_read_exactly():
+    # out is the documented one-element list and the state shapes
+    # are plain dicts: a dict out must not silently take the store,
+    # and malformed shapes refuse before any callee side effect.
+    calls = []
+    obj = {"vptr": {"slot478": lambda o: calls.append(o) or 7}}
+    for bad_out in ({}, (None,), [], [None, None], "x"):
+        try:
+            virtual_getter(bad_out, obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r" % (bad_out,))
+    assert calls == []
+
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"slot478": lambda o: 9}
+
+    for bad_obj in (Lying(), "vptr", [("vptr", {})], {"vptr": Lying()},
+                    {"vptr": {"slot478": 7}}):
+        out = [None]
+        try:
+            virtual_getter(out, bad_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for obj %r" % (bad_obj,))
+        assert out == [None]
+    assert calls == []
+
+    seen = []
+    for bad_out in ({}, (None,), []):
+        try:
+            delegating_getter({"field788": {"field28": {}}}, bad_out,
+                              lambda sub: seen.append(sub) or 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r" % (bad_out,))
+    try:
+        delegating_getter({"field788": Lying()}, [None],
+                          lambda sub: seen.append(sub) or 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for subclass member")
+    assert seen == []
+
+    refreshed = []
+    for bad_out in ({}, (None,), []):
+        try:
+            refresh_field_getter(
+                bad_out, {"field700": None, "field1440": 1},
+                lambda arg: refreshed.append(arg))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r" % (bad_out,))
+    try:
+        refresh_field_getter([None], {"field700": None},
+                             lambda arg: refreshed.append(arg))
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("expected KeyError for missing field1440")
+    assert refreshed == []
+
+    # Exact spellings still store identically.
+    out = [None]
+    assert virtual_getter(out, obj) == 1 and out == [7]
+
+
 def test_packet_records_present():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
