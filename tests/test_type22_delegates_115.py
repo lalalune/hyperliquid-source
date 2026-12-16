@@ -228,3 +228,42 @@ def test_native_width_exactness():
     assert slot12_emit("", "id", ",", "x", 1) == "id"
     with _pytest.raises(ValueError):
         string_compare("\ud800", b"")
+
+
+def test_bytes_like_and_nested_options_exact():
+    class LyingStr(str):
+        def encode(self, *args, **kwargs):
+            return b".id"
+
+    class BytesSub(bytes):
+        pass
+
+    # A str subclass spelling different bytes through encode(), and
+    # a bytes subclass, refuse instead of matching a suffix/prefix
+    # the operand does not carry; exact spellings still work.
+    for make in (lambda: ends_with("x.id", LyingStr("zzz")),
+                 lambda: string_compare(".id-x", LyingStr("zzz")),
+                 lambda: ends_with(BytesSub(b"x.id"), b".id"),
+                 lambda: ends_with("x.id", BytesSub(b".id"))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact bytes-like accepted")
+    assert ends_with("x.id", ".id") is True
+    assert ends_with(bytearray(b"x.id"), bytearray(b".id")) is True
+    # A falsy non-string nested_options refuses instead of silently
+    # taking the empty-output bare-id arm; it stays unread on the
+    # config==1 and empty-id arms.
+    for bad in (0, [], False, b""):
+        try:
+            slot12_emit("", "bbt", ";", bad, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("falsy nested_options accepted: %r"
+                                 % (bad,))
+    assert slot12_emit("", "bbt", ";", "", 0) == "bbt"
+    assert slot12_emit("", "bbt", ";", 0, 1) == "bbt"
+    assert slot12_emit("", "", ";", 0, 0) == ""
