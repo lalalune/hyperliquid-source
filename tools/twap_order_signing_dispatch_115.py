@@ -26,6 +26,13 @@ def require(condition, message):
 
 
 def verify(data, check_identity=True):
+    # Exact inputs before any read: a mutable/lying buffer must
+    # not change between the identity hash and the section
+    # reads, and a non-bool flag must not silently skip the
+    # identity check (0/[] are falsy, "no" is truthy).
+    require(type(data) is bytes, "data must be exact bytes")
+    require(type(check_identity) is bool,
+            "check_identity must be an exact bool")
     require(len(data) == TARGET_SIZE, "target size")
     digest = hashlib.sha256(data).hexdigest()
     if check_identity:
@@ -131,7 +138,7 @@ def self_test(data):
         off = sec["offset"] + va - sec["address"]
         mutated[off + relative] ^= 1
         try:
-            verify(mutated, check_identity=False)
+            verify(bytes(mutated), check_identity=False)
         except EvidenceError:
             continue
         raise EvidenceError(f"mutation accepted at {va:#x}")
