@@ -1,3 +1,4 @@
+import os
 """End-to-end tests for the dump slot-method-names model (RE-001, node #115).
 
 Each test drives an input through the model to an observable output:
@@ -296,6 +297,29 @@ class TestNativeWidthExactness(unittest.TestCase):
                          ("call_slot20", (1 << 64) - 1))
         with self.assertRaises(ValueError):
             vtable_slot("LRUCache", 10 ** 6)
+
+
+
+class DumpSlotMethodNames115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dump_slot_method_names_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._name(123)
+        with self.assertRaises(ValueError):
+            tool.vtable_slot(123, 0)
+        with self.assertRaises(ValueError):
+            tool.logger_gate(True, 1)
+        self.assertEqual(tool.vtable_slot('EnvLogger', 0), 100465552)
+        self.assertEqual(tool.logger_gate(1, 1), True)
+        self.assertEqual(tool.cache_name('LRUCache'), 'LRUCache')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
