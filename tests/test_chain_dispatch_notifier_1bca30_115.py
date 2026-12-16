@@ -8,7 +8,9 @@ append sequences in 0x61bca30 and 0x61b1260.  Run without pytest:
 python3 -c "import importlib.util; ..." or via the packet verify.py.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -238,3 +240,29 @@ def test_prefix_width_and_full_length_guard():
         except LengthError_:
             continue
         raise AssertionError("narrowed append guard")
+
+
+
+class ChainDispatchNotifier1bca30115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_dispatch_notifier_1bca30_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.append_checked(True, 1)
+        with self.assertRaises(ValueError):
+            tool.uleb128_encode(True)
+        with self.assertRaises(ValueError):
+            tool.build_message('ab')
+        with self.assertRaises(ValueError):
+            tool.build_frame(1, 1, 'ab')
+        with self.assertRaises(ValueError):
+            tool.walk_chain('ab')
+        self.assertEqual(tool.uleb128_encode(300), b'\xac\x02')
+        self.assertEqual(tool.build_message(b'AB'),
+                         b'\x02AB\x08\x00\x00\x00\x01\x00\x00\x00')
+        self.assertEqual(tool.walk_chain([tool.EXPECTED_SLOT] * 5), 4)
+        tool._exact_tables()
