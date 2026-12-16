@@ -26,6 +26,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -36,14 +37,14 @@ TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-clearinghouse-list-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
-LOCATIONS = {
+LOCATIONS = MappingProxyType({
     0x648b990: (b'l1/src/dex_registry/clearinghouses.rs', 11, 29),
     0x648b9a8: (b'l1/src/dex_registry/clearinghouses.rs', 17, 33),
     0x64768a8: (b'l1/src/perp_meta.rs', 163, 38),
-}
+})
 UNWRAP_MSG = (0x7d3212, b'called `Result::unwrap()` on an `Err` value')
 
-FIXED = {
+FIXED = MappingProxyType({
     # tce handler 0x57c9f60: asset id -> clearinghouse index and local index
     0x57c9fb0: '488b5e38',                  # mov rbx, [rsi+0x38]          (asset id)
     0x57c9fb4: '48ba4b598638d6c56d34',      # movabs rdx, 0x346dc5d63886594b
@@ -80,7 +81,7 @@ FIXED = {
     0x558327a: '48ffc0',                    # inc rax
     0x5583284: '480f44c1',                  # cmove rax, rcx               (saturate)
     0x5583288: '498985b00a0000',            # mov [r13+0xab0], rax
-}
+})
 REFERENCES = (
     # (instruction va, prefix, length, target)
     (0x57ca4a5, b'\x48\x8d\x3d', 7, 0x64768a8),
@@ -94,11 +95,17 @@ CALLEES = (0x5582180, 0x55817e0, 0x558b730, 0x5588d90)
 
 
 def fixed(data, va, expect):
+    if type(va) is not int or type(expect) is not str or not expect \
+            or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed instruction spelling changed')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(va) is not int or type(prefix) is not bytes \
+            or type(length) is not int or length <= len(prefix):
+        raise ValueError('reference spelling changed')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -106,8 +113,10 @@ def rip_target(data, va, prefix, length):
 
 
 def location(data, rel, va):
+    if type(rel) is not dict or type(va) is not int:
+        raise ValueError('Location record changed')
     ptr = rel.get(va)
-    if ptr is None:
+    if type(ptr) is not int:
         raise ValueError(f'Location {va:#x} has no relocation')
     n = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
     line, col = struct.unpack('<II', read_va(data, va + 16, 8))
@@ -115,6 +124,8 @@ def location(data, rel, va):
 
 
 def lea_census(data, target):
+    if type(target) is not int:
+        raise ValueError('Location census target changed')
     base, code = text(data)
     count = 0
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -125,6 +136,12 @@ def lea_census(data, target):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('image or FDE records changed')
+    for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            raise ValueError('FDE extents changed')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -150,6 +167,11 @@ def bind(data, fdes):
         hits = [f for f in fdes if f['start'] <= va < f['end']]
         if len(hits) != 1:
             raise ValueError(f'{va:#x} is not in one FDE')
+        # A second record with the same start (even an empty one that
+        # contains no caller) makes that caller's extent ambiguous;
+        # refuse it instead of crediting the containing record.
+        if sum(1 for f in fdes if f['start'] == hits[0]['start']) != 1:
+            raise ValueError(f'extent of {hits[0]["start"]:#x} changed')
         return hits[0]['start']
 
     callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)}) for t in CALLEES}
