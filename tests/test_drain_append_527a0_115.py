@@ -6,7 +6,9 @@ research/work-items/RE-001-drain-append-527a0-115/.  Run directly
 (no pytest on this VM): python3 -c with each test_* function, or
 through the packet's verify.py.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -166,3 +168,41 @@ def test_base_elements_and_map_size_at_qword_width():
     assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
     assert not any(s[0] == "zero_base" for s in trace)
     assert src.base == 1 << 64 and src.heap == []
+
+
+
+class DrainAppend527a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'drain_append_527a0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _I(int):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._qword(_S('x'), 1)
+        with self.assertRaises(ValueError):
+            tool._qword('x', _I(5))
+        with self.assertRaises(ValueError):
+            tool.Source(_L([1]), [], 0)
+        with self.assertRaises(ValueError):
+            tool.Source([], [], True)
+        with self.assertRaises(ValueError):
+            tool.Source([9, 8], [], 0).element(True)
+        with self.assertRaises(ValueError):
+            tool.Deque(_L([None]), (0, 0), (0, 0))
+        with self.assertRaises(ValueError):
+            tool.Deque([None], _L([0, 0]), (0, 0))
+        with self.assertRaises(ValueError):
+            tool._alloc_chunk(_L())
+        self.assertEqual(tool.map_growth_slots(0), 3)
+        self.assertEqual(tool.Source([9], [], 0).element(0), 9)
+
