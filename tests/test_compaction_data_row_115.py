@@ -14,7 +14,9 @@ import ctypes
 import math
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -295,6 +297,30 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("absurd spelling accepted")
+
+
+
+class CompactionDataRow115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'compaction_data_row_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, True)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 'x', True)
+        with self.assertRaises(ValueError):
+            tool._double(1.5, True)
+        with self.assertRaises(ValueError):
+            tool.format_row('L', [])
+        self.assertEqual(tool.int_format(12345), '12K')
+        self.assertEqual(tool.format_double(1.5, 8, 2), '    1.50')
+        self.assertEqual(len(tool.format_row(
+            'L', {n: 1.0 for n in range(1, 22)})), 192)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
