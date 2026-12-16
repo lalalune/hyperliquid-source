@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 sorted-unique clear model (0x5d50470, RE-001)."""
 import unittest
 
@@ -181,6 +182,28 @@ class NativeWidthExactnessTest(unittest.TestCase):
         o = obj(pairs=[((1 << 64) + 1, 10)])
         clear_container(o, tracker)
         self.assertEqual(tracker["disposed"], [(1, 10)])
+
+
+class SortedUniqueClear50470115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sorted_unique_clear_50470_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(5, 123)
+        with self.assertRaises(ValueError):
+            tool.clear_container([], {"disposed": [], "head_calls": [], "chain_calls": [], "chain_deleted": []})
+        with self.assertRaises(ValueError):
+            tool.clear_container({"flag": False, "pairs": [], "capacity_bytes": 64, "buffer_present": True, "head": None, "head_args": (0, 0), "chain": []}, [])
+        tracker = {"disposed": [], "head_calls": [], "chain_calls": [], "chain_deleted": []}
+        obj = {"flag": True, "pairs": [(2, 1), (1, 1), (2, 1)], "capacity_bytes": 64, "buffer_present": True, "head": None, "head_args": (0, 0), "chain": []}
+        self.assertEqual(tool.clear_container(obj, tracker), {"freed_bytes": 64, "tail": True})
+        self.assertEqual(tracker["disposed"], [(1, 1), (2, 1)])
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     unittest.main()
