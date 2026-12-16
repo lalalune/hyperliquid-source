@@ -1,3 +1,4 @@
+import os
 '''Run the node #115 RE-015 literal inventory checker against saved evidence.'''
 import copy
 import importlib.util
@@ -54,6 +55,26 @@ class LiteralInventoryTest(unittest.TestCase):
         recorded['unverified_claim'] = 'not derived from pinned bytes'
         self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
         self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
+
+
+
+class FoundationLiteralInventoryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_literal_inventory.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.read_at(object(), True, 1)
+        with self.assertRaises(ValueError):
+            tool._flip_literal_byte(True)
+        with self.assertRaises(ValueError):
+            tool.run_controls('ab')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
