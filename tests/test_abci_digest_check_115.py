@@ -73,6 +73,17 @@ class AbciDigestCheckTests(unittest.TestCase):
         # computed -> Computed
         self._rejects(self._patch(0x44c994, b'C'))
 
+    def test_third_panic_template_ref_rejected(self):
+        # The lea to the panic template outside the wrappers (in 0x2d23610)
+        # is part of the census bind() reports: moving its displacement by
+        # one must reject, not just change the evidence.
+        self._rejects(self._patch(0x2d2511b + 3, bytes([self._byte(0x2d2511b + 3) ^ 1])))
+
+    def _byte(self, va):
+        sec = next(s for s in sections(self.data)
+                   if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
+        return self.data[sec['offset'] + va - sec['address']]
+
     def test_wrapper_b_compare_rejected(self):
         # B movdqu xmm0, [r13+0x58] -> [r13+0x50]
         self._rejects(self._patch(0x5a07531 + 5, b'\x50'))
