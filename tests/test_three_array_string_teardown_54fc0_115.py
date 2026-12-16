@@ -8,7 +8,9 @@ no-write-back property (the model returns only frees; the holder
 triples are never mutated).
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -131,3 +133,21 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class ThreeArrayStringTeardown54fc0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'three_array_string_teardown_54fc0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.teardown([])
+        holder = {"A": (True, [(True, 10), (False, "x")], 64), "B": (False, [], "unread"), "C": (True, [], 32)}
+        self.assertEqual(tool.teardown(holder), [("elem", "A", 0, 11), ("buffer", "A", 64), ("buffer", "C", 32)])
+        tool._exact_tables()
