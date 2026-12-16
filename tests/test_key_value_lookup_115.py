@@ -6,7 +6,9 @@ Run from the repository root:
 Prints "checks pass" on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -252,6 +254,29 @@ def main():
                  lambda: value_lookup(base_map(value_flag=1, value_bucket_count=True, value_buckets=[None, {"next": vfirst}, None, None]), 21))
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class KeyValueLookup115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'key_value_lookup_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        map_obj = {'count': 1,
+                   'small_head': {'next': None, 'key': b'k', 'id': 7, 'hash': 0},
+                   'value_flag': 0,
+                   'value_head': {'next': None, 'id': 7, 'value': 42}}
+        with self.assertRaises(ValueError):
+            tool.lookup(map_obj, bytearray(b'k'), 0)
+        with self.assertRaises(ValueError):
+            tool.lookup(map_obj, 'k', 0)
+        with self.assertRaises(ValueError):
+            tool.lookup('ab', b'k', 0)
+        self.assertEqual(tool.lookup(map_obj, b'k', 0), 42)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
