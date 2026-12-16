@@ -125,6 +125,19 @@ class EvmBlockHeaderVec115RelaExactTest(unittest.TestCase):
             self.image([TEXT, ('.rela.dyn', 4, rela(
                 (0x2000, (3 << 32) | 6, 0), (0x2000, (5 << 32) | 6, 0)))])
 
+    def test_out_of_bounds_rela_is_refused(self):
+        with self.assertRaises(subject.ToolError):
+            self.image([TEXT, RELA], inflate=('.rela.dyn', 24 * 64))
+
+    def test_out_of_bounds_text_is_refused(self):
+        with self.assertRaises(subject.ToolError):
+            self.image([TEXT, RELA], inflate=('.text', 4096))
+
+    def test_relative_with_symbol_index_is_refused(self):
+        with self.assertRaises(subject.ToolError):
+            self.image([TEXT, ('.rela.dyn', 4, rela(
+                (0x2000, (7 << 32) | 8, 0x3000)))])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -65,7 +65,10 @@ class Image:
         if check and hashlib.sha256(data).hexdigest() != SHA256:
             fail("input binary SHA-256 does not match node #115")
         self.data = data
-        self.secs = elf_index.sections(data)
+        try:
+            self.secs = elf_index.sections(data)
+        except ValueError as exc:
+            fail(str(exc))
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
@@ -77,6 +80,8 @@ class Image:
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
             kind = info & 0xffffffff
+            if kind == 8 and info >> 32:
+                fail("RELATIVE relocation carries a symbol index")
             if where in seen and (kind in (8, 6) or seen[where] in (8, 6)):
                 fail("duplicate relocation for slot %#x" % where)
             seen.setdefault(where, kind)
