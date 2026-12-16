@@ -191,7 +191,28 @@ TESTS = [
     test_packet_records,
     test_node_pointers_read_at_qword_width,
     test_exact_pointer_and_node_shapes,
+    test_deep_chain_and_empty_token,
 ]
+
+
+def test_deep_chain_and_empty_token():
+    depth = 5000
+    nodes = {}
+    for i in range(depth):
+        nodes["n%d" % i] = {
+            "next": None,
+            "child": ("n%d" % (i + 1)) if i + 1 < depth else None,
+        }
+    assert teardown("n0", nodes) == [
+        "n%d" % i for i in range(depth - 1, -1, -1)]
+    for head, bad in (("", {"": {"next": None, "child": None}}),
+                      ("a", {"a": {"next": "", "child": None}})):
+        try:
+            teardown(head, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("empty token must raise")
 
 
 if __name__ == "__main__":
