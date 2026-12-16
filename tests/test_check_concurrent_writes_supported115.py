@@ -12,6 +12,7 @@ answers).
 """
 
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -224,6 +225,36 @@ class CasesTest(unittest.TestCase):
             inputs = json.loads(row["inputs_json"])
             expected = json.loads(row["expected_json"])
             self.assertEqual(m.run_case(inputs), expected)
+
+
+
+class CheckConcurrentWritesSupported115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'check_concurrent_writes_supported115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.Status(0, 0, 0, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.check_concurrent_writes_supported(_D(tool.default_cf_options()))
+        with self.assertRaises(ValueError):
+            tool.check_concurrent_writes_supported(tool.default_cf_options(), canary_ok=1)
+        with self.assertRaises(ValueError):
+            tool._opts(_D())
+        self.assertEqual(tool.check_concurrent_writes_supported(tool.default_cf_options()).code, 0)
+        self.assertEqual(tool.status_ctor(3, 'x').code, 3)
+
 
 
 if __name__ == "__main__":
