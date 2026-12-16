@@ -63,22 +63,61 @@ def _signed32(value, name="field1440"):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_dict(value, name):
+    # State shapes are plain dicts (see module docstring): a dict
+    # subclass could answer a field lookup differently on each read,
+    # and a str/list obj fails with a bare TypeError instead of the
+    # model's ValueError refusal.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict: %r" % (name, value))
+    return value
+
+
+def _exact_out(out):
+    # out is the documented one-element list mirroring the store
+    # pointer: a dict out silently takes the store at key 0, and a
+    # tuple/empty/multi-element out fails only after the callee's
+    # side effects, so the shape is refused before any callee runs.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not an exact one-element list: %r" % (out,))
+    return out
+
+
+def _exact_callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable: %r" % (name, value))
+    return value
+
+
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
-    slot = obj["vptr"]["slot478"]
+    _exact_out(out)
+    _exact_dict(obj, "obj")
+    slot = _exact_callable(_exact_dict(obj["vptr"], "vptr")["slot478"],
+                           "slot478")
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
 
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
-    member = outer["field788"]
+    _exact_out(out)
+    _exact_dict(outer, "outer")
+    _exact_callable(target, "target")
+    member = _exact_dict(outer["field788"], "field788")
     out[0] = _u64(target(member["field28"]))
     return 1
 
 
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
+    _exact_out(out)
+    _exact_dict(obj, "obj")
+    _exact_callable(refresh, "refresh")
+    if "field1440" not in obj:
+        # Refuse before refresh's side effects; the field value
+        # itself is still read after refresh, as in the binary.
+        raise KeyError("field1440")
     refresh(obj["field700"])
     out[0] = _signed32(obj["field1440"])
     return 1
