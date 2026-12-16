@@ -121,3 +121,22 @@ def test_base_near_top_of_address_space_wraps():
     record = Record(base=(1 << 64) - 0x10)
     record.init()
     assert record.short_string(0x08) == (0x8, 0, 0)
+
+
+def test_int_subclass_base_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    # The subclass __and__ chose the base: MaskToZero(0x100000)
+    # read as base 0, so all self pointers pointed near zero.
+    for bad_base in (MaskToZero(0x100000), MaskToOne(0)):
+        try:
+            Record(base=bad_base)
+        except ValueError:
+            continue
+        raise AssertionError("int-subclass base accepted: %r" % (bad_base,))
