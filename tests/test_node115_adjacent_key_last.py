@@ -9,6 +9,7 @@ import random
 import re
 import shutil
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -284,6 +285,36 @@ class AdjacentKeyLastTests(unittest.TestCase):
             (out / 'MANIFEST.sha256').write_text(bind.manifest_text(payloads))
             with self.assertRaisesRegex(ValueError, 'Regeneration mismatch'):
                 bind.verify_packet(out)
+
+
+
+class Node115AdjacentKeyLastExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_adjacent_key_last.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
+               'offset': 0, 'size': 0x100}
+        with self.assertRaises(ValueError):
+            tool.require('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.equality_mask('x' * 32, 'x' * 32)
+        with self.assertRaises(ValueError):
+            tool.va_offset((sec,), 0x1000, 4)
+        with self.assertRaises(ValueError):
+            tool.caller_scan(b'\x90' * 8, 123, [])
+        with self.assertRaises(ValueError):
+            tool.instruction_text(True)
+        self.assertEqual(tool.equality_mask(bytes(32), bytes(32)), 65535)
+        self.assertEqual(tool.va_offset([sec], 0x1000, 4), 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
