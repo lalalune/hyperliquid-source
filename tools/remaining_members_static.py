@@ -71,11 +71,96 @@ def _hx(value):
 
 
 def _section_bytes(data, secs, start, end):
+    # Exactly one alloc file-backed mapping may cover the range;
+    # a non-alloc shadow or an overlapping alloc section must
+    # not silently decide which bytes are read.
+    matches = [sec for sec in secs
+               if sec['type'] != 8 and sec['flags'] & 2
+               and sec['address'] <= start
+               and end <= sec['address'] + sec['size']
+               and 0 <= sec['offset'] + start - sec['address']
+               and sec['offset'] + end - sec['address'] <= len(data)]
+    if len(matches) != 1:
+        raise AssertionError(f'no unique alloc section covers {start:#x}..{end:#x}')
+    sec = matches[0]
+    off = sec['offset'] + (start - sec['address'])
+    return data[off:off + end - start]
+
+
+def _relocation_tables(data, secs):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug
+    # tables such as .rela.debug_info are section-relative and
+    # never applied.  A section reusing a dynamic relocation
+    # name must be exactly that alloc table.
+    tables = []
     for sec in secs:
-        if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
-            off = sec['offset'] + (start - sec['address'])
-            return data[off:off + end - start]
-    raise AssertionError(f'no file-backed section covers {start:#x}..{end:#x}')
+        if sec['name'] not in ('.rela.dyn', '.rela.plt', '.rel.dyn', '.rel.plt'):
+            continue
+        want = 4 if sec['name'].startswith('.rela.') else 9
+        if sum(r['name'] == sec['name'] for r in secs) != 1:
+            raise ValueError(f"duplicate relocation section: {sec['name']}")
+        entry = 24 if want == 4 else 16
+        if not (sec['type'] == want and sec['flags'] & 2
+                and sec['size'] % entry == 0
+                and 0 <= sec['offset']
+                and sec['offset'] + sec['size'] <= len(data)):
+            raise ValueError(f"malformed relocation section: {sec['name']}")
+        tables.append(sec)
+    return tables
+
+
+def _rela_census(data, secs):
+    """RELATIVE hits per body over the exact alloc dynamic
+    relocation tables; duplicate slots, RELATIVE records with
+    a symbol index or negative addend, and RELATIVE records
+    in an SHT_REL table (implicit addend) are refused."""
+    hits = {slug: 0 for slug in BODIES}
+    seen_offsets = set()
+    for sec in _relocation_tables(data, secs):
+        if sec['type'] == 9:  # SHT_REL: no addend field
+            for off in range(sec['offset'], sec['offset'] + sec['size'], 16):
+                r_offset, r_info = struct.unpack_from('<QQ', data, off)
+                if r_info & 0xFFFFFFFF == 8:
+                    raise ValueError('RELATIVE relocation in an SHT_REL table carries an implicit addend this reader cannot verify')
+                if r_offset in seen_offsets:
+                    raise ValueError(f'duplicate relocation for slot: {r_offset:#x}')
+                seen_offsets.add(r_offset)
+            continue
+        for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
+            r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
+            if r_info & 0xFFFFFFFF == 8 and r_info >> 32:
+                raise ValueError('RELATIVE relocation carries a symbol index')
+            if r_offset in seen_offsets:
+                raise ValueError(f'duplicate relocation for slot: {r_offset:#x}')
+            seen_offsets.add(r_offset)
+            if r_info & 0xFFFFFFFF == 8 and r_addend < 0:
+                raise ValueError('RELATIVE relocation has a negative addend')
+            if r_info & 0xFFFFFFFF == 8 and r_addend in BODY_BY_START:
+                hits[BODY_BY_START[r_addend]] += 1
+    return hits
+
+
+def _call_census(data, secs):
+    """Direct/tail call census over alloc file-backed sections
+    only; non-alloc debug bytes must not fabricate call sites."""
+    census = {slug: {'e8': [], 'e9': []} for slug in BODIES}
+    for sec in secs:
+        if sec['type'] == 8 or not sec['flags'] & 2 or sec['size'] == 0:
+            continue
+        blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
+        for opcode, key in ((0xE8, 'e8'), (0xE9, 'e9')):
+            pos = 0
+            while True:
+                pos = blob.find(bytes([opcode]), pos)
+                if pos < 0 or pos + 5 > len(blob):
+                    break
+                rel = struct.unpack_from('<i', blob, pos + 1)[0]
+                target = sec['address'] + pos + 5 + rel
+                if target in BODY_BY_START:
+                    census[BODY_BY_START[target]][key].append(sec['address'] + pos)
+                pos += 1
+    return census
 
 
 def _digest(data, secs, start, end):
@@ -295,31 +380,8 @@ def analyze(data):
         caller_rows[caller] = _decode(data, secs, start, end)
 
     # --- direct call / tail call / relocation census per body ---
-    census = {slug: {'e8': [], 'e9': []} for slug in BODIES}
-    for sec in secs:
-        if sec['type'] == 8 or sec['size'] == 0:
-            continue
-        blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
-        for opcode, key in ((0xE8, 'e8'), (0xE9, 'e9')):
-            pos = 0
-            while True:
-                pos = blob.find(bytes([opcode]), pos)
-                if pos < 0 or pos + 5 > len(blob):
-                    break
-                rel = struct.unpack_from('<i', blob, pos + 1)[0]
-                target = sec['address'] + pos + 5 + rel
-                if target in BODY_BY_START:
-                    census[BODY_BY_START[target]][key].append(sec['address'] + pos)
-                pos += 1
-    rela_hits = {slug: 0 for slug in BODIES}
-    for sec in secs:
-        if sec['type'] != 4:
-            continue
-        blob = _section_bytes(data, secs, sec['address'], sec['address'] + sec['size'])
-        for off in range(0, len(blob) - 23, 24):
-            _r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
-            if r_info & 0xFFFFFFFF == 8 and r_addend in BODY_BY_START:
-                rela_hits[BODY_BY_START[r_addend]] += 1
+    census = _call_census(data, secs)
+    rela_hits = _rela_census(data, secs)
     for slug in BODIES:
         if sorted(census[slug]['e8']) != sorted(body_sites[slug]):
             raise AssertionError(f'{slug} direct call census differs')
