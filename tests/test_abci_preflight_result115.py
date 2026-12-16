@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -356,6 +357,33 @@ class SyntheticControls(unittest.TestCase):
         self.assertEqual(subject.later_change(0x100000000, 0, 3, 4), 0)
         with self.assertRaises(ValueError):
             subject.later_change(-1, 0, 0, 0)
+
+
+
+class AbciPreflightResult115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_preflight_result115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sat_inc(True)
+        with self.assertRaises(ValueError):
+            tool.signed32(True)
+        with self.assertRaises(ValueError):
+            tool.item_state_advance(True, 2)
+        with self.assertRaises(ValueError):
+            tool.sequential_mode2_check(True, 2)
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab')
+        self.assertEqual(tool.sat_inc(3), 4)
+        self.assertEqual(tool.signed32(3), 3)
+        self.assertEqual(tool.item_state_advance(1, 2), (1, 3))
+        self.assertEqual(tool.sequential_mode2_check(1, 2), (2, True))
+        self.assertEqual(tool.same20(b'a' * 20, b'a' * 20), True)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
