@@ -97,3 +97,32 @@ def test_capacities_read_at_qword_width():
     dest, frees = refresh_string_field(
         heap(b"old", -1), heap(b"v", 16))
     assert frees == [("old", 0)]
+
+
+def test_malformed_shapes_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    bad_pairs = [
+        # Truthy non-bool heap silently took the move path.
+        (sso(b"old"), {"data": b"new", "heap": 1, "capacity": 32}),
+        (sso(b"old"), {"data": b"new", "heap": "yes", "capacity": 32}),
+        # str data was copied as if it were the string bytes.
+        (sso(b"old"), sso("abc")),
+        (heap(b"old", 32), heap("abc", 32)),
+        # Int-subclass capacity spelled its qword through __and__,
+        # so a capacity-32 buffer read back as capacity 0.
+        (sso(b"old"), heap(b"new", MaskToZero(32))),
+    ]
+    for dest, produced in bad_pairs:
+        try:
+            refresh_string_field(dest, produced)
+            raise AssertionError("malformed shape did not raise")
+        except (ValueError, AssertionError) as exc:
+            assert not isinstance(exc, AssertionError) or \
+                "malformed" not in str(exc)
+    # Exact-shape control still moves.
+    dest, frees = refresh_string_field(sso(b"old"), heap(b"new", 32))
+    assert dest == {"data": b"new", "heap": True, "capacity": 32}
+    assert frees == []
