@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -100,3 +101,24 @@ class IPPermitStateTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class IpPermitStateStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ip_permit_state_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        params = {'capacity_shift': 61, 'closed_mask': 1, 'threshold': 2, 'delta': -2}
+        with self.assertRaises(ValueError):
+            tool.guard_passes(params, True)
+        with self.assertRaises(ValueError):
+            tool.attempt_projection(params, True)
+        with self.assertRaises(ValueError):
+            tool.guard_passes('ab', 1)
+        self.assertTrue(tool.guard_passes(params, 1))
+        self.assertEqual(tool.attempt_projection(params, 4), ('eligible', 2))
+        tool._exact_tables()
