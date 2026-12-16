@@ -120,3 +120,20 @@ class FoldedProductUpdateTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FoldedProductUpdateShapeTests(unittest.TestCase):
+    def test_non_sequence_words_and_non_bytes_block_refused(self):
+        # Words are three qwords and the block is 20 readable bytes:
+        # operands that merely iterate as integers (bytes words, dict
+        # keys, an int list as the block) are not those inputs, and a
+        # missing operand must fail closed with ValueError.
+        block = (1).to_bytes(8, 'little') + bytes(8) + (0x89abcdef).to_bytes(4, 'little')
+        for bad_words in (b'\x01\x02\x03', {1: 9, 2: 9, 3: 9}, None, 3):
+            with self.subTest(bad_words=bad_words), self.assertRaises(ValueError):
+                bind.model(bad_words, 4, 1, block)
+        for bad_block in ('x' * 20, list(block), None):
+            with self.subTest(bad_block=bad_block), self.assertRaises(ValueError):
+                bind.model((1, 2, 3), 4, 1, bad_block)
+        self.assertEqual(bind.model([1, 2, 3], 4, 1, bytearray(block)),
+                         bind.model((1, 2, 3), 4, 1, block))

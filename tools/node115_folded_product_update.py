@@ -113,6 +113,8 @@ def fold(a, b):
 def model(words, key, count, block):
     """Model the observed update; words are state +0,+8,+24 and key is *+16."""
     mask = (1 << 64) - 1
+    if not isinstance(words, (tuple, list)) or not isinstance(block, (bytes, bytearray, memoryview)):
+        raise ValueError('invalid model input')
     if len(words) != 3 or len(block) != 20:
         raise ValueError('invalid model input')
     if any(type(x) is not int for x in (*words, key, count)):
