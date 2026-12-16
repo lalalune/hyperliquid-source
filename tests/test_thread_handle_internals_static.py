@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -170,6 +171,42 @@ class ThreadHandleInternalsStaticTest(unittest.TestCase):
         mutated[off] ^= 0xff
         with self.assertRaises(AssertionError):
             subject.analyze(bytes(mutated))
+
+
+
+class ThreadHandleInternalsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'thread_handle_internals_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check(1, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.find_all('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.owners('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.text_window(123)
+        with self.assertRaises(ValueError):
+            tool.fde_owner('ab', 'cd', True)
+        with self.assertRaises(ValueError):
+            tool.slot_calls(123, True)
+        with self.assertRaises(ValueError):
+            tool._disp8_store('abcd', True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.exports(123)
+        with self.assertRaises(ValueError):
+            tool.generate('ab')
+        self.assertEqual(tool.find_all(b'abab', b'ab'), [0, 2])
+        self.assertEqual(tool.sha(b''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
