@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 Ip variant JSON writer model
 (tools/ip_variant_json_2ff40_115.py, routine 0x5a2ff40, RE-001)."""
 import unittest
@@ -127,6 +128,28 @@ class TestNativeWidth(unittest.TestCase):
     def test_bool_capacity_refused(self):
         with self.assertRaises(ValueError):
             Buffer(capacity=True)
+
+
+
+class IpVariantJson2ff40115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ip_variant_json_2ff40_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Buffer(8).append_bytes(3)
+        with self.assertRaises(ValueError):
+            tool.Buffer(0).grow(True, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.write_ip_variant(1, 'ab', lambda v, c: 0)
+        buf = tool.Buffer(32)
+        status = tool.write_ip_variant(object(), [buf],
+                                       lambda v, c: (c[0].append_bytes(b'1'), 0)[1])
+        self.assertEqual((status, buf.bytes()), (0, b'{"Ip":1}'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
