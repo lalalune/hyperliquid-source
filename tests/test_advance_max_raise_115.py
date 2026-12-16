@@ -194,6 +194,23 @@ def main():
         check("refused triple applies no store", obj, before)
     count += 1
 
+    # obj is a plain offset mapping: a dict subclass whose
+    # __setitem__ swallows stores (or whose __getitem__ spells a
+    # field differently) is refused before any store.
+    class Swallow(dict):
+        def __setitem__(self, key, value):
+            pass
+    for fn, args in ((advance_past, (5,)), (max_store, (5,)),
+                     (shared_caller_sequence, (5, 5, 5))):
+        bad = Swallow({0xD8: 0, 0xE0: 0})
+        try:
+            fn(bad, *args)
+            raise AssertionError("dict subclass obj did not raise")
+        except ValueError:
+            pass
+        check("subclass obj untouched", dict(bad), {0xD8: 0, 0xE0: 0})
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
