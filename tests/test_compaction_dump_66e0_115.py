@@ -13,7 +13,9 @@ import ctypes
 import ctypes.util
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -286,6 +288,31 @@ def main():
     test_compaction_lines()
     test_parse_u64_and_stall()
     print("ALL TESTS PASSED")
+
+
+
+class CompactionDump66e0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'compaction_dump_66e0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.to_decimal(True)
+        with self.assertRaises(ValueError):
+            tool.level_label(True)
+        with self.assertRaises(ValueError):
+            tool.priority_name(True)
+        with self.assertRaises(ValueError):
+            tool.parse_u64(123)
+        self.assertEqual(tool.to_decimal(123), '123')
+        self.assertEqual(tool.parse_u64('42'), 42)
+        self.assertEqual(tool.priority_name(1), 'Low')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
