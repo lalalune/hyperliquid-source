@@ -193,7 +193,64 @@ def test_clear_container_refusal_is_side_effect_free():
     assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
 
 
+
+def test_exact_spellings_and_sequence_refusal():
+    class EvilInt(int):
+        def __new__(cls):
+            return int.__new__(cls, 0)
+
+        def __and__(self, other):
+            return 0x5000
+
+    class LyingDeletes(list):
+        def append(self, x):
+            pass
+
+    try:
+        release_storage({0x00: EvilInt(), 0x10: 0x5400})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying qword not refused")
+    # Cleanup refusal is side-effect free.
+    first = {0x00: 0x1000, 0x10: 0x1400}
+    middle = {0x00: 0x5000, 0x190: True, 0x198: 0x2800}
+    third = {0x00: 0x2000, 0x10: 0x2400}
+    deletes = []
+    try:
+        cleanup_sequence(first, middle, third, deletes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad middle not refused")
+    assert deletes == []
+    assert middle == {0x00: 0x5000, 0x190: True, 0x198: 0x2800}
+    # Landing: exact bool, refusal before append, cleared unread
+    # on the nonzero arm.
+    shared = {0x00: 0x1000, 0x10: 0x1400}
+    for bad_slot in ("yes", 1, None):
+        deletes = []
+        try:
+            landing_sequence(shared, {}, bad_slot, deletes)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad slot8_zero not refused")
+        assert deletes == []
+    deletes = []
+    landing_sequence(shared, {"bad": True}, False, deletes)
+    assert deletes == [(0x1000, 0x400)]
+    try:
+        cleanup_sequence(first, {0x00: 0, 0x190: 0x2000, 0x198: 0x2000},
+                         third, LyingDeletes())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying deletes not refused")
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
+    test_exact_spellings_and_sequence_refusal()
