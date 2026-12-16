@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -157,6 +158,35 @@ class PacketCellLayoutsX4X5StaticTest(unittest.TestCase):
         data[off] ^= 0x01
         with self.assertRaises(ValueError):
             subject.owners(bytes(data))
+
+
+
+class PacketCellLayoutsX4x5StaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_cell_layouts_x4x5_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.check(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.body_slots(_S('x # abc <y>'))
+        with self.assertRaises(ValueError):
+            tool.exports(b'x', _S('spawn_x4'))
+        self.assertIsNone(tool.check(True, 'x'))
+        self.assertEqual(tool.body_slots('x # abc <y>'), [2748])
+        self.assertEqual(len(tool.sha(b'x')), 64)
+
 
 
 if __name__ == '__main__':
