@@ -6,6 +6,7 @@ parser's suffix letters and trailing-content rule, its throws, and
 the suffix extraction.
 """
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -123,6 +124,35 @@ class DelimitedKeyParseTests(unittest.TestCase):
                 _extract_suffix("abcd", bad)
         with self.assertRaises(TypeError):
             _parse_prefix_number(b"12")
+
+
+
+class DelimitedKeyParseEb60115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'delimited_key_parse_eb60_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _I(int):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._parse_prefix_number(_S('12'))
+        with self.assertRaises(ValueError):
+            tool._extract_suffix(_S('abc'), 1)
+        with self.assertRaises(ValueError):
+            tool.parse_delimited_key(_S('5#k'), 0)
+        with self.assertRaises(ValueError):
+            tool.parse_delimited_key('5#k', _I(0))
+        self.assertEqual(tool.parse_delimited_key('5#k', 0), (5, 'k'))
+        self.assertEqual(tool.parse_delimited_key('5#k', 6),
+                         (18446744073709551615, ''))
+
 
 
 if __name__ == "__main__":
