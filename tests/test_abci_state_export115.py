@@ -1,3 +1,4 @@
+import os
 """Controls for the selected static ABCI state export evidence."""
 import hashlib
 from pathlib import Path
@@ -295,6 +296,33 @@ class StateExportTests(unittest.TestCase):
             for name in generated:
                 with self.subTest(file=name):
                     self.assertEqual((dest / name).read_bytes(), (expected / name).read_bytes())
+
+
+
+class AbciStateExport115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_state_export115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fold_ascii(True)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.rows_tsv(123, [])
+        with self.assertRaises(ValueError):
+            tool.route_case(b'x.rmp', 9, 'x.rmp', b'/dev/null', b'rmp')
+        self.assertEqual(tool.fold_ascii(65), 97)
+        self.assertEqual(tool.rows_tsv(['a'], [{'a': 'b'}]), 'a\nb\n')
+        self.assertEqual(tool.route_case(b'x.rmp', 9, b'x.rmp',
+                                         b'/dev/null', b'rmp'), 'binary')
+        self.assertEqual(tool.map_header(3), b'\x83')
+        self.assertEqual(tool.command_index(5), 3)
+        self.assertEqual(tool.write_step(10, 10, 0), ('done', 0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
