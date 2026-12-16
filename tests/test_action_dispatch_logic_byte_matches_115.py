@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -96,6 +97,32 @@ class TestActionDispatchLogicByteMatches115(unittest.TestCase):
             )
         self.assertFalse(list(PACKET_DIR.rglob("__pycache__")))
         self.assertFalse(list(PACKET_DIR.rglob("*.pyc")))
+
+
+
+class ActionDispatchLogicByteMatches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-action-dispatch-logic-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.is_forbidden_symbol(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.collect_rel32_branch_targets(_B(b'\xe8\x00\x00\x00\x00\x90'), True)
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), [])
+        self.assertEqual(tool.collect_rel32_branch_targets(b'\xe8\x00\x00\x00\x00\x90', 0x1000), {0x1005})
+
 
 
 if __name__ == "__main__":
