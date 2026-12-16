@@ -26,7 +26,11 @@ MASK64 = (1 << 64) - 1
 
 def _qword(value):
     """Read the record base pointer at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
+        # Exact int only: an int subclass spells the base
+        # through its own __and__, so every self-referential
+        # field pointed at an address unrelated to the base's
+        # face value (a 0x100000 base read as 0).
         raise ValueError("base is not a qword pointer: %r" % (value,))
     return value & MASK64
 SIZE_BYTES = 342
