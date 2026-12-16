@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -181,6 +182,28 @@ class AuthenticatedXcr0CompositionTest(unittest.TestCase):
             wrong_digest.write_bytes(mutate(self.capture, 0x6000000))
             with self.assertRaisesRegex(ValueError, "pinned node115"):
                 composition.generate(wrong_digest, Path(temporary) / "out2")
+
+
+
+class Xcr0CompositionStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xcr0_composition_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._shared(True, 1, 'x')
+        with self.assertRaises(ValueError):
+            tool.parse_text(123)
+        with self.assertRaises(ValueError):
+            tool.reg_tokens(123)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 1, 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
