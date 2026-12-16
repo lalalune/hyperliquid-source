@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -94,6 +95,29 @@ class InnerBodiesPacketTests(unittest.TestCase):
         off = _file_offset(self.data, 0x5630000)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off + 50))
+
+
+
+class InnerBodiesStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'inner_bodies_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._last_writer('ab', 'rax', 0x2000)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._split_ops(b'mov %rax,%rbx')
+        with self.assertRaises(ValueError):
+            tool._fmt_bind('ab')
+        self.assertEqual(tool._hx(0x2a), '0x2a')
+        self.assertEqual(tool._split_ops('mov %rax,%rbx'), ('mov', ['%rax', '%rbx']))
+        self.assertEqual(tool._fmt_bind(('imm', 7)), 7)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
