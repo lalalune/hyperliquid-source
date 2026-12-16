@@ -155,7 +155,70 @@ LIMITS = (
  'included or claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data)
+    _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -166,11 +229,13 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -181,25 +246,32 @@ def relocations(data):
 
 
 def pin(body, rel, expected, message):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_bytes(expected, 'expected'); _exact_str(message, 'message')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 
 
 def call_target(body, rel, base):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base')
     return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
 
 
 def slot_at(body, rel, base):
     """Target slot of a call QWORD PTR [rip+disp32] at rel."""
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base')
     return base + rel + 6 + struct.unpack_from('<i', body, rel + 2)[0]
 
 
 def body_of(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     a, b, _ = OWNERS[role]
     return a, read(data, a, b - a)[1]
 
 
 def run_pins(data, role, pins):
+    data = _exact_data(data)
+    _exact_str(role, 'role'); _exact_list(pins, 'pins')
     base, body = body_of(data, role)
     for rel, hexs, message in pins:
         pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
@@ -207,6 +279,7 @@ def run_pins(data, role, pins):
 
 
 def ctor_bulk_a_semantics(data):
+    data = _exact_data(data)
     role = 'ctor_bulk_a'
     pins = [
      (0x14, '4989ce', 'limit register r14 is the entry rcx'),
@@ -240,6 +313,7 @@ def ctor_bulk_a_semantics(data):
 
 
 def ctor_twin_a_semantics(data):
+    data = _exact_data(data)
     role = 'ctor_twin_a'
     pins = [
      (0x14, '4989cd', 'limit register r13 is the entry rcx'),
@@ -312,6 +386,7 @@ def ctor_twin_a_semantics(data):
 
 
 def ctor_bulk_b_semantics(data):
+    data = _exact_data(data)
     role = 'ctor_bulk_b'
     base, body = run_pins(data, role, [
      (0x21, '4889742428', 'cursor store at state +0x10 is the '
@@ -356,6 +431,7 @@ def ctor_bulk_b_semantics(data):
 
 
 def ctor_bulk_b_mode_semantics(data):
+    data = _exact_data(data)
     role = 'ctor_bulk_b_mode'
     pins = [
      (0x1c, '4c8b26', 'cursor register r12 is view +0x0'),
@@ -407,6 +483,7 @@ def ctor_bulk_b_mode_semantics(data):
 
 
 def ctor_twin_b_semantics(data):
+    data = _exact_data(data)
     role = 'ctor_twin_b'
     pins = [
      (0x1c, '4c8b2e', 'cursor register r13 is view +0x0'),
@@ -466,6 +543,8 @@ def ctor_twin_b_semantics(data):
 
 
 def helper_semantics(data, role, u64_target):
+    data = _exact_data(data)
+    _exact_str(role, 'role'); _exact_int(u64_target, 'u64_target')
     base, body = run_pins(data, role, [
      (0x0e, '4989d6', 'decoder argument saved to r14'),
      (0x11, '4989f7', 'state argument saved to r15'),
@@ -604,6 +683,7 @@ def helper_semantics(data, role, u64_target):
 
 
 def forwarding_semantics(data):
+    data = _exact_data(data)
     out = {}
     base, body = run_pins(data, 'fwd_bulk_a_high', [
      (0x11, '4989f4', 'state argument saved to r12'),
@@ -687,6 +767,8 @@ def forwarding_semantics(data):
 
 
 def wrap_semantics(data, role, twin, helper):
+    data = _exact_data(data)
+    _exact_str(role, 'role'); _exact_str(twin, 'twin'); _exact_str(helper, 'helper')
     base, body = run_pins(data, role, [
      (0x0, '4157', 'prologue push r15'),
      (0x2, '4156', 'prologue push r14'),
@@ -711,6 +793,7 @@ def wrap_semantics(data, role, twin, helper):
 
 
 def view_semantics(data):
+    data = _exact_data(data)
     out = {}
     base, body = run_pins(data, 'view_twin_b', [
      (0x14, '4989d4', 'remaining source register r12 is the '
@@ -764,6 +847,7 @@ def view_semantics(data):
 
 
 def top_caller_semantics(data):
+    data = _exact_data(data)
     def span(va, hexs, message):
         _, raw = read(data, va, len(bytes.fromhex(hexs)))
         require(raw == bytes.fromhex(hexs), f'{message} changed')
@@ -973,6 +1057,7 @@ def census(data):
     """Direct E8 callers and rip-relative lea references for every
     traced function and the four #2433 decoders, plus the reader
     calls that fall inside the traced functions."""
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
@@ -1021,6 +1106,7 @@ def census(data):
 
 
 def exports(data):
+    data = _exact_data(data)
     out = {}
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
@@ -1040,6 +1126,7 @@ def exports(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     by_offset = relocations(data)
     reloc_records = {}
     for slot, target in SLOTS.items():
@@ -1227,6 +1314,7 @@ def analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
