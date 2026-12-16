@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -233,6 +234,27 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pinned node115'):
             generate(wrong, output)
         self.assertFalse(output.exists())
+
+
+
+class Field15CallerArgsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'field1_5_caller_args_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('ab', 'msg')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.dynsym_name(b'\x00' * 100, True)
+        self.assertEqual(tool.require(True, 'msg'), None)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
