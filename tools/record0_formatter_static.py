@@ -46,8 +46,49 @@ LIMITS=('Record-0 formatter 0x16035e0 only: the 24-byte stack frame it builds (t
  'recovery, #94 correspondence, or reconstruction gate is claimed.')
 
 
+def _section(data,name):
+    # A duplicated section name must not decide (first/last-wins)
+    # which bytes a census reads.
+    matches=[s for s in sections(data) if s['name']==name]
+    if len(matches)!=1:
+        raise ValueError(f'duplicate or missing section: {name}')
+    return matches[0]
+
+
+def _relocation_tables(data):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug
+    # tables such as .rela.debug_info are section-relative and
+    # never applied.  A duplicated relocation-section name
+    # (including a non-relocation shadow reusing the name) must
+    # not decide which table is read.
+    rows=sections(data)
+    tables=[s for s in rows if s['type'] in (4,9) and s['flags']&2
+            and s['name'] in ('.rela.dyn','.rela.plt',
+                              '.rel.dyn','.rel.plt')]
+    for s in tables:
+        if sum(r['name']==s['name'] for r in rows)!=1:
+            raise ValueError(
+                f"duplicate relocation section: {s['name']}")
+        entry=24 if s['type']==4 else 16
+        if not (s['size']%entry==0 and 0<=s['offset']
+                and s['offset']+s['size']<=len(data)):
+            raise ValueError(
+                f"malformed relocation section: {s['name']}")
+    return tables
+
+
+def _text_section(data):
+    row=_section(data,'.text')
+    if not (row['type']==1 and row['flags']&2 and row['flags']&4
+            and 0<=row['offset']
+            and row['offset']+row['size']<=len(data)):
+        raise ValueError('malformed section: .text')
+    return row
+
+
 def read(data,va,n):
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
+    matches=[s for s in sections(data) if s['type']!=8 and s['flags']&2 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];o=s['offset']+va-s['address']
@@ -55,16 +96,42 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     fmt_hits=[]
     write_hits=[]
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
-        by_offset.setdefault(a,[]).append((i,v))
-        if v==FORMATTER:
-            fmt_hits.append(a)
-        if v==WRITE_TARGET:
-            write_hits.append(a)
+    seen_offsets=set()
+    for sec in _relocation_tables(data):
+        if sec['type']==9:  # SHT_REL: no addend field
+            for a,i in struct.iter_unpack(
+                    '<QQ',data[sec['offset']:sec['offset']+sec['size']]):
+                if i&0xffffffff==8:
+                    raise ValueError(
+                        'RELATIVE relocation in an SHT_REL table '
+                        'carries an implicit addend this reader '
+                        'cannot verify')
+                if a in seen_offsets:
+                    raise ValueError(
+                        f'duplicate relocation for slot: {a:#x}')
+                seen_offsets.add(a)
+            continue
+        for a,i,v in struct.iter_unpack(
+                '<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+            kind=i&0xffffffff
+            if kind==8 and i>>32!=0:
+                raise ValueError(
+                    'RELATIVE relocation carries a symbol index')
+            if a in seen_offsets:
+                raise ValueError(
+                    f'duplicate relocation for slot: {a:#x}')
+            seen_offsets.add(a)
+            if kind==8 and v<0:
+                raise ValueError(
+                    'RELATIVE relocation has a negative addend')
+            by_offset[a]=[(i,v)]
+            if kind==8 and v==FORMATTER:
+                fmt_hits.append(a)
+            if kind==8 and v==WRITE_TARGET:
+                write_hits.append(a)
     return by_offset,fmt_hits,write_hits
 
 
@@ -80,17 +147,18 @@ def slot_bindings(data):
 
 
 def address_as_data_count(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    ranges=[(sec['offset'],sec['offset']+sec['size'])
+            for sec in _relocation_tables(data)]
     needle=struct.pack('<Q',FORMATTER);count=0;index=data.find(needle)
     while index!=-1:
-        if not (sec['offset']<=index<sec['offset']+sec['size']):
+        if not any(lo<=index<hi for lo,hi in ranges):
             count+=1
         index=data.find(needle,index+1)
     return count
 
 
 def reference_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_text_section(data)
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
     for op in (b'\xe8',b'\xe9'):
