@@ -101,3 +101,33 @@ def test_pointers_read_at_qword_width():
     assert buffer_inner_teardown(1 << 64) == []
     assert buffer_inner_teardown(
         {"buffer_begin": 1 << 64}) == [("free_inner", 24)]
+
+
+def test_int_subclass_pointers_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    class SubBad(int):
+        def __sub__(self, other):
+            return 999
+
+    # A non-null begin masking to zero skipped the buffer free, a
+    # null begin masking to one freed a phantom buffer, and a
+    # subclass cap_end chose the freed size through its __sub__.
+    cases = [
+        {"buffer_begin": MaskToZero(0x1000), "buffer_cap_end": 0x1100},
+        {"buffer_begin": MaskToOne(0), "buffer_cap_end": 0x1100},
+        {"buffer_begin": 0x1000, "buffer_cap_end": SubBad(0x1100)},
+        MaskToZero(0),
+    ]
+    for holder in cases:
+        try:
+            buffer_inner_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("int-subclass pointer accepted: %r" % (holder,))
