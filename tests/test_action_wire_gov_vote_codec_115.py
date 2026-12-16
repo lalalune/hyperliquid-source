@@ -1,5 +1,6 @@
 import hashlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -270,6 +271,42 @@ class GovVoteCodec115(unittest.TestCase):
                             codec.recon_serialize('vote', 3, 64, 0))
         self.assertNotEqual(codec.wrong_raw_error('bytes', 'result', b'\xff', names),
                             codec.recon_visitor('bytes', 'result', b'\xff'))
+
+
+
+class ActionWireGovVoteCodec115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_gov_vote_codec_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.arm(b'vote', 0)
+        with self.assertRaises(ValueError):
+            tool.arm('vote', True)
+        with self.assertRaises(ValueError):
+            tool.recon_classify('yes')
+        with self.assertRaises(ValueError):
+            tool.recon_classify(b'yes', [b'yes'])
+        with self.assertRaises(ValueError):
+            tool.recon_visitor(123, 'result', b'yes')
+        with self.assertRaises(ValueError):
+            tool.esc('ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [])
+        with self.assertRaises(ValueError):
+            tool.serializer_inputs(123)
+        with self.assertRaises(ValueError):
+            tool.Machine(123, {})
+        with self.assertRaises(ValueError):
+            tool.render([])
+        self.assertEqual(tool.arm('vote', 0xFF), 2)
+
 
 
 if __name__ == '__main__':
