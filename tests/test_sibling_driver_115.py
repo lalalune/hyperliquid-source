@@ -269,6 +269,52 @@ def test_native_width_exactness():
         raise AssertionError("bool outer counter not refused")
 
 
+def test_non_callable_callees_refused_before_side_effects():
+    # pre_call: a bad hook refuses before aggregate runs.
+    inner = {"counter": 0, "sum": 0, "position": 7}
+    calls = []
+    try:
+        pre_call(inner, "coll", lambda c: calls.append("agg") or 3, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hook accepted")
+    assert calls == [] and inner["counter"] == 0
+    # wrapper: a bad drain refuses before the pre-call runs.
+    try:
+        wrapper(inner, "coll", 0, lambda i, c: calls.append("pre"), None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable drain accepted")
+    assert calls == []
+    # drive: a bad wrapper/refresh refuses before prepare runs.
+    outer, collection, dcalls, prepare, refresh, dispatch, cb, wrap = \
+        make_world()
+    for bad_args in ((prepare, None, dispatch, refresh, cb),
+                     (prepare, wrap, dispatch, None, cb),
+                     (None, wrap, dispatch, refresh, cb)):
+        try:
+            drive(outer, collection, None, *bad_args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable drive callee accepted")
+    assert dcalls == []
+    # lazy_init: a bad callback on the callback arm refuses with
+    # ValueError and leaves the flag unset; off that arm it is unread.
+    arg = {"inner": {"first": "x", "field20": 0},
+           "cb_arg": None, "flag": 0}
+    try:
+        lazy_init(arg, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable callback accepted")
+    assert arg["flag"] == 0
+    lazy_init({"inner": None}, None)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
