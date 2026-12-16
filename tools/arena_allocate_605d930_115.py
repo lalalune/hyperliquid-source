@@ -66,6 +66,8 @@ def arena_allocate(arena, size, slow):
     On the fast path the arena is updated in place and the new
     end field is returned.
     """
+    if type(arena) is not Arena:
+        raise ValueError("arena must be an exact Arena")
     size = _exact_qword(size, "size")
     # Both fields are qword storage (mov 0x8d0(%rdi),%rax at
     # 0x605d934, cmp %rsi,%rax / jb at 0x605d93b; mov
@@ -78,4 +80,6 @@ def arena_allocate(arena, size, slow):
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end
+    if not callable(slow):
+        raise ValueError("slow must be callable")
     return slow(size, 0)
