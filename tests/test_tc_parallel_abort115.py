@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -129,3 +130,30 @@ class TcParallel115Tests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+
+class TcParallelAbort115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tc_parallel_abort115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.Elf('ab')
+        with self.assertRaises(ValueError):
+            tool.body(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.incoming(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.anchor_facts('ab')
+        with self.assertRaises(ValueError):
+            tool.capture('ab')
+        with self.assertRaises(ValueError):
+            tool.verify('ab', 'ab')
+        self.assertEqual(tool.digest(b''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        tool._exact_tables()
