@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -210,6 +211,37 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pinned node115'):
             generate(wrong, output)
         self.assertFalse(output.exists())
+
+
+
+class Field15VarintReaderStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'field1_5_varint_reader_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.fast_marker_outcome(True)
+        with self.assertRaises(ValueError):
+            tool.slow_outcome(True, 1)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.pin(_BA(b'ab'), 0, b'a', 'x')
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.fast_marker_outcome(1)['consumed'], 1)
+        self.assertEqual(tool.slow_outcome(1, 1)['consumed'], 1)
+        self.assertIsNone(tool.require(True, 'x'))
+
 
 
 if __name__ == '__main__':
