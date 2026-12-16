@@ -8,6 +8,7 @@ sequence out.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -193,6 +194,27 @@ def _run():
         fn()
         print("ok", fn.__name__)
     print("%d tests passed" % len(tests))
+
+
+
+class ObjectDestructorPair115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'object_destructor_pair_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.destroy('ab', [], lambda member, events: None)
+        with self.assertRaises(ValueError):
+            tool.deleting_destroy(tool.Object(), (), lambda member, events: None)
+        events = []
+        tool.destroy(tool.Object(array='a', member='m'), events,
+                     lambda member, ev: ev.append(('hook', member)))
+        self.assertEqual([event[0] for event in events],
+                         ['member_destroy', 'hook', 'delete_array'])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
