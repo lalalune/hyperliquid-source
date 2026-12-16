@@ -104,7 +104,22 @@ def split_value(value):
 
 
 def trailing_u16(src, length):
-    """0x612ce30: T = *(u16)(src + length - 2); returns (T, length - 2 - T)."""
+    """0x612ce30: T = *(u16)(src + length - 2); returns (T, length - 2 - T).
+
+    ``src`` is the raw buffer and ``length`` its byte length, so
+    both are read exactly: a list of oversized ints would yield a
+    "u16" above 0xffff, a length below 2 would read the buffer tail
+    through negative indexing, and a length past the buffer would
+    raise IndexError instead of the model's ValueError.
+    """
+    if type(src) not in (bytes, bytearray, memoryview):
+        raise ValueError("src must be an exact bytes-like buffer: %r"
+                         % (src,))
+    src = bytes(src)
+    length = _exact(length, "length")
+    if not 2 <= length <= len(src):
+        raise ValueError("length must cover the trailing u16: %r"
+                         % (length,))
     t = src[length - 2] | (src[length - 1] << 8)
     return t, (length - 2 - t) & 0xFFFF
 
@@ -268,6 +283,12 @@ def materialize_path(node, has_arg4):
     'fill' (arg4, node+0x28 > 7, node+0x34 != 0), 'teardown' (arg4,
     node+0x28 > 7, node+0x34 == 0), or 'report' (arg4,
     node+0x28 <= 7)."""
+    # has_arg4 is the caller's presence decision, a bool: truthiness
+    # would let "no"/1 select the arg4 paths and 0/None the fresh
+    # path without either being the documented decision.
+    if type(has_arg4) is not bool:
+        raise ValueError("has_arg4 must be an exact bool: %r"
+                         % (has_arg4,))
     if not has_arg4:
         return "fresh"
     if _qword(node.size, "size") > 7:
@@ -312,6 +333,10 @@ def poll_copy(result_byte, arg2_0, arg2_8):
 def reset_helper_args(helper, arg1, arg3):
     """The reset helpers' (count, arg4) mapping from their arguments.
     helper: 'a'..'e'; arg1: the first argument; arg3: the third."""
+    # Only the five pinned helpers exist: an unknown selector must
+    # refuse instead of silently mapping like helpers b..e.
+    if type(helper) is not str or helper not in ("a", "b", "c", "d", "e"):
+        raise ValueError("helper must be one of 'a'..'e': %r" % (helper,))
     if helper == "a":
         return (arg1[0xCC], arg1[0x08])
     return (0, arg1[0x08])
