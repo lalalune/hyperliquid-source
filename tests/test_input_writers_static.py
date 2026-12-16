@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -110,6 +111,26 @@ class InputWritersPacketTests(unittest.TestCase):
                 raw[offset] ^= 0xFF
                 with self.assertRaises(ValueError):
                     packet.analyze(bytes(raw))
+
+
+
+class InputWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'input_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check(1, 'm')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, b'\x00' * 64)
+        self.assertIsNone(tool.check(True, 'm'))
+        self.assertEqual(tool.sha(b'ab')[:12], 'fb8e20fc2e4c')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
