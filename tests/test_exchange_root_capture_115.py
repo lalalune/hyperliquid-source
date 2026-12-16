@@ -1,4 +1,5 @@
 """Static verification tests for RE-009-node115-exchange-root-capture-and-db-paths."""
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -33,6 +34,31 @@ class ExchangeRootCaptureAndDbPaths115Tests(unittest.TestCase):
             MOD.run_negative_controls(self.data, self.sections, self.bounds, self.relocs, self.record),
             6,
         )
+
+
+
+class ExchangeRootCapture115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-009-node115-exchange-root-capture-and-db-paths', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.load_elf(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.read_va(_B(b'xabcd'), _L([{'address': 0, 'size': 4, 'offset': 1}]), True, 2)
+        self.assertEqual(tool.read_va(b'xabcd', [{'address': 0, 'size': 4, 'offset': 1}], 0, 2), b'ab')
+
 
 
 if __name__ == "__main__":
