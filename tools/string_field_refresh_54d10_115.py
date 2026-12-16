@@ -31,13 +31,25 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _check(value, name):
+    # Exact shapes only: a dict subclass can spell data/heap/
+    # capacity through its own __getitem__, a truthy non-bool heap
+    # (1, "yes") silently took the move path, str data was copied
+    # as if it were the string bytes, and an int-subclass capacity
+    # spelled its qword through __and__.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict: %r" % (name, value))
     data, heap, capacity = value["data"], value["heap"], value["capacity"]
+    if type(heap) is not bool:
+        raise ValueError("%s heap must be a bool: %r" % (name, heap))
+    if data is not None and type(data) is not bytes:
+        raise ValueError("%s data must be bytes or None: %r"
+                         % (name, data))
     if heap:
         assert capacity is not None, f"{name}: heap value needs capacity"
         if data is not None:
