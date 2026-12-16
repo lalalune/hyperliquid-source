@@ -10,6 +10,7 @@ hashes, reset primes, state offsets, the AVX2 replay).
 
 import hashlib
 import random
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -182,6 +183,32 @@ class DigestTests(unittest.TestCase):
         for n in (241, 1000, 1024, 4096, 5000):
             data = bytes(rng.randrange(256) for _ in range(n))
             self.assertEqual(_stream(data), m.ref_oneshot(data))
+
+
+
+class Xxh3Streaming115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh3_streaming115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.ref_oneshot(b'ab', tool.KSECRET, True)
+        with self.assertRaises(ValueError):
+            tool.ref_oneshot('ab')
+        with self.assertRaises(ValueError):
+            tool._mix16b(b'x' * 16, b'y' * 16, True)
+        with self.assertRaises(ValueError):
+            tool.verify_binary('ab')
+        self.assertEqual(tool.ref_oneshot(b'abc'), 8696274497037089104)
+        state = tool.XXH3State()
+        state.reset()
+        state.update(b'hello ')
+        state.update(b'world')
+        self.assertEqual(state.digest(), 15296390279056496779)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
