@@ -25,6 +25,23 @@ def _exact(value, name):
     return value
 
 
+def _bit(value, name):
+    # record+0xd9 bit 0 / bit 7 are single bits: truthiness alone
+    # would read "false", 2 or [] as a set/clear bit spelling no
+    # record byte can carry.
+    if type(value) is bool:
+        return value
+    if type(value) is int and value in (0, 1):
+        return bool(value)
+    raise ValueError("%s must be an exact bit: %r" % (name, value))
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string: %r" % (name, value))
+    return value
+
+
 def _dword(value, name="dword field"):
     # The node holds type/verification/flags at +0xd0/+0xd4/+0xd8.
     # ConfigOptions+0x28 is also a dword (0x6097ef8).
@@ -43,11 +60,12 @@ def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
     # 0x6097747 compares only the byte at ConfigOptions+0x04.
     if _exact(opts_plus04, "ConfigOptions+0x04") & 0xFF == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
-    if rec_d9_bit0:
+    if _bit(rec_d9_bit0, "record+0xd9 bit 0"):
         return BLOCK_B, "record+0xd9 bit 0 set (ConfigOptions copy)"
     if _dword(type_, "type") in (TYPE_21, TYPE_22):
+        # +0x28 == 2 admits block C without reading bit 7.
         if _dword(opts_plus28, "ConfigOptions+0x28") == 2 \
-                or not rec_d9_bit7:
+                or not _bit(rec_d9_bit7, "record+0xd9 bit 7"):
             return BLOCK_C, "type in {21, 22}"
         return SKIP, "type in {21, 22} but +0x28 != 2 and +0xd9 bit 7 set"
     return SKIP, "type not in {21, 22}"
@@ -57,11 +75,13 @@ def emit_entry(prefix, name, value, delimiter):
     """The emission for one entry: prefix + name + '=' + value + delimiter.
 
     Returns '' when the serialized value is empty: such an entry emits
-    nothing into S0.
+    nothing into S0 (prefix/name/delimiter stay unread on that arm).
     """
+    _exact_str(value, "value")
     if value == "":
         return ""
-    return prefix + name + "=" + value + delimiter
+    return (_exact_str(prefix, "prefix") + _exact_str(name, "name")
+            + "=" + value + _exact_str(delimiter, "delimiter"))
 
 
 def serialize_map(entries, prefix="", delimiter="; ",
@@ -76,8 +96,15 @@ def serialize_map(entries, prefix="", delimiter="; ",
     propagates and iteration stops immediately; an empty entry list
     yields (0, '').
     """
+    # Entries are a list of plain entry dicts: a dict/str range
+    # would iterate keys/characters and crash in the field reads,
+    # and a dict subclass can alias the reads dispatch performs.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list: %r" % (entries,))
     out = ""
     for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict: %r" % (entry,))
         outcome, _reason = dispatch_full(
             entry["verification"], entry["flags"], entry["type"],
             opts_plus04, opts_plus28,
