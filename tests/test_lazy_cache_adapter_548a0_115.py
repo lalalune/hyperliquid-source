@@ -5,6 +5,7 @@ and calling every test_* function; verify.py does exactly that.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from lazy_cache_adapter_548a0_115 import (  # noqa: E402
@@ -290,3 +291,26 @@ def test_native_width_exactness():
     out = Out("o")
     adapter(out, holder, [1, 2, 3], [True], None, [])
     assert out.writes[0x00] == ("dword", 11)
+
+
+
+class LazyCacheAdapter548a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'lazy_cache_adapter_548a0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.getter('ab')
+        with self.assertRaises(ValueError):
+            tool.cleanup(True, [])
+        with self.assertRaises(ValueError):
+            tool.Out('o').write_dword(True, True)
+        out = tool.Out('o')
+        holder = tool.Holder(11)
+        events = []
+        self.assertIs(tool.adapter(out, holder, b'x' * 32, [7], None, events), out)
+        self.assertEqual(holder.cache.present, 1)
+        tool._exact_tables()
