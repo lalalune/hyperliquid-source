@@ -11,6 +11,7 @@ table mechanics for given hash codes, not the hash itself.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -352,6 +353,28 @@ def test_hash_and_size_read_at_qword_width():
     table.size = (1 << 64) - 1
     insert(table, b"b", 6)
     assert table.size == 0
+
+
+
+class HashTableFindInsert115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_table_find_insert_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Node('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.Node(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool.find_or_insert('ab', b'k', 1, lambda *a: (False, 4))
+        with self.assertRaises(ValueError):
+            tool.find_or_insert(tool.Table(4), 'ab', 1, lambda *a: (False, 4))
+        node, inserted = tool.find_or_insert(tool.Table(4), b'k', 1, lambda *a: (False, 4))
+        self.assertTrue(inserted)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
