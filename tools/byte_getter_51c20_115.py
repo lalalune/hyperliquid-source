@@ -65,7 +65,10 @@ class ByteSource:
     def __init__(self, flag, selector, vector=b"", default=0):
         flag = _byte(flag, "flag")
         selector = _selector(selector)
-        if not isinstance(vector, (bytes, bytearray)):
+        if type(vector) not in (bytes, bytearray):
+            # Exact bytes/bytearray only: a subclass can
+            # override __len__/__getitem__ so its face
+            # length and first byte are not the vector's.
             raise TypeError("vector must be bytes")
         default = _byte(default, "default")
         self.flag = flag
@@ -90,7 +93,7 @@ def byte_getter(source):
 
 
 def _vector_or_default(source):
-    if not isinstance(source.vector, (bytes, bytearray)):
+    if type(source.vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
     if source.vector:
         return source.vector[0]
