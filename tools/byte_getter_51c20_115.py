@@ -90,7 +90,12 @@ def byte_getter(source):
 
 
 def _vector_or_default(source):
-    if not isinstance(source.vector, (bytes, bytearray)):
+    # Exact bytes/bytearray only, like the exact-int re-reads
+    # above: a bytearray subclass mutated in after construction
+    # can lie in __bool__/__getitem__, so an empty vector could
+    # escape as IndexError or a non-empty one read as empty and
+    # fall through to the default byte.
+    if type(source.vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
     if source.vector:
         return source.vector[0]
