@@ -10,6 +10,7 @@ ZSTD_freeCDict). Run:
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -272,6 +273,32 @@ def main():
 
     print("all %d tests passed" % n)
     return 0
+
+
+
+class ZstdCompressCache115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'zstd_compress_cache_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.bounds_for(True)
+        with self.assertRaises(ValueError):
+            tool.range_ok(100, True)
+        with self.assertRaises(ValueError):
+            tool._s32(True)
+        with self.assertRaises(ValueError):
+            tool.make_holder('7', b'x' * 48, 0, 0, lambda: None,
+                             lambda *args: None)
+        self.assertEqual(tool.bounds_for(100), (0, -131072, 22))
+        self.assertEqual(tool.range_ok(100, 3), 1)
+        self.assertIsNone(tool.make_holder(3, b'x' * 48, 0, 0,
+                                            lambda: None,
+                                            lambda *args: None))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
