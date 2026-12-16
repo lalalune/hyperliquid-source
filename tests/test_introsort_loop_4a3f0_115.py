@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 pair introsort loop model (0x5d4a3f0, RE-001)."""
 import random
 import unittest
@@ -205,6 +206,26 @@ class HeapsortTest(unittest.TestCase):
         self.assertEqual(arr[2:22], sorted([(5, 5)] * 20))
         self.assertEqual(arr[:2], [(9, 1), (8, 2)])
         self.assertEqual(arr[22:], [(1, 9)])
+
+
+
+class IntrosortLoop4a3f0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'introsort_loop_4a3f0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.introsort_loop([(2, 2), (1, 1)], True)
+        with self.assertRaises(ValueError):
+            tool.median_to_first(tuple((i, i) for i in range(25)), 0, 25)
+        with self.assertRaises(ValueError):
+            tool._check(range(3))
+        self.assertEqual(tool.introsort_loop([(i, i) for i in range(20, 0, -1)], 0)[:3],
+                         [(1, 1), (2, 2), (3, 3)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
