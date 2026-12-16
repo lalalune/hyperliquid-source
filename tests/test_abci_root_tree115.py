@@ -1,3 +1,4 @@
+import os
 # SPDX-License-Identifier: MIT
 """Target-grounded controls for selected state-root serialization evidence."""
 
@@ -368,6 +369,36 @@ class RootTreeEvidenceTests(unittest.TestCase):
                     self.assertEqual(hashlib.sha256(a).digest(), hashlib.sha256(b).digest())
             summary = json.loads((first / 'summary.json').read_text())
             self.assertEqual(summary['target_sha256'], tree.TARGET_SHA)
+
+
+
+class AbciRootTree115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_root_tree115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.one_section([], 123)
+        with self.assertRaises(ValueError):
+            tool.mapping([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        constants = {'array_fix_limit': 16, 'array_fix_base': 0x90,
+                     'array16_limit': 65536, 'array16_marker': 0xdc,
+                     'array32_marker': 0xdd, 'uint16_cutoff': 128,
+                     'uint8_marker': 0xcc, 'uint16_marker': 0xcd,
+                     'uint32_cutoff': 65536, 'uint_wide_shift': 32,
+                     'uint32_marker': 0xce, 'uint64_marker': 0xcf,
+                     'buffered_nested_tag': 9}
+        self.assertEqual(tool.array_header(3, constants), b'\x93')
+        self.assertEqual(tool.unsigned(3, constants), b'\x03')
+        self.assertEqual(tool.child_kind(0, False, constants), 'leaf')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
