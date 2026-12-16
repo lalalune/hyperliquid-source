@@ -22,7 +22,12 @@ HEADER = "HEADER"
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        # An int subclass spells the pointer through its own
+        # __and__/__eq__: it passed through as an opaque token, so
+        # a null spelling never read as null and a payload reached
+        # the callback as the subclass instead of its qword.
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
