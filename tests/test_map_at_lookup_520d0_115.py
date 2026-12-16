@@ -4,7 +4,9 @@ Run directly (pytest is not installed on this VM):
     python3 -c "import importlib.util; ..."
 or through the packet's verify.py, which runs every test_* function here.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -259,3 +261,27 @@ def test_native_width_exactness():
     out, _ = map_at_lookup(0, 0, Node(kind=2),
                            hs.builder, hs.assign, hs.delete)
     assert out.qword is None
+
+
+
+class MapAtLookup520d0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_at_lookup_520d0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._kind('ab')
+        with self.assertRaises(ValueError):
+            tool.map_at_lookup(True, 0, tool.Node(2), None, None, None)
+        out, events = tool.map_at_lookup(
+            0, 0, tool.Node(2, field=9),
+            lambda tag, field: tool.Temp(0, dword=3, word=4, qword=5),
+            lambda o, t: None, lambda p: None)
+        self.assertEqual((out.dword, out.word, out.qword), (3, 4, 5))
+        self.assertEqual(events, [('build', 2, 9)])
+        tool._exact_tables()
