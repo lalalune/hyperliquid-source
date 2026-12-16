@@ -1,3 +1,4 @@
+import os
 """Controls for the #115 static result-container evidence extractor."""
 import csv
 import io
@@ -261,6 +262,36 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.facts['selected_function_count'],14)
         self.assertEqual(self.facts['transfer_count'],len(m.TRANSFERS))
         self.assertEqual(self.facts['drop_table_entries'],len(m.DROP_WORDS))
+
+
+
+class AbciResultBridge115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_result_bridge115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.decode_transfer(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.transition('yes', 10, False,
+                            {'tree_to_ring_threshold': 32,
+                             'ring_to_tree_threshold': 64})
+        with self.assertRaises(ValueError):
+            tool.tsv(123, [])
+        self.assertEqual(tool.decode_transfer(100, b'\xe8\x00\x00\x00\x00'),
+                         ('call', 105))
+        self.assertEqual(tool.lea_target(100, b'H\x8d\r\x00\x00\x00\x00'), 107)
+        self.assertEqual(tool.transition(True, 10, False,
+                                         {'tree_to_ring_threshold': 32,
+                                          'ring_to_tree_threshold': 64}),
+                         'tree_to_ring')
+        self.assertEqual(tool.tsv(['a'], [['b']]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
