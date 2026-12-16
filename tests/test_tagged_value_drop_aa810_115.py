@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 tagged-value destructor model
 (tools/tagged_value_drop_aa810_115.py, routine 0x57aa810, RE-001)."""
 import unittest
@@ -171,6 +172,30 @@ class TestUnwindCleanup(unittest.TestCase):
         with self.assertRaises(CleanupPanic):
             drop(Value(20, a=4, b=BUF, c=3), EMPTY_HEAP, emit)
         self.assertEqual(seen, [("twin", BUF), ("twin", BUF + 0x20)])
+
+
+
+class TaggedValueDropAa810115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tagged_value_drop_aa810_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Value(True, 'a', 'b', 'c')
+        with self.assertRaises(ValueError):
+            tool.Value(12, a=True, b='ab')
+        with self.assertRaises(ValueError):
+            tool.drop('ab', 123, 123)
+        with self.assertRaises(ValueError):
+            tool.drop(tool.Value(0), 123)
+        with self.assertRaises(ValueError):
+            tool.drop(tool.Value(0), lambda ptr: None, 123)
+        self.assertEqual(tool.drop(tool.Value(12, a=5, b=0x9000), lambda ptr: None), [('dealloc', 0x9000, 5)])
+        self.assertEqual(tool.drop(tool.Value(0), lambda ptr: None), [])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
