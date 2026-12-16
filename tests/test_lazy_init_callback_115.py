@@ -177,6 +177,37 @@ def test_packet_checks():
                  "README.md"):
         assert (PACKET_DIR / name).exists(), name
 
+def test_holder_and_inner_must_be_exact_dicts():
+    class SubDict(dict):
+        def __setitem__(self, key, value):
+            pass  # would swallow the flag/field18 store
+
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    for bad_holder in (SubDict(make_holder(inner=inner)), ["x"], "x"):
+        try:
+            lazy_init(bad_holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad holder accepted: %r" % (bad_holder,))
+    for bad_inner in (SubDict(inner), ["x"], "x"):
+        try:
+            lazy_init(make_holder(inner=bad_inner))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad inner accepted: %r" % (bad_inner,))
+        try:
+            callback(bad_inner, 30)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad callback inner accepted")
+    # Unread arms stay unread: flag set returns before inner shape.
+    holder = make_holder(flag10=1, inner=SubDict(inner))
+    lazy_init(holder)
+    assert holder["flag10"] == 1
+
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
