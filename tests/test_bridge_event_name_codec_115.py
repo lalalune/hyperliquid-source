@@ -1,5 +1,6 @@
 import hashlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -226,6 +227,37 @@ class BridgeEventNameCodec115(unittest.TestCase):
         self.assertEqual(codec.length_row(32), 25)
         self.assertNotEqual(codec.wrong_raw_error('bytes', 'result', b'\xff', names),
                             codec.recon_visitor('bytes', 'result', b'\xff'))
+
+
+
+class BridgeEventNameCodec115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bridge_event_name_codec_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.length_row(True)
+        with self.assertRaises(ValueError):
+            tool.esc(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.recon_classify(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.tsv(_L(), [])
+        self.assertEqual(tool.u64(3), 3)
+        self.assertEqual(tool.esc(b'a\x01'), '6101')
+
 
 
 if __name__ == '__main__':
