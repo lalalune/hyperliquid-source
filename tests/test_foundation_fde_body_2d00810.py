@@ -88,5 +88,27 @@ class FdeBodyCheckerTest(unittest.TestCase):
         self.assertIn('FAIL: evidence call_edge instruction_bytes mismatch', proc.stderr)
 
 
+
+class FoundationFdeBody2d00810ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_fde_body_2d00810.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed_hex(True)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.check_evidence('ab')
+        with self.assertRaises(ValueError):
+            tool.read_body('x', True, 1)
+        self.assertEqual(tool.signed_hex(-255), '-0xff')
+        self.assertEqual(tool.signed_hex(255), '0xff')
+        tool._exact_tables()
+
+
 if __name__ == '__main__':
     unittest.main()
