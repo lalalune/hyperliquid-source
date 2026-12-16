@@ -157,6 +157,57 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+def test_records_and_out_read_exactly():
+    # State shapes are plain dicts and out is a one-element list:
+    # dict/list subclasses overriding __getitem__/__setitem__ could
+    # fabricate a member/sub-object or silently drop the store
+    # while the getter still returns 1, so they refuse and out is
+    # left untouched.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"field30": {"fieldb30": 7}, "field928": 7}
+
+    class SubDict(dict):
+        pass
+
+    class LyingList(list):
+        def __setitem__(self, index, value):
+            pass
+
+    for bad_outer in (LyingDict(), SubDict(_outer()), [("field788", {})], None):
+        out = ["untouched"]
+        try:
+            getter_a(bad_outer, out)
+            raise AssertionError("non-exact outer did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+    outer = _outer()
+    outer["field788"] = SubDict(outer["field788"])
+    out = ["untouched"]
+    try:
+        getter_f(outer, out)
+        raise AssertionError("non-exact member did not raise")
+    except ValueError:
+        pass
+    assert out == ["untouched"]
+    outer = _outer()
+    outer["field788"]["field30"] = SubDict(outer["field788"]["field30"])
+    out = ["untouched"]
+    try:
+        getter_a(outer, out)
+        raise AssertionError("non-exact sub-object did not raise")
+    except ValueError:
+        pass
+    assert out == ["untouched"]
+    for bad_out in (LyingList([None]), [], [None, None], (None,), None):
+        try:
+            getter_a(_outer(), bad_out)
+            raise AssertionError("non-exact out did not raise: %r" % (bad_out,))
+        except ValueError:
+            pass
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -167,6 +218,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
+    test_records_and_out_read_exactly,
     test_packet_checks,
 ]
 
