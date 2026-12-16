@@ -18,6 +18,17 @@ def _u64(value, name="value"):
     return value & MASK64
 
 
+def _exact_dict(value, name):
+    # Base/element/obj are plain field dicts: a dict subclass can
+    # alias __getitem__/__setitem__ (e.g. a setter that fails on
+    # the second counter store, leaving a half-updated base no
+    # run of the leaf can produce), and a list/str shape crashes
+    # with TypeError instead of being refused.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict: %r" % (name, value))
+    return value
+
+
 def _flag(value):
     if type(value) is not int:
         raise ValueError("b5 is not an exact integer: %r" % (value,))
@@ -27,22 +38,25 @@ def _flag(value):
 def deaccumulate(base, element):
     """Apply the leaf to base counters for one element.
 
-    base: a mapping with the counter fields "fb0", "fb8" and "fc0"
-    (the qwords at base+0xfb0, base+0xfb8 and base+0xfc0).
-    element: a mapping with "b5" (the flag byte at element+0xb5)
+    base: an exact dict with the counter fields "fb0", "fb8" and
+    "fc0" (the qwords at base+0xfb0, base+0xfb8 and base+0xfc0).
+    element: an exact dict with "b5" (the flag byte at element+0xb5)
     and "80" and "88" (the qwords at element+0x80 and element+0x88).
     Returns True when the flag gate passed and the counters were
     updated, False when the flag byte was zero and nothing changed.
     Raises KeyError when a required field is absent, so a caller
     cannot silently model a partially known object.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # The flag byte gates the whole update: a zero byte returns
     # without reading the counter or element qwords, so their
-    # presence is only required on the taken arm below.
+    # presence is only required on the taken arm below. The base
+    # shape is likewise only read on the taken arm.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(base, "base")
     for field in ("fb0", "fb8", "fc0"):
         if field not in base:
             raise KeyError("base is missing %s" % field)
@@ -65,17 +79,21 @@ def deaccumulate(base, element):
 def deaccumulate_from_obj(obj, element):
     """Apply the leaf using caller terms (base = obj+0x40).
 
-    obj must carry "ff0", "ff8" and "1000" (the counters at obj+0xff0,
-    obj+0xff8 and obj+0x1000, following the accumulation-leaf item's
-    convention). The element mapping is the same as deaccumulate's.
+    obj is an exact dict carrying "ff0", "ff8" and "1000" (the
+    counters at obj+0xff0, obj+0xff8 and obj+0x1000, following the
+    accumulation-leaf item's convention). The element dict is the
+    same as deaccumulate's.
     Returns True when the update applied, False on a zero flag byte.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # Same gate as deaccumulate: a zero flag byte reads no obj
-    # counter fields either.
+    # counter fields either, so the obj shape is only read on
+    # the taken arm.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(obj, "obj")
     for field in ("ff0", "ff8", "1000"):
         if field not in obj:
             raise KeyError("obj is missing %s" % field)
