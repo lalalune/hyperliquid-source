@@ -97,17 +97,32 @@ def builder_pointers(data):
     i, rax, out = 0, None, {}
     while i < len(code):
         if code[i:i + 3] == b'\x49\x8d\x87':            # lea rax, [r15+disp32]
+            if i + 7 > len(code):
+                raise ValueError(f'incomplete builder instruction at {lo + i:#x}')
+            if rax is not None:
+                raise ValueError(f'builder lea overwrites an unconsumed lea at {lo + i:#x}')
             rax = struct.unpack_from('<i', code, i + 3)[0]
             i += 7
         elif code[i:i + 4] in (b'\x48\x89\x84\x24', b'\x4c\x89\xbc\x24'):  # mov [rsp+d32], rax/r15
+            if i + 8 > len(code):
+                raise ValueError(f'incomplete builder instruction at {lo + i:#x}')
             slot = struct.unpack_from('<i', code, i + 4)[0]
+            if code[i] == 0x48 and rax is None:
+                raise ValueError(f'builder store without a preceding lea at {lo + i:#x}')
             value = rax if code[i] == 0x48 else 0
-            if value is None or (slot - POINTER_BASE) % 8:
+            if (slot - POINTER_BASE) % 8:
                 raise ValueError(f'unexpected store at {lo + i:#x}')
-            out[(slot - POINTER_BASE) // 8] = value
+            index = (slot - POINTER_BASE) // 8
+            if index in out:
+                raise ValueError(f'duplicate builder store to pointer index {index} at {lo + i:#x}')
+            out[index] = value
+            if code[i] == 0x48:
+                rax = None
             i += 8
         else:
             raise ValueError(f'unexpected builder instruction at {lo + i:#x}')
+    if rax is not None:
+        raise ValueError('builder table ends with an unconsumed lea')
     if sorted(out) != list(range(74)):
         raise ValueError('pointer array changed')
     return [out[k] for k in range(74)]
@@ -119,28 +134,52 @@ def entry_table(data):
     code = read_va(data, lo, hi - lo)
     i, regs, stores = 0, {}, {}
     while i < len(code):
+        if i + 2 > len(code):
+            raise ValueError(f'incomplete entry-table instruction at {lo + i:#x}')
         rex, op = code[i], code[i + 1]
         if code[i:i + 5] == b'\x48\x89\x7c\x24\x10':    # mov [rsp+0x10], rdi
+            if 0x10 in stores:
+                raise ValueError(f'duplicate entry-table store to rsp+0x10 at {lo + i:#x}')
             stores[0x10] = ('array', None)
             i += 5
             continue
         if rex not in (0x48, 0x4c) or op not in (0x8d, 0x8b, 0x89):
             raise ValueError(f'unexpected entry-table instruction at {lo + i:#x}')
+        if i + 3 > len(code):
+            raise ValueError(f'incomplete entry-table instruction at {lo + i:#x}')
         modrm = code[i + 2]
         mod, reg, rm = modrm >> 6, ((rex >> 2) & 1) << 3 | (modrm >> 3) & 7, modrm & 7
         if op == 0x8d and mod == 0 and rm == 5:          # lea reg, [rip+d32]
+            if i + 7 > len(code):
+                raise ValueError(f'incomplete entry-table instruction at {lo + i:#x}')
             regs[reg] = ('vtable', lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0])
             i += 7
         elif op == 0x8b and rm == 7 and mod in (1, 2):   # mov reg, [rdi+d8/d32]
+            need = 7 if mod == 2 else 4
+            if i + need > len(code):
+                raise ValueError(f'incomplete entry-table instruction at {lo + i:#x}')
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 3)[0]
             regs[reg] = ('pointer', disp)
-            i += 7 if mod == 2 else 4
-        elif op == 0x89 and rm == 4 and code[i + 3] == 0x24 and mod in (1, 2):  # mov [rsp+d], reg
+            i += need
+        elif op == 0x89 and rm == 4 and i + 4 <= len(code) and code[i + 3] == 0x24 and mod in (1, 2):  # mov [rsp+d], reg
+            need = 8 if mod == 2 else 5
+            if i + need > len(code):
+                raise ValueError(f'incomplete entry-table instruction at {lo + i:#x}')
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 4)[0]
+            if reg not in regs:
+                raise ValueError(f'entry-table store of unset register at {lo + i:#x}')
+            if disp in stores:
+                raise ValueError(f'duplicate entry-table store to rsp+{disp:#x} at {lo + i:#x}')
             stores[disp] = regs[reg]
-            i += 8 if mod == 2 else 5
+            i += need
         else:
             raise ValueError(f'unexpected entry-table form at {lo + i:#x}')
+    expected = {0x10 + 0x10 * k for k in range(SLOTS)} | {0x18 + 0x10 * k for k in range(SLOTS)}
+    if set(stores) != expected:
+        missing = sorted(expected - set(stores))
+        extra = sorted(set(stores) - expected)
+        raise ValueError(f'entry-table stores changed: missing {[hex(d) for d in missing]}, '
+                         f'unexpected {[hex(d) for d in extra]}')
     entries = []
     for k in range(SLOTS):
         data_ref, vtable = stores[0x10 + 0x10 * k], stores[0x18 + 0x10 * k]
