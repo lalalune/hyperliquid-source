@@ -16,6 +16,7 @@ boundaries.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -166,6 +167,25 @@ def _run_all():
         print("ok", name)
     print("%d tests passed (%d checks)" % (len(tests), total))
     return 0
+
+
+
+class HashSeedless61c2890115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_seedless_61c2890_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._rd64(b'\x01\x00\x00\x00\x00\x00\x00\x00\x02\x00', True)
+        with self.assertRaises(ValueError):
+            tool._avalanche(True)
+        with self.assertRaises(ValueError):
+            tool._merge('ab', 0)
+        self.assertEqual(tool.hash_seedless(b'x' * 241), tool.hash_seedless(memoryview(b'x' * 241)))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
