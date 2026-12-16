@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-key-selector"
@@ -55,3 +56,25 @@ class KeySelector(unittest.TestCase):
             wrong[store.address + store.size - selector.BASE - 4] ^= 1
             with self.assertRaisesRegex(ValueError, "transfer iterator"):
                 selector.analyze(*self.args, wrong, self.offsets)
+
+
+
+class ActionDispatchKeySelector115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-key-selector', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.walk(_D({1: object()}), True)
+        with self.assertRaises(ValueError):
+            tool.compile_object(_D({}))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+
