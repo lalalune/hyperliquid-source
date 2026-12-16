@@ -194,6 +194,38 @@ def test_mem_unread_on_throw_and_null_device_arms():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_exact_bytearray_spellings():
+    # A bytearray subclass can lie about the owns byte and drop
+    # the owns store; exact bytearray spellings only.
+    class LyingSlot(bytearray):
+        def __getitem__(self, i):
+            return 1 if i == OWNS_OFFSET else super().__getitem__(i)
+        def __setitem__(self, i, v):
+            if i != OWNS_OFFSET:
+                super().__setitem__(i, v)
+    slot = LyingSlot(SLOT_SIZE)
+    struct.pack_into("<Q", slot, DEVICE_OFFSET, 0x40)
+    mem = _mem(fill=0x77)
+    mem_before = bytes(mem)
+    try:
+        guard_release(slot, mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass slot accepted")
+    assert bytes(mem) == mem_before
+    class LyingMem(bytearray):
+        pass
+    slot = _slot(device=0x40, owns=1)
+    try:
+        guard_release(slot, LyingMem(MEM_SIZE))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass mem accepted")
+    assert slot[OWNS_OFFSET] == 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
