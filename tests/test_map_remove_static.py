@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -151,6 +152,26 @@ class MapRemoveTests(unittest.TestCase):
             raise unittest.SkipTest('packet not generated yet')
         got = json.loads(committed.read_text())
         self.assertEqual(got, self.report)
+
+
+
+class MapRemoveStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_remove_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.byte_imm_stores('ab', 0x80)
+        with self.assertRaises(ValueError):
+            tool.byte_imm_stores(b'\xc6\x00\x01', True)
+        with self.assertRaises(ValueError):
+            tool._has_imul58('ab')
+        self.assertEqual(tool.byte_imm_stores(b'\xc6\x00\x80', 0x80), [0])
+        self.assertTrue(tool._has_imul58(b'\x48\x6b\x00\x58'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
