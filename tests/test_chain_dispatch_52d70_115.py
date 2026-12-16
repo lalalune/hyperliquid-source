@@ -9,7 +9,9 @@ list, and the input guards. Run from the repository root:
     python3 tests/test_chain_dispatch_52d70_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -192,6 +194,32 @@ def main():
         check("null head node raises", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class ChainDispatch52d70115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_dispatch_52d70_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.chain_dispatch(tool.Owner(tool.Node(5)), ())
+        with self.assertRaises(ValueError):
+            tool.chain_dispatch(tool.Owner(tool.Node(5)), _L())
+        with self.assertRaises(ValueError):
+            tool._exact(1, 2)
+        events = []
+        outcome = tool.chain_dispatch(tool.Owner(tool.Node(5)), events)
+        self.assertEqual(outcome[0], 'dispatched')
+        self.assertEqual(outcome[1], 5)
+
 
 
 if __name__ == "__main__":
