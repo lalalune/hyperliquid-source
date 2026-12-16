@@ -1,5 +1,6 @@
 """Node #115 verify_peer future and its caller. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -84,6 +85,31 @@ class VerifyPeerTests(unittest.TestCase):
         off = sec['offset'] + packet.RESUME_TABLE - sec['address']
         value = struct.unpack_from('<i', raw, off)[0] + 1
         self._rejects(self._patch(packet.RESUME_TABLE, struct.pack('<i', value)))
+
+
+
+class VerifyPeer115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'verify_peer_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.direct_calls(b'x', True)
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.read_va(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.bind('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
