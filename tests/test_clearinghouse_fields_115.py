@@ -1,4 +1,5 @@
 """Node #115 Clearinghouse and PerpMeta field tables. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,27 @@ class ClearinghouseFieldsTests(unittest.TestCase):
     def test_perp_meta_name_rejected(self):
         # collateralToken -> CollateralToken
         self._rejects(self._patch(0x7bbf0d, b'C'))
+
+
+
+class ClearinghouseFields115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'clearinghouse_fields_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fixed('ab', 0, '00')
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate('ab', 'cd')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
