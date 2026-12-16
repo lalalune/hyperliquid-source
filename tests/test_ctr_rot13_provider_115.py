@@ -18,6 +18,7 @@ Expectations are grounded in the binary (work/hl-node-115.bin):
     is compared against the CTR deleting destructor 0x5ff30b0; a derived
     destructor is called instead of the inline steps.
 """
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -203,6 +204,36 @@ class TestNativeWidthExactness(unittest.TestCase):
         provider.deleting_dtor = wide
         destroy_provider(provider)
         self.assertEqual(provider.deleting_dtor, wide)
+
+
+
+class CtrRot13Provider115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ctr_rot13_provider_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ends_with_test(_S('x://test'))
+        with self.assertRaises(ValueError):
+            tool.create_provider_ctr('CTR', _L([None]))
+        with self.assertRaises(ValueError):
+            tool.create_provider_ctr(_S('CTR'), [None])
+        self.assertTrue(tool.ends_with_test('CTR://test'))
+        self.assertFalse(tool.ends_with_test('CTR'))
+        out = [None]
+        provider = tool.create_provider_ctr('CTR', out)
+        self.assertIs(out[0], provider)
+        self.assertEqual(tool.destroy_provider(None), [])
+
 
 
 if __name__ == "__main__":
