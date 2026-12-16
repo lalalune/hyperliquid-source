@@ -1,3 +1,4 @@
+import os
 """Tests of the #115 three-digit leaf and its fail-closed evidence generator."""
 import json
 import mmap
@@ -112,6 +113,32 @@ class ThreeDigitDecimalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
                 bind.generate(target, out)
             self.assertFalse(out.exists())
+
+
+
+class Node115ThreeDigitDecimalExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_three_digit_decimal.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.decode('x' * 10)
+        with self.assertRaises(ValueError):
+            tool.section_bytes(b'\x00' * 64, 'ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.section_bytes(b'\x00' * 64, {'offset': 0, 'address': 0, 'size': 64}, True, 1)
+        with self.assertRaises(ValueError):
+            tool.model(True, b'123')
+        with self.assertRaises(ValueError):
+            tool.model(3, '123')
+        with self.assertRaises(ValueError):
+            tool.generate('x', 'y')
+        self.assertEqual(tool.model(3, b'123'), 123)
+        self.assertEqual(tool.model(2, 'ab'), 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
