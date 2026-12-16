@@ -162,3 +162,14 @@ def test_native_width_exactness():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (pair,))
+
+
+def test_build_footer_requires_exact_handle_tuples():
+    for bad in (b"\x01\x02", [1, 2], {1: "a", 2: "b"}, "ab", (1,), (1, 2, 3)):
+        for args in ((0, 0, BLOCK_CURRENT, bad, (0, 0)),
+                     (0, 0, BLOCK_CURRENT, (0, 0), bad)):
+            try:
+                build_footer(*args)
+            except ValueError:
+                continue
+            raise AssertionError("handle %r not refused" % (bad,))
