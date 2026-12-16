@@ -51,14 +51,19 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, str):
+    # Exact spellings only: a str subclass can override encode() to
+    # spell different bytes than its face value (so ends_with /
+    # string_compare match a suffix/prefix the operand does not
+    # carry), and a bytes/bytearray subclass is not the plain
+    # buffer the native span reads.
+    if type(value) is str:
         try:
             return value.encode("utf-8")
         except UnicodeEncodeError:
             raise ValueError("%s must be encodable text" % name)
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         return value.tobytes()
     raise ValueError("%s must be text or a bytes-like buffer" % name)
 
@@ -127,11 +132,17 @@ def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
     # a wide spelling such as (1 << 32) | 1 is not 1.
     # obj_id is read on both arms; the long-arm texts only there.
     obj_id = _text(obj_id, "object id")
-    if _exact(config_plus28, "config +0x28") != 1 and obj_id \
-            and nested_options:
-        return (_text(rcx_arg, "rcx arg") + "id" + "=" + obj_id
-                + _text(delimiter, "delimiter")
-                + _text(nested_options, "nested options"))
+    if _exact(config_plus28, "config +0x28") != 1 and obj_id:
+        # nested_options is the 0x60985e0 output string: read it as
+        # exact text before the emptiness test, so a falsy
+        # non-string spelling (0, [], False, b"") refuses instead
+        # of silently taking the empty-output bare-id arm. It stays
+        # unread on the config==1 / empty-id arms, as before.
+        nested_options = _text(nested_options, "nested options")
+        if nested_options:
+            return (_text(rcx_arg, "rcx arg") + "id" + "=" + obj_id
+                    + _text(delimiter, "delimiter")
+                    + nested_options)
     return obj_id
 
 
