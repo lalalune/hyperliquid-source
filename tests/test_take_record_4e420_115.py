@@ -6,7 +6,9 @@ disassembly in research/work-items/RE-001-take-record-4e420-115/main.txt
 and the 0x5d49b10..0x5d49b79 helper body in helper.txt.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -238,6 +240,30 @@ def main():
     test_null_inputs_raise()
     test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
+
+
+
+class TakeRecord4e420115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'take_record_4e420_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool.move_assign([], tool.Record(1, 2), lambda p: None)
+        with self.assertRaises(ValueError):
+            tool.run([], tool.Source(), lambda g: None, lambda g: None, lambda t, s: None, lambda s: None, lambda s, n: None, lambda t, *a: None, lambda p: None)
+        with self.assertRaises(ValueError):
+            tool.Source(None, 123)
+        out = tool.run(tool.Record(), tool.Source(), lambda g: None, lambda g: None, lambda t, s: None, lambda s: None, lambda s, n: None, lambda t, *a: setattr(t, "value", 7), lambda p: None)
+        self.assertEqual(out.value, 7)
+        out = tool.run(tool.Record(), tool.Source(slot="slot"), lambda g: None, lambda g: None, lambda t, s: (setattr(t, "value", 9), setattr(t, "flags", 3)), lambda s: None, lambda s, n: None, lambda t, *a: None, lambda p: None)
+        self.assertEqual((out.value, out.flags), (9, 3))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
