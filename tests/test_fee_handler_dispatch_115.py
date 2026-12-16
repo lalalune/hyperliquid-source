@@ -1,3 +1,4 @@
+import os
 import sys
 import struct
 import unittest
@@ -51,6 +52,28 @@ class FeeHandlerDispatch115Tests(unittest.TestCase):
         return next(s["offset"] + address - s["address"] for s in verify.sections(self.data)
                     if s["type"] != 8 and s["address"] <= address
                     and address + size <= s["address"] + s["size"])
+
+
+
+class FeeHandlerDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-004-node115-fee-handler-dispatch-115', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.verify_facts(b'x', check_digest=1)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.read_va(b'abcd', True, 2)
+        with self.assertRaises(ValueError):
+            tool.relative_relocations(_B(b'abcd'))
+
 
 
 if __name__ == "__main__":
