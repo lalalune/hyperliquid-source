@@ -126,19 +126,102 @@ def consumer_trace(data):
             'convergence':{'shared_block':'0x5cae274','site':'0x5cae2f3'}}
 
 
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _relocation_sections(data, rows):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
+    # A duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = []
+    if tables:
+        check(len(data) >= 64, 'Malformed ELF header')
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize, shnum = struct.unpack_from('<HH', data, 58)
+        check(shentsize >= 64 and shnum == len(rows)
+              and shoff + shentsize * shnum <= len(data),
+              'Malformed ELF section table')
+        entry_sizes = [struct.unpack_from(
+            '<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(entry_sizes[rows.index(section)] == entry,
+              f"Malformed relocation section: {section['name']}")
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def relocations(data):
+    out = {}
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out[offset] = (info, addend)
+    return out
+
+
+
+def _text_section(data, rows):
+    # The call census scans .text for direct calls to the leaf; a
+    # duplicated or wrong-type/non-executable section carrying that
+    # name must not decide which bytes are scanned.
+    matches = [s for s in rows if s['name'] == '.text']
+    check(len(matches) == 1, 'Duplicate or missing section: .text')
+    section = matches[0]
+    check(section['type'] == 1 and section['flags'] & 2
+          and section['flags'] & 4
+          and 0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          'Malformed section: .text')
+    return section
+
+
 def call_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_text_section(data,sections(data))
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rela_hits=0
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
-        if v==LEAF:
-            rela_hits+=1
+    rela_hits=sum(1 for i,v in relocations(data).values() if v==LEAF)
     return sites,rela_hits
 
 
