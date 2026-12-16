@@ -1,3 +1,4 @@
+import os
 """Static, target-grounded and negative controls for the selected block path."""
 import contextlib
 import hashlib
@@ -354,6 +355,29 @@ class StaticPathTest(unittest.TestCase):
         for invalid in (bytes(31), bytes(33), 'a' * 32, bytearray(32)):
             with self.assertRaises(ValueError):
                 study.leaf_preimage(invalid)
+
+
+
+class AbciBlockRoot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_block_root115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.periodic_test(True, 3, 1, 10)
+        with self.assertRaises(ValueError):
+            tool.leaf_preimage('ab' * 16)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        tool.need(True, 'x')
+        self.assertEqual(tool.periodic_test(5, 3, 1, 10), False)
+        self.assertTrue(tool.leaf_preimage(b'\x00' * 32).startswith(b'\xd9B0x'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
