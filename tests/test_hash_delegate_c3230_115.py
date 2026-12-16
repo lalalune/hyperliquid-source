@@ -123,6 +123,17 @@ def test_native_width_exactness():
             raise AssertionError("non-exact seed/data not refused")
 
 
+def test_out_of_contract_length_refused():
+    for n in (0, 10, 128, 241, 512):
+        try:
+            hash_delegate(bytes(n), 0)
+        except ValueError:
+            continue
+        raise AssertionError("length %d not refused" % n)
+    hash_delegate(bytes(129), 0)
+    hash_delegate(bytes(240), 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
