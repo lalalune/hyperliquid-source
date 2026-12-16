@@ -150,6 +150,31 @@ class ExactRecordTests(unittest.TestCase):
                 packet.render(result)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+    def test_render_refuses_cyclic_and_deep_records(self):
+        cyclic_tree = []
+        cyclic_tree.append((0, cyclic_tree))
+        with self.assertRaises(ValueError):
+            packet.render_tree(cyclic_tree)
+        deep_tree = [(0, bytes(32))]
+        for _ in range(200):
+            deep_tree = [(0, deep_tree)]
+        with self.assertRaises(ValueError):
+            packet.render_tree(deep_tree)
+        cyclic_json = {}
+        cyclic_json['self'] = cyclic_json
+        with self.assertRaises(ValueError):
+            packet.render(cyclic_json)
+        deep_json = {'a': 1}
+        for _ in range(200):
+            deep_json = {'a': deep_json}
+        with self.assertRaises(ValueError):
+            packet.render(deep_json)
+        shallow = {'a': {'b': [1, 2]}}
+        self.assertEqual(packet.render(shallow),
+                         b'{\n  "a": {\n    "b": [\n      1,\n      2\n    ]\n  }\n}\n')
+        self.assertEqual(packet.render_tree([(1, [(2, bytes(32))])]),
+                         '[[1,[[2,"0x' + '00' * 32 + '"]]]]')
+
     def test_generate_refuses_non_path(self):
         with self.assertRaises(ValueError):
             packet.generate(binary='/tmp/nope', output=Path('/tmp/out-x'))

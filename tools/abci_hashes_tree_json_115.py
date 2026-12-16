@@ -85,7 +85,9 @@ def _node_end(fdes):
     return ends[0]
 
 
-def _tree_children(children, path='children'):
+def _tree_children(children, path='children', depth=0):
+    if depth > 100:
+        raise EvidenceError(f'{path} nesting exceeds the evidence depth bound')
     if type(children) is not list:
         raise EvidenceError(f'{path} must be an exact list')
     for pair in children:
@@ -96,7 +98,7 @@ def _tree_children(children, path='children'):
         if not 0 <= index < 1 << 64:
             raise EvidenceError(f'{path} index must fit the unsigned 64-bit writer')
         if type(child) is list:
-            _tree_children(child, path + '[]')
+            _tree_children(child, path + '[]', depth + 1)
         elif type(child) is bytes:
             if len(child) != 0x20:
                 raise EvidenceError(f'{path} leaf must carry exactly 32 bytes')
@@ -105,17 +107,19 @@ def _tree_children(children, path='children'):
     return children
 
 
-def _json_record(value, path='result'):
+def _json_record(value, path='result', depth=0):
     import math
+    if depth > 100:
+        raise EvidenceError(f'{path} nesting exceeds the evidence depth bound')
     if type(value) is dict:
         for key, item in value.items():
             if type(key) is not str:
                 raise EvidenceError(f'{path} keys must be exact strings')
-            _json_record(item, f'{path}.{key}')
+            _json_record(item, f'{path}.{key}', depth + 1)
         return value
     if type(value) is list:
         for item in value:
-            _json_record(item, f'{path}[]')
+            _json_record(item, f'{path}[]', depth + 1)
         return value
     if type(value) is float:
         if not math.isfinite(value):
