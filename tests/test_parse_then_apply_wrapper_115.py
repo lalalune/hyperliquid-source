@@ -1,6 +1,7 @@
 """Tests for the node #115 parse-then-apply wrapper model (RE-001)."""
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -168,3 +169,25 @@ def test_options_base_byte_unread_off_the_unknown_arm():
         "custom_opt=zzz", TYPE_INFO,
         options_base_first_byte=True, overflow=overflow)
     assert st.ok and ov == {"custom_opt": "zzz"}
+
+
+
+class ParseThenApplyWrapper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'parse_then_apply_wrapper_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Status(True, "x")
+        with self.assertRaises(ValueError):
+            tool.parse_kv_text(b"a=1")
+        with self.assertRaises(ValueError):
+            tool.apply_loop([("a", "1")], {}, 0, "ctx", None)
+        with self.assertRaises(ValueError):
+            tool.apply_loop({"z": "1"}, {}, 0, "ctx", [])
+        self.assertEqual(tool.parse_kv_text("a=1")[1], {"a": "1"})
+        self.assertEqual(tool.parse_then_apply("a=1", {"a": {}})[1], {"a": "1"})
+        tool._exact_tables()
