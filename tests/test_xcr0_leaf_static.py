@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -104,3 +105,23 @@ class Xcr0LeafTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class Xcr0LeafStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xcr0_leaf_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._pin(b'\x00' * 10, True, 2, '00', 'x')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 1, 1)
+        with self.assertRaises(ValueError):
+            tool.leaf_semantics('ab')
+        tool._exact_tables()
