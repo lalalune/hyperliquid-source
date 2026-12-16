@@ -1,5 +1,6 @@
 import copy
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -174,6 +175,40 @@ class Evidence(Base):
             self.assertGreaterEqual(summary["measure"]["negative_controls"], 30)
             for name in FILES:
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
+
+
+
+class TrackerLookupWatermark115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tracker_lookup_watermark_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.cmp_sign(True, 1)
+        with self.assertRaises(ValueError):
+            tool.cmp_sign('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.key_for('ab', True)
+        with self.assertRaises(ValueError):
+            tool.entry_address('ab')
+        with self.assertRaises(ValueError):
+            tool.describe('ab')
+        with self.assertRaises(ValueError):
+            tool.outcome('ab')
+        with self.assertRaises(ValueError):
+            tool.search_set('ab', True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.lookup('ab')
+        with self.assertRaises(ValueError):
+            tool.select_cases('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.body_insns('ab', True)
+        self.assertEqual(tool.cmp_sign(2, 1), 1)
+        self.assertEqual(len(tool.key_for('=', 0)), 32)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
