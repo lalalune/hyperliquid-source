@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -109,5 +110,31 @@ class RingSpansTests(unittest.TestCase):
             out=Path(d)/'out'; wrong=Path(d)/'wrong';wrong.write_bytes(b'wrong')
             result=subprocess.run([sys.executable,str(ROOT/'tools/node115_ring_spans.py'),'--binary',str(wrong),'--out',str(out)],capture_output=True)
             self.assertNotEqual(result.returncode,0);self.assertFalse(out.exists())
+
+
+class Node115RingSpansExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_ring_spans.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.need(False, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.decode_call(b'\xe8\x00\x00\x00\x00', True, 5)
+        with self.assertRaises(ValueError):
+            tool.model(True, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.emit('x', {})
+        self.assertEqual(tool.model(8, 0, 2, 3), (112, 280, 0, 0))
+        self.assertEqual(tool.decode_call(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005), 0x1005)
+        tool._exact_tables()
+
 
 if __name__ == '__main__': unittest.main()
