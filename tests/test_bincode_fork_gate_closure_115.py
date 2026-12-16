@@ -1,6 +1,7 @@
 """Tests for node #115 serialization (z_forks/bincode-fork) gate-closure packet."""
 
 from __future__ import annotations
+import os
 
 import importlib.util
 import json
@@ -43,6 +44,34 @@ class TestBincodeForkGateClosure115(unittest.TestCase):
         bincode_verify.check_disjointness(rec["windows"])
         src = (PACKET_DIR / "lib.rs").read_text(encoding="utf-8")
         self.assertIn("#![forbid(unsafe_code)]", src)
+
+
+
+class BincodeForkGateClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-005-node115-bincode-fork-gate-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._read_rela_relative_map(_B(b'\x00' * 64), _D({'.rela.dyn': {'offset': 0, 'size': 0}}))
+        with self.assertRaises(ValueError):
+            tool.check_disjointness(_L([]))
+        with self.assertRaises(ValueError):
+            tool.verify_all(self_test=1)
+        self.assertIsNone(tool.check_disjointness([]))
+        self.assertEqual(tool._read_rela_relative_map(b'\x00' * 64, {'.rela.dyn': {'offset': 0, 'size': 0}}), {})
+
 
 
 if __name__ == "__main__":
