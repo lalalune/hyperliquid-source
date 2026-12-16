@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -112,3 +113,27 @@ class TLSLockIdTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class TlsLockIdStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tls_lock_id_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.probe_layout('ab')
+        with self.assertRaises(ValueError):
+            tool.scalar_identity('ab', 'cd', 123)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        layout = {'fields': [{'record_offset': 0, 'input_offset': 0, 'width': 2}]}
+        self.assertTrue(tool.scalar_identity(layout, b'ab', b'ab'))
+        tool._exact_tables()
