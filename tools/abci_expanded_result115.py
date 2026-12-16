@@ -400,12 +400,20 @@ def _fde(record, message='FDE record is malformed'):
 
 
 def _hex_word(value, message):
+    # Every producer in this tool spells words with hex(): '0x' plus
+    # lowercase digits, no leading zeros. int(value, 16) also credits
+    # respellings (' 0x10 ', '+0x10', '-0x10', '0x1_0', bare '2010'),
+    # minting a second accepted spelling for one word, so the shape is
+    # checked exactly before conversion. Words here are u64 addresses
+    # and offsets, so more than 16 digits is malformed too.
     if type(value) is not str:
         raise ValueError(message)
-    try:
-        return int(value, 16)
-    except ValueError:
+    digits = value[2:] if value.startswith('0x') else ''
+    if (not digits or len(digits) > 16
+            or any(c not in '0123456789abcdef' for c in digits)
+            or (len(digits) > 1 and digits[0] == '0')):
         raise ValueError(message)
+    return int(digits, 16)
 
 
 def authenticate(data, expected=SHA115):

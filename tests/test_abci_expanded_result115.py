@@ -492,6 +492,21 @@ class ExactRecordTests(unittest.TestCase):
                                 ([row], [('item_loop', '0x0', '0', 'zz', '0x10', '-', 0, '')])):
             with self.subTest(transfers=transfers), self.assertRaises(ValueError):
                 evidence.link_unwind(transfers, rows, [fde])
+        # Respelled hex words: int(x, 16) credits every one of these,
+        # but the only spelling the producers emit is hex()'s.
+        for site in (' 0x2010', '0x2010 ', '+0x2010', '-0x2010', '0x20_10',
+                     '2010', '0X2010', '0x20AB', '0x002010', '', '0x',
+                     '0x10000000000000000'):
+            forged = (row[0], site) + row[2:]
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                evidence.link_unwind([forged], [], [fde])
+        lsda_row = ('item_loop', '0x0', '0', '0x2000', '0x2100', '-', 0, '')
+        self.assertEqual(evidence.link_unwind([row], [lsda_row], [fde])[0][4], 'covered')
+        for start, end in (('0x002000', '0x2100'), ('0x2000', ' 0x2100'),
+                           ('-0x2000', '0x2100'), ('0x2000', '2100')):
+            forged_row = lsda_row[:3] + (start, end) + lsda_row[5:]
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                evidence.link_unwind([row], [forged_row], [fde])
 
     def test_synthetic_models_are_exact(self):
         self.assertEqual(evidence.saturating_add(1, 2), 3)
