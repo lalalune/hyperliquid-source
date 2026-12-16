@@ -104,4 +104,12 @@ class DynsymExactTest(unittest.TestCase):
     def test_unterminated_dynsym_name_is_refused(self):
         with self.assertRaises(ValueError):
             subject.dynsym_name(self.fixture(strings=b'\0memcpy'),1)
+
+class RelDuplicateSlotTest(unittest.TestCase):
+    def test_duplicate_rel_slots_are_refused(self):
+        data,_=elf([TEXT,RELA,('.rel.plt',9,rel((0x2008,7),(0x2008,7)))])
+        with self.assertRaises(ValueError): relocs(data)
+    def test_rel_first_collision_with_rela_is_refused(self):
+        data,_=elf([TEXT,('.rel.plt',9,rel((0x2000,7))),RELA])
+        with self.assertRaises(ValueError): relocs(data)
 if __name__=='__main__': unittest.main()
