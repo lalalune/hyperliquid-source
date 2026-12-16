@@ -3,7 +3,9 @@
 pytest is not installed on this VM, so verify.py invokes each test_*
 function directly.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -188,3 +190,29 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+
+
+class MinmaxScan52380115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'minmax_scan_52380_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.scan_list([], "root")
+        with self.assertRaises(ValueError):
+            tool.scan_list({"root": {"next": "root"}}, True)
+        with self.assertRaises(ValueError):
+            tool.walk_chain([], "h", "s")
+        with self.assertRaises(ValueError):
+            tool.walk_chain({}, True, "s")
+        with self.assertRaises(ValueError):
+            tool.run([], "root", {}, None, "s")
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123)
+        self.assertEqual(tool.scan_list({"root": {"next": "n1"}, "n1": {"next": "root", "a": 10, "b": 3, "flag": 0}}, "root"), (3, 3))
+        self.assertEqual(tool.quotient(101), 2)
+        tool._exact_tables()
