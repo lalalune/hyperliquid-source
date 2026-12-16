@@ -1,6 +1,7 @@
 """Tests for the node #115 options-map host model (0x609e510)."""
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -255,3 +256,29 @@ def test_bool_counts_raise_and_decrement_wraps():
     ptr = SharedPtr(0, 1)
     assert ptr.release_after_copy(False) == []
     assert ptr.use_count == 0xFFFFFFFF
+
+
+
+class OptionsMapHostE510115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'options_map_host_e510_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_kv_text(b"a=1")
+        with self.assertRaises(ValueError):
+            tool.name_gate("x", "y", None, "false")
+        with self.assertRaises(ValueError):
+            tool.merge_maps([("a", "1")], {"b": "2"})
+        with self.assertRaises(ValueError):
+            tool.copy_config([("delimiter", ",")])
+        with self.assertRaises(ValueError):
+            tool.configure_host("My", {}, {"id": "My", "name": "My"}, {}, "", "x", lambda t: (0, {}, ""))
+        self.assertEqual(tool.parse_kv_text("{a=1;b=2}"), (0, {"a": "1", "b": "2"}, ""))
+        self.assertTrue(tool.name_gate("Nick", "My", "Nick"))
+        self.assertEqual(tool.merge_maps({"a": "old"}, {"a": "new", "b": "2"}), ({"a": "old", "b": "2"}, ["b"]))
+        self.assertEqual(tool.SharedPtr(1, 1).release_after_copy(False), ["dispose", "destroy"])
+        tool._exact_tables()
