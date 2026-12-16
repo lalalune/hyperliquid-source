@@ -5,7 +5,9 @@ Run from the repository root:
 Prints "checks pass" with the count on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -156,6 +158,37 @@ def main():
     check(destroy_object(obj(strings=strings)) == [],
           "inline capacity stays unread")
     print("checks pass: %d" % CHECKS[0])
+
+
+
+class Destructor5d55110115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'destructor_5d55110_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._qword(_S('x'), 1)
+        with self.assertRaises(ValueError):
+            tool.Node(_S('a'))
+        with self.assertRaises(ValueError):
+            tool.Node(3)
+        with self.assertRaises(ValueError):
+            tool._check_list(None, _L())
+        self.assertEqual(tool.destroy_object(
+            {'teardown_list': None, 'inline_list': None,
+             'strings': {o: tool.StringField('inline')
+                         for o in tool.STRING_OFFSETS}}), [])
+        self.assertEqual(tool.StringField('heap', 3).delete_size(), 4)
+
 
 
 if __name__ == "__main__":
