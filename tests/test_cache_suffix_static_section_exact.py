@@ -52,6 +52,17 @@ class CacheSuffixSectionExactTests(unittest.TestCase):
     def test_sht_rel_section_refused(self):
         self.use([sec(), sec('.rel.dyn', 9, 2, 0x403000, 0x3000, 16)])
         with self.assertRaises(ValueError): subject._relocations(DATA)
+    def test_other_sht_rela_duplicate_slot_refused(self):
+        # A second binding hidden in .rela.plt must refuse, while
+        # a distinct .rela.plt slot keeps the census passing.
+        dup = blob((0x2000, RELA),
+                   (0x3000, struct.pack('<QQq', 0x500000, 8, 0x402000)))
+        self.use([sec(), sec('.rela.plt', 4, 2, 0x403000, 0x3000, 24)])
+        with self.assertRaises(ValueError):
+            subject._relocations(dup)
+        ok = blob((0x2000, RELA),
+                  (0x3000, struct.pack('<QQq', 0x500008, 8, 0x402000)))
+        self.assertEqual(len(subject._relocations(ok)), 1)
     def test_read_non_alloc_section_refused(self):
         self.use([sec('.debug', 1, 0, 0x400000, 0x2000, 16)])
         with self.assertRaises(ValueError):
