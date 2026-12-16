@@ -26,10 +26,21 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    """Read the +0x1270 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read the +0x1270 size field at native qword width.
+
+    Exact integers only: an int subclass can alias the stored size
+    through its own __and__ (a Flip(0) read back as 999).
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact(value, cls, name):
+    if type(value) is not cls:
+        raise ValueError("%s must be an exact %s: %r"
+                         % (name, cls.__name__, value))
+    return value
 
 
 class Node:
@@ -94,9 +105,11 @@ class Slot:
 
 def append(holder):
     """Append the source value; return the new node."""
+    _exact(holder, Holder, "holder")
+    _exact(holder.sentinel, Node, "sentinel")
     size = _qword("size", holder.size)
     node = Node(holder.source_value)
-    tail = holder.sentinel.prev
+    tail = _exact(holder.sentinel.prev, Node, "sentinel.prev")
     node.next = holder.sentinel
     node.prev = tail
     tail.next = node
@@ -113,7 +126,13 @@ def install_handle(slot, node):
     return into a fresh cell and the cell into the slot, freeing the
     slot's previous cell with the sized delete size 8. Returns the
     list of frees for the replaced cell."""
+    _exact(slot, Slot, "slot")
+    _exact(node, Node, "node")
     old = slot.cell
+    if old is not None:
+        _exact(old, Cell, "slot.cell")
+        if type(old.freed) is not bool or old.freed:
+            raise ValueError("slot.cell is already freed: %r" % (old,))
     slot.cell = Cell(node)
     if old is None:
         return []
@@ -123,10 +142,22 @@ def install_handle(slot, node):
 
 def erase(holder, slot):
     """Erase through a handle slot; return the frees in binary order."""
+    _exact(holder, Holder, "holder")
+    _exact(slot, Slot, "slot")
     cell = slot.cell
     if cell is None:
         return []
-    node = cell.node
+    _exact(cell, Cell, "slot.cell")
+    node = _exact(cell.node, Node, "cell.node")
+    # A second slot sharing this cell must not free node and cell
+    # again or decrement the size twice; validate every shape and
+    # the size before any field changes.
+    if type(cell.freed) is not bool or cell.freed:
+        raise ValueError("cell is already freed: %r" % (cell,))
+    if type(node.freed) is not bool or node.freed:
+        raise ValueError("node is already freed: %r" % (node,))
+    _exact(node.prev, Node, "node.prev")
+    _exact(node.next, Node, "node.next")
     holder.size = (_qword("size", holder.size) - 1) & MASK64
     node.prev.next = node.next
     node.next.prev = node.prev
