@@ -1,3 +1,5 @@
+import os
+import unittest
 import hashlib,importlib.util,json,os,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -42,3 +44,47 @@ class NewlineRequestsRustTests(unittest.TestCase):
   self.assertEqual((len(r['compiled_source_controls']),len(r['native_operand_controls'])),(7,6))
   for c in r['compiled_source_controls']+r['native_operand_controls']:self.assertTrue(c['rejected']);self.assertNotEqual(c['expected'],c['changed'])
 if __name__=='__main__':unittest.main()
+
+
+
+class NewlineRequests115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        import bisect
+        import re
+        import struct
+        import types
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, 'tools', 'newline_requests115_rust.py')
+        tree = ast.parse(open(path).read())
+        keep = []
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                keep.append(node)
+            elif isinstance(node, ast.Assign):
+                value = node.value
+                if isinstance(value, (ast.Constant, ast.List, ast.Tuple,
+                                      ast.Dict, ast.Set)) and not any(
+                        isinstance(x, ast.Name) and x.id not in ('os', 're')
+                        for x in ast.walk(value)):
+                    keep.append(node)
+                elif (isinstance(value, ast.Call) and
+                        ast.unparse(value.func).startswith(
+                            ('os.path.', 're.compile'))):
+                    keep.append(node)
+        ns = {'os': os, 're': re, 'struct': struct, 'bisect': bisect,
+              '__file__': path, 'starts': [0x1000, 0x2000],
+              'fdes': [(0x1000, 0x2000), (0x2000, 0x3000)],
+              'data': b'\x00' * 64}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        tool = types.SimpleNamespace(**ns)
+        with self.assertRaises(ValueError):
+            tool.require('ab', 'msg')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.native_record(True)
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        self.assertIsNone(tool.require(True, 'msg'))
+        tool._exact_tables()
