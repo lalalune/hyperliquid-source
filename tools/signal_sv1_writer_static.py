@@ -97,10 +97,33 @@ class Elf:
                                           shoff + i * shes))
         stroff = raw[shstrndx][4]
         self.sections = {}
-        for nm, ty, fl, addr, off, sz, *_ in raw:
+        self.section_rows = []
+        for nm, ty, fl, addr, off, sz, _lk, _inf, _al, entsize in raw:
             end = data.index(b'\0', stroff + nm)
-            self.sections[data[stroff + nm:end].decode()] = (addr, off, sz)
+            name = data[stroff + nm:end].decode()
+            self.sections[name] = (addr, off, sz)
+            self.section_rows.append(
+                {'name': name, 'type': ty, 'flags': fl,
+                 'address': addr, 'offset': off, 'size': sz,
+                 'entsize': entsize})
         self._fdes = None
+
+    def _section(self, name):
+        # A duplicated section name must not decide (last-wins in
+        # self.sections) which bytes a census reads.
+        matches = [s for s in self.section_rows if s['name'] == name]
+        if len(matches) != 1:
+            raise ValueError(f'duplicate or missing section: {name}')
+        return matches[0]
+
+    def _text_section(self):
+        row = self._section('.text')
+        if not (row['type'] == 1 and row['flags'] & 2
+                and row['flags'] & 4
+                and 0 <= row['offset']
+                and row['offset'] + row['size'] <= len(self.data)):
+            raise ValueError('malformed section: .text')
+        return row
 
     def va2off(self, va):
         for sva, soff, sfz in self.segs:
@@ -115,7 +138,8 @@ class Elf:
     def fdes(self):
         if self._fdes is not None:
             return self._fdes
-        hva, hoff, hsz = self.sections['.eh_frame_hdr']
+        _row = self._section('.eh_frame_hdr')
+        hva, hoff, hsz = _row['address'], _row['offset'], _row['size']
         hdr = self.data[hoff:hoff + hsz]
         count = struct.unpack_from('<I', hdr, 8)[0]
         out = []
@@ -142,8 +166,18 @@ class Elf:
         return (s, e) if s <= va < e else None
 
     def syms(self):
-        dva, doff, dsz = self.sections['.dynsym']
-        sta, soff, ssz = self.sections['.dynstr']
+        _ds = self._section('.dynsym')
+        _dt = self._section('.dynstr')
+        if not (_ds['type'] == 11 and _ds['entsize'] == 24
+                and _ds['size'] % 24 == 0
+                and 0 <= _ds['offset']
+                and _ds['offset'] + _ds['size'] <= len(self.data)
+                and _dt['type'] == 3
+                and 0 <= _dt['offset']
+                and _dt['offset'] + _dt['size'] <= len(self.data)):
+            raise ValueError('malformed .dynsym/.dynstr section')
+        dva, doff, dsz = _ds['address'], _ds['offset'], _ds['size']
+        sta, soff, ssz = _dt['address'], _dt['offset'], _dt['size']
         out = []
         for i in range(dsz // 24):
             nm, *_rest, _val, _sz = struct.unpack_from(
@@ -152,17 +186,68 @@ class Elf:
             out.append(self.data[soff + nm:end].decode())
         return out
 
+    def relocation_tables(self):
+        # Only the alloc dynamic relocation tables the loader
+        # applies (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc
+        # debug tables such as .rela.debug_info are section-relative
+        # and never applied.  A duplicated relocation-section name
+        # (including a non-relocation shadow reusing the name) must
+        # not decide which table is read.
+        tables = [s for s in self.section_rows
+                  if s['type'] in (4, 9)
+                  and s['flags'] & 2  # SHF_ALLOC
+                  and s['name'] in ('.rela.dyn', '.rela.plt',
+                                    '.rel.dyn', '.rel.plt')]
+        for section in tables:
+            if sum(s['name'] == section['name']
+                   for s in self.section_rows) != 1:
+                raise ValueError(
+                    f"duplicate relocation section: {section['name']}")
+            entry = 24 if section['type'] == 4 else 16
+            if not (section['entsize'] == entry
+                    and section['size'] % entry == 0
+                    and 0 <= section['offset']
+                    and section['offset'] + section['size']
+                    <= len(self.data)):
+                raise ValueError(
+                    f"malformed relocation section: {section['name']}")
+        return tables
+
     def relas(self):
         out = {}
         syms = self.syms()
-        for sec in ('.rela.dyn', '.rela.plt'):
-            if sec not in self.sections:
+        seen_offsets = set()
+        for section in self.relocation_tables():
+            roff, rsz = section['offset'], section['size']
+            if section['type'] == 9:  # SHT_REL: no addend field
+                for i in range(rsz // 16):
+                    off, info = struct.unpack_from(
+                        '<QQ', self.data, roff + i * 16)
+                    if info & 0xffffffff == 8:
+                        raise ValueError(
+                            'RELATIVE relocation in an SHT_REL table '
+                            'carries an implicit addend this reader '
+                            'cannot verify')
+                    if off in seen_offsets:
+                        raise ValueError(
+                            f'duplicate relocation for slot: {off:#x}')
+                    seen_offsets.add(off)
                 continue
-            rva, roff, rsz = self.sections[sec]
             for i in range(rsz // 24):
                 off, info, add = struct.unpack_from(
                     '<QQq', self.data, roff + i * 24)
-                out[off] = (info & 0xffffffff, info >> 32, add)
+                kind = info & 0xffffffff
+                if kind == 8 and info >> 32 != 0:
+                    raise ValueError(
+                        'RELATIVE relocation carries a symbol index')
+                if off in seen_offsets:
+                    raise ValueError(
+                        f'duplicate relocation for slot: {off:#x}')
+                seen_offsets.add(off)
+                if kind == 8 and add < 0:
+                    raise ValueError(
+                        'RELATIVE relocation has a negative addend')
+                out[off] = (kind, info >> 32, add)
         self._syms = syms
         return out
 
@@ -209,7 +294,8 @@ def analyze(data):
     }
 
     # ---- whole-.text censuses ----
-    tva, toff, tsz = elf.sections['.text']
+    _trow = elf._text_section()
+    tva, toff, tsz = _trow['address'], _trow['offset'], _trow['size']
     text = data[toff:toff + tsz]
     b = np.frombuffer(text, dtype=np.uint8).astype(np.int32)
     disp = (b[:-3] | (b[1:-2] << 8) | (b[2:-1] << 16) | (b[3:] << 24))
