@@ -10,6 +10,7 @@ research/work-items/RE-001-dboptions-log-readahead-size-115/.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -296,3 +297,29 @@ else:
     check(False, "bool log_readahead_size refused")
 
 print("%d tests passed" % N)
+
+
+
+class DboptionsLogReadaheadSize115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dboptions_log_readahead_size_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(5, 123)
+        with self.assertRaises(ValueError):
+            tool.option_type_info_offset(123)
+        with self.assertRaises(ValueError):
+            tool.MutableDBOptions(True)
+        with self.assertRaises(ValueError):
+            tool.persist_outer('ab')
+        with self.assertRaises(ValueError):
+            tool.parse_options_file(tool.ConfigOptions(), 'ab')
+        self.assertEqual(tool.option_type_info_offset(
+            'log_readahead_size'), 416)
+        self.assertEqual(tool.MutableDBOptions().max_open_files, -1)
+        self.assertEqual(tool.DBOptions().log_readahead_size, 0)
+        tool._exact_tables()
