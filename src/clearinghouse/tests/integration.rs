@@ -865,3 +865,44 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn margin_table_refuses_two_tiers_at_one_lower_bound() {
+    use clearinghouse::margin_user_state::{MarginStateError, MarginTable, MarginTier};
+
+    // Two tiers at lower_bound 0: the second (5x, deduction 900) used to
+    // replace the first (50x, deduction 0) in the map with no word, so
+    // maintenance margin ran on a table nobody stated.
+    let refused = MarginTable::from_tiers([
+        MarginTier {
+            lower_bound: 0,
+            max_leverage: 50,
+            maintenance_deduction: 0,
+        },
+        MarginTier {
+            lower_bound: 0,
+            max_leverage: 5,
+            maintenance_deduction: 900,
+        },
+    ]);
+    assert_eq!(
+        refused,
+        Err(MarginStateError::DuplicateMarginTier { lower_bound: 0 })
+    );
+
+    // Distinct bounds still build, in any order.
+    let table = MarginTable::from_tiers([
+        MarginTier {
+            lower_bound: 1_000_000,
+            max_leverage: 20,
+            maintenance_deduction: 15_000,
+        },
+        MarginTier {
+            lower_bound: 0,
+            max_leverage: 50,
+            maintenance_deduction: 0,
+        },
+    ])
+    .unwrap();
+    assert_eq!(table.maintenance_margin(500_000).unwrap(), (5_000, false));
+}
