@@ -1,3 +1,4 @@
+import os
 """RE-010 handler comparison controls using the stored offline Rust objects."""
 import importlib.util
 import json
@@ -52,3 +53,24 @@ class SingleKeyHandlers(unittest.TestCase):
                     renamed[5]["symbol"] = rel[8]["symbol"]
                     with self.assertRaisesRegex(ValueError, "object relocation"):
                         handlers.check(*args, target, renamed, sink)
+
+
+
+class ActionDispatchSingleKey115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-single-key-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.destinations(True, True)
+        with self.assertRaises(ValueError):
+            tool.compile_handlers(_S('/nonexistent'))
+        self.assertEqual(tool.destinations(32, 0x123)[8], 0x123)
+
