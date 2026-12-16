@@ -11,6 +11,7 @@ with directive 1).
 
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -225,6 +226,31 @@ class BindingsTests(unittest.TestCase):
         self.assertTrue(created)
         self.assertEqual(set_ret, 1)  # setParameter echoes the value
         self.assertEqual(reset_ret, 0)
+
+
+
+class LogWriterAddCompressionTypeRecord115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'log_writer_add_compression_type_record115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.put_fixed32(True)
+        with self.assertRaises(ValueError):
+            tool.max_output_len('x')
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.Writer(manual_flush=1)
+        with self.assertRaises(ValueError):
+            tool.add_compression_type_record('ab', None, None, None)
+        self.assertEqual(tool.put_fixed32(7).hex(), '07000000')
+        self.assertEqual(tool.max_output_len(True), tool.MAX_LEN_RECYCLABLE)
+        self.assertEqual(tool.max_output_len(0), tool.MAX_LEN_LEGACY)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
