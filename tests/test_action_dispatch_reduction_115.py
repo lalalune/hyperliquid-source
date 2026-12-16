@@ -1,3 +1,4 @@
+import os
 """RE-010. Check reduction flags and reject altered call, table and length evidence."""
 import importlib.util
 import json
@@ -58,3 +59,29 @@ class Reduction(unittest.TestCase):
                 h.compare(self.target, bytes(corrupt), self.fields)
         with self.assertRaisesRegex(ValueError, "batch extent"):
             h.compare(self.target, self.raw[:-1], self.fields)
+
+
+
+class ActionDispatchReduction115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-reduction-classifier', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.load(_S('x'), _S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.compare(_B(b'\x00' * 91), _B(b'\x00' * 91), _L([{}]))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+
