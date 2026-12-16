@@ -366,6 +366,63 @@ fn spot_existing_token_balances_0x3d5e540_enforces_ratio_filter_and_overflow() {
 }
 
 #[test]
+fn existing_token_balance_failure_leaves_total_wei_unchanged() {
+    use clearinghouse::margin_user_state::{
+        compute_existing_token_balances, ExistingTokenBalanceError, TokenBalanceAllocation,
+    };
+
+    let u1 = [0x11; 20];
+    let u2 = [0x22; 20];
+
+    // The first entry lands (7_500) and the second is refused on ratio:
+    // the caller's total must not keep the first leg.
+    let mut total = 500u64;
+    assert!(matches!(
+        compute_existing_token_balances(&[(u1, 750), (u2, 1_020)], 1_000, 10_000, 0, &mut total),
+        Err(ExistingTokenBalanceError::RatioOutOfBounds { .. })
+    ));
+    assert_eq!(total, 500);
+
+    // Same for an overflow on the second entry: the error still names the
+    // staged running total, but the caller's total is untouched.
+    let mut near_max = u64::MAX - 8_000;
+    let err = compute_existing_token_balances(
+        &[(u1, 750), (u2, 250)],
+        1_000,
+        10_000,
+        0,
+        &mut near_max,
+    )
+    .unwrap_err();
+    match err {
+        ExistingTokenBalanceError::TotalWeiOverflow {
+            total_wei,
+            marginal_wei,
+            ..
+        } => {
+            assert_eq!(total_wei, u64::MAX - 500);
+            assert_eq!(marginal_wei, 2_500);
+        }
+        other => panic!("expected TotalWeiOverflow, got {other:?}"),
+    }
+    assert_eq!(near_max, u64::MAX - 8_000);
+
+    // A distribution that succeeds commits every leg exactly as before.
+    let mut total = 500u64;
+    let res =
+        compute_existing_token_balances(&[(u1, 750), (u2, 250)], 1_000, 10_000, 0, &mut total)
+            .unwrap();
+    assert_eq!(
+        res,
+        vec![
+            TokenBalanceAllocation { user: u1, wei: 7_500 },
+            TokenBalanceAllocation { user: u2, wei: 2_500 },
+        ]
+    );
+    assert_eq!(total, 10_500);
+}
+
+#[test]
 fn reference_oracle_0x366f900_and_oracle_kind_0x3db4e40_match_rules() {
     use clearinghouse::reference_oracle::{
         evaluate_reference_oracle, reference_price_deviation, OracleKind, ReferenceOracleEval,
