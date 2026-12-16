@@ -3,7 +3,9 @@
 Run under pytest when available, or directly: python3 tests/test_twin_entry_sum_getters_115.py
 (pytest is not installed on this VM, so the __main__ runner below is the honest path.)
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -120,6 +122,31 @@ def test_packet_records_exist():
         assert (packet / name).is_file(), f"missing packet file {name}"
     for name in ("getter_a_0x5eec290.objdump", "getter_b_0x5eec300.objdump", "leaf_0x5dd3570.objdump"):
         assert (packet / name).is_file(), f"missing excerpt {name}"
+
+
+
+class TwinEntrySumGetters115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'twin_entry_sum_getters_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact_qword(5, 123)
+        with self.assertRaises(ValueError):
+            tool.getter_a("ab")
+        with self.assertRaises(ValueError):
+            tool.getter_a(type("L", (list,), {})([{"f10": 1, "e50": 2}]))
+        with self.assertRaises(ValueError):
+            tool.run_getter("x", {"member788": {"sub30": {"entries": []}}})
+        with self.assertRaises(ValueError):
+            tool.run_getter(tool.getter_a, [])
+        self.assertEqual(tool.getter_a([{"f10": 1, "e50": 2}]), 63)
+        self.assertEqual(tool.getter_b([{"f10": 1, "e50": 2}]), 2)
+        self.assertEqual(tool.run_getter(tool.getter_a, {"member788": {"sub30": {"entries": []}}}), (1, 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
