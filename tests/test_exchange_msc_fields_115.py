@@ -1,4 +1,5 @@
 """Node #115 Exchange field `msc` type and field names. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,25 @@ class ExchangeMscFieldsTests(unittest.TestCase):
     def test_copy_size_rejected(self):
         # 0xf8-byte copy -> 0xf0
         self._rejects(self._patch(0x490f342 + 1, b'\xf0'))
+
+
+
+class ExchangeMscFields115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'exchange_msc_fields_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
