@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-empty-key-handlers"
@@ -78,3 +79,28 @@ class EmptyKeyHandlers(unittest.TestCase):
         words[-1] ^= 1
         with self.assertRaisesRegex(ValueError, "reassessment data"):
             handlers.check_fee(words)
+
+
+
+class ActionDispatchEmptyKey115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-empty-key-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.bindings(_S(next(iter(tool.ROOTS))))
+        with self.assertRaises(ValueError):
+            tool.check_fee(_B(tool.FEE_WORDS))
+        with self.assertRaises(ValueError):
+            tool.compile_handlers(_S('/nonexistent'))
+        self.assertIsNone(tool.check_fee(tool.FEE_WORDS))
+
