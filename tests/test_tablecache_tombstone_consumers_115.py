@@ -9,7 +9,9 @@ brute-force references on seeded inputs.
 """
 
 import random
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -297,6 +299,30 @@ def main():
     for name in failed:
         print("FAIL: %s" % name)
     return 1 if failed else 0
+
+
+
+class TablecacheTombstoneConsumers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tablecache_tombstone_consumers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(1, 123)
+        with self.assertRaises(ValueError):
+            tool.Fragment('a', 'b', 'ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.FragmentedTombstoneIterator('ab', True)
+        with self.assertRaises(ValueError):
+            tool.build_iterator(123, None, None)
+        with self.assertRaises(ValueError):
+            tool.update_range_tombstone_seqnums('ab', True, tool.NULL_STUB, None, None)
+        self.assertEqual(tool.covering_key_index(24, 8), 2)
+        self.assertEqual(tool.Fragment(b'a', b'b', [3], [b'k']).seqnums, [3])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
