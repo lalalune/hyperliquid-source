@@ -158,3 +158,16 @@ def test_exact_node_shapes_and_revisits_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_deep_child_chain_does_not_recurse():
+    # 5000 levels of child links: past the default recursion limit,
+    # so a recursive walk raises RecursionError on a valid tree.
+    depth = 5000
+    nodes = {i: _node(child_id=i + 1 if i + 1 < depth else None)
+             for i in range(depth)}
+    ops = teardown(0, nodes)
+    assert len(ops) == 3 * depth
+    # Post-order: deepest node destroyed first, root last.
+    assert ops[0][1] == depth - 1
+    assert ops[-1] == ("free_node", 0, 0x58)
