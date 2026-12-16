@@ -13,6 +13,7 @@ Run: python3 -m unittest tests.test_tracer_helper115 -v
 
 import hashlib
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -276,6 +277,36 @@ class LedgerTest(unittest.TestCase):
                     self.assertEqual(want, "OK" if w else "ERR")
         self.assertEqual((n_parse, n_encode, n_decode, n_header),
                          (600, 600, 600, 600))
+
+
+
+class TracerHelper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tracer_helper115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Status(True, 123)
+        with self.assertRaises(ValueError):
+            tool.Trace(True, 1.5, 'cd')
+        with self.assertRaises(ValueError):
+            tool._to_int32(True)
+        with self.assertRaises(ValueError):
+            tool.parse_version_str('1.0.0')
+        with self.assertRaises(ValueError):
+            tool.encode_trace('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.decode_trace('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool.write_cases(123)
+        self.assertEqual(tool.parse_version_str(b'1.0.0')[1], 100)
+        self.assertEqual(tool._to_int32(-1), -1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
