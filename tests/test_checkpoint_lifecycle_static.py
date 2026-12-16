@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,28 @@ class CheckpointLifecycleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'identity mismatch'):
                     subject.generate(target, output)
                 self.assertFalse(output.exists())
+
+
+
+class CheckpointLifecycleStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'checkpoint_lifecycle_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.command_projection(b'x' * 10, _S('1'))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.mapping('x')
+
 
 
 if __name__ == '__main__':
