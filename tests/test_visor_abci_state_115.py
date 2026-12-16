@@ -1,4 +1,5 @@
 """Node #115 visor_abci_state value and its writers. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -85,6 +86,31 @@ class VisorAbciStateTests(unittest.TestCase):
     def test_name_rejected(self):
         # visor_abci_state -> visor_abci_statE
         self._rejects(self._patch(0x4564d0 + 15, b'E'))
+
+
+
+class VisorAbciState115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'visor_abci_state_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.location(b'x', [1], 0)
+        with self.assertRaises(ValueError):
+            tool.location(b'x', {}, True)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.bind(b'x', 'ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
