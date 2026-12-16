@@ -384,5 +384,28 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(s.hists[2], [3.0])
 
 
+
+class StatsLevelByte115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_level_byte_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.build_statistics(123)
+        with self.assertRaises(ValueError):
+            tool.Statistics(delegate=123)
+        with self.assertRaises(ValueError):
+            tool.timed_lock_allowed(1, 1, 5, 52)
+        self.assertEqual(tool.level_name(3), 'kExceptDetailedTimers')
+        self.assertEqual(tool.split_microseconds(1500000), (1, 500000))
+        self.assertTrue(tool.record_tick_allowed(5, 1))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
