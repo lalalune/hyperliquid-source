@@ -634,16 +634,21 @@ impl SpotFillDeltaAccumulator {
         &mut self,
         input: &SpotFillDeltaInput,
     ) -> Result<SpotFillRecordFlags, SpotClearinghouseError> {
+        // Stage every slot on a copy: a fill that fails part-way (a scaled
+        // leg or a fee overflowing after the credit landed) must leave the
+        // accumulator exactly as it was, or a retry would count the legs
+        // that already landed a second time.
+        let mut next = *self;
         let mut credited = false;
         if input.credit_raw != 0 {
             if input.is_bid {
-                self.quote_credit = self
+                next.quote_credit = next
                     .quote_credit
                     .checked_add(input.credit_raw)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
             } else {
                 let scaled = scale_u64_exact(input.credit_raw, input.mul_scale, input.div_scale)?;
-                self.base_credit = self
+                next.base_credit = next
                     .base_credit
                     .checked_add(scaled)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
@@ -655,12 +660,12 @@ impl SpotFillDeltaAccumulator {
         if input.debit_raw != 0 {
             if input.is_bid {
                 let scaled = scale_u64_exact(input.debit_raw, input.mul_scale, input.div_scale)?;
-                self.base_debit = self
+                next.base_debit = next
                     .base_debit
                     .checked_add(scaled)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
             } else {
-                self.quote_debit = self
+                next.quote_debit = next
                     .quote_debit
                     .checked_add(input.debit_raw)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
@@ -669,9 +674,9 @@ impl SpotFillDeltaAccumulator {
         }
 
         let fee_slot = if input.is_bid {
-            &mut self.quote_debit
+            &mut next.quote_debit
         } else {
-            &mut self.base_debit
+            &mut next.base_debit
         };
         if let Some(fee) = input.primary_fee {
             *fee_slot = fee_slot
@@ -689,6 +694,7 @@ impl SpotFillDeltaAccumulator {
                 .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
         }
 
+        *self = next;
         Ok(SpotFillRecordFlags { credited, debited })
     }
 }
