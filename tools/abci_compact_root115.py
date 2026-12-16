@@ -267,16 +267,23 @@ def relative_relocations(data, secs, wanted):
     # loader would apply both records, not just the .rela.dyn one.
     names = {sec['name']}
     for other in secs:
-        if other is sec or other['type'] != 4:
+        if other is sec or other['type'] not in (4, 9):
             continue
-        if other['name'] in names:
+        if other['name'] in names or sum(
+                x['name'] == other['name'] for x in secs) != 1:
             raise ValueError('duplicate relocation section: ' + other['name'])
         names.add(other['name'])
-        if other['size'] % 24 or other['offset'] < 0 \
+        # SHT_REL (type 9) tables are applied by the loader too, with
+        # 16-byte records; a REL record on a selected slot shadows it
+        # exactly like a second RELA table would.
+        entry = 24 if other['type'] == 4 else 16
+        if other['size'] % entry or other['offset'] < 0 \
                 or other['offset'] + other['size'] > len(data):
             raise ValueError('malformed relocation section: ' + other['name'])
-        for slot, info, addend in struct.iter_unpack(
-                '<QQq', data[other['offset']:other['offset'] + other['size']]):
+        blob = data[other['offset']:other['offset'] + other['size']]
+        slots = [slot for slot, *_ in struct.iter_unpack(
+            '<QQq' if entry == 24 else '<QQ', blob)]
+        for slot in slots:
             if slot in wanted:
                 raise ValueError('selected relocation shadowed by ' + other['name'])
     found = {}
