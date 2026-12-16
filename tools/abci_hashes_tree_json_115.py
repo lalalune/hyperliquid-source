@@ -36,6 +36,107 @@ TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-abci-hashes-tree-json-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
+
+class EvidenceError(ValueError):
+    """Malformed evidence record refused instead of credited or leaked."""
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise EvidenceError('evidence data must be exact bytes')
+    return data
+
+
+def _exact_int(value, label):
+    if type(value) is not int:
+        raise EvidenceError(f'{label} must be an exact int')
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{label} must be exact bytes')
+    return value
+
+
+def _call_record(calls, label):
+    if type(calls) is not list:
+        raise EvidenceError(f'{label} call record must be an exact list')
+    for site in calls:
+        _exact_int(site, f'{label} call site')
+    return calls
+
+
+def _node_end(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE record must be an exact list')
+    ends = []
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError('FDE record entries must be exact dicts')
+        start = _exact_int(fde.get('start'), 'FDE start')
+        end = _exact_int(fde.get('end'), 'FDE end')
+        if end <= start:
+            raise EvidenceError('FDE end must exceed its start')
+        if start == NODE:
+            ends.append(end)
+    if len(ends) != 1:
+        raise EvidenceError('FDE record must carry exactly one node-writer frame')
+    return ends[0]
+
+
+def _tree_children(children, path='children'):
+    if type(children) is not list:
+        raise EvidenceError(f'{path} must be an exact list')
+    for pair in children:
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise EvidenceError(f'{path} entries must be (index, child) pairs')
+        index, child = pair
+        _exact_int(index, f'{path} index')
+        if not 0 <= index < 1 << 64:
+            raise EvidenceError(f'{path} index must fit the unsigned 64-bit writer')
+        if type(child) is list:
+            _tree_children(child, path + '[]')
+        elif type(child) is bytes:
+            if len(child) != 0x20:
+                raise EvidenceError(f'{path} leaf must carry exactly 32 bytes')
+        else:
+            raise EvidenceError(f'{path} child must be a node list or 32 leaf bytes')
+    return children
+
+
+def _json_record(value, path='result'):
+    import math
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise EvidenceError(f'{path} keys must be exact strings')
+            _json_record(item, f'{path}.{key}')
+        return value
+    if type(value) is list:
+        for item in value:
+            _json_record(item, f'{path}[]')
+        return value
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise EvidenceError(f'{path} contains a non-finite JSON number')
+        if value == 0.0 and math.copysign(1.0, value) < 0.0:
+            raise EvidenceError(f'{path} contains negative zero')
+        return value
+    if value is None or type(value) in (str, bool, int):
+        return value
+    raise EvidenceError(f'{path} contains unsupported {type(value).__name__}')
+
+
+def _identity_record(identity):
+    if type(identity) is not dict:
+        raise EvidenceError('manifest identity must be an exact dict')
+    digest = identity.get('sha256')
+    if type(digest) is not str or len(digest) != 64 or any(
+            c not in '0123456789abcdef' for c in digest):
+        raise EvidenceError('manifest identity sha256 must be exact lowercase hex')
+    return identity
+
 FIELD, NODE, LEAF, UINT = 0x506d4e0, 0x5025a10, 0x4e1c250, 0x50fc010
 HEX_SLOT, ESCAPE = 0x64e4d08, 0x50a3510
 DIGITS, EMPTY_HEX = 0x91b2fc, 0x918564
@@ -113,9 +214,10 @@ REFERENCES = (
 
 def render_tree(children):
     """Render a node exactly as the decoded writer does: children are (index, leaf bytes | list)."""
+    _tree_children(children)
     parts = []
     for index, child in children:
-        value = render_tree(child) if isinstance(child, list) else '"0x' + child.hex() + '"'
+        value = render_tree(child) if type(child) is list else '"0x' + child.hex() + '"'
         parts.append('[' + str(index) + ',' + value + ']')
     return '[' + ','.join(parts) + ']'
 
@@ -124,19 +226,20 @@ EXAMPLE = [(0, bytes(range(0x00, 0x20))), (3, bytes(range(0x20, 0x40)))]
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    node_end = _node_end(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
-        if rip_target(data, va, prefix, length) != target:
+        if _exact_int(rip_target(data, va, prefix, length), 'reference target') != target:
             raise ValueError(f'reference at {va:#x} changed')
-    if read_va(data, EMPTY_HEX, 2) != b'0x' or read_va(data, DIGITS, 6) != b'000102':
+    if _exact_bytes(read_va(data, EMPTY_HEX, 2), 'empty-hex literal') != b'0x' or _exact_bytes(read_va(data, DIGITS, 6), 'digit pairs') != b'000102':
         raise ValueError('string constants changed')
 
-    node_end = next(f['end'] for f in fdes if f['start'] == NODE)
-    node_calls = direct_calls(data, NODE)
+    node_calls = _call_record(direct_calls(data, NODE), 'node')
     if sorted(v for v in node_calls if NODE <= v < node_end) != [0x5025add, 0x5025c81]:
         raise ValueError('node recursion sites changed')
-    leaf_calls = direct_calls(data, LEAF)
+    leaf_calls = _call_record(direct_calls(data, LEAF), 'leaf')
     example = render_tree(EXAMPLE)
     return {
         'target': RELATIVE,
@@ -176,16 +279,22 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    _json_record(result)
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    identity = _identity_record(manifest_item(ROOT, RELATIVE))
     check(binary, identity)
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
     data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    extents = fde_extents(data)
+    if type(extents) is not tuple or len(extents) != 3:
+        raise EvidenceError('FDE extents record must be a 3-tuple')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))

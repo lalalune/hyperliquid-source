@@ -81,5 +81,81 @@ class AbciHashesTreeJsonTests(unittest.TestCase):
         self._rejects(self._patch(0x5025add + 1, b'\x2f'))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records are refused cleanly, never credited or leaked."""
+
+    def setUp(self):
+        self._saved = {n: getattr(packet, n) for n in
+                       ('fixed', 'rip_target', 'read_va', 'direct_calls')}
+        packet.fixed = lambda data, va, expect: None
+        packet.rip_target = lambda data, va, prefix, length: {
+            r[0]: r[3] for r in packet.REFERENCES}[va]
+        packet.read_va = lambda data, va, n: {
+            packet.EMPTY_HEX: b'0x', packet.DIGITS: b'000102'}[va]
+        packet.direct_calls = lambda data, t: {
+            packet.NODE: [0x5025add, 0x5025c81], packet.LEAF: [1, 2, 3]}[t]
+        self.fdes = [{'start': packet.NODE, 'end': 0x5025d00}]
+
+    def tearDown(self):
+        for n, v in self._saved.items():
+            setattr(packet, n, v)
+
+    def test_genuine_bind_and_tree(self):
+        result = packet.bind(b'x' * 100, self.fdes)
+        self.assertEqual(result['derived_example']['length'], 147)
+        self.assertEqual(packet.render_tree([(2 ** 64 - 1, bytes(32))]),
+                         '[[18446744073709551615,"0x' + '00' * 32 + '"]]')
+
+    def test_bind_refuses_inexact_data_and_fdes(self):
+        for data, fdes in (('x', self.fdes), (bytearray(b'x'), self.fdes),
+                           (b'x', 'abc'), (b'x', None),
+                           (b'x', [{'start': float(packet.NODE), 'end': 0x5025d00}]),
+                           (b'x', [{'start': packet.NODE}]),
+                           (b'x', [{'start': 1, 'end': 2}]),
+                           (b'x', ['abc'])):
+            with self.assertRaises(ValueError):
+                packet.bind(data, fdes)
+
+    def test_bind_refuses_inexact_delegated_records(self):
+        packet.rip_target = lambda d, va, p, l: float(
+            {r[0]: r[3] for r in packet.REFERENCES}[va])
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.rip_target = self._saved['rip_target']
+        packet.read_va = lambda d, va, n: bytearray(
+            {packet.EMPTY_HEX: b'0x', packet.DIGITS: b'000102'}[va])
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', self.fdes)
+        packet.read_va = self._saved['read_va']
+        for calls in ([float(x) for x in (0x5025add, 0x5025c81)], 'abc',
+                      (0x5025add, 0x5025c81)):
+            packet.direct_calls = lambda d, t, c=calls: c if t == packet.NODE else [1]
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', self.fdes)
+
+    def test_render_tree_refuses_inexact_children(self):
+        leaf = bytes(range(32))
+        for children in ([(1.0, leaf)], [(True, leaf)], [(-1, leaf)],
+                         [(2 ** 64, leaf)], [('1', leaf)], [(0, bytearray(leaf))],
+                         [(0, b'\x00')], [(0, b'')], [(0, 'ab')], [(0, ((1, leaf),))],
+                         ((0, leaf),), 'abc', [(0,)], [(0, [(1.5, leaf)])]):
+            with self.assertRaises(ValueError):
+                packet.render_tree(children)
+
+    def test_render_refuses_inexact_json(self):
+        for result in ({'a': float('nan')}, {'a': float('inf')}, {'a': -0.0},
+                       {(1, 2): 3}, {1: 'x'}, {'a': b'x'}):
+            with self.assertRaises(ValueError):
+                packet.render(result)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+    def test_generate_refuses_non_path(self):
+        with self.assertRaises(ValueError):
+            packet.generate(binary='/tmp/nope', output=Path('/tmp/out-x'))
+        with self.assertRaises(ValueError):
+            packet.generate(binary=Path('/tmp/nope'), output='/tmp/out-x')
+
+
 if __name__ == '__main__':
     unittest.main()
