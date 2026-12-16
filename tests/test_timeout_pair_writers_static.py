@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 timeout-pair writers packet tool.
 
 The tool re-derives, from the authenticated hl-node 115
@@ -213,6 +214,40 @@ class TimeoutPairWritersPacketTests(unittest.TestCase):
         expected = json.loads(
             (PACKET / 'records.json').read_text())
         self.assertEqual(self.records, expected)
+
+
+
+class TimeoutPairWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'timeout_pair_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check(1, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, 'ab', True)
+        with self.assertRaises(ValueError):
+            tool.body_record('ab', True, 1.5, 123, 'cd')
+        with self.assertRaises(ValueError):
+            tool.exports(123)
+        with self.assertRaises(ValueError):
+            tool.disasm_rows(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.body_start_of('ab', True)
+        with self.assertRaises(ValueError):
+            tool.rel32_census('ab', 'cd', 'ef')
+        with self.assertRaises(ValueError):
+            tool.rela_refs('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate('ab')
+        self.assertEqual(tool.check(True, 'x'), None)
+        self.assertEqual(tool.body_start_of({16: 32}, 20), 16)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
