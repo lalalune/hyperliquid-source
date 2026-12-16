@@ -2,6 +2,7 @@ import math
 import pathlib
 import random
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -502,6 +503,36 @@ class ControlsAreAccounted(unittest.TestCase):
         p = t.DEFAULT_PEEK
         self.assertEqual((p["eof_code"], p["mismatch_code"], p["value_code"]), (5, 9, 0xA))
         self.assertEqual((p["seq_tag"], p["map_tag"], p["str_tag"], p["null_tag"]), (0xA, 0xB, 5, 7))
+
+
+
+class Re19JsonNumberTail115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're19_json_number_tail_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        env = {"table": [float(f"1e{i}") for i in range(309)], "scale": 1e308}
+        with self.assertRaises(ValueError):
+            tool.s64(True)
+        with self.assertRaises(ValueError):
+            tool.mix(True, 2)
+        with self.assertRaises(ValueError):
+            tool.fbits(1)
+        with self.assertRaises(ValueError):
+            tool.stub_result("x", 1, 0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.tail_model(b"x", 0, 5, True, env)
+        with self.assertRaises(ValueError):
+            tool.tail_model("x", 0, 5, 1, env)
+        with self.assertRaises(ValueError):
+            tool.finish_model(5, 0, 1, env, tool.DEFAULT, [], {"idx": 0})
+        self.assertEqual(tool.s64(5), 5)
+        self.assertEqual(tool.tail_model(b"x", 0, 5, 1, env)[:3], (1, 5, 0))
+        self.assertEqual(tool.finish_model(5, 0, True, env, tool.DEFAULT, [], {"idx": 0})[0], 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
