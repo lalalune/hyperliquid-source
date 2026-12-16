@@ -158,6 +158,35 @@ def test_pointers_and_fields_at_qword_width():
     except ValueError:
         pass
 
+def test_int_subclass_pointers_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    # First-node, payload, next and node-address spellings alike:
+    # an int subclass passed through _ptr as an opaque token, so
+    # MaskToZero(0) never read as the null pointer and the payload
+    # reached the callback as the subclass, not its qword.
+    cases = [
+        ({"first": MaskToZero(0)}, {}, lambda p: 0),
+        ({"first": 0x1000},
+         {0x1000: {"payload": MaskToZero(0x5000), "next": HEADER}},
+         lambda p: 0),
+        ({"first": 0x1000},
+         {0x1000: {"payload": 1, "next": MaskToZero(0)}},
+         lambda p: 0),
+        ({"first": 0x1000},
+         {MaskToZero(0x1000): {"payload": 1, "next": HEADER}},
+         lambda p: 0),
+    ]
+    for header, nodes, fn in cases:
+        try:
+            list_sum(header, nodes, fn)
+            raise AssertionError("int-subclass pointer did not raise")
+        except ValueError:
+            pass
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -172,6 +201,7 @@ TESTS = [
     test_field_getter_addition_wraps,
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
+    test_int_subclass_pointers_refused,
 ]
 
 
