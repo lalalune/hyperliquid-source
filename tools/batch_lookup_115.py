@@ -17,6 +17,24 @@ def _exact(value, name):
     return value
 
 
+def _exact_bool(value, name):
+    # Presence operands are pointer-null tests: truthiness would
+    # read the string "false" (or 1, or [0]) as a present pointer
+    # and take the wrong arm.
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    # Index maps are plain dicts: a dict subclass could answer
+    # .get() differently from its contents, and a list/str would
+    # fail with a bare AttributeError instead of refusing.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 
 def ror12(x):
     """64-bit rotate right by 12, as the probe loop applies per round."""
@@ -85,7 +103,7 @@ def collect_direct(c58_present, host30):
     predicate/transform path."""
     # movzbl 0x30(%rax) at 0x5f0d906 stores %al at -0x578,
     # later read with cmpb $0x0,-0x578(%rbp) at 0x5f0d9d0.
-    if not c58_present:
+    if not _exact_bool(c58_present, "host +0xc58 present"):
         return True
     return _exact(host30, "host byte") & 0xFF != 0
 
@@ -138,7 +156,13 @@ def sweep_aftermath(f10, options78, later_clear):
     if (_exact(f10, "f10") & MASK64) >= \
             (_exact(options78, "options78") & MASK64):
         return ("resume", [])
-    return ("epilogue", list(later_clear))
+    # Only the epilogue arm reads later_clear: it is the exact
+    # list/tuple of later indices, so a str/dict value must not
+    # iterate its characters/keys into the fill records.
+    if type(later_clear) not in (list, tuple):
+        raise ValueError("later_clear must be an exact list/tuple")
+    return ("epilogue",
+            [_exact(j, "later index") for j in later_clear])
 
 
 def run_batch(n, skip, flag, probe_present, probe_pass, driver,
@@ -158,14 +182,24 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     n = _exact(n, "range size")
     if n < 0:
         raise ValueError("range size must be non-negative")
+    if n:
+        # skip is the exact set of skipped indices: a str/dict
+        # would test membership over characters/keys, and a bool
+        # element would alias index 1.
+        if type(skip) not in (set, frozenset):
+            raise ValueError("skip must be an exact set")
+        for i in skip:
+            _exact(i, "skip index")
     clear = [i for i in range(n) if i not in skip]
     done = set()
     counters = {"hit": 0, "miss": 0}
     # The driver flag is the -0x561 byte, read with
     # cmpb $0x0,-0x561(%rbp) (e.g. 0x5f0d8da).
-    if _exact(flag, "flag byte") & 0xFF and probe_present and clear:
+    if _exact(flag, "flag byte") & 0xFF and \
+            _exact_bool(probe_present, "host +0xc60 present") and clear:
+        _exact_dict(probe_pass, "probe_pass")
         for i in clear:
-            if probe_pass.get(i):
+            if _exact_bool(probe_pass.get(i, False), "probe result"):
                 counters["hit"] += 1
             else:
                 done.add(i)
@@ -175,8 +209,12 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     for i in range(n):
         if i in skip or i in done:
             continue
+        _exact_dict(driver, "driver")
         outcome = driver.get(i, "next")
+        if type(outcome) is not str:
+            raise ValueError("driver outcome must be an exact string")
         if outcome == "sweep":
+            _exact_dict(second_word, "second_word")
             f10 = ((_exact(f10, "f10") & MASK64)
                    + (_exact(second_word.get(i, 0), "second word")
                       & MASK64)) & MASK64
