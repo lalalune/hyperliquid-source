@@ -49,9 +49,21 @@ def _exact_section(data, secs, name, typ, flags_mask):
 
 def _relocations(data, secs=None):
     secs = sections(data) if secs is None else secs
-    # An SHT_REL section carries slot bindings this RELA census
-    # would silently miss, so a duplicated slot could hide there.
-    if any(sec['type'] == 9 for sec in secs):
+    # Validate every row before any comparison decides which
+    # rows the census reads: a malformed row (e.g. type "4")
+    # must refuse as ValueError, not be silently skipped while
+    # a duplicate binding hides in it.
+    for sec in secs:
+        if type(sec.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(sec.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    # An alloc SHT_REL section carries runtime slot bindings
+    # this RELA census would silently miss, so a duplicated
+    # slot could hide there. Non-alloc debug relocation
+    # sections (.rel.debug_*) bind no runtime slots: ignore.
+    if any(sec['type'] == 9 and sec['flags'] & 0x2 for sec in secs):
         raise ValueError('unexpected SHT_REL section')
     sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
     if sec['size'] % 24:
@@ -69,7 +81,10 @@ def _relocations(data, secs=None):
     # The returned census stays the .rela.dyn bindings only.
     seen = set(out)
     for other in secs:
-        if other is sec or other['type'] != 4:
+        # Only alloc SHT_RELA sections can carry a second
+        # runtime binding; non-alloc .rela.debug_* sections
+        # relocate debug data and are ignored.
+        if other is sec or other['type'] != 4 or not other['flags'] & 0x2:
             continue
         _exact_section(data, [other], other['name'], 4, 0x2)
         if other['size'] % 24:
