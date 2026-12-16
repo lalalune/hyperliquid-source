@@ -17,7 +17,9 @@ mid-copy raw-deletes the temp chain and leaves the destination
 byte-for-byte untouched.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -361,6 +363,28 @@ def main():
           "bool first endpoint refused before any allocation")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class ListCopyInsert12320115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'list_copy_insert_12320_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.list_copy_insert('ab', lambda s: 0, lambda a, s: None,
+                                  lambda n, p: None, lambda p, f, l: None,
+                                  0, 0, 5, 5)
+        machine = tool.ListCopyInsert({}, lambda s: 0, lambda a, s: None,
+                                      lambda n, p: None, lambda p, f, l: None)
+        with self.assertRaises(ValueError):
+            machine.temp_link('ab')
+        with self.assertRaises(ValueError):
+            machine._store_qword(True, 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
