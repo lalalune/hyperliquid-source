@@ -392,6 +392,10 @@ pub enum ExistingTokenBalanceError {
 /// Distributes `alloc_wei` pro-rata across existing holder entries (`existing_wei / total_existing`),
 /// asserting `0.0 <= ratio <= 1.01` (`0x4590b8`), mapping `+inf` to `0`, saturating to `u64::MAX`,
 /// filtering entries below `min_balance`, and checking `total_wei` addition against `u64` overflow.
+///
+/// A refused distribution leaves `*total_wei` exactly as it was: entries are
+/// staged on a copy and only committed once every entry has succeeded, so a
+/// caller that retries after an error does not count the earlier legs twice.
 pub fn compute_existing_token_balances(
     entries: &[([u8; 20], u64)],
     total_existing: u64,
@@ -400,6 +404,7 @@ pub fn compute_existing_token_balances(
     total_wei: &mut u64,
 ) -> Result<Vec<TokenBalanceAllocation>, ExistingTokenBalanceError> {
     let mut out = Vec::new();
+    let mut staged_total_wei = *total_wei;
     let total_existing_f = total_existing as f64;
     let alloc_f = alloc_wei as f64;
     const TWO_POW_64: f64 = 18_446_744_073_709_551_616.0;
@@ -421,9 +426,9 @@ pub fn compute_existing_token_balances(
         if marginal_wei < min_balance {
             continue;
         }
-        match total_wei.checked_add(marginal_wei) {
+        match staged_total_wei.checked_add(marginal_wei) {
             Some(next) => {
-                *total_wei = next;
+                staged_total_wei = next;
                 out.push(TokenBalanceAllocation {
                     user,
                     wei: marginal_wei,
@@ -432,15 +437,16 @@ pub fn compute_existing_token_balances(
             None => {
                 return Err(ExistingTokenBalanceError::TotalWeiOverflow {
                     tag: TAG_EXISTING_TOKEN_BALANCE_OVERFLOW,
-                    total_wei: *total_wei,
+                    total_wei: staged_total_wei,
                     marginal_wei,
                     message: format!(
                         "error while computing existing token balances total_wei={} marginal_wei={}",
-                        *total_wei, marginal_wei
+                        staged_total_wei, marginal_wei
                     ),
                 });
             }
         }
     }
+    *total_wei = staged_total_wei;
     Ok(out)
 }
