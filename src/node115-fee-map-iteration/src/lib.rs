@@ -47,22 +47,37 @@ pub struct Node {
 }
 
 pub fn tree_rows(root: &Node) -> Option<Vec<Row>> {
-    fn walk(node: &Node, out: &mut Vec<Row>) -> Option<()> {
-        if node.children.is_empty() {
-            out.extend_from_slice(&node.entries);
-            return Some(());
-        }
-        if node.children.len() != node.entries.len() + 1 {
-            return None;
-        }
-        for (i, row) in node.entries.iter().enumerate() {
-            walk(&node.children[i], out)?;
-            out.push(*row);
-        }
-        walk(node.children.last()?, out)
+    // Explicit stack instead of recursion: a supplied tree may be
+    // arbitrarily deep (each internal node holding one entry and two
+    // children satisfies the shape contract), and a recursive walk
+    // would overflow the call stack on such a tree instead of
+    // returning its rows. Visit/Emit frames preserve the in-order
+    // interleave and the fail-closed shape check exactly.
+    enum Frame<'a> {
+        Visit(&'a Node),
+        Emit(Row),
     }
     let mut out = Vec::new();
-    walk(root, &mut out)?;
+    let mut stack = alloc::vec![Frame::Visit(root)];
+    while let Some(frame) = stack.pop() {
+        match frame {
+            Frame::Emit(row) => out.push(row),
+            Frame::Visit(node) => {
+                if node.children.is_empty() {
+                    out.extend_from_slice(&node.entries);
+                    continue;
+                }
+                if node.children.len() != node.entries.len() + 1 {
+                    return None;
+                }
+                stack.push(Frame::Visit(node.children.last()?));
+                for (i, row) in node.entries.iter().enumerate().rev() {
+                    stack.push(Frame::Emit(*row));
+                    stack.push(Frame::Visit(&node.children[i]));
+                }
+            }
+        }
+    }
     Some(out)
 }
 
@@ -119,6 +134,36 @@ mod tests {
             tree_rows(&n).unwrap(),
             [row(1, 0.1), row(2, 0.2), row(3, 0.3)]
         );
+    }
+    #[test]
+    fn deep_tree_walks_iteratively_in_order() {
+        // Each level satisfies children == entries + 1, so this is a
+        // valid supplied tree; a recursive walk overflows the stack
+        // long before 50,000 levels.
+        let mut node = Node {
+            entries: alloc::vec![row(0, 0.0)],
+            children: Vec::new(),
+        };
+        for i in 1..=50_000u32 {
+            node = Node {
+                entries: alloc::vec![row(1, f64::from(i))],
+                children: alloc::vec![
+                    node,
+                    Node {
+                        entries: Vec::new(),
+                        children: Vec::new()
+                    }
+                ],
+            };
+        }
+        let rows = tree_rows(&node).unwrap();
+        assert_eq!(rows.len(), 50_001);
+        assert_eq!(rows.first().unwrap().value, 0.0);
+        assert_eq!(rows.last().unwrap().value, 50_000.0);
+        assert!(rows.windows(2).all(|pair| pair[0].value < pair[1].value));
+        // Dropping the nested Node would itself recurse; the walk
+        // under test must not, so leak the fixture instead.
+        core::mem::forget(node);
     }
     #[test]
     fn order_matters_for_float_fold() {
