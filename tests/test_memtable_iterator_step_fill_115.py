@@ -10,6 +10,7 @@ research/work-items/RE-014-memtable-iterator-step-fill-115/.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -265,6 +266,35 @@ def main():
         print("ok", fn.__name__)
     print("%d tests passed" % len(tests))
     return 0
+
+
+
+class MemtableIteratorStepFill115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'memtable_iterator_step_fill_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 'x', mask=True)
+        with self.assertRaises(ValueError):
+            tool._bytes_like(type('B', (bytes,), {})(b'ab'), 'x')
+        with self.assertRaises(ValueError):
+            tool.StepFill()._call(123)
+        self.assertIs(tool._flag(True, 'x'), True)
+        self.assertEqual(tool.decode_varint(memoryview(b'\x01')), (1, 1))
+        self.assertEqual(
+            tool.parse_length_prefix(memoryview(b'\x05hello')), (1, 5))
+        self.assertEqual(
+            tool.StepFill(inner_advance=lambda: None,
+                          inner_valid=lambda: True,
+                          default_buffer=lambda: b'\x05hello').run(),
+            (True, (1, 5, 256)))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
