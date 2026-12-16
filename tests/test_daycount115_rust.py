@@ -122,3 +122,24 @@ class DaycountRustTests(unittest.TestCase):
         self.assertTrue(all(c['expected']!=c['changed'] and c['rejected'] for c in actual['native_operand_controls']))
 
 if __name__=='__main__':unittest.main()
+
+
+
+class Daycount115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'daycount115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.beginning(True)
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.verify(123, 456)
+        with self.assertRaises(ValueError):
+            tool.evaluate_day(object(), True)
+        self.assertEqual(tool.beginning(1970), 719163)
+        tool._exact_tables()
