@@ -9,7 +9,9 @@ Runs under plain python3 (pytest is not installed on this VM):
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -183,6 +185,43 @@ def main():
         test()
     print("%d tests passed" % len(tests))
     return 0
+
+
+
+class DefaultGatedPredicateGetter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'default_gated_predicate_getter_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.default_predicate({}, True)
+        with self.assertRaises(ValueError):
+            tool.predicate_getter(
+                _D(field788={'field950': {'slot': tool.DEFAULT_SLOT},
+                             'field30': 0}), [9])
+        with self.assertRaises(ValueError):
+            tool.predicate_getter(
+                {'field788': {'field950': {'slot': tool.DEFAULT_SLOT},
+                              'field30': 0}}, _L([9]))
+        with self.assertRaises(ValueError):
+            tool._exact_int(1, _S('x'))
+        out = [9]
+        self.assertEqual(tool.predicate_getter(
+            {'field788': {'field950': {'slot': tool.DEFAULT_SLOT},
+                          'field30': 0}}, out), 1)
+        self.assertEqual(out, [0])
+
 
 
 if __name__ == "__main__":
