@@ -296,7 +296,69 @@ _T_DE = (0x12E8, 0x13D8, 0x13E0, 0x13E8, 0x13F0,
          0x2278, 0x2368, 0x2370, 0x2378, 0x2380)
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _pats(reg, base, offs):
+    _exact_str(reg, 'reg'); _exact_int(base, 'base'); _exact_tuple(offs, 'offs')
     return [f'[{reg}+{base + off:#x}]' for off in offs]
 
 
@@ -789,6 +851,10 @@ LIMITS = (
 
 
 def read(va, data, size=None):
+    _exact_int(va, 'va')
+    data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -804,20 +870,25 @@ def read(va, data, size=None):
 def read_string(va, data):
     """The NUL-terminated ASCII string at a VA, resolved through
     the section table like every other read in this tool."""
+    _exact_int(va, 'va')
+    data = _exact_data(data)
     _, raw = read(va, data, 256)
     return raw.split(b'\0', 1)[0].decode('ascii')
 
 
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -843,6 +914,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -858,18 +930,22 @@ def check_pins(data):
 
 
 def check_call(data, va, target):
+    data = _exact_data(data)
+    _exact_int(va, 'va'); _exact_int(target, 'target')
     disp = struct.unpack('<i', read(va + 1, data, 4)[1])[0]
     check(read(va, data, 1)[1] == b'\xe8' and va + 5 + disp == target,
           f'call target mismatch at {va:#x}')
 
 
 def check_call_targets(data):
+    data = _exact_data(data)
     for role, mapping in CALL_TARGETS.items():
         for va, target in mapping.items():
             check_call(data, va, target)
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -890,6 +966,8 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -906,6 +984,8 @@ def objdump_text(data, role):
 
 
 def exports(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -915,6 +995,7 @@ def exports(data, role):
 
 
 def spawn_access_census(data):
+    data = _exact_data(data)
     records = {}
     for role in ('spawn_d', 'spawn_e'):
         text = objdump_text(data, role)
@@ -946,6 +1027,7 @@ def classify_accesses(text, regs):
     bracket destination (cmp, lock ops) is an other-destination
     record.  Returns VA lists per register and offset.
     """
+    _exact_str(text, 'text'); _exact_tuple(regs, 'regs')
     stores, loads, leas, other_dst = {}, {}, {}, {}
 
     def put(table, reg, off, va):
@@ -995,18 +1077,21 @@ def classify_accesses(text, regs):
 
 
 def _counts(table):
+    _exact_dict(table, 'table')
     return {reg: {off.lstrip('+'): len(vas)
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def _hexsites(table):
+    _exact_dict(table, 'table')
     return {reg: {off.lstrip('+'): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def classified_census(data):
+    data = _exact_data(data)
     records = {}
     for role, spec in CLASSIFIED.items():
         text = objdump_text(data, role)
@@ -1067,6 +1152,7 @@ def classified_census(data):
 
 
 def caller_census(data):
+    data = _exact_data(data)
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
     starts = [s for s, _ in ordered]
@@ -1122,6 +1208,7 @@ def caller_census(data):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -1136,6 +1223,8 @@ def rela_entries(data):
 def rip_references(data, target):
     """Every rip-relative reference to target in .text (the
     record-producer census: REX-prefixed modrm-checked scan)."""
+    data = _exact_data(data)
+    _exact_int(target, 'target')
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
@@ -1158,6 +1247,7 @@ def rip_references(data, target):
 
 
 def got_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for slot, spec in GOT_SLOTS.items():
@@ -1179,6 +1269,7 @@ def _window_raw_scan(data):
     """Raw rip-relative candidate sites whose computed target
     lands in the handler-table window, without instruction-
     boundary verification."""
+    data = _exact_data(data)
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
@@ -1220,6 +1311,8 @@ def _window_raw_scan(data):
 def _synced_instructions(data, fstart, fend):
     """(site VA -> (instruction text, rip target or None)) for the
     FDE disassembled from its own start."""
+    data = _exact_data(data)
+    _exact_int(fstart, 'fstart'); _exact_int(fend, 'fend')
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -1253,6 +1346,7 @@ def _synced_instructions(data, fstart, fend):
 
 
 def table_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     slots = {}
     for va, (want_q, want_add) in TABLE_SLOTS.items():
@@ -1353,6 +1447,7 @@ def table_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     owner_records = owners(data)
     pin_records = check_pins(data)
     check_call_targets(data)
@@ -1378,6 +1473,7 @@ def analyze(data):
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
