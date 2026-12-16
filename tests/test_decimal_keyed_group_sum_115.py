@@ -5,7 +5,9 @@ installed on this VM), matching the style of the neighbouring
 test_decimal_index_group_count_115.py.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -181,6 +183,36 @@ def test_packet_checks():
     assert (packet / "function_0x61d0df0.txt").read_text()
     assert (packet / "verify.py").read_text()
     assert (packet / "MANIFEST.sha256").read_text()
+
+
+
+class DecimalKeyedGroupSum115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'decimal_keyed_group_sum_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_decimal_u64(_B(b'12'))
+        with self.assertRaises(ValueError):
+            tool.keyed_group_sum(b'1', 1, _L([[(1, 5)]]))
+        with self.assertRaises(ValueError):
+            tool.keyed_group_sum(_B(b'1'), 1, [[(1, 5)]])
+        self.assertEqual(tool.parse_decimal_u64(b'12'), (True, 12, b''))
+        self.assertEqual(tool.keyed_group_sum(b'1', 1, [[(1, 5)]]),
+                         (True, 5))
+        self.assertEqual(tool.format_result(b'1', 1, [[(1, 5)]]), '5')
+        self.assertEqual(tool.keyed_group_sum(b'7x', 2, None),
+                         (False, None))
+
 
 
 if __name__ == "__main__":
