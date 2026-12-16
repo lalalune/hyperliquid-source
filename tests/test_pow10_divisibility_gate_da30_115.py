@@ -15,7 +15,9 @@ differential (9,597 cases, no divergence).
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -213,6 +215,36 @@ def main():
     expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
     check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
     print("%d checks pass" % CHECKS[0])
+
+
+
+class Pow10DivisibilityGateDa30115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pow10_divisibility_gate_da30_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _I(int):
+            pass
+        class _BA(bytearray):
+            pass
+        area = bytearray(2000)
+        area[3 * 344 + 72] = 8
+        ctx = tool.GateContext(1, [3], 100, bytes(area))
+        with self.assertRaises(ValueError):
+            tool.divisor_for(_I(8))
+        with self.assertRaises(ValueError):
+            tool.GateContext(1, [3], 100, _BA(2000))
+        with self.assertRaises(ValueError):
+            tool.pow10_divisibility_gate(_BA(16), 10, 0, ctx)
+        with self.assertRaises(ValueError):
+            tool.pow10_divisibility_gate(bytearray(16), 10, 0, {})
+        out = bytearray(16)
+        outcome = tool.pow10_divisibility_gate(out, 10, 0, ctx)
+        self.assertEqual((outcome.tag, outcome.quotient), (0x1A2, 10))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
