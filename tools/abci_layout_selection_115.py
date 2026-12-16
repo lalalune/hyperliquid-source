@@ -35,6 +35,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -54,7 +55,7 @@ INSERT = 0x548ce30
 TWINS = (0x5490540, 0x54905d0)
 TWIN_LEN = 0x8e
 
-FIXED = {
+FIXED = MappingProxyType({
     # pollers: identical slot calls
     0x2aec3e0: '410fb694241a2a0000',    # movzx edx, byte [r12+0x2a1a]
     0x2aec3e9: '4889ef',                # mov rdi, rbp
@@ -96,8 +97,8 @@ FIXED = {
     0x53a1641: '4881c5c0070000',        # add rbp, 0x7c0
     0x5490560: '89e9',                  # mov ecx, ebp
     0x54905f0: '89e9',
-}
-CALLS = {
+})
+CALLS = MappingProxyType({
     # (call site, kind, target)
     0x2aec3ef: ('slot', SELECT_SLOT),
     0x2cb7a0f: ('slot', SELECT_SLOT),
@@ -109,27 +110,32 @@ CALLS = {
     0x5396836: ('rel', TWINS[0]),
     0x53a0db7: ('rel', TWINS[1]),
     0x53a1656: ('rel', TWINS[1]),
-}
-CENSUS = {
-    A_STEP: [0x5a05fc9, 0x5a0901f],
-    B_STEP: [0x5a077e1, 0x5a6c16a],
-    A_WRAP: [0x5a6c5f8],
-    INSERT: [0x5a6c0aa],
-    0x5a04e40: [0x5618630],
-    0x5a06600: [0x5618710],
-    0x56185e0: [0x54439ad, 0x59ec2a8],
-    0x56186c0: [0x4fcb795],
-    TWINS[0]: [0x5395f97, 0x5396836],
-    TWINS[1]: [0x53a0db7, 0x53a1656],
-}
+})
+CENSUS = MappingProxyType({
+    A_STEP: (0x5a05fc9, 0x5a0901f),
+    B_STEP: (0x5a077e1, 0x5a6c16a),
+    A_WRAP: (0x5a6c5f8,),
+    INSERT: (0x5a6c0aa,),
+    0x5a04e40: (0x5618630,),
+    0x5a06600: (0x5618710,),
+    0x56185e0: (0x54439ad, 0x59ec2a8),
+    0x56186c0: (0x4fcb795,),
+    TWINS[0]: (0x5395f97, 0x5396836),
+    TWINS[1]: (0x53a0db7, 0x53a1656),
+})
 
 
 def fixed(data, va, expect):
+    if type(va) is not int or type(expect) is not str or not expect \
+            or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed instruction spelling changed')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va, kind):
+    if type(va) is not int or type(kind) is not str or kind not in ('slot', 'rel'):
+        raise ValueError('call kind changed')
     if kind == 'slot':
         raw = read_va(data, va, 6)
         if raw[:2] != b'\xff\x15':
@@ -148,6 +154,8 @@ def relative_relocations(data):
             continue
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel and rel[va] != addend:
+                    raise ValueError(f'conflicting relative relocations at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -178,6 +186,8 @@ def twin_diff(data):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('image or FDE records changed')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, (kind, target) in CALLS.items():
@@ -188,11 +198,16 @@ def bind(data, fdes):
     census = {}
     for target, expect in CENSUS.items():
         got = sorted(direct_calls(data, target))
-        if got != expect:
+        if tuple(got) != expect:
             raise ValueError(f'call census of {target:#x} changed: {[hex(v) for v in got]}')
         census[hex(target)] = [hex(v) for v in got]
-    starts = {f['start']: f['end'] for f in fdes}
-    if starts.get(SELECT) != 0x5a6c8ec or starts.get(A_WRAP) != 0x5a090c2:
+    starts = {}
+    for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            raise ValueError('FDE extents changed')
+        starts.setdefault(f['start'], set()).add(f['end'])
+    if starts.get(SELECT) != {0x5a6c8ec} or starts.get(A_WRAP) != {0x5a090c2}:
         raise ValueError('FDE extents changed')
     if not (SELECT <= 0x5a6c16a < 0x5a6c5f8 < 0x5a6c8ec):
         raise ValueError('step call order changed')
