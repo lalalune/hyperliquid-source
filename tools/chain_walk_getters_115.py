@@ -76,6 +76,21 @@ def run_getter(outer, slot_offset, out):
     `out` untouched when the head is null. `slot_offset` must be one of
     0x70, 0x78, 0x98.
     """
+    # The slot offset selects a vtable slot, so it must be one of
+    # the three exact integer offsets: a float 112.0 hashes and
+    # compares equal to 0x70 and would silently select that
+    # sentinel, and an unknown offset must refuse with the model's
+    # ValueError rather than a bare KeyError.
+    if type(slot_offset) is not int or slot_offset not in SENTINELS:
+        raise ValueError("slot_offset must be one of 0x70, 0x78, 0x98: %r"
+                         % (slot_offset,))
+    # Validate the store target before any handler runs: `out` is
+    # the documented one-element list, not any object accepting
+    # [0] = x (a dict would silently take the store at key 0, and
+    # a tuple/empty list would fail only after the handler's side
+    # effects).
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element list: %r" % (out,))
     sentinel = SENTINELS[slot_offset]
     node = head_value(outer)
     if _is_null_ptr(node):
@@ -95,7 +110,8 @@ def run_getter(outer, slot_offset, out):
             # malformed qwords and refuse with out untouched.
             # Integer results mask; opaque tokens (the model
             # stand-in for a pointer result, e.g. None) pass.
-            if isinstance(result, (bool, float, complex)):
+            if isinstance(result, (bool, float, complex)) or (
+                    isinstance(result, int) and type(result) is not int):
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             out[0] = result & MASK64 if type(result) is int else result
