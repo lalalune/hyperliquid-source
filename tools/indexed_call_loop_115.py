@@ -60,6 +60,8 @@ def _signed32(value):
 
 def indexed_call_loop(obj, a, b, c, flag, callee):
     """Run the driver. Returns None; the callee records the calls."""
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
     if "count" not in obj:
         raise ValueError("obj must carry 'count' (field at +0x54)")
     # movzbl %r8b at entry: the flag byte is read before the count
@@ -67,9 +69,16 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     flag = _exact_int(flag, "flag") & 0xFF
     if _signed32(obj["count"]) <= 0:
         return None
+    if not callable(callee):
+        # The no-call arm above never reads the callee; once calls
+        # will happen, refuse a non-callable with ValueError instead
+        # of a TypeError at the first call site.
+        raise ValueError("callee is not callable: %r" % (callee,))
     index = 0
     while True:
         callee(obj, a, b, c, flag, index)
         index += 1
+        if "count" not in obj:
+            raise ValueError("obj must carry 'count' (field at +0x54)")
         if not (_signed32(obj["count"]) > index):
             return None
