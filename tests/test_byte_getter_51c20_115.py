@@ -128,6 +128,29 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    # Exact vector spelling: a bytearray subclass whose
+    # __len__ reports 0 (or whose __getitem__ invents a
+    # byte) is not the vector at +0x1c8..+0x1d0, at
+    # construction or mutated in afterwards; a plain
+    # bytearray still reads its first byte.
+    class LyingVector(bytearray):
+        def __len__(self):
+            return 0
+
+        def __getitem__(self, index):
+            return 999
+
+    expect_raises(lambda: ByteSource(0, 0, LyingVector(b"\x41"),
+                                     0x99),
+                  "subclass vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = LyingVector(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass vector raises")
+    check(byte_getter(ByteSource(0, 0, bytearray(b"\x41"),
+                                 0x99)) == 0x41,
+          "plain bytearray vector reads first byte")
+
     print("%d checks pass" % CHECKS[0])
 
 
