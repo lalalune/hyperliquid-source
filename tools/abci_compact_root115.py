@@ -255,18 +255,34 @@ def checked_transfer(read, site, expected_op, expected_target):
 
 
 def relative_relocations(data, secs, wanted):
-    candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
-    if len(candidates) != 1 or candidates[0]['size'] % 24:
+    candidates = [s for s in secs if s['name'] == '.rela.dyn']
+    if len(candidates) != 1 or candidates[0]['type'] != 4 or candidates[0]['size'] % 24:
         raise ValueError('invalid relocation section')
     sec = candidates[0]
-    raw = data[sec['offset']:sec['offset'] + sec['size']]
-    if len(raw) != sec['size']:
+    if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('truncated relocation section')
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
     wanted = set(wanted)
+    # A second relocation table must not shadow a selected slot: the
+    # loader would apply both records, not just the .rela.dyn one.
+    names = {sec['name']}
+    for other in secs:
+        if other is sec or other['type'] != 4:
+            continue
+        if other['name'] in names:
+            raise ValueError('duplicate relocation section: ' + other['name'])
+        names.add(other['name'])
+        if other['size'] % 24 or other['offset'] < 0 \
+                or other['offset'] + other['size'] > len(data):
+            raise ValueError('malformed relocation section: ' + other['name'])
+        for slot, info, addend in struct.iter_unpack(
+                '<QQq', data[other['offset']:other['offset'] + other['size']]):
+            if slot in wanted:
+                raise ValueError('selected relocation shadowed by ' + other['name'])
     found = {}
     for i, (slot, info, addend) in enumerate(struct.iter_unpack('<QQq', raw)):
         if slot in wanted:
-            if slot in found or info != 8:
+            if slot in found or info != 8 or addend < 0:
                 raise ValueError('ambiguous or non-relative relocation')
             found[slot] = (addend, sec['offset'] + 24 * i)
     if set(found) != wanted:
