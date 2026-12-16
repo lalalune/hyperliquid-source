@@ -9,6 +9,7 @@ research/work-items/RE-014-memtable-iterator-seek-loop-115/.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -240,6 +241,50 @@ def main():
     test_packet_checks()
     print("ALL MODEL TESTS PASSED")
     return 0
+
+
+
+class MemtableIteratorSeekLoop115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'memtable_iterator_seek_loop_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.ror12(True)
+        with self.assertRaises(ValueError):
+            tool.probe_base(8, True)
+        with self.assertRaises(ValueError):
+            tool.mask_bits(True)
+        with self.assertRaises(ValueError):
+            tool.probe_passes([True] * 8, 8, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.parse_length_prefix([5, 1, 2])
+        with self.assertRaises(ValueError):
+            tool._le_qword([1, 0, 0, 0, 0, 0, 0, 0], 0)
+        with self.assertRaises(ValueError):
+            tool.SeekResult(None, 'false', 'x', 123, [])
+        with self.assertRaises(ValueError):
+            tool.MemtableIteratorSeekLoop(
+                [b'\x0baaa\x01\x00\x00\x00\x00\x00\x00'], 'aaa')
+        with self.assertRaises(ValueError):
+            tool.MemtableIteratorSeekLoop(
+                [b'\x0baaa\x01\x00\x00\x00\x00\x00\x00'],
+                b'aaa\x01\x00\x00\x00\x00\x00\x00', table=123)
+        with self.assertRaises(ValueError):
+            tool.MemtableIteratorSeekLoop(
+                [b'\x0baaa\x01\x00\x00\x00\x00\x00\x00'],
+                b'aaa\x01\x00\x00\x00\x00\x00\x00', width=True)
+        res = tool.MemtableIteratorSeekLoop(
+            [b'\x0baaa\x01\x00\x00\x00\x00\x00\x00',
+             b'\x0bbbb\x01\x00\x00\x00\x00\x00\x00'],
+            b'bbb\x01\x00\x00\x00\x00\x00\x00').run()
+        self.assertEqual((res.entry, res.ready), (1, True))
+        self.assertIs(tool.probe_passes([-1] * 8, 8, 1, 0), True)
+        self.assertEqual(tool.parse_length_prefix(b'\x05hello'), (5, 1))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
