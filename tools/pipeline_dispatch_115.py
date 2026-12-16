@@ -44,7 +44,15 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     # it, in the modelled order, so a scan that updates the field is
     # honoured and a malformed field refuses only after the scan.
     flag = _qword("flag_value", flag_value)
+    # The scan/prologue are fixed native callees: refuse a
+    # non-callable prologue before the scan's side effects run, and
+    # a non-callable scan on the arm that would call it (the scan
+    # stays unread on the zero-flag arm).
+    if not callable(prologue):
+        raise ValueError("prologue must be callable")
     if flag & 0xFF != 0:
+        if not callable(scan):
+            raise ValueError("scan must be callable")
         scan(obj)
     field = _qword("obj[0x10]", obj[0x10])
     arg2 = (field + 0x368) & MASK64
