@@ -1106,17 +1106,90 @@ LIMITS = (
     'recorded mechanically; no field types are guessed.')
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    return out
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    matches = [s for s in secs if s['type'] != 8
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
+        raise ValueError('expected one file-backed mapping')
+    sec = matches[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f"section {field} is not an exact int")
+    if not sec['flags'] & 0x2:
+        raise ValueError('mapping section is not alloc')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
 def read(va, data, size=None):
-    for section in sections(data):
-        if section['type'] == 8:
-            continue
-        if (section['address'] <= va and
-                va < section['address'] + section['size']):
-            offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
-            return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    if size is None:
+        # To the end of the one alloc section containing va.
+        if type(va) is not int or va < 0:
+            raise ValueError('mapping span is not an exact span')
+        matches = [sec for sec in sections(data)
+                   if sec['type'] != 8
+                   and sec['address'] <= va
+                   < sec['address'] + sec['size']]
+        if len(matches) != 1:
+            raise ValueError('expected one file-backed mapping')
+        section = _mapped_section(
+            data, matches, va,
+            matches[0]['address'] + matches[0]['size'] - va)
+        size = section['address'] + section['size'] - va
+    else:
+        section = _mapped_section(data, sections(data), va, size)
+    offset = section['offset'] + va - section['address']
+    raw = bytes(data[offset:offset + size])
+    if len(raw) != size:
+        raise ValueError('mapping runs outside the file')
+    return offset, raw
 
 
 def read_string(va, data, size):
@@ -1127,11 +1200,17 @@ def read_string(va, data, size):
 
 
 def section_name(va, data):
-    for section in sections(data):
-        if (section['address'] <= va and
-                va < section['address'] + section['size']):
-            return section['name']
-    raise ValueError(hex(va))
+    if type(va) is not int or va < 0:
+        raise ValueError('mapping span is not an exact span')
+    matches = [sec for sec in sections(data)
+               if sec['type'] != 8
+               and sec['address'] <= va
+               < sec['address'] + sec['size']]
+    if len(matches) != 1:
+        raise ValueError('expected one file-backed mapping')
+    return _mapped_section(
+        data, matches, va,
+        matches[0]['address'] + matches[0]['size'] - va)['name']
 
 
 def check(condition, message):
@@ -1338,22 +1417,15 @@ def rip_map(data, role):
 
 
 def rela_entries(data):
-    entries = {}
-    for section in sections(data):
-        if section['name'] != '.rela.dyn':
-            continue
-        for i in range(section['offset'],
-                       section['offset'] + section['size'], 24):
-            off, info, addend = struct.unpack_from('<QQq', data, i)
-            entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
-    return entries
+    return {off: (info & 0xFFFFFFFF, info >> 32, addend)
+            for off, (info, addend) in _relocations(data).items()}
 
 
 def rip_references(data, target):
     """Every rip-relative reference to target in .text (the
     series census: REX-prefixed modrm-checked scan plus the
     FF 15/FF 25 forms)."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -1375,12 +1447,19 @@ def rip_references(data, target):
 
 
 def dynsym_name(data, index):
-    dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
+    if type(index) is not int or index < 0:
+        raise ValueError('dynsym index is not an exact non-negative int')
+    secs = sections(data)
+    dynsym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    dynstr = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if (index + 1) * 24 > dynsym['size']:
+        raise ValueError('dynsym index runs outside .dynsym')
     name_off = struct.unpack_from(
         '<I', data, dynsym['offset'] + index * 24)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynsym name runs outside .dynstr')
     start = dynstr['offset'] + name_off
-    end = data.index(b'\0', start)
+    end = data.index(b'\0', start, dynstr['offset'] + dynstr['size'])
     return data[start:end].decode('ascii')
 
 
@@ -1422,7 +1501,7 @@ def config_slot_census(data):
     check(records == CONFIG_SLOT_REFS,
           f'config slot reference census mismatch: {records}')
     # No direct or tail call anywhere targets the callee.
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
