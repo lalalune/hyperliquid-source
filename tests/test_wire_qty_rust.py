@@ -1,6 +1,7 @@
 """Authentic scalar expectations and fail-closed build admission; no target execution."""
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -69,3 +70,24 @@ class WireQtyRustTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'frozen fixture differs'):
                     subject.build(root/'unused', root/'unused-rustc', root/'new')
             self.assertFalse((root/'new').exists())
+
+
+
+class WireQtyRustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'wire_qty_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.row(True, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.build('a', 'b', 'c', 'false')
+        self.assertEqual(tool.row(1200, 12, 6), '1200\t12\t6\t393216\t0\t12\t0\n')
+        tool._exact_tables()
