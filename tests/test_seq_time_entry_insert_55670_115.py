@@ -7,7 +7,9 @@ test_* function is invoked by the packet checker (pytest is not
 installed on this VM).
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -294,3 +296,22 @@ def test_native_width_exactness():
                     _producer(length=(1 << 64) + 42),
                     lambda h: 9, _consumer(0x101), events)
     assert result == 1
+
+
+
+class SeqTimeEntryInsert55670115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'seq_time_entry_insert_55670_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.resolve_producer("ab")
+        with self.assertRaises(ValueError):
+            tool.resolve_value({}, lambda h: 0, [])
+        with self.assertRaises(ValueError):
+            tool.wrapper("ab", lambda n: (None, 0), lambda h: 0, lambda *a: 1, [])
+        self.assertEqual(tool.resolve_producer([tool.Node(1)]), (0, 1))
+        tool._exact_tables()
