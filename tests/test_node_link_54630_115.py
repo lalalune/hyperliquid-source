@@ -9,6 +9,7 @@ each node's +0xc0 slot against the stored qword / previous slot.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -288,3 +289,29 @@ def test_bool_count_anchor_and_slot_raise():
         pass
     else:
         raise AssertionError("bool slot value accepted")
+
+
+
+class NodeLink54630115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_link_54630_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._byte(5, 123)
+        with self.assertRaises(ValueError):
+            tool._slot_eq(1.5, 1)
+        with self.assertRaises(ValueError):
+            tool.walk_chain('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.link_node('ab', 0, 0)
+        with self.assertRaises(ValueError):
+            tool.Node(slot_fn=123)
+        with self.assertRaises(ValueError):
+            tool.Holder('ab', 0, True, 0, 0, None, False, 0, 0, 0, None)
+        self.assertEqual(tool._byte(0x1ff, 'x'), 255)
+        self.assertIs(tool._slot_eq('A', 'A'), True)
+        tool._exact_tables()
