@@ -399,6 +399,11 @@ class ExactRecordTests(unittest.TestCase):
             subject.parse_lsda(bytes(64), [sec], {'start': 0, 'end': 16})
         with self.assertRaises(ValueError):
             subject.ensure_no_fde_overlap({'start': 10, 'end': True}, [{'start': 0, 'end': 5}])
+        with self.assertRaises(ValueError):
+            subject.ensure_no_fde_overlap({'start': 10, 'end': 5}, [{'start': 0, 'end': 5}])
+        with self.assertRaises(ValueError):
+            subject.ensure_no_fde_overlap({'start': -1, 'end': 5}, [{'start': 0, 'end': 5}])
+        subject.ensure_no_fde_overlap({'start': 5, 'end': 5}, [{'start': 0, 'end': 5}])
 
     def test_bool_and_float_aliasing_refused(self):
         self.assertEqual(subject.map_copy(0x108, 0x100, 0x200, 16, 8), 0x208)

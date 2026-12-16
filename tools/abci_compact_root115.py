@@ -222,6 +222,8 @@ def _fde_extent(fde):
         if key not in fde:
             raise ValueError('FDE record is missing a field')
         _exact_int(fde[key], f'FDE {key}')
+    if fde['start'] < 0 or fde['end'] < fde['start']:
+        raise ValueError('FDE extent is negative or inverted')
     return fde
 
 
