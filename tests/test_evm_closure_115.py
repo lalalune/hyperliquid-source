@@ -2,6 +2,7 @@
 """Unit tests for RE-011-node115-evm-closure (complete node #115 evm closure)."""
 
 from __future__ import annotations
+import os
 
 import hashlib
 import subprocess
@@ -41,6 +42,28 @@ class TestEvmClosure115(unittest.TestCase):
             assert target is not None
             got = hashlib.sha256(target.read_bytes()).hexdigest()
             self.assertEqual(got, want, f"SHA-256 mismatch for {rel}")
+
+
+
+class EvmClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-011-node115-evm-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.scan_evm(_D({}))
+
 
 
 if __name__ == "__main__":
