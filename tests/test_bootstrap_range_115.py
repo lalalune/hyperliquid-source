@@ -66,6 +66,22 @@ class RangeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no bootstrap115 helper'):
             m.call(0)
 
+    def test_bounds_reads_operands_exactly(self):
+        m = subject.Machine.__new__(subject.Machine)
+        lo = subject.STATE + 0x288
+        m.bounds(lo, 16)
+        m.bounds(lo, 16, True)
+        # A negative length must not qualify an address past the role,
+        # and float/bool operands must not alias integer slots.
+        for address, length, write in [(lo + 50, -100, False),
+                                       (lo + 0.5, 8, False),
+                                       (lo, True, False),
+                                       (True, 8, False),
+                                       (subject.LOW, 16, "false"),
+                                       (subject.LOW, 16, 1)]:
+            with self.assertRaisesRegex(ValueError, 'unqualified'):
+                m.bounds(address, length, write)
+
     def test_before_rust_freeze_keeps_historical_logic_disclosure(self):
         freeze = json.loads((PACKET / 'FREEZE.json').read_text())
         self.assertEqual(freeze['target_sha256'], subject.SHA)
