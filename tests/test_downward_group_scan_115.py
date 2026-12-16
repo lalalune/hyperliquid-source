@@ -4,7 +4,9 @@ Run with pytest when available, or directly: python3 this file.
 """
 
 from pathlib import Path
+import os
 import sys
+import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
@@ -155,6 +157,42 @@ def test_native_width_exactness():
         pass
     else:
         raise AssertionError("bool index value accepted")
+
+
+
+class DownwardGroupScan115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'downward_group_scan_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._wrap_signed(True)
+        with self.assertRaises(ValueError):
+            tool._signed32(True)
+        with self.assertRaises(ValueError):
+            tool._exact(1, _S('x'), 255)
+        with self.assertRaises(ValueError):
+            tool.index_leaf(_L([7]), 0)
+        with self.assertRaises(ValueError):
+            tool.leaf_sum(_D(pointers=[{'size_field': 5}]))
+        with self.assertRaises(ValueError):
+            tool.downward_scan(1, _L(), [0])
+        self.assertEqual(tool.index_leaf([7], 0), 7)
+        self.assertEqual(tool.leaf_sum(
+            {'pointers': [{'size_field': 5}, None]}), 5)
+        self.assertEqual(tool.downward_scan(1, [], [0]), 1)
+
 
 
 if __name__ == "__main__":
