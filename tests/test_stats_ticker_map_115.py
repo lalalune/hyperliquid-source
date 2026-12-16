@@ -12,7 +12,9 @@ are checked against the packet's vtables.tsv, which
 verify.py re-derives from relocations.txt.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,6 +178,30 @@ def main():
             check(False, "exact-key refusal")
 
     print("%d checks passed" % CHECKS[0])
+
+
+
+class StatsTickerMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_ticker_map_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(True, 123)
+        with self.assertRaises(ValueError):
+            tool.ticker_map_items('ab')
+        with self.assertRaises(ValueError):
+            tool.rebuild_slot_target('ab')
+        with self.assertRaises(ValueError):
+            tool.override_slots(123)
+        with self.assertRaises(ValueError):
+            tool.ticker_sum('ab', 0, 0)
+        self.assertEqual(tool.ticker_map_items({'a': 1}), [('a', 1)])
+        self.assertEqual(tool.rebuild_slot_target({720: 123}), 123)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
