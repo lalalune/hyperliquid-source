@@ -136,16 +136,21 @@ pub fn classify_liquidation(
         };
     }
     let equity = account_value as u64;
-    if equity < backstop_margin {
+    // Healthy is equity at or above maintenance, as documented on
+    // `LiquidationAction`: it is decided before the backstop band, so a
+    // backstop margin above maintenance cannot pull a healthy account
+    // into backstop liquidation. With the usual 2/3 backstop margin
+    // (below maintenance) every band reads exactly as before.
+    if equity >= maintenance_margin {
+        LiquidationAction::Healthy
+    } else if equity < backstop_margin {
         LiquidationAction::BackstopLiquidate {
             shortfall_to_backstop: backstop_margin - equity,
         }
-    } else if equity < maintenance_margin {
+    } else {
         LiquidationAction::MarketLiquidate {
             shortfall_to_maintenance: maintenance_margin - equity,
         }
-    } else {
-        LiquidationAction::Healthy
     }
 }
 
