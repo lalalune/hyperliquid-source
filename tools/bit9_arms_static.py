@@ -119,8 +119,67 @@ def sections(data):
     return result
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes are read.
+    """
+    rows = [sec for sec in secs if sec["name"] == name]
+    if len(rows) != 1:
+        raise ValueError(f"expected exactly one {name}, found {len(rows)}")
+    sec = rows[0]
+    for field in ("type", "flags", "address", "offset", "size"):
+        if type(sec[field]) is not int:
+            raise ValueError(f"{name} {field} is not an exact int")
+    if sec["type"] != typ or sec["flags"] & flags_mask != flags_mask:
+        raise ValueError(f"{name} has unexpected type/flags")
+    if sec["address"] < 0 or sec["size"] < 0 or sec["offset"] < 0 \
+            or sec["offset"] + sec["size"] > len(data):
+        raise ValueError(f"{name} runs outside the file")
+    return sec
+
+
+def _exec_sections(data, secs):
+    """Alloc executable PROGBITS sections, unique and non-overlapping.
+
+    A non-alloc or SHT_NOBITS exec-flagged shadow, a duplicated exec
+    name, overlapping exec ranges, or a section truncated by the end
+    of the file must not silently add or hide census sites.
+    """
+    eligible = []
+    for sec in secs:
+        if not (sec["flags"] & 0x4) or sec["size"] == 0:
+            continue
+        for field in ("type", "flags", "address", "offset", "size"):
+            if type(sec[field]) is not int:
+                raise ValueError(
+                    f"exec section {sec['name']} {field} is not exact")
+        if sec["type"] != 1 or not sec["flags"] & 0x2:
+            raise ValueError(
+                f"exec-flagged section {sec['name']} is not alloc "
+                "PROGBITS")
+        if sec["address"] < 0 or sec["offset"] < 0 \
+                or sec["offset"] + sec["size"] > len(data):
+            raise ValueError(
+                f"exec section {sec['name']} runs outside the file")
+        eligible.append(sec)
+    names = [sec["name"] for sec in eligible]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate executable section name")
+    spans = sorted((sec["address"], sec["address"] + sec["size"])
+                   for sec in eligible)
+    for (_, prev_end), (start, _end) in zip(spans, spans[1:]):
+        if start < prev_end:
+            raise ValueError("overlapping executable sections")
+    return eligible
+
+
 def relocations(data, secs):
-    rela = next(s for s in secs if s["name"] == ".rela.dyn")
+    rela = _exact_section(data, secs, ".rela.dyn", 4, 0x2)
+    if rela["size"] % 24:
+        raise ValueError(".rela.dyn size is not a whole number of entries")
     rows = []
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
@@ -167,9 +226,7 @@ def rip_census(data, secs):
     neighbour_lo, neighbour_hi = CACHE_BASE - 0x20, CACHE_BASE + 0x28
     sites = []
     neighbours = []
-    for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
-            continue
+    for sec in _exec_sections(data, secs):
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
         for p in range(len(blob) - 5):
@@ -188,9 +245,7 @@ def rip_census(data, secs):
 def movabs_census(data, secs):
     hits = []
     wanted = {SLOT_PTR, SLOT_REFRESH, *WORD_VAS}
-    for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
-            continue
+    for sec in _exec_sections(data, secs):
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         for value in wanted:
             pat = struct.pack("<Q", value)
@@ -206,9 +261,7 @@ def movabs_census(data, secs):
 
 def direct_call_census(data, secs, callee):
     sites = []
-    for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
-            continue
+    for sec in _exec_sections(data, secs):
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
         for p in range(len(blob) - 5):
@@ -1393,7 +1446,10 @@ def normalised_stream(insns, fde):
 
 
 def body_sha256(data, secs, lo, hi):
-    text = next(s for s in secs if s["name"] == ".text")
+    text = _exact_section(data, secs, ".text", 1, 0x6)
+    if hi < lo or lo < text["address"] \
+            or hi > text["address"] + text["size"]:
+        raise ValueError(f"body {lo:#x}..{hi:#x} is outside .text")
     off = text["offset"] + (lo - text["address"])
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
