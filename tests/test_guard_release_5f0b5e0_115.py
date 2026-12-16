@@ -8,6 +8,7 @@ import os
 import random
 import struct
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -208,6 +209,27 @@ def _run_all():
             print("PASS", name)
     print("%d passed, %d failed" % (len(tests) - failed, failed))
     return 1 if failed else 0
+
+
+
+class GuardRelease5f0b5e0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'guard_release_5f0b5e0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._load_qword(b'\x01\x00\x00\x00\x00\x00\x00\x00\x02\x00', True)
+        with self.assertRaises(ValueError):
+            tool._load_qword('12345678', 0)
+        slot = bytearray(16)
+        slot[8] = 1
+        with self.assertRaises(ValueError):
+            tool.guard_release(slot, 'ab')
+        self.assertEqual(tool._load_qword(b'\x01\x00\x00\x00\x00\x00\x00\x00', 0), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
