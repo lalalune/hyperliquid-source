@@ -44,6 +44,43 @@ def test_fields_read_exactly_before_first_store():
     except ValueError:
         pass
 
+def test_shapes_read_exactly():
+    class Half(dict):
+        # A setter failing on the second counter store would
+        # leave a half-updated base; the shape must refuse first.
+        def __setitem__(self, key, value):
+            if key == "fc0":
+                raise RuntimeError("setter")
+            super().__setitem__(key, value)
+
+    base = Half(fb0=100, fb8=50, fc0=3)
+    for bad_base, bad_elt in (
+            (base, {"b5": 1, "80": 10, "88": 30}),
+            ({"fb0": 100, "fb8": 50, "fc0": 3},
+             Half(b5=1, **{"80": 10, "88": 30})),
+            ({"fb0": 100, "fb8": 50, "fc0": 3}, ["b5"]),
+            ([100, 50, 3], {"b5": 1, "80": 10, "88": 30})):
+        try:
+            deaccumulate(bad_base, bad_elt)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact shape accepted")
+    assert dict(base) == {"fb0": 100, "fb8": 50, "fc0": 3}
+    # Gate zero: the base/obj shape stays unread, as its fields do.
+    assert deaccumulate(["not", "a", "dict"], {"b5": 0}) is False
+    assert deaccumulate_from_obj(["not", "a", "dict"],
+                                 {"b5": 256}) is False
+    obj = Half(ff0=100, ff8=50, **{"1000": 3})
+    try:
+        deaccumulate_from_obj(obj, {"b5": 1, "80": 10, "88": 30})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-exact obj accepted")
+    assert dict(obj) == {"ff0": 100, "ff8": 50, "1000": 3}
+
+
 def main():
     # Flag byte zero: no mutation at all, returns False.
     base = {"fb0": 100, "fb8": 50, "fc0": 3}
@@ -154,3 +191,4 @@ def main():
 if __name__ == "__main__":
     main()
     test_fields_read_exactly_before_first_store()
+    test_shapes_read_exactly()
