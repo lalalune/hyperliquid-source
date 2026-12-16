@@ -171,6 +171,28 @@ def test_native_width_exactness():
     assert block.vptr is None
 
 
+def test_exact_shapes_refused_before_count_mutation():
+    # A list-subclass out slot could fail the out write after the
+    # count increment landed; a duck-typed target/block was
+    # accepted as the modelled object.
+    class Sneaky(list):
+        def __setitem__(self, index, value):
+            raise RuntimeError("boom")
+
+    target = Target(5)
+    for thunk in (lambda: make_control_block(Sneaky([None]), target),
+                  lambda: make_control_block([None], "x"),
+                  lambda: reset_control_block("x"),
+                  lambda: delete_control_block("x")):
+        try:
+            thunk()
+        except ValueError:
+            check("inexact shape refused", True)
+        else:
+            check("inexact shape refused", False)
+    check("count untouched by refused shapes", target.use_count == 5)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -181,6 +203,7 @@ def main():
     test_call_sites()
     test_guards()
     test_native_width_exactness()
+    test_exact_shapes_refused_before_count_mutation()
     print("%d checks pass" % len(CHECKS))
 
 
