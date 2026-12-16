@@ -174,6 +174,7 @@ def main():
                  UNWRAP_MESSAGE, 163, 38)
 
     test_native_width_exactness_2300()
+    test_exact_object_and_lookup()
     print("pow10_scale_01110_115: %d checks pass" % len(CHECKS))
 
 
@@ -220,6 +221,46 @@ def test_native_width_exactness_2300():
               panic.message == UNWRAP_MESSAGE)
     else:
         raise AssertionError("mismatch with bool reference did not panic")
+
+
+def test_exact_object_and_lookup():
+    class Duck:
+        quotient = 7
+        bound = 10000
+
+        def table_byte(self, remainder):
+            return 6
+
+    class Sub(ScaleObject):
+        pass
+
+    for bad_obj in (Duck(), Sub(7, 10000, lambda r: 6), [], {}, 123):
+        try:
+            pow10_scale_select(bad_obj, 71234, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted %r" % (bad_obj,))
+    # Non-callable lookup (incl. mutated after construction) is
+    # refused on the checked path, not a TypeError crash.
+    for bad_lookup in (6, None, "x"):
+        obj = ScaleObject(7, 10000, lambda r: 6)
+        obj.table_byte = bad_lookup
+        try:
+            pow10_scale_select(obj, 71234, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted lookup %r" % (bad_lookup,))
+    # Ordering preserved: mismatch Panic wins over a bad lookup,
+    # which is only consulted on the checked path.
+    expect_panic("panic precedes lookup check",
+                 lambda: pow10_scale_select(
+                     ScaleObject(8, 10000, None), 71234, 0),
+                 UNWRAP_MESSAGE, UNWRAP_LINE, UNWRAP_COL)
+    check("valid select unchanged",
+          pow10_scale_select(ScaleObject(7, 10000, lambda r: 6),
+                             71234, 10 ** 19) == 1)
 
 
 if __name__ == "__main__":
