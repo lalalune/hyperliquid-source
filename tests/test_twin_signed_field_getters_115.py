@@ -135,6 +135,33 @@ def test_packet_checks():
         assert "endbr64" in text
         assert "ret" in text
 
+def test_out_and_shape_refused():
+    # out must be the exact one-element list; non-dict state shapes
+    # refuse with ValueError. Missing keys still raise KeyError.
+    for bad_out in ([], [None, None], (None,), {0: None}, "x", None):
+        for fn in (getter_a, getter_b):
+            try:
+                fn(outer_for(1, 2), bad_out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad out accepted: {bad_out!r}")
+    for bad in ([], None, {"field8": []}, {"field8": None}):
+        for fn in (leaf_a, leaf_b):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad arg accepted: {bad!r}")
+    for bad_outer in ([], None, {"field788": []}):
+        try:
+            getter_a(bad_outer, [None])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad outer accepted: {bad_outer!r}")
+
 
 TESTS = [
     test_leaf_a_reads_field10_only,
@@ -147,6 +174,7 @@ TESTS = [
     test_fields_read_at_dword_width,
     test_fields_read_as_exact_integers,
     test_packet_checks,
+    test_out_and_shape_refused,
 ]
 
 
