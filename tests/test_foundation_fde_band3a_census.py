@@ -1,3 +1,4 @@
+import os
 '''Focused tests for the node #115 FDE-band census checker.'''
 import copy
 import hashlib
@@ -198,6 +199,28 @@ class FoundationFdeBand3aCensusTest(unittest.TestCase):
         finally:
             path.write_bytes(original)
         self.assertEqual(path.read_bytes(), original)
+
+
+
+class FoundationFdeBand3aCensusExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_fde_band3a_census.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.run('echo hi')
+        with self.assertRaises(ValueError):
+            tool.check_band('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.validate('ab', {})
+        with self.assertRaises(ValueError):
+            tool.validate_frames(123, [])
+        with self.assertRaises(ValueError):
+            tool.validate_window(123, ('10',))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
