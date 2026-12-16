@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -111,6 +112,26 @@ class JoinHelperElementStaticTest(unittest.TestCase):
         self.assertEqual(self.records['fallback']['stores'], 0)
         self.assertEqual(len(self.records['window']
                              ['stores_at_eight_displacements']), 76)
+
+
+
+class JoinHelperElementStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'join_helper_element_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._reg_of(b'%rax')
+        with self.assertRaises(ValueError):
+            tool._stores('ab')
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        self.assertEqual(tool._reg_of('%rax'), 'rax')
+        self.assertEqual(tool._parse_mem('0x40(%rbx)'), (64, 'rbx', None))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
