@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -179,6 +180,28 @@ class LargestFdeBand1bTest(unittest.TestCase):
                 self.tool.main()
         finally:
             self.tool.TARGET_REL = original
+
+
+
+class FoundationLargestFdeBand1bExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'foundation_largest_fde_band1b.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x81\x01', True)
+        with self.assertRaises(ValueError):
+            tool.raw_size(True)
+        with self.assertRaises(ValueError):
+            tool.check('ab')
+        self.assertEqual(tool.hexs(b'\x01\xff'), '01 ff')
+        self.assertEqual(tool.raw_size(2), 2)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
