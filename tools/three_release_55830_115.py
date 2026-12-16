@@ -44,7 +44,9 @@ MASK32 = (1 << 32) - 1
 
 def _dword(name, value):
     """Read one 32-bit count half at native dword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can spell the half through its
+    # own __and__ as a different value than its face value.
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
 
@@ -58,11 +60,24 @@ class RefCounted:
         self.high = high
 
 
+def _validate_ref(ref):
+    """Check one target without mutating it; return its count halves."""
+    if type(ref) is not RefCounted:
+        raise ValueError("target is not a RefCounted: %r" % (ref,))
+    low, high = _dword("low", ref.low), _dword("high", ref.high)
+    if low == 0 and high == 0:
+        raise ValueError(f"{ref.name}: release of a zero-count target")
+    return low, high
+
+
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
-    ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
-    if ref.low == 0 and ref.high == 0:
-        raise ValueError(f"{ref.name}: release of a zero-count target")
+    # events is appended to only after the counts are decremented, so
+    # a non-list events used to raise AttributeError with the target
+    # already mutated. Refuse it (and a bad target) before any store.
+    if type(events) is not list:
+        raise ValueError("events must be a list")
+    ref.low, ref.high = _validate_ref(ref)
     if (ref.high << 32) | ref.low == SENTINEL:
         ref.low = 0
         ref.high = 0
@@ -85,6 +100,16 @@ def teardown(holder):
     ``holder`` maps each field in FIELDS to a RefCounted or None.
     The holder mapping is never mutated: pointers are not cleared.
     """
+    # Validate the holder shape and every target before the first
+    # release: a bad +0x08 target used to surface only after +0x28 and
+    # +0x18 had already been decremented, and a missing field raised
+    # KeyError mid-teardown instead of ValueError up front.
+    if type(holder) is not dict or set(holder) != set(FIELDS) or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact field map: %r" % (holder,))
+    for field in FIELDS:
+        if holder[field] is not None:
+            _validate_ref(holder[field])
     events = []
     for field in FIELDS:
         ref = holder[field]
