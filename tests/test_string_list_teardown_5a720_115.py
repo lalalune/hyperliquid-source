@@ -2,6 +2,7 @@
 """Tests for the node #115 string-list teardown model."""
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from string_list_teardown_5a720_115 import (  # noqa: E402
@@ -110,3 +111,22 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class StringListTeardown5a720115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'string_list_teardown_5a720_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.destroy_holder([], type("S", (str,), {})("heap"), 0)
+        ops = tool.destroy_holder([tool.empty_node()], "inline", 1)
+        self.assertEqual(ops[0], ("free_node", 104))
+        self.assertEqual(ops[1], ("memset_buffer", 8))
+        tool._exact_tables()
