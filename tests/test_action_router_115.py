@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -143,6 +144,29 @@ class ActionRouterTests(unittest.TestCase):
             if committed.exists():
                 for name in ('arms.tsv', 'controls.tsv', 'coverage.tsv', 'summary.json', 'measure.json', 'cases-sample.tsv'):
                     self.assertEqual((Path(tmp) / name).read_bytes(), (committed / name).read_bytes(), name)
+
+
+
+class ActionRouter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_router_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.payload_word(True)
+        with self.assertRaises(ValueError):
+            tool.accepts(True, ((1, 5),))
+        with self.assertRaises(ValueError):
+            tool.shape_of(True)
+        with self.assertRaises(ValueError):
+            tool.handler_fill(True)
+        self.assertEqual(tool.payload_word(5), 1596306480626891917)
+        self.assertEqual(tool.accepts(134, ((1700000000, 5),)), True)
+        self.assertEqual(tool.shape_of(0), 'none')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
