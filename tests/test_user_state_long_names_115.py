@@ -1,4 +1,5 @@
 """Node #115 position item and CumFunding long field names. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,31 @@ class UserStateLongNamesTests(unittest.TestCase):
     def test_leverage_tag_rejected(self):
         # cmp dword [rdi], 1 -> 2
         self._rejects(self._patch(0x44e7cce + 2, b'\x02'))
+
+
+
+class UserStateLongNames115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_state_long_names_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b'x', True)
+        with self.assertRaises(ValueError):
+            tool.bind(b'x', 'ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.decode_field5('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
