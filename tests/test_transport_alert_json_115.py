@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -117,6 +118,37 @@ class AlertJsonTests(unittest.TestCase):
     def test_slot_relocations_are_listed(self):
         rows = tool.slot_rows(self.image)
         self.assertEqual(len(rows), len(tool.CALL_SLOTS) + len(tool.DATA_SLOTS))
+
+
+
+class TransportAlertJson115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_alert_json_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.spec_decimal(True)
+        with self.assertRaises(ValueError):
+            tool.spec_min_cap(True)
+        with self.assertRaises(ValueError):
+            tool.spec_grow(True, 1.5, 'ab', 2, 3)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            list(tool.alert_cases(True))
+        with self.assertRaises(ValueError):
+            tool.Case(123)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.check_stream('ab', 'cd')
+        self.assertEqual(tool.spec_decimal(12), b'12')
+        self.assertEqual(tool.spec_min_cap(1), 8)
+        self.assertEqual(len(tool.spec_escape_table()), 256)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
