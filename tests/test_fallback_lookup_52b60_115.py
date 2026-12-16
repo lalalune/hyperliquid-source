@@ -178,6 +178,37 @@ def main():
         else:
             check(label, False)
 
+
+    # Inexact shapes: a str/dict array indexed characters/keys as
+    # pointer entries, a non-dict obj crashed with TypeError on
+    # the miss path, and a non-callable callee crashed likewise.
+    for label, thunk in [
+        ("str array raises", lambda: fallback_lookup(
+            {"array_0xd10": "abc", "default_0xd08": "d"},
+            "query", 1, callee_miss)),
+        ("dict array raises", lambda: fallback_lookup(
+            {"array_0xd10": {0: "x"}, "default_0xd08": "d"},
+            "query", 0, callee_miss)),
+        ("tuple array raises", lambda: fallback_lookup(
+            {"array_0xd10": ("x",), "default_0xd08": "d"},
+            "query", 0, callee_miss)),
+        ("list obj raises on miss", lambda: fallback_lookup(
+            ["x"], "query", 0, callee_miss)),
+        ("non-callable callee raises", lambda: fallback_lookup(
+            {"array_0xd10": [], "default_0xd08": "d"},
+            "query", 0, "nope")),
+    ]:
+        try:
+            thunk()
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+    # Callee hit still never reads the object.
+    check("callee hit skips obj shape",
+          fallback_lookup(["x"], "query", 0,
+                          lambda q, i: "hit") == "hit")
+
     print("%d checks pass" % len(CHECKS))
 
 
