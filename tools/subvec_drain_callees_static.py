@@ -234,14 +234,32 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocation_sections(data, rows):
-    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
     # a duplicated relocation-section name (including a non-relocation
     # shadow reusing the name) must not decide which table is read.
-    tables = [s for s in rows if s['type'] in (4, 9)]
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = []
+    if tables:
+        require(len(data) >= 64, 'Malformed ELF header')
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize, shnum = struct.unpack_from('<HH', data, 58)
+        require(shentsize >= 64 and shnum == len(rows)
+              and shoff + shentsize * shnum <= len(data),
+              'Malformed ELF section table')
+        entry_sizes = [struct.unpack_from(
+            '<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
     for section in tables:
         require(sum(s['name'] == section['name'] for s in rows) == 1,
               f"Duplicate relocation section: {section['name']}")
         entry = 24 if section['type'] == 4 else 16
+        require(entry_sizes[rows.index(section)] == entry,
+              f"Malformed relocation section: {section['name']}")
         require(section['size'] % entry == 0
               and 0 <= section['offset']
               and section['offset'] + section['size'] <= len(data),
