@@ -108,3 +108,30 @@ def test_ref48_read_through_pointer_helper():
         else:
             raise AssertionError("malformed ref48 accepted: %r" % (bad,))
     assert teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
+
+
+def test_int_subclass_pointers_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    # Begin, end and ref48 spellings alike: the subclass __and__
+    # decided null vs non-null and the freed size, not the
+    # pointer's face value.
+    bad = [
+        ((MaskToZero(100), 140), (None, 0), (None, 0), None),
+        ((MaskToOne(0), 140), (None, 0), (None, 0), None),
+        ((100, MaskToZero(140)), (None, 0), (None, 0), None),
+        ((None, 0), (None, 0), (None, 0), MaskToZero(0x48)),
+        ((None, 0), (None, 0), (None, 0), MaskToOne(0)),
+    ]
+    for args in bad:
+        try:
+            teardown(*args)
+        except ValueError:
+            continue
+        raise AssertionError("int-subclass pointer accepted: %r" % (args,))
