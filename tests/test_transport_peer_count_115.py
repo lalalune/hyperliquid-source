@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -205,6 +206,36 @@ class DecoderAndMachineTests(unittest.TestCase):
         m.mem.map(0x2000 - 4, 8)
         m.mem.put(0x2000 - 4, 0x0102030405060708, 8)
         self.assertEqual(m.mem.read(0x2000 - 4, 8), bytes([8, 7, 6, 5, 4, 3, 2, 1]))
+
+
+
+class TransportPeerCount115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_peer_count_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.size_range(True)
+        with self.assertRaises(ValueError):
+            tool.pick_height(True)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.make_key('ab', 'cd')
+        with self.assertRaises(ValueError):
+            list(tool.case_stream(True))
+        with self.assertRaises(ValueError):
+            tool.spec('ab')
+        with self.assertRaises(ValueError):
+            tool.code_digest('ab', True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.render('ab', 'cd')
+        self.assertEqual(tool.pick_height(5), 0)
+        self.assertEqual(tool.size_range(0), (1, 11))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
