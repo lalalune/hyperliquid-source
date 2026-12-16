@@ -13,6 +13,7 @@ the 6-site caller census.
 """
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -339,6 +340,32 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(len(m.COLD_SOURCE_SHA256), 64)
         self.assertEqual(len(m.RELOCATIONS.split(";")), 110)
         self.assertEqual(len(m.COLD_RELOCATIONS.split(";")), 13)
+
+
+
+class SwitchMemtable115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'switch_memtable115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.status_ctor(True, 123)
+        with self.assertRaises(ValueError):
+            tool.status_from_dict('ab')
+        with self.assertRaises(ValueError):
+            tool._writer(True)
+        with self.assertRaises(ValueError):
+            tool.default_memtable(True, True, True)
+        with self.assertRaises(ValueError):
+            tool.run_case('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._writer(1)['file_number'], 1)
+        self.assertEqual(tool.default_memtable(1, 2, 3)['num_entries'], 2)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
