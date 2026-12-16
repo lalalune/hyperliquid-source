@@ -1,3 +1,4 @@
+import os
 """Controls for the node #115 RocksDB streaming XXH32 API."""
 import random
 import tempfile
@@ -217,6 +218,30 @@ class XXH32StreamingTests(unittest.TestCase):
                 committed = (m.PACKET / name).read_bytes()
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
+
+
+
+class Xxh32Streaming115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh32_streaming115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.xxh32_reference(b'ab', True)
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        state = tool.XXH32StreamingState.create()
+        with self.assertRaises(ValueError):
+            state.reset(True)
+        with self.assertRaises(ValueError):
+            state.update('ab')
+        self.assertEqual(tool.xxh32_reference(b'ab', 0), 1234828371)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
