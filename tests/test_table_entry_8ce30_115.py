@@ -9,7 +9,9 @@ repository root:
     python3 tests/test_table_entry_8ce30_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -105,6 +107,26 @@ def main():
             check("null owner / bool entry refused", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class TableEntry8ce30115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'table_entry_8ce30_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.table_entry([], 0)
+        with self.assertRaises(ValueError):
+            tool.table_entry(type("D", (dict,), {})(table_begin_0x988=[7], table_end_0x990=[9]), 0)
+        with self.assertRaises(ValueError):
+            tool.table_entry({"table_begin_0x988": [7], "table_end_0x990": [9]}, type("I", (int,), {})(0))
+        self.assertEqual(tool.table_entry({"table_begin_0x988": [7], "table_end_0x990": [9]}, 0), 7)
+        self.assertIsNone(tool.table_entry({"table_begin_0x988": None, "table_end_0x990": None}, "x"))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
