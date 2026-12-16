@@ -10,7 +10,9 @@ records, the error strings from the .rodata bytes they name,
 and the pipeline order from the wrapper/impl/middle excerpts.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -457,6 +459,41 @@ def main():
     test_destroyed_batch_refuses_reuse()
     print("all %d checks passed" % CHECKS[0])
     return 0
+
+
+
+class TsGateOps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ts_gate_ops_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hex_or_copy(b'\xab', True)
+        with self.assertRaises(ValueError):
+            tool.gate(tool.Factory(tool.Resolved(1)), tool.Slice(b't'), True)
+        with self.assertRaises(ValueError):
+            tool.WriteBatch(protector=123)
+        with self.assertRaises(ValueError):
+            tool.Status(0, message=b'ab')
+        with self.assertRaises(ValueError):
+            tool.Slice('ab')
+        with self.assertRaises(ValueError):
+            tool.Resolved(1, 'ab')
+        with self.assertRaises(ValueError):
+            tool.middle('put', 'ab', tool.CfObj(1), tool.Slice(b'k'),
+                        tool.Slice(b't'), tool.Slice(b'v'))
+        with self.assertRaises(ValueError):
+            tool.run_operation('put', tool.Factory(tool.Resolved(1)),
+                               tool.CfObj(1), tool.Slice(b't'),
+                               tool.Slice(b'k'), tool.Slice(b'v'), True)
+        self.assertEqual(tool.hex_or_copy(b'\xab', 1), b'AB')
+        self.assertEqual(tool.put_varint32(5), b'\x05')
+        self.assertTrue(tool.gate(tool.Factory(tool.Resolved(1)),
+                                  tool.Slice(b't'), 1).ok())
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
