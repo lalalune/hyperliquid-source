@@ -89,6 +89,21 @@ class LifecycleTests(unittest.TestCase):
                  st.total_len, st.nb_stripes_so_far)
         self.assertEqual(before, after)
 
+    def test_invalid_update_does_not_corrupt_state(self):
+        st = m.XXH3State()
+        st.reset()
+        st.update(b"abc")
+        before = (list(st.acc), bytes(st.buffer), st.buffered_size,
+                  st.total_len, st.nb_stripes_so_far, st.digest())
+        for bad in ("xyz", 5, [1, 2, 3], 1.5):
+            with self.assertRaises(TypeError):
+                st.update(bad)
+            after = (list(st.acc), bytes(st.buffer), st.buffered_size,
+                     st.total_len, st.nb_stripes_so_far, st.digest())
+            self.assertEqual(before, after)
+        st.update(bytearray(b"d"))
+        self.assertEqual(st.digest(), _stream(b"abcd"))
+
     def test_binary_authenticates(self):
         blob = m.BINARY.read_bytes()
         self.assertEqual(m.verify_binary(blob), [])
