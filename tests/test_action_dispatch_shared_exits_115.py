@@ -1,3 +1,4 @@
+import os
 """RE-010. The three shared exits retain the original build's full relocation records."""
 from copy import deepcopy
 import importlib.util
@@ -67,3 +68,28 @@ class SharedExits(unittest.TestCase):
             corrupt[0] ^= 1
             with self.assertRaisesRegex(ValueError, "compiler delta"):
                 h.check(index, prev, (new[0], bytes(corrupt), new[2]), target, old)
+
+
+
+class ActionDispatchSharedExits115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-shared-handler-exits', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.load(_S('evm-handlers'))
+        with self.assertRaises(ValueError):
+            tool.edges(True, _B(b'\xc3'))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(tool.options(tool.evm), ['-Cllvm-args=--disable-branch-fold'])
+
