@@ -1,4 +1,5 @@
 import random
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -126,6 +127,30 @@ class BinaryTest(unittest.TestCase):
         a = [T.make_state(random.Random(k))['key'] for k in range(20)]
         b = [T.make_state(random.Random(k))['key'] for k in range(20)]
         self.assertEqual(a, b)
+
+
+
+class ActionPriorKeyWrapper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_prior_key_wrapper_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.norm(True)
+        with self.assertRaises(ValueError):
+            tool.find('abcdef', 'cd')
+        with self.assertRaises(ValueError):
+            tool.kind_of(False, 'ab', [])
+        with self.assertRaises(ValueError):
+            tool.cmp3(True, b'b' * 20)
+        self.assertEqual(tool.norm(5), 5)
+        self.assertEqual(tool.find(b'abcdef', b'cd'), [2])
+        self.assertEqual(tool.kind_of(False, b'x', []), 'dispatched')
+        self.assertEqual(tool.cmp3(b'a' * 20, b'b' * 20), -1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
