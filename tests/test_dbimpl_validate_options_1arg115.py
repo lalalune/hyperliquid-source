@@ -14,6 +14,7 @@ state_ buffer, dead delete[]) IS pinned from its disassembly.
 
 import hashlib
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -267,6 +268,39 @@ class BindingsTest(unittest.TestCase):
                         "db_overrides": {"keep_log_file_num": 0}})
         self.assertEqual(a["result"], b["result"])
         self.assertEqual(a["result_sha256"], b["result_sha256"])
+
+
+
+class DbimplValidateOptions1arg115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dbimpl_validate_options_1arg115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.Status(0, 0, 0, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.validate_options(_D(tool.default_db_options()))
+        with self.assertRaises(ValueError):
+            tool.validate_options(tool.default_db_options(), canary_ok=1)
+        with self.assertRaises(ValueError):
+            tool.status_ctor(True, 'x')
+        with self.assertRaises(ValueError):
+            tool.status_ctor(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool._failing_check(_D(tool.default_db_options()))
+        self.assertEqual(tool.validate_options(tool.default_db_options()).code, 0)
+
 
 
 if __name__ == "__main__":
