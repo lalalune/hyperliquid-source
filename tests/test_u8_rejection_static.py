@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -116,3 +117,29 @@ class U8RejectionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'pinned node115'):
                 subject.generate(subject.ROOT / 'artifacts/visor/captured/hl-visor', out)
             self.assertFalse(out.exists())
+
+
+
+class U8RejectionStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u8_rejection_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.has_path([[1]], 0, 1)
+        with self.assertRaises(ValueError):
+            tool.has_path({1: [2], 2: []}, True, 2)
+        with self.assertRaises(ValueError):
+            tool.has_path({1: [2], 2: []}, 1, 2, 'ab')
+        with self.assertRaises(ValueError):
+            tool.read(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertTrue(tool.has_path({1: [2], 2: []}, 1, 2))
+        self.assertFalse(tool.has_path({1: [2], 2: []}, 1, 2, 2))
+        tool._exact_tables()
