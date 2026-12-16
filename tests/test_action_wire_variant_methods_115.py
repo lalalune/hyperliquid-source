@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.action_wire_variant_methods_115 import DIGEST, TARGET, generate, load
+from tools.action_wire_variant_methods_115 import DIGEST, TARGET, check_arm_classes, generate, load
 
 
 class VariantMethods115Tests(unittest.TestCase):
@@ -24,6 +24,32 @@ class VariantMethods115Tests(unittest.TestCase):
             path.write_bytes(TARGET.read_bytes() + b'changed')
             with self.assertRaisesRegex(ValueError, 'wrong node #115 digest'):
                 load(path)
+
+
+def _rows(calls, zero, other=0):
+    kinds = ['indirect-call'] * calls + ['zero-byte-local-prefix'] * zero + ['other-prefix'] * other
+    return [[i, hex(0x86 + i), '0x36c3180', kind, '', '', '', ''] for i, kind in enumerate(kinds)]
+
+
+class ArmClassCountTests(unittest.TestCase):
+    """Artifact-free: arm classes are counted per arm, not per distinct GOT slot."""
+
+    def test_recorded_classes_pass(self):
+        self.assertEqual(check_arm_classes(_rows(20, 72)), (20, 72, 0))
+
+    def test_extra_call_arm_is_rejected(self):
+        # 21 indirect-call arms (e.g. two arms sharing one GOT slot) must not
+        # pass as the recorded 20.
+        with self.assertRaisesRegex(ValueError, '21 calls / 71 zero-byte / 0 other'):
+            check_arm_classes(_rows(21, 71))
+
+    def test_other_prefix_arm_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, '20 calls / 71 zero-byte / 1 other'):
+            check_arm_classes(_rows(20, 71, 1))
+
+    def test_missing_call_arm_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, '19 calls / 73 zero-byte / 0 other'):
+            check_arm_classes(_rows(19, 73))
 
 
 if __name__ == '__main__':
