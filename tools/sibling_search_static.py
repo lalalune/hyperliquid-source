@@ -1769,11 +1769,77 @@ class PacketError(RuntimeError):
     pass
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _sha256(body):
+    _exact_bytes(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def _section_bytes(sections_, data, start, end):
+    if type(sections_) not in (list, tuple):
+        raise ValueError('sections_ is not an exact list or tuple')
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for sec in sections_:
         if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
@@ -1785,6 +1851,10 @@ _LINE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
 
 
 def _decode(sections_, data, start, end):
+    if type(sections_) not in (list, tuple):
+        raise ValueError('sections_ is not an exact list or tuple')
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = _section_bytes(sections_, data, start, end)
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as handle:
         handle.write(body)
@@ -1805,6 +1875,7 @@ def _decode(sections_, data, start, end):
 
 
 def _check_pins(rows, pins, what):
+    _exact_dict(rows, 'rows'); _exact_dict(pins, 'pins'); _exact_str(what, 'what')
     for addr, (raw, text) in sorted(pins.items()):
         row = rows.get(addr)
         if row is None:
@@ -1814,6 +1885,7 @@ def _check_pins(rows, pins, what):
 
 
 def _check_calls(rows, calls, what):
+    _exact_dict(rows, 'rows'); _exact_dict(calls, 'calls'); _exact_str(what, 'what')
     for addr, target in sorted(calls.items()):
         row = rows.get(addr)
         if row is None or not row[1].startswith('call'):
@@ -1823,6 +1895,10 @@ def _check_calls(rows, calls, what):
 
 
 def _branch_sites(data, secs, target):
+    data = _exact_data(data)
+    if type(secs) not in (list, tuple):
+        raise ValueError('secs is not an exact list or tuple')
+    _exact_int(target, 'target')
     direct, tail = set(), set()
     for sec in secs:
         if not (sec['flags'] & 4 and sec['size']):
@@ -1848,6 +1924,7 @@ def _slot_reads(rows, slot):
     """Instructions that READ the given rsp slot (the chain's textual census):
     the slot appears in the operand text, the instruction is not an lea, and
     it is not a mov-family store whose destination is an rsp slot."""
+    _exact_dict(rows, 'rows'); _exact_int(slot, 'slot')
     needle = f'{slot:#x}(%rsp)'
     hits = []
     for addr, (_raw, text) in sorted(rows.items()):
@@ -1862,6 +1939,7 @@ def _slot_reads(rows, slot):
 def _consumption_on_hit(rows, site_row, flag_addr, imul_addr):
     """Block-walk from the flag test's jump: the imul block must be reached on
     exactly the flag==0 (hit) side of the branch."""
+    _exact_dict(rows, 'rows'); _exact_int(site_row, 'site_row'); _exact_int(flag_addr, 'flag_addr'); _exact_int(imul_addr, 'imul_addr')
     addrs = sorted(rows)
     jcc = addrs[addrs.index(flag_addr) + 1]
     m = re.match(r'^(j\w+)\s+(0x[0-9a-f]+)$', rows[jcc][1])
@@ -1890,6 +1968,7 @@ def _consumption_on_hit(rows, site_row, flag_addr, imul_addr):
 
 
 def analyze(data):
+    data = _exact_data(data)
     secs = sections(data)
     _summary, fdes, _gaps = fde_extents(data)
     if len(fdes) != FDE_COUNT:
@@ -2141,6 +2220,7 @@ def analyze(data):
 
 
 def _frames(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as handle:
         handle.write(data)
         path = handle.name
@@ -2162,6 +2242,7 @@ def _frames(data):
 def _sibling_export(data):
     """Full-body export in the chain's format: intel-syntax objdump of the
     authenticated ELF itself, with the source path normalised."""
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as handle:
         handle.write(data)
         path = handle.name
@@ -2178,6 +2259,8 @@ def _sibling_export(data):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data)
+    _exact_path(out_dir, 'out_dir')
     if _sha256(data) != ARTIFACT_SHA256 or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
     records = analyze(data)
