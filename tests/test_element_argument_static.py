@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -123,6 +124,30 @@ class ElementArgumentStaticTest(unittest.TestCase):
         self.assertEqual(ev['ca']['memcpy_calls'][1]['size'], '0xa8')
         jc = [e for e in sites if e['caller_fde'] == 'jc1'][0]
         self.assertEqual(jc['kind'], 'c')
+
+
+
+class ElementArgumentStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'element_argument_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool._split_ops(123)
+        with self.assertRaises(ValueError):
+            tool._base_mnem(123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._hx(255), '0xff')
+        self.assertEqual(tool._base_mnem('movq'), 'mov')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
