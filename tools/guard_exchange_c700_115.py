@@ -45,6 +45,19 @@ def _flag(value):
     return _exact(value, "flag") & 0xFF
 
 
+def _exact_map(value, name, keys):
+    # State/object/slot are plain dicts: a dict subclass can fake
+    # the gate, flag, field30 or slot value through __getitem__
+    # (and swallow the field30/slot store through __setitem__),
+    # and a non-dict crashed with TypeError. Only the keys the
+    # called arm actually reads are required, so unread arms stay
+    # unread.
+    if type(value) is not dict or any(key not in value for key in keys):
+        raise ValueError("%s must be an exact dict with keys %r"
+                         % (name, keys))
+    return value
+
+
 def gated_object(state):
     """Gated TLS-object getter 0x6078650.
 
@@ -52,9 +65,11 @@ def gated_object(state):
     slot is 0 or the object's flag byte at + 0x00 is 0. Reads and
     writes nothing else.
     """
+    _exact_map(state, "state", ("object",))
     obj = state["object"]
     if obj is None:
         return None
+    _exact_map(obj, "object", ("flag", "field30"))
     if _flag(obj["flag"]) == 0:
         return None
     return obj
@@ -89,6 +104,7 @@ def guard_exchange(state, value):
     same value; the gate qword is forwarded as the exchange's first
     argument, which the exchange never dereferences.
     """
+    _exact_map(state, "state", ("gate",))
     if not (_exact(state["gate"], "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
@@ -104,6 +120,9 @@ def acquire(state, slot, value):
     small constants (9 in the element-prepare caller mapped by
     RE-001-element-prepare-115, 5 at call site 0x5e00207).
     """
+    # Validate the slot before the exchange swaps field30, so a
+    # malformed slot cannot leave the swap half-committed.
+    _exact_map(slot, "slot", ("value",))
     slot["value"] = guard_exchange(state, value)
 
 
@@ -117,4 +136,5 @@ def release(state, slot):
     instruction after each call reloads the caller's stack canary
     or continues with unrelated state).
     """
+    _exact_map(slot, "slot", ("value",))
     return guard_exchange(state, slot["value"])
