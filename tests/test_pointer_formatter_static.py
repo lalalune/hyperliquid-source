@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -150,3 +151,27 @@ class PointerFormatterTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class PointerFormatterStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pointer_formatter_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.selection(True)
+        with self.assertRaises(ValueError):
+            tool.selection(1.0)
+        with self.assertRaises(ValueError):
+            tool.simulate_formatter(0, "x" * 24, lambda o, p, l: (o, p, l))
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.selection(0)[1:], (5, b"Error"))
+        descriptor = tool.struct.pack("<QQQ", 7, 8, 9)
+        self.assertEqual(tool.simulate_formatter(1, descriptor, lambda o, p, l: (o, p, l))[0], 7)
+        self.assertEqual(tool.simulate_formatter(1, descriptor, lambda o, p, l: (o, p, l))[2], 4)
+        tool._exact_tables()
