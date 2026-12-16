@@ -95,4 +95,12 @@ class RelaExactTest(unittest.TestCase):
     def test_truncated_rela_is_refused(self):
         data,_=elf([TEXT,('.rela.dyn',4,rela((0x2000,8,1))+b'\0'*8)])
         with self.assertRaises(ERR): relocs(data)
+
+class RelDuplicateSlotTest(unittest.TestCase):
+    def test_duplicate_rel_slots_are_refused(self):
+        data,_=elf([TEXT,RELA,('.rel.plt',9,rel((0x2008,7),(0x2008,7)))])
+        with self.assertRaises(ValueError): relocs(data)
+    def test_rel_first_collision_with_rela_is_refused(self):
+        data,_=elf([TEXT,('.rel.plt',9,rel((0x2000,7))),RELA])
+        with self.assertRaises(ValueError): relocs(data)
 if __name__=='__main__': unittest.main()
