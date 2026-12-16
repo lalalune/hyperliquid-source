@@ -108,6 +108,14 @@ def main():
           last_index_predicate(1, 0, 0, "x"), 0)
     check("obj zero link ignores bad fields",
           predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
+    # obj must be an exact dict: a subclass spelling link_byte
+    # differently than stored is refused.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 1 if key == "link_byte" else dict.__getitem__(self, key)
+    check_raises("dict subclass obj refused",
+                 lambda: predicate_from_obj(
+                     Lying({"link_byte": 0, "count": 6}), 5, 0))
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
