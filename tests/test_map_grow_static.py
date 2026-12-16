@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -130,6 +131,29 @@ class MapGrowTests(unittest.TestCase):
             raise unittest.SkipTest('packet not generated yet')
         got = json.loads(committed.read_text())
         self.assertEqual(got, self.report)
+
+
+
+class MapGrowStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_grow_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.capacity(True)
+        with self.assertRaises(ValueError):
+            tool.buckets_for(True)
+        with self.assertRaises(ValueError):
+            tool.buckets_for(28.0)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0x1000, 2)
+        self.assertEqual(tool.capacity(8), 7)
+        self.assertEqual(tool.buckets_for(28), 32)
+        self.assertEqual(tool.buckets_for(29), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
