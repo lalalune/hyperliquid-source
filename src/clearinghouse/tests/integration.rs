@@ -865,3 +865,37 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn custom_margin_table_inserted_under_builtin_id_is_not_shadowed() {
+    use clearinghouse::margin_user_state::{
+        MarginStateError, MarginTable, MarginTableStore, MarginTier,
+    };
+
+    let custom = MarginTable::from_tiers([
+        MarginTier {
+            lower_bound: 0,
+            max_leverage: 7,
+            maintenance_deduction: 123,
+        },
+        MarginTier {
+            lower_bound: 1_000,
+            max_leverage: 3,
+            maintenance_deduction: 456,
+        },
+    ])
+    .unwrap();
+
+    let mut store = MarginTableStore::new();
+    // Id 20 is in the built-in range, where resolve used to return the
+    // built-in 20x table and silently drop the inserted custom table.
+    store.insert_custom(20, custom.clone());
+    assert_eq!(store.resolve(20).unwrap(), custom);
+    // Ids with nothing inserted keep their built-in / unknown behaviour.
+    assert_eq!(store.resolve(21).unwrap().first_tier().unwrap().max_leverage, 21);
+    assert_eq!(store.resolve(0), Err(MarginStateError::ZeroLeverage));
+    assert_eq!(store.resolve(51), Err(MarginStateError::UnknownMarginTableId(51)));
+    // Even id 0 resolves to a table explicitly inserted under it.
+    store.insert_custom(0, custom.clone());
+    assert_eq!(store.resolve(0).unwrap(), custom);
+}
