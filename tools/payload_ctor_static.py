@@ -211,11 +211,37 @@ def _lea(data, site, target, label):
     require(site + 7 + disp == target, f'{label} target changed')
 
 
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes are read.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = _exact_section(data, sections(data), '.rela.dyn', 4, 0x2)
+    if s['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
+        if offset in out:
+            raise ValueError(f'duplicate relocation offset {offset:#x}')
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
@@ -234,12 +260,11 @@ def slot_bindings(data):
 
 
 def direct_call_census(data, targets):
-    secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _exact_section(data, sections(data), '.text', 1, 0x6)
     raw = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = {t: [] for t in targets}
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         if raw[i] == 0xe8:
             disp = struct.unpack_from('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
