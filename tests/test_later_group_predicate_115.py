@@ -207,6 +207,38 @@ def test_packet_records_match_model_windows():
         "0x5df1739", "0x5df186a", "0x5ebd196", "0x5f6d67e"]
 
 
+def test_bad_entry_and_selector_shapes_refuse():
+    for bad_entries in ("ab", {(0, 0): 1}, ((0, 0),), None, 123):
+        try:
+            pred(1, bad_entries, 0, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("entries %r accepted" % (bad_entries,))
+    for bad_entry in ([0, 16], "ab", (0,), (0, 16, 32), None):
+        try:
+            pred(1, [bad_entry], 0, 0).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("entry %r accepted" % (bad_entry,))
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    for bad_selector in (None, "yes", 123):
+        try:
+            LaterGroupPredicate(3, entries, 1, 0, bad_selector).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("selector %r accepted" % (bad_selector,))
+    for bad_verdict in ("yes", True, 2, None, 1.0):
+        try:
+            pred(3, entries, 1, 0, lambda g: bad_verdict).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("verdict %r accepted" % (bad_verdict,))
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
