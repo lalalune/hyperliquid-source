@@ -7,7 +7,9 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -250,6 +252,27 @@ def main():
         fn()
     print("ALL TESTS PASSED (%d tests)" % len(TESTS))
     return 0
+
+
+
+class GuardExchangeC700115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'guard_exchange_c700_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.gated_object('ab')
+        with self.assertRaises(ValueError):
+            tool.exchange('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.acquire({'gate': 1, 'object': None}, 'ab', 1)
+        with self.assertRaises(ValueError):
+            tool.release({'gate': 1, 'object': None}, 'ab')
+        self.assertEqual(tool.exchange({'gate': 1, 'object': {'flag': 1, 'field30': 7}}, 9), 7)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
