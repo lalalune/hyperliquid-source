@@ -30,12 +30,75 @@ def load_spec():
     return json.loads(raw)
 
 
-def read(data,va,n):
-    matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
-    if len(matches)!=1:
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    return out
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    matches = [s for s in secs if s['type'] != 8
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
         raise ValueError('expected one file-backed mapping')
-    s=matches[0];off=s['offset']+va-s['address']
-    return off,bytes(data[off:off+n])
+    sec = matches[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f"section {field} is not an exact int")
+    if not sec['flags'] & 0x2:
+        raise ValueError('mapping section is not alloc')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(data,va,n):
+    s=_mapped_section(data,sections(data),va,n)
+    off=s['offset']+va-s['address']
+    raw=bytes(data[off:off+n])
+    if len(raw)!=n:
+        raise ValueError('mapping runs outside the file')
+    return off,raw
 
 
 def default_fragment(body):
@@ -49,8 +112,7 @@ def default_fragment(body):
 
 def analyze(data):
     spec=load_spec();_,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs}
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=_relocations(data)
     for slot,row in spec['bindings'].items():
         if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
