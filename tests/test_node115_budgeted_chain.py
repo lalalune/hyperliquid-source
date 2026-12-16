@@ -1,3 +1,4 @@
+import os
 """Target-grounded static controls for the bounded chain leaf."""
 import importlib.util
 import json
@@ -117,6 +118,32 @@ class BudgetedChainTests(unittest.TestCase):
     def test_frame_and_exact_decode(self):
         self.assertEqual(len(m.decode(self.body)), len(self.record['instructions']))
         self.assertEqual(m.frame(self.fde, self.cie), self.record['window']['frame'])
+
+
+
+class Node115BudgetedChainExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_budgeted_chain.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.target(0x1000, [0xe8, 0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.model([(0, 1), (1, 1)], 0, 5)
+        with self.assertRaises(ValueError):
+            tool.model({True: (1, True)}, True, 5)
+        with self.assertRaises(ValueError):
+            tool.generate('x', 'y')
+        nodes = {10: (0, 20), 20: (0, 30), 30: (65535, 40), 40: (0, 40)}
+        self.assertEqual(tool.model(nodes, 10, (1 << 64) + 2), (0, 30, 0, 0))
+        self.assertEqual(len(tool.decode(
+            b''.join(bytes.fromhex(h) for h, _ in tool.FORMS))), 22)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
