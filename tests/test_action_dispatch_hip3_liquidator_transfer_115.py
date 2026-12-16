@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-010-node115-hip3-liquidator-transfer"
@@ -67,3 +68,26 @@ class LiquidatorTransfer(unittest.TestCase):
                 r = proof["rotate"]
                 q = ((product >> r) | (product << (64-r))) & mask
                 self.assertEqual(q < proof["quotient_limit"], n % step == 0)
+
+
+
+class ActionDispatchHip3LiquidatorTransfer115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-hip3-liquidator-transfer', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.operands(_B(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            tool.check_extent(_S('direct'), _B(b'\xc3'), _B(b'\xc3'), True)
+        self.assertEqual(tool.operands(b'\xc3', 0), {})
+
