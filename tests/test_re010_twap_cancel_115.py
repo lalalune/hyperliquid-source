@@ -1,3 +1,4 @@
+import os
 """Target-grounded controls for the selected static TWAP-cancel evidence."""
 from contextlib import contextmanager
 import csv
@@ -492,6 +493,34 @@ class StaticEvidenceTests(unittest.TestCase):
             self.assertEqual(int(imported['slot_va'], 16),
                              struct.unpack('<Q', bytes.fromhex(imported['rela_bytes'])[:8])[0])
             self.assertEqual(imported['name'], 'memmove')
+
+
+
+class Re010TwapCancel115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_twap_cancel_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.demand("false", "m")
+        with self.assertRaises(ValueError):
+            tool.field_key_model("a")
+        with self.assertRaises(ValueError):
+            tool.field_key_model(bytearray(b"a"))
+        with self.assertRaises(ValueError):
+            tool.as_hex(True)
+        with self.assertRaises(ValueError):
+            tool.compact_remove_plan(True, 0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.record_arithmetic_model(1, True, 10, 100)
+        self.assertEqual(tool.field_key_model(b"a"), 0)
+        self.assertEqual(tool.as_hex(255), "0xff")
+        self.assertEqual(tool.compact_remove_plan(4, 0, 2, 0), (1, []))
+        self.assertEqual(tool.record_arithmetic_model(1, 1, 10, 100), 11)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
