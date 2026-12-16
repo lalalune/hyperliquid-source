@@ -1,6 +1,7 @@
 """Regression tests for RE-007-node115-dex-registry-logic-byte-matches."""
 
 from __future__ import annotations
+import os
 
 import hashlib
 import json
@@ -37,6 +38,27 @@ class DexRegistryLogicByteMatches115Test(unittest.TestCase):
         records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         self.assertEqual(records["summary"]["window_count"], 31)
         self.assertEqual(records["summary"]["total_bytes"], 5124)
+
+
+
+class DexRegistryLogicByteMatches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-007-node115-dex-registry-logic-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.extract_compiled_functions(_B(b'\x00' * 64))
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), [])
+
 
 
 if __name__ == "__main__":
