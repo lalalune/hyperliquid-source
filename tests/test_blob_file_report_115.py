@@ -135,3 +135,35 @@ if __name__ == "__main__":
         fn()
         print(f"PASS {name}")
     print(f"{len(tests)} tests passed")
+
+
+def test_entries_and_double_read_exactly():
+    class LyingLen(list):
+        def __len__(self):
+            return 99
+
+    class Entry(dict):
+        pass
+
+    class EvilFloat(float):
+        def __format__(self, spec):
+            return "999"
+
+    for bad in (LyingLen([{"f10": 38, "e50": 25}]),
+                ({"f10": 38, "e50": 25},),
+                iter([{"f10": 38, "e50": 25}]),
+                [Entry(f10=38, e50=25)]):
+        for fn in (sums, report):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact entries not refused")
+    try:
+        format_double(EvilFloat(1.5))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float subclass not refused")
+    assert "Number of blob files: 1\n" in report([{"f10": 38, "e50": 25}])
