@@ -130,6 +130,18 @@ where
         };
     }
 
+    // `share_fraction` is a normalized share of vault equity, so it must
+    // lie in `[0, 1]`. The ratio check below only compares the requested
+    // ratio against it: a share above 1 admits a withdrawal larger than
+    // the whole vault, and a non-finite share makes every comparison
+    // false (with `sat_trunc_i64` zeroing the dust limit for NaN), so the
+    // withdrawal is admitted against an unknown share. Refuse both.
+    if !entry.share_fraction.is_finite() || !(0.0..=1.0).contains(&entry.share_fraction) {
+        return WithdrawGateOutcome::Rejected {
+            code: ERR_RATIO_OUT_OF_RANGE,
+        };
+    }
+
     let explicit_amount = req.mode == 1;
     let amount = if explicit_amount {
         req.requested_amount
