@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -212,6 +213,41 @@ class AuthenticatedCpuidFieldMapTest(unittest.TestCase):
             wrong_digest.write_bytes(mutate(self.capture, 0x6000000))
             with self.assertRaisesRegex(ValueError, "pinned node115"):
                 fieldmap.generate(wrong_digest, Path(temporary) / "out2")
+
+
+
+class CpuidFieldMapStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cpuid_field_map_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.C(True, 0, 'eax', 1)
+        with self.assertRaises(ValueError):
+            tool.C(1, 0, _S('eax'), 1)
+        with self.assertRaises(ValueError):
+            tool.X(True)
+        with self.assertRaises(ValueError):
+            tool.fmt(_L(['xcr0', 1]))
+        with self.assertRaises(ValueError):
+            tool.sha256(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.split_ops(_S('a, b'))
+        self.assertEqual(tool.C(1, 0, 'eax', 1), ('cpuid', 1, 0, 'eax', 1))
+        self.assertEqual(tool.fmt(('xcr0', 1)), 'xcr0 bit 1')
+        self.assertEqual(tool.split_ops('a, b'), ['a', 'b'])
+
 
 
 if __name__ == "__main__":
