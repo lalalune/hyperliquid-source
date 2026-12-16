@@ -12,6 +12,7 @@ import json
 import os
 import struct
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import protection_info_validate_115 as m
@@ -237,6 +238,31 @@ def main():
             print("ok %s" % test.__name__)
     print("%d passed, %d failed" % (len(TESTS) - failed, failed))
     return 1 if failed else 0
+
+
+
+class ProtectionInfoValidate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'protection_info_validate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_length_prefix("ab", 0)
+        with self.assertRaises(ValueError):
+            tool.parse_length_prefix([5, 7], 0)
+        with self.assertRaises(ValueError):
+            tool.clear_status([0] * 16)
+        with self.assertRaises(ValueError):
+            tool.validate("ab", 0, 0, lambda d, s: 0)
+        self.assertEqual(tool.parse_length_prefix(b"\x05\x07", 0), (5, 1))
+        self.assertEqual(tool.validate(b"", True, "unread", lambda d, s: 0), (False, tool.MSG_KEY_PARSE))
+        status = bytearray(b"\xff" * 16)
+        tool.clear_status(status)
+        self.assertEqual(status.hex(), "000000000000ffff0000000000000000")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
