@@ -83,8 +83,11 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("index must be an integer")
+    # Exact int only: an int subclass overriding the bound
+    # comparisons could spell 99/-1, pass the range check
+    # below, and insert at the slice position instead.
+    if type(index) is not int:
+        raise QwordInsertGrowError("index must be an exact integer")
     if index < 0 or index > len(elements):
         raise QwordInsertGrowError("insert position outside [begin, end]")
     # The inserted value and every copied element are qword loads:
@@ -123,8 +126,8 @@ def append_group_element(groups, capacities, index, value, refcounts):
     the group had spare capacity and "grow" when the realloc-insert
     helper ran. The helper's capacity rule applies on the grow arm.
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("group index must be an integer")
+    if type(index) is not int:
+        raise QwordInsertGrowError("group index must be an exact integer")
     if index < 0 or index >= len(groups):
         raise QwordInsertGrowError("group index outside the entry array")
     elements = groups[index]
