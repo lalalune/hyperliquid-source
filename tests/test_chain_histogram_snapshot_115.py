@@ -9,6 +9,7 @@ Run from the repository root: python3 tests/test_chain_histogram_snapshot_115.py
 import os
 import random
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -218,3 +219,35 @@ check("host logger level 2 still records", hist3.count == 1)
 
 print("PASSED %d, FAILED %d" % (PASSED, FAILED))
 sys.exit(1 if FAILED else 0)
+
+
+
+class ChainHistogramSnapshot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_histogram_snapshot_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.normalize_block_size(True)
+        with self.assertRaises(ValueError):
+            tool.bucket_index(True)
+        hist = tool.Histogram()
+        with self.assertRaises(ValueError):
+            hist.record(True)
+        hist.record(10)
+        with self.assertRaises(ValueError):
+            hist.percentile(True)
+        with self.assertRaises(ValueError):
+            tool.ThreadSeed(_B(b'\x01' * 8))
+        with self.assertRaises(ValueError):
+            tool.Arena(True)
+        self.assertEqual(tool.normalize_block_size(0x1001), 0x1010)
+        self.assertEqual(hist.percentile(50.0), 8.0)
+
