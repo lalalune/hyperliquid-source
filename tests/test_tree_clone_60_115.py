@@ -4,7 +4,9 @@ RE-001-tree-clone-60-115). Each check counts; the run prints
 "<n> checks pass" on success.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -136,6 +138,33 @@ def main():
         check(False, "bool tag refused")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class TreeClone60115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tree_clone_60_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._dword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.TreeNode(True)
+        with self.assertRaises(ValueError):
+            tool.TreeNode(1, string_a=123)
+        with self.assertRaises(ValueError):
+            tool.clone_tree([])
+        with self.assertRaises(ValueError):
+            tool.node_count([])
+        with self.assertRaises(ValueError):
+            tool.preorder_tags("ab")
+        cloned = tool.clone_tree(tool.TreeNode(7, string_a="a"))
+        self.assertEqual((cloned.tag, tool.node_count(cloned), tool.preorder_tags(cloned)), (7, 1, [7]))
+        self.assertEqual(tool.node_count(None), 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
