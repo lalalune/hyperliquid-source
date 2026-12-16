@@ -66,6 +66,18 @@ class HourlyLineFramingTests(unittest.TestCase):
     def test_bare_newline_rejected(self):
         self._rejects(self._patch(0x50e60bb + 3, b'\x0d'))      # '\n' -> '\r'
 
+    def test_pinned_tables_are_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x50e50ed] = '00'
+        with self.assertRaises(TypeError):
+            packet.RELOCATIONS[0x64df6f0] = 0
+
+    def test_mutable_image_and_torn_fde_rejected(self):
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [{'start': '0x1000', 'end': 0x2000}])
+
     def test_visor_writer_call_rejected(self):
         self._rejects(self._patch(0x4e3ff5c + 1, b'\x50'))      # retarget call
 
