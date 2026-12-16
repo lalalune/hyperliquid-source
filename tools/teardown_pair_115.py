@@ -21,9 +21,44 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can spell one value and
+    # make __and__ report another qword entirely.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact_obj(obj):
+    # Objects are plain dicts: a subclass overriding
+    # __contains__/__getitem__/__setitem__ can fabricate fields
+    # and drop the clear leaf's stores.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict, got %r" % (obj,))
+    return obj
+
+
+def _exact_deletes(deletes):
+    if type(deletes) is not list:
+        raise ValueError("deletes must be an exact list, got %r" % (deletes,))
+    return deletes
+
+
+def _validate_clear(obj):
+    _exact_obj(obj)
+    if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
+        raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
+    return (_qword("field_0x00", obj[0x00]),
+            _qword("begin", obj[0x190]),
+            _qword("end", obj[0x198]))
+
+
+def _apply_clear(obj, values):
+    field_0, begin, end = values
+    if field_0 != 0:
+        obj[0x00] = 0
+    if begin != end:
+        obj[0x198] = begin
+    return obj
 
 
 def release_storage(obj):
@@ -35,6 +70,7 @@ def release_storage(obj):
     caller cannot silently model a partially known object. The
     object mapping itself is never mutated: the leaf writes nothing.
     """
+    _exact_obj(obj)
     if 0x00 not in obj or 0x10 not in obj:
         raise ValueError("obj is missing field 0x00 or 0x10")
     begin = _qword("begin", obj[0x00])
@@ -49,16 +85,7 @@ def clear_container(obj):
     Raises ValueError when a field the leaf reads or writes is
     absent. Returns the object mapping, for chaining.
     """
-    if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
-        raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
-    field_0 = _qword("field_0x00", obj[0x00])
-    begin = _qword("begin", obj[0x190])
-    end = _qword("end", obj[0x198])
-    if field_0 != 0:
-        obj[0x00] = 0
-    if begin != end:
-        obj[0x198] = begin
-    return obj
+    return _apply_clear(obj, _validate_clear(obj))
 
 
 def cleanup_sequence(first, middle, third, deletes):
@@ -69,13 +96,17 @@ def cleanup_sequence(first, middle, third, deletes):
     This models only the three leaf calls and their order in that
     function; the function's wider behavior is not claimed.
     """
-    result = release_storage(first)
-    if result is not None:
-        deletes.append(result)
-    clear_container(middle)
-    result = release_storage(third)
-    if result is not None:
-        deletes.append(result)
+    # Validate every leaf before any append/clear, so a refused
+    # sequence leaves deletes and middle exactly as they were.
+    _exact_deletes(deletes)
+    first_result = release_storage(first)
+    middle_values = _validate_clear(middle)
+    third_result = release_storage(third)
+    if first_result is not None:
+        deletes.append(first_result)
+    _apply_clear(middle, middle_values)
+    if third_result is not None:
+        deletes.append(third_result)
 
 
 def landing_sequence(shared, cleared, slot8_zero, deletes):
@@ -89,11 +120,17 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     __cxa_rethrow) and the nonzero-slot arm are not modelled; only
     the leaf calls and their order are.
     """
+    _exact_deletes(deletes)
+    if type(slot8_zero) is not bool:
+        raise ValueError("slot8_zero must be an exact bool, got %r"
+                         % (slot8_zero,))
     result = release_storage(shared)
+    # On the zero arm validate cleared before the first append;
+    # on the nonzero arm cleared stays unread, as before.
+    cleared_values = _validate_clear(cleared) if slot8_zero else None
     if result is not None:
         deletes.append(result)
     if slot8_zero:
-        clear_container(cleared)
-        result = release_storage(shared)
+        _apply_clear(cleared, cleared_values)
         if result is not None:
             deletes.append(result)
