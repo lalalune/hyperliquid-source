@@ -108,3 +108,30 @@ def test_ref48_read_through_pointer_helper():
         else:
             raise AssertionError("malformed ref48 accepted: %r" % (bad,))
     assert teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
+
+
+def test_exact_pointer_and_pair_spellings():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0x1000
+
+    class SubInt(int):
+        pass
+
+    for bad in (EvilAnd(200), SubInt(200)):
+        try:
+            teardown((bad, 300), (None, 0), (None, 0), None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass pointer accepted")
+    for bad_pair in ("ab", b"ab", {100: 1, 140: 2}, {100, 140}):
+        try:
+            teardown(bad_pair, (None, 0), (None, 0), None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"fake buffer pair accepted: {bad_pair!r}")
+    # Genuine spellings still free in order.
+    assert teardown((100, 140), (None, 0), (None, 0), None) == [
+        ("sized_delete", "A", 100, 40)]
