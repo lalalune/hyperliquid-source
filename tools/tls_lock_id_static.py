@@ -59,11 +59,112 @@ def scalar_identity(layout,record,key):
                ==key[f['input_offset']:f['input_offset']+f['width']] for f in layout['fields'])
 
 
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _relocation_sections(data, rows):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug tables
+    # such as .rela.debug_info are section-relative and never applied.
+    # A duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = []
+    if tables:
+        check(len(data) >= 64, 'Malformed ELF header')
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize, shnum = struct.unpack_from('<HH', data, 58)
+        check(shentsize >= 64 and shnum == len(rows)
+              and shoff + shentsize * shnum <= len(data),
+              'Malformed ELF section table')
+        entry_sizes = [struct.unpack_from(
+            '<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(entry_sizes[rows.index(section)] == entry,
+              f"Malformed relocation section: {section['name']}")
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
+def relocations(data):
+    out = {}
+    seen_offsets = set()
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in seen_offsets,
+                      f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in seen_offsets,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            out[offset] = (info, addend)
+    return out
+
+
+
+def _dynamic_symbol_sections(data, rows):
+    # The bcmp symbol is resolved through .dynsym/.dynstr; a duplicated
+    # or wrong-type section carrying either name must not decide which
+    # table is read, and the 24-byte symbol entries are bounds-checked
+    # by the caller against the section size.
+    found = {}
+    for name, typ in (('.dynsym', 11), ('.dynstr', 3)):
+        matches = [s for s in rows if s['name'] == name]
+        check(len(matches) == 1, f'Duplicate or missing section: {name}')
+        section = matches[0]
+        check(section['type'] == typ and section['flags'] & 2
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f'Malformed section: {name}')
+        found[name] = section
+    syms = found['.dynsym']
+    check(syms['size'] % 24 == 0, 'Malformed .dynsym section')
+    check(len(data) >= 64, 'Malformed ELF header')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    shentsize, shnum = struct.unpack_from('<HH', data, 58)
+    check(shentsize >= 64 and shnum == len(rows)
+          and shoff + shentsize * shnum <= len(data),
+          'Malformed ELF section table')
+    entsize = struct.unpack_from(
+        '<Q', data, shoff + rows.index(syms) * shentsize + 56)[0]
+    check(entsize == 24, 'Malformed .dynsym section')
+    return syms, found['.dynstr']
+
+
 def analyze(data):
     _,fs,_=fde_extents(data)
     fdes={(f['start'],f['end']):f for f in fs}
-    secs=sections(data);rs=next(s for s in secs if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[rs['offset']:rs['offset']+rs['size']])}
+    secs=sections(data)
+    rels=relocations(data)
     body=read(data,0x154cd10,299)[1]
     layout=probe_layout(body)
     expected={'fields':[{'record_offset':24,'input_offset':24,'width':8},{'record_offset':16,'input_offset':16,'width':4},{'record_offset':8,'input_offset':8,'width':8}],
@@ -75,7 +176,8 @@ def analyze(data):
     # Resolve the imported comparison through actual ELF symbol metadata.
     if rels.get(0x64df9f8)!=((11<<32)|6,0):
         raise ValueError('bcmp dynamic relocation changed')
-    syms=next(s for s in secs if s['name']=='.dynsym');strings=next(s for s in secs if s['name']=='.dynstr')
+    syms,strings=_dynamic_symbol_sections(data,secs)
+    check(11*24+24<=syms['size'] and 0x93+5<=strings['size'],'bcmp dynamic symbol out of bounds')
     sym=read(data,syms['address']+11*24,24)[1]
     if sym!=bytes.fromhex('930000001200000000000000000000000000000000000000') or read(data,strings['address']+0x93,5)[1]!=b'bcmp\0':
         raise ValueError('bcmp dynamic symbol changed')
