@@ -11,7 +11,9 @@ the element pointer P, memory[P] is the target Q, and the
 predicate reads memory[Q + 0x58].
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -237,6 +239,25 @@ def test_native_width_exactness():
         pass
     else:
         raise AssertionError("bool element pointer not refused")
+
+
+
+class GuardedConvert52c80115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'guarded_convert_52c80_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._load('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.predicate_value('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.guarded_convert('ab', {})
+        self.assertEqual(tool.guarded_convert({'mutex_0x9c8': 'm', 'slot_0xb50': 0x100, 'slot_0xb58': 0x200, 'slot_0xb68': 0x300}, {0xe8: 0x400, 0x400: 0x500, 0x558: 0}), 1281)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
