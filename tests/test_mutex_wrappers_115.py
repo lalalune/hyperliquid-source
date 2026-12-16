@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from mutex_wrappers_115 import (  # noqa: E402
-    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, unlock,
+    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, run_wrapper, unlock,
 )
 
 CHECKS = []
@@ -82,6 +82,44 @@ def main():
         except ValueError:
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+
+    # Op/mutex/error-text spellings are read exactly: a str
+    # subclass aliasing "lock", an int subclass whose __and__
+    # makes a zero mutex read nonzero, and a str-subclass report
+    # text all refuse instead of bypassing the guards.
+    class EvilStr(str):
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return hash("lock")
+
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 1
+
+    class SubInt(int):
+        pass
+
+    for bad_op in (EvilStr("unlockx"),):
+        try:
+            run_wrapper(bad_op, "m", 0)
+            check("subclass op refused", False)
+        except ValueError:
+            check("subclass op refused", True)
+    for bad_mutex in (EvilAnd(0), SubInt(0x1000)):
+        try:
+            lock(bad_mutex, 0)
+            check("subclass mutex %r refused" % (bad_mutex,), False)
+        except ValueError:
+            check("subclass mutex %r refused" % (bad_mutex,), True)
+    try:
+        lock("m", 1, EvilStr("oops"))
+        check("subclass error_text refused", False)
+    except ValueError:
+        check("subclass error_text refused", True)
+    check("exact fatal text still ok",
+          lock("m", 1, "oops")[0] == "fatal")
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
