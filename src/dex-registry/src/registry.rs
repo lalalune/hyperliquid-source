@@ -117,7 +117,10 @@ impl<C> DexRegistry<C> {
             DexMetadata::Hip3 { schema, .. } => schema.name.clone(),
             DexMetadata::Main { .. } => return Err(RegistryError::InvalidMainDexOrder),
         };
-        if self.name_to_pdi.contains_key(&name) {
+        // The empty name is the Main DEX's wire name (`pdi_by_name("")`
+        // resolves to `Pdi::MAIN`), so a HIP-3 DEX registered under it
+        // would be silently shadowed by Main on every name lookup.
+        if name.is_empty() || self.name_to_pdi.contains_key(&name) {
             return Err(RegistryError::DuplicateDexName(name));
         }
         let pdi = Pdi(self.slots.len());
