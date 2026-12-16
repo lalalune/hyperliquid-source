@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-node115-asset-and-vault-handlers"
@@ -67,3 +68,26 @@ class AssetAndVaultHandlers(unittest.TestCase):
                     elif i == 43:
                         read, = (ins for ins in insns if ins.op_str == "rax, qword ptr [rcx + 0xe]")
                         damage(read.address + read.size - 1, "qualification changed")
+
+
+
+class ActionDispatchAssetAndVault115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-asset-and-vault-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.destinations(True, True)
+        with self.assertRaises(ValueError):
+            tool.compile_handlers(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(tool.destinations(37, 0x123)[8], 0x123)
+
