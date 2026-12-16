@@ -24,6 +24,7 @@ files created/renamed by the model match the model image).
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -326,6 +327,30 @@ class LiveTests(unittest.TestCase):
     def test_live_engine_check(self):
         ok, _ = m.live_engine_check()
         self.assertTrue(ok)
+
+
+
+class DbimplCreatewal115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dbimpl_createwal115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.log_file_name('/wal', True)
+        with self.assertRaises(ValueError):
+            tool.get_wal_dir(123, '')
+        with self.assertRaises(ValueError):
+            tool.IOStatus(code=True)
+        with self.assertRaises(ValueError):
+            tool.create_wal('ab', 1, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.make_state([])
+        self.assertEqual(tool.log_file_name('/wal', 7), '/wal/000007.log')
+        self.assertEqual(tool.get_wal_dir('/db', ''), '/db')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
