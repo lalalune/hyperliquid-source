@@ -33,6 +33,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -54,9 +55,9 @@ MOVE = 0x5580d10
 MOVE_LEG = 0x54df920
 TO_SPOT = (0x432bcb, b'\x14move_token to_spot: ')
 FROM_SPOT = (0x438c95, b'\x16move_token from_spot: ')
-MODE_ARMS = {0: 0x57cbfeb, 1: 0x57cbe4b, 2: 0x57cbf16, 3: 0x57cbfe6}
+MODE_ARMS = MappingProxyType({0: 0x57cbfeb, 1: 0x57cbe4b, 2: 0x57cbf16, 3: 0x57cbfe6})
 
-FIXED = {
+FIXED = MappingProxyType({
     # 0x55817e0: first mode call (mode 3)
     0x558193d: '41b803000000',          # mov r8d, 3
     0x5581943: '4531c9',                # xor r9d, r9d
@@ -124,7 +125,7 @@ FIXED = {
     0x558135f: '0f8532010000',          # jne -> from_spot message block
     0x558136b: '49c7450800000000',      # early exit: [r13+8] = 0
     0x5581373: '6641c74500a201',        # [r13] = 0x1a2
-}
+})
 CALLS = (
     (0x5581946, MODE_CALL), (0x5581a37, MODE_CALL), (0x5609ff5, MODE_SWITCH),
     (0x560a132, INNER), (0x55a0504, SIDE_USER), (0x55812c0, MOVE_LEG), (0x5581350, MOVE_LEG),
@@ -138,6 +139,8 @@ REFERENCES = (
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call site changed')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -145,10 +148,24 @@ def call_target(data, va):
 
 
 def table_arm(data, mode):
+    if type(data) is not bytes or type(mode) is not int or mode not in MODE_ARMS:
+        raise ValueError('mode switch arm changed')
     return MODE_TABLE + struct.unpack_from('<i', read_va(data, MODE_TABLE + 4 * mode, 4))[0]
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('image or FDE records changed')
+    for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            raise ValueError('FDE extents changed')
+    # A second record for a framed function (even an empty one that
+    # contains no check) makes that function's extent ambiguous; refuse
+    # it instead of crediting whichever record contains the check.
+    for start in (CALLER, MODE_CALL, INNER, SIDE_USER, PREDICATE, MOVE):
+        if sum(1 for f in fdes if f['start'] == start) != 1:
+            raise ValueError(f'extent of {start:#x} changed')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
