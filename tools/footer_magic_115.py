@@ -90,6 +90,13 @@ def build_footer(format_version, checksum_type, table_magic,
     format_version = _exact(format_version, "format_version") & MASK32
     checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
+    # Handles are documented (offset, size) pairs; unpacking alone
+    # would silently accept bytes/list/dict spellings as the pair.
+    for name, handle in (("metaindex_handle", metaindex_handle),
+                         ("index_handle", index_handle)):
+        if type(handle) is not tuple or len(handle) != 2:
+            raise ValueError(
+                "%s must be an exact (offset, size) tuple" % name)
     handles = (encode_block_handle(*metaindex_handle)
                + encode_block_handle(*index_handle))
     if format_version == 0:
