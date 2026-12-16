@@ -167,7 +167,8 @@ impl MarginTable {
 }
 
 /// Margin table registry mirroring `0x3c43150`:
-/// - `id < 50`: built-in single-tier table with `max_leverage = id as u8` (for `id >= 1`).
+/// - `id < 50`: built-in single-tier table with `max_leverage = id as u8` (for `id >= 1`),
+///   unless a custom table was inserted under that id.
 /// - `id >= 50`: custom tiered table from the B-tree map.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MarginTableStore {
@@ -179,12 +180,20 @@ impl MarginTableStore {
         Self::default()
     }
 
+    /// Insert a custom table under `id`. The inserted table is what
+    /// [`Self::resolve`] returns for that id, including an id in the
+    /// built-in range: an insert is never silently shadowed.
     pub fn insert_custom(&mut self, id: u32, table: MarginTable) {
         self.custom.insert(id, table);
     }
 
-    /// Resolve a `MarginTableId` (`0x3c43150`).
+    /// Resolve a `MarginTableId` (`0x3c43150`). A custom table inserted
+    /// under `id` wins; the built-in single-tier table is only the
+    /// fallback for an id below the limit with nothing inserted.
     pub fn resolve(&self, id: u32) -> Result<MarginTable, MarginStateError> {
+        if let Some(table) = self.custom.get(&id) {
+            return Ok(table.clone());
+        }
         if id < BUILTIN_MARGIN_TABLE_ID_LIMIT {
             let lev = u8::try_from(id).map_err(|_| MarginStateError::UnknownMarginTableId(id))?;
             if lev == 0 {
@@ -192,10 +201,7 @@ impl MarginTableStore {
             }
             MarginTable::simple(lev)
         } else {
-            self.custom
-                .get(&id)
-                .cloned()
-                .ok_or(MarginStateError::UnknownMarginTableId(id))
+            Err(MarginStateError::UnknownMarginTableId(id))
         }
     }
 }
