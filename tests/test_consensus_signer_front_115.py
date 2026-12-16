@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -268,6 +269,31 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
         with self.assertRaises(SystemExit):
             tool.main(["--no-such-option"])
+
+
+
+class ConsensusSignerFront115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'consensus_signer_front_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.addr_of(True)
+        with self.assertRaises(ValueError):
+            tool.make_case(True, 0)
+        with self.assertRaises(ValueError):
+            tool.error_out([], b'x' * 72, 1)
+        with self.assertRaises(ValueError):
+            tool.Stream(True)
+        with self.assertRaises(ValueError):
+            tool.digest_of(True, b'x')
+        with self.assertRaises(ValueError):
+            tool.block_round([])
+        self.assertEqual(tool.make_case('front', 0)['index'], 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
