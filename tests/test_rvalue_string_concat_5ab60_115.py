@@ -1,3 +1,5 @@
+import os
+import unittest
 """Model tests for node #115 routine 0x5d5ab60 (rvalue string concat)."""
 from tools.rvalue_string_concat_5ab60_115 import (
     MAX_SIZE, LengthError, concat, empty_sso, make_string)
@@ -116,3 +118,23 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool/list native field not refused")
+
+
+
+class RvalueStringConcat5ab60115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rvalue_string_concat_5ab60_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.make_string(b"ab", sso="false")
+        with self.assertRaises(ValueError):
+            tool.capacity([])
+        with self.assertRaises(ValueError):
+            tool.concat([], tool.make_string(b"b"))
+        result, path, _lhs, _rhs = tool.concat(tool.make_string(b"hello"), tool.make_string(b" world"))
+        self.assertEqual((result["bytes"], path), (b"hello world", "append"))
+        tool._exact_tables()
