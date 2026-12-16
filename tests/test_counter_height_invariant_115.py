@@ -1,4 +1,5 @@
 """Node #115 shared counter start value and compare order. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,37 @@ class CounterHeightInvariantTests(unittest.TestCase):
     def test_height_load_becomes_store(self):
         # mov rax, [rdi+0x28] (48 8b 47 28) -> mov [rdi+0x28], rax (48 89 47 28)
         self._rejects(0x5a06e1e + 1, b'\x89')
+
+
+
+class CounterHeightInvariant115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'counter_height_invariant_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._bytes_like(_B(b'x'), 'data')
+        with self.assertRaises(ValueError):
+            tool._bytes_like(b'x', _S('data'))
+        with self.assertRaises(ValueError):
+            tool._bounded(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.render(_D(a=1))
+        self.assertEqual(tool._bytes_like(b'x', 'data'), b'x')
+        self.assertEqual(tool._bounded(1, 'x'), 1)
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 
 
 if __name__ == '__main__':
