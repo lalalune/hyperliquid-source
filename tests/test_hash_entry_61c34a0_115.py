@@ -14,6 +14,7 @@ inputs through the word loop.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -181,6 +182,25 @@ def _run_all():
         print("ok", name)
     print("%d tests passed" % len(tests))
     return 0
+
+
+
+class HashEntry61c34a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_entry_61c34a0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._s8(True)
+        with self.assertRaises(ValueError):
+            tool._s8('a')
+        self.assertEqual(tool._s8(0x80), -128)
+        self.assertEqual(tool.hash_entry(b'abc', 0), 2893946690)
+        self.assertEqual(tool.hash_entry(memoryview(b'abc'), 0), 2893946690)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
