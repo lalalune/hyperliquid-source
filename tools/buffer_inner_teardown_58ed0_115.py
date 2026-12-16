@@ -32,12 +32,16 @@ def buffer_inner_teardown(holder):
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
-        if isinstance(begin, bool) or not isinstance(begin, int):
+        # Exact int only: an int subclass overriding __and__ could
+        # make the qword mask below read a different begin pointer.
+        if type(begin) is not int:
             raise ValueError("buffer_begin must be a qword pointer")
         begin &= MASK64
     if begin:
         cap_end = holder["buffer_cap_end"]
-        if isinstance(cap_end, bool) or not isinstance(cap_end, int):
+        # Exact int only: an int subclass overriding __sub__ could
+        # make the sized-delete size below read a different value.
+        if type(cap_end) is not int:
             raise ValueError("buffer_cap_end must be a qword pointer")
         # The sized delete size is the unchecked qword subtraction.
         ops.append(("free_buffer", (cap_end - begin) & MASK64))
