@@ -231,12 +231,211 @@ LOCATIONS = [
 ANCHOR_SLOTS = {0x64e1050: 0x154abf0, 0x64e7438: 0x5a6dd30, 0x64ebf70: 0x595ac30}
 
 
+def _exact_int(value, message, minimum=None, maximum=None):
+    if type(value) is not int:
+        raise ValueError(message)
+    if minimum is not None and value < minimum:
+        raise ValueError(message)
+    if maximum is not None and value > maximum:
+        raise ValueError(message)
+    return value
+
+
+def _exact_bool(value, message):
+    if type(value) is not bool:
+        raise ValueError(message)
+    return value
+
+
+def _evidence(data):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError('evidence bytes are malformed')
+    return bytes(data)
+
+
+def _section(record):
+    if type(record) is not dict or type(record.get('name')) is not str:
+        raise ValueError('section record is malformed')
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        _exact_int(record.get(field), 'section record is malformed', 0)
+    return record
+
+
+def _sections(sec_rows):
+    if type(sec_rows) not in (list, tuple):
+        raise ValueError('section records are malformed')
+    return [_section(record) for record in sec_rows]
+
+
+def _label(value, message):
+    if type(value) is not str or not value:
+        raise ValueError(message)
+    return value
+
+
+def _spec_rows(specs, width, message):
+    if type(specs) not in (list, tuple):
+        raise ValueError(message)
+    rows = []
+    labels = set()
+    for spec in specs:
+        if type(spec) not in (list, tuple) or len(spec) != width:
+            raise ValueError(message)
+        _label(spec[0], message)
+        if spec[0] in labels:
+            raise ValueError(message)
+        labels.add(spec[0])
+        rows.append(tuple(spec))
+    return rows
+
+
+def _function_specs():
+    rows = []
+    starts = set()
+    for role, start, end in _spec_rows(FUNCTIONS, 3, 'invalid or duplicate function'):
+        _exact_int(start, 'invalid or duplicate function', 0)
+        _exact_int(end, 'invalid or duplicate function', 0)
+        if end <= start or start in starts:
+            raise ValueError('invalid or duplicate function')
+        starts.add(start)
+        rows.append((role, start, end))
+    return rows
+
+
+def _window_specs():
+    rows = []
+    for label, begin, end, ownership, expected in _spec_rows(WINDOWS, 5, 'invalid or duplicate window'):
+        _exact_int(begin, 'invalid or duplicate window', 0)
+        _exact_int(end, 'invalid or duplicate window', 0)
+        if end <= begin or ownership not in ('new', 'context'):
+            raise ValueError('invalid or duplicate window')
+        if type(expected) is not str or len(expected) != 64:
+            raise ValueError('invalid or duplicate window')
+        try:
+            bytes.fromhex(expected)
+        except ValueError:
+            raise ValueError('invalid or duplicate window')
+        rows.append((label, begin, end, ownership, expected))
+    return rows
+
+
+def _transfer_specs():
+    rows = []
+    for label, site in _spec_rows(TRANSFERS, 2, 'invalid or duplicate transfer'):
+        _exact_int(site, 'invalid or duplicate transfer', 0)
+        rows.append((label, site))
+    return rows
+
+
+def _literal_specs():
+    rows = []
+    for label, va, size, reference in _spec_rows(LITERALS, 4, 'invalid or duplicate literal'):
+        _exact_int(va, 'invalid or duplicate literal', 0)
+        _exact_int(size, 'invalid or duplicate literal', 1)
+        _exact_int(reference, 'invalid or duplicate literal', 0)
+        rows.append((label, va, size, reference))
+    return rows
+
+
+def _location_specs():
+    rows = []
+    for label, address, line, column in _spec_rows(LOCATIONS, 4, 'invalid or duplicate location'):
+        _exact_int(address, 'invalid or duplicate location', 0)
+        _exact_int(line, 'invalid or duplicate location', 0)
+        _exact_int(column, 'invalid or duplicate location', 0)
+        rows.append((label, address, line, column))
+    return rows
+
+
+def _anchor_slots():
+    if type(ANCHOR_SLOTS) is not dict:
+        raise ValueError('invalid anchor slot')
+    gated = {}
+    for slot, expected in ANCHOR_SLOTS.items():
+        _exact_int(slot, 'invalid anchor slot', 0)
+        _exact_int(expected, 'invalid anchor slot', 0)
+        gated[slot] = expected
+    return gated
+
+
+def _fde_row(row, message='FDE record is malformed'):
+    if type(row) is not dict:
+        raise ValueError(message)
+    _exact_int(row.get('start'), message, 0)
+    _exact_int(row.get('end'), message, 0)
+    if row['end'] <= row['start']:
+        raise ValueError(message)
+    if 'lsda' not in row:
+        raise ValueError(message)
+    if row['lsda'] is not None:
+        _exact_int(row['lsda'], message, 0)
+    return row
+
+
+def _full_fde_row(row):
+    _fde_row(row)
+    _exact_int(row.get('fde'), 'FDE record is malformed', 0)
+    _exact_int(row.get('cie'), 'FDE record is malformed', 0)
+    return row
+
+
+def _index_entry(entry):
+    if type(entry) is not dict:
+        raise ValueError('unwind index entry is malformed')
+    for field in ('start', 'fde', 'index', 'next_index_upper_bound'):
+        _exact_int(entry.get(field), 'unwind index entry is malformed', 0)
+    return entry
+
+
+def _reloc_rows(relocs):
+    if type(relocs) is not dict:
+        raise ValueError('relocation record is malformed')
+    gated = {}
+    for slot, row in relocs.items():
+        _exact_int(slot, 'relocation record is malformed', 0)
+        if type(row) not in (list, tuple) or len(row) != 3:
+            raise ValueError('relocation record is malformed')
+        _exact_int(row[0], 'relocation record is malformed', 0)
+        _exact_int(row[1], 'relocation record is malformed', 0)
+        if type(row[2]) is not bytes or len(row[2]) != 24:
+            raise ValueError('relocation record is malformed')
+        gated[slot] = (row[0], row[1], row[2])
+    return gated
+
+
+def _json_exact(value):
+    if type(value) is str:
+        try:
+            value.encode('ascii')
+        except UnicodeEncodeError:
+            raise ValueError('JSON evidence is malformed')
+        return value
+    if type(value) in (int, bool) or value is None:
+        return value
+    if type(value) is list:
+        return [_json_exact(item) for item in value]
+    if type(value) is dict:
+        gated = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('JSON evidence is malformed')
+            _json_exact(key)
+            gated[key] = _json_exact(item)
+        return gated
+    raise ValueError('JSON evidence is malformed')
+
+
 def authenticate(data, expected=TARGET_SHA):
+    data = _evidence(data)
+    if type(expected) is not str:
+        raise ValueError('input SHA-256 mismatch')
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('input SHA-256 mismatch')
 
 
 def read_va(data, secs, va, size):
+    data = _evidence(data)
+    secs = _sections(secs)
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid file-backed address range')
     matches = [s for s in secs if s['type'] not in (0, 8) and s['flags'] & 2
@@ -251,13 +450,28 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name, typ=None):
-    matches = [s for s in secs if s['name'] == name and s['type'] != 8]
+    if type(name) is not str:
+        raise ValueError('missing, duplicate or invalid section')
+    if typ is not None:
+        _exact_int(typ, 'missing, duplicate or invalid section', 0)
+    matches = [s for s in _sections(secs) if s['name'] == name and s['type'] != 8]
     if len(matches) != 1 or (typ is not None and matches[0]['type'] != typ):
         raise ValueError('missing, duplicate or invalid section ' + name)
     return matches[0]
 
 
 def relative_relocations(data, sec, wanted):
+    data = _evidence(data)
+    if type(sec) is not dict:
+        raise ValueError('malformed ELF64 relocation section')
+    _exact_int(sec.get('offset'), 'malformed ELF64 relocation section', 0)
+    _exact_int(sec.get('size'), 'malformed ELF64 relocation section', 0)
+    if type(wanted) not in (set, frozenset, list, tuple):
+        raise ValueError('malformed ELF64 relocation section')
+    wanted = [_exact_int(slot, 'malformed ELF64 relocation section', 0) for slot in wanted]
+    if len(set(wanted)) != len(wanted):
+        raise ValueError('malformed ELF64 relocation section')
+    wanted = set(wanted)
     if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('malformed ELF64 relocation section')
     found = {}
@@ -274,11 +488,20 @@ def relative_relocations(data, sec, wanted):
 
 
 def check_window(raw, expected_hash):
+    raw = _evidence(raw)
+    if type(expected_hash) is not str or len(expected_hash) != 64:
+        raise ValueError('selected instruction bytes differ')
+    try:
+        bytes.fromhex(expected_hash)
+    except ValueError:
+        raise ValueError('selected instruction bytes differ')
     if hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError('selected instruction bytes differ')
 
 
 def decode_transfer(va, raw):
+    _exact_int(va, 'unsupported or truncated selected transfer', 0)
+    raw = _evidence(raw)
     if len(raw) >= 5 and raw[0] in (0xe8, 0xe9):
         size = 5
         kind = 'call_rel32' if raw[0] == 0xe8 else 'jump_rel32'
@@ -300,6 +523,9 @@ def decode_transfer(va, raw):
 
 
 def map_copy(position, source, destination, size, width):
+    for value in (position, source, destination, size):
+        _exact_int(value, 'invalid copy geometry', 0)
+    _exact_int(width, 'invalid copy geometry', 1)
     if min(position, source, destination, size) < 0 or width <= 0:
         raise ValueError('invalid copy geometry')
     if position < source or position + width > source + size:
@@ -320,6 +546,7 @@ def config_model(marker, length, allocation_succeeds):
     sentinel = 1 << 63
     if marker == sentinel:
         return 'marker_sentinel', sentinel, None, sentinel
+    _exact_bool(allocation_succeeds, 'allocation outcome must be a boolean')
     if length == 0:
         return 'empty', 0, 1, 0
     if not allocation_succeeds:
@@ -332,6 +559,8 @@ def config_model(marker, length, allocation_succeeds):
 def startup_model(mode, format_nonzero, config_sentinel, router_nonzero, followup_zero):
     """Selected simple-return branches only; router failure traps inside the writer."""
     flag = mode_result(mode)
+    for value in (format_nonzero, config_sentinel, router_nonzero, followup_zero):
+        _exact_bool(value, 'startup branch inputs must be booleans')
     if format_nonzero:
         return 'format_failure', None
     if not flag:
@@ -346,6 +575,8 @@ def startup_model(mode, format_nonzero, config_sentinel, router_nonzero, followu
 
 
 def compare_mask(left, right):
+    left = _evidence(left)
+    right = _evidence(right)
     if len(left) != 32 or len(right) != 32:
         raise ValueError('comparison operands must each have 32 bytes')
     return sum((left[i] == right[i] and left[i + 16] == right[i + 16]) << i
@@ -353,11 +584,15 @@ def compare_mask(left, right):
 
 
 def ascii_fold(data):
+    data = _evidence(data)
     return bytes(x + 32 if 65 <= x <= 90 else x for x in data)
 
 
 def route_model(destination, parser_tag, component):
     """Model only pinned selection after the separately supplied parser result."""
+    destination = _evidence(destination)
+    _exact_int(parser_tag, 'parser tag is malformed', 0)
+    component = _evidence(component)
     if destination == bytes.fromhex('2f6465762f6e756c6c'):
         return 'shortcut'
     if parser_tag != 9 or component == b'..':
@@ -369,6 +604,9 @@ def route_model(destination, parser_tag, component):
 
 
 def parse_lsda(data, secs, fde):
+    data = _evidence(data)
+    secs = _sections(secs)
+    _fde_row(fde)
     if fde['lsda'] is None:
         return []
     sec = unique_section(secs, '.gcc_except_table')
@@ -406,6 +644,25 @@ def parse_lsda(data, secs, fde):
 
 
 def select_callsite(rows, address, size):
+    _exact_int(address, 'invalid instruction length', 0)
+    _exact_int(size, 'invalid instruction length', 1)
+    if type(rows) not in (list, tuple):
+        raise ValueError('LSDA call-site record is malformed')
+    gated = []
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 6:
+            raise ValueError('LSDA call-site record is malformed')
+        _exact_int(row[0], 'LSDA call-site record is malformed', 0)
+        _exact_int(row[1], 'LSDA call-site record is malformed', 0)
+        _exact_int(row[2], 'LSDA call-site record is malformed', 0)
+        if row[2] < row[1]:
+            raise ValueError('LSDA call-site record is malformed')
+        if row[3] is not None:
+            _exact_int(row[3], 'LSDA call-site record is malformed', 0)
+        _exact_int(row[4], 'LSDA call-site record is malformed', 0)
+        _evidence(row[5])
+        gated.append(tuple(row))
+    rows = gated
     if size <= 0:
         raise ValueError('invalid instruction length')
     hits = [r for r in rows if r[1] <= address and address + size <= r[2]]
@@ -416,6 +673,31 @@ def select_callsite(rows, address, size):
 
 
 def tsv(headings, rows):
+    if type(headings) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('TSV evidence is malformed')
+    for heading in headings:
+        if type(heading) is not str:
+            raise ValueError('TSV evidence is malformed')
+        try:
+            heading.encode('ascii')
+        except UnicodeEncodeError:
+            raise ValueError('TSV evidence is malformed')
+    gated_rows = []
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headings):
+            raise ValueError('TSV evidence is malformed')
+        gated = []
+        for cell in row:
+            if type(cell) is str:
+                try:
+                    cell.encode('ascii')
+                except UnicodeEncodeError:
+                    raise ValueError('TSV evidence is malformed')
+            elif type(cell) is not int:
+                raise ValueError('TSV evidence is malformed')
+            gated.append(cell)
+        gated_rows.append(gated)
+    rows = gated_rows
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(headings)
@@ -424,10 +706,13 @@ def tsv(headings, rows):
 
 
 def json_bytes(value):
+    value = _json_exact(value)
     return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('ascii')
 
 
 def checked_instruction(data, secs, address, expected):
+    if type(expected) is not bytes or not expected:
+        raise ValueError('selected operand instruction differs')
     _, raw = read_va(data, secs, address, len(expected))
     if raw != expected:
         raise ValueError('selected operand instruction differs')
@@ -435,6 +720,13 @@ def checked_instruction(data, secs, address, expected):
 
 
 def offset32(data, secs, address, prefix, at):
+    _exact_int(at, 'operand instruction form differs', 0)
+    if type(prefix) is not str or not prefix:
+        raise ValueError('operand instruction form differs')
+    try:
+        bytes.fromhex(prefix)
+    except ValueError:
+        raise ValueError('operand instruction form differs')
     _, raw = read_va(data, secs, address, at + 4)
     if not raw.startswith(bytes.fromhex(prefix)):
         raise ValueError('operand instruction form differs')
@@ -442,11 +734,14 @@ def offset32(data, secs, address, prefix, at):
 
 
 def location_rows(data, secs, relocs):
+    relocs = _reloc_rows(relocs)
     rows = []
-    for label, address, expected_line, expected_column in LOCATIONS:
+    for label, address, expected_line, expected_column in _location_specs():
         off, raw = read_va(data, secs, address, 24)
         stored, length, line, column = struct.unpack('<QQII', raw)
         if stored != 0 or (length, line, column) != (20, expected_line, expected_column):
+            raise ValueError('selected Location record differs')
+        if address not in relocs:
             raise ValueError('selected Location record differs')
         path_va, rel_off, rel_raw = relocs[address]
         path_off, path = read_va(data, secs, path_va, length)
@@ -458,6 +753,11 @@ def location_rows(data, secs, relocs):
 
 
 def lea_target(data, secs, va, prefixes):
+    if type(prefixes) not in (list, tuple) or not prefixes:
+        raise ValueError('unexpected selected RIP-relative LEA')
+    for prefix in prefixes:
+        if type(prefix) is not bytes or len(prefix) != 3:
+            raise ValueError('unexpected selected RIP-relative LEA')
     off, raw = read_va(data, secs, va, 7)
     if raw[:3] not in prefixes:
         raise ValueError('unexpected selected RIP-relative LEA')
@@ -606,6 +906,24 @@ def make_joins(data, secs):
 
 
 def validate_selected_fde_overlap(fdes, selected_ids):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('invalid FDE interval')
+    identities = set()
+    for f in fdes:
+        if type(f) is not dict:
+            raise ValueError('invalid FDE interval')
+        _exact_int(f.get('start'), 'invalid FDE interval', 0)
+        _exact_int(f.get('end'), 'invalid FDE interval', 0)
+        _exact_int(f.get('fde'), 'invalid FDE interval', 0)
+        if f['end'] <= f['start'] or f['fde'] in identities:
+            raise ValueError('invalid FDE interval')
+        identities.add(f['fde'])
+    if type(selected_ids) not in (set, frozenset, list, tuple):
+        raise ValueError('selected FDE missing from interval set')
+    selected_ids = [_exact_int(i, 'selected FDE missing from interval set', 0) for i in selected_ids]
+    if len(set(selected_ids)) != len(selected_ids):
+        raise ValueError('selected FDE missing from interval set')
+    selected_ids = set(selected_ids)
     ordered = sorted((f['start'], f['end'], f['fde']) for f in fdes)
     maximum_earlier_end = -1
     found = set()
@@ -625,8 +943,22 @@ def validate_selected_fde_overlap(fdes, selected_ids):
 
 def collect(data):
     authenticate(data)
+    data = _evidence(data)
+    function_specs = _function_specs()
+    window_specs = _window_specs()
+    transfer_specs = _transfer_specs()
+    literal_specs = _literal_specs()
+    location_specs = _location_specs()
+    anchor_slots = _anchor_slots()
     secs, entries = unwind_index(data)
+    secs = _sections(secs)
+    if type(entries) not in (list, tuple):
+        raise ValueError('unwind index entry is malformed')
+    entries = [_index_entry(entry) for entry in entries]
     _, all_fdes = eh_frame_records(data, secs)
+    if type(all_fdes) not in (list, tuple):
+        raise ValueError('FDE record is malformed')
+    all_fdes = [_full_fde_row(f) for f in all_fdes]
     by_fde = {f['fde']: f for f in all_fdes}
     if len(by_fde) != len(all_fdes):
         raise ValueError('duplicate FDE addresses')
@@ -634,7 +966,7 @@ def collect(data):
     if len(idx_by_start) != len(entries):
         raise ValueError('duplicate unwind starts')
     selected = {}
-    for role, start, expected_end in FUNCTIONS:
+    for role, start, expected_end in function_specs:
         entry = idx_by_start.get(start)
         f = by_fde.get(entry['fde']) if entry else None
         if f is None or f['start'] != start or f['end'] != expected_end:
@@ -655,7 +987,7 @@ def collect(data):
                               hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
                               entry['index'], hashlib.sha256(body).hexdigest()])
     window_rows = []
-    for label, begin, end, ownership, expected in WINDOWS:
+    for label, begin, end, ownership, expected in window_specs:
         off, raw = read_va(data, secs, begin, end - begin)
         check_window(raw, expected)
         if ownership == 'new' and not any(s <= begin and end <= f['end'] for s, (_, f, _, _) in selected.items()):
@@ -664,20 +996,20 @@ def collect(data):
             raise ValueError('invalid window ownership')
         window_rows.append([label, ownership, hex(begin), hex(end), hex(off), len(raw), expected, raw.hex()])
     edge_rows, decoded_edges = [], []
-    for label, site in TRANSFERS:
+    for label, site in transfer_specs:
         _, raw = read_va(data, secs, site, 6)
         kind, length, target = decode_transfer(site, raw)
-        covers = [w for w in WINDOWS if w[1] <= site and site + length <= w[2]]
+        covers = [w for w in window_specs if w[1] <= site and site + length <= w[2]]
         if not covers:
             raise ValueError('selected transfer not in a pinned window: ' + label)
         ownership = 'new' if any(w[3] == 'new' for w in covers) else 'context'
         off, insn = read_va(data, secs, site, length)
         edge_rows.append([label, ownership, hex(site), hex(off), insn.hex(), kind, hex(target)])
         decoded_edges.append((label, site, length, kind, ownership))
-    needed = set(ANCHOR_SLOTS) | {loc[1] for loc in LOCATIONS}
+    needed = set(anchor_slots) | {loc[1] for loc in location_specs}
     relocs = relative_relocations(data, unique_section(secs, '.rela.dyn', 4), needed)
     reloc_rows = []
-    for slot, expected in sorted(ANCHOR_SLOTS.items()):
+    for slot, expected in sorted(anchor_slots.items()):
         addend, off, raw = relocs[slot]
         if addend != expected:
             raise ValueError('selected boundary relocation differs')
@@ -696,7 +1028,7 @@ def collect(data):
             raise ValueError('Location reference target differs')
         refs.append([label, hex(va), hex(off), raw.hex(), hex(target)])
     literal_rows = []
-    for label, va, size, reference in LITERALS:
+    for label, va, size, reference in literal_specs:
         ref_off, ref_raw, ref_target = lea_target(data, secs, reference,
                                                   tuple(bytes.fromhex(x) for x in ('488d05', '488d15', '488d35')))
         if ref_target != va:
@@ -742,9 +1074,9 @@ def collect(data):
     summary = {
         'artifact_sha256': TARGET_SHA, 'release': 115,
         'coordinate_system': 'linked ELF virtual addresses before load bias; ends exclusive',
-        'selected_fdes': len(function_rows), 'new_windows': sum(w[3] == 'new' for w in WINDOWS),
-        'context_windows': sum(w[3] == 'context' for w in WINDOWS), 'selected_transfers': len(edge_rows),
-        'locations': len(LOCATIONS), 'location_references': len(refs), 'boundary_relocations': len(reloc_rows),
+        'selected_fdes': len(function_rows), 'new_windows': sum(w[3] == 'new' for w in window_specs),
+        'context_windows': sum(w[3] == 'context' for w in window_specs), 'selected_transfers': len(edge_rows),
+        'locations': len(location_specs), 'location_references': len(refs), 'boundary_relocations': len(reloc_rows),
         'literals': len(literal_rows), 'lsda_rows': len(lsda_rows), 'selected_callsite_links': len(links),
         'generated_evidence_files': len(output) + 1,
         'limitations': 'Selections are not a function census or coverage denominator; no node code is executed.',
@@ -755,7 +1087,8 @@ def collect(data):
 
 def verify_historical(data):
     authenticate(data, HISTORICAL_SHA)
-    secs = sections(data)
+    data = _evidence(data)
+    secs = _sections(sections(data))
     address = 0x56dfbf8
     _, raw = read_va(data, secs, address, 24)
     stored, length, line, col = struct.unpack('<QQII', raw)

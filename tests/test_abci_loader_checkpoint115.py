@@ -316,5 +316,128 @@ class CheckpointEvidenceTests(unittest.TestCase):
                     self.assertNotIn(term, content)
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused, not credited or leaked."""
+
+    SEC = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x100}
+
+    def test_section_records_are_exact(self):
+        data = bytes(range(256))
+        for secs in ([dict(self.SEC, address=4096.0)], [dict(self.SEC, flags=6.0)],
+                     [dict(self.SEC, type=1.0)], [dict(self.SEC, size=True)],
+                     [{k: v for k, v in self.SEC.items() if k != 'flags'}],
+                     [{k: v for k, v in self.SEC.items() if k != 'name'}]):
+            with self.subTest(secs=secs), self.assertRaises(ValueError):
+                probe.read_va(data, secs, 0x1010, 4)
+        with self.assertRaises(ValueError):
+            probe.read_va(list(data), [self.SEC], 0x1010, 4)
+        with self.assertRaises(ValueError):
+            probe.unique_section([self.SEC], '.text', 1.0)
+
+    def test_relocation_window_transfer_and_copy_records_are_exact(self):
+        row = struct.pack('<QQq', 0x10, 8, 0x100)
+        for sec, wanted in (({'offset': 0, 'size': 24.0}, {0x10}), ({'offset': 0.0, 'size': 24}, {0x10}),
+                            ({'offset': 0}, {0x10}), ({'offset': 0, 'size': 24}, {16.0})):
+            with self.subTest(sec=sec, wanted=wanted), self.assertRaises(ValueError):
+                probe.relative_relocations(row, sec, wanted)
+        with self.assertRaises(ValueError):
+            probe.check_window(list(b'abc'), probe.hashlib.sha256(b'abc').hexdigest())
+        for va, raw in ((256.0, bytes.fromhex('e8fbffffff')), (True, bytes.fromhex('75fe')),
+                        (-10, bytes.fromhex('75fe')), (0x100, list(bytes.fromhex('e8fbffffff')))):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                probe.decode_transfer(va, raw)
+        for args in ((12.0, 10, 30, 5, 3), (12, 10, 30, 5, True), ('12', 10, 30, 5, 3)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                probe.map_copy(*args)
+
+    def test_model_inputs_are_exact(self):
+        for value in (1, 'yes', []):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                probe.config_model(0, 7, value)
+        with self.assertRaises(ValueError):
+            probe.startup_model(1, 1, False, False, False)
+        with self.assertRaises(ValueError):
+            probe.startup_model(1, False, 'x', False, False)
+        with self.assertRaises(ValueError):
+            probe.compare_mask(list(range(32)), bytes(range(32)))
+        with self.assertRaises(ValueError):
+            probe.compare_mask('x' * 32, bytes(range(32)))
+        with self.assertRaises(ValueError):
+            probe.ascii_fold(list(b'ABC'))
+        with self.assertRaises(ValueError):
+            probe.route_model(b'x', 9.0, b'a.rmp')
+        with self.assertRaises(ValueError):
+            probe.route_model(b'x', 9, 'a.rmp')
+        with self.assertRaises(ValueError):
+            probe.route_model(list(b'x'), 9, b'a.rmp')
+
+    def test_lsda_and_callsite_records_are_exact(self):
+        data = bytes([0xff, 0xff, 1, 4, 0, 2, 1, 0])
+        sec = dict(name='.gcc_except_table', type=1, flags=2, address=0x1000, offset=0, size=len(data))
+        for fde in ({'start': 0x2000, 'end': 0x2010}, dict(start=0x2000, end=8208.0, lsda=0x1000),
+                    dict(start=8192.0, end=0x2010, lsda=0x1000), [0x2000, 0x2010, 0x1000]):
+            with self.subTest(fde=fde), self.assertRaises(ValueError):
+                probe.parse_lsda(data, [sec], fde)
+        with self.assertRaises(ValueError):
+            probe.parse_lsda(list(data), [sec], dict(start=0x2000, end=0x2010, lsda=0x1000))
+        rows = [(4, 0x2000, 0x2002, 0x2001, 0, bytes([0, 2, 1, 0]))]
+        for call in ((rows, 8192.0, 2), (rows, 0x2000, True), (rows, -5, 1),
+                     ([(4, 8192.0, 8194.0, 8193, 0, b'')], 0x2000, 2), ([(4, 0x2000)], 0x2000, 1)):
+            with self.subTest(call=call), self.assertRaises(ValueError):
+                probe.select_callsite(*call)
+
+    def test_writers_validate_shapes(self):
+        for headings, rows in (('ab', [['x', 1]]), (['a'], 'xy'), (['a'], [[1.5]]),
+                               (['a'], [[True]]), (['a', 'b'], [['x']]), (['a'], None)):
+            with self.subTest(headings=headings, rows=rows), self.assertRaises(ValueError):
+                probe.tsv(headings, rows)
+        for value in ({'a': 1.5}, {'a': float('nan')}, {1: 'x'}, {'a': {1, 2}}, {'a': (1, 2)}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                probe.json_bytes(value)
+
+    def test_operand_helpers_are_exact(self):
+        data = bytes(range(256))
+        with self.assertRaises(ValueError):
+            probe.checked_instruction(data, [self.SEC], 0x1000, bytearray([0, 1, 2]))
+        with self.assertRaises(ValueError):
+            probe.offset32(data, [self.SEC], 0x1000, bytes.fromhex('0001'), 0)
+        with self.assertRaises(ValueError):
+            probe.offset32(data, [self.SEC], 0x1000, '000102', -1)
+        with self.assertRaises(ValueError):
+            probe.offset32(data, [self.SEC], 0x1000, '0001', True)
+        with self.assertRaises(ValueError):
+            probe.offset32(data, [self.SEC], 0x1000, '', 0)
+        with self.assertRaises(ValueError):
+            probe.lea_target(data, [self.SEC], 0x1000, '488d05')
+        with self.assertRaises(ValueError):
+            probe.lea_target(data, [self.SEC], 0x1000, (bytearray.fromhex('488d05'),))
+
+    def test_overlap_and_location_records_are_exact(self):
+        for fdes, selected in (([dict(start=50.0, end=60, fde=3)], {3}),
+                               ([dict(start=50, end=50, fde=3)], {3}),
+                               ([dict(start=50, fde=3)], {3}),
+                               ([dict(start=50, end=60, fde=3), dict(start=70, end=80, fde=3)], {3}),
+                               ([dict(start=50, end=60, fde=3)], {3.0})):
+            with self.subTest(fdes=fdes, selected=selected), self.assertRaises(ValueError):
+                probe.validate_selected_fde_overlap(fdes, selected)
+        data = probe.TARGET.read_bytes()
+        secs = probe.sections(data)
+        with self.assertRaises(ValueError):
+            probe.location_rows(data, secs, {})
+
+    def test_collect_refuses_forged_index_and_spec_records(self):
+        data = probe.TARGET.read_bytes()
+        secs, entries = probe.unwind_index(data)
+        forged = [dict(entry) for entry in entries]
+        forged[0] = dict(forged[0], fde=float(forged[0]['fde']))
+        with mock.patch.object(probe, 'unwind_index', return_value=(secs, forged)):
+            with self.assertRaises(ValueError):
+                probe.collect(data)
+        duplicate = list(probe.WINDOWS) + [probe.WINDOWS[0]]
+        with mock.patch.object(probe, 'WINDOWS', duplicate):
+            with self.assertRaises(ValueError):
+                probe.collect(data)
+
+
 if __name__ == '__main__':
     unittest.main()
