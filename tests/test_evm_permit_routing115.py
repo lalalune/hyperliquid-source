@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -251,6 +252,28 @@ class PermitPathEvidenceTests(unittest.TestCase):
                                                   b'\x41\xff\x54\x24'), 0x28)
         with self.assertRaises(ValueError):
             evidence.indirect_offset(self.data, self.sections, 0x2e3913b, b'\xff\x50')
+
+
+
+class EvmPermitRouting115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_permit_routing115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.va_offset([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.digest(b'ab')[:8], 'fb8e20fc')
+        self.assertEqual(tool.tsv(['a'], [['b']]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
