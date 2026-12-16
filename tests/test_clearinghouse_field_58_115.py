@@ -1,4 +1,5 @@
 """Node #115 cls element +0x58 = Clearinghouse.meta.collateralToken. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,31 @@ class ClearinghouseField58Tests(unittest.TestCase):
     def test_matcher_immediate_rejected(self):
         # 'halted_a' -> 'halted_b'
         self._rejects(self._patch(0x445de8a + 9, b'b'))
+
+
+
+class ClearinghouseField58115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'clearinghouse_field_58_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.render(_D(a=1))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.bind('x')
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 
 
 if __name__ == '__main__':
