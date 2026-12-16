@@ -11,7 +11,9 @@ the closing payload bump are each exercised on structured list
 images built in a model memory.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -362,6 +364,34 @@ def main():
     check(alloc.next == HEAP, "empty range at end copies nothing")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class CowMoveHelper12840115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cow_move_helper_12840_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._exact(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool._rd64(_BA(16), 0)
+        with self.assertRaises(ValueError):
+            tool.list_copy_range(bytearray(64), 0, 0x18, 0x18, 0x18, 'a')
+        with self.assertRaises(ValueError):
+            tool.cow_move_helper(bytearray(0x100), 0, 0, 0, 'a')
+        self.assertEqual(tool._exact(1, 'x'), 1)
+        self.assertEqual(tool._rd64(bytearray(16), 0), 0)
+
 
 
 if __name__ == "__main__":
