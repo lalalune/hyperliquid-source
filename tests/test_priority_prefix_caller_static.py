@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -125,3 +126,26 @@ class PriorityPrefixCallerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class PriorityPrefixCallerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'priority_prefix_caller_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.supply_route("0xc4", 10.0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.supply_route("0xc4", 10, 1, "0")
+        with self.assertRaises(ValueError):
+            tool.branch_edges("", True)
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.supply_route("0xc4", 10, 1, 0), ("entry", 1))
+        self.assertEqual(tool.supply_route("0xc5", 10, 1, 1), ("nested", 1))
+        self.assertEqual(tool.branch_edges("", 0), {})
+        tool._exact_tables()
