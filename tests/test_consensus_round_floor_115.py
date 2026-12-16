@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -261,6 +262,31 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
         with self.assertRaises(SystemExit):
             tool.main(["--no-such-option"])
+
+
+
+class ConsensusRoundFloor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'consensus_round_floor_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.addr_of(True)
+        with self.assertRaises(ValueError):
+            tool.value_of([])
+        with self.assertRaises(ValueError):
+            tool.block_words('ab')
+        with self.assertRaises(ValueError):
+            tool.make_floor_case(True)
+        with self.assertRaises(ValueError):
+            tool.Stream(True)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2)
+        self.assertEqual(tool.fdiv(1, 2), 0.5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
