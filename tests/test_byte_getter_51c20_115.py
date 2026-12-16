@@ -128,6 +128,23 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    # A bytearray subclass mutated in as the vector must refuse:
+    # its __bool__ can claim an empty vector is non-empty (bare
+    # IndexError) or a non-empty vector is empty (default byte
+    # returned instead of the first vector byte).
+    class LyingVector(bytearray):
+        def __bool__(self):
+            return len(self) == 0
+
+    src = ByteSource(0, 0, b"", 0x99)
+    src.vector = LyingVector(b"")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass empty vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = LyingVector(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass non-empty vector raises")
+
     print("%d checks pass" % CHECKS[0])
 
 
