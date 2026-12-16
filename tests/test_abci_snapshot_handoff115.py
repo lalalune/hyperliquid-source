@@ -1,6 +1,7 @@
 """Negative controls for the selected static node-115 handoff extractor."""
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -291,6 +292,32 @@ class SyntheticNegativeControls(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaises(ValueError):
                     probe.owner_counter_step(*args)
+
+
+
+class AbciSnapshotHandoff115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_snapshot_handoff115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tag_number(True)
+        with self.assertRaises(ValueError):
+            tool.classify_old_word(True)
+        with self.assertRaises(ValueError):
+            tool.owner_counter_step(True, 2, 0, 1)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.tag_number(3), 1)
+        self.assertEqual(tool.classify_old_word(3), 'refcount')
+        self.assertEqual(tool.owner_counter_step(1, 2, 0, 1),
+                         ('div32', 0, 2, False))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
