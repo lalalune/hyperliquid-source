@@ -40,6 +40,8 @@ class Payload:
 
 def element_terms(payload):
     """The three terms of one payload, in the window's order."""
+    if type(payload) is not Payload:
+        raise ValueError("payload must be an exact Payload")
     return (_exact("slot_a50", payload.slot_a50)
             + _exact("slot_a58", payload.slot_a58)
             + _exact("direct", payload.direct)) & MASK
@@ -53,6 +55,10 @@ def aggregate(list1, list2, distinguished=None):
     and distinguished is None, the model raises: the window has no
     null guard there and would fault on the load instead.
     """
+    # Ordered lists of Payload: a dict would be summed as its
+    # keys and a tuple/str is not the documented container.
+    if type(list1) is not list or type(list2) is not list:
+        raise ValueError("list1/list2 must be exact lists")
     total = 0
     for payload in list1:
         total = (total + element_terms(payload)) & MASK
@@ -94,5 +100,7 @@ def threshold_check(limit38, seed30, field10, field28, base, total):
 
 def refresh(total, list2_nonempty):
     """The 0x5f13450 cache refresh: store the total and the flag."""
+    if type(list2_nonempty) is not bool:
+        raise ValueError("list2_nonempty must be an exact bool")
     return {"cached_total": _exact("total", total),
-            "list2_nonempty": bool(list2_nonempty)}
+            "list2_nonempty": list2_nonempty}
