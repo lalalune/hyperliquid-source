@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -175,6 +176,30 @@ class ForwardCalleeIndexUseStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+
+class ForwardCalleeIndexUseStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'forward_callee_index_use_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.require('ab', 'msg')
+        with self.assertRaises(ValueError):
+            tool.fwd1_verdict('ab', True)
+        with self.assertRaises(ValueError):
+            tool.base_reg(123)
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertTrue(tool.fwd1_verdict(True, True).startswith('durable:'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
