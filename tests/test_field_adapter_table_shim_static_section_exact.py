@@ -87,5 +87,32 @@ class FieldAdapterTableShimSectionExactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.read(DATA, 0x400000, 8)
 
+    def test_relocations_malformed_row_refused(self):
+        # A second RELA row with a non-int type hiding a
+        # duplicate slot, an SHT_REL row with a non-int type,
+        # and a row missing "type" must all refuse as
+        # ValueError instead of being skipped / KeyError.
+        dup = blob((0x2000, RELA),
+                   (0x3000, struct.pack('<QQq', 0x500000, 8, 0x402000)))
+        bad = sec('.rela.plt', '4', 2, 0x403000, 0x3000, 24)
+        self.use([sec(), bad])
+        with self.assertRaises(ValueError):
+            subject._relocations(dup)
+        self.use([sec(), sec('.rel.dyn', '9', 2, 0x403000, 0x3000, 16)])
+        with self.assertRaises(ValueError):
+            subject._relocations(DATA)
+        row = sec('.rela.plt', 4, 2, 0x403000, 0x3000, 24)
+        del row['type']
+        self.use([sec(), row])
+        with self.assertRaises(ValueError):
+            subject._relocations(dup)
+    def test_debug_relocation_sections_ignored(self):
+        # Non-alloc debug relocation sections bind no runtime
+        # slots, so they keep the census passing.
+        self.use([sec(), sec('.rel.debug_info', 9, 0, 0, 0x3000, 16)])
+        self.assertEqual(len(subject._relocations(DATA)), 1)
+        self.use([sec(), sec('.rela.debug_info', 4, 0, 0, 0x3000, 24)])
+        self.assertEqual(len(subject._relocations(DATA)), 1)
+
 if __name__ == '__main__':
     unittest.main()
