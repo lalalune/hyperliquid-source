@@ -85,14 +85,22 @@ def fallback_lookup(obj, query, index, callee):
         # Bool and int-subclass spellings never reach the callee
         # as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
+    if not callable(callee):
+        raise ValueError("callee is not callable: %r" % (callee,))
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
     if obj is None:
         raise ValueError("null object pointer")
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
     array = _ptr(obj["array_0xd10"], "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
+    if type(array) is not list:
+        # A str/dict/tuple spelling would index characters/keys
+        # as pointer entries; +0xd10 is a pointer array (list).
+        raise ValueError("array must be an exact list: %r" % (array,))
     # A masked -1 is the maximum qword: out of range, raising
     # IndexError from the list rather than wrapping to the end.
     entry = _ptr(array[index], "array entry")
