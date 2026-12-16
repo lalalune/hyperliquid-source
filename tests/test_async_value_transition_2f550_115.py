@@ -10,7 +10,9 @@ root:
 """
 
 import math
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -428,6 +430,33 @@ def main():
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
+
+
+
+class AsyncValueTransition2f550115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'async_value_transition_2f550_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Env(state=_S('x'))
+        with self.assertRaises(ValueError):
+            tool.transition(tool.Env(state=1), lambda *a: 1, None, _L())
+        with self.assertRaises(ValueError):
+            tool.transition(tool.Env(state=1), _S('h'), None, [])
+        with self.assertRaises(ValueError):
+            tool._read(3, 'x', True)
+        outcome = tool.transition(tool.Env(state=1), lambda *a: 1, True, [])
+        self.assertEqual(outcome[0], 'unwind')
+
 
 
 if __name__ == "__main__":
