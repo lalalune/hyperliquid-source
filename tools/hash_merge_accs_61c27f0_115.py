@@ -117,7 +117,10 @@ def merge_accs(acc, secret, start):
     length * PRIME64_1). Returns the body's rax: the
     avalanche of start plus the four lane-pair folds.
     """
-    if len(acc) != 8:
+    # Exact list/tuple only: a dict/set spelling of length 8
+    # would iterate its keys/members as the accumulators,
+    # silently folding values the caller never handed over.
+    if type(acc) not in (list, tuple) or len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
     if not isinstance(secret, (bytes, bytearray, memoryview)):
         raise ValueError("secret must be a bytes-like buffer")
