@@ -38,6 +38,13 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     arg2 is (obj[0x10] + 0x368) mod 2**64. Its return value is the
     dispatcher's return value.
     """
+    # The object record is read exactly: a dict subclass overriding
+    # __contains__/__getitem__ could fabricate field 0x10 its
+    # underlying mapping does not hold (and change it between the
+    # presence check and the post-scan read), so refuse it like a
+    # missing field, before the flag/scan reads.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
     # The flag register reads before the scan; obj+0x10 reads after
