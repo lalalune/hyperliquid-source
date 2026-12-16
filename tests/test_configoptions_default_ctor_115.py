@@ -273,4 +273,49 @@ except ValueError:
 else:
     check(False, "float registry ptr copy refused")
 
+
+# Exact trace/gate/offset shapes refuse before any side effect.
+for bad_gate in (("yes", False), (True, []), (1, 0)):
+    try:
+        m.bbtopen_gate(*bad_gate)
+    except ValueError:
+        check(True, "non-bool gate flag refused")
+    else:
+        check(False, "non-bool gate flag refused")
+cfg3 = m.ConfigOptions.default()
+cfg3.delimiter = 123
+try:
+    cfg3.destroy()
+except ValueError:
+    check(not cfg3.registry.cb.disposed
+          and not cfg3.registry.cb.destroyed,
+          "bad delimiter destroy refused before release")
+else:
+    check(False, "bad delimiter destroy refused")
+cfg4 = m.ConfigOptions.default()
+try:
+    cfg4.destroy(trace="x")
+except ValueError:
+    check(cfg4.registry.cb.use_count == 1
+          and not cfg4.registry.cb.disposed,
+          "bad trace destroy refused before release")
+else:
+    check(False, "bad trace destroy refused")
+before = cfg4.registry.cb.use_count
+try:
+    cfg4.copy(trace=())
+except ValueError:
+    check(cfg4.registry.cb.use_count == before,
+          "bad trace copy refused before bump")
+else:
+    check(False, "bad trace copy refused")
+class _Offset(str):
+    pass
+try:
+    cfg4.apply_override(_Offset("+0x03"), 0)
+except ValueError:
+    check(cfg4.flag3 == 1, "str-subclass offset refused, flag untouched")
+else:
+    check(False, "str-subclass offset refused")
+
 print("%d tests passed" % N)
