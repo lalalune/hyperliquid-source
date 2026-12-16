@@ -1,4 +1,5 @@
 """Node #115 engine value tag, height assert and 3.0 s gate. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -75,6 +76,29 @@ class EngineTagCounterTests(unittest.TestCase):
     def test_threshold_rejected(self):
         # 3.0 -> 3.5
         self._rejects(self._patch(packet.THRESHOLD + 6, b'\x0c'))
+
+
+
+class EngineTagCounter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'engine_tag_counter_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.location('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b'\x00' * 10, True)
+        with self.assertRaises(ValueError):
+            tool.bind(b'\x00' * 10, 'ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
