@@ -119,6 +119,12 @@ SIGN_BIT = 0x8000000000000000
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def _rd64(mem, addr):
     return int.from_bytes(mem[addr:addr + 8], "little")
 
@@ -127,6 +133,7 @@ def discriminant(tag):
     """The routine's effective discriminant for a tag word:
     the tag with its sign bit flipped when the tag is
     negative as a signed qword, else the constant 4."""
+    tag = _exact_qword(tag, "tag")
     if tag & SIGN_BIT:
         return tag ^ SIGN_BIT
     return 4
@@ -135,8 +142,8 @@ def discriminant(tag):
 def build_descriptor(out, value):
     """The 32-byte stack descriptor the routine passes to
     the wrap callee, as a tuple of four qwords."""
-    return (out & MASK64, DESCRIPTOR_THUNK, value & MASK64,
-            DESCRIPTOR_FN)
+    return (_exact_qword(out, "out"), DESCRIPTOR_THUNK,
+            _exact_qword(value, "value"), DESCRIPTOR_FN)
 
 
 def error_wrap(mem, out, value, env):
@@ -152,8 +159,19 @@ def error_wrap(mem, out, value, env):
     drop calls. If `env.wrap` throws, `env.cleanup(value)`
     runs and the exception propagates.
     """
+    # Model guards, refused before the wrap call: exact
+    # pointer spellings and a value whose 24 bytes lie inside
+    # mem. A negative/past-end value would otherwise slice to
+    # a short/empty tag read (tag 0, no drop) instead of
+    # naming the value the window dereferences.
+    if type(mem) not in (bytes, bytearray):
+        raise ValueError("mem must be an exact bytes/bytearray")
+    if type(value) is not int or value < 0 \
+            or value + 24 > len(mem):
+        raise ValueError("value must name 24 bytes inside mem")
+    descriptor = build_descriptor(out, value)
     try:
-        result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+        result = env.wrap(DESCRIPTOR_ID, descriptor)
     except Exception:
         env.cleanup(value)
         raise
