@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -178,3 +179,31 @@ class MapOwnerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class MapOwnerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'map_owner_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.initialise_handle(True)
+        with self.assertRaises(ValueError):
+            tool.insert_existing('ab')
+        with self.assertRaises(ValueError):
+            tool.phase2_probe_present(True)
+        with self.assertRaises(ValueError):
+            tool.drain_should_free('ab')
+        self.assertEqual(tool.initialise_handle(3),
+                         {'root': 0, 'height': 3, 'size': 0})
+        self.assertEqual(
+            tool.insert_into_empty({'root': 0, 'height': 0, 'size': 0},
+                                   0x5000),
+            {'root': 0x5000, 'height': 0, 'size': 1})
+        self.assertTrue(tool.phase2_probe_present(0))
+        self.assertFalse(tool.drain_should_free(0))
+        tool._exact_tables()
