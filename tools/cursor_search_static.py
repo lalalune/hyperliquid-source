@@ -493,7 +493,7 @@ def call_site_census(data, starts, by_start):
     its containing FDE (decoded once per distinct caller).
     """
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = only_text_section(data, secs)
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     text_va = text['address']
     targets = set(EXPECTED_SITES) | set(VARIANT_TARGETS)
@@ -606,28 +606,76 @@ def slot_reads(data, caller_decode):
     return report
 
 
+def _relocation_sections(data, rows):
+    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # a duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)]
+    for section in tables:
+        require(sum(s['name'] == section['name'] for s in rows) == 1,
+                f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        require(section['size'] % entry == 0
+                and 0 <= section['offset']
+                and section['offset'] + section['size'] <= len(data),
+                f"Malformed relocation section: {section['name']}")
+    return tables
+
+
 def rela_census(data):
-    """R_X86_64_RELATIVE entries of .rela.dyn: offset -> addend,
-    plus the inverse map addend -> [offsets]."""
-    relas = {}
-    for section in sections(data):
-        if section['name'] == '.rela.dyn':
-            blob = data[section['offset']:
-                        section['offset'] + section['size']]
-            for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from(
-                    '<QQq', blob, cursor)
-                if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
-                    relas[offset] = addend
+    """R_X86_64_RELATIVE entries of every relocation table:
+    offset -> addend, plus the inverse map addend -> [offsets]."""
+    rows = sections(data)
+    result = {}
+    seen = {}
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                require(kind != 8,
+                        'RELATIVE relocation in an SHT_REL table carries '
+                        'an implicit addend this reader cannot verify')
+                require(offset not in seen or seen[offset] != 8,
+                        f'Duplicate relocation for slot: {hx(offset)}')
+                seen.setdefault(offset, kind)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            require(kind != 8 or info >> 32 == 0,
+                    'RELATIVE relocation carries a symbol index')
+            require(offset not in seen
+                    or (kind != 8 and seen[offset] != 8),
+                    f'Duplicate relocation for slot: {hx(offset)}')
+            seen.setdefault(offset, kind)
+            if kind == 8:  # R_X86_64_RELATIVE
+                require(addend >= 0,
+                        'RELATIVE relocation has a negative addend')
+                result[offset] = addend
     by_addend = {}
-    for offset, addend in relas.items():
+    for offset, addend in result.items():
         by_addend.setdefault(addend, []).append(offset)
-    return relas, by_addend
+    return result, by_addend
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    require(len(rows) == 1,
+            f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    require(section['type'] == 1,  # SHT_PROGBITS
+            f".text has unexpected section type {section['type']}")
+    require(0 <= section['offset']
+            and section['offset'] + section['size'] <= len(data),
+            '.text extends past the end of the file')
+    return section
 
 
 def walk_census(data, starts, by_start):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = only_text_section(data, secs)
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     candidates = set()
     for va in raw_candidates(text_bytes, text['address']):
