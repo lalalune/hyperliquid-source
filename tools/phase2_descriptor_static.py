@@ -361,8 +361,32 @@ def read(data, va, n):
     return o, bytes(data[o:o + n])
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
 def relocations(data):
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = _exact_section(data, sections(data), '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     by_offset = {}
     for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
         by_offset.setdefault(a, []).append((i & 0xffffffff, i >> 32, v))
@@ -370,11 +394,24 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    ds = next(s for s in sections(data) if s['name'] == '.dynsym')
-    st = next(s for s in sections(data) if s['name'] == '.dynstr')
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
-    end = data.find(b'\0', st['offset'] + name_off)
-    return data[st['offset'] + name_off:end].decode('ascii')
+    secs = sections(data)
+    sym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    strs = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if type(index) is not int or index < 0 \
+            or (index + 1) * 24 > sym['size']:
+        raise ValueError(f'dynsym index {index!r} out of range')
+    name_off = struct.unpack_from(
+        '<I', data, sym['offset'] + index * 24)[0]
+    if name_off >= strs['size']:
+        raise ValueError(f'dynstr name offset {name_off} out of range')
+    begin = strs['offset'] + name_off
+    end = data.find(b'\0', begin, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('unterminated dynstr name')
+    try:
+        return data[begin:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not valid ASCII') from None
 
 
 def slot_bindings(data):
@@ -483,7 +520,7 @@ def branch_stream_identity(data):
 def direct_call_census(data):
     """One pass over .text: every E8 rel32 site for the traced
     targets, each attributed to its containing FDE."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     body = bytes(data[sec['offset']:sec['offset'] + sec['size']])
     base = sec['address']
     targets = {COLLECT: 'descriptor_stream_collect',
