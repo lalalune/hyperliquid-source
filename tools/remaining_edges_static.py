@@ -582,7 +582,7 @@ CALL_TARGETS = {
 
 
 def call_censuses(data):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = only_text_section(data, sections(data))
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     wanted = {v: k for k, v in CALL_TARGETS.items()}
@@ -615,17 +615,74 @@ def call_censuses(data):
     return hits
 
 
+def _relocation_sections(data, rows):
+    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # a duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
 def rela_entries(data):
     entries = {}
-    for section in sections(data):
-        if section['name'] != '.rela.dyn':
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in entries,
+                      f'Duplicate relocation for slot: {hex(offset)}')
             continue
-        blob = data[section['offset']:
-                    section['offset'] + section['size']]
-        for i in range(0, len(blob) - 23, 24):
-            off, info, addend = struct.unpack_from('<QQq', blob, i)
-            entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in entries,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            entries[offset] = (kind, info >> 32, addend)
     return entries
+
+
+def only_text_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.text']
+    check(len(rows) == 1,
+          f'Expected exactly one .text section, found {len(rows)}')
+    section = rows[0]
+    check(section['type'] == 1,  # SHT_PROGBITS
+          f".text has unexpected section type {section['type']}")
+    check(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.text extends past the end of the file')
+    return section
+
+def only_tdata_section(data, section_list):
+    rows = [s for s in section_list if s['name'] == '.tdata']
+    check(len(rows) == 1,
+          f'Expected exactly one .tdata section, found {len(rows)}')
+    section = rows[0]
+    check(section['type'] == 1,  # SHT_PROGBITS
+          f".tdata has unexpected section type {section['type']}")
+    check(0 <= section['offset']
+          and section['offset'] + section['size'] <= len(data),
+          '.tdata extends past the end of the file')
+    return section
 
 
 def relative_refs(data):
@@ -711,7 +768,7 @@ def tls_census(data):
     # The accessor's cell sits at fs:-0x1130; with the TLS
     # block occupying [tp-0x1180, tp) the cell anchor is
     # block offset 0x50, inside the file-backed template.
-    tdata = next(s for s in sections(data) if s['name'] == '.tdata')
+    tdata = only_tdata_section(data, sections(data))
     base = tdata['address']
     cell = {}
     for name, off in (('counter', 0x50), ('tag', 0x58),
