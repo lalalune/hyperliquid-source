@@ -1,4 +1,5 @@
 """Node #115 ExchangeMisc field i as Option<(u64, bool)>. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -68,6 +69,35 @@ class FieldIStopKindTests(unittest.TestCase):
 
     def test_builder_site_rejected(self):
         self._rejects(self._patch(0x548bfc9 + 8, b'\x01'))
+
+
+
+class FieldIStopKind115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'field_i_stop_kind_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.arms(_S('Some((h, true))'), 1)
+        with self.assertRaises(ValueError):
+            tool.arms('other', True)
+        with self.assertRaises(ValueError):
+            tool.render(_D({'a': 1}))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertTrue(tool.arms('Some((h, true))', 1))
+        self.assertTrue(tool.arms('other', 0))
+        self.assertIn(b'"a": 1', tool.render({'a': 1}))
+
 
 
 if __name__ == '__main__':
