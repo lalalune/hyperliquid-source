@@ -18,7 +18,9 @@ Run from the repository root:
 """
 
 import random
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -220,6 +222,29 @@ def test_native_width_exactness_2300():
               panic.message == UNWRAP_MESSAGE)
     else:
         raise AssertionError("mismatch with bool reference did not panic")
+
+
+
+class Pow10Scale01110115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'pow10_scale_01110_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, True, "x")
+        with self.assertRaises(ValueError):
+            tool.Panic(123, "f", 1, 2)
+        with self.assertRaises(ValueError):
+            tool.ScaleObject(7, 10000, "x")
+        with self.assertRaises(ValueError):
+            tool.pow10_scale_select("ab", 71234, 0)
+        self.assertEqual(tool.pow10_scale(12345), 1)
+        self.assertEqual(tool.divmod_10000(71234), (7, 1234))
+        self.assertEqual(tool.pow10_scale_select(tool.ScaleObject(7, 10000, lambda r: 6), 71234, 0), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
