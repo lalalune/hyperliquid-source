@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-010-node115-fallible-handlers"
@@ -70,3 +71,22 @@ class FallibleHandlers(unittest.TestCase):
         changed[5]["symbol"] = self.samples[68][3][5]["symbol"]
         with self.assertRaisesRegex(ValueError, "inconsistent symbol"):
             h.check(75, start, body, target, changed, sink, bindings)
+
+
+
+class ActionDispatchFallibleHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-fallible-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(True, True)
+        with self.assertRaises(ValueError):
+            tool.expected(None, True)
+        self.assertEqual(tool.expected(None, 0x123), [('4send17h', 4, 0x123)])
+
