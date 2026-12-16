@@ -100,12 +100,23 @@ def verify_vectors(text: str) -> int:
         "suffix_hex",
         "conditional_example_key_hex",
     }
-    if reader.fieldnames is None or set(reader.fieldnames) != required:
+    # The header must name each required column exactly once: a
+    # duplicated column keeps the set equal while DictReader silently
+    # keeps only the last copy's values, so a shadowed first column
+    # would never be verified.
+    if reader.fieldnames is None or len(reader.fieldnames) != len(required) \
+            or set(reader.fieldnames) != required:
         raise ValueError("wrong key-vector columns")
 
     names: set[str] = set()
     rows = 0
     for row in reader:
+        # A row wider than the header parks its extra fields under
+        # the None key, and a narrower row fills the missing fields
+        # with None; both are malformed vectors, not rows to verify
+        # partially (or crash on in _hex_bytes).
+        if None in row or any(row[name] is None for name in required):
+            raise ValueError("wrong key-vector row width")
         case = row["case"]
         if not case or case in names:
             raise ValueError("empty or duplicate key-vector case")
