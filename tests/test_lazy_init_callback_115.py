@@ -6,7 +6,9 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -187,6 +189,26 @@ def main():
         fn()
     print("ALL TESTS PASSED (%d tests)" % len(TESTS))
     return 0
+
+
+
+class LazyInitCallback115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'lazy_init_callback_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.callback('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.lazy_init('ab')
+        inner = {'first': 'obj', 'field20': 0, 'field18': 100}
+        holder = {'inner': inner, 'cb_arg': 30, 'flag10': 0}
+        tool.lazy_init(holder)
+        self.assertEqual((inner['field18'], holder['flag10']), (70, 1))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
