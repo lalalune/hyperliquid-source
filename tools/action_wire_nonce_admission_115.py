@@ -1188,8 +1188,43 @@ DEFAULT = dict(
 )
 
 
+def _exact_word(value, name, high):
+    if type(value) is not int or not 0 <= value <= high:
+        raise ValueError(f"{name} must be an exact word")
+    return value
+
+
+def _exact_keys(values, name):
+    if type(values) is not list:
+        raise ValueError(f"{name} must be a list")
+    for value in values:
+        _exact_word(value, name, M64X)
+    return values
+
+
+def _exact_secondary(sec):
+    if sec is None:
+        return None
+    if type(sec) is not tuple or not sec or sec[0] not in ("ring", "tree"):
+        raise ValueError("secondary must be a ring or tree record")
+    if sec[0] == "tree":
+        if len(sec) != 2:
+            raise ValueError("secondary tree must hold its keys")
+        _exact_keys(sec[1], "secondary key")
+    else:
+        if len(sec) != 4:
+            raise ValueError("secondary ring must hold keys, capacity and head")
+        _exact_keys(sec[1], "secondary key")
+        _exact_word(sec[2], "secondary capacity", M64X)
+        _exact_word(sec[3], "secondary head", M64X)
+    return sec
+
+
 def clock_ms(date, secs, nanos, o):
     """Millisecond clock the body derives from the packed date word and the two time words."""
+    _exact_word(date, "date", M32)
+    _exact_word(secs, "seconds", M32)
+    _exact_word(nanos, "nanoseconds", M32)
     year = (s32(date) >> 13) + o['year_off']
     ordinal = ((date >> 4) & 0x1FF) + o['ordinal_off']
     y1 = year - 1
@@ -1222,6 +1257,11 @@ def clock_ms(date, secs, nanos, o):
 
 def admit(ring, nonce, sec, date, secs, nanos, flag_a, flag_b, o=DEFAULT):
     """Return ((tag, word1, word2), fold_call) for a sorted ring (logical order) and the argument words."""
+    _exact_keys(ring, "ring nonce")
+    _exact_word(nonce, "nonce", M64X)
+    _exact_secondary(sec)
+    _exact_word(flag_a, "flag_a", 0xFF)
+    _exact_word(flag_b, "flag_b", 0xFF)
     cap_big = flag_a != 0
     if o['cap_swap']:
         cap_big = not cap_big
