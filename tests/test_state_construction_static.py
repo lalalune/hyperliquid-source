@@ -277,5 +277,50 @@ class StateConstructionStaticTest(unittest.TestCase):
             analyze(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import state_construction_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasList(list): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0x1000, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0x1000, 1.0),
+                     lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.relocations('x'),
+                     lambda: m.pin(LyingBytes(b'x'), 0, b'x', 'x'),
+                     lambda: m.pin(b'x', True, b'x', 'x'),
+                     lambda: m.pin(b'x', 0, LyingBytes(b'x'), 'x'),
+                     lambda: m.pin(b'x', 0, b'x', AliasStr('x')),
+                     lambda: m.call_target(b'x', True, 0x1000),
+                     lambda: m.call_target(b'x', 0, 0.0),
+                     lambda: m.slot_at(LyingBytes(b'x'), 0, 0x1000),
+                     lambda: m.body_of(b'x', AliasStr('ctor_bulk_a')),
+                     lambda: m.run_pins(b'x', 'ctor_bulk_a', AliasList([])),
+                     lambda: m.ctor_bulk_a_semantics(LyingBytes(b'x')),
+                     lambda: m.ctor_twin_a_semantics('x'),
+                     lambda: m.ctor_bulk_b_semantics(LyingBytes(b'x')),
+                     lambda: m.ctor_bulk_b_mode_semantics('x'),
+                     lambda: m.ctor_twin_b_semantics(LyingBytes(b'x')),
+                     lambda: m.helper_semantics(b'x', AliasStr('helper_a'), 0x1000),
+                     lambda: m.helper_semantics(b'x', 'helper_a', True),
+                     lambda: m.forwarding_semantics('x'),
+                     lambda: m.wrap_semantics(b'x', AliasStr('a'), 'b', 'c'),
+                     lambda: m.view_semantics(LyingBytes(b'x')),
+                     lambda: m.top_caller_semantics('x'),
+                     lambda: m.census(LyingBytes(b'x')),
+                     lambda: m.exports('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate(1, 'y'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.require(True, 'x')
+        m.pin(b'\x90\x90', 0, b'\x90', 'x')
+        self.assertEqual(m.call_target(b'\xe8\x01\x00\x00\x00', 0, 0x1000), 0x1006)
+        self.assertEqual(m.slot_at(b'\xff\x15\x01\x00\x00\x00', 0, 0x1000), 0x1007)
+
+
 if __name__ == '__main__':
     unittest.main()
