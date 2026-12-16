@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -487,6 +488,30 @@ class Facts(unittest.TestCase):
         s = fcd.scenario()
         self.assertEqual((s['fn'], s['key'], s['flag'], s['cap_none']), ('dist', 5, 0, True))
         self.assertEqual(fcd.scenario(key=9)['key'], 9)
+
+
+
+class FeesCreditDistribution115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fees_credit_distribution_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.signed(True, 8)
+        with self.assertRaises(ValueError):
+            tool.sat(True, 1)
+        with self.assertRaises(ValueError):
+            tool.addr_of(True)
+        with self.assertRaises(ValueError):
+            tool.path_tail(123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.signed(255, 8), -1)
+        self.assertEqual(tool.sat(1, 2), 3)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
