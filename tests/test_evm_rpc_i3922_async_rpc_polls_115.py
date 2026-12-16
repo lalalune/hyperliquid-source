@@ -1,6 +1,7 @@
 """Targeted verification tests for RE-011-i3922-async-rpc-polls (Refs #3922)."""
 
 from __future__ import annotations
+import os
 
 import hashlib
 import json
@@ -135,6 +136,33 @@ class TestEvmRpcI3922AsyncRpcPolls115(unittest.TestCase):
             self.assertGreaterEqual(evm_rpc["bytes"], 9844)
             self.assertEqual(evm_rpc["relocation_qualified_windows"], evm_rpc["windows"])
             self.assertIn(added, (0, 6))
+
+
+
+class EvmRpcI3922AsyncRpcPolls115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-011-i3922-async-rpc-polls', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256_bytes(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.check_no_overlaps(_L([]))
+        with self.assertRaises(ValueError):
+            tool._assert_first_party_symbol(_S('mybin__rpc_x'))
+        self.assertEqual(len(tool.sha256_bytes(b'x')), 64)
+
 
 
 if __name__ == "__main__":
