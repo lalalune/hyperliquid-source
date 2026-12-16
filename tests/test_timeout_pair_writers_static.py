@@ -215,5 +215,44 @@ class TimeoutPairWritersPacketTests(unittest.TestCase):
         self.assertEqual(self.records, expected)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = TOOL_MOD
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sections('x'),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0x1000, LyingBytes(b'x'), 1),
+                     lambda: m.read(0x1000, b'x', 1.0),
+                     lambda: m.body_record(b'x', True, 1, 'x', {}),
+                     lambda: m.body_record(b'x', 0, 1, AliasStr('x'), {}),
+                     lambda: m.body_record(b'x', 0, 1, 'x', AliasDict({})),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.pinned_bodies('x'),
+                     lambda: m.exports(AliasStr('io')),
+                     lambda: m.disasm_rows(True, 1),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m.dynsym_names('x'),
+                     lambda: m.resolve_slots(LyingBytes(b'x')),
+                     lambda: m.body_start_of(AliasDict({}), 0x1000),
+                     lambda: m.body_start_of({}, True),
+                     lambda: m.rel32_census(b'x', AliasDict({}), {}),
+                     lambda: m.rela_refs(b'x', AliasDict({})),
+                     lambda: m.stored_ptr_refs(LyingBytes(b'x'), {}),
+                     lambda: m.locations_record('x'),
+                     lambda: m.movabs_sites(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(AliasDict({}))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m.body_start_of({0x1000: 0x2000}, 0x1500), 0x1000)
+
+
 if __name__ == '__main__':
     unittest.main()
