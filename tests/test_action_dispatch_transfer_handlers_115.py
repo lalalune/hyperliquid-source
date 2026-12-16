@@ -1,4 +1,5 @@
 """RE-010. Admission collector and local exchange transfer controls."""
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -93,3 +94,32 @@ class TransferHandlers(unittest.TestCase):
             changed[addr-start+ins.size-1] ^= 1
             with self.assertRaisesRegex(ValueError, "non-relocation difference"):
                 h.check("vector", changed, target, fields, self.bindings.copy())
+
+
+
+class ActionDispatchTransferHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-transfer-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(_S('set'))
+        with self.assertRaises(ValueError):
+            tool.check_sites(True, _B(b'\xc3'), _D({}))
+        with self.assertRaises(ValueError):
+            tool.compile_keys(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(len(tool.expected('set')), 7)
+
