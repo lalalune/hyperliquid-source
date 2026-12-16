@@ -14,6 +14,7 @@ engine check (a real WAL file through the model).
 
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -358,6 +359,27 @@ class LiveCheckTests(unittest.TestCase):
     def test_live_engine_check(self):
         self.assertEqual(m.live_engine_check(),
                          (True, True, True, True, True, True))
+
+
+
+class FragmentBufferedReaderReadRecord115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fragment_buffered_reader_read_record115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.crc32c_mask(True)
+        with self.assertRaises(ValueError):
+            tool.crc32c_value('ab')
+        with self.assertRaises(ValueError):
+            tool._check_append_capacity(True, 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.crc32c_mask(0), 2726488792)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
