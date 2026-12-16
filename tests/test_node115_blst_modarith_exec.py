@@ -1,6 +1,7 @@
 """Target-backed checks for the interpreter-driven blst modular-arithmetic packet."""
 from pathlib import Path
 import random
+import os
 import sys
 import tempfile
 import unittest
@@ -101,6 +102,38 @@ class Interpreter(unittest.TestCase):
             m.generate(tmp)
             for name in ('functions.tsv', 'sample-cases.tsv', 'executed-instructions.tsv', 'negative-controls.tsv', 'measure.json'):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
+
+
+
+class Node115BlstModarithExecExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_blst_modarith_exec.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.mask(True)
+        with self.assertRaises(ValueError):
+            tool.half(True, 7)
+        with self.assertRaises(ValueError):
+            tool.cneg(3, True, 7)
+        with self.assertRaises(ValueError):
+            tool.stage('div2', [7, [3]])
+        with self.assertRaises(ValueError):
+            tool.fmt_op(['r', 1])
+        with self.assertRaises(ValueError):
+            list(tool.sweep(object(), only='nope', count=1, collect=[]))
+        with self.assertRaises(ValueError):
+            tool.Cpu(object(), [])
+        self.assertEqual(tool.half(3, 7), 5)
+        self.assertEqual(tool.cneg(3, 1, 7, 'no-zero'), 4)
+        self.assertEqual(tool.fmt_ins((3, 'mov', (('r', 8), ('m', 6, None, 1, 0), 64))),
+                         'mov r8 [r6+0] 40')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
