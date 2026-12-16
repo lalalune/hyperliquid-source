@@ -1,3 +1,5 @@
+import os
+import unittest
 """Target-bound write progress, not socket or scheduler execution."""
 import hashlib,importlib.util,json,os,sys,tempfile,unittest
 from pathlib import Path
@@ -54,3 +56,29 @@ class WriteProgressTests(unittest.TestCase):
         for row in r['compiled_source_controls']+r['native_operand_controls']:
             self.assertTrue(row['rejected']);self.assertNotEqual(row['expected'],row['changed'])
 if __name__=='__main__':unittest.main()
+
+
+
+class TcpWriteProgress115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tcp_write_progress115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 123)
+        with self.assertRaises(ValueError):
+            tool.native_record('ab')
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.NativeStep('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.evaluate(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.verify(123, 456)
+        self.assertEqual(tool.require(True, 'x'), None)
+        self.assertEqual(next(iter(tool.corpus())), (0, 0, 0, 0, 0))
+        tool._exact_tables()
