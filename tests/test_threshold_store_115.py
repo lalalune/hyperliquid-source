@@ -6,6 +6,7 @@ Runs under pytest when available, and under plain python3 via the
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -299,6 +300,33 @@ def test_native_width_exactness_2300():
     obj["coll_heap_capacity"] = (1 << 64) + 1  # mutated post-construction
     recompute(obj)
     assert obj["coll_heap_capacity"] == 1
+
+
+
+class ThresholdStore115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'threshold_store_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, True, 123)
+        with self.assertRaises(ValueError):
+            tool.make_obj(coll_inline='ab', scan_heap='cd')
+        with self.assertRaises(ValueError):
+            tool.collection('ab')
+        with self.assertRaises(ValueError):
+            tool._append_record('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.recompute('ab')
+        with self.assertRaises(ValueError):
+            tool.set_threshold('ab', 1)
+        obj = tool.make_obj(scan_inline=[(0, tool.make_element(0, 5))], scan_extra=1)
+        tool.set_threshold(obj, 3)
+        self.assertEqual(obj['f28'], 5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
