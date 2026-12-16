@@ -168,3 +168,14 @@ def test_options_base_byte_unread_off_the_unknown_arm():
         "custom_opt=zzz", TYPE_INFO,
         options_base_first_byte=True, overflow=overflow)
     assert st.ok and ov == {"custom_opt": "zzz"}
+
+
+def test_empty_key_after_separator_whitespace():
+    for text in ("a=1; =2", "a=1;\t=2", "{a=1; =2}"):
+        st, entries = parse_kv_text(text)
+        assert st.code == INVALID_ARGUMENT, text
+        assert st.message == "Empty key found", text
+        assert entries == {}, text
+    st, applied, ov, destroyed = parse_then_apply(
+        "max_open_files=1; =2", TYPE_INFO)
+    assert st.code == INVALID_ARGUMENT and applied == {}
