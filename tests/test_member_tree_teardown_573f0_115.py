@@ -3,7 +3,9 @@
 Plain test_* functions so they run under pytest and by direct
 invocation (pytest is not installed on this VM).
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -158,3 +160,24 @@ def test_exact_node_shapes_and_revisits_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class MemberTreeTeardown573f0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'member_tree_teardown_573f0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool._idiom(True)
+        with self.assertRaises(ValueError):
+            tool.teardown(1, 'ab')
+        ops = tool.teardown(1, {1: {'next': None, 'child': None,
+                                    'string': ('x', None)}})
+        self.assertEqual(ops[-1], ('free_node', 1, tool.NODE_SIZE))
+        tool._exact_tables()
