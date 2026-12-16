@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -101,3 +102,28 @@ class CacheSuffixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class CacheSuffixStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cache_suffix_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.matches_selector(_D(length=10, prefix=b'abci_sta', tail_xor=0x6574), b'abci_state')
+        with self.assertRaises(ValueError):
+            tool.matches_selector({'length': 10, 'prefix': b'abci_sta', 'tail_xor': 0x6574}, _B(b'abci_state'))
+        with self.assertRaises(ValueError):
+            tool.read(b'x' * 10, True, 1)
+        self.assertTrue(tool.matches_selector({'length': 10, 'prefix': b'abci_sta', 'tail_xor': 0x6574}, b'abci_state'))
+
