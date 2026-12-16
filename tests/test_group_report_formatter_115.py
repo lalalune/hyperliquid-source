@@ -221,6 +221,23 @@ def test_native_width_exactness():
             raise AssertionError("bool native field not refused: %r" % (over,))
 
 
+def test_double_operands_outside_double_range_refused():
+    # af8/max_score are double fields: an exact int past the double
+    # range has no double spelling and refuses with ValueError, not
+    # float()'s bare OverflowError. In-range int spellings still work.
+    for over in ({"af8": 10 ** 400}, {"af8": -(10 ** 400)},
+                 {"max_score": 10 ** 400}):
+        try:
+            format_group_report(_obj(**over), [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out-of-range double accepted: %r"
+                                 % (over,))
+    assert "max score 2.00" in format_group_report(
+        _obj(count=0, af8=2, max_score=2), [])
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
