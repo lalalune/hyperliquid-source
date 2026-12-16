@@ -54,5 +54,28 @@ class TestConsensusClosure115(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
 
+
+class ConsensusClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-consensus-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.slice_va(_B(b'abcd'), _L([0, 0, 4]), True, 2)
+        self.assertEqual(tool.slice_va(b'abcd', (0, 0, 4), 0, 2), b'ab')
+
+
+
 if __name__ == "__main__":
     unittest.main()
