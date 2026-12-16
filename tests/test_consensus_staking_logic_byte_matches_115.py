@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -61,6 +62,36 @@ class TestConsensusStakingLogicByteMatches115(unittest.TestCase):
         )
         self.assertIn("PASS: 14/14 relocation-qualified", proc.stdout)
         self.assertIn("4/4 negative controls rejected", proc.stdout)
+
+
+
+class ConsensusStakingLogicByteMatches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-consensus-staking-logic-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256_bytes(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool._parse_int(True)
+        with self.assertRaises(ValueError):
+            tool.check_disjointness(_L([]))
+        with self.assertRaises(ValueError):
+            tool.compile_units(_S('/nonexistent'))
+        self.assertEqual(tool._parse_int('0x10'), 16)
+        self.assertEqual(len(tool.sha256_bytes(b'x')), 64)
+
 
 
 if __name__ == "__main__":
