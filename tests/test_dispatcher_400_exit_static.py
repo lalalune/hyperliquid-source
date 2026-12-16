@@ -222,5 +222,54 @@ class AuthenticatedDispatcher400ExitTest(unittest.TestCase):
             disp400.analyse(changed)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "flags": 6,
+               "address": 0x1000, "offset": 0, "size": 4}
+        insn = disp400.Insn(0x1000, b"\xeb\x00", "jmp 1002 <x>")
+        bad = disp400.Insn(True, b"x", "ret")
+        for make in (lambda: disp400.hx(True),
+                     lambda: disp400.sections(LyingBytes(b"x")),
+                     lambda: disp400.va_to_offset(AliasList([sec]), 0x1000),
+                     lambda: disp400.va_to_offset([AliasDict(sec)], 0x1000),
+                     lambda: disp400.va_to_offset([dict(sec, size=True)], 0x1000),
+                     lambda: disp400.va_to_offset([sec], True),
+                     lambda: disp400.va_to_offset([sec], 0x1000, True),
+                     lambda: disp400.split_operands(AliasStr("rax")),
+                     lambda: disp400.parse_memory(AliasStr("[rax]")),
+                     lambda: disp400.parse_operand(AliasStr("rax")),
+                     lambda: disp400.base_mnemonic(AliasStr("vmovdqa")),
+                     lambda: disp400.body_sha256(LyingBytes(b"x"), [sec], 0x1000, 0x1001),
+                     lambda: disp400.branch_target(object()),
+                     lambda: disp400.branch_target(bad),
+                     lambda: disp400.rip_refs(b"x", [sec], AliasList([insn])),
+                     lambda: disp400.dispatcher_analysis(AliasList([])),
+                     lambda: disp400.direct_transfer_census(b"x", [sec], "s", [(1, True)], 0x1000),
+                     lambda: disp400.direct_transfer_census(b"x", [sec], "s", [[1, 2]], 0x1000),
+                     lambda: disp400.analyse(LyingBytes(b"x")),
+                     lambda: disp400.authenticate(LyingBytes(b"x")),
+                     lambda: disp400.shx(True),
+                     lambda: disp400.loop_census([], True, 1),
+                     lambda: disp400.epilogue_contract([], True),
+                     lambda: disp400.stack_summary([], True, 1),
+                     lambda: disp400.trace_form_contract(b"x", [sec], [], [1, 2], "s", 0, 1, 2, 3, 4, 5, {}),
+                     lambda: disp400.trace_form_contract(b"x", [sec], [], (1, 2), AliasStr("s"), 0, 1, 2, 3, 4, 5, {}),
+                     lambda: disp400.trace_form_contract(b"x", [sec], [], (1, 2), "s", True, 1, 2, 3, 4, 5, {}),
+                     lambda: disp400.trace_form_contract(b"x", [sec], [], (1, 2), "s", 0, 1, 2, 3, 4, 5, AliasDict({})),
+                     lambda: disp400.trace_form_contract(b"x", [sec], [], (1, 2), "s", 0, 1, 2, 3, 4, 5, {"paddd": True})):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(disp400.va_to_offset([sec], 0x1001, 2), 1)
+        self.assertEqual(disp400.split_operands("rax,[rbx+0x8]"), ["rax", "[rbx+0x8]"])
+        self.assertEqual(disp400.base_mnemonic("vmovdqa"), "movdqa")
+        self.assertEqual(disp400.branch_target(insn), 0x1002)
+        self.assertEqual(disp400.shx(-0x80), "-0x80")
+        self.assertEqual(disp400.loop_census([], 0, 1)[0], [])
+        self.assertEqual(disp400.stack_summary([], 0, 1)["accesses"], 0)
+
 if __name__ == "__main__":
     unittest.main()
