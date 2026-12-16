@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -178,6 +179,37 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'pinned node115'):
             generate(wrong, output)
         self.assertFalse(output.exists())
+
+
+
+class U32VarintReaderStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u32_varint_reader_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.fast_marker_outcome(True)
+        with self.assertRaises(ValueError):
+            tool.slow_outcome(253, True)
+        with self.assertRaises(ValueError):
+            tool.pin('abcdef', 0, b'cd', 'm')
+        with self.assertRaises(ValueError):
+            tool.pin(b'abcdef', True, b'cd', 'm')
+        with self.assertRaises(ValueError):
+            tool.read(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertIsNone(tool.require(True, 'x'))
+        self.assertEqual(tool.fast_marker_outcome(250)['consumed'], 1)
+        self.assertEqual(tool.slow_outcome(252, 0)['outcome'], 'need')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
