@@ -103,15 +103,40 @@ def try_read(data, va, size):
 
 def relative_relocations(data):
     rel = {}
+    seen = {}
+    names = set()
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if sec['name'] in names:
+            raise ValueError(f"duplicate relocation section {sec['name']}")
+        names.add(sec['name'])
+        if sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} extends past the end of the file")
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
-            if info & 0xffffffff == 8:
+            kind = info & 0xffffffff
+            if kind == 8 and info >> 32:
+                raise ValueError('RELATIVE relocation carries a symbol index')
+            if va in seen and (kind == 8 or seen[va] == 8):
+                raise ValueError(f'duplicate relocation for slot {va:#x}')
+            seen.setdefault(va, kind)
+            if kind == 8:
                 rel[va] = addend
     return rel
+
+
+def only_text_section(data):
+    rows = [s for s in sections(data) if s['name'] == '.text']
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one .text section, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != 1:  # SHT_PROGBITS
+        raise ValueError(f".text has unexpected section type {sec['type']}")
+    if sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.text extends past the end of the file')
+    return sec
 
 
 def branch_target(data, va):
@@ -125,7 +150,7 @@ def branch_target(data, va):
 
 def dispatch_census(data):
     """Every `add/sub r32, -0x44|0x44` followed within 12 bytes by `cmp r32, 0x31`."""
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = only_text_section(data)
     code = data[sec['offset']:sec['offset'] + sec['size']]
     found = []
     for m in re.finditer(rb'\x04\xbc|\x2c\x44|\x80[\xc0-\xc7]\xbc|\x80[\xe8-\xef]\x44'
