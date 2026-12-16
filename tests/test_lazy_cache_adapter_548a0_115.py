@@ -290,3 +290,53 @@ def test_native_width_exactness():
     out = Out("o")
     adapter(out, holder, [1, 2, 3], [True], None, [])
     assert out.writes[0x00] == ("dword", 11)
+
+
+def test_non_callable_hooks_refused_before_slot_mutation():
+    for kwargs in ({"notifier": 1}, {"allocate": 1}):
+        holder = _fresh_holder()
+        y = [7]
+        events = []
+        try:
+            adapter(Out("o"), holder, _x(), y,
+                    kwargs.get("notifier"), events,
+                    allocate=kwargs.get("allocate"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable hook accepted: %r" % kwargs)
+        # Nothing copied, published, or consumed.
+        assert bytes(holder.cache.key) == bytes(25)
+        assert holder.cache.record is None
+        assert holder.cache.present == 0
+        assert y == [7]
+
+
+def test_tuple_y_and_tuple_events_refused_without_side_effects():
+    holder = _fresh_holder()
+    try:
+        adapter(Out("o"), holder, _x(), (7,), None, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple Y accepted")
+    assert holder.cache.record is None and holder.cache.present == 0
+    y = [7]
+    try:
+        build_record(1, _x(), y, ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple events accepted")
+    assert y == [7]
+    # Cached arm: tuple events refused before out is written.
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    out = Out("o")
+    try:
+        adapter(out, holder, _x(), [7], None, ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple events accepted on cached arm")
+    assert out.writes == {}
