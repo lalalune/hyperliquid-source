@@ -9,7 +9,9 @@ Runs under plain python3 (pytest is not installed on this VM):
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -200,6 +202,29 @@ def main():
         test()
     print("%d tests passed" % len(tests))
     return 0
+
+
+
+class AggregateSumGetter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'aggregate_sum_getter_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact_int(5, True)
+        with self.assertRaises(ValueError):
+            tool._exact_shape({}, dict, True)
+        with self.assertRaises(ValueError):
+            tool._exact_shape({}, 'dict', 'x')
+        self.assertEqual(tool.aggregate_sum({'count': 1, 'groups': [[5, 7]]}), 12)
+        out = [None]
+        self.assertEqual(tool.aggregate_sum_getter(
+            {'field788': {'field30': {'count': 1, 'groups': [[5]]}}}, out), 1)
+        self.assertEqual(out, [5])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
