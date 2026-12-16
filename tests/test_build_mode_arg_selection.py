@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -154,6 +155,28 @@ class BuildModeArgSelectionTest(unittest.TestCase):
         # One byte of the "run-client" literal breaks the literal
         # decode.
         self._mutated_analyze(0x467729, 0x01)
+
+
+
+class BuildModeArgSelectionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'build_mode_arg_selection.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.build_mode_value('ab')
+        with self.assertRaises(ValueError):
+            tool.frames('ab')
+        with self.assertRaises(ValueError):
+            tool.objdump_body(True, 2)
+        with self.assertRaises(ValueError):
+            tool.extent_of([(0, 10)], True)
+        self.assertEqual(tool.build_mode_value(['/opt/hl/cham/release']), 'release')
+        self.assertEqual(tool.extent_of([(0, 10)], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
