@@ -10,7 +10,9 @@ import hashlib
 import json
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -169,3 +171,32 @@ def test_bodies_match_census():
     for start, path in packet_hexes.items():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == \
             records[start]["target_body_sha256"]
+
+
+
+class Crc32cExtendCombine115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'crc32c_extend_combine115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._exact(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool._bytes_like(_B(b'abc'), 'data')
+        with self.assertRaises(ValueError):
+            tool.extend(0, _B(b'abc'))
+        with self.assertRaises(ValueError):
+            tool.extend_bitref(0, _B(b'abc'))
+        self.assertEqual(tool._exact(1, 'x'), 1)
+        self.assertEqual(tool.extend(0, b'abc'), tool.extend_bitref(0, b'abc'))
+        self.assertEqual(tool.combine(0, 0, 0), 0)
+
