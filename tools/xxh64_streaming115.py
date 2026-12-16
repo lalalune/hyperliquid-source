@@ -333,7 +333,15 @@ class XXH64StreamingState:
             # 0x61db1d4..0x61db1d7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
-        data = bytes(data)
+        # bytes(data) would invent input: bytes(5) is five NUL bytes
+        # and bytes([65]) is b'A'. Only bytes-like input is fed.
+        try:
+            view = memoryview(data)
+        except TypeError:
+            raise TypeError('update data must be bytes-like') from None
+        if view.ndim != 1 or view.format not in (None, 'B', 'b', 'c'):
+            raise TypeError('update data must be bytes-like')
+        data = view.tobytes()
         n = len(data)
         if n == 0:
             # The binary routes a zero length through the small-copy
