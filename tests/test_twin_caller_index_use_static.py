@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -187,6 +188,38 @@ class TwinCallerIndexUseStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+
+class TwinCallerIndexUseStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'twin_caller_index_use_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.base_reg(123)
+        with self.assertRaises(ValueError):
+            tool.flow_verdict(True, 1.5, 'ab')
+        with self.assertRaises(ValueError):
+            tool.caller_scan('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.base_reg('rax'), 'rax')
+        self.assertTrue(tool.flow_verdict(2, [], True).startswith(
+            'insert-path-local'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
