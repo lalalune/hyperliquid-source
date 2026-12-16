@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -171,3 +172,32 @@ class FlagGroupFormatTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class FlagGroupFormatStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'flag_group_format_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.scan_capacity(10, 1)
+        with self.assertRaises(ValueError):
+            tool.rdx_path(True)
+        with self.assertRaises(ValueError):
+            tool.scan_template(_BA(b'\x00'))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.scan_capacity(10, True), 0)
+        self.assertEqual(tool.rdx_path(3), ('inline_length', 1))
+        self.assertEqual(tool.scan_template(b'\x00'), (0, False, 1))
+
