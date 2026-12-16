@@ -246,6 +246,37 @@ def test_fields_and_returns_are_exact_integers():
     assert len(obj["list2"]) == 1 and obj["size"] == 1
 
 
+def test_transfer_refuses_malformed_store_shapes_before_stores():
+    # The append target and subtraction target are plain
+    # lists: a str/tuple/dict spelling must refuse before
+    # the aggregate call and before any store, not leave a
+    # half-transferred payload behind.
+    for bad_inline, bad_target in (("x", [100]), ((), [100]),
+                                   ([], (100,)), ([], {0: 100}),
+                                   ([], [100, 200])):
+        payload = make_payload(1)
+        coll = {"count": 0, "inline": bad_inline, "vector": []}
+        calls = []
+        try:
+            transfer(bad_target, coll, payload,
+                     lambda p: calls.append(p) or 9)
+            raise AssertionError("malformed store shape accepted")
+        except ValueError:
+            pass
+        assert payload["refcount"] == 1
+        assert coll["count"] == 0
+        assert calls == []
+    # Overflow arm: the vector spelling is checked the same way.
+    payload = make_payload(1)
+    coll = {"count": 8, "inline": [], "vector": "x"}
+    try:
+        transfer([100], coll, payload, lambda p: 9)
+        raise AssertionError("malformed vector accepted")
+    except ValueError:
+        pass
+    assert payload["refcount"] == 1 and coll["count"] == 8
+
+
 def test_packet_records_match_windows():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
