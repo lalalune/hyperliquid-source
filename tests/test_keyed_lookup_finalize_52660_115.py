@@ -11,7 +11,9 @@ from the repository root:
     python3 tests/test_keyed_lookup_finalize_52660_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -272,6 +274,28 @@ def main():
     test_comparisons_at_qword_width()
     test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
+
+
+
+class KeyedLookupFinalize52660115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'keyed_lookup_finalize_52660_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        node = tool.Node(tool.Key(tool.TreeNode(10, None, tool.TreeNode(20))))
+        hooks = tool.RecordingHooks()
+        with self.assertRaises(ValueError):
+            tool.lookup_52660(node.key, 5, 20, node, hooks, out1_present=1)
+        with self.assertRaises(ValueError):
+            tool.finalize_6c680('ab', 1, 2, hooks)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        self.assertEqual(tool.finalize_6c680(node, 15, 25, hooks), 1)
+        self.assertEqual(node.fields[tool.FLAG_OFFSET], 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
