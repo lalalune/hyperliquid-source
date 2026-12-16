@@ -1,3 +1,4 @@
+import os
 """RE-010. Arm 89 guards, activation, scaling, and formatter corruption checks."""
 import importlib.util
 import json
@@ -74,3 +75,28 @@ class TrailingStop(unittest.TestCase):
             with self.assertRaises(ValueError):
                 h.oracle.probe(image, start, case)
             image.data[index+1] = 1
+
+
+
+class ActionDispatchTrailingStop115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-trailing-stop-handler', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.operands(_B(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            tool.build(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(tool.operands(b'\xc3', 0), {})
+
