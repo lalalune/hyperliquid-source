@@ -3,6 +3,7 @@ import itertools
 import json
 import random
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -178,6 +179,32 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(set(by_function), {"0x43099f0", "0x5c43c60"})
         self.assertIn("0x5c441e6", by_function["0x5c43c60"][3].split(","))
         self.assertIn("0x4309be1", by_function["0x43099f0"][3].split(","))
+
+
+
+class DecimalFromF64115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'decimal_from_f64_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.div10_round(True)
+        with self.assertRaises(ValueError):
+            tool.tag_name(True)
+        with self.assertRaises(ValueError):
+            tool.spec_kernel(True, 0, 0, 0, 0, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.kernel_case(True, 'x')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.tag_name(6), 'tag0x6')
+        self.assertEqual(tool.div10_round(25), 3)
+        self.assertEqual(tool.spec_kernel(5, 0, 0, 0, 0, 1, 1),
+                         (2147483648, 0, 5))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
