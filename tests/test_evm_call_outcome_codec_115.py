@@ -1,5 +1,6 @@
 import hashlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -304,6 +305,35 @@ class EvmCallOutcomeCodec115(unittest.TestCase):
                             codec.recon_envelope(1, 1, 64, 0, None))
         self.assertNotEqual(codec.wrong_raw_error('bytes', 'tagged', b'\xff', names),
                             codec.recon_visitor('bytes', 'tagged', b'\xff'))
+
+
+
+class EvmCallOutcomeCodec115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_call_outcome_codec_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.recon_classify(_BA(b'Ok'))
+        with self.assertRaises(ValueError):
+            tool.recon_envelope(0, True, 64, 0, None)
+        with self.assertRaises(ValueError):
+            tool.lossy(_BA(b'Ok'))
+        with self.assertRaises(ValueError):
+            tool.esc(_BA(b'\x01'))
+        self.assertEqual(tool.u64(5), 5)
+        self.assertEqual(tool.recon_classify(b'Ok'), 0)
+        self.assertEqual(tool.lossy(b'Ok'), (b'Ok', False))
+
 
 
 if __name__ == '__main__':
