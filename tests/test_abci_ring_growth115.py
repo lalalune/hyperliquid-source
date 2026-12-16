@@ -1,3 +1,4 @@
+import os
 """Static and synthetic controls for the node 115 ring growth packet."""
 
 import hashlib
@@ -440,6 +441,30 @@ class RingModelTests(unittest.TestCase):
                         expected_keys.append(key)
                         expected_keys.sort()
                     self.assertEqual(new_len, len(expected_keys))
+
+
+
+class AbciRingGrowth115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_ring_growth115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.check_window('ab', '6162')
+        with self.assertRaises(ValueError):
+            tool.tsv(123, [])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.capacity_after_growth(8), 16)
+        self.assertEqual(tool.branch_plan(8, 0, 8, 16)[0], 'contiguous')
+        self.assertEqual(tool.model_growth(8, 0, 8)['branch'], 'contiguous')
+        tool.check_window(b'ab', '6162')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
