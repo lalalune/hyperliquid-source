@@ -393,29 +393,73 @@ def exports(data, role):
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
+def _relocation_sections(data, rows):
+    # Every SHT_RELA/SHT_REL table the loader applies, exactly named:
+    # a duplicated relocation-section name (including a non-relocation
+    # shadow reusing the name) must not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)]
+    for section in tables:
+        check(sum(s['name'] == section['name'] for s in rows) == 1,
+              f"Duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        check(section['size'] % entry == 0
+              and 0 <= section['offset']
+              and section['offset'] + section['size'] <= len(data),
+              f"Malformed relocation section: {section['name']}")
+    return tables
+
+
 def rela_entries(data):
     entries = {}
-    for section in sections(data):
-        if section['name'] != '.rela.dyn':
+    rows = sections(data)
+    for section in _relocation_sections(data, rows):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: 16-byte records, no addend
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                kind = info & 0xFFFFFFFF
+                check(kind != 8,
+                      'RELATIVE relocation in an SHT_REL table carries '
+                      'an implicit addend this reader cannot verify')
+                check(offset not in entries,
+                      f'Duplicate relocation for slot: {hex(offset)}')
             continue
-        blob = data[section['offset']:
-                    section['offset'] + section['size']]
-        for i in range(0, len(blob) - 23, 24):
-            off, info, addend = struct.unpack_from('<QQq', blob, i)
-            entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+            kind = info & 0xFFFFFFFF
+            check(kind != 8 or info >> 32 == 0,
+                  'RELATIVE relocation carries a symbol index')
+            check(offset not in entries,
+                  f'Duplicate relocation for slot: {hex(offset)}')
+            if kind == 8:  # R_X86_64_RELATIVE
+                check(addend >= 0,
+                      'RELATIVE relocation has a negative addend')
+            entries[offset] = (kind, info >> 32, addend)
     return entries
 
 
+
 def dynsym_name(data, index):
-    dynsym = next(s for s in sections(data)
-                  if s['name'] == '.dynsym')
-    dynstr = next(s for s in sections(data)
-                  if s['name'] == '.dynstr')
+    rows = sections(data)
+    tables = {}
+    for name, want_type in (('.dynsym', 11), ('.dynstr', 3)):
+        found = [s for s in rows if s['name'] == name]
+        check(len(found) == 1 and found[0]['type'] == want_type
+              and 0 <= found[0]['offset']
+              and found[0]['offset'] + found[0]['size'] <= len(data),
+              f'Missing, duplicate or malformed {name} section')
+        tables[name] = found[0]
+    dynsym, dynstr = tables['.dynsym'], tables['.dynstr']
+    check(index >= 0 and index * 24 + 4 <= dynsym['size'],
+          'dynamic symbol index out of range')
     name_off = struct.unpack_from(
         '<I', data, dynsym['offset'] + index * 24)[0]
-    start = dynstr['offset'] + name_off
-    end = data.index(b'\0', start)
-    return data[start:end].decode()
+    check(name_off < dynstr['size'],
+          'dynamic symbol name out of range')
+    strings = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
+    end = strings.find(b'\0', name_off)
+    check(end != -1, 'unterminated dynamic symbol name')
+    return strings[name_off:end].decode()
 
 
 def slots_census(data):
