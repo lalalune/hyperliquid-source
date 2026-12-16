@@ -42,10 +42,23 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    """Read the +0x08 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read the +0x08 size field at native qword width.
+
+    Exact integers only: an int subclass can alias the stored size
+    through its own __and__.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact_buffer(buffer):
+    # A bytearray subclass can lie about len() or slicing, which
+    # would defeat the short-copy overflow guard.
+    if type(buffer) is not bytearray:
+        raise ValueError("buffer must be an exact bytearray: %r"
+                         % (buffer,))
+    return buffer
 
 
 class StringObject:
@@ -66,12 +79,13 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(self.buffer[:_qword("size", self.size)])
+        return bytes(_exact_buffer(self.buffer)[:_qword("size", self.size)])
 
     @property
     def terminator(self):
         size = _qword("size", self.size)
-        return self.buffer[size] if size < len(self.buffer) else None
+        buffer = _exact_buffer(self.buffer)
+        return buffer[size] if size < len(buffer) else None
 
 
 def fresh_string():
@@ -85,10 +99,15 @@ def string_range_fill(dest, source):
     Returns the destination object. ``source`` may contain NUL
     bytes; the copy is by length, not by terminator.
     """
-    if not isinstance(source, (bytes, bytearray)):
+    if type(dest) is not StringObject:
+        raise ValueError("dest must be an exact StringObject: %r" % (dest,))
+    # Exact source: a bytes/bytearray subclass can lie about len(),
+    # so the length stored at +0x08 would not match the bytes copied.
+    if type(source) not in (bytes, bytearray):
         raise TypeError("source must be bytes")
     length = len(source)
     if length <= SSO_LIMIT:
+        _exact_buffer(dest.buffer)
         if length + 1 > len(dest.buffer):
             raise ValueError("short copy would overflow the buffer")
         # Length 1 takes the single-byte path, every other short
@@ -101,6 +120,9 @@ def string_range_fill(dest, source):
         # without a free. Only a previous heap buffer is thereby
         # abandoned; a fresh inline buffer simply stops being the
         # data pointer, as in a normal SSO-to-heap transition.
+        if type(dest.inline) is not bool:
+            raise ValueError("inline must be an exact bool: %r"
+                             % (dest.inline,))
         if not dest.inline:
             dest.abandoned_heap_buffer = True
         dest.buffer = bytearray(source) + bytearray(1)
