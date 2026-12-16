@@ -79,6 +79,54 @@ RC = (
 )
 
 
+def _exact_int(value, what: str) -> int:
+    if type(value) is not int:
+        raise ValueError(f"{what} must be an exact int")
+    return value
+
+
+def _exact_bytes(value, what: str) -> bytes:
+    if type(value) is not bytes:
+        raise ValueError(f"{what} must be exact bytes")
+    return value
+
+
+def _exact_str(value, what: str) -> str:
+    if type(value) is not str:
+        raise ValueError(f"{what} must be an exact str")
+    return value
+
+
+def _exact_hex(value, what: str, digits: int) -> bytes:
+    _exact_str(value, what)
+    body = value[2:] if value.startswith("0x") else ""
+    if len(body) != digits or any(c not in "0123456789abcdefABCDEF" for c in body):
+        raise ValueError(f"{what} must be 0x followed by exactly {digits} hex digits")
+    return bytes.fromhex(body)
+
+
+def _gate_data(data, what: str = "data"):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError(f"{what} must be exact bytes or bytearray")
+    return data
+
+
+_SECTION_KEYS = {"name", "type", "flags", "address", "offset", "size"}
+
+
+def _gate_secs(secs) -> list:
+    if type(secs) is not list:
+        raise ValueError("sections must be an exact list")
+    for sec in secs:
+        if type(sec) is not dict or set(sec) != _SECTION_KEYS:
+            raise ValueError("section record must carry exactly the producer fields")
+        _exact_str(sec["name"], "section name")
+        for field in ("type", "flags", "address", "offset", "size"):
+            if _exact_int(sec[field], f"section {field}") < 0:
+                raise ValueError(f"section {field} must be nonnegative")
+    return secs
+
+
 def _rol(value: int, count: int) -> int:
     if count == 0:
         return value
@@ -105,6 +153,7 @@ def _permutation(state: list[int]) -> None:
 
 def keccak256(message: bytes) -> bytes:
     """Keccak-256 (legacy Keccak padding), independently written from FIPS 202."""
+    _exact_bytes(message, "keccak256 message")
     rate = 136
     padded = bytearray(message)
     padded.append(0x01)
@@ -120,37 +169,52 @@ def keccak256(message: bytes) -> bytes:
 
 
 def word_uint(value: int) -> bytes:
+    _exact_int(value, "uint256 value")
     if not 0 <= value < 1 << 256:
         raise ValueError("uint256 outside range")
     return value.to_bytes(32, "big")
 
 
 def word_address(value: str) -> bytes:
-    raw = bytes.fromhex(value.removeprefix("0x"))
-    if len(raw) != 20:
-        raise ValueError("address must contain exactly 20 bytes")
+    raw = _exact_hex(value, "address", 40)
     return bytes(12) + raw
 
 
 def hex0(raw: bytes) -> str:
+    _exact_bytes(raw, "hex0 input")
     return "0x" + raw.hex()
 
 
+_VALUE_KEYS = {"hyperliquidChain", "destination", "amount", "time", "domain"}
+_DOMAIN_KEYS = {"name", "version", "chainId", "verifyingContract", "salt"}
+
+
 def make_vector(values: dict | None = None) -> dict:
-    values = values or {
-        "hyperliquidChain": "Testnet",
-        "destination": "0x00000000000000000000000000000000000000a1",
-        "amount": "1.25",
-        "time": 1700000000,
-        "domain": {
-            "name": DOMAIN_NAME.decode(),
-            "version": "1",
-            "chainId": 1337,
-            "verifyingContract": "0x0000000000000000000000000000000000000000",
-            "salt": "0x" + "00" * 32,
-        },
-    }
+    if values is None:
+        values = {
+            "hyperliquidChain": "Testnet",
+            "destination": "0x00000000000000000000000000000000000000a1",
+            "amount": "1.25",
+            "time": 1700000000,
+            "domain": {
+                "name": DOMAIN_NAME.decode(),
+                "version": "1",
+                "chainId": 1337,
+                "verifyingContract": "0x0000000000000000000000000000000000000000",
+                "salt": "0x" + "00" * 32,
+            },
+        }
+    if type(values) is not dict or set(values) != _VALUE_KEYS:
+        raise ValueError("vector values must carry exactly the UsdSend fields")
     domain = values["domain"]
+    if type(domain) is not dict or set(domain) != _DOMAIN_KEYS:
+        raise ValueError("domain values must carry exactly the EIP-712 domain fields")
+    _exact_str(values["hyperliquidChain"], "hyperliquidChain")
+    _exact_str(values["destination"], "destination")
+    _exact_str(values["amount"], "amount")
+    _exact_str(domain["name"], "domain name")
+    _exact_str(domain["version"], "domain version")
+    _exact_int(values["time"], "UsdSend time")
     if not 0 <= values["time"] < 1 << 64:
         raise ValueError("UsdSend time is outside uint64")
     usd_typehash = keccak256(TYPE_USD_SEND.encode())
@@ -165,9 +229,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
-    if len(salt) != 32:
-        raise ValueError("domain salt must contain exactly 32 bytes")
+    salt = _exact_hex(domain["salt"], "domain salt", 64)
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
     domain_parts = [
         domain_typehash,
@@ -205,6 +267,10 @@ def make_vector(values: dict | None = None) -> dict:
 
 
 def _section_for_va(data: bytes, secs: list[dict], va: int, size: int) -> tuple[dict, int]:
+    _gate_data(data)
+    _gate_secs(secs)
+    if _exact_int(va, "VA") < 0 or _exact_int(size, "size") < 0:
+        raise ValueError("VA and size must be nonnegative")
     hits = [s for s in secs if s["type"] != 8 and s["address"] <= va and va + size <= s["address"] + s["size"]]
     if len(hits) != 1:
         raise ValueError(f"VA {va:#x}+{size:#x} lacks a unique file-backed section")
@@ -213,19 +279,29 @@ def _section_for_va(data: bytes, secs: list[dict], va: int, size: int) -> tuple[
 
 
 def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
+    _gate_data(data)
+    _gate_secs(secs)
     rows = [s for s in secs if s["name"] == ".rela.dyn"]
     if len(rows) != 1 or rows[0]["size"] % 24:
         raise ValueError("expected one integral ELF64 .rela.dyn table")
     sec = rows[0]
+    if sec["offset"] + sec["size"] > len(data):
+        raise ValueError(".rela.dyn table is truncated")
     result: dict[int, int] = {}
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
         offset, info, addend = struct.unpack_from("<QQq", data, pos)
         if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+            if offset in result:
+                raise ValueError(f"duplicate RELATIVE relocation slot {offset:#x}")
             result[offset] = addend & MASK
     return result
 
 
 def _check_call(data: bytes, secs: list[dict], va: int, expected: int, indirect: bool) -> str:
+    _exact_int(va, "call VA")
+    _exact_int(expected, "expected call target")
+    if type(indirect) is not bool:
+        raise ValueError("indirect flag must be an exact bool")
     length = 6 if indirect else 5
     _, off = _section_for_va(data, secs, va, length)
     insn = data[off:off + length]
@@ -244,6 +320,9 @@ def _check_call(data: bytes, secs: list[dict], va: int, expected: int, indirect:
 
 
 def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
+    _exact_bytes(data, "target data")
+    if type(check_digest) is not bool:
+        raise ValueError("check_digest must be an exact bool")
     digest = hashlib.sha256(data).hexdigest()
     if check_digest and digest != DIGEST:
         raise ValueError(f"target SHA-256 mismatch: {digest}")
@@ -310,6 +389,8 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
 
 
 def generate(target: Path, output: Path) -> dict:
+    if not isinstance(target, Path) or not isinstance(output, Path):
+        raise ValueError("target and output must be Path values")
     data = target.read_bytes()
     result = verify_target(data)
     output.mkdir(parents=True, exist_ok=True)
