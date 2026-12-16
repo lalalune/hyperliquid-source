@@ -78,6 +78,10 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
         return 1
     if link is None or source is None:
         raise ValueError("nonzero index requires link and source")
+    if not callable(selector):
+        raise ValueError("selector is not callable")
+    if type(source) is not tuple or len(source) != 4:
+        raise ValueError("source must be a 4-tuple of raw qwords")
     link = _exact_int(link, "link")
     f20, f28, f40, f48 = source
     f20 = _exact_int(f20, "source+0x20")
@@ -90,4 +94,8 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
+    if result not in (0, 1):
+        # The selector's pinned contract is a 0/1 verdict; anything
+        # else is not a verdict this wrapper can invert.
+        raise ValueError("selector result is not 0 or 1: %r" % (result,))
     return _wrap64(result ^ 1)
