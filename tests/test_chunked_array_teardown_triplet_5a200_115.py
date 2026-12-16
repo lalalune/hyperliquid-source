@@ -97,3 +97,37 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder, ROUTINES[0x5D5A270])
     assert ops == [("free_chunk", 0x1F8), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_exact_slot_range_count_and_chunk_size_spellings():
+    class SubInt(int):
+        pass
+
+    for bad_slots in ("abc", b"abc", {"a": 1, "b": 2}, {"a", "b"}):
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": bad_slots}, 0x200)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"fake slot range accepted: {bad_slots!r}")
+    for bad_args in ((True, 5), (0, 5.0), (SubInt(0), 5)):
+        try:
+            visited_slot_count(*bad_args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"fake slot index accepted: {bad_args!r}")
+    for bad_size in (True, "x", SubInt(0x200)):
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": ["a"]}, bad_size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"fake chunk_size accepted: {bad_size!r}")
+    # Genuine spellings still walk in order.
+    assert chunked_array_teardown(
+        {"inner_count": 1, "slots": ["a"]}, 0x200) == [
+        ("free_chunk", 0x200), ("free_inner", 8)]
+    assert visited_slot_count(2, 5) == 4
