@@ -7,7 +7,9 @@ prints ``N tests passed`` on success.
 
 import copy
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -292,6 +294,27 @@ def main():
         test()
     print("%d tests passed" % len(TESTS))
     return 0
+
+
+
+class InsertHelper5f90bb0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'insert_helper_5f90bb0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.insert('ab', 5)
+        with self.assertRaises(ValueError):
+            tool.need_rehash('ab', 1, 0, 1)
+        with self.assertRaises(ValueError):
+            tool._slot_next('ab', 16)
+        state = tool.new_table()
+        self.assertEqual(tool.insert(state, 5), (65536, True))
+        self.assertEqual(state['element_count'], 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
