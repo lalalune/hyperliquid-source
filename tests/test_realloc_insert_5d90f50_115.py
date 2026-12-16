@@ -7,6 +7,7 @@ is not installed on this VM. Run from the clone root:
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from realloc_insert_5d90f50_115 import (  # noqa: E402
@@ -128,6 +129,25 @@ def main():
     test_packet_records()
     test_native_width_exactness()
     print("%d checks passed" % len(CHECKS))
+
+
+class ReallocInsert5d90f50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'realloc_insert_5d90f50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.insert_grow((1, 2), 1, 9)
+        with self.assertRaises(ValueError):
+            tool.insert_grow([], 0, 9, "false")
+        with self.assertRaises(ValueError):
+            tool.insert_grow([1], 0, True)
+        self.assertEqual(tool.insert_grow([1, 2], 1, 9), ([1, 9, 2], 4, True))
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     main()
