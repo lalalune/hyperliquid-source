@@ -1,3 +1,4 @@
+import os
 """Controls for the node-115 alert-tracker static evidence collector."""
 
 import hashlib
@@ -258,6 +259,30 @@ class TrackerEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     tracker.generate(self.image, destination)
             self.assertFalse(destination.exists())
+
+
+
+class Re015TrackerInitialization115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_tracker_initialization_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        import hashlib
+        with self.assertRaises(ValueError):
+            tool.digest_check("ab", "x")
+        with self.assertRaises(ValueError):
+            tool.locate({}, 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.locate([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.csv_bytes("ab", [["x"]])
+        self.assertEqual(tool.digest_check(b"ab", hashlib.sha256(b"ab").hexdigest())[:8], "fb8e20fc")
+        self.assertEqual(tool.csv_bytes(["a"], [["x"]]), b"a\nx\n")
+        self.assertEqual(len(tool.pair_branches()), 61)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
