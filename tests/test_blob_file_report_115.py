@@ -129,6 +129,36 @@ def test_native_width_exactness():
     assert leaf_value((1 << 64) + 38) == 100
     assert sums([{"f10": 38, "e50": (1 << 64) + 25}]) == (100, 25)
 
+def test_entries_and_format_read_exactly():
+    class EvilFloat(float):
+        def __format__(self, spec):
+            return "HACKED"
+
+    class EvilInt(int):
+        def __format__(self, spec):
+            return "HACKED"
+
+    class FakeEntry:
+        def __getitem__(self, key):
+            return 38 if key == "f10" else 25
+
+    for fn in (lambda: format_double(EvilFloat(1.5)),
+               lambda: format_double(EvilInt(3)),
+               lambda: sums({"f10": 38}),
+               lambda: sums("ab"),
+               lambda: report(iter([{"f10": 38, "e50": 25}])),
+               lambda: sums([FakeEntry()]),
+               lambda: run_reporter({"member788": {"sub30": []}})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fake blob spelling accepted")
+    assert format_double(1.5) == "1.5"
+    assert sums([{"f10": 38, "e50": 25}]) == (100, 25)
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
