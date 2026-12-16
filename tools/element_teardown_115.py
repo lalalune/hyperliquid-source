@@ -47,6 +47,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
+    if type(MASK64) is not int or MASK64 != (1 << 64) - 1:
+        raise ValueError("MASK64 must be the exact 64-bit mask")
     if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
@@ -83,6 +85,20 @@ def destroy_loop_vector(vector, step, element_strings):
     ``element_strings`` lists, per element, the string keys in
     the order the routine destroys them (descending offsets).
     """
+    # The step is a fixed native stride and element_strings the
+    # fixed descending-offset key tuple: an int-subclass step can
+    # lie through __rmod__/__rfloordiv__ about the span, a zero or
+    # negative step crashes or walks backwards, a bare string
+    # element_strings iterates its characters as keys, and a
+    # duplicate key destroys one string twice.
+    if type(step) is not int or step <= 0:
+        raise ValueError("loop vector step must be a positive exact int")
+    if type(element_strings) is not tuple or not element_strings \
+            or any(type(key) is not str or not key
+                   for key in element_strings) \
+            or len(set(element_strings)) != len(element_strings):
+        raise ValueError(
+            "element_strings must be an exact tuple of distinct keys")
     begin = _qword("begin", _require(vector, "begin"))
     end = _qword("end", _require(vector, "end"))
     # Capacity end is read only for the final delete (begin != 0).
