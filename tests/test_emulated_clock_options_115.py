@@ -7,7 +7,9 @@ writes only +0x49; SleepForMicroseconds advances the +0x40 offset when
 either flag is set and skips the real sleep only when mock_sleep is
 set; GetCurrentTime returns the stored +0x30 time while emulating.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -184,3 +186,51 @@ def test_native_width_exactness():
     opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
     opts.sleep_for_microseconds((1 << 64) + 250)
     assert opts.offset_us == 250 and opts.now_micros() == 1_000_250
+
+
+
+class EmulatedClockOptions115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'emulated_clock_options_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _I(int):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._flag(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.parse_bool(_S('true'))
+        with self.assertRaises(ValueError):
+            tool._div_1e6(_I(2000000))
+
+        class _W:
+            def now_micros(self):
+                return 0
+
+            def now_nanos(self):
+                return 0
+
+            def sleep_for_microseconds(self, us):
+                pass
+
+            def get_current_time(self):
+                return 0
+        with self.assertRaises(ValueError):
+            tool.EmulatedClockOptions(_W()).get_option(_S('mock_sleep'))
+        with self.assertRaises(ValueError):
+            tool.EmulatedClockOptions(_W()).set_option(
+                'mock_sleep', _S('true'))
+        self.assertTrue(tool.parse_bool('true'))
+        self.assertEqual(tool._div_1e6(2000000), 2)
+        self.assertTrue(tool._flag(2, 'x'))
+        self.assertEqual(
+            tool.EmulatedClockOptions(_W()).get_option('mock_sleep'),
+            'false')
+
