@@ -110,6 +110,14 @@ def lookup_52660(key, value1, value2, node, hooks,
         raise ValueError("null key")
     if not out1_present or not out2_present:
         return 0
+    # The key/node shapes are exact: a duck-typed fake (or a
+    # subclass faking root/header/fields) must not stand in for
+    # the modelled objects. Checked after the null-out return,
+    # which reads neither shape.
+    if type(key) is not Key:
+        raise ValueError("key must be an exact Key")
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node")
     # value1/value2 arrive in registers and the compared field is a
     # qword, so all three are read at unsigned 64-bit width.
     value1 = _exact(value1, "value1")
@@ -118,6 +126,11 @@ def lookup_52660(key, value1, value2, node, hooks,
     current = key.root
     candidate = key.header
     while current is not None:
+        if current is key.header or type(current) is not TreeNode:
+            # The header sentinel is not a tree node: walking into
+            # it (or a duck-typed/subclass node) would alias the
+            # not-found candidate with a real match.
+            raise ValueError("tree walk reached a non-TreeNode")
         if _exact(current.key, "node key") < value1:
             current = current.right
         else:
@@ -145,6 +158,8 @@ def finalize_6c680(node, value1, value2, hooks):
     """
     if node is None:
         raise ValueError("null node")
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node")
     key = node.key
     if key is None:
         node.fields[FLAG_OFFSET] = 0
