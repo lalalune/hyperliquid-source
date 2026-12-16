@@ -113,6 +113,19 @@ class XXH64StreamingTests(unittest.TestCase):
         self.assertEqual(state.total_len, 0)
         self.assertEqual(state.digest(), m.xxh64_reference(b'', 7))
 
+    def test_update_rejects_non_bytes_like_input(self):
+        state = m.XXH64StreamingState.create()
+        state.reset(7)
+        for bad in (5, [65, 66], 'abc', 1.5):
+            with self.assertRaises(TypeError):
+                state.update(bad)
+            self.assertEqual(state.total_len, 0)
+            self.assertEqual(state.memsize, 0)
+        self.assertEqual(state.digest(), m.xxh64_reference(b'', 7))
+        state.update(bytearray(b'ab'))
+        state.update(memoryview(b'c'))
+        self.assertEqual(state.digest(), m.xxh64_reference(b'abc', 7))
+
     def test_state_layout_after_updates(self):
         state = m.XXH64StreamingState.create()
         state.reset(0)
