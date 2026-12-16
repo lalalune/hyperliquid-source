@@ -253,5 +253,27 @@ class ContractWitnesses(unittest.TestCase):
                     self.assertEqual(result, {'boundary': 'ipv6-rejected', 'events': events})
 
 
+
+class ExactInputs(unittest.TestCase):
+    def test_pinned_tables_immutable(self):
+        for table in (a.BODIES, a.IMPORTS, a.TABLES):
+            with self.assertRaises(TypeError):
+                table[0] = 0
+
+    def test_image_and_inspect_read_inputs_exactly(self):
+        with self.assertRaises(a.EvidenceError):
+            a.Image(bytearray(b"\x7fELF"))
+        with self.assertRaises(a.EvidenceError):
+            a.inspect(bytearray(b"\x7fELF"), authenticate=False)
+        with self.assertRaises(a.EvidenceError):
+            a.inspect(b"\x7fELF", authenticate=1)
+        with self.assertRaises(a.EvidenceError):
+            a.sha(bytearray(b"x"))
+        with self.assertRaises(a.EvidenceError):
+            a.exact_int("va", float(0x475b050))
+        with self.assertRaises(a.EvidenceError):
+            a.exact_int("va", True)
+
+
 if __name__ == '__main__':
     unittest.main()
