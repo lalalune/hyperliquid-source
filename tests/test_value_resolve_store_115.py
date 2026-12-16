@@ -210,6 +210,33 @@ def test_native_width_exactness():
         raise AssertionError("bool hash result not refused")
 
 
+def test_exact_out_and_hash_shapes_refuse_before_hash():
+    calls = []
+    def stub(data, seed):
+        calls.append(data)
+        return 1
+    for bad_out in ("x", [0] * 8, bytearray(2), bytearray(7)):
+        try:
+            resolve_and_store(8, bad_out, first=b"A", second=b"B",
+                              hash_fn=stub)
+            raise AssertionError("fake/short out accepted")
+        except ValueError:
+            pass
+    assert calls == []
+    for kwargs in ({"first": "AB"}, {"second": bytearray(b"B")},
+                   {"hash_fn": 1}, {"calls": ()}):
+        args = {"first": b"A", "second": b"B", "hash_fn": stub}
+        args.update(kwargs)
+        try:
+            resolve_and_store(8, fresh_out(), **args)
+            raise AssertionError("fake hash shape accepted")
+        except ValueError:
+            pass
+    assert calls == []
+    # Non-storing widths still never touch out.
+    assert resolve_and_store(3, "x", value=5) == (False, 5)
+    assert resolve_and_store(0, "x", value=5) == (False, None)
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
