@@ -76,6 +76,26 @@ class FastHeightTests(unittest.TestCase):
         # line 262 -> 263
         self._rejects(self._patch(packet.LOC_ENGINE + 16, b'\x07'))
 
+    def test_pinned_table_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x5a6c349] = '00'
+        with self.assertRaises(ValueError):
+            packet.location(self.data, True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': 1}])
+
+    def test_duplicate_wrapper_extent_is_refused(self):
+        # An empty second FDE for wrapper A contains neither wrapper
+        # check, so it used to pass while making its extent ambiguous.
+        fdes = list(self.fdes) + [{'start': packet.WRAP_A,
+                                   'end': packet.WRAP_A}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
