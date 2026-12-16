@@ -437,6 +437,16 @@ class XXH3State:
         if data is None:
             return 0
         secret = self.secret()
+        # Validate/convert before any state mutation: a str/list/int
+        # input must not advance total_len (digest would then hash
+        # zero padding past buffered_size) or partially fill buffer.
+        try:
+            view = memoryview(data)
+        except TypeError:
+            raise TypeError('update data must be bytes-like') from None
+        if view.ndim != 1 or view.format not in (None, 'B', 'b', 'c'):
+            raise TypeError('update data must be bytes-like')
+        data = view.tobytes()
         n = len(data)
         self.total_len += n
         if self.buffered_size + n <= BUFFER_LEN:
