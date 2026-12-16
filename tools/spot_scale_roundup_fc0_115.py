@@ -88,9 +88,25 @@ def _dbl(bits):
 
 def _u64(name, value):
     """Read a raw input at native u64 width (modulo 2**64)."""
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError("%s must be an int" % name)
+    if type(value) is not int:
+        raise TypeError("%s must be an exact int" % name)
     return value & _MASK64
+
+
+def _flag(value):
+    """Read the edx flag as an exact integer (widths applied by
+    each test site: low 32 bits at the front, low byte later)."""
+    if type(value) is not int:
+        raise TypeError("flag must be an exact int")
+    return value
+
+
+def _f64(name, value):
+    """Read an f64 input exactly; a float subclass never spells
+    the xmm register."""
+    if type(value) is not float:
+        raise TypeError("%s must be an exact float" % name)
+    return value
 
 
 def u64_to_f64_sim(n):
@@ -111,6 +127,7 @@ def round_leaf_sim(x):
     biased exponent of s is at most 0x432, clear the fraction
     bits of s below its binary point (a sign-only mask when
     |s| < 1) unless they are already clear."""
+    x = _f64("x", x)
     bits_in = _bits(x)
     t = _dbl((bits_in & _SIGN) | 0x3FDF_FFFF_FFFF_FFFF)
     s = x + t
@@ -133,6 +150,7 @@ def round_half_away(x):
     halves away from zero; NaN and the infinities return
     themselves; -0.0 and small negatives return -0.0."""
     from fractions import Fraction
+    x = _f64("x", x)
     if math.isnan(x) or math.isinf(x):
         return x
     mag = math.floor(abs(Fraction(x)) + Fraction(1, 2))
@@ -158,6 +176,7 @@ def reference_sim(rounded):
     the two-part cvttsd2si cast, the sign guard, the
     2**64-2048 saturation threshold, and the raise of a 0
     result to 1. Input is the leaf's return value."""
+    rounded = _f64("rounded", rounded)
     y = rounded if rounded > 0.0 else 0.0  # maxsd: NaN -> 0.0 too
     absbits = _bits(y) & _ABS_MASK
     if absbits > 0x7FEFFFFFFFFFFFFF:
@@ -184,6 +203,7 @@ def reference_spec(rounded):
     gives 1 (the scratch path casts 0.0); a finite value at or
     above 2**64 saturates to u64::MAX; any other value is its
     truncation toward zero, with 0 raised to 1."""
+    rounded = _f64("rounded", rounded)
     if math.isnan(rounded) or rounded <= 0.0:
         return 1
     if math.isinf(rounded):
@@ -199,8 +219,8 @@ def reference(flag, value, n):
     the flag is nonzero, convert n, form (value + 1.0) * (f64)n,
     round it through the leaf, and put it through the cast
     sequence. `value` is the f64 input, `n` the u64 input."""
-    if not isinstance(value, float):
-        raise TypeError("value must be a float")
+    value = _f64("value", value)
+    flag = _flag(flag)
     n = _u64("n", n)
     # test %edx,%edx at 0x5a00fd0: only the low 32 bits count.
     v = _dbl(_bits(value) ^ _SIGN) if flag & 0xFFFFFFFF else value
@@ -211,8 +231,8 @@ def reference(flag, value, n):
 def reference_closed(flag, value, n):
     """Closed form of reference(), with float(n) and
     round_half_away in place of the transcribed sequences."""
-    if not isinstance(value, float):
-        raise TypeError("value must be a float")
+    value = _f64("value", value)
+    flag = _flag(flag)
     n = _u64("n", n)
     v = -value if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * float(n)
@@ -225,6 +245,7 @@ def round_to_scale(ref, scale, flag):
     quotient plus one (flag != 0, saturating), multiply back
     by the scale with overflow saturation, and raise a 0
     product to 1."""
+    flag = _flag(flag)
     ref = _u64("ref", ref)
     scale = _u64("scale", scale)
     if scale == 0:
@@ -247,6 +268,7 @@ def round_to_scale(ref, scale, flag):
 
 def round_to_scale_spec(ref, scale, flag):
     """Closed form of round_to_scale()."""
+    flag = _flag(flag)
     ref = _u64("ref", ref)
     scale = _u64("scale", scale)
     if scale == 0:
