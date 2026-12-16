@@ -421,5 +421,107 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn(evidence.SHA115.encode(), files['summary.json'])
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Forged-record controls: respelled or malformed records must fail closed."""
+
+    def setUp(self):
+        self.data = bytes(range(256)) * 4
+        self.sec = {'name': 'x', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 1024}
+
+    def test_section_records_are_exact(self):
+        self.assertEqual(evidence.file_offset(self.data, [self.sec], 0x1000, 4), 0)
+        for forged in (dict(self.sec, address=4096.0), dict(self.sec, flags=6.0),
+                       dict(self.sec, size=True), {'name': 'x', 'type': 1, 'flags': 6,
+                       'address': 0x1000, 'offset': 0}, 'not-a-record', {'type': 1}):
+            with self.subTest(forged=forged), self.assertRaises(ValueError):
+                evidence.file_offset(self.data, [forged], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            evidence.file_offset(self.data, [self.sec], 0x1000, 4, executable=1)
+        with self.assertRaises(ValueError):
+            evidence.authenticate('not bytes', 'x')
+
+    def test_window_and_transfer_specs_are_exact(self):
+        window = evidence.WINDOWS[0]
+        secs = [dict(self.sec, address=window[1], size=4096)]
+        blob = bytearray(4096)
+        blob[:len(bytes.fromhex(window[2]))] = bytes.fromhex(window[2])
+        self.assertEqual(len(evidence.check_windows(bytes(blob), secs, (window,))), 1)
+        for specs in (((123, window[1], window[2]),), (window, window),
+                      (('w', window[1], 123),), (('w', window[1], 'zz'),)):
+            with self.subTest(specs=specs), self.assertRaises(ValueError):
+                evidence.check_windows(bytes(blob), secs, specs)
+        with self.assertRaises(ValueError):
+            evidence.decode_transfer(4096.0, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            evidence.decode_transfer(0x1000, [0xe8, 0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            evidence.covered_by_window(window[1] + 500, -1000)
+        with self.assertRaises(ValueError):
+            evidence.count_pushes([0x55, 0x53])
+
+    def test_relocation_requests_are_exact(self):
+        one = struct.pack('<QQq', 0x10, 8, 0x123)
+        sec = {'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': len(one)}
+        self.assertEqual(evidence.selected_relocations(one, [sec], [0x10]), {0x10: (0x123, 0)})
+        for wanted in ([16.0], [0x10, 0x10], 0x10, ['0x10']):
+            with self.subTest(wanted=wanted), self.assertRaises(ValueError):
+                evidence.selected_relocations(one, [sec], wanted)
+
+    def test_lsda_records_are_exact(self):
+        sec = {'name': '.gcc_except_table', 'type': 1, 'flags': 2, 'address': 0x1000,
+               'offset': 0, 'size': 256}
+        blob = bytearray(256)
+        blob[:8] = bytes([0xff, 0xff, 0x01, 0x04, 0x10, 0x20, 0x30, 0x00])
+        fde = {'role': 'item_loop', 'start': 0x2000, 'end': 0x2100, 'lsda': 0x1000}
+        self.assertEqual(len(evidence.lsda_rows(bytes(blob), [sec], fde)), 1)
+        zero = bytearray(blob)
+        zero[5] = 0
+        with self.assertRaises(ValueError):
+            evidence.lsda_rows(bytes(zero), [sec], fde)
+        for forged in (dict(fde, end=8448.0), dict(fde, start=8192.0),
+                       {k: v for k, v in fde.items() if k != 'role'}):
+            with self.subTest(forged=forged), self.assertRaises(ValueError):
+                evidence.lsda_rows(bytes(blob), [sec], forged)
+
+    def test_unwind_links_are_exact(self):
+        fde = {'role': 'item_loop', 'start': 0x2000, 'end': 0x2100, 'lsda': None}
+        row = ('item_loop', '0x2010', '0', 'e800000000', 'rel', '0x2100', '-')
+        self.assertEqual(evidence.link_unwind([row], [], [fde])[0][4], 'no_lsda')
+        for transfers, rows in (([('ghost',) + row[1:]], []),
+                                ([('item_loop', 0x2010) + row[2:]], []),
+                                ([row], [('item_loop', '0x0', '0', 'zz', '0x10', '-', 0, '')])):
+            with self.subTest(transfers=transfers), self.assertRaises(ValueError):
+                evidence.link_unwind(transfers, rows, [fde])
+
+    def test_synthetic_models_are_exact(self):
+        self.assertEqual(evidence.saturating_add(1, 2), 3)
+        for call in (lambda: evidence.saturating_add(1.5, 2),
+                     lambda: evidence.saturating_add(True, 2),
+                     lambda: evidence.saturating_multiply(3, 4.0),
+                     lambda: evidence.sorting_lane(5.0, 21, 100),
+                     lambda: evidence.next_item_state(1.0, 0),
+                     lambda: evidence.projection_capacity(3, 72.0, 64),
+                     lambda: evidence.compact_rows(b'x' * 96, 48.0, 32),
+                     lambda: evidence.singleton_alias(20, b'a' * 20, b'b' * 20),
+                     lambda: evidence.singleton_alias('a' * 20, 'a' * 20, 'b' * 20)):
+            with self.assertRaises(ValueError):
+                call()
+
+    @unittest.skipUnless(evidence.TARGET.exists(), 'node-115 artifact not present')
+    def test_join_values_are_exact(self):
+        data = evidence.TARGET.read_bytes()
+        secs = evidence.sections(data)
+        fdes = evidence.select_fdes(data, secs)
+        transfers = evidence.transfer_rows(data, secs, fdes)
+        _, values = evidence.operand_rows(data, secs)
+        self.assertIn('worker_pending_offset', evidence.verify_joins(values, transfers))
+        forged = dict(values, worker_saved_callback=float(values['worker_saved_callback']))
+        with self.assertRaises(ValueError):
+            evidence.verify_joins(forged, transfers)
+        missing = {k: v for k, v in values.items() if k != 'worker_saved_callback'}
+        with self.assertRaises(ValueError):
+            evidence.verify_joins(missing, transfers)
+
+
 if __name__ == '__main__':
     unittest.main()

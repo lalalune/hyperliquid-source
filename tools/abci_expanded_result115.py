@@ -337,24 +337,102 @@ OPERANDS = (
 )
 
 
+def _exact_int(value, message, minimum=None, maximum=None):
+    if type(value) is not int:
+        raise ValueError(message)
+    if minimum is not None and value < minimum:
+        raise ValueError(message)
+    if maximum is not None and value > maximum:
+        raise ValueError(message)
+    return value
+
+
+def _evidence(data):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError('evidence bytes are malformed')
+    return data
+
+
+def _section(record):
+    if type(record) is not dict or type(record.get('name')) is not str:
+        raise ValueError('section record is malformed')
+    _exact_int(record.get('type'), 'section record is malformed', 0)
+    for field in ('flags', 'address', 'offset', 'size'):
+        if field in record:
+            _exact_int(record[field], 'section record is malformed', 0)
+    return record
+
+
+def _sections(sec_rows):
+    if type(sec_rows) not in (list, tuple):
+        raise ValueError('section records are malformed')
+    return [_section(record) for record in sec_rows]
+
+
+def _mapped_section(record):
+    _section(record)
+    for field in ('flags', 'address', 'offset', 'size'):
+        _exact_int(record.get(field), 'section record is malformed', 0)
+    return record
+
+
+def _spec_rows(specs, width, message):
+    if type(specs) not in (list, tuple):
+        raise ValueError(message)
+    rows = []
+    for spec in specs:
+        if type(spec) not in (list, tuple) or len(spec) != width:
+            raise ValueError(message)
+        rows.append(tuple(spec))
+    return rows
+
+
+def _fde(record, message='FDE record is malformed'):
+    if type(record) is not dict:
+        raise ValueError(message)
+    _exact_int(record.get('start'), message, 0)
+    _exact_int(record.get('end'), message, 0)
+    if record['end'] <= record['start']:
+        raise ValueError(message)
+    if record.get('lsda') is not None:
+        _exact_int(record['lsda'], message, 0)
+    return record
+
+
+def _hex_word(value, message):
+    if type(value) is not str:
+        raise ValueError(message)
+    try:
+        return int(value, 16)
+    except ValueError:
+        raise ValueError(message)
+
+
 def authenticate(data, expected=SHA115):
-    digest = hashlib.sha256(data).hexdigest()
+    if type(expected) is not str:
+        raise ValueError('input SHA-256 mismatch')
+    digest = hashlib.sha256(_evidence(data)).hexdigest()
     if digest != expected:
         raise ValueError('input SHA-256 mismatch')
     return digest
 
 
 def named_section(sec_rows, name):
-    matches = [s for s in sec_rows if s['name'] == name]
+    if type(name) is not str:
+        raise ValueError('missing, duplicate, or fileless section')
+    matches = [s for s in _sections(sec_rows) if s['name'] == name]
     if len(matches) != 1 or matches[0]['type'] == 8:
         raise ValueError('missing, duplicate, or fileless section')
     return matches[0]
 
 
 def file_offset(data, sec_rows, va, size, *, executable=False):
-    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+    _evidence(data)
+    _exact_int(va, 'invalid address range', 0)
+    _exact_int(size, 'invalid address range', 1)
+    if type(executable) is not bool:
         raise ValueError('invalid address range')
-    matches = [s for s in sec_rows if s['type'] != 8 and s['size'] and s['flags'] & 2
+    matches = [s for s in (_mapped_section(r) for r in _sections(sec_rows)) if s['type'] != 8 and s['size'] and s['flags'] & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -372,16 +450,33 @@ def read_va(data, sec_rows, va, size, *, executable=False):
 
 
 def select_fdes(data, sec_rows):
+    _evidence(data)
+    sec_rows = [_mapped_section(record) for record in _sections(sec_rows)]
     parsed_sections, index = unwind_index(data)
     if parsed_sections != sec_rows:
         raise ValueError('ELF section views disagree')
     _, records = eh_frame_records(data, sec_rows)
+    if type(records) not in (list, tuple) or type(index) not in (list, tuple):
+        raise ValueError('unwind record is malformed')
+    for record in records:
+        _fde(record, 'unwind record is malformed')
+        _exact_int(record.get('fde'), 'unwind record is malformed', 0)
+        _exact_int(record.get('cie'), 'unwind record is malformed', 0)
+    for row in index:
+        if type(row) is not dict:
+            raise ValueError('unwind record is malformed')
+        for field in ('start', 'fde', 'index', 'next_index_upper_bound'):
+            _exact_int(row.get(field), 'unwind record is malformed', 0)
     by_record = {f['fde']: f for f in records}
     by_start = {r['start']: r for r in index}
     if len(by_record) != len(records) or len(by_start) != len(index):
         raise ValueError('duplicate unwind record or start')
     result = []
-    for role, start, end, expected in FDE_SPECS:
+    for role, start, end, expected in _spec_rows(FDE_SPECS, 4, 'selected FDE specification is malformed'):
+        if type(role) is not str or not role or type(expected) is not str:
+            raise ValueError('selected FDE specification is malformed')
+        _exact_int(start, 'selected FDE specification is malformed', 0)
+        _exact_int(end, 'selected FDE specification is malformed', 1)
         entry = by_start.get(start)
         rec = by_record.get(entry['fde']) if entry else None
         if rec is None or rec['start'] != start or rec['end'] != end:
@@ -399,9 +494,22 @@ def select_fdes(data, sec_rows):
 
 
 def check_windows(data, sec_rows, specs=WINDOWS):
+    _evidence(data)
     rows = []
-    for label, va, expected_hex in specs:
-        expected = bytes.fromhex(expected_hex)
+    labels = set()
+    for label, va, expected_hex in _spec_rows(specs, 3, 'window specification is malformed'):
+        if type(label) is not str or not label or label in labels:
+            raise ValueError('window specification is malformed')
+        labels.add(label)
+        _exact_int(va, 'window specification is malformed', 0)
+        if type(expected_hex) is not str:
+            raise ValueError('window specification is malformed')
+        try:
+            expected = bytes.fromhex(expected_hex)
+        except ValueError:
+            raise ValueError('window specification is malformed')
+        if not expected:
+            raise ValueError('window specification is malformed')
         off = file_offset(data, sec_rows, va, len(expected), executable=True)
         actual = bytes(data[off:off + len(expected)])
         if actual != expected:
@@ -411,6 +519,10 @@ def check_windows(data, sec_rows, specs=WINDOWS):
 
 
 def decode_transfer(va, raw):
+    _exact_int(va, 'unsupported selected transfer', 0)
+    if type(raw) not in (bytes, bytearray, memoryview):
+        raise ValueError('unsupported selected transfer')
+    raw = bytes(raw)
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
         return 'rel', va + len(raw) + struct.unpack_from('<i', raw, 1)[0]
     if len(raw) == 6 and raw[:2] == b'\xff\x15':
@@ -425,14 +537,32 @@ def decode_transfer(va, raw):
 
 
 def covered_by_window(va, size):
+    _exact_int(va, 'window coverage is malformed', 0)
+    _exact_int(size, 'window coverage is malformed', 0)
     return any(start <= va and va + size <= start + len(bytes.fromhex(raw))
                for _, start, raw in WINDOWS)
 
 
 def transfer_rows(data, sec_rows, fdes):
+    _evidence(data)
+    if type(fdes) not in (list, tuple):
+        raise ValueError('FDE record is malformed')
+    for record in fdes:
+        _fde(record)
+        if type(record.get('role')) is not str or not record['role']:
+            raise ValueError('FDE record is malformed')
     rows = []
-    for va, expected_hex, expected_kind, expected_target in TRANSFERS:
-        size = len(bytes.fromhex(expected_hex))
+    for va, expected_hex, expected_kind, expected_target in _spec_rows(TRANSFERS, 4, 'transfer specification is malformed'):
+        _exact_int(va, 'transfer specification is malformed', 0)
+        _exact_int(expected_target, 'transfer specification is malformed', 0)
+        if type(expected_hex) is not str or type(expected_kind) is not str:
+            raise ValueError('transfer specification is malformed')
+        try:
+            size = len(bytes.fromhex(expected_hex))
+        except ValueError:
+            raise ValueError('transfer specification is malformed')
+        if not size:
+            raise ValueError('transfer specification is malformed')
         if not covered_by_window(va, size):
             raise ValueError('transfer not in pinned window')
         off = file_offset(data, sec_rows, va, size, executable=True)
@@ -455,6 +585,9 @@ def transfer_rows(data, sec_rows, fdes):
 
 def count_pushes(raw):
     """Count the pinned low/extended-register push sequence in the nested prologue."""
+    if type(raw) not in (bytes, bytearray, memoryview):
+        raise ValueError('unsupported prologue push')
+    raw = bytes(raw)
     count = 0
     pos = 0
     while pos < len(raw):
@@ -468,9 +601,16 @@ def count_pushes(raw):
 
 
 def operand_rows(data, sec_rows):
+    _evidence(data)
     rows, values = [], {}
-    for name, va, size, offset, width in OPERANDS:
-        if not 0 <= offset < size or width < 1 or offset + width > size:
+    for name, va, size, offset, width in _spec_rows(OPERANDS, 5, 'invalid operand specification'):
+        if type(name) is not str or not name or name in values:
+            raise ValueError('invalid operand specification')
+        _exact_int(va, 'invalid operand specification', 0)
+        _exact_int(size, 'invalid operand specification', 1)
+        _exact_int(offset, 'invalid operand specification', 0)
+        _exact_int(width, 'invalid operand specification', 1)
+        if not offset < size or offset + width > size:
             raise ValueError('invalid operand specification')
         if not covered_by_window(va, size):
             raise ValueError('operand not in pinned window')
@@ -491,7 +631,15 @@ def operand_rows(data, sec_rows):
 
 
 def selected_relocations(data, sec_rows, wanted):
-    sec = named_section(sec_rows, '.rela.dyn')
+    _evidence(data)
+    if type(wanted) not in (list, tuple):
+        raise ValueError('relocation request is malformed')
+    wanted = [_exact_int(target, 'relocation request is malformed', 0) for target in wanted]
+    if len(set(wanted)) != len(wanted):
+        raise ValueError('duplicate requested relocation')
+    sec = _section(named_section(sec_rows, '.rela.dyn'))
+    _exact_int(sec.get('offset'), 'section record is malformed', 0)
+    _exact_int(sec.get('size'), 'section record is malformed', 0)
     if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('bad relocation section')
     found = {}
@@ -539,9 +687,17 @@ def location_rows(data, sec_rows):
 
 
 def lsda_rows(data, sec_rows, fde):
+    _evidence(data)
+    _fde(fde)
+    if type(fde.get('role')) is not str or not fde['role']:
+        raise ValueError('FDE record is malformed')
     if fde['lsda'] is None:
         return []
-    sec = named_section(sec_rows, '.gcc_except_table')
+    sec = _section(named_section(sec_rows, '.gcc_except_table'))
+    for field in ('address', 'offset', 'size'):
+        _exact_int(sec.get(field), 'section record is malformed', 0)
+    if sec['offset'] + sec['size'] > len(data):
+        raise ValueError('LSDA section exceeds file')
     va = fde['lsda']
     if not sec['address'] <= va < sec['address'] + sec['size']:
         raise ValueError('LSDA outside exception section')
@@ -569,7 +725,7 @@ def lsda_rows(data, sec_rows, fde):
         length, pos = uleb(data, pos, end)
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
-        if start + length > fde['end'] - fde['start']:
+        if length < 1 or start + length > fde['end'] - fde['start']:
             raise ValueError('LSDA call range outside FDE')
         if landing and landing >= fde['end'] - fde['start']:
             raise ValueError('LSDA landing outside FDE')
@@ -583,16 +739,40 @@ def lsda_rows(data, sec_rows, fde):
 
 
 def link_unwind(transfers, rows, fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('FDE record is malformed')
+    for record in fdes:
+        _fde(record)
+        if type(record.get('role')) is not str or not record['role']:
+            raise ValueError('FDE record is malformed')
+    if type(rows) not in (list, tuple):
+        raise ValueError('unwind row is malformed')
+    checked_rows = []
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 8 or type(row[0]) is not str:
+            raise ValueError('unwind row is malformed')
+        checked_rows.append((row[0], _hex_word(row[3], 'unwind row is malformed'),
+                             _hex_word(row[4], 'unwind row is malformed'), row))
     by_role = {f['role']: f for f in fdes}
     result = []
-    for role, site, _, raw, kind, target, _condition in transfers:
+    for role, site, _, raw, kind, target, _condition in _spec_rows(transfers, 7, 'transfer row is malformed'):
+        if type(role) is not str or type(kind) is not str or type(raw) is not str:
+            raise ValueError('transfer row is malformed')
         if role == 'context' or kind not in ('rel', 'slot', 'reg'):
             continue
+        if role not in by_role:
+            raise ValueError('transfer row names an unknown FDE role')
         # Unconditional jumps do not have call-site semantics here.
-        if bytes.fromhex(raw)[0] == 0xe9:
+        try:
+            raw_bytes = bytes.fromhex(raw)
+        except ValueError:
+            raise ValueError('transfer row is malformed')
+        if not raw_bytes:
+            raise ValueError('transfer row is malformed')
+        if raw_bytes[0] == 0xe9:
             continue
-        addr = int(site, 16)
-        matches = [r for r in rows if r[0] == role and int(r[3], 16) <= addr < int(r[4], 16)]
+        addr = _hex_word(site, 'transfer row is malformed')
+        matches = [r[3] for r in checked_rows if r[0] == role and r[1] <= addr < r[2]]
         if len(matches) > 1:
             raise ValueError('ambiguous LSDA call site')
         if matches:
@@ -605,6 +785,16 @@ def link_unwind(transfers, rows, fdes):
 
 
 def verify_joins(values, transfer_records):
+    if type(values) is not dict:
+        raise ValueError('field values are malformed')
+    gated = {name: _exact_int(values.get(name), 'field values are malformed', 0)
+             for name, *_ in OPERANDS}
+    gated['nested_push_count'] = _exact_int(values.get('nested_push_count'), 'field values are malformed', 0)
+    values = gated
+    transfer_records = _spec_rows(transfer_records, 7, 'transfer row is malformed')
+    for row in transfer_records:
+        _hex_word(row[1], 'transfer row is malformed')
+        _hex_word(row[5], 'transfer row is malformed')
     if values['worker_saved_callback'] != values['worker_reloaded_callback']:
         raise ValueError('worker did not reload its callback pointer')
     if (values['worker_captured_owner'], values['worker_owner_body'],
@@ -772,6 +962,10 @@ def historical_check(data):
     if ptr != 0 or (line, col) != (107, 37) or not path.endswith(b'l1/src/abci/state.rs'):
         raise ValueError('historical Location changed')
     _, fdes = eh_frame_records(data, sec_rows)
+    if type(fdes) not in (list, tuple):
+        raise ValueError('historical FDE record is malformed')
+    for record in fdes:
+        _fde(record, 'historical FDE record is malformed')
     matches = [f for f in fdes if f['start'] == 0x3273810]
     if len(matches) != 1 or matches[0]['end'] != 0x327396c:
         raise ValueError('historical FDE changed')
@@ -802,21 +996,25 @@ def reference_rows(data, sec_rows):
 
 def saturating_add(left, right):
     limit = (1 << 64) - 1
-    if not (0 <= left <= limit and 0 <= right <= limit):
-        raise ValueError('operand outside unsigned word')
+    _exact_int(left, 'operand outside unsigned word', 0, limit)
+    _exact_int(right, 'operand outside unsigned word', 0, limit)
     return min(left + right, limit)
 
 
 def saturating_multiply(value, factor):
     limit = (1 << 64) - 1
-    if not (0 <= value <= limit and factor in (4, 5)):
+    _exact_int(value, 'invalid selected multiplier or unsigned word', 0, limit)
+    if type(factor) is not int or factor not in (4, 5):
         raise ValueError('invalid selected multiplier or unsigned word')
     return min(value * factor, limit)
 
 
 def sorting_lane(count, first, second):
     """Synthetic model of the two selected unsigned row-count branches."""
-    if not (0 <= count < 1 << 64 and 0 < first < second):
+    _exact_int(count, 'invalid row count or thresholds', 0, (1 << 64) - 1)
+    _exact_int(first, 'invalid row count or thresholds', 1)
+    _exact_int(second, 'invalid row count or thresholds', 1)
+    if not first < second:
         raise ValueError('invalid row count or thresholds')
     return 0 if count < first else 1 if count < second else 2
 
@@ -824,8 +1022,8 @@ def sorting_lane(count, first, second):
 def next_item_state(tag, count):
     """Synthetic model of the selected low-dword tag and saturated count stores."""
     maximum = (1 << 64) - 1
-    if not (0 <= tag <= maximum and 0 <= count <= maximum):
-        raise ValueError('state word outside unsigned range')
+    _exact_int(tag, 'state word outside unsigned range', 0, maximum)
+    _exact_int(count, 'state word outside unsigned range', 0, maximum)
     if (tag & 0xffffffff) == 1:
         return tag, min(count + 1, maximum)
     return 1, 1
@@ -833,15 +1031,20 @@ def next_item_state(tag, count):
 
 def projection_capacity(capacity, input_stride, output_stride):
     """Synthetic model of the selected 64-bit capacity arithmetic only."""
-    if not (0 <= capacity < 1 << 64 and input_stride > 0 and output_stride > 0):
-        raise ValueError('invalid capacity or stride')
+    _exact_int(capacity, 'invalid capacity or stride', 0, (1 << 64) - 1)
+    _exact_int(input_stride, 'invalid capacity or stride', 1)
+    _exact_int(output_stride, 'invalid capacity or stride', 1)
     wrapped_bytes = (capacity * input_stride) & ((1 << 64) - 1)
     return wrapped_bytes // output_stride
 
 
 def compact_rows(raw, input_stride, output_stride):
     """Synthetic byte model, not a captured execution or ownership simulation."""
-    if not (0 < output_stride <= input_stride) or len(raw) % input_stride:
+    if type(raw) not in (bytes, bytearray, memoryview):
+        raise ValueError('invalid row framing')
+    _exact_int(input_stride, 'invalid row framing', 1)
+    _exact_int(output_stride, 'invalid row framing', 1)
+    if output_stride > input_stride or len(raw) % input_stride:
         raise ValueError('invalid row framing')
     data = bytearray(raw)
     dest = 0
@@ -854,9 +1057,10 @@ def compact_rows(raw, input_stride, output_stride):
 
 def singleton_alias(original, stored_key, replacement):
     """Synthetic 20-byte singleton branch, preserving the original on mismatch."""
-    if any(len(part) != 20 for part in (original, stored_key, replacement)):
+    if any(type(part) not in (bytes, bytearray, memoryview) or len(part) != 20
+           for part in (original, stored_key, replacement)):
         raise ValueError('keys must each be 20 bytes')
-    return replacement if original == stored_key else original
+    return replacement if bytes(original) == bytes(stored_key) else original
 
 
 def tsv(headers, rows):
@@ -873,7 +1077,7 @@ def json_bytes(value):
 
 def collect(data):
     digest = authenticate(data)
-    sec_rows = sections(data)
+    sec_rows = [_mapped_section(record) for record in _sections(sections(data))]
     fdes = select_fdes(data, sec_rows)
     windows = check_windows(data, sec_rows)
     transfers = transfer_rows(data, sec_rows, fdes)
