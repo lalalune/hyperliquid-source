@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -98,3 +99,33 @@ class CurlOptionsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class CurlOptionsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'curl_options_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        body = bytearray(0x60)
+        body[0x47:0x49] = b'\x48\xb9'
+        body[0x55:0x57] = b'\x48\xb9'
+        body[0x49] = ord('x')
+        body[0x5e] = ord('x')
+        with self.assertRaises(ValueError):
+            tool.default_fragment(_B(bytes(body)))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.analyze(_S('x'))
+        self.assertEqual(len(tool.default_fragment(bytes(body))), 15)
+
