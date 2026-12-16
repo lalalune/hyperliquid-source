@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -68,6 +69,26 @@ class ActionWireVariantDispatchCrosswalkTests(unittest.TestCase):
             packet.write_packet(out)
             second = {path.name: path.read_bytes() for path in out.iterdir()}
         self.assertEqual(first, second)
+
+
+
+class ActionWireVariantDispatchCrosswalk115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_variant_dispatch_crosswalk_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read_variants(123)
+        with self.assertRaises(ValueError):
+            tool.load_image(123)
+        with self.assertRaises(ValueError):
+            tool.write_packet(123)
+        with self.assertRaises(ValueError):
+            tool.target_for_index(object(), 100, True)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
