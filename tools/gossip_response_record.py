@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Node115 response scalar record: static branch relation, never capture execution."""
 import argparse,hashlib,itertools,json,struct
+from types import MappingProxyType
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -9,18 +10,27 @@ PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 U64=(1<<64)-1
-EXTENTS={0x5aabd20:0x5aabf7a,0x5821250:0x5821335,0x58225c0:0x58226fc,0x5822700:0x582270e}
-CONTEXT={0x5aac7c0:0x5aacc22}
-SLOTS={0x64e6c38:0x58225c0,0x64e7f78:0x5822700}
-TABLES={0x935bdc:[0x58212b6,0x58212ce,0x58212c2,0x5821305],0x935c24:[0x5822627,0x5822641,0x5822634,0x58226cc]}
-ANCHORS={0x5aabd39:'e81255d7ff',0x5aabd58:'e8f354d7ff',0x5aabd78:'e8d354d7ff',0x5aabd98:'e8b354d7ff',0x5aabe33:'e81854d7ff',
+EXTENTS=MappingProxyType({0x5aabd20:0x5aabf7a,0x5821250:0x5821335,0x58225c0:0x58226fc,0x5822700:0x582270e})
+CONTEXT=MappingProxyType({0x5aac7c0:0x5aacc22})
+SLOTS=MappingProxyType({0x64e6c38:0x58225c0,0x64e7f78:0x5822700})
+TABLES=MappingProxyType({0x935bdc:(0x58212b6,0x58212ce,0x58212c2,0x5821305),0x935c24:(0x5822627,0x5822641,0x5822634,0x58226cc)})
+ANCHORS=MappingProxyType({0x5aabd39:'e81255d7ff',0x5aabd58:'e8f354d7ff',0x5aabd78:'e8d354d7ff',0x5aabd98:'e8b354d7ff',0x5aabe33:'e81854d7ff',
 0x5aabdb0:'41833e01',0x5aabdcd:'4883feff',0x5aabdd1:'0f8410010000',0x5aabddb:'4c8d4e01',0x5aabddf:'4d894e20',0x5aabde3:'4c39c6',0x5aabde6:'0f83fb000000',
 0x5aabe12:'49897e10',0x5aabe16:'49895618',0x5aabe1a:'85f6',0x5aabe22:'83fe01',0x5aabf14:'b205',0x5aabf61:'48c70302000000',
 0x5aabefb:'488903',0x5aabefe:'48894b08',0x5aabf02:'4c897b10',0x5aabf06:'4c896318',0x5aabf0a:'4c896b20',0x5aabf0e:'48896b28',
 0x5821251:'833e01',0x582125a:'4883f8f7',0x582125e:'7711',0x5821264:'4883c008',0x582127d:'4883f808',0x582128a:'4881fafb000000',0x58212f8:'31d2',0x58225d9:'4c890e',
-0x5822700:'4889f8c6070340887701885702c3',0x5aac7fb:'83f802',0x5aac877:'83ff01',0x5aac886:'e895f4ffff'}
+0x5822700:'4889f8c6070340887701885702c3',0x5aac7fb:'83f802',0x5aac877:'83ff01',0x5aac886:'e895f4ffff'})
 def need(ok,msg):
  if not ok:raise ValueError(msg)
+def _exact_int(value,name,lo,hi):
+ if type(value) is not int or not lo<=value<=hi:raise ValueError(name+' must be an exact integer in range')
+ return value
+def _exact_params(p):
+ need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters must be the exact parameter record')
+ for name in ('readCharge','readThreshold','someMarker','flagCharge'):_exact_int(p[name],name,0,255)
+ _exact_int(p['markerFloor'],'markerFloor',0,(1<<32)-1)
+ need(p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition must be jae or ja')
+ return p
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(data,secs,va,n):
  hits=[s for s in secs if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
@@ -49,7 +59,7 @@ def analyze(data):
  need(len(bindings)==2,'missing actual helper bindings')
  tables=[]
  for va,want in TABLES.items():
-  off,raw=read(data,secs,va,16);got=[va+x for x in struct.unpack('<iiii',raw)];need(got==want,'reader table differs');tables.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':raw.hex(),'targets':list(map(hex,got))})
+  off,raw=read(data,secs,va,16);got=[va+x for x in struct.unpack('<iiii',raw)];need(tuple(got)==want,'reader table differs');tables.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':raw.hex(),'targets':list(map(hex,got))})
  need(read(data,secs,0x93c571,17)[1]==b'GossipRpcResponse','actual response type differs')
  raw_context=read(data,secs,0x9173df,50)[1]
  return {'targetSHA256':SHA,'coordinateSystem':'ELF image virtual address','bodies':bodies,'anchors':anchors,'bindings':sorted(bindings,key=lambda x:x['slot']),'dispatchTables':tables,'optionalMarkerDiagnostic':{'imageVA':'0x9173df','bytesHex':raw_context.hex(),'nativeLengthArgument':50,'formattingNotModeled':True},'sourceContext':{'imageVA':'0x451270','bytesHex':read(data,secs,0x451270,32)[1].hex()},'actualCaller':{'callVA':'0x5aac886','targetVA':'0x5aabd20','parentFDE':'0x5aac7c0','parentType':'GossipRpcResponse','scope':'variant2 outer present branch context only; other response variants/container helpers remain unclosed'},'reusedReaderCommit':'45e91f8499f1a78460407d235f580c1625f44d1a','scope':'Whole selected scalar record logical value/error/cursor/charge relation under canonical limit modes and disjoint valid slices. Not original ABI/padding, field units or whole response decoder.'}
@@ -58,6 +68,9 @@ def parameters(data):
  comparison=byte(0x5aabde7);need(comparison in (0x83,0x87),'unsupported flag limit condition')
  return {'readCharge':byte(0x5821267),'readThreshold':byte(0x5821280),'markerFloor':int.from_bytes(read(data,secs,0x582128d,4)[1],'little'),'someMarker':byte(0x5aabe24),'flagCharge':byte(0x5aabdde),'flagLimitCondition':'jae' if comparison==0x83 else 'ja'}
 def relation(source,limited,charged,limit,p):
+ need(type(source) is bytes,'source must be exact bytes')
+ need(type(limited) is bool,'limited must be an exact bool')
+ _exact_int(charged,'charged',0,U64);_exact_int(limit,'limit',0,U64);_exact_params(p)
  position=0
  def integer():
   nonlocal position,charged
@@ -96,6 +109,7 @@ def relation(source,limited,charged,limit,p):
   return 'ok:'+':'.join(map(str,values))+':'+tail
  result=run();return result+f'|{position}|{charged}'
 def forms(value):
+ _exact_int(value,'value',0,U64)
  result=[bytes([value])] if value<251 else []
  for marker,n in ((251,2),(252,4),(253,8)):
   if value<1<<(8*n):result.append(bytes([marker])+value.to_bytes(n,'little'))
