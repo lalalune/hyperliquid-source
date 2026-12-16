@@ -4,6 +4,7 @@ import json
 import mmap
 from pathlib import Path
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -149,6 +150,31 @@ class ThresholdBindTests(unittest.TestCase):
         self.assertEqual(tuple(x['site'] for x in self.record['rel32_census']['sites']),bind.CALLERS)
         self.assertEqual(self.record['callees'],[])
         self.assertEqual(hashlib.sha256(bytes.fromhex(''.join(x['bytes'] for x in rows))).hexdigest(),bind.BODY_SHA)
+
+
+class Node115SaturatingThresholdExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_saturating_threshold.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.decode('x' * 10)
+        with self.assertRaises(ValueError):
+            tool.frame('ab')
+        with self.assertRaises(ValueError):
+            tool.check_call(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.model((True, 0, 0), (0, 0, 0), 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.readme('ab')
+        with self.assertRaises(ValueError):
+            tool.emit('x', {})
+        self.assertEqual(tool.model((1, 0, 0), (0, 0, 0), 10, 0, 5), 2)
+        tool._exact_tables()
+
 
 if __name__ == '__main__':
     unittest.main()
