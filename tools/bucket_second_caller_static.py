@@ -396,6 +396,7 @@ def _relocation_sections(data, rows):
 
 def rela_entries(data):
     entries = {}
+    seen_offsets = set()
     rows = sections(data)
     for section in _relocation_sections(data, rows):
         blob = data[section['offset']:section['offset'] + section['size']]
@@ -406,16 +407,18 @@ def rela_entries(data):
                 check(kind != 8,
                       'RELATIVE relocation in an SHT_REL table carries '
                       'an implicit addend this reader cannot verify')
-                check(offset not in entries,
+                check(offset not in seen_offsets,
                       f'Duplicate relocation for slot: {hex(offset)}')
+                seen_offsets.add(offset)
             continue
         for cursor in range(0, len(blob), 24):
             offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
             kind = info & 0xFFFFFFFF
             check(kind != 8 or info >> 32 == 0,
                   'RELATIVE relocation carries a symbol index')
-            check(offset not in entries,
+            check(offset not in seen_offsets,
                   f'Duplicate relocation for slot: {hex(offset)}')
+            seen_offsets.add(offset)
             if kind == 8:  # R_X86_64_RELATIVE
                 check(addend >= 0,
                       'RELATIVE relocation has a negative addend')
