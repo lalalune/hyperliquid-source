@@ -1,3 +1,4 @@
+import os
 """RE-010. Margin and leverage handlers, including both strict top-up traces."""
 import importlib.util
 import json
@@ -96,3 +97,29 @@ class MarginHandlers(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "wrong top-up"):
                     h.oracle.probe(image, 0x285e890, 0x2c2f930, h.oracle.CASES[branch])
                 image.data[pos] ^= 1
+
+
+
+class ActionDispatchMarginHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-margin-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.operands(_B(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            tool.slots(_D({}))
+        with self.assertRaises(ValueError):
+            tool.verify(write=1)
+        self.assertEqual(tool.operands(b'\xc3', 0), {})
+        self.assertEqual(len(tool.expected('margin', 'direct', 38)), 5)
+
