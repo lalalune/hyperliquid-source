@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -197,6 +198,41 @@ class Reproduction(unittest.TestCase):
             measure = json.loads((out / 'measure.json').read_text())
             self.assertEqual(measure['negative_controls'], measure['negative_detected'])
             self.assertGreaterEqual(measure['cases'], 10000)
+
+
+
+class TransportFmtTemplate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_fmt_template_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 123)
+        with self.assertRaises(ValueError):
+            tool.require('false', 123)
+        with self.assertRaises(ValueError):
+            tool.marker('ab')
+        with self.assertRaises(ValueError):
+            tool.u16('ab', True)
+        with self.assertRaises(ValueError):
+            tool.arm_for_tag(True)
+        with self.assertRaises(ValueError):
+            tool.esc('ab')
+        with self.assertRaises(ValueError):
+            tool.u64_model(True)
+        with self.assertRaises(ValueError):
+            tool.string_model(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.find_all('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.digest(True, 'ab')
+        self.assertEqual(tool.marker(1), b'<1>')
+        self.assertEqual(tool.u16(b'\x01\x02', 0), 513)
+        self.assertEqual(tool.u64_model(5)[1][0][-1], b'5')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
