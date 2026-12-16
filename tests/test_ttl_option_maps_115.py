@@ -1,4 +1,6 @@
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -109,3 +111,32 @@ def test_native_width_exactness_2300():
         pass
     else:
         raise AssertionError("accepted non-text key")
+
+
+
+class TtlOptionMaps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ttl_option_maps_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.entry_for(True)
+        with self.assertRaises(ValueError):
+            tool.lookup(105944192, 123)
+        with self.assertRaises(ValueError):
+            tool.lookup('ab', 'user_operator')
+        with self.assertRaises(ValueError):
+            tool.pack_source(1.5)
+        with self.assertRaises(ValueError):
+            tool._key_name(123)
+        with self.assertRaises(ValueError):
+            tool._exact(5, True, 'x')
+        with self.assertRaises(ValueError):
+            tool._signed(5, 'ab', 'x')
+        self.assertTrue(tool.lookup(105944192, 'user_operator'))
+        self.assertIsNone(tool.entry_for(tool.EMPTY_MAP))
+        self.assertTrue(tool.ttl_has_own_pack_and_flags())
+        tool._exact_tables()
