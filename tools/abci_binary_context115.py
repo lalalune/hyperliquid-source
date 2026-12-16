@@ -148,10 +148,26 @@ def authenticate(data, expected=DIGEST):
 
 
 def named_section(secs, name):
-    found = [s for s in secs if s['name'] == name]
-    if len(found) != 1 or found[0]['type'] == 8:
+    try:
+        found = [s for s in secs if s['name'] == name]
+        nobits = found[0]['type'] == 8 if len(found) == 1 else False
+    except (KeyError, TypeError) as error:
+        raise ValueError('malformed section record') from error
+    if len(found) != 1 or nobits:
         raise ValueError('missing, duplicate or NOBITS section: ' + name)
     return found[0]
+
+
+def section_file_range(sec, data, label):
+    """Refuse a section record whose file range is malformed or truncated."""
+    try:
+        offset, size = sec['offset'], sec['size']
+    except (KeyError, TypeError) as error:
+        raise ValueError('malformed section record: ' + label) from error
+    if type(offset) is not int or type(size) is not int or offset < 0 or size < 0 \
+            or offset + size > len(data):
+        raise ValueError('section file range outside input: ' + label)
+    return offset, size
 
 
 def read_va(data, secs, va, size):
@@ -161,11 +177,14 @@ def read_va(data, secs, va, size):
     end = va + size
     if end > (1 << 64):
         raise ValueError('virtual-address range overflow')
-    hits = [s for s in secs if s['type'] != 8 and s['flags'] & 2
-            and s['address'] <= va and end <= s['address'] + s['size']]
+    try:
+        hits = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+                and s['address'] <= va and end <= s['address'] + s['size']]
+        off = hits[0]['offset'] + va - hits[0]['address'] if len(hits) == 1 else 0
+    except (KeyError, TypeError) as error:
+        raise ValueError('malformed section record') from error
     if len(hits) != 1:
         raise ValueError('unmapped or ambiguous file-backed range')
-    off = hits[0]['offset'] + va - hits[0]['address']
     if off < 0 or off + size > len(data):
         raise ValueError('file range outside input')
     return data[off:off + size], off
@@ -184,11 +203,33 @@ def fde_rows(data, secs, functions=FUNCTIONS):
     _, decoded = eh_frame_records(data, secs)
     by_start = {}
     for record in decoded:
-        by_start.setdefault(record['start'], []).append(record)
-    indexed = {record['start']: record for record in header}
+        try:
+            start = record['start']
+            fields = (record['end'], record['fde'], record['cie'], record['lsda'])
+        except (KeyError, TypeError) as error:
+            raise ValueError('malformed FDE record') from error
+        if type(start) is not int or any(type(v) is not int for v in fields[:3]) \
+                or not (fields[3] is None or type(fields[3]) is int):
+            raise ValueError('malformed FDE record')
+        by_start.setdefault(start, []).append(record)
+    indexed = {}
+    for record in header:
+        try:
+            start, fde = record['start'], record['fde']
+        except (KeyError, TypeError) as error:
+            raise ValueError('malformed FDE index record') from error
+        if type(start) is not int or type(fde) is not int:
+            raise ValueError('malformed FDE index record')
+        if start in indexed:
+            raise ValueError('duplicate FDE index start ' + hex(start))
+        indexed[start] = record
     rows = []
     ranges = []
-    for label, start, end, expected_hash in functions:
+    for entry in functions:
+        try:
+            label, start, end, expected_hash = entry
+        except (TypeError, ValueError) as error:
+            raise ValueError('malformed selected FDE entry') from error
         found = by_start.get(start, [])
         if len(found) != 1 or found[0]['end'] != end:
             raise ValueError('selected FDE extent mismatch: ' + label)
@@ -525,6 +566,8 @@ def classify_exchange(data, secs, key):
 
 def classify_locus_ctx(data, secs, key):
     """Evaluate the selected c/t/x arm only; other first bytes are unmodeled."""
+    if not isinstance(key, bytes):
+        raise ValueError('selector input must be bytes')
     head = next(raw for name, _, raw in WINDOWS if name == 'ctx_selector')
     body = next(raw for name, _, raw in WINDOWS if name == 'ctx_literal')
     bytes_at(data, secs, 0x2fbbd20, head)
@@ -582,6 +625,7 @@ def key_rows(data, secs):
 
 def selected_relocations(data, secs):
     rela = named_section(secs, '.rela.dyn')
+    section_file_range(rela, data, '.rela.dyn')
     if rela['size'] % 24:
         raise ValueError('truncated relocation section')
     desired = {
@@ -613,6 +657,8 @@ def selected_relocations(data, secs):
         raise ValueError('selected copy relocation differs')
     dynsym = named_section(secs, '.dynsym')
     dynstr = named_section(secs, '.dynstr')
+    section_file_range(dynsym, data, '.dynsym')
+    section_file_range(dynstr, data, '.dynstr')
     if (symbol + 1) * 24 > dynsym['size']:
         raise ValueError('dynamic symbol outside section')
     symoff = dynsym['offset'] + symbol * 24
@@ -1034,6 +1080,7 @@ def build(data, expected_digest=DIGEST):
 
 def historical_location(old, secs):
     rela = named_section(secs, '.rela.dyn')
+    section_file_range(rela, old, '.rela.dyn')
     if rela['size'] % 24:
         raise ValueError('historical relocation section is truncated')
     selected = {}
@@ -1063,8 +1110,17 @@ def historical_location(old, secs):
     if target != 0x57755a8 or location != 0x56dfbf8:
         raise ValueError('historical call or Location reference differs')
     _, fdes = eh_frame_records(old, secs)
-    caller = [item for item in fdes if item['start'] <= 0x3272785 < item['end']]
-    callee = [item for item in fdes if item['start'] <= 0x3273856 < item['end']]
+    spans = []
+    for item in fdes:
+        try:
+            span = (item['start'], item['end'])
+        except (KeyError, TypeError) as error:
+            raise ValueError('malformed historical FDE record') from error
+        if type(span[0]) is not int or type(span[1]) is not int:
+            raise ValueError('malformed historical FDE record')
+        spans.append((span, item))
+    caller = [item for span, item in spans if span[0] <= 0x3272785 < span[1]]
+    callee = [item for span, item in spans if span[0] <= 0x3273856 < span[1]]
     if (len(caller) != 1 or caller[0]['start'] != 0x32725d0 or
             len(callee) != 1 or callee[0]['start'] != selected[0x57755a8][2]):
         raise ValueError('historical caller or callee FDE differs')

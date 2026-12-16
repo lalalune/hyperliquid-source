@@ -321,5 +321,116 @@ class BinaryContextTests(unittest.TestCase):
         self.assertIn(b'hardfork_height\t15\t0', result['keys.tsv'])
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records are refused, not credited or leaked."""
+
+    def fde_fixture(self, header, decoded):
+        start, end = 0x1000, 0x1010
+        body = bytes(range(16))
+        secs = [{'name': '.text', 'type': 1, 'flags': 2, 'address': start,
+                 'offset': 0, 'size': len(body)}]
+        funcs = [('f', start, end, hashlib.sha256(body).hexdigest())]
+        with mock.patch.object(subject, 'unwind_index', return_value=(None, header)), \
+                mock.patch.object(subject, 'eh_frame_records', return_value=(None, decoded)):
+            return subject.fde_rows(body, secs, funcs)
+
+    def test_duplicate_fde_index_start_is_refused(self):
+        decoded = [{'start': 0x1000, 'end': 0x1010, 'fde': 0x9000, 'cie': 0x8000, 'lsda': None}]
+        # A conflicting pair ending in the matching FDE must not credit.
+        header = [{'start': 0x1000, 'fde': 0x1111}, {'start': 0x1000, 'fde': 0x9000}]
+        with self.assertRaisesRegex(ValueError, 'duplicate FDE index'):
+            self.fde_fixture(header, decoded)
+        rows = self.fde_fixture([{'start': 0x1000, 'fde': 0x9000}], decoded)
+        self.assertEqual(rows[0][1], '0x1000')
+
+    def test_malformed_fde_records_are_refused(self):
+        good = [{'start': 0x1000, 'end': 0x1010, 'fde': 0x9000, 'cie': 0x8000, 'lsda': None}]
+        with self.assertRaisesRegex(ValueError, 'malformed FDE record'):
+            self.fde_fixture([{'start': 0x1000, 'fde': 0x9000}],
+                             [{'start': 0x1000, 'end': 0x1010, 'fde': 0x9000, 'lsda': None}])
+        with self.assertRaisesRegex(ValueError, 'malformed FDE index record'):
+            self.fde_fixture([{'start': 0x1000}], good)
+
+    def reloc_fixture(self, truncate=False, dynsym_beyond=False):
+        desired = [(0x64e2580, 8, 0, 0x348e980), (0x64dfeb0, 8, 0, 0x14b7aa0),
+                   (0x64e27b0, 8, 0, 0x347f020), (0x64e3db8, 8, 0, 0x33de700),
+                   (0x64e41e0, 8, 0, 0x348eca0), (0x64767a8, 8, 0, 0x443168),
+                   (0x64df508, 6, 1, 0)]
+        rela = b''.join(struct.pack('<QQq', s, t | (sym << 32), a) for s, t, sym, a in desired)
+        dynstr = b'\x00memcpy\x00'
+        dynsym = struct.pack('<IBBHQQ', 1, 0, 0, 0, 0, 0) * 2
+        data = rela + dynsym + dynstr
+        secs = [
+            {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0x1000, 'offset': 0, 'size': len(rela)},
+            {'name': '.dynsym', 'type': 11, 'flags': 2, 'address': 0x2000,
+             'offset': len(data) + 100 if dynsym_beyond else len(rela), 'size': len(dynsym)},
+            {'name': '.dynstr', 'type': 3, 'flags': 2, 'address': 0x3000,
+             'offset': len(rela) + len(dynsym), 'size': len(dynstr)},
+        ]
+        return (data[:len(rela) - 10] if truncate else data), secs
+
+    def test_truncated_relocation_ranges_are_refused(self):
+        data, secs = self.reloc_fixture()
+        rows, _ = subject.selected_relocations(data, secs)
+        self.assertEqual(len(rows), 7)
+        data, secs = self.reloc_fixture(truncate=True)
+        with self.assertRaisesRegex(ValueError, 'outside input'):
+            subject.selected_relocations(data, secs)
+        data, secs = self.reloc_fixture(dynsym_beyond=True)
+        with self.assertRaisesRegex(ValueError, 'outside input'):
+            subject.selected_relocations(data, secs)
+
+    def test_malformed_section_records_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'malformed section record'):
+            subject.read_va(b'\x00' * 16, [{'name': '.text'}], 0x1000, 4)
+        with self.assertRaisesRegex(ValueError, 'malformed section record'):
+            subject.named_section([{'type': 1}], '.rela.dyn')
+
+    def test_locus_selector_requires_bytes(self):
+        head = bytes.fromhex(next(r for n, _, r in subject.WINDOWS if n == 'ctx_selector'))
+        body = bytes.fromhex(next(r for n, _, r in subject.WINDOWS if n == 'ctx_literal'))
+        data = bytearray(0x400)
+        data[0:len(head)] = head
+        data[0x86:0x86 + len(body)] = body
+        struct.pack_into('<i', data, 0x204, 0x2fbbda6 - 0x654dfc)
+        secs = [
+            {'name': '.text', 'type': 1, 'flags': 2, 'address': 0x2fbbd20, 'offset': 0, 'size': 0x200},
+            {'name': '.rodata', 'type': 1, 'flags': 2, 'address': 0x654dfc, 'offset': 0x200, 'size': 0x100},
+        ]
+        self.assertEqual(subject.classify_locus_ctx(bytes(data), secs, b'ctx'), 0)
+        for key in ('ctx', bytearray(b'ctx')):
+            with self.subTest(key=type(key).__name__), \
+                    self.assertRaisesRegex(ValueError, 'must be bytes'):
+                subject.classify_locus_ctx(bytes(data), secs, key)
+
+    def test_historical_malformed_fde_record_is_refused(self):
+        rela = struct.pack('<QQq', 0x56dfbf8, 8, 0x4000) + struct.pack('<QQq', 0x57755a8, 8, 0x3273810)
+        loc = b'\x00' * 8 + struct.pack('<QII', 49, 107, 37)
+        path = b'x' * 29 + b'l1/src/abci/state.rs'
+        call = b'\xff\x15' + struct.pack('<i', 0x57755a8 - (0x3272785 + 6))
+        lea = b'\x48\x8d\x0d' + struct.pack('<i', 0x56dfbf8 - (0x3273856 + 7))
+        data = bytearray(0x500)
+        data[0:len(rela)] = rela
+        data[0x100:0x100 + len(loc)] = loc
+        data[0x200:0x200 + len(call)] = call
+        data[0x300:0x300 + len(lea)] = lea
+        data[0x400:0x400 + len(path)] = path
+        secs = [
+            {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0x1000, 'offset': 0, 'size': len(rela)},
+            {'name': '.data', 'type': 1, 'flags': 2, 'address': 0x56dfbf8, 'offset': 0x100, 'size': 24},
+            {'name': '.text', 'type': 1, 'flags': 2, 'address': 0x3272785, 'offset': 0x200, 'size': 6},
+            {'name': '.text2', 'type': 1, 'flags': 2, 'address': 0x3273856, 'offset': 0x300, 'size': 7},
+            {'name': '.rodata', 'type': 1, 'flags': 2, 'address': 0x4000, 'offset': 0x400, 'size': 49},
+        ]
+        good = [{'start': 0x32725d0, 'end': 0x3272900}, {'start': 0x3273810, 'end': 0x3273900}]
+        with mock.patch.object(subject, 'eh_frame_records', return_value=(None, good)):
+            self.assertEqual(subject.historical_location(bytes(data), secs)['caller_va'], '0x32725d0')
+        with mock.patch.object(subject, 'eh_frame_records', return_value=(None, [{'start': 0x32725d0}])), \
+                self.assertRaisesRegex(ValueError, 'malformed historical FDE record'):
+            subject.historical_location(bytes(data), secs)
+        with self.assertRaisesRegex(ValueError, 'outside input'):
+            subject.historical_location(bytes(data[:20]), secs)
+
+
 if __name__ == '__main__':
     unittest.main()
