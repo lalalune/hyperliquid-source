@@ -363,11 +363,30 @@ def read_edges(data, secs, frames, windows):
 
 def relative_relocations(data, secs):
     s = section_by_name(secs, '.rela.dyn')
-    require(s['size'] % 24 == 0, 'malformed relocation section')
+    require(s['type'] == 4, '.rela.dyn is not a relocation section')
+    require(s['size'] % 24 == 0 and 0 <= s['offset']
+            and s['offset'] + s['size'] <= len(data),
+            'malformed relocation section')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         address, info, addend = struct.unpack_from('<QQq', data, off)
         out.setdefault(address, []).append((info & 0xffffffff, info >> 32, addend, off))
+    # A second relocation table must not shadow a slot this proof reads
+    # from .rela.dyn: the loader would apply both records.
+    names = {s['name']}
+    for other in secs:
+        if other is s or other['type'] != 4:
+            continue
+        require(other['name'] not in names,
+                'duplicate relocation section: ' + other['name'])
+        names.add(other['name'])
+        require(other['size'] % 24 == 0 and 0 <= other['offset']
+                and other['offset'] + other['size'] <= len(data),
+                'malformed relocation section: ' + other['name'])
+        for off in range(other['offset'], other['offset'] + other['size'], 24):
+            address, info, addend = struct.unpack_from('<QQq', data, off)
+            require(address not in out,
+                    'relocation slot shadowed by ' + other['name'])
     return out
 
 
