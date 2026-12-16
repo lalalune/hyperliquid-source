@@ -103,6 +103,31 @@ def test_qword_fields_read_at_native_width():
     assert out[0] == 0
 
 
+def test_getters_refuse_malformed_out_before_side_effects():
+    # ``out`` is a one-element plain list: dict/tuple/str/
+    # wrong-length spellings refuse, and getter D refuses
+    # before its refresh call runs.
+    obj = {"slot68": {"field_e0": 7}}
+    for bad_out in ({0: None}, (None,), "x", [None, None], []):
+        for call in (lambda: m.getter_c(None, bad_out, obj),
+                     lambda: m.getter_e(None, bad_out,
+                                        {"count": 1, "ptr": 5}),
+                     lambda: m.getter_f(None, bad_out, 3)):
+            try:
+                call()
+                raise AssertionError("malformed out accepted")
+            except ValueError:
+                pass
+    calls = []
+    try:
+        m.getter_d(None, {0: None}, {"head_first": None},
+                   calls.append)
+        raise AssertionError("malformed out accepted")
+    except ValueError:
+        pass
+    assert calls == []
+
+
 def test_packet_records():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
