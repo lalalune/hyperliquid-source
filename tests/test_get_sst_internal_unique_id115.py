@@ -16,7 +16,9 @@ is written from exactly the cases the tests check.
 import hashlib
 import json
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -389,3 +391,23 @@ def test_cases_tsv_matches():
                 assert row["out1_hex"] == "%016x" % want["out1"]
             if want["out2"] is not None:
                 assert row["out2_hex"] == "%016x" % want["out2"]
+
+
+
+class GetSstInternalUniqueId115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'get_sst_internal_unique_id115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._u64(b'\x01\x00\x00\x00\x00\x00\x00\x00', True)
+        with self.assertRaises(ValueError):
+            tool.xxh3_128bits('ab')
+        with self.assertRaises(ValueError):
+            tool.get_sst_internal_unique_id(b'0192a3f4-5b6c-7d8e-9f01-23456789abcd', b'0123456789abcd', True)
+        self.assertEqual(tool._u64(b'\x01\x00\x00\x00\x00\x00\x00\x00', 0), 1)
+        self.assertEqual(tool._digit_value(53), 5)
+        tool._exact_tables()
