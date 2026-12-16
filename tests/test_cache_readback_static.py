@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -203,6 +204,38 @@ class AuthenticatedCacheReadbackTest(unittest.TestCase):
             readback.authenticate(self.capture[:1000])
         with self.assertRaises(ValueError):
             readback.authenticate(mutate(self.capture, 0x298A490, 0x54))
+
+
+
+class CacheReadbackStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cache_readback_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.split_operands(_S('a, b'))
+        with self.assertRaises(ValueError):
+            tool.word_value(_S('PTR'), None)
+        with self.assertRaises(ValueError):
+            tool.word_value('PTR', True)
+        with self.assertRaises(ValueError):
+            tool.Insn(True, b'x', 'mov')
+        with self.assertRaises(ValueError):
+            tool.Tracker(_L([1, 2]))
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.split_operands('a, b'), ['a', 'b'])
+
 
 
 if __name__ == "__main__":
