@@ -188,6 +188,19 @@ def test_gate_single_link_load_and_tail_reload():
         assert reads == ["link_value", "value"] + tail
 
 
+def test_record_must_be_exact_dict():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 1 if key == "flag" else dict.__getitem__(self, key)
+    bad = Lying(rec(flag=0, value=5, threshold=0, link_value=5))
+    for fn in (flag_compare, gate, getter):
+        try:
+            fn(bad)
+        except ValueError:
+            continue
+        raise AssertionError("%s accepted dict subclass" % fn.__name__)
+
+
 TESTS = [
     test_threshold_read_only_after_flag_and_signed_branch,
     test_gate_single_link_load_and_tail_reload,
@@ -205,6 +218,7 @@ TESTS = [
     test_non_integer_fields_rejected,
     test_non_integer_link_and_branch_result_rejected,
     test_native_width_wrapping_preserved,
+    test_record_must_be_exact_dict,
 ]
 
 
