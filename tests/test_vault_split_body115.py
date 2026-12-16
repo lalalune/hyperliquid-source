@@ -1,6 +1,7 @@
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -696,6 +697,36 @@ class TestRender(Fixture):
         return {"image": self.image, "sites": self.sites, "stats": stats, "caught": caught, "rows": rows, "mutants": mutants,
                 "controls": [("x", True, "y")], "hits": hits, "branches": dict(self.harness.machine.branches),
                 "counts": dict(self.harness.machine.counts), "kill_cases": 1}
+
+
+
+class VaultSplitBody115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'vault_split_body115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.flt('1.5')
+        with self.assertRaises(ValueError):
+            tool.flt(True)
+        with self.assertRaises(ValueError):
+            tool.ufloat(True)
+        with self.assertRaises(ValueError):
+            tool.wrap64(True)
+        with self.assertRaises(ValueError):
+            tool.hexa(True)
+        with self.assertRaises(ValueError):
+            tool.cast('ab', frozenset())
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.flt(2), 2.0)
+        self.assertEqual(tool.wrap64(1), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
