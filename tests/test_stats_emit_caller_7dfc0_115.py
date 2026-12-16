@@ -10,7 +10,9 @@ branch, the stats-emit call and the cleanup. Run directly
     python3 tests/test_stats_emit_caller_7dfc0_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -346,6 +348,30 @@ def test_sentinel_marker_nodes_are_not_released():
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_") and callable(v)]
+
+
+
+class StatsEmitCaller7dfc0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_emit_caller_7dfc0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.next_prime_at_least(True)
+        with self.assertRaises(ValueError):
+            tool.next_prime_at_least(10.5)
+        with self.assertRaises(ValueError):
+            tool.trim_trailing_digits('ab12')
+        with self.assertRaises(ValueError):
+            tool.mutex_unlock('ab')
+        with self.assertRaises(ValueError):
+            tool.string_assign(tool.StdString(), 123)
+        self.assertEqual(tool.next_prime_at_least(10), 11)
+        self.assertEqual(tool.trim_trailing_digits(b'ab12'), (b'ab', 2))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
