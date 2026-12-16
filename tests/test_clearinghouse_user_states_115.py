@@ -1,4 +1,5 @@
 """Node #115 Clearinghouse.user_states fields and per-user entries. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -75,6 +76,27 @@ class ClearinghouseUserStatesTests(unittest.TestCase):
     def test_value_field_offset_rejected(self):
         # lea rbx,[r13+0x68] -> +0x70
         self._rejects(self._patch(0x3beaf29, b'\x70'))
+
+
+
+class ClearinghouseUserStates115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'clearinghouse_user_states_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fixed('ab', 0, '00')
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate('ab', 'cd')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
