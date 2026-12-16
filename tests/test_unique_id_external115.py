@@ -15,7 +15,9 @@ import hashlib
 import json
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -251,3 +253,31 @@ def test_caller_sites_in_binary():
         assert binary[off] == 0xE8, hex(site)
         rel = struct.unpack_from("<i", binary, off + 1)[0]
         assert site + 5 + rel == target, (hex(site), hex(target))
+
+
+
+class UniqueIdExternal115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'unique_id_external115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._bswap64(True)
+        with self.assertRaises(ValueError):
+            tool._avalanche(True)
+        with self.assertRaises(ValueError):
+            tool._avalanche('ab')
+        with self.assertRaises(ValueError):
+            tool.verify_binary(123)
+        with self.assertRaises(ValueError):
+            tool.to_external(1, 2, 'ab', False)
+        with self.assertRaises(ValueError):
+            tool.decode_unique_id_bytes('ab' * 8, False)
+        self.assertIs(tool.to_external(1, 2, True, False)[2], True)
+        data = tool.encode_unique_id_bytes(1, 2, 3, True)
+        self.assertEqual(tool.decode_unique_id_bytes(data, True),
+                         (True, (1, 2, 3), ''))
+        tool._exact_tables()
