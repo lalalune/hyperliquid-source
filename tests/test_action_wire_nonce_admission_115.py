@@ -1,4 +1,5 @@
 import datetime
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -353,6 +354,33 @@ class NonceAdmission115(unittest.TestCase):
         self.assertGreaterEqual(r['negative'], 150)
         self.assertEqual(r['front']['total'], 180)
         self.assertEqual(r['total'], 800 + 180 + r['lookup']['total'] + r['lookup']['hashes'])
+
+
+
+class ActionWireNonceAdmission115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_nonce_admission_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.s32(True)
+        with self.assertRaises(ValueError):
+            tool.rol64(True, 2)
+        with self.assertRaises(ValueError):
+            tool.pack_date(True, 100)
+        with self.assertRaises(ValueError):
+            tool.sat_inc(True)
+        with self.assertRaises(ValueError):
+            tool.two_slices(True, 2, 3)
+        self.assertEqual(tool.s32(5), 5)
+        self.assertEqual(tool.rol64(5, 2), 20)
+        self.assertEqual(tool.pack_date(2026, 100), 16598595)
+        self.assertEqual(tool.sat_inc(3), 4)
+        self.assertEqual(tool.two_slices(10, 2, 3), (2, 5, 0, 0))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
