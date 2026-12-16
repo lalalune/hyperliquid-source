@@ -137,6 +137,27 @@ def test_fields_read_exactly_on_the_arm_that_reads_them():
         except ValueError:
             pass
 
+def test_fake_subobjects_refused():
+    # A duck-typed stand-in must not alias a subobject: its call could
+    # return a value above the 64-bit mask for the first slot.
+    class Fake:
+        is_default = False
+
+        def call(self, _a, _b):
+            return (1 << 64) + 5
+
+    real = Subobject(OTHER, 20)
+    for make in (lambda: pair_total(Fake(), real, 1, 2),
+                 lambda: pair_total(real, Fake(), 1, 2),
+                 lambda: scaled_total(Fake(), real, 100, 30, 1, 2),
+                 lambda: pair_total(None, real, 1, 2)):
+        try:
+            make()
+            raise AssertionError("fake subobject did not raise")
+        except ValueError:
+            pass
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
