@@ -104,6 +104,41 @@ def main():
         except ValueError:
             check("null owner / bool entry refused", True)
 
+    # Exact ints only: an int subclass index/entry passes
+    # isinstance, and an __and__ override could alias the qword
+    # mask (index 2 selecting entry 0, entry 12345 reading as 0).
+    class PlainSubInt(int):
+        pass
+
+    class AndZeroSubInt(int):
+        def __and__(self, other):
+            return 0
+
+    for bad_index in (PlainSubInt(1), AndZeroSubInt(2), True):
+        try:
+            table_entry({"table_begin_0x988": shared,
+                         "table_end_0x990": ["other"]}, bad_index)
+            check("int subclass index refused", False)
+        except ValueError:
+            check("int subclass index refused", True)
+    # The empty-table arm never reads the index, subclass or not.
+    check("empty table ignores subclass index",
+          table_entry({"table_begin_0x988": shared,
+                       "table_end_0x990": shared},
+                      AndZeroSubInt(2)) is None)
+    for bad_entry in (PlainSubInt(7), AndZeroSubInt(12345)):
+        try:
+            table_entry({"table_begin_0x988": [bad_entry],
+                         "table_end_0x990": ["other"]}, 0)
+            check("int subclass entry refused", False)
+        except ValueError:
+            check("int subclass entry refused", True)
+    try:
+        table_entry(AndZeroSubInt(0x1000), 0)
+        check("int subclass owner refused", False)
+    except ValueError:
+        check("int subclass owner refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
