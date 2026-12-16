@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -126,6 +127,24 @@ class LimitWritersStaticTest(unittest.TestCase):
     def test_counterfactual_tail_slot(self):
         with self.assertRaises(ValueError):
             analyze(self.mutated(0x604ac4 + 40, 0))
+
+
+
+class LimitWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'limit_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'm')
+        with self.assertRaises(ValueError):
+            tool.pin(b'ab', True, b'b', 'm')
+        self.assertIsNone(tool.require(True, 'm'))
+        self.assertIsNone(tool.pin(b'ab', 1, b'b', 'm'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
