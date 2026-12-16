@@ -184,5 +184,39 @@ class Evidence(unittest.TestCase):
         self.assertTrue(all(row.endswith('\t1') for row in controls))
 
 
+
+class TestExactInputs(unittest.TestCase):
+    def test_scaler_refuses_inexact_spellings(self):
+        for args in ((3 << 16, -1, 0, 0, 2, 6), (3 << 16, 1.0, 0, 0, 2, 6),
+                     (3 << 16, True, 0, 0, 2, 6), ('0', 1, 0, 0, 2, 6),
+                     (0, 1, 0, 0, 2, -1), (0, 1, 0, 0, 2.0, 6),
+                     (1 << 32, 1, 0, 0, 2, 6)):
+            with self.assertRaises(aw.Error, msg=repr(args)):
+                aw.scaler_model(*args)
+        with self.assertRaises(aw.Error):
+            aw.half_up(29 << 16, 1, 0, 0, 6)
+        self.assertEqual(aw.scaler_model(3 << 16, 1234567, 0, 0, 2, 6), ('ok', 1234567000))
+
+    def test_model_refuses_unknown_kind_and_mutant(self):
+        case = {'dec': (0, 1, 0, 0)}
+        with self.assertRaises(aw.Error):
+            aw.model('bogus', case)
+        with self.assertRaises(aw.Error):
+            aw.model('const6', case, 'bogus')
+
+    def test_negative_index_pair_and_asset_panic_not_wrap(self):
+        dec = (0, 1, 0, 0)
+        pair = {'dec': dec, 'index': -1, 'pairs': [(0, 0)] * aw.ARRAY_LEN,
+                'table': [(0, 6)] * aw.TABLE_LEN}
+        self.assertEqual(aw.model('pair', pair), 'panic')
+        pair['index'] = 0
+        pair['pairs'] = [(-1, 0)] + [(0, 0)] * (aw.ARRAY_LEN - 1)
+        self.assertEqual(aw.model('pair', pair), 'panic')
+        asset = {'dec': dec, 'asset': -30000, 'sizes': [0] * aw.ARRAY_LEN}
+        self.assertEqual(aw.model('asset', asset), 'panic')
+        asset['asset'] = 30000
+        asset['sizes'] = [-1] + [0] * (aw.ARRAY_LEN - 1)
+        self.assertEqual(aw.model('asset', asset), 'panic')
+
 if __name__ == '__main__':
     unittest.main()
