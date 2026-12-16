@@ -11,6 +11,7 @@ options/options.cc:128-130 (DBOptions(const Options&) delegates to it).
 
 import hashlib
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -375,6 +376,40 @@ class TestBindings(unittest.TestCase):
                          "a39ee28a2d76a9f88d79e079da0d8fe380dc289c8bc4141021550668ea162113")
         self.assertEqual(m.CTOR_SOURCE_SHA256,
                          "f913228d9666811e62d1b98b250436337dd5175476b594bbd3a6cff6ccf35397")
+
+
+
+class DbOptionsCopyCtor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'db_options_copy_ctor115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.copy_db_options(_D(tool.default_fields()))
+        with self.assertRaises(ValueError):
+            tool.copy_db_options(tool.default_fields(), fail_at=_S('db_log_dir'))
+        with self.assertRaises(ValueError):
+            tool._shared(True, 2)
+        with self.assertRaises(ValueError):
+            tool._put(_BA(4), 0, b'ab')
+        with self.assertRaises(ValueError):
+            tool._put_u8(bytearray(2), 0, True)
+        with self.assertRaises(ValueError):
+            tool._source_with_overrides(_D())
+        self.assertEqual(sorted(tool.copy_db_options(tool.default_fields())),
+                         ['destroyed', 'fields', 'heap', 'image', 'image_sha256'])
+
 
 
 if __name__ == "__main__":
