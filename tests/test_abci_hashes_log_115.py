@@ -77,5 +77,93 @@ class AbciHashesLogTests(unittest.TestCase):
         self._rejects(self._patch(0x4e3a8f6 + 3, b'\xab'))
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records are refused cleanly, never credited or leaked."""
+
+    def setUp(self):
+        self._saved = {n: getattr(packet, n) for n in
+                       ('fixed', 'rip_target', 'relative_relocations', 'read_va',
+                        'direct_calls', 'frame')}
+        packet.fixed = lambda data, va, expect: None
+        packet.rip_target = lambda data, va, prefix, length: {
+            r[0]: r[3] for r in packet.REFERENCES}[va]
+        packet.relative_relocations = lambda data: dict(packet.RELOCATIONS)
+        packet.read_va = lambda data, va, n: packet.STRINGS[va]
+        packet.direct_calls = lambda data, t: {
+            packet.LINE: [0x548d9e9, 0x548dbf9],
+            packet.SERIALISE: [0x4e3a8dc],
+            packet.RECORD: [0x50e600e],
+            packet.TREE_FIELD: [0x537d67b]}[t]
+        packet.frame = lambda fdes, v: {
+            0x548d9e9: packet.STEP_B, 0x548dbf9: packet.STEP_A}[v]
+
+    def tearDown(self):
+        for name, fn in self._saved.items():
+            setattr(packet, name, fn)
+
+    def test_genuine_bind_unchanged(self):
+        result = packet.bind(b'x' * 100, [])
+        self.assertEqual(result['calls'],
+                         {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+
+    def test_bind_refuses_malformed_data_and_fdes(self):
+        for bad in ('x' * 100, bytearray(b'x' * 100), None, 5):
+            with self.assertRaises(ValueError):
+                packet.bind(bad, [])
+        for bad in ('abc', None, 5):
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', bad)
+
+    def test_bind_refuses_malformed_delegated_records(self):
+        packet.relative_relocations = lambda data: {
+            k: float(v) for k, v in packet.RELOCATIONS.items()}
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+        packet.relative_relocations = lambda data: []
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+        packet.relative_relocations = lambda data: dict(packet.RELOCATIONS)
+        packet.rip_target = lambda data, va, p, l: float(
+            {r[0]: r[3] for r in packet.REFERENCES}[va])
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+        packet.rip_target = self._saved['rip_target']
+        packet.rip_target = lambda data, va, p, l: {
+            r[0]: r[3] for r in packet.REFERENCES}[va]
+        packet.read_va = lambda data, va, n: bytearray(packet.STRINGS[va])
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+
+    def test_bind_refuses_malformed_call_records(self):
+        packet.direct_calls = lambda data, t: [float(x) for x in {
+            packet.LINE: [0x548d9e9, 0x548dbf9],
+            packet.SERIALISE: [0x4e3a8dc],
+            packet.RECORD: [0x50e600e],
+            packet.TREE_FIELD: [0x537d67b]}[t]]
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+        packet.direct_calls = lambda data, t: {
+            packet.LINE: [0x548d9e9, 0x548dbf9],
+            packet.SERIALISE: [0x4e3a8dc],
+            packet.RECORD: [0x50e600e],
+            packet.TREE_FIELD: [0x537d67b]}[t]
+        packet.frame = lambda fdes, v: float(
+            {0x548d9e9: packet.STEP_B, 0x548dbf9: packet.STEP_A}[v])
+        with self.assertRaises(ValueError):
+            packet.bind(b'x', [])
+
+    def test_render_refuses_malformed_records(self):
+        for bad in ({'a': float('nan')}, {'a': float('inf')}, {(1, 2): 3},
+                    {1: 'x'}, {'a': b'x'}, 'abc', {'a': -0.0}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+    def test_generate_refuses_malformed_paths(self):
+        for bad in ('/tmp/nope', 5, None):
+            with self.assertRaises(ValueError):
+                packet.generate(binary=bad, output=Path('/tmp/out-x'))
+
+
 if __name__ == '__main__':
     unittest.main()
