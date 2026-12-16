@@ -6,7 +6,9 @@ every test_* function is invoked by the packet checker (pytest is
 not installed on this VM).
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -229,3 +231,31 @@ def test_flag_and_errno_exact_reads():
         pass
     else:
         raise AssertionError("bool errno accepted")
+
+
+
+class FlagDrainWait51ab0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'flag_drain_wait_51ab0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Holder(flag_drain=1.5)
+        with self.assertRaises(ValueError):
+            tool.Holder(flag_wait=_S('x'))
+        with self.assertRaises(ValueError):
+            tool.DrainWait(on_teardown=1)
+        with self.assertRaises(ValueError):
+            tool.DrainWait(on_wait='wait')
+        self.assertIsNone(tool.DrainWait().run(tool.Holder()))
+        self.assertIsNone(tool.DrainWait().run(
+            tool.Holder(flag_drain=0x100, flag_wait=0x100)))
+        self.assertEqual(tool._flag_byte(True), 1)
+
