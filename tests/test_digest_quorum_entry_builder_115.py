@@ -77,6 +77,24 @@ class DigestQuorumEntryBuilderTests(unittest.TestCase):
         # cmp eax, 0x1a2 -> 0x1a3
         self._rejects(self._patch(0x539b067 + 1, b'\xa3'))
 
+    def test_pinned_table_and_inputs_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x53779e9] = '00'
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': True, 'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, list(self.fdes) + [{'start': 1}])
+
+    def test_duplicate_framed_extent_is_refused(self):
+        # An empty second FDE for the extract loop contains no check, so
+        # it used to pass while making that extent ambiguous.
+        fdes = list(self.fdes) + [{'start': packet.EXTRACT,
+                                   'end': packet.EXTRACT}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+
 
 if __name__ == '__main__':
     unittest.main()
