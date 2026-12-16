@@ -15,6 +15,7 @@ only the dispatcher is reconstructed.
 
 import hashlib
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -333,6 +334,38 @@ class BindingsTest(unittest.TestCase):
 
     def test_case_ledger_verifies(self):
         self.assertTrue(m.verify_cases())
+
+
+
+class DbimplValidateOptions115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'dbimpl_validate_options115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Status(True)
+        with self.assertRaises(ValueError):
+            tool.Status(0, 0, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.validate_options(_D(tool.default_db_options()), [])
+        with self.assertRaises(ValueError):
+            tool.validate_options(tool.default_db_options(), [], canary_ok=1)
+        with self.assertRaises(ValueError):
+            tool.ColumnFamilyDescriptor('a', _D())
+        with self.assertRaises(ValueError):
+            tool.validate_db_options_reference(_D(tool.default_db_options()))
+        self.assertEqual(tool.validate_options(tool.default_db_options(), []).code, 0)
+        self.assertEqual(tool.Status.ok().code, 0)
+
 
 
 if __name__ == "__main__":
