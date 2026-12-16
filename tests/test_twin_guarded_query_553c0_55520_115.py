@@ -4,7 +4,9 @@ The inner query is a test input in every case: the model pins the twin
 wrapper only, never the inner query's computation. pytest is not
 installed on this VM, so these functions are also invocable directly.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -166,6 +168,32 @@ def test_record_fields_move_at_native_width():
     assert (out.code, out.tag, out.ptr) == (0, 0, None)
     assert (temp.code, temp.tag, temp.ptr) == (True, 5, "p")
     assert holder.ops == ["acquire", "inner", "release"]
+
+
+
+class TwinGuardedQuery553c055520115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'twin_guarded_query_553c0_55520_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._is_null(type("I", (int,), {})(0))
+        with self.assertRaises(ValueError):
+            tool._tag(type("I", (int,), {})(5))
+        with self.assertRaises(ValueError):
+            tool.Triple(1, "x")
+        with self.assertRaises(ValueError):
+            tool.guarded_query([], tool.Triple(), lambda *a: tool.Triple(), None, None, None, None)
+        with self.assertRaises(ValueError):
+            tool.guarded_query(tool.Holder(None), tool.Triple(), "x", None, None, None, None)
+        with self.assertRaises(ValueError):
+            tool.guarded_query(tool.Holder("f"), tool.Triple(), lambda *a: tool.Triple(1, 2, None), type("S", (str,), {})("k"), None, None, None)
+        self.assertEqual(tool.guarded_query(tool.Holder(None), tool.Triple(9, 9, "p"), lambda *a: tool.Triple(), None, None, None, None).code, 0)
+        self.assertEqual(tool.guarded_query(tool.Holder("f"), tool.Triple(), lambda *a: tool.Triple(3, 4, "p"), "k", 1, b"a", b"b").ptr, "p")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
