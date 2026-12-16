@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 orphan queue writer packet tool.
 
 The tool re-derives, from the authenticated hl-node 115
@@ -205,6 +206,34 @@ class OrphanQueueWriterPacketTests(unittest.TestCase):
                          '458b7e08')
         self.assertEqual(pins['fdhelper_pidfd_idtype']
                          ['bytes'], 'bf03000000')
+
+
+
+class OrphanQueueWriterStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'orphan_queue_writer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check("false", "m")
+        with self.assertRaises(ValueError):
+            tool.sha("ab")
+        with self.assertRaises(ValueError):
+            tool.va_slice(b"\x00" * 64, [{"addr": 0x1000, "offset": 0, "size": 64}], 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.fde_of([(0x1000, 0x1010)], True)
+        with self.assertRaises(ValueError):
+            tool.exports(123)
+        with self.assertRaises(ValueError):
+            tool.generate([])
+        secs = {".text": {"type": 1, "addr": 0x1000, "offset": 0, "size": 64}}
+        self.assertEqual(tool.va_slice(b"\x01\x02" + b"\x00" * 62, secs, 0x1000, 2), b"\x01\x02")
+        self.assertEqual(tool.fde_of([(0x1000, 0x1010)], 0x1005), (0x1000, 0x1010))
+        self.assertEqual(len(tool.sha(b"ab")), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
