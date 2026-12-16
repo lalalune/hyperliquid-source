@@ -8,6 +8,7 @@ which invokes every test_ function here.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from shared_release_array_590c0_115 import Control, release_array
@@ -150,3 +151,25 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool field not refused")
+
+
+
+class SharedReleaseArray590c0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_release_array_590c0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.dispose_string(["short"])
+        with self.assertRaises(ValueError):
+            tool.release_control({})
+        with self.assertRaises(ValueError):
+            tool.release_control(tool.Control(2, 2), "false")
+        with self.assertRaises(ValueError):
+            tool.release_array([])
+        ops = tool.release_array({"elements": [{"control": tool.Control(2, 2), "string": ("short",)}], "buffer": 64})
+        self.assertEqual(ops, [(0, "decrement"), (0, "skip_short_string"), ("free_buffer", 64)])
+        tool._exact_tables()
