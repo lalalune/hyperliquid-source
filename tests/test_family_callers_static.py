@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -105,6 +106,37 @@ class FamilyCallersPacketTests(unittest.TestCase):
         off = _file_offset(self.data, 0x54A9C70)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off + 50))
+
+
+
+class FamilyCallersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'family_callers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._all_ranges(_D(bodies={'a': {'start': '0x1', 'end': '0x2'}}))
+        with self.assertRaises(ValueError):
+            tool.main(_L(['x', 'verify']))
+        with self.assertRaises(ValueError):
+            tool.generate(_BA(b'x'), '/tmp/x')
+        self.assertEqual(tool._hx(255), '0xff')
+        self.assertEqual(tool._all_ranges(
+            {'bodies': {'a': {'start': '0x1', 'end': '0x2'}}}), [(1, 2)])
+
 
 
 if __name__ == '__main__':
