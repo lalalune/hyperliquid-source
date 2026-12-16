@@ -1,3 +1,4 @@
+import os
 """RE-010-node115-selector-limits, including mutations to all five guards and calls."""
 import importlib.util
 import json
@@ -43,3 +44,27 @@ class SelectorLimits(unittest.TestCase):
                     bad[rel["offset"]] ^= 1
                     with self.assertRaisesRegex(ValueError, "callee mismatch"):
                         limits.verify_body(start, bad, *args)
+
+
+
+class ActionDispatchSelectorLimits115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-selector-limits', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.source(object(), _S('x'))
+        with self.assertRaises(ValueError):
+            tool.landing(_D({}), True, True)
+        with self.assertRaises(ValueError):
+            tool.run(1)
+
