@@ -68,14 +68,28 @@ def transfer(subtract_target, collection, payload, aggregate):
     # Read them all before any store/append so a malformed value
     # cannot leave a half-transferred payload behind.
     count = _exact_int(collection["count"], "count") & MASK64
+    # The append target and the subtraction target are the
+    # documented plain lists: validate both shapes before
+    # the aggregate call and before any store, so a str /
+    # tuple / dict spelling cannot leave a half-transferred
+    # payload (refcount and count already written, append
+    # or target store failing) behind.
+    append_target = (collection["vector"]
+                     if count > INLINE_CAPACITY
+                     else collection["inline"])
+    if type(append_target) is not list:
+        raise ValueError("collection append target must be a "
+                         "plain list")
+    if type(subtract_target) is not list \
+            or len(subtract_target) != 1:
+        raise ValueError("subtract target must be a "
+                         "one-element plain list")
     target = _exact_int(subtract_target[0], "subtract target")
     amount = _exact_int(aggregate(payload), "aggregate return")
     payload["refcount"] = refcount
     collection["count"] = count
-    if count > INLINE_CAPACITY:
-        collection["vector"].append(payload)
-    else:
-        collection["inline"].append(payload)
+    append_target.append(payload)
+    if count <= INLINE_CAPACITY:
         collection["count"] = count + 1
     subtract_target[0] = (target - amount) & MASK64
     return True
