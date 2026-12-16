@@ -12,7 +12,9 @@ repository root:
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -154,6 +156,35 @@ def main():
         check("bool count rejected", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class AllocBoundary63650115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'alloc_boundary_63650_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _I(int):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._word('x', _I(5))
+        with self.assertRaises(ValueError):
+            tool._word(123, 5)
+        with self.assertRaises(ValueError):
+            tool._tzcnt(True)
+        with self.assertRaises(ValueError):
+            tool.alloc_boundary(0, 0, _I(1), 8, 1, lambda k, a: 0x1000)
+        with self.assertRaises(ValueError):
+            tool.alloc_boundary(0, 0, 0, 8, 1, lambda k, a: 1, initial=[0] * 24)
+        with self.assertRaises(ValueError):
+            tool.alloc_boundary(0, 0, 1 << 63, 16, 2, True)
+        out, calls = tool.alloc_boundary(0, True, 1, 8, 1, lambda k, a: 0x1000)
+        self.assertEqual(calls, [('alloc_aligned', (1, 3))])
+
 
 
 if __name__ == "__main__":
