@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 time-context writers packet.
 
 The tool re-derives, from the authenticated hl-node
@@ -215,6 +216,42 @@ class TimeContextWritersPacketTests(unittest.TestCase):
         on_disk = json.loads(
             (PACKET / 'records.json').read_text())
         self.assertEqual(on_disk, self.records)
+
+
+
+class TimeContextWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'time_context_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.body_record('ab', 'cd', 'ef', 123)
+        with self.assertRaises(ValueError):
+            tool.disasm_rows('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._verified_sites('ab', 'cd', 'ef', True)
+        with self.assertRaises(ValueError):
+            tool.rel32_census('ab', 'cd', True)
+        with self.assertRaises(ValueError):
+            tool.byte_lock_census('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.parse_rela('ab')
+        with self.assertRaises(ValueError):
+            tool.location_record('ab', True, 1.5, 'x', True, 'y')
+        with self.assertRaises(ValueError):
+            tool.message_record('ab', True, 123)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.exports('ab', True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.frame_lines(123)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
