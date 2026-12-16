@@ -55,9 +55,18 @@ def leaf_value(f10):
 
 def sums(entries):
     """(leaf_sum, other_sum) over the entry range, both wrapping."""
+    # The entry range is a list/tuple of plain entry dicts: a dict
+    # or string would be iterated as its keys/characters, a
+    # generator is consumed here and then has no len() for the
+    # report count, and a dict-subclass entry can spell f10/e50
+    # through its own __getitem__.
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries must be an exact list or tuple")
     leaf_sum = 0
     other_sum = 0
     for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
         leaf_sum = (leaf_sum + leaf_value(entry["f10"])) & MASK
         other_sum = (other_sum + _exact(entry["e50"], "e50")) & MASK
     return leaf_sum, other_sum
