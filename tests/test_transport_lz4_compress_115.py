@@ -1,5 +1,6 @@
 """Tests for the node #115 LZ4 compressor drivers reconstruction: model against interpreted bytes, plus negative controls."""
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -195,6 +196,33 @@ class NegativeControlTests(Base):
         first = t.native_compress(machine, t.SMALL, src, 0, 0, 400, 0, [0] * 4096)
         second = t.native_compress(machine, t.SMALL, t.mutate_bytes(src, rng), 0, 0, 400, 0, [0] * 4096)
         self.assertNotEqual(first[:2], second[:2])
+
+
+
+class TransportLz4Compress115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_lz4_compress_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.short('ab')
+        with self.assertRaises(ValueError):
+            tool.digest_row('ab')
+        with self.assertRaises(ValueError):
+            tool.safe_count('ab', True, 'cd', 'ef')
+        with self.assertRaises(ValueError):
+            tool.hash_cell('ab', 'cd', True, 'ef')
+        with self.assertRaises(ValueError):
+            tool.boundary_state('ab', True, 'cd')
+        with self.assertRaises(ValueError):
+            tool.mutate_bytes('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.load_image_bytes('ab')
+        self.assertEqual(len(tool.short(b'abcdef')), 12)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
