@@ -17,7 +17,9 @@ written from exactly the cases the tests check.
 import hashlib
 import json
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -249,3 +251,30 @@ def test_cases_tsv_matches():
             want = m.internal_unique_id_to_human_string_model(
                 words, bool(int(row["extended"])))
             assert want == row["out"]
+
+
+
+class UniqueIdHumanString115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'unique_id_human_string115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.to_hex(True)
+        with self.assertRaises(ValueError):
+            tool.slice_to_string(b"ab", "false")
+        with self.assertRaises(ValueError):
+            tool.unique_id_to_human_string(type("B", (bytes,), {})(b"\xab" * 16))
+        with self.assertRaises(ValueError):
+            tool.format_u64_decimal(True)
+        with self.assertRaises(ValueError):
+            tool.internal_unique_id_to_human_string([1, 2], "false")
+        with self.assertRaises(ValueError):
+            tool.read_binary(123)
+        self.assertEqual(tool.unique_id_to_human_string(b"\xab" * 16), "ABABABABABABABAB-ABABABABABABABAB")
+        self.assertEqual(tool.internal_unique_id_to_human_string((1, 2, 3), True), "{1,2,3}")
+        self.assertEqual(tool.format_u64_decimal(12345), "12345")
+        tool._exact_tables()
