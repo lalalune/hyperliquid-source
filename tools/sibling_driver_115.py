@@ -51,6 +51,12 @@ def _exact(value, name):
 
 
 
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable: %r" % (name, value))
+    return value
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -66,6 +72,11 @@ def pre_call(inner, collection, aggregate, hook):
     into the sum pointed to by [inner + 0x48]. Returns the node.
     The exception-path cold block is not modelled.
     """
+    # Both callees are read on this path: refuse a non-callable
+    # before aggregate runs, so a bad hook leaves no aggregate
+    # side effect (and no counter/sum store) behind.
+    _callable(aggregate, "aggregate")
+    _callable(hook, "hook")
     counter = _exact(inner["counter"], "inner counter") & MASK64
     total = _exact(inner["sum"], "inner sum") & MASK64
     # Validate the aggregate before any hook/store, so a refused
@@ -84,6 +95,10 @@ def wrapper(inner, collection, predicate_arg, pre_call_fn, drain):
     The driver's predicate argument never reaches the drain: the
     wrapper replaces it with 0. Returns the drain's result.
     """
+    # The drain is read after the pre-call in the binary sequence;
+    # refuse a non-callable drain before the pre-call's stores.
+    _callable(pre_call_fn, "pre_call_fn")
+    _callable(drain, "drain")
     pre_call_fn(inner, collection)
     return drain(inner, collection, 0)
 
@@ -104,6 +119,9 @@ def lazy_init(arg, callback):
         return
     if inner["first"] is not None or \
             _exact(inner["field20"], "field20") & MASK64 != 0:
+        # Only this arm reads the callback; a non-callable refuses
+        # with ValueError and the flag stays unset for a retry.
+        _callable(callback, "callback")
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1
 
@@ -121,11 +139,18 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
+    # prepare/wrapper/refresh run unconditionally: refuse a
+    # non-callable before prepare's side effects, not after them.
+    # dispatch/callback stay conditional reads below.
+    _callable(prepare, "prepare")
+    _callable(wrapper_fn, "wrapper_fn")
+    _callable(refresh, "refresh")
     prepare(outer, collection, predicate_arg)
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
     dispatch_object = collection["dispatch_object"]
     if dispatch_object["slot"] != DEFAULT_SLOT:
+        _callable(dispatch, "dispatch")
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
     outer["counter"] = ((_exact(outer["counter"], "outer counter")
