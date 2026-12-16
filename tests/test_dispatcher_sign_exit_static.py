@@ -199,5 +199,50 @@ class AuthenticatedDispatcherSignExitTest(unittest.TestCase):
             signexit.analyse(changed)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "flags": 6,
+               "address": 0x1000, "offset": 0, "size": 4}
+        insn = signexit.Insn(0x1000, b"\xeb\x00", "jmp 1002 <x>")
+        bad = signexit.Insn(True, b"x", "ret")
+        for make in (lambda: signexit.hx(True),
+                     lambda: signexit.sections(LyingBytes(b"x")),
+                     lambda: signexit.va_to_offset(AliasList([sec]), 0x1000),
+                     lambda: signexit.va_to_offset([AliasDict(sec)], 0x1000),
+                     lambda: signexit.va_to_offset([dict(sec, size=True)], 0x1000),
+                     lambda: signexit.va_to_offset([sec], True),
+                     lambda: signexit.va_to_offset([sec], 0x1000, True),
+                     lambda: signexit.split_operands(AliasStr("rax")),
+                     lambda: signexit.parse_memory(AliasStr("[rax]")),
+                     lambda: signexit.parse_operand(AliasStr("rax")),
+                     lambda: signexit.base_mnemonic(AliasStr("vmovdqa")),
+                     lambda: signexit.body_sha256(LyingBytes(b"x"), [sec], 0x1000, 0x1001),
+                     lambda: signexit.branch_target(object()),
+                     lambda: signexit.branch_target(bad),
+                     lambda: signexit.rip_refs(b"x", [sec], AliasList([insn])),
+                     lambda: signexit.dispatcher_analysis(AliasList([])),
+                     lambda: signexit.direct_transfer_census(b"x", [sec], "s", [(1, True)], 0x1000),
+                     lambda: signexit.direct_transfer_census(b"x", [sec], "s", [[1, 2]], 0x1000),
+                     lambda: signexit.analyse(LyingBytes(b"x")),
+                     lambda: signexit.authenticate(LyingBytes(b"x")),
+                     lambda: signexit.loop_census([object()], 0, 1),
+                     lambda: signexit.loop_census([], True, 1),
+                     lambda: signexit.epilogue_contract([], True),
+                     lambda: signexit.trace_form_contract(b"x", [sec], [], [1, 2], "s", 0, 1, 2, 3, 4, 5, {}),
+                     lambda: signexit.trace_form_contract(b"x", [sec], [], (1, True), "s", 0, 1, 2, 3, 4, 5, {}),
+                     lambda: signexit.trace_form_contract(b"x", [sec], [], (1, 2), "s", 0, 1, 2, 3, 4, True, {}),
+                     lambda: signexit.trace_form_contract(b"x", [sec], [], (1, 2), "s", 0, 1, 2, 3, 4, 5, {"pshufd_lane_rotations": {"0x39": True}})):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(signexit.va_to_offset([sec], 0x1001, 2), 1)
+        self.assertEqual(signexit.split_operands("rax,[rbx+0x8]"), ["rax", "[rbx+0x8]"])
+        self.assertEqual(signexit.base_mnemonic("vmovdqa"), "movdqa")
+        self.assertEqual(signexit.branch_target(insn), 0x1002)
+        self.assertEqual(signexit.loop_census([], 0, 1)[0], [])
+
 if __name__ == "__main__":
     unittest.main()
