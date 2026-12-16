@@ -66,11 +66,81 @@ BODY_BY_START = {info['range'][0]: slug for slug, info in BODIES.items()}
 FALLBACK_SET = {info['fallback'] for info in SITES.values() if info['fallback']}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def _section_bytes(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
@@ -79,10 +149,26 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
 def _decode(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -104,6 +190,15 @@ def _decode(data, secs, start, end):
 
 
 def _check_pins(rows, pins, what):
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_dict(pins, 'pins')
+    for _a, _r in pins.items():
+        _exact_int(_a, 'pin address'); _exact_tuple(_r, 'pin')
+        _exact_str(_r[0], 'pin raw'); _exact_str(_r[1], 'pin text')
+    _exact_str(what, 'what')
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
             if rows.get(address) != pins.get(address):
@@ -115,6 +210,13 @@ def _check_pins(rows, pins, what):
 
 
 def _check_calls(rows, calls):
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_dict(calls, 'calls')
+    for _a, _t in calls.items():
+        _exact_int(_a, 'call address'); _exact_str(_t, 'call target')
     for address, target in calls.items():
         row = rows.get(address)
         if row is None or row[1].split() != ['call', target]:
@@ -122,6 +224,13 @@ def _check_calls(rows, calls):
 
 
 def _check_windows(data, secs):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
     decoded = {}
     for name, window in WINDOWS.items():
         start, end = window['range']
@@ -133,6 +242,11 @@ def _check_windows(data, secs):
 
 
 def _slot_reads(rows, slot):
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_int(slot, 'slot')
     needle = f'{slot:#x}(%rsp)'
     return [address for address in sorted(rows)
             if needle in rows[address][1]
@@ -141,6 +255,7 @@ def _slot_reads(rows, slot):
 
 
 def _scale_factor(text, current):
+    _exact_str(text, 'text'); _exact_str(current, 'current')
     match = re.match(r'shl\s+\$0x([0-9a-f]+),%(\w+)$', text)
     if match:
         if match.group(2) != current:
@@ -170,6 +285,11 @@ def _scale_factor(text, current):
 
 
 def _row_end(rows, address, fde_end):
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_int(address, 'address'); _exact_int(fde_end, 'fde_end')
     later = [a for a in rows if a > address]
     return min(later) if later else fde_end
 
@@ -180,6 +300,11 @@ def _flag_jump(rows, flag, fde_end):
     Scans forward from the flag test over instructions that cannot
     affect the flags (mov, lea, nop, data16) and returns
     (jump address, mnemonic, target)."""
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_int(flag, 'flag'); _exact_int(fde_end, 'fde_end')
     addr = _row_end(rows, flag, fde_end)
     for _ in range(14):
         row = rows.get(addr)
@@ -199,6 +324,11 @@ def _flag_jump(rows, flag, fde_end):
 
 
 def _reaches(rows, start, goal):
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_int(start, 'start'); _exact_int(goal, 'goal')
     for address in sorted(a for a in rows if a >= start):
         if address == goal:
             return True
@@ -212,6 +342,11 @@ def _reaches(rows, start, goal):
 
 def _consumption_on_hit(rows, flag, add, flag_form, fde_end):
     """Prove the node+position add sits on the flag test's hit side."""
+    _exact_dict(rows, 'rows')
+    for _a, _r in rows.items():
+        _exact_int(_a, 'row address'); _exact_tuple(_r, 'row')
+        _exact_str(_r[0], 'row raw'); _exact_str(_r[1], 'row text')
+    _exact_int(flag, 'flag'); _exact_int(add, 'add'); _exact_str(flag_form, 'flag_form'); _exact_int(fde_end, 'fde_end')
     jaddr, mnemonic, target = _flag_jump(rows, flag, fde_end)
     fall = _row_end(rows, jaddr, fde_end)
     if flag_form == 'dword':
@@ -224,6 +359,7 @@ def _consumption_on_hit(rows, flag, add, flag_form, fde_end):
 
 
 def analyze(data):
+    data = _exact_data(data)
     secs = sections(data)
     _summary, fdes, _gaps = fde_extents(data)
     if len(fdes) != FDE_COUNT:
@@ -571,6 +707,7 @@ def analyze(data):
 
 
 def _frames(data):
+    data = _exact_data(data)
     retained = {info['range'] for info in BODIES.values()}
     retained |= {rng for rng, _sha in BOUNDARIES.values()}
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
@@ -594,6 +731,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -612,6 +750,8 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data)
+    _exact_path(out_dir, 'out_dir')
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
     records = analyze(data)
@@ -628,6 +768,9 @@ def generate(data, out_dir):
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
+    for _a in argv:
+        _exact_str(_a, 'arg')
     if len(argv) != 3 or argv[1] != 'generate':
         raise SystemExit('usage: remaining_members_static.py generate <out-dir>')
     artifact = ROOT / 'artifacts/node/115/hl-node'
