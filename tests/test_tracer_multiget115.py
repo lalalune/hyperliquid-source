@@ -13,6 +13,7 @@ binary is never executed.
 
 import csv
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -407,6 +408,39 @@ class CasesTests(unittest.TestCase):
         for kind, inp, want in generate_cases():
             lines.append(f"{kind}\t{inp}\t{want}")
         self.assertEqual(committed, "\n".join(lines) + "\n")
+
+
+
+class TracerMultiget115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tracer_multiget115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Status(True, 123)
+        with self.assertRaises(ValueError):
+            tool.Trace(True, 1.5, 'ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.encode_varint32(True)
+        with self.assertRaises(ValueError):
+            tool.build_multiget_payload('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.build_multiget_payload([True], ['ab'])
+        with self.assertRaises(ValueError):
+            tool._fmt_lists('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool._check_append(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.FakeClock(True)
+        with self.assertRaises(ValueError):
+            tool.write_cases(123)
+        self.assertEqual(tool.encode_varint32(300), b'\xac\x02')
+        self.assertEqual(tool.build_multiget_payload([1], [b'k'])[-1:], b'k')
+        self.assertTrue(tool.Status(0, b'').ok())
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
