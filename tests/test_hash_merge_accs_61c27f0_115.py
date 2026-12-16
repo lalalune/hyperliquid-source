@@ -206,6 +206,18 @@ def main():
           == merge_accs((0,) * 8, CUSTOM_WIN, 0),
           "wide accumulator wraps at qword width")
 
+    for bad_acc in ({i: 1000 + i for i in range(8)},
+                    set(range(8)), "12345678"):
+        try:
+            merge_accs(bad_acc, CUSTOM_WIN, 0)
+        except ValueError:
+            check(True, "non-sequence acc spelling refused")
+        else:
+            check(False, "non-sequence acc spelling refused")
+    check(merge_accs(list(range(8)), CUSTOM_WIN, 7)
+          == merge_accs(tuple(range(8)), CUSTOM_WIN, 7),
+          "list acc merges identically to tuple acc")
+
     print("%d checks pass" % CHECKS[0])
 
 
