@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -152,6 +153,35 @@ class BookRingAppendStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+
+class BookRingAppendStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'book_ring_append_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.signed_key(True, 1)
+        with self.assertRaises(ValueError):
+            tool.append_index(True, 1, 4)
+        with self.assertRaises(ValueError):
+            tool.append_index(0, 1, True)
+        self.assertEqual(tool.signed_key(5, 1), 5)
+        self.assertEqual(tool.append_index(0, 1, 4), 1)
+
 
 
 if __name__ == '__main__':
