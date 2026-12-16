@@ -6,7 +6,9 @@ Run from the repository root: python3 tests/test_deaccum_leaf_115.py
 """
 
 import json
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -149,6 +151,38 @@ def main():
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
     print("OK: 31 checks passed")
+
+
+
+class DeaccumLeaf115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'deaccum_leaf_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.deaccumulate(_D(fb0=10, fb8=10, fc0=10),
+                              {'b5': 1, '80': 1, '88': 2})
+        with self.assertRaises(ValueError):
+            tool.deaccumulate({'fb0': 10, 'fb8': 10, 'fc0': 10},
+                              _D(b5=1, **{'80': 1, '88': 2}))
+        with self.assertRaises(ValueError):
+            tool.deaccumulate_from_obj(_D(ff0=10, ff8=10, **{'1000': 10}),
+                                       {'b5': 1, '80': 1, '88': 2})
+        with self.assertRaises(ValueError):
+            tool._u64(1, _S('x'))
+        base = {'fb0': 10, 'fb8': 10, 'fc0': 10}
+        self.assertTrue(tool.deaccumulate(base, {'b5': 1, '80': 1, '88': 2}))
+        self.assertEqual(base, {'fb0': 11, 'fb8': 8, 'fc0': 9})
+
 
 
 if __name__ == "__main__":
