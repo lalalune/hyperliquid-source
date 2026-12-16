@@ -57,6 +57,10 @@ def predicate_from_obj(obj, index, flag_byte):
     is nonzero and the index/flag gate passes, because the early
     returns never read the count.
     """
+    # obj is a plain mapping: a dict subclass can spell
+    # link_byte/count differently on read than stored.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     if "link_byte" not in obj:
         raise KeyError("obj is missing link_byte")
     link_byte = obj["link_byte"]
