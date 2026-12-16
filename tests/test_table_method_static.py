@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -159,3 +160,28 @@ class TableMethodTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class TableMethodStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'table_method_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.dynsym_name('ab', True)
+        with self.assertRaises(ValueError):
+            tool.simulate_write(True, True, True, 'ab')
+        with self.assertRaises(ValueError):
+            tool._pin('ab', True, True, 123, 123)
+        with self.assertRaises(ValueError):
+            tool._branch8('ab', True, True, True)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.simulate_write(10, 2, 3), (0, 5, 3))
+        tool._exact_tables()
