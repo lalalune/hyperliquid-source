@@ -1,3 +1,4 @@
+import os
 """Offline, negative-control tests for selected node #115 loader evidence."""
 import csv
 import hashlib
@@ -418,6 +419,26 @@ class LoaderEvidenceTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), (second / path.name).read_bytes())
             with (first / 'edges.tsv').open(newline='', encoding='utf-8') as handle:
                 self.assertEqual(len(list(csv.DictReader(handle, delimiter='\t'))), 122)
+
+
+
+class AbciLoaderHandoff115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_loader_handoff115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.mapping([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.unique_section([], 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
