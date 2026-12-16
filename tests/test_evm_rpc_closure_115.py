@@ -1,6 +1,7 @@
 """Targeted regression tests for RE-011-node115-evm-rpc-closure."""
 
 from __future__ import annotations
+import os
 
 import json
 import subprocess
@@ -38,6 +39,28 @@ class EvmRpcClosure115Test(unittest.TestCase):
         self.assertEqual(s["referencing_fde_bytes"], 145280)
         self.assertEqual(s["registered_rpc_methods"], 29)
         self.assertIn("#![forbid(unsafe_code)]", (REPO_ROOT / "src/evm-rpc/src/lib.rs").read_text())
+
+
+
+class EvmRpcClosure115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-011-node115-evm-rpc-closure', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf(_S('/nonexistent'))
+        with self.assertRaises(ValueError):
+            tool.scan_evm_rpc(_D({}))
+
 
 
 if __name__ == "__main__":
