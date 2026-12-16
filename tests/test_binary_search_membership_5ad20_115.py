@@ -1,3 +1,5 @@
+import os
+import unittest
 """Model tests for node #115 routine 0x5d5ad20 (binary-search membership)."""
 from tools.binary_search_membership_5ad20_115 import (
     lower_bound, present)
@@ -125,3 +127,28 @@ def test_bytes_like_buffers_and_exact_length():
         pass
     else:
         raise AssertionError("int-subclass length was accepted")
+
+
+
+class BinarySearchMembership5ad20115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'binary_search_membership_5ad20_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.present(_L([(b'a', 1)]), (b'a', 1))
+        with self.assertRaises(ValueError):
+            tool.present([(_B(b'a'), 1)], (b'a', 1))
+        with self.assertRaises(ValueError):
+            tool._byte_sign(_B(b'a'), b'b')
+        self.assertTrue(tool.present([(b'a', 1), (b'b', 1)], (b'b', 1)))
+        self.assertEqual(tool.lower_bound([], None), 0)
+
