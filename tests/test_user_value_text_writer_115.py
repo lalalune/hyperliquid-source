@@ -1,5 +1,6 @@
 """Node #115 per-user value text writer is pretty JSON. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -108,6 +109,31 @@ class UserValueTextWriterTests(unittest.TestCase):
     def test_chain_string_rejected(self):
         # "user_states" -> "user_statez"
         self._rejects(self._patch(self.data, 0x7d07c9 + 10, b'z'), message='user_states')
+
+
+
+class UserValueTextWriter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_value_text_writer_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.table(b'x', True, 0)
+        with self.assertRaises(ValueError):
+            tool.loads(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.read_va(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
