@@ -17,7 +17,9 @@ MASK64 = (1 << 64) - 1
 
 def _pointer(name, value):
     """Read a pointer field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass overriding __and__ could
+    # make the qword mask below read a different pointer.
+    if type(value) is not int:
         raise ValueError("%s must be a qword pointer" % name)
     return value & MASK64
 
@@ -34,6 +36,11 @@ def teardown(buf_a, buf_b, buf_c, ref48):
     # subtraction; a begin that reads as null skips its end load.
     buffers = []
     for name, buf in (("A", buf_a), ("B", buf_b), ("C", buf_c)):
+        # A buffer is an ordered (begin, end) pair: a str/bytes/
+        # dict/set spelling would unpack characters/keys/members
+        # as the two pointers, which no buffer pair does.
+        if type(buf) in (str, bytes, bytearray, dict, set, frozenset):
+            raise ValueError("buffer %s must be a (begin, end) pair" % name)
         begin, end = buf
         if begin is None:
             continue
