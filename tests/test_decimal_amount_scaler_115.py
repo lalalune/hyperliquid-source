@@ -1,6 +1,7 @@
 import json
 import random
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -164,6 +165,31 @@ class ScalerTests(unittest.TestCase):
         self.assertEqual(len(rows), len(tool.KINDS))
         for row in rows:
             self.assertEqual(row.split("\t")[3], "0")
+
+
+
+class DecimalAmountScaler115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'decimal_amount_scaler_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pack(True, 0, 5)
+        with self.assertRaises(ValueError):
+            tool.parts('ab')
+        with self.assertRaises(ValueError):
+            tool.scaled(True, 5, 2)
+        with self.assertRaises(ValueError):
+            tool.check_args(True, 0, 0, 0, 0, 2)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.load_image('ab')
+        self.assertEqual(tool.parts(tool.pack(0, 2, 123)), (0, 2, 123))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
