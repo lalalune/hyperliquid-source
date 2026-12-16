@@ -472,7 +472,72 @@ LIMITS = ('Static analysis only: the artifact was '
           'at each call site.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va')
+    data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -486,15 +551,18 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -511,6 +579,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         start, end, _ = OWNERS[role]
@@ -526,6 +595,7 @@ def check_pins(data):
 
 def rela_entries(data):
     """All rela rows: offset -> [(type, sym_index, addend)]."""
+    data = _exact_data(data)
     secs = sections(data)
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
@@ -541,11 +611,13 @@ def rela_entries(data):
 
 
 def relative_map(data):
+    data = _exact_data(data)
     return {off: add for off, rows in rela_entries(data).items()
             for typ, sym, add in rows if typ == 8}
 
 
 def sym_names(data):
+    data = _exact_data(data)
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
@@ -560,6 +632,7 @@ def sym_names(data):
 
 
 def tables(data):
+    data = _exact_data(data)
     rel = relative_map(data)
     records = []
     for base, family, role in ENTRIES:
@@ -582,6 +655,7 @@ def tables(data):
 
 
 def slots(data):
+    data = _exact_data(data)
     rela = rela_entries(data)
     name = sym_names(data)
     records = {}
@@ -614,16 +688,22 @@ def slots(data):
 
 
 def _text(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def _starts(data):
+    data = _exact_data(data)
     _, entries = unwind_index(data)
     return sorted(e['start'] for e in entries)
 
 
 def _containing(starts, va):
+    _exact_list(starts, 'starts')
+    for _s in starts:
+        _exact_int(_s, 'start')
+    _exact_int(va, 'va')
     import bisect
     i = bisect.bisect_right(starts, va) - 1
     check(i >= 0, f'no FDE for {va:#x}')
@@ -635,6 +715,7 @@ _LEA = re.compile(rb'[\x48\x49\x4c\x4d]\x8d[\x05\x0d\x15\x1d'
 
 
 def lea_census(data):
+    data = _exact_data(data)
     sec, tb = _text(data)
     base = sec['address']
     starts = _starts(data)
@@ -662,6 +743,10 @@ def lea_census(data):
 
 def _e8_census(data, targets):
     """targets: {name: start}. Returns {name: [{site, body}]}."""
+    data = _exact_data(data)
+    _exact_dict(targets, 'targets')
+    for _k, _v in targets.items():
+        _exact_str(_k, 'target name'); _exact_int(_v, 'target')
     sec, tb = _text(data)
     base = sec['address']
     starts = _starts(data)
@@ -678,6 +763,7 @@ def _e8_census(data, targets):
 
 
 def spawn_call_census(data):
+    data = _exact_data(data)
     targets = {role: OWNERS[role][0]
                for role in OWNERS if role.startswith('spawn_')}
     out = _e8_census(data, targets)
@@ -694,6 +780,7 @@ _ZERO18 = re.compile(rb'[\x48\x49]\xc7[\x40-\x47]\x18\x00\x00\x00\x00')
 
 
 def take_idiom_census(data):
+    data = _exact_data(data)
     sec, tb = _text(data)
     base = sec['address']
     starts = _starts(data)
@@ -710,6 +797,8 @@ def take_idiom_census(data):
 
 
 def _slot_sites(data, slot):
+    data = _exact_data(data)
+    _exact_int(slot, 'slot')
     sec, tb = _text(data)
     base = sec['address']
     starts = _starts(data)
@@ -726,6 +815,7 @@ def _slot_sites(data, slot):
 
 
 def pthread_census(data):
+    data = _exact_data(data)
     join_used = _slot_sites(data, JOIN_SLOT_USED)
     join_unused = _slot_sites(data, JOIN_SLOT_UNUSED)
     bodies = sorted({r['body'] for r in join_used})
@@ -745,6 +835,7 @@ def pthread_census(data):
 
 def detach_census(data):
     """Detach sites inside each pinned caller / consumer / drop."""
+    data = _exact_data(data)
     sites = _slot_sites(data, DETACH_SLOT)
     by_body = {}
     for r in sites:
@@ -768,6 +859,7 @@ def detach_census(data):
 
 
 def join_census(data):
+    data = _exact_data(data)
     targets = {'join_a': OWNERS['join_a'][0],
                'join_x5': OWNERS['join_x5'][0],
                'join_consumer_a': OWNERS['join_consumer_a'][0],
@@ -815,6 +907,7 @@ def join_census(data):
 
 
 def fates(data):
+    data = _exact_data(data)
     records = {}
     for base, family, role in ENTRIES:
         records[role] = {'entry': hex(base), 'family': family,
@@ -825,6 +918,7 @@ def fates(data):
 
 
 def prev_packet_check(data):
+    data = _exact_data(data)
     records = {}
     for role, digest in PREV_3050.items():
         check(OWNERS[role][2] == digest,
@@ -834,6 +928,8 @@ def prev_packet_check(data):
 
 
 def objdump_range(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -842,11 +938,14 @@ def objdump_range(data, start, end):
 
 
 def exports(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     start, end, _ = OWNERS[role]
     return objdump_range(data, start, end)
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
                           text=True).stdout
@@ -859,6 +958,7 @@ def frame_lines(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     owner_records = owners(data)
     pin_records = check_pins(data)
     return {
@@ -887,6 +987,7 @@ def analyze(data):
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
