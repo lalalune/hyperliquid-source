@@ -207,6 +207,84 @@ def test_packet_records_match_model_windows():
         "0x5df1739", "0x5df186a", "0x5ebd196", "0x5f6d67e"]
 
 
+def test_selector_result_is_exact_zero_or_one():
+    # The oracle returns 0 or 1: a truthy "false"/2/True/1.0 (or a
+    # falsy None) must refuse, not decide by truthiness.
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    for bad in ("false", 2, True, 1.0, None, -1):
+        try:
+            pred(3, entries, 1, 0, lambda g, bad=bad: bad).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for selector %r"
+                                 % (bad,))
+
+
+def test_selector_checked_only_when_consulted():
+    # A non-callable selector refuses when a nonempty later group
+    # consults it, and stays unread on arms that never consult it.
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    try:
+        LaterGroupPredicate(3, entries, 1, 0, None).run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for selector None")
+    entries = [(0x1000, 0x1018), (0, 0), (0, 0)]
+    assert LaterGroupPredicate(3, entries, 0, 0, None).run() == 1
+
+
+def test_entry_shape_is_exact_pair():
+    # A read entry must be the exact (begin, end) tuple: bytes and
+    # dict entries unpack as byte values/keys, and a list entry is
+    # mutable after construction; all refuse instead of aliasing.
+    for bad in (b"\x00\x20", bytearray(b"\x00\x20"),
+                {0x2000: 0, 0x2010: 0}, [0x2000, 0x2010],
+                (0x2000, 0x2010, 0), (0x2000,)):
+        entries = [(0, 0), (0, 0), bad]
+        try:
+            pred(3, entries, 1, 0, lambda g: 1).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for entry %r"
+                                 % (bad,))
+
+
+def test_unread_entry_shape_stays_unread():
+    # Shape checks follow the native reads: a malformed-shape later
+    # entry is untouched when group 0 is not last.
+    entries = [(0x1000, 0x1018), [0x2000, 0x2010], b"\x00\x20"]
+    assert pred(3, entries, 0, 0).run() == 1
+
+
+def test_entries_container_is_exact_and_pinned():
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    for bad in ({0: (0, 0)}, "entries", b"entries",
+                (e for e in entries)):
+        try:
+            LaterGroupPredicate(3, bad, 1, 0, lambda g: 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for entries %r"
+                                 % (bad,))
+    # A tuple container is the same exact shape, and the pinned
+    # array cannot be rewritten after construction.
+    p = pred(3, tuple(entries), 1, 0, lambda g: 1)
+    assert p.run() == 1
+    entries[2] = (0x2000, 0x2000)
+    assert pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0,
+                lambda g: 1).run() == 1
+    try:
+        p.entries[2] = (0x2000, 0x2000)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("entries must be pinned")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
