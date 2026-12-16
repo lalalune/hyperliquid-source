@@ -13,7 +13,9 @@ the +0x08 payload word everywhere else (except tag 0,
 which drops nothing).
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -174,6 +176,31 @@ def main():
     ], "throwing wrap destroys the value, no drop call")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class ErrorWrapDispatch50df400115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'error_wrap_dispatch_50df400_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.discriminant(True)
+        with self.assertRaises(ValueError):
+            tool.build_descriptor(True, 2)
+        with self.assertRaises(ValueError):
+            tool._rd64(_BA(b'\x01' + b'\x00' * 7), True)
+        self.assertEqual(tool.discriminant(0), 4)
+        self.assertEqual(tool.build_descriptor(1, 2)[0], 1)
+        self.assertEqual(tool._rd64(bytearray(b'\x01' + b'\x00' * 7), 0), 1)
+
 
 
 if __name__ == "__main__":
