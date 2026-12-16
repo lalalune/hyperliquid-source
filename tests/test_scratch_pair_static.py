@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -120,3 +121,25 @@ class ScratchPairTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class ScratchPairStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'scratch_pair_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pair_for_tag(True)
+        with self.assertRaises(ValueError):
+            tool.pair_for_tag("62")
+        with self.assertRaises(ValueError):
+            tool._pin(b"ab", 0, 0, 123, "x")
+        with self.assertRaises(ValueError):
+            tool.descriptor_entries(b"x", [])
+        self.assertEqual(tool.pair_for_tag(62), (2, False))
+        self.assertEqual(tool.pair_for_tag(0), (2, True))
+        tool._exact_tables()
