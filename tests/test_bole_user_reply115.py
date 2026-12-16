@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -389,6 +390,31 @@ class UserReplyTest(unittest.TestCase):
         self.assertEqual(short, committed[:len(short)])
         self.assertGreater(len(committed), len(short))
         self.assertNotIn("mutations.tsv", files)
+
+
+
+class BoleUserReply115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bole_user_reply115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fmt_words(True, 0)
+        with self.assertRaises(ValueError):
+            list(list(tool.lcg(True)))
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.lazy_statics('ab')
+        with self.assertRaises(ValueError):
+            tool.classify('ab', [], False)
+        self.assertEqual(tool.Case('x').token(), 7)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
