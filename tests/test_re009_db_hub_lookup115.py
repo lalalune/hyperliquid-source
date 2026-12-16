@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -50,6 +51,27 @@ class DbHubLookupEvidenceTests(unittest.TestCase):
             subject.verify_cases(
                 "\n".join([lines[0], lines[1].replace("empty", "bad", 1)]) + "\n"
             )
+
+
+
+class Re009DbHubLookup115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're009_db_hub_lookup115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._scan([0, 1], True)
+        with self.assertRaises(ValueError):
+            tool._scan((0, 1), 1)
+        with self.assertRaises(ValueError):
+            tool._scan([True], 1)
+        with self.assertRaises(ValueError):
+            tool.verify_cases(b"x")
+        self.assertEqual(tool._scan([0, 127, 255], 127), ("found", "1"))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
