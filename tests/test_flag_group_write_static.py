@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -243,3 +244,34 @@ class FlagGroupWriteTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class FlagGroupWriteStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'flag_group_write_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.tagged_path(True)
+        with self.assertRaises(ValueError):
+            tool.parse_tag(True, b'\x01\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.descriptor_block(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.record_value(_BA(bytes(16)), 0)
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.tagged_path(3), ('inline_length', 1))
+        self.assertEqual(len(tool.descriptor_block(1, 2, 3)), 8)
+        self.assertEqual(tool.record_value(bytes(16), 0), 0)
+
