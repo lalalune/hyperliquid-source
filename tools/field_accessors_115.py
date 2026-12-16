@@ -53,7 +53,10 @@ def _exact(value, name="field"):
 
 
 def _require(obj, offset):
-    if not isinstance(obj, dict) or offset not in obj:
+    # Exact dict only: a subclass overriding __contains__/
+    # __getitem__/__setitem__ can fabricate the field read and
+    # drop the raiser's store while reporting success.
+    if type(obj) is not dict or offset not in obj:
         raise ValueError("missing field %#x" % offset)
     return obj[offset]
 
