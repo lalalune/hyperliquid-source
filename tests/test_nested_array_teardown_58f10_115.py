@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from nested_array_teardown_58f10_115 import nested_array_teardown  # noqa: E402
@@ -188,3 +189,32 @@ def test_exact_element_and_holder_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class NestedArrayTeardown58f10115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'nested_array_teardown_58f10_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        with self.assertRaises(ValueError):
+            tool._qword(123, 1)
+        with self.assertRaises(ValueError):
+            tool._qword(_S("x"), 1)
+        with self.assertRaises(ValueError):
+            tool._begin_nonnull([])
+        with self.assertRaises(ValueError):
+            tool._begin_nonnull(None)
+        with self.assertRaises(ValueError):
+            tool._begin_nonnull("x")
+        self.assertEqual(tool.nested_array_teardown(None), [])
+        self.assertEqual(tool.nested_array_teardown({"elements": [{"string_alloc": True, "capacity": 15}], "begin_nonnull": True, "buffer_bytes": 8}), [("free_string", 16), ("free_element", 32), ("free_buffer", 8), ("free_inner", 24)])
+        self.assertEqual(tool.nested_array_teardown(_D(elements=[], begin_nonnull=False)), [("free_inner", 24)])
+        tool._exact_tables()
