@@ -4,7 +4,9 @@ Expectations are grounded in the binary: the pinned addresses, literals,
 and branch rules in research/work-items/RE-001-type22-delegates-115/
 records.json and the whole-function objdump excerpts there.
 """
+import os
 import sys
+import unittest
 import pytest
 from pathlib import Path
 
@@ -228,3 +230,32 @@ def test_native_width_exactness():
     assert slot12_emit("", "id", ",", "x", 1) == "id"
     with _pytest.raises(ValueError):
         string_compare("\ud800", b"")
+
+
+
+class Type22Delegates115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'type22_delegates_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ends_with(_S('a.id'), '.id')
+        with self.assertRaises(ValueError):
+            tool.string_compare(_BA(b'ab'), b'a')
+        with self.assertRaises(ValueError):
+            tool.resolve_field(_D({}), 0x1000, 8, 0)
+        self.assertTrue(tool.ends_with('a.id', '.id'))
+        self.assertEqual(tool.resolve_field({}, 0x1000, 8, 0), 0x1008)
+        self.assertEqual(tool.brace_wrap('a=b'), '{a=b}')
+
