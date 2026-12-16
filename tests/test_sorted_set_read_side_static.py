@@ -157,5 +157,48 @@ class SortedSetReadSideStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va), TARGET)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import sorted_set_read_side_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.hx(True),
+                     lambda: m.authenticate(LyingBytes(b'x')),
+                     lambda: m.decode_body(b'x', True, 1),
+                     lambda: m.decode_body(b'x', 0, 1.0),
+                     lambda: m.check_pins(AliasStr('a'), {}, {}),
+                     lambda: m.check_pins('a', AliasDict({}), {}),
+                     lambda: m.check_pins('a', {}, AliasDict({})),
+                     lambda: m.walk_signature(AliasDict({})),
+                     lambda: m.walk_signature({0x1000: AliasStr('x')}),
+                     lambda: m.raw_candidates(LyingBytes(b'x'), 0x1000),
+                     lambda: m.raw_candidates(b'x', True),
+                     lambda: m.load_fdes('x'),
+                     lambda: m.find_fde(AliasList([0x1000]), {}, 0x1000),
+                     lambda: m.find_fde([0x1000], AliasDict({}), 0x1000),
+                     lambda: m.find_fde([0x1000], {}, True),
+                     lambda: m.call_site_census(LyingBytes(b'x'), [], {}),
+                     lambda: m.find_result_tests('x', lambda va: {}),
+                     lambda: m.rela_census(LyingBytes(b'x')),
+                     lambda: m.decoded_call_targets(b'x', True, 1),
+                     lambda: m.walk_census(b'x', AliasList([]), {}),
+                     lambda: m.hash_families(b'x', AliasList([])),
+                     lambda: m.analyze(LyingBytes(b'x'), 'y'),
+                     lambda: m.analyze(b'x', 1),
+                     lambda: m.generate(1, 'y'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.require(True, 'x')
+        self.assertEqual(m.hx(0x1000), '0x1000')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m.walk_signature({0x1000: 'nop'})['count'], False)
+
+
 if __name__ == '__main__':
     unittest.main()
