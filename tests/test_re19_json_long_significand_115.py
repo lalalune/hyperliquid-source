@@ -1,3 +1,4 @@
+import os
 import struct
 import unittest
 
@@ -65,6 +66,29 @@ class LongSignificand(unittest.TestCase):
         self.assertEqual(
             finish_long_whole(b"9" * 310 + b"]", 0, coefficient, True, ENV), ParseError(14, 310)
         )
+
+
+
+class Re19JsonLongSignificand115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're19_json_long_significand_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        env = {"table": [float(f"1e{i}") for i in range(309)], "scale": 1e308}
+        with self.assertRaises(ValueError):
+            tool.digit_end(b"123x", True)
+        with self.assertRaises(ValueError):
+            tool.digit_end("123x", 0)
+        with self.assertRaises(ValueError):
+            tool.finish_long_fraction(b"7]", 0, 9123456789012345678, -18, 1, env)
+        with self.assertRaises(ValueError):
+            tool.finish_long_fraction(b"7]", 0, 9123456789012345678, -18, True, [])
+        result = tool.finish_long_fraction(b"7]", 0, 9123456789012345678, -18, True, env)
+        self.assertEqual(result.cursor, 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
