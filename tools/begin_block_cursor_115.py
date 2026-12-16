@@ -28,6 +28,7 @@ is not executed; objdump and readelf are not started.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -48,7 +49,7 @@ DEFAULT_SLOT, DEFAULT_CELL = 0x64e71a8, 0x64fd9b0
 MEMCMP_SLOT = 0x64dfb50
 PER_KEY = 0x5582180
 
-FIXED = {
+FIXED = MappingProxyType({
     # entry guard: pmn and blp +0x710 non-zero, else reset pmc
     0x54bfdf5: '4983bf7042000000',      # cmp qword [r15+0x4270], 0   (Exchange pmn)
     0x54bfdfd: '743d',                  # je reset
@@ -104,29 +105,31 @@ FIXED = {
     # per collected key
     0x54c0332: '41b801000000',          # mov r8d, 1
     0x54c0343: '31c9',                  # xor ecx, ecx
-}
-CALLS = {
+})
+CALLS = MappingProxyType({
     0x54bfea1: RANGE_AFTER,
     0x54bfece: RANGE_REST,
     0x54c002b: NEXT,
     0x54c004f: NEXT,
     0x54c00d8: LOOKUP,
     0x54c0345: PER_KEY,
-}
+})
 REFERENCES = (
     (0x54bffc9, b'\x48\x8b\x2d', 7, DEFAULT_SLOT),
     (0x54c010f, b'\xff\x15', 6, PREDICATE_SLOT),
     (0x54c0292, b'\xff\x15', 6, MEMCMP_SLOT),
 )
-FIELDS = {
+FIELDS = MappingProxyType({
     'pmn': 'Exchange index 55, box +0x4270 (u64 loop limit)',
     'pmi': 'Exchange index 54, box +0x42b0 tag / +0x42b1 20-byte key',
     'blp': 'Locus field, box +0x670..+0x7c0: map at +0x6f8, word +0x710, byte +0x7b8',
     'pmc': 'ExchangeMisc +0xe8, box +0x39f0 (#6103)',
-}
+})
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call site must be exact bytes/int')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -134,6 +137,17 @@ def call_target(data, va):
 
 
 def bind(data, fdes):
+    # Exact image and FDE records: a float start/end compares equal
+    # to the pinned integer bounds, a dict subclass can answer
+    # start/end differently from its contents, and a mutable
+    # bytearray image can change between the fixed-byte checks and
+    # the call census.
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind inputs must be exact bytes/list')
+    for fde in fdes:
+        if (type(fde) is not dict or type(fde.get('start')) is not int
+                or type(fde.get('end')) is not int):
+            raise ValueError('fde records must be exact dicts with int bounds')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS.items():
@@ -155,7 +169,7 @@ def bind(data, fdes):
         'component': 'abci',
         'function': hex(BEGIN_BLOCK_A),
         'loop': [hex(0x54bffb9), hex(0x54c0188)],
-        'fields': FIELDS,
+        'fields': dict(FIELDS),
         'entry_guard': 'pmn != 0 and box +0x710 != 0, else pmc := (0xf6401a, 0)',
         'cursor': 'pmi Some -> copied 20-byte key, None -> zero key',
         'iterators': {
