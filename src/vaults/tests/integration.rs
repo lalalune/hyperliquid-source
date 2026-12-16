@@ -390,6 +390,31 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
         }
     );
 
+    // A share_fraction outside [0, 1] (or non-finite) is refused with
+    // 0x0E even when the requested amount is within available: at 2.0 the
+    // ratio check alone would admit taking 1_500_000_000 from a
+    // 1_000_000_000 vault, and NaN/+inf make that check vacuously pass.
+    for bad_share in [2.0, f64::NAN, f64::INFINITY] {
+        let mut bad_depositors = depositors.clone();
+        bad_depositors.insert(
+            follower,
+            WithdrawDepositor {
+                share_fraction: bad_share,
+                unlock_time: unlock,
+            },
+        );
+        let mut over_vault = base_req.clone();
+        over_vault.requested_amount = 1_500_000_000;
+        over_vault.available_amount = 1_500_000_000;
+        over_vault.enforce_min_remaining = false;
+        assert_eq!(
+            evaluate_withdraw_gate(&over_vault, &bad_depositors, |_| 1_000_000_000),
+            WithdrawGateOutcome::Rejected {
+                code: ERR_RATIO_OUT_OF_RANGE
+            }
+        );
+    }
+
     // Valid withdrawal with taken (100M) > locked (50M) clamps shown_ratio up to 0.2.
     assert_eq!(
         evaluate_withdraw_gate(&base_req, &depositors, |_| 1_000_000_000),
