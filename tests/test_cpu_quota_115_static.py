@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 import tempfile
+import os
 import sys
 import unittest
 
@@ -159,3 +160,35 @@ class CPUQuota115Tests(unittest.TestCase):
                                    ({'../a': {'bytes': 1, 'sha256': c.digest(b'x')}}, {'../a'})]:
                 with self.assertRaises(ValueError):
                     v.verify_manifest(root, rows, expected)
+
+
+
+class CpuQuota115StaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cpu_quota_115_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.digest(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.unique(_L([('a', 1)]))
+        with self.assertRaises(ValueError):
+            tool.native_bytes(_S(''), 0, 0)
+        tool.require(True, 'x')
+        self.assertEqual(len(tool.digest(b'x')), 64)
+        self.assertEqual(tool.unique([('a', 1)]), {'a': 1})
+        self.assertEqual(tool.native_bytes('', 0, 0), [])
+
