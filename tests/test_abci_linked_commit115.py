@@ -1,3 +1,4 @@
+import os
 # SPDX-License-Identifier: MIT
 """Controls for the selected static linked-state path; no target execution."""
 
@@ -370,6 +371,25 @@ class LinkedCommitEvidenceTests(unittest.TestCase):
         self.flip(0x4e4b5ad)
         with self.assertRaises(ValueError):
             packet.checked_windows(self.data, self.secs)
+
+
+
+class AbciLinkedCommit115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_linked_commit115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.render_tsv(123, [])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render_tsv(['a'], [['b']]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
