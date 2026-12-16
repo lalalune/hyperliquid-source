@@ -49,6 +49,9 @@ pub enum MarginStateError {
     UnknownMarginTableId(u32),
     /// Zero leverage divisor (`max_leverage == 0` or `leverage == 0`).
     ZeroLeverage,
+    /// Two tiers naming the same `lower_bound`: one of them would be
+    /// silently dropped, so the table that runs is not the table given.
+    DuplicateMarginTier { lower_bound: u64 },
     /// Negative mark price or `mark_px * szi` signed overflow (`l1/src/clearinghouse/position.rs:204:57`).
     InvalidMarkOrNotionalOverflow,
     /// Local perp asset index (`asset % 10_000`) out of `oracle_pxs` bounds (`oracle.rs:433:18`).
@@ -73,7 +76,14 @@ impl MarginTable {
             if t.max_leverage == 0 {
                 return Err(MarginStateError::ZeroLeverage);
             }
-            map.insert(t.lower_bound, (t.maintenance_deduction, t.max_leverage));
+            if map
+                .insert(t.lower_bound, (t.maintenance_deduction, t.max_leverage))
+                .is_some()
+            {
+                return Err(MarginStateError::DuplicateMarginTier {
+                    lower_bound: t.lower_bound,
+                });
+            }
         }
         if map.is_empty() {
             return Err(MarginStateError::EmptyMarginTable);
