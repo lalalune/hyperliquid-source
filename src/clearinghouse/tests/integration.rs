@@ -663,6 +663,39 @@ fn spot_clearinghouse_genesis_validation_and_hyperliquidity_rules_match_node115(
         ))
     );
 
+    // A balance staged for bob before he was blacklisted: the sum and the
+    // Hyperliquidity share still pass, but genesis validation refuses it.
+    ch.token_to_genesis
+        .get_mut(&1)
+        .unwrap()
+        .user_balances
+        .insert(alice, max_sup - 100_000_000_001);
+    ch.token_to_genesis
+        .get_mut(&1)
+        .unwrap()
+        .user_balances
+        .insert(bob, 1);
+    assert_eq!(
+        ch.validate_genesis_supply_and_hyperliquidity(1, max_sup, false, true),
+        Err(SpotClearinghouseError::GenesisFailed(
+            ERR_BLACKLISTED_USER_BALANCE_UPDATE
+        ))
+    );
+    ch.token_to_genesis
+        .get_mut(&1)
+        .unwrap()
+        .user_balances
+        .remove(&bob);
+    ch.token_to_genesis
+        .get_mut(&1)
+        .unwrap()
+        .user_balances
+        .insert(alice, max_sup - 100_000_000_000);
+    assert_eq!(
+        ch.validate_genesis_supply_and_hyperliquidity(1, max_sup, false, true),
+        Ok(())
+    );
+
     // HYPE exemption: 0 Hyperliquidity passes even when no_hyperliquidity=false & enforce=true!
     let hype_max = 100_000_000_000_000u64;
     let mut hype_genesis = TokenGenesis::default();
