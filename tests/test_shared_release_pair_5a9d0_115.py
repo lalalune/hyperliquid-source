@@ -7,7 +7,9 @@ vector, the plain versus atomic decrement selection, the
 destroy-helper call at old count 1, the sentinel path, null
 controls, and the empty-collection exits.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -123,3 +125,24 @@ def test_flag_byte_and_count_exactness():
             pass
         else:
             raise AssertionError("non-exact field not refused")
+
+
+
+class SharedReleasePair5a9d0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_release_pair_5a9d0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.release_vector((2, 1), True)
+        with self.assertRaises(ValueError):
+            tool.release_counted_array(1, (2,), True)
+        with self.assertRaises(ValueError):
+            tool.release_holder(0, "ab", [], True)
+        ops, final = tool.release_holder(1, [2], [1], True)
+        self.assertEqual(final, 0)
+        self.assertEqual(ops[-1], ("reset_end_to_begin",))
+        tool._exact_tables()
