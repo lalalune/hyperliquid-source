@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -353,6 +354,30 @@ class AuthenticatedTargetTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(content.endswith(b'\n'))
                 self.assertNotIn(str(ROOT).encode(), content)
+
+
+
+class AbciPostRoot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_post_root115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.project_copy(True, 0, 0, 10, 1)
+        with self.assertRaises(ValueError):
+            tool.equal_saved_digest('a' * 32, b'\x00' * 32)
+        with self.assertRaises(ValueError):
+            tool.tsv(123, [])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.project_copy(3, 0, 100, 10, 1), 103)
+        self.assertEqual(tool.equal_saved_digest(b'a' * 32, b'a' * 32), True)
+        self.assertEqual(tool.tsv(['a'], [['b']]), b'a\nb\n')
+        self.assertEqual(tool.transfer_length('call', 0xe8), 5)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
