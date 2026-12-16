@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -181,6 +182,28 @@ class Forward1MapReadbackStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+
+class Forward1MapReadbackStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'forward1_map_readback_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.require('ab', 'msg')
+        with self.assertRaises(ValueError):
+            tool.readback_verdict('ab', False, True)
+        with self.assertRaises(ValueError):
+            tool.text_instructions(123)
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.readback_verdict(False, True, False), 'contains reads the entry value')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
