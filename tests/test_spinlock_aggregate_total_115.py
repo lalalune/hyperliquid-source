@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from spinlock_aggregate_total_115 import (  # noqa: E402
-    FakeLock, aggregate_total, spin_acquire)
+    FakeLock, aggregate_total, sar_diff, spin_acquire)
 
 
 def base_host(**over):
@@ -251,6 +251,41 @@ def test_native_width_exactness():
     assert spin_acquire(lock) == (0, 0)
     assert lock.byte == 1
 
+
+def test_exact_lock_query_and_entry_shapes():
+    class Fake:
+        def read(self):
+            return 0
+        def cmpxchg(self, expected, new):
+            return "ab"
+    for fn in (lambda: spin_acquire(Fake()),
+               lambda: spin_acquire(FakeLock(1), on_pause=1),
+               lambda: sar_diff(16, 0, True),
+               lambda: sar_diff(16, 0, 64)):
+        try:
+            fn()
+            raise AssertionError("fake lock/shift accepted")
+        except ValueError:
+            pass
+    queries = []
+    def query():
+        queries.append(1)
+        return 0
+    for fn in (
+            lambda: aggregate_total(base_host(c88="bad"), [0],
+                                    query, query),
+            lambda: aggregate_total(base_host(), {0: 999},
+                                    query, query),
+            lambda: aggregate_total([], [0], query, query),
+            lambda: aggregate_total(base_host(), [0], query, 1),
+            lambda: aggregate_total(base_host(), [0], query, query,
+                                    triple="abc")):
+        try:
+            fn()
+            raise AssertionError("fake aggregate shape accepted")
+        except ValueError:
+            pass
+    assert queries == []
 
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
