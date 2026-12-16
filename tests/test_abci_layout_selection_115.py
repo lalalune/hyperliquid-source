@@ -85,6 +85,43 @@ class AbciLayoutSelectionTests(unittest.TestCase):
         # change a non-displacement byte in the B twin (cmp r12, 2 -> 3)
         self._rejects(self._patch(0x5490602 + 3, b'\x03'))
 
+    def test_pinned_tables_and_spellings_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x2aec3e0] = '00'
+        with self.assertRaises(TypeError):
+            packet.CALLS[0x5a6c16a] = ('rel', packet.A_STEP)
+        with self.assertRaises(AttributeError):
+            packet.CENSUS[packet.A_STEP].append(0x5a00000)
+        # an unknown call kind was silently read as a relative call
+        with self.assertRaises(ValueError):
+            packet.call_target(self.data, 0x5a6c16a, 'bogus')
+        with self.assertRaises(ValueError):
+            packet.call_target(self.data, 0x5a6c16a, None)
+        # spaced / odd-length hex spellings read a shorter instruction
+        with self.assertRaises(ValueError):
+            packet.fixed(self.data, 0x2aec3e0, '41 0f b6 94 24 1a 2a 00 00')
+        with self.assertRaises(ValueError):
+            packet.fixed(self.data, 0x2aec3e0, '410fb694241a2a000')
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+
+    def test_conflicting_duplicate_records_are_refused(self):
+        # a second FDE for the selector with another end was overwritten
+        # by dict order instead of refusing the ambiguous extent
+        fdes = list(self.fdes) + [{'start': packet.SELECT, 'end': packet.SELECT}]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, fdes)
+        # same for two relative relocations naming one slot differently
+        raw = b''.join(struct.pack('<QQq', packet.SELECT_SLOT, 8, target)
+                       for target in (packet.SELECT, packet.A_STEP))
+        original = packet.sections
+        packet.sections = lambda data: [{'type': 4, 'offset': 0, 'size': len(raw)}]
+        try:
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(raw)
+        finally:
+            packet.sections = original
+
 
 if __name__ == '__main__':
     unittest.main()
