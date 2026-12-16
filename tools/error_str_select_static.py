@@ -34,14 +34,97 @@ def specification():
     return json.loads(raw)
 
 
-def read(data, va, n):
-    matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    # Any other SHT_RELA section (e.g. .rela.plt) can carry a
+    # second binding for a slot this census checks, so fold its
+    # slots into the duplicate check instead of ignoring it.
+    # The returned census stays the .rela.dyn bindings only.
+    seen = set(out)
+    for other in secs:
+        if other is sec or other['type'] != 4:
+            continue
+        _exact_section(data, [other], other['name'], 4, 0x2)
+        if other['size'] % 24:
+            raise ValueError(
+                f"{other['name']} size is not a whole number of entries")
+        for address, info, addend in struct.iter_unpack(
+                '<QQq',
+                data[other['offset']:other['offset'] + other['size']]):
+            if address in seen:
+                raise ValueError(
+                    f'duplicate relocation slot {address:#x}')
+            seen.add(address)
+    return out
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s[field]) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
-        raise ValueError('expected unique file-backed mapping')
-    s = matches[0]
+        raise ValueError('expected one file-backed mapping')
+    sec = matches[0]
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(data, va, n):
+    s = _mapped_section(data, sections(data), va, n)
     off = s['offset'] + va - s['address']
-    return off, bytes(data[off:off + n])
+    raw = bytes(data[off:off + n])
+    if len(raw) != n:
+        raise ValueError('mapping runs outside the file')
+    return off, raw
 
 
 def model(spec, discriminant):
@@ -97,12 +180,13 @@ def analyze(data):
         strings[addr] = got.decode('ascii')
 
     # 5. The single RELATIVE relocation that publishes the address.
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     slot = spec['vtable_slot']
-    found = None
-    for rva, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
-        if add == a and (info & 0xffffffff) == slot['reloc_info']:
-            found = rva
+    # Exactly one slot may publish this leaf: a second matching
+    # binding (in .rela.dyn or hidden in another RELA section)
+    # refuses instead of last-wins deciding the dispatch slot.
+    matches = [rva for rva, (info, add) in _relocations(data).items()
+               if add == a and (info & 0xffffffff) == slot['reloc_info']]
+    found = matches[0] if len(matches) == 1 else None
     if found != slot['address']:
         raise ValueError('error-str-select vtable relocation changed')
 
