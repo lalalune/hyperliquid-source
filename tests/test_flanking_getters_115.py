@@ -150,6 +150,42 @@ def test_packet_records_present():
         assert (PACKET_DIR / name).exists()
 
 
+
+def test_exact_record_and_out_spellings():
+    class LyingList(list):
+        def __setitem__(self, i, v):
+            pass
+
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return {"slot478": lambda o: 7}
+
+    calls = []
+    for out, obj in ((LyingList([None]),
+                      {"vptr": {"slot478": lambda o: calls.append(1) or 7}}),
+                     ([None], LyingDict()),
+                     ([], {"vptr": {"slot478": lambda o: calls.append(1) or 7}})):
+        try:
+            virtual_getter(out, obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying/empty spelling not refused")
+    assert calls == []
+    # A malformed field1440 refuses before refresh runs.
+    try:
+        refresh_field_getter([None], {"field700": 1, "field1440": True},
+                             lambda arg: calls.append(arg))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad field1440 not refused")
+    assert calls == []
+    out = [None]
+    assert virtual_getter(out, {"vptr": {"slot478": lambda o: 0x1AB}}) == 1
+    assert out == [0xAB]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
