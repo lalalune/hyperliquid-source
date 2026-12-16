@@ -44,27 +44,50 @@ def _signed32(value, name):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _map(value, name):
+    # State shapes are plain dicts (subclasses stay readable); a
+    # non-dict shape is a modelling gap refused with ValueError
+    # instead of a TypeError from the subscript. Missing keys keep
+    # raising KeyError, mirroring the unchecked dereference.
+    if not isinstance(value, dict):
+        raise ValueError("%s is not a map: %r" % (name, value))
+    return value
+
+
+def _out(out):
+    # ``out`` is modelled as a one-element list. A dict {0: ...}
+    # silently took the store, a longer list hid the extra slot,
+    # and empty/tuple/str outs crashed with IndexError/TypeError;
+    # refuse anything but the exact one-element list, before the
+    # leaf runs, so a bad out never leaves a partial store.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not a one-element list: %r" % (out,))
+    return out
+
+
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
-    inner = arg["field8"]
+    inner = _map(_map(arg, "arg")["field8"], "field8")
     return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
-    inner = arg["field8"]
+    inner = _map(_map(arg, "arg")["field8"], "field8")
     return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
-    member = outer["field788"]
+    _out(out)
+    member = _map(_map(outer, "outer")["field788"], "field788")
     out[0] = leaf_a(member["field8f0"])
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
-    member = outer["field788"]
+    _out(out)
+    member = _map(_map(outer, "outer")["field788"], "field788")
     out[0] = leaf_b(member["field8f0"])
     return 1
