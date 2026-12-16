@@ -388,20 +388,85 @@ BRANCH_SITES = (
 )
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def sha(body):
+    _exact_bytes(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -414,6 +479,14 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data)
+    _exact_list(section_list, 'section_list')
+    for _s in section_list:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -427,6 +500,17 @@ def read(data, section_list, va, size):
 
 
 def location(data, section_list, relas, record_va):
+    data = _exact_data(data)
+    _exact_list(section_list, 'section_list')
+    for _s in section_list:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_dict(relas, 'relas')
+    for _a, _v in relas.items():
+        _exact_int(_a, 'rela address'); _exact_int(_v, 'rela target')
+    _exact_int(record_va, 'record_va')
     _, raw = read(data, section_list, record_va, 24)
     _, length, packed = struct.unpack('<QQQ', raw)
     file_va = relas.get(record_va)
@@ -443,6 +527,7 @@ def location(data, section_list, relas, record_va):
 def saturating_add(a, b):
     """The pinned fall-through of both checked-add arms: the plain sum
     when it does not carry, else u64::MAX."""
+    _exact_int(a, 'a'); _exact_int(b, 'b')
     total = a + b
     return total if total < 1 << 64 else (1 << 64) - 1
 
@@ -452,6 +537,7 @@ def effective_mode(stack_arg_1, stack_arg_2, slab_length, linked_first_qword):
     equals 1, the second is an in-range slab index, and the qword at
     that slab slot does not equal 2; every other combination falls back
     to fresh mode (0)."""
+    _exact_int(stack_arg_1, 'stack_arg_1'); _exact_int(stack_arg_2, 'stack_arg_2'); _exact_int(slab_length, 'slab_length'); _exact_int(linked_first_qword, 'linked_first_qword')
     if stack_arg_1 != 1:
         return 0
     if stack_arg_2 >= slab_length:
@@ -466,6 +552,7 @@ def slot_decision(head, length, vacant_first_dword):
     against the length field [rdi+0x10].  Returns (case, index): the
     append and reuse cases return the pre-insert head; the panic case
     never returns."""
+    _exact_int(head, 'head'); _exact_int(length, 'length'); _exact_int(vacant_first_dword, 'vacant_first_dword')
     if head == length:
         return ('append', head)
     if head > length:
@@ -478,12 +565,21 @@ def slot_decision(head, length, vacant_first_dword):
 def resolve(body, base, offset, length):
     """Resolve a rip-relative or E8 target; every pinned site of those
     kinds carries its disp32 in the last four instruction bytes."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(offset, 'offset'); _exact_int(length, 'length')
     ins = body[offset:offset + length]
     disp = struct.unpack_from('<i', ins, length - 4)[0]
     return base + offset + length + disp
 
 
 def owner_trace(body, base, name, spec, relas):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_str(name, 'name')
+    _exact_dict(spec, 'spec')
+    for _k in ('frame_bytes', 'event_element_bytes', 'event_grow_slot', 'event_grow_target', 'slab_grow_slot', 'slab_grow_target', 'unwind_destructor'):
+        if _k in spec:
+            _exact_int(spec[_k], 'spec ' + _k)
+    _exact_dict(relas, 'relas')
+    for _a, _v in relas.items():
+        _exact_int(_a, 'rela address'); _exact_int(_v, 'rela target')
     for offset, expected in EXACT_SITES:
         want = bytes.fromhex(expected)
         require(body[offset:offset + len(want)] == want,
@@ -560,11 +656,13 @@ def owner_trace(body, base, name, spec, relas):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
             'Node 115 artifact authentication failed')
 
 
 def analyze(data):
+    data = _exact_data(data)
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -1014,6 +1112,8 @@ def analyze(data):
 
 
 def twin_difference(data, binary):
+    data = _exact_data(data)
+    _exact_path(binary, 'binary')
     section_list = sections(data)
     decoded = {}
     for name, spec in OWNERS.items():
@@ -1080,6 +1180,7 @@ def twin_difference(data, binary):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data)
