@@ -7,7 +7,9 @@ destroy events must reference old nodes only.
 """
 
 import random
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -299,6 +301,38 @@ def main():
     if failed:
         print("FAILED:", failed)
         raise SystemExit(1)
+
+
+
+class TreeAssign115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tree_assign_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Node('a', link=123)
+        with self.assertRaises(ValueError):
+            tool.Node('a', child='ab')
+        with self.assertRaises(ValueError):
+            tool.Container(slot18=123)
+        with self.assertRaises(ValueError):
+            tool.Container(root='ab')
+        with self.assertRaises(ValueError):
+            tool.assign(tool.Container(), tool.Container(), 'ab')
+        with self.assertRaises(ValueError):
+            tool.assign('ab', tool.Container(), [])
+        with self.assertRaises(ValueError):
+            tool._pop('ab')
+        with self.assertRaises(ValueError):
+            tool.rebuilder(tool.Node('a'), 'header', [None, None], [], 0)
+        dst, src, events = tool.Container(), tool.Container(), []
+        tool.assign(dst, src, events)
+        self.assertEqual((dst.count, events), (0, []))
+        self.assertEqual(tool.Node('a', 1).tag, 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
