@@ -64,6 +64,13 @@ class Subobject:
 
 def pair_total(first, second, arg1, arg2):
     """The running total of the two gated calls (0x5f09a50 core)."""
+    # Only the model's own Subobject may stand in for a +0xa50/+0xa58
+    # subobject: a duck-typed fake could report is_default/call values
+    # outside the qword contract (e.g. a first result above MASK, which
+    # the running total would carry unmasked).
+    for name, sub in (("first", first), ("second", second)):
+        if type(sub) is not Subobject:
+            raise ValueError("%s is not a Subobject: %r" % (name, sub))
     total = 0
     if not first.is_default:
         total = first.call(arg1, arg2)
