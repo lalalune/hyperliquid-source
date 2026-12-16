@@ -11,7 +11,9 @@ them; the secret expectations are read from the .rodata
 constants the body itself loads.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -256,6 +258,26 @@ def main():
         check(False, "65-byte secret window refused")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class HashLongSeed61c2cb0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_long_seed_61c2cb0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._acc_words(range(8))
+        with self.assertRaises(ValueError):
+            tool.secret_bytes(range(24))
+        with self.assertRaises(ValueError):
+            tool._acc_words('ab')
+        self.assertEqual(len(tool.custom_secret(1)), 24)
+        self.assertEqual(len(tool.secret_bytes(tool.custom_secret(1))), 192)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
