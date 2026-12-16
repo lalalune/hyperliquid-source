@@ -300,6 +300,61 @@ def test_native_width_exactness():
           collect_direct(False, True) is True)
 
 
+def test_presence_and_containers_read_exactly():
+    # Presence operands are pointer-null tests: "false"/1/[0]
+    # must not read as a present pointer through truthiness.
+    for bad in ("false", "0", 1, 0, [0], None):
+        try:
+            collect_direct(bad, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("c58_present %r not refused" % (bad,))
+    check("host30 unread when c58 null (exact)",
+          collect_direct(False, "x") is True)
+    # later_clear is read only on the epilogue arm, as exact
+    # indices: a str/dict must not iterate characters/keys.
+    for bad in ("ab", {5: 1}, [True], ["5"]):
+        try:
+            sweep_aftermath(1, 100, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("later_clear %r not refused" % (bad,))
+    check("later_clear unread on resume arm",
+          sweep_aftermath(100, 100, "ab") == ("resume", []))
+    check("later_clear exact indices fill",
+          sweep_aftermath(1, 100, [5, 6]) == ("epilogue", [5, 6]))
+    # run_batch containers/presence, on the arms that read them.
+    base_kw = dict(n=3, skip=set(), flag=1, probe_present=True,
+                   probe_pass={0: True, 1: True, 2: True},
+                   driver={}, second_word={}, f10=0, options78=100)
+    for override in (dict(skip="1"), dict(skip={True}),
+                     dict(probe_present="false"),
+                     dict(probe_pass=[True, True, True]),
+                     dict(probe_pass={0: "yes"}),
+                     dict(driver=[]),
+                     dict(driver={0: b"sweep"})):
+        try:
+            run_batch(**dict(base_kw, **override))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("run_batch %r not refused" % (override,))
+    # Unread arms keep their operands unread: flag zero never
+    # reads probe_present/probe_pass; n=0 never reads skip/driver.
+    records, counters, _f10, ended = run_batch(
+        n=1, skip=set(), flag=0, probe_present="false",
+        probe_pass="x", driver={}, second_word={}, f10=0,
+        options78=100)
+    check("probe operands unread when flag zero",
+          counters == {"hit": 0, "miss": 0} and ended == "normal")
+    check("skip/driver unread when n=0",
+          run_batch(n=0, skip="x", flag=0, probe_present=False,
+                    probe_pass={}, driver="x", second_word={},
+                    f10=0, options78=100)[3] == "normal")
+
+
 def main():
     test_flag()
     test_collect_direct()
@@ -317,6 +372,7 @@ def main():
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
     test_native_width_exactness()
+    test_presence_and_containers_read_exactly()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))
