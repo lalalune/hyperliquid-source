@@ -1,3 +1,4 @@
+import os
 """Static corruption controls for the node-115 state read evidence."""
 
 import hashlib
@@ -346,6 +347,32 @@ class StateReadEvidence(unittest.TestCase):
     def test_historical_input_must_be_authenticated(self):
         with self.assertRaises(ValueError):
             m.compare_old(b'not node 94', self.data)
+
+
+
+class AbciStateRead115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_state_read115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.suffix_step(b'ab', True, 255)
+        with self.assertRaises(ValueError):
+            tool.depth_step(1, 2)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.csv_bytes(123, ['a'])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.suffix_step(b'\x01', 0, 2), ('accept', 1))
+        self.assertEqual(tool.depth_step(True, 2), ('bypass', 2))
+        self.assertEqual(tool.map_key_choice(False, b'a', b'a'), 'decode-child')
+        self.assertEqual(tool.csv_bytes([{'a': 'b'}], ['a']), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
