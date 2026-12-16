@@ -216,7 +216,7 @@ def argument_rows():
 
 
 def direct_refs(data,opcode):
-    text=_exact_section(data,sections(data),'.text',1,0x2)
+    text=_exact_section(data,sections(data),'.text',1,0x6)
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(bytes([opcode]))
     while index!=-1:

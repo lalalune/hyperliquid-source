@@ -132,5 +132,12 @@ class FieldAdapterTableShimSectionExactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject._exact_section(DATA, [row], '.rela.dyn', 4, 0x2)
 
+    def test_text_alloc_non_exec_refused(self):
+        # An alloc but non-executable .text must refuse: the
+        # census scans it for call sites, so exec is exact.
+        self.use([sec('.text', 1, 2, 0x400000, 0x2000, 16)])
+        with self.assertRaises(ValueError):
+            subject.direct_refs(DATA, 0xe8)
+
 if __name__ == '__main__':
     unittest.main()
