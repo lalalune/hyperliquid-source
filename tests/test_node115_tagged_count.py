@@ -46,6 +46,18 @@ class TaggedCountTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Frozen fixture changed'):
                     subject.verify()
 
+    def test_repeated_window_census_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet = Path(folder) / 'packet'
+            shutil.copytree(subject.PACKET, packet)
+            with patch.object(subject, 'PACKET', packet):
+                records = packet / 'records.json'
+                record = json.loads(records.read_text())
+                record['windows'] = [record['windows'][0]] * 3
+                records.write_text(json.dumps(record))
+                with self.assertRaisesRegex(ValueError, 'Window census repeats a function'):
+                    subject.verify()
+
 
 if __name__ == '__main__':
     unittest.main()
