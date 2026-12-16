@@ -12,6 +12,7 @@ the default secret is the same algorithm.
 import hashlib
 import json
 import random
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -192,6 +193,27 @@ class BinaryGroundingTests(unittest.TestCase):
         self.assertEqual(result["total_cases"], 2400)
         self.assertEqual(result["mismatches"], 0)
         self.assertEqual(result["artifact_sha256"], m.ARTIFACT_DIGEST)
+
+
+
+class Xxh3Hashlong64bWithsecret115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh3_hashlong_64b_withsecret115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hashlong_64b_with_secret(b'x' * 300, 'ab' * 100)
+        with self.assertRaises(ValueError):
+            tool.hashlong_64b_with_secret('ab' * 200, tool.KSECRET)
+        with self.assertRaises(ValueError):
+            tool._secret_limit('ab')
+        self.assertEqual(
+            tool.hashlong_64b_with_secret(b'x' * 300, tool.KSECRET),
+            11948529612910769492)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
