@@ -17,7 +17,11 @@ MASK64 = (1 << 64) - 1
 
 def _pointer(name, value):
     """Read a pointer field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
+        # Exact int only: an int subclass spells the pointer
+        # through its own __and__, so a non-null begin could
+        # read as null (buffer skipped), a null begin as
+        # non-null (phantom free), and end/ref48 likewise.
         raise ValueError("%s must be a qword pointer" % name)
     return value & MASK64
 
