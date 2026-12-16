@@ -11,7 +11,9 @@ IsInstanceOf matching, with boundary and corruption controls.
 
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -399,6 +401,39 @@ def main():
                   "random filter trial %d keep" % trial)
 
     print("%d checks passed" % CHECKS)
+
+
+
+class TtlRuntimeMethods115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ttl_runtime_methods_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Clock(True)
+        with self.assertRaises(ValueError):
+            tool.Clock(1, fail='ab')
+        with self.assertRaises(ValueError):
+            tool.strip_timestamp('abcdef')
+        with self.assertRaises(ValueError):
+            tool.append_timestamp(b'v', True)
+        with self.assertRaises(ValueError):
+            tool.is_expired(b'v\x01\x00\x00\x00', True, tool.Clock(10))
+        with self.assertRaises(ValueError):
+            tool.MergeResult('false', b'x')
+        with self.assertRaises(ValueError):
+            tool.RecordingMergeOperator(reply='false')
+        with self.assertRaises(ValueError):
+            tool.RecordingCompactionFilter().filter(True, b'k', b'v')
+        with self.assertRaises(ValueError):
+            tool.Logger().log_error(123)
+        self.assertEqual(tool.strip_timestamp(b'v1234'), b'v')
+        self.assertEqual(tool.append_timestamp(b'v', 5),
+                         b'v\x05\x00\x00\x00')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
