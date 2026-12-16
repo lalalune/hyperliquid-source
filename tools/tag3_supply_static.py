@@ -565,7 +565,70 @@ OPEN_EDGES = [
 ]
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, size):
+    data = _exact_data(data)
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -590,6 +653,8 @@ def fde_extents():
 
 
 def body_record(data, extents, extent, expect):
+    data = _exact_data(data)
+    _exact_list(extents, 'extents'); _exact_tuple(extent, 'extent'); _exact_int(extent[0], 'extent start'); _exact_int(extent[1], 'extent end'); _exact_str(expect, 'expect')
     start, end = extent
     if (start, end) not in extents:
         raise AssertionError(
@@ -603,6 +668,8 @@ def body_record(data, extents, extent, expect):
 
 
 def disasm_rows(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)], check=True,
@@ -624,6 +691,8 @@ def _verified_sites(data, extents, sites, kind_mask):
     confirm, from that body's own disassembly, that the
     site is exactly one instruction there (call/jump kind
     per kind_mask bit 0 = call, bit 1 = jmp)."""
+    data = _exact_data(data)
+    _exact_list(extents, 'extents'); _exact_set(sites, 'sites'); _exact_int(kind_mask, 'kind_mask')
     owners = {}
     for start, end in extents:
         for va in sites:
@@ -655,6 +724,8 @@ def _verified_sites(data, extents, sites, kind_mask):
 # understate the graph; the boundary verification is
 # what keeps the inflated raw hits honest.
 def rel32_census(data, extents, target):
+    data = _exact_data(data)
+    _exact_list(extents, 'extents'); _exact_int(target, 'target')
     found = {'call': set(), 'jmp': set()}
     for section in sections(data):
         if section['name'] != '.text':
@@ -684,6 +755,8 @@ def got_slot_census(data, extents):
     """Every FF 15 indirect call in .text whose resolved
     target is the builder's GOT slot, boundary-verified
     against its containing FDE body's disassembly."""
+    data = _exact_data(data)
+    _exact_list(extents, 'extents')
     raw_hits = set()
     for section in sections(data):
         if section['name'] != '.text':
@@ -736,6 +809,7 @@ def tail_census(data):
     disassembly has a branch instruction starting
     exactly there.  Mid-instruction phantoms are
     recorded raw and rejected here."""
+    data = _exact_data(data)
     raw_hits = set()
     for section in sections(data):
         if section['name'] != '.text':
@@ -809,6 +883,7 @@ def tail_census(data):
 
 
 def tag3_store_census(data):
+    data = _exact_data(data)
     start, end = OWNERS['driver_ctor']
     blob = read(data, start, end - start)
     pattern = bytes.fromhex('48c70303000000')
@@ -825,6 +900,7 @@ def tag3_store_census(data):
 
 
 def _writes_reg(text, regs):
+    _exact_str(text, 'text'); _exact_set(regs, 'regs')
     t = text.strip()
     for prefix in ('lock ', 'rep ', 'repz ', 'repnz '):
         if t.startswith(prefix):
@@ -840,12 +916,15 @@ def _writes_reg(text, regs):
 
 
 def reg_write_scan(data, lo, hi, regs):
+    data = _exact_data(data)
+    _exact_int(lo, 'lo'); _exact_int(hi, 'hi'); _exact_set(regs, 'regs')
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
     return [hex(va) for va in sorted(rows)
             if lo <= va < hi and _writes_reg(rows[va][1], regs)]
 
 
 def cfg_reads(data):
+    data = _exact_data(data)
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
     return [hex(va) for va in sorted(rows)
             if '(%r12)' in rows[va][1] or '0x8(%rsi)' in
@@ -853,6 +932,7 @@ def cfg_reads(data):
 
 
 def parse_rela(data):
+    data = _exact_data(data)
     secs = {s['name']: s for s in sections(data)}
     entries = []
     for name in ('.rela.dyn', '.rela.plt'):
@@ -869,6 +949,7 @@ def parse_rela(data):
 
 
 def rela_hits(data):
+    data = _exact_data(data)
     starts = {start for start, _ in ALL_BODIES.values()}
     hits = []
     for off, typ, add, add_file_off in parse_rela(data):
@@ -881,6 +962,7 @@ def rela_hits(data):
 
 
 def imm64_census(data):
+    data = _exact_data(data)
     out = {}
     for role, (start, _end) in sorted(ALL_BODIES.items()):
         needle = struct.pack('<Q', start)
@@ -897,6 +979,7 @@ def imm64_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != TARGET_SIZE:
         raise AssertionError('artifact size drift')
     if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
@@ -994,6 +1077,8 @@ def analyze(data):
 
 
 def exports(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel',
          '--start-address', hex(start),
@@ -1002,6 +1087,7 @@ def exports(data, start, end):
 
 
 def frame_lines(spans):
+    _exact_set(spans, 'spans')
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)], check=True,
         capture_output=True, text=True).stdout
