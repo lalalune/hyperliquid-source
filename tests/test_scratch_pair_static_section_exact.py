@@ -114,5 +114,23 @@ class ScratchPairSectionExactTests(unittest.TestCase):
         self.use([sec(), sec('.rela.debug_info', 4, 0, 0, 0x3000, 24)])
         self.assertEqual(len(subject._relocations(DATA)), 1)
 
+    def test_missing_field_rows_refused_valueerror(self):
+        # A row missing a field must refuse as ValueError at
+        # every entry point, not escape as KeyError.
+        row = sec('.text', 1, 6, 0x400000, 0x2000, 16); del row['flags']
+        self.use([row])
+        with self.assertRaises(ValueError):
+            subject.read(DATA, 0x400000, 8)
+        row = sec('.text', 1, 6, 0x400000, 0x2000, 16); del row['type']
+        self.use([row])
+        with self.assertRaises(ValueError):
+            subject.read(DATA, 0x400000, 8)
+        row = sec(); del row['name']
+        with self.assertRaises(ValueError):
+            subject._exact_section(DATA, [row], '.rela.dyn', 4, 0x2)
+        row = sec(); del row['size']
+        with self.assertRaises(ValueError):
+            subject._exact_section(DATA, [row], '.rela.dyn', 4, 0x2)
+
 if __name__ == '__main__':
     unittest.main()
