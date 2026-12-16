@@ -62,8 +62,10 @@ def snapshot_refresh(obj):
     # Refuse a malformed object before any copy lands: a short
     # bytearray would otherwise take the first copies and then
     # raise struct.error part-way, leaving a half-refreshed
-    # snapshot no run of the window can produce.
-    if not isinstance(obj, bytearray) or len(obj) < OBJECT_MIN_SIZE:
+    # snapshot no run of the window can produce. The type must be
+    # exact: a bytearray subclass can lie about len() while its
+    # real buffer is short, defeating the size check the same way.
+    if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
         raise ValueError(
             "object must be a bytearray of at least %#x bytes: %r"
             % (OBJECT_MIN_SIZE, obj))
