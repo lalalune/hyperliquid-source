@@ -225,7 +225,16 @@ def rip_target(va: int, raw: bytes, prefix: bytes) -> int:
     return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
 
 
+def _refuse_duplicate_rela_names(sec) -> None:
+    # A duplicated relocation-section name (including a non-RELA shadow
+    # reusing the name) must not silently decide which table is read.
+    for name in {s['name'] for s in sec if s['type'] == 4}:
+        if sum(s['name'] == name for s in sec) != 1:
+            raise ValueError(f'duplicate relocation section: {name}')
+
+
 def relative_relocations(data: bytes, sec: list[dict], slots: set[int]) -> dict[int, dict]:
+    _refuse_duplicate_rela_names(sec)
     result = {}
     for s in sec:
         if s['type'] != 4:
@@ -250,9 +259,13 @@ def relative_relocations(data: bytes, sec: list[dict], slots: set[int]) -> dict[
 
 def dynamic_symbol_relocation(data, sec, slot, expected_name, expected_type=6):
     """Resolve one symbol-bearing ELF64 RELA entry using shared section metadata."""
-    tables = [s for s in sec if s['name'] == '.dynsym' and s['type'] == 11]
-    strings = [s for s in sec if s['name'] == '.dynstr' and s['type'] == 3]
-    if len(tables) != 1 or len(strings) != 1:
+    _refuse_duplicate_rela_names(sec)
+    # Exactly one section may carry each table name: a wrong-typed shadow
+    # reusing .dynsym/.dynstr must not hide beside the real table.
+    tables = [s for s in sec if s['name'] == '.dynsym']
+    strings = [s for s in sec if s['name'] == '.dynstr']
+    if len(tables) != 1 or tables[0]['type'] != 11 \
+            or len(strings) != 1 or strings[0]['type'] != 3:
         raise ValueError('dynamic symbol or string table missing/ambiguous')
     table, string_table = tables[0], strings[0]
     if table['size'] % 24 or table['offset'] + table['size'] > len(data):
