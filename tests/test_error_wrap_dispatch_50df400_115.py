@@ -173,6 +173,35 @@ def main():
         ("cleanup", VALUE),
     ], "throwing wrap destroys the value, no drop call")
 
+    # -- Exact spellings: bool/float/subclass tag and pointer
+    #    words refuse, and a value outside mem refuses before
+    #    any callee runs (no wrap, no cleanup). --
+    class EvilTag(int):
+        def __and__(self, other):
+            return SIGN
+        def __xor__(self, other):
+            return 1
+    for fn in (lambda: discriminant(True),
+               lambda: discriminant(1.5),
+               lambda: discriminant(EvilTag(0)),
+               lambda: build_descriptor(True, VALUE),
+               lambda: build_descriptor(OUT, 1.5)):
+        try:
+            fn()
+        except ValueError:
+            check(True, "non-exact word refused")
+        else:
+            check(False, "non-exact word refused")
+    for bad_value in (-8, MEM_SIZE - 8, MEM_SIZE, True):
+        env = Env(0x1234)
+        try:
+            error_wrap(bytearray(MEM_SIZE), OUT, bad_value, env)
+        except ValueError:
+            check(env.events == [],
+                  "out-of-mem value refused before any call")
+        else:
+            check(False, "out-of-mem value refused before any call")
+
     print("%d checks pass" % CHECKS[0])
 
 
