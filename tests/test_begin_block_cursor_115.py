@@ -31,6 +31,25 @@ class BeginBlockCursorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_bind_reads_inputs_and_pinned_tables_exactly(self):
+        # Float FDE bounds compare equal to the pinned integers and a
+        # mutable image can change mid-bind; both must refuse.
+        float_fdes = [dict(f, start=float(f['start'])) for f in self.fdes]
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, float_fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, tuple(self.fdes))
+        # Pinned tables cannot be rewritten, and mutating the
+        # returned fields copy does not rewrite the pinned table.
+        for table in (packet.FIXED, packet.CALLS, packet.FIELDS):
+            with self.assertRaises(TypeError):
+                table[0] = 'x'
+        result = packet.bind(self.data, self.fdes)
+        result['fields']['pmn'] = 'rewritten'
+        self.assertNotEqual(packet.FIELDS['pmn'], 'rewritten')
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
