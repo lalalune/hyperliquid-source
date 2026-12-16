@@ -12,7 +12,9 @@ shared_ptr copy from 0x5d35c00 and the copy site in
 0x5d57770.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -175,6 +177,30 @@ def main():
 
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
+
+
+
+class StatsProduce115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_produce_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.stats_emit(123, 123)
+        with self.assertRaises(ValueError):
+            tool._append([], 'ab')
+        with self.assertRaises(ValueError):
+            tool.shared_ptr_copy(1, 2)
+        with self.assertRaises(ValueError):
+            tool.histogram_data(True, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0.0)
+        self.assertEqual(tool.ticker_line('x', 3), 'x COUNT : 3\n')
+        self.assertIsNone(tool.stats_emit(None))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
