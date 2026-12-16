@@ -1,4 +1,5 @@
 """Check the RE-010 router build and mutations that byte masks alone would miss."""
+import os
 import csv
 import importlib.util
 import json
@@ -71,3 +72,31 @@ class DispatchSwitches(unittest.TestCase):
         site = next(row for row in rows if row["switch"] == "direct" and row["index"] == "28")
         path = switches.walk(switches.decode(code, 0), int(site["source_arm_offset"], 0))[2]
         self.assertEqual(switches.preparation(path, 28, True)[0], ("movzx", "esi, byte ptr [r12 + 8]"))
+
+
+
+class ActionDispatchSwitches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-dispatch-switches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.digest(_B(b'x'))
+        with self.assertRaises(ValueError):
+            tool.require(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.decode(_B(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            tool.run(1)
+        self.assertEqual(sorted(tool.decode(b'\xc3', 0)), [0])
+        self.assertIsNone(tool.require(True, 'x'))
+
