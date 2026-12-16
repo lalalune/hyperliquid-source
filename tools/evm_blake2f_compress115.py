@@ -116,7 +116,9 @@ class Image:
         """RELATIVE relocation map; a slot also written by another record is refused."""
         relative = {}
         seen = {}
-        for slot, kind, addend, _ in self.relocations():
+        for slot, kind, addend, symbol in self.relocations():
+            if kind == 8 and symbol != 0:
+                raise EvidenceError("RELATIVE relocation carries a symbol index")
             if slot in seen and (kind == 8 or seen[slot] == 8):
                 raise EvidenceError("duplicate relocation for RELATIVE slot %#x" % slot)
             seen.setdefault(slot, kind)

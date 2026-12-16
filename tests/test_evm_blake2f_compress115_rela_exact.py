@@ -131,6 +131,11 @@ class EvmBlake2fCompress115RelaExactTest(unittest.TestCase):
                                                   (0x2008, 6, 0)))])
         self.assertEqual(self.relative(image), {0x2000: 0x3000})
 
+    def test_relative_with_symbol_index_is_refused(self):
+        image = self.image([('.rela.dyn', 4, rela((0x2000, (7 << 32) | 8, 0x3000)))])
+        with self.assertRaises(subject.EvidenceError):
+            self.relative(image)
+
 
 if __name__ == '__main__':
     unittest.main()
