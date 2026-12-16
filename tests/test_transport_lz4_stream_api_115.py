@@ -1,4 +1,5 @@
 import random
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -129,6 +130,37 @@ class StreamApiTests(unittest.TestCase):
 
 def M32():
     return t.M32
+
+
+
+class TransportLz4StreamApi115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_lz4_stream_api_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.s32(True)
+        with self.assertRaises(ValueError):
+            tool.s64(1.5)
+        with self.assertRaises(ValueError):
+            tool.spec_bound(True)
+        with self.assertRaises(ValueError):
+            tool.provider_byte(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.field_text('ab')
+        with self.assertRaises(ValueError):
+            tool.write_lines(123, 'ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(tool.s32(5), 5)
+        self.assertEqual(tool.spec_bound(5), (21, []))
+        self.assertEqual(tool.signed_edges()[0], 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
