@@ -283,3 +283,17 @@ class TupleThresholdTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TupleThresholdShapeTests(unittest.TestCase):
+    def test_non_sequence_triples_refused(self):
+        # Triples are three u32 fields: operands that merely iterate as
+        # integers (bytes, dict keys) are not triples, and a missing
+        # operand must fail closed with ValueError, not TypeError.
+        good = [5, 1, 2]
+        for bad in (b'\x05\x01\x02', {5: 9, 1: 9, 2: 9}, None, 5):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                subject.model(bad, good, 10, 5, 0)
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                subject.model(good, bad, 10, 5, 0)
+        self.assertEqual(subject.model((5, 1, 2), good, 10, 5, 0), 2)
