@@ -115,13 +115,43 @@ SOURCE_BODY_SHA256 = {
 _PAIR_TABLE = b"".join(b"%02d" % i for i in range(100))
 
 
+def _exact_bytes(name, value):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % name)
+    return value
+
+
+def _exact_bool(name, value):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_u64(name, value):
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("%s must be an exact u64 int" % name)
+    return value
+
+
+def _exact_words(words, extended):
+    _exact_bool("extended", extended)
+    if type(words) not in (tuple, list) or len(words) not in (2, 3):
+        raise ValueError("words must be an exact tuple/list of 2 or 3 u64s")
+    if extended and len(words) != 3:
+        raise ValueError("extended words must hold exactly 3 u64s")
+    for i, word in enumerate(words):
+        _exact_u64("words[%d]" % i, word)
+    return words
+
+
 def to_hex(v):
     """Nibble -> uppercase hex char (0x61c7da0).
 
     `lea 0x30(%rdi)` / `lea 0x37(%rdi)` / `cmovbe`: v <= 9 gives
     '0'+v, otherwise 'A'+v-10.
     """
-    assert 0 <= v <= 15
+    if type(v) is not int or not 0 <= v <= 15:
+        raise ValueError("v must be an exact int nibble")
     return chr(0x30 + v) if v <= 9 else chr(0x37 + v)
 
 
@@ -133,6 +163,8 @@ def slice_to_string(data, hex_flag):
     are copied into the string unchanged (`_M_replace(0, 0, data,
     len)` at 0x61c7f48).
     """
+    _exact_bytes("data", data)
+    _exact_bool("hex_flag", hex_flag)
     if not hex_flag:
         return data.decode("latin-1")
     out = []
@@ -144,6 +176,8 @@ def slice_to_string(data, hex_flag):
 
 def slice_to_string_model(data, hex_flag):
     """Independent model of `Slice::ToString(bool)`."""
+    _exact_bytes("data", data)
+    _exact_bool("hex_flag", hex_flag)
     if not hex_flag:
         return data.decode("latin-1")
     return data.hex().upper()
@@ -157,6 +191,7 @@ def unique_id_to_human_string(id_bytes):
     `_M_replace(pos, 0, "-", 1)` while pos < current size, then
     pos += 17 (0x61b06a1..0x61b06ce).
     """
+    _exact_bytes("id_bytes", id_bytes)
     buf = list(slice_to_string(id_bytes, True))
     pos = 16
     while pos < len(buf):
@@ -167,6 +202,7 @@ def unique_id_to_human_string(id_bytes):
 
 def unique_id_to_human_string_model(id_bytes):
     """Independent model: uppercase hex in 16-char groups joined '-'."""
+    _exact_bytes("id_bytes", id_bytes)
     hx = id_bytes.hex().upper()
     if not hx:
         return ""
@@ -181,6 +217,7 @@ def _decimal_digit_count(n):
     with +5/+6/+7 for a final quotient of <=999999 / <=9999999 /
     <=99999999.
     """
+    _exact_u64("n", n)
     if n <= 9:
         return 1
     if n <= 99:
@@ -215,6 +252,7 @@ def format_u64_decimal(n):
     pre-division value exceeds 9999, and the tail writes the final
     one or two most-significant digits at the buffer start.
     """
+    _exact_u64("n", n)
     count = _decimal_digit_count(n)
     buf = bytearray(count)
     pos = count
@@ -245,6 +283,7 @@ def internal_unique_id_to_human_string(words, extended):
     UniqueId64x3). The third word is read only when `extended` is
     set (the binary tests `r14b` at 0x61b0c0a before formatting it).
     """
+    _exact_words(words, extended)
     out = "{"
     out += format_u64_decimal(words[0])
     out += ","
@@ -258,6 +297,7 @@ def internal_unique_id_to_human_string(words, extended):
 
 def internal_unique_id_to_human_string_model(words, extended):
     """Independent model: plain decimal words, comma-separated."""
+    _exact_words(words, extended)
     if extended:
         return "{%d,%d,%d}" % (words[0], words[1], words[2])
     return "{%d,%d}" % (words[0], words[1])
