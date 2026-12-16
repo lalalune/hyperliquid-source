@@ -1,3 +1,5 @@
+import os
+import unittest
 """Tests for the node #115 list append/erase model
 (tools/list_append_erase_54b50_115.py).
 
@@ -169,3 +171,25 @@ def test_bool_size_refused_but_unread_on_null_erase():
     assert holder.sentinel.prev is holder.sentinel
     # A null slot is a no-op: the size field is never read.
     assert erase(holder, Slot()) == []
+
+
+
+class ListAppendErase54b50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'list_append_erase_54b50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.append('ab')
+        with self.assertRaises(ValueError):
+            tool.install_handle('ab', tool.Node(1))
+        holder = tool.Holder(7)
+        node = tool.append(holder)
+        slot = tool.Slot()
+        tool.install_handle(slot, node)
+        self.assertEqual(holder.values(), [7])
+        self.assertEqual(tool.erase(holder, slot), [('node', 24), ('cell', 8)])
+        tool._exact_tables()
