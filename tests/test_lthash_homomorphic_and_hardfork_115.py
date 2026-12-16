@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import importlib.util
 import json
 import unittest
@@ -43,6 +45,32 @@ class LtHashHomomorphicAndHardfork115Tests(unittest.TestCase):
 
     def test_all_four_negative_controls_are_rejected(self) -> None:
         self.assertEqual(self.mod.run_negative_controls(self.records, self.data), 4)
+
+
+
+class LthashHomomorphicAndHardfork115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-009-node115-lthash-homomorphic-and-hardfork-version', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.read_section_bytes(_B(b'abcd'), _D({'.text': (0, 0, 4)}), _S('.text'), True, 2)
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), {})
+        self.assertEqual(tool.read_section_bytes(b'abcd', {'.text': (0, 0, 4)}, '.text', 0, 2), b'ab')
+
 
 
 if __name__ == "__main__":
