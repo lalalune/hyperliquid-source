@@ -92,8 +92,12 @@ def make_control_block(out, target):
     there and returns the slot address (rdi)."""
     if out is None or target is None:
         raise ValueError("null out slot or target")
-    if not isinstance(out, list) or len(out) != 1:
-        raise ValueError("out slot must be a one-element list")
+    if type(out) is not list or len(out) != 1:
+        # A list subclass can fail/redirect the out write after
+        # the count increment has already landed.
+        raise ValueError("out slot must be an exact one-element list")
+    if type(target) is not Target:
+        raise ValueError("target must be an exact Target: %r" % (target,))
     events = []
     target.use_count = (_count(target.use_count) + 1) & COUNT_MASK
     events.append("count_inc")
@@ -113,7 +117,11 @@ def reset_control_block(block):
     """The vtable reset routine (0x5fc9460): rewrite the vptr,
     then decrement the target's use count. Returns the count
     after the decrement."""
-    if block is None or block.target is None:
+    if block is None:
+        raise ValueError("null block or target")
+    if type(block) is not Block:
+        raise ValueError("block must be an exact Block: %r" % (block,))
+    if type(block.target) is not Target:
         raise ValueError("null block or target")
     target = block.target
     count = _count(target.use_count)
@@ -128,6 +136,8 @@ def delete_control_block(block):
     a freed block cannot be reset again."""
     if block is None:
         raise ValueError("null block")
+    if type(block) is not Block:
+        raise ValueError("block must be an exact Block: %r" % (block,))
     reset_control_block(block)
     block.freed = True
     return BLOCK_SIZE
