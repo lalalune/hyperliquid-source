@@ -254,9 +254,15 @@ def authenticate(data, expected=TARGET_SHA256):
     return actual
 
 
+SECTION_TYPES = {'.rela.dyn': 4, '.dynsym': 11, '.dynstr': 3, '.gcc_except_table': 1}
+
+
 def named_section(secs, name):
     matches = [s for s in secs if s['name'] == name]
     require(len(matches) == 1 and matches[0]['type'] != 8, 'missing, duplicate, or fileless section: ' + name)
+    expected = SECTION_TYPES.get(name)
+    require(expected is None or matches[0]['type'] == expected,
+            'section %s has unexpected type %d' % (name, matches[0]['type']))
     return matches[0]
 
 
@@ -511,7 +517,9 @@ def verify_location(data, secs, relocs):
     loc = 0x64767a8
     record = read_va(data, secs, loc, 24)
     length, line, column = struct.unpack_from('<QII', record, 8)
-    pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
+    pointers = [int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path']
+    require(len(pointers) == 1, 'missing or duplicate source_location_path relocation')
+    pointer = pointers[0]
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
@@ -524,6 +532,7 @@ def check_historical(path):
     authenticate(data, HISTORICAL_SHA256)
     secs = sections(data)
     section = named_section(secs, '.rela.dyn')
+    require(section['size'] % 24 == 0, 'invalid relocation table length')
     found = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -570,7 +579,9 @@ def generate(data):
     fields, field_rows = extract_fields(data, secs)
     proj = projection(fields)
     funcs = selected_fdes(data, secs, table, fdes)
-    fde = next(f for f in fdes if f['start'] == 0x5c99970)
+    runtime_fdes = [f for f in fdes if f['start'] == 0x5c99970]
+    require(len(runtime_fdes) == 1, 'missing or duplicate runtime FDE')
+    fde = runtime_fdes[0]
     exception = [dict(row, scope='context') for row in lsda_rows(data, secs, fde)]
     covering = [r for r in exception if int(r['start_va'], 16) <= 0x5c99e21 < int(r['end_va_exclusive'], 16)]
     require(len(covering) == 1 and covering[0]['landing_va'] == '0x5c99f54', 'runtime call LSDA mismatch')
