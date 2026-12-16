@@ -865,3 +865,51 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn spot_fill_record_failure_leaves_accumulator_unchanged() {
+    use clearinghouse::spot_clearinghouse::{
+        SpotClearinghouseError, SpotFillDeltaAccumulator, SpotFillDeltaInput,
+    };
+
+    // Bid fill whose credit and scaled debit both land, then the primary
+    // fee overflows quote_debit: the whole fill is refused, so no leg of
+    // it may stay in the accumulator for a retry to count again.
+    let mut acc = SpotFillDeltaAccumulator {
+        base_credit: 7,
+        quote_credit: 11,
+        base_debit: 13,
+        quote_debit: u64::MAX - 4,
+    };
+    let before = acc;
+    let refused = acc.record_fill(&SpotFillDeltaInput {
+        is_bid: true,
+        credit_raw: 500,
+        debit_raw: 2_000,
+        mul_scale: 3,
+        div_scale: 2,
+        primary_fee: Some(10),
+        secondary_fee: None,
+        builder_fee: 0,
+    });
+    assert_eq!(refused, Err(SpotClearinghouseError::ArithmeticOverflow));
+    assert_eq!(acc, before);
+
+    // The same fill with a fee that fits still records every leg.
+    let flags = acc
+        .record_fill(&SpotFillDeltaInput {
+            is_bid: true,
+            credit_raw: 500,
+            debit_raw: 2_000,
+            mul_scale: 3,
+            div_scale: 2,
+            primary_fee: Some(4),
+            secondary_fee: None,
+            builder_fee: 0,
+        })
+        .unwrap();
+    assert!(flags.credited && flags.debited);
+    assert_eq!(acc.quote_credit, 511);
+    assert_eq!(acc.base_debit, 3_013);
+    assert_eq!(acc.quote_debit, u64::MAX);
+}
