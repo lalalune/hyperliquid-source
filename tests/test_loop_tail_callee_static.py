@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -170,6 +171,28 @@ class LoopTailCalleeTests(unittest.TestCase):
         bad = copy.deepcopy(self.records)
         bad['owners']['loop_getter']['bytes'] = 1
         self.assertNotEqual(bad, self.records)
+
+
+
+class LoopTailCalleeStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'loop_tail_callee_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, b'\x00' * 64, 2)
+        with self.assertRaises(ValueError):
+            tool.exports(b'\x00' * 64, 123)
+        self.assertIsNone(tool.check(True, 'm'))
+        self.assertEqual(tool.sha(b'ab')[:8], 'fb8e20fc')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
