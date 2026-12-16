@@ -1,4 +1,5 @@
 """Node #115 ExchangeMisc field offsets and field `i` stop byte. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -89,6 +90,27 @@ class ExchangeMiscOffsetsTests(unittest.TestCase):
     def test_field_name_rejected(self):
         # 'uta' -> 'vta'
         self._rejects(self._patch(packet.NAMES[0], b'v'))
+
+
+
+class ExchangeMiscOffsets115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'exchange_misc_offsets_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.call_target('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.arm('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
