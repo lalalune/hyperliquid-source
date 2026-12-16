@@ -175,6 +175,39 @@ def main():
     check(copy_active_handle(holder, Sub(1))[2] is None,
           "subclass global byte unread for a null control")
 
+    # Exact shapes: fake holder/selector/control and non-pair slots
+    # refuse, and a fake control is never incremented. The unselected
+    # slot stays unread, matching the native selection.
+    class FakeControl:
+        count = 41
+
+    class FakeSelector:
+        flag = 1
+
+    fake = FakeControl()
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(("a", fake), None, ("b", None))),
+                  "fake control refused")
+    check(fake.count == 41, "fake control count left intact")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(("a", None), FakeSelector(), ("b", None))),
+                  "fake selector refused")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(["a", None], None, ("b", None))),
+                  "list slot refused")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder("ab", None, ("b", None))),
+                  "string slot refused")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(object()),
+                  "fake holder refused")
+    check(copy_active_handle(Holder(("a", None), None, "xy"))[0] == "a",
+          "unselected slot unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
