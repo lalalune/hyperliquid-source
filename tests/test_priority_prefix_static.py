@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -103,3 +104,22 @@ class PriorityPrefixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class PriorityPrefixStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'priority_prefix_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.numeric_certificate("x" * 0x169)
+        with self.assertRaises(ValueError):
+            tool.transfer_certificate([0] * 0x169)
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(len(tool.numeric_certificate(bytes(0x169))), 2)
+        tool._exact_tables()
