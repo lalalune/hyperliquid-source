@@ -2,6 +2,7 @@
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -250,3 +251,23 @@ def test_entries_and_fallbacks_are_exact_shapes():
     assert calls == []
     with pytest.raises(ValueError):
         last_slot_scan(2, {1: (0, 0)}, None, _never_count)
+
+
+
+class LastSlotScan52bb0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'last_slot_scan_52bb0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._signed64(True)
+        with self.assertRaises(ValueError):
+            tool._signed32(1.5)
+        with self.assertRaises(ValueError):
+            tool._exact_int(5, 123)
+        self.assertEqual(tool.last_slot_scan(3, {2: (0, 16), 1: (0, 0)},
+                                            lambda i: 1, lambda c: 2)[0], 3)
+        tool._exact_tables()
