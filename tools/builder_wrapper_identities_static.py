@@ -317,9 +317,30 @@ def require(condition, message):
         raise ValueError(message)
 
 
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
 def relocations(data):
-    sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
-    require(sec is not None, 'missing.rela.dyn section')
+    sec = _exact_section(data, sections(data), '.rela.dyn', 4, 0x2)
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -330,15 +351,22 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
-    require(sym is not None, 'missing.dynsym section')
-    strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
-    require(strs is not None, 'missing.dynstr section')
+    secs = sections(data)
+    sym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    strs = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if type(index) is not int or index < 0 \
+            or (index + 1) * 24 > sym['size']:
+        raise ValueError(f'dynsym index {index!r} out of range')
     noff = struct.unpack_from('<I', data,
                               sym['offset'] + index * 24)[0]
+    if noff >= strs['size']:
+        raise ValueError(f'dynstr name offset {noff} out of range')
     o = strs['offset'] + noff
+    end = data.find(b'\0', o, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('unterminated dynstr name')
     try:
-        return data[o:data.index(b'\0', o)].decode()
+        return data[o:end].decode()
     except UnicodeDecodeError:
         raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
@@ -347,6 +375,8 @@ def relative_at(by_offset, va):
     """Value a .data.rel.ro / .got cell holds after RELATIVE fixups."""
     entries = by_offset.get(va, [])
     rel = [a for t, _, a in entries if t == 8]
+    require(len(rel) <= 1,
+            f'duplicate RELATIVE relocation offset {va:#x}')
     if rel:
         return rel[0]
     return None
@@ -646,7 +676,7 @@ def text_census(data):
     disp32 field starts, and GOT-slot call sites for the census
     targets and the builder slot."""
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _exact_section(data, secs, '.text', 1, 0x6)
     tb = data[text['offset']:text['offset'] + text['size']]
     tbase = text['address']
     _, rows, _ = fde_extents(data)
