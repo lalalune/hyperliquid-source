@@ -69,8 +69,11 @@ def lazy_init(holder):
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
-    # field20 is read only when [inner] is null (short-circuit), and
-    # cb_arg only on the arm that actually calls the callback.
+    # field20 is read only when [inner] is null (short-circuit).
+    # cb_arg is passed through unvalidated: on the [inner] == 0 arm
+    # the callback returns without reading its amount, so a
+    # malformed cb_arg there must stay unread (and the flag still
+    # set); the callback validates it on the subtract arm.
     if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:
-        callback(inner, _qword(holder["cb_arg"], "cb_arg"))
+        callback(inner, holder["cb_arg"])
     holder["flag10"] = 1
