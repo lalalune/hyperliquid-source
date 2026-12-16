@@ -90,20 +90,43 @@ class Image:
         if check and hashlib.sha256(data).hexdigest() != SHA256:
             fail("input binary SHA-256 does not match node #115")
         self.data = data
-        self.secs = elf_index.sections(data)
+        try:
+            self.secs = elf_index.sections(data)
+        except ValueError as exc:
+            fail(str(exc))
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = self._only_section(".rela.dyn", {4})  # SHT_RELA
+        if rela["size"] % 24:
+            fail("truncated RELA section")
         self.relative, self.imports = {}, {}
+        seen = {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
-            if info & 0xffffffff == 8:
+            kind = info & 0xffffffff
+            if kind == 8 and info >> 32:
+                fail("RELATIVE relocation carries a symbol index")
+            if where in seen and (kind in (8, 6) or seen[where] in (8, 6)):
+                fail("duplicate relocation for slot %#x" % where)
+            seen.setdefault(where, kind)
+            if kind == 8:
                 self.relative[where] = addend & M64
-            elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
+            elif kind == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = self._only_section(".text", {1})  # SHT_PROGBITS
+
+    def _only_section(self, name, types):
+        """The one section called name, of an expected type, inside the file."""
+        rows = [s for s in self.secs if s["name"] == name]
+        if len(rows) != 1:
+            fail("expected exactly one %s section, found %d" % (name, len(rows)))
+        if rows[0]["type"] not in types:
+            fail("%s has unexpected section type %d" % (name, rows[0]["type"]))
+        if rows[0]["offset"] + rows[0]["size"] > len(self.data):
+            fail("%s extends past the end of the file" % name)
+        return rows[0]
 
     def import_name(self, slot):
         dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
