@@ -38,7 +38,13 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     arg2 is (obj[0x10] + 0x368) mod 2**64. Its return value is the
     dispatcher's return value.
     """
-    if 0x10 not in obj:
+    # obj is the documented mapping keyed by the integer offset
+    # 0x10: a list holding 0x10 as an element passes the ``in``
+    # test and reads index 0x10, a float key 16.0 hashes equal to
+    # the offset, and a dict subclass can spell the field through
+    # its own __getitem__ -- none is the modelled object.
+    if type(obj) is not dict or not any(
+            type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     # The flag register reads before the scan; obj+0x10 reads after
     # it, in the modelled order, so a scan that updates the field is
