@@ -91,7 +91,69 @@ TRACED = 0x5BBA120          # sole F2 placement (1 sequence)
 EXPECTED_FDE_COUNT = 135313
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def hx(value):
+    _exact_int(value, 'value')
     return f"0x{value:x}"
 
 
@@ -99,6 +161,7 @@ def hx(value):
 
 
 def sections(data):
+    data = _exact_data(data)
     if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
@@ -127,6 +190,13 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(va, 'va'); _exact_int(length, 'length')
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
@@ -137,6 +207,7 @@ def va_to_offset(secs, va, length=1):
 
 def readelf_frames(snapshot):
     """FDE ranges and raw readelf -wf lines from the snapshot."""
+    _exact_path(snapshot, 'snapshot')
     native = subprocess.check_output(
         ["readelf", "--debug-dump=frames", str(snapshot)], text=True)
     native = native.replace(str(snapshot), "<authenticated-node115>")
@@ -227,6 +298,7 @@ class Insn:
 
 def disassemble(snapshot, lo, hi):
     """objdump one FDE; returns (export_text, [Insn])."""
+    _exact_path(snapshot, 'snapshot'); _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     native = subprocess.check_output(
         ["objdump", "-d", "-M", "intel",
          f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
@@ -257,6 +329,7 @@ def disassemble(snapshot, lo, hi):
 
 
 def split_operands(text):
+    _exact_str(text, 'text')
     parts = []
     depth = 0
     current = ""
@@ -277,6 +350,7 @@ def split_operands(text):
 
 def parse_memory(operand):
     """Parse 'QWORD PTR [base+index*scale+disp]' style operands."""
+    _exact_str(operand, 'operand')
     m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
                  operand)
     if not m:
@@ -311,6 +385,7 @@ def parse_memory(operand):
 
 
 def parse_operand(operand):
+    _exact_str(operand, 'operand')
     operand = operand.strip()
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
@@ -334,6 +409,14 @@ def build_blocks(insns, fde):
     are the FDE start, direct in-body branch targets and the
     instructions after branches/rets; calls do not split blocks.
     """
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
+    _exact_tuple(fde, 'fde'); _exact_int(fde[0], 'fde lo'); _exact_int(fde[1], 'fde hi')
     leaders = {insns[0].va}
     for i, insn in enumerate(insns):
         if insn.mnemonic.startswith("j") or insn.mnemonic == "ret":
@@ -387,6 +470,14 @@ def normalised_stream(insns, fde):
     @self+offset for in-body targets and @absolute otherwise; a
     RIP-relative operand becomes [rip->self+offset] or
     [rip->absolute] by its computed target."""
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
+    _exact_tuple(fde, 'fde'); _exact_int(fde[0], 'fde lo'); _exact_int(fde[1], 'fde hi')
     seq = []
     for insn in insns:
         ops = insn.operands
@@ -407,6 +498,14 @@ def normalised_stream(insns, fde):
 
 
 def body_sha256(data, secs, lo, hi):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     off = va_to_offset(secs, lo, hi - lo)
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
@@ -415,6 +514,7 @@ def body_sha256(data, secs, lo, hi):
 
 
 def parse_range(text):
+    _exact_str(text, 'text')
     lo, hi = text.split("..")
     return int(lo, 16), int(hi, 16)
 
@@ -458,6 +558,10 @@ MERGE = 0x5BBA6FD
 
 
 def branch_target(insn):
+    if type(insn) is not Insn:
+        raise ValueError('insn is not an exact Insn')
+    _exact_int(insn.va, 'insn va'); _exact_bytes(insn.data, 'insn data')
+    _exact_str(insn.operands, 'insn operands')
     ops = split_operands(insn.operands) if insn.operands else []
     if not ops:
         return None
@@ -467,6 +571,20 @@ def branch_target(insn):
 
 def rip_refs(data, secs, insns):
     """Every RIP-relative target named by the body, with bytes."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     refs = {}
     for insn in insns:
         if "rip" in insn.operands:
@@ -490,6 +608,21 @@ def rip_refs(data, secs, insns):
 
 def trace_f2_instance(data, secs, insns, fde):
     """Full structural trace of the sole F2 placement."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
+    _exact_tuple(fde, 'fde'); _exact_int(fde[0], 'fde lo'); _exact_int(fde[1], 'fde hi')
     lo, hi = fde
     by_va = {i.va: i for i in insns}
     if insns[0].mnemonic != "sub" or insns[0].operands != "rsp,0x38":
@@ -740,6 +873,13 @@ def classify_clear_region(region_insns):
     shape (counter += 4, one [rdi+0x20] write-back, 16 output
     stores).
     """
+    _exact_list(region_insns, 'region_insns')
+    for _i in region_insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     def refs_of(va):
         return [i.va for i in region_insns
                 if i.comment_target() == va]
@@ -822,6 +962,13 @@ def dispatcher_analysis(insns):
     when bit 9 is clear control falls through into the body's
     own inline SSE2 form of the same computation.
     """
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     by_va = {i.va: i for i in insns}
     slot_load = by_va.get(0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
@@ -902,6 +1049,17 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     instruction boundary whose operand target is `target`).
     Returns {"call": [sites], "jmp": [sites]} with hex strings.
     """
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_path(snapshot, 'snapshot'); _exact_int(target, 'target')
+    _exact_list(ranges, 'ranges')
+    for _r in ranges:
+        _exact_tuple(_r, 'range'); _exact_int(_r[0], 'range lo'); _exact_int(_r[1], 'range hi')
     text_sec = next(s for s in secs if s["name"] == ".text")
     blob = data[text_sec["offset"]:text_sec["offset"] + text_sec["size"]]
     base = text_sec["address"]
@@ -944,6 +1102,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
 # ---------------------------------------------------------------- analysis
 
 def analyse(data):
+    data = _exact_data(data)
     secs = sections(data)
     tip = load_tip_records()
     if tip["target_sha256"] != SHA256:
@@ -1211,11 +1370,13 @@ def analyse(data):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError("input is not the pinned node #115 capture")
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     records, frames_text, targets_text, regions_text, \
