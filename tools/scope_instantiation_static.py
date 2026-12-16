@@ -241,16 +241,22 @@ class Elf:
             if p_type == 1:
                 self.loads.append((p_va, p_off, p_filesz))
         self.sections = {}
+        self.section_rows = []
         sh = shoff + shstrndx * shentsize
         str_off = struct.unpack_from('<Q', d, sh + 0x18)[0]
         for i in range(shnum):
             sh = shoff + i * shentsize
-            name_off, _t = struct.unpack_from('<II', d, sh)
-            addr, off, size = struct.unpack_from('<QQQ', d,
-                                                 sh + 0x10)
+            name_off, sh_type = struct.unpack_from('<II', d, sh)
+            flags, addr, off, size = struct.unpack_from(
+                '<QQQQ', d, sh + 8)
+            entsize = struct.unpack_from('<Q', d, sh + 56)[0]
             end = d.index(b'\0', str_off + name_off)
             name = d[str_off + name_off:end].decode()
             self.sections[name] = (addr, off, size)
+            self.section_rows.append(
+                {'name': name, 'type': sh_type, 'flags': flags,
+                 'address': addr, 'offset': off, 'size': size,
+                 'entsize': entsize})
 
     def va2off(self, va):
         for p_va, p_off, p_filesz in self.loads:
@@ -275,8 +281,19 @@ class Elf:
     def u32(self, va):
         return struct.unpack('<I', self.read(va, 4))[0]
 
+    def _section(self, name):
+        # A duplicated section name must not decide (last-wins in
+        # self.sections) which bytes a census reads.
+        matches = [s for s in self.section_rows
+                   if s['name'] == name]
+        check(len(matches) == 1,
+              f'duplicate or missing section: {name}')
+        return matches[0]
+
     def fdes(self):
-        addr, off, size = self.sections['.eh_frame']
+        _row = self._section('.eh_frame')
+        addr, off, size = (_row['address'], _row['offset'],
+                           _row['size'])
         d = self.data
         pos, end_all = off, off + size
         while pos < end_all:
@@ -301,14 +318,62 @@ class Elf:
                     yield (iloc, iloc + irange)
             pos = entry_end
 
+    def relocation_tables(self):
+        # Only the alloc dynamic relocation tables the loader
+        # applies (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc
+        # debug tables such as .rela.debug_info are section-relative
+        # and never applied.  A duplicated relocation-section name
+        # (including a non-relocation shadow reusing the name) must
+        # not decide which table is read.
+        tables = [s for s in self.section_rows
+                  if s['type'] in (4, 9)
+                  and s['flags'] & 2  # SHF_ALLOC
+                  and s['name'] in ('.rela.dyn', '.rela.plt',
+                                    '.rel.dyn', '.rel.plt')]
+        for section in tables:
+            check(sum(s['name'] == section['name']
+                      for s in self.section_rows) == 1,
+                  f"duplicate relocation section: {section['name']}")
+            entry = 24 if section['type'] == 4 else 16
+            check(section['entsize'] == entry
+                  and section['size'] % entry == 0
+                  and 0 <= section['offset']
+                  and section['offset'] + section['size']
+                  <= len(self.data),
+                  f"malformed relocation section: {section['name']}")
+        return tables
+
     def relocations(self):
-        """va -> (type, addend) for every .rela.dyn entry."""
-        _addr, off, size = self.sections['.rela.dyn']
+        """va -> (type, addend) for every alloc dynamic RELA entry."""
         out = {}
-        for i in range(size // 24):
-            r_off, r_info, r_add = struct.unpack_from(
-                '<QQq', self.data, off + i * 24)
-            out[r_off] = (r_info & 0xffffffff, r_add)
+        seen_offsets = set()
+        for section in self.relocation_tables():
+            off, size = section['offset'], section['size']
+            if section['type'] == 9:  # SHT_REL: no addend field
+                for i in range(size // 16):
+                    r_off, r_info = struct.unpack_from(
+                        '<QQ', self.data, off + i * 16)
+                    check(r_info & 0xffffffff != 8,
+                          'RELATIVE relocation in an SHT_REL table '
+                          'carries an implicit addend this reader '
+                          'cannot verify')
+                    check(r_off not in seen_offsets,
+                          f'duplicate relocation for slot: {r_off:#x}')
+                    seen_offsets.add(r_off)
+                continue
+            for i in range(size // 24):
+                r_off, r_info, r_add = struct.unpack_from(
+                    '<QQq', self.data, off + i * 24)
+                kind = r_info & 0xffffffff
+                check(kind != 8 or r_info >> 32 == 0,
+                      'RELATIVE relocation carries a symbol index')
+                check(r_off not in seen_offsets,
+                      f'duplicate relocation for slot: {r_off:#x}')
+                seen_offsets.add(r_off)
+                if kind == 8:  # R_X86_64_RELATIVE
+                    check(r_add >= 0,
+                          'RELATIVE relocation has a negative addend')
+                out[r_off] = (kind, r_add)
         return out
 
 
@@ -401,8 +466,14 @@ def location_census(data, elf):
 
 
 def text_window(elf):
-    _va, off, size = elf.sections['.text']
-    return elf.sections['.text'][0], elf.data[off:off + size]
+    row = elf._section('.text')
+    check(row['type'] == 1 and row['flags'] & 2
+          and row['flags'] & 4
+          and 0 <= row['offset']
+          and row['offset'] + row['size'] <= len(elf.data),
+          'malformed section: .text')
+    return row['address'], elf.data[row['offset']:
+                                    row['offset'] + row['size']]
 
 
 def direct_xrefs(elf, target):
@@ -489,7 +560,8 @@ def reference_census(data, elf, msg_va):
 
 def data_pointer_census(data, elf):
     relocs = elf.relocations()
-    _a, roff, rsize = elf.sections['.rela.dyn']
+    ranges = [(s['offset'], s['size'])
+              for s in elf.relocation_tables()]
     out = {}
     for name, target in (('stub', STUB), ('decrement', DECREMENT),
                          ('location', LOCATION)):
@@ -497,7 +569,8 @@ def data_pointer_census(data, elf):
                         if t == 8 and a == target]
         literals = []
         for o in find_all(data, struct.pack('<Q', target)):
-            if not (roff <= o < roff + rsize):
+            if not any(roff <= o < roff + rsize
+                       for roff, rsize in ranges):
                 literals.append(hex(elf.off2va(o)))
         out[name] = {'target': hex(target),
                      'relocation_addend_slots': addend_slots,
