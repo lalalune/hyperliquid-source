@@ -1,4 +1,5 @@
 """Node #115 l1 hash inside the abci steps. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,29 @@ class StepL1HashTests(unittest.TestCase):
     def test_name_relocation_rejected(self):
         # 'abci_state' -> 'abci_statE'
         self._rejects(self._patch(0x929ae3 + 9, b'E'))
+
+
+
+class StepL1Hash115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'step_l1_hash_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.rip_loads('ab', 'cd', True, True)
+        with self.assertRaises(ValueError):
+            tool.bind('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
