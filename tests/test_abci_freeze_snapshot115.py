@@ -1,4 +1,5 @@
 """Static boundary and negative controls for the node 115 freeze-state packet."""
+import copy
 import json
 import contextlib
 import io
@@ -450,6 +451,205 @@ class SyntheticModelTests(unittest.TestCase):
                                   lambda: packet.field_bytes(1, invalid, self.c)):
                     with self.assertRaises(ValueError):
                         operation()
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must fail closed, never credit or leak."""
+
+    def setUp(self):
+        self.secs = [
+            {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x100},
+            {'name': '.rela.dyn', 'type': 4, 'flags': 3, 'address': 0x2000, 'offset': 0x100, 'size': 24},
+        ]
+        self.data = bytes(0x200)
+        self.constants = dict(
+            magic=pow(625, -1, 1 << 64), rotated_bits=4,
+            threshold_exclusive=packet.MASK64 // 10000 + 1, tag_some=1, nil=0xc0,
+            u8_limit=256, u16_limit=65536, u32_limit=1 << 32,
+            marker_u8=0xcc, marker_u16=0xcd, marker_u32=0xce, tag_offset=0x10e8)
+
+    def test_section_records_are_exact(self):
+        self.assertEqual(packet.mapping(self.secs, 0x1000, 4), 0)
+        forged = [
+            lambda: packet.authenticate('not bytes'),
+            lambda: packet.section_by_name([{'type': 1}], '.text'),
+            lambda: packet.section_by_name([{'name': '.rela.dyn', 'type': 4.0}], '.rela.dyn'),
+            lambda: packet.section_by_name(self.secs, 123),
+            lambda: packet.mapping(self.secs, 0x1000, True),
+            lambda: packet.mapping([dict(self.secs[0], address=float(0x1000))], 0x1000, 4),
+            lambda: packet.mapping([dict(self.secs[0], flags=6.0)], 0x1000, 4),
+            lambda: packet.mapping([{'name': 'x', 'type': 1, 'flags': 6,
+                                     'address': 0x1000, 'offset': 0}], 0x1000, 4),
+            lambda: packet.mapping(self.secs, 0x1000, 4, executable=1),
+            lambda: packet.read_va([1, 2, 3, 4], [{'name': '.text', 'type': 1, 'flags': 6,
+                                                   'address': 0, 'offset': 0, 'size': 4}], 0, 2),
+            lambda: packet.require_bytes(b'ab', b'ac', 123),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
+
+    def test_window_transfer_and_frame_specs_are_exact(self):
+        self.assertEqual(packet.decode_transfer(b'\xe8\x00\x00\x00\x00', 0x1000),
+                         ('call', 5, 0x1005))
+        frames = [{'start': 0x1000, 'end': 0x1100}]
+        self.assertEqual(packet.containing_frame(frames, 0x1000, 1), frames[0])
+        window = ('w', 0x1000, 4, packet.digest(b'\x00' * 4))
+        with mock.patch.object(packet, 'WINDOWS', [window, window]):
+            with self.assertRaises(ValueError):
+                packet.verify_windows(self.data, self.secs, frames)
+        forged = [
+            lambda: packet.verify_window(self.data, self.secs, (123, 0x1000, 4, '0' * 64)),
+            lambda: packet.decode_transfer(b'\xe8\x00\x00\x00\x00', float(0x1000)),
+            lambda: packet.decode_transfer(b'\xe8\x00\x00\x00\x00', True),
+            lambda: packet.decode_transfer([0xe8, 0, 0, 0, 0], 0x1000),
+            lambda: packet.decode_transfer(b'\xe8\x00\x00\x00\x00', 0x1000, float(0x1005)),
+            lambda: packet.containing_frame(frames, 0x1110, -20),
+            lambda: packet.containing_frame(frames, float(0x1000), 1),
+            lambda: packet.containing_frame([{'end': 0x1100}], 0x1000, 1),
+            lambda: packet.read_edges(self.data, self.secs, frames,
+                                      [{'owner': 0x1000, 'va': 0x1000, 'raw': 123}]),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
+
+    def test_frame_and_relocation_records_are_exact(self):
+        records = [{'start': 0x1000, 'end': 0x1080, 'fde': 0x5000, 'cie': 0x6000, 'lsda': None}]
+        table = [{'start': 0x1000, 'fde': 0x5000}]
+        with mock.patch.object(packet.fde_extents, 'eh_frame_records',
+                               return_value=(None, copy.deepcopy(records))):
+            rows = packet.frames_for(self.data, self.secs, table, [('f', 0x1000)])
+        self.assertEqual(rows[0]['label'], 'f')
+        self.assertEqual(packet.one_relative({0x10: [(8, 0, 1, 2)]}, 0x10), (8, 0, 1, 2))
+
+        def frames_with(mutated_records, mutated_table, selected):
+            with mock.patch.object(packet.fde_extents, 'eh_frame_records',
+                                   return_value=(None, mutated_records)):
+                return packet.frames_for(self.data, self.secs, mutated_table, selected)
+
+        forged = [
+            lambda: frames_with([dict(records[0], fde=float(0x5000))], table, [('f', 0x1000)]),
+            lambda: frames_with([{k: v for k, v in records[0].items() if k != 'cie'}],
+                                table, [('f', 0x1000)]),
+            lambda: frames_with(
+                [dict(records[0], end=0x1040),
+                 {'start': 0x1040, 'end': 0x1080, 'fde': 0x5040, 'cie': 0x6000, 'lsda': None}],
+                [{'start': 0x1000, 'fde': 0x5000}, {'start': 0x1040, 'fde': 0x5040}],
+                [('a', 0x1000), ('a', 0x1040)]),
+            lambda: frames_with(copy.deepcopy(records), table, [(123, 0x1000)]),
+            lambda: frames_with(copy.deepcopy(records),
+                                [dict(table[0], fde=float(0x5000))], [('f', 0x1000)]),
+            lambda: packet.one_relative({0x10: [(8.0, 0.0, 1, 2)]}, 0x10),
+            lambda: packet.one_relative({0x10: [(8, 0, 1, 2)]}, float(0x10)),
+            lambda: packet.one_relative([], 0x10),
+            lambda: packet.one_relative({0x10: [(8, 0)]}, 0x10),
+            lambda: packet.relative_relocations(b'\x00' * 48,
+                                                [{'name': '.rela.dyn', 'type': 4, 'flags': 3,
+                                                  'address': 0, 'offset': 24, 'size': 48}]),
+            lambda: packet.relative_relocations(self.data,
+                                                [dict(self.secs[1], size=24.0), self.secs[0]]),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
+
+    def test_location_records_are_exact(self):
+        data = bytearray(0x1000)
+        path = b'l1/src/abci/state.rs'
+        struct.pack_into('<QQII', data, 0x100, 0, len(path), 5, 3)
+        data[0x200:0x200 + len(path)] = path
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0, 'offset': 0, 'size': 0x1000}]
+        row = packet.location(bytes(data), secs, {0x100: [(8, 0, 0x200, 0x300)]}, 0x100)
+        self.assertEqual((row['line'], row['column']), (5, 3))
+        with self.assertRaises(ValueError):
+            packet.location(bytes(data), secs, {0x100: [(8.0, 0.0, 0x200, 999.0)]}, 0x100)
+        with self.assertRaises(ValueError):
+            packet.read_relocation_witnesses(
+                {0x64e09e0: [(8, 0, float(0x1505a50), 0)],
+                 0x64e09e8: [(8, 0, 0x15024a0, 0)], 0x64e4f38: [(8, 0, 0x38d7f20, 0)]})
+
+    def test_constants_records_are_exact(self):
+        self.assertEqual(packet.is_periodic(10000, self.constants), True)
+        self.assertEqual(packet.is_periodic(10001, self.constants), False)
+        self.assertEqual(packet.field_hex(1, 300, self.constants), 'cd012c')
+        forged = [
+            lambda: packet.is_periodic(5, dict(self.constants, magic=1.5)),
+            lambda: packet.is_periodic(5, {k: v for k, v in self.constants.items()
+                                           if k != 'magic'}),
+            lambda: packet.is_periodic(5, dict(self.constants,
+                                               threshold_exclusive=float(
+                                                   self.constants['threshold_exclusive']))),
+            lambda: packet.end_decision(1, 10000, 10000, 0, 10,
+                                        dict(self.constants, tag_some=1.0)),
+            lambda: packet.field_bytes(7, 42, dict(self.constants, nil=192.0)),
+            lambda: packet.field_bytes(1, 200, dict(self.constants, u8_limit=256.0)),
+            lambda: packet.field_bytes(1, 300, {k: v for k, v in self.constants.items()
+                                                if k != 'marker_u16'}),
+            lambda: packet.root_choice(1, dict(self.constants, tag_some=1.0)),
+            lambda: packet.join_decision(3, 3, {'max_output_items': 100.0}),
+            lambda: packet.collection_cases({}),
+            lambda: packet.mutation_choice(1 << 63, 0, 0,
+                                           {'sentinel': float(1 << 63),
+                                            'small_limit_exclusive': 32,
+                                            'replacement_limit_inclusive': 64}),
+            lambda: packet.model_cases({k: v for k, v in self.constants.items()
+                                        if k != 'u16_limit'}),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
+
+    def test_capture_decoders_are_exact(self):
+        pair = (b'\x49\x8d\x87' + struct.pack('<I', 0x10e8)
+                + b'\x48\x89\x84\x24' + struct.pack('<I', 312))
+        rows = packet.decode_capture_pairs(pair, 0x1000, 312)
+        self.assertEqual(rows[0]['state_offset'], 0x10e8)
+        self.assertEqual(packet.decode_slot_stores(b'\x4c\x89\x20'), [0])
+        forged = [
+            lambda: packet.decode_capture_pairs(pair, float(0x1000), 312),
+            lambda: packet.decode_capture_pairs(pair, 0x1000, float(312)),
+            lambda: packet.decode_slot_stores([0x4c, 0x89, 0x20]),
+            lambda: packet.decode_slot_stores('x'),
+            lambda: packet.rel_lea(self.data, self.secs, 0x1000, 123),
+            lambda: packet.rel_lea(self.data, self.secs, 0x1000, b''),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
+
+    def test_output_records_are_exact(self):
+        self.assertEqual(packet.hex_or_dash(255), '0xff')
+        evidence = dict(frames=[], windows=[], edges=[], locations=[], constants={},
+                        map_info={}, cases=[], relocations=[], captures=[],
+                        root_info={'slot_offsets': []}, mutations={}, upper={},
+                        changes=[], collection={}, collection_models={}, task={},
+                        mutation_models=[])
+        with tempfile.TemporaryDirectory() as directory:
+            summary = packet.write_evidence(Path(directory), copy.deepcopy(evidence))
+        self.assertEqual(summary['fdes'], 0)
+        frame = dict(label='f', start=0x1000, end=0x1080, fde=0x5000, cie=0x6000,
+                     lsda=None, offset=0, sha256='0' * 64)
+
+        def write_with(mutate):
+            mutated = copy.deepcopy(evidence)
+            mutate(mutated)
+            with tempfile.TemporaryDirectory() as directory:
+                return packet.write_evidence(Path(directory), mutated)
+
+        forged = [
+            lambda: packet.hex_or_dash(1.5),
+            lambda: packet.tsv('ab', [(1, 2)]),
+            lambda: packet.json_text({'a': {1, 2}}),
+            lambda: write_with(lambda e: e.update(frames=[dict(frame, start=float(0x1000))])),
+            lambda: write_with(lambda e: e.update(frames=[dict(frame, end=0x0fff)])),
+            lambda: write_with(lambda e: e.pop('frames')),
+            lambda: write_with(lambda e: e.update(changes=[dict(
+                old_tag=0, old_value=0, new_tag=0, new_value=0, result=300)])),
+        ]
+        for operation in forged:
+            with self.assertRaises(ValueError):
+                operation()
 
 
 if __name__ == '__main__':
