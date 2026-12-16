@@ -2,6 +2,7 @@
 """Tests for the node #115 chunked array teardown triplet model."""
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from chunked_array_teardown_triplet_5a200_115 import (  # noqa: E402
@@ -97,3 +98,33 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder, ROUTINES[0x5D5A270])
     assert ops == [("free_chunk", 0x1F8), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+
+class ChunkedArrayTeardownTriplet5a200115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chunked_array_teardown_triplet_5a200_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.visited_slot_count(True, True)
+        with self.assertRaises(ValueError):
+            tool.chunked_array_teardown('x', 0x200)
+        with self.assertRaises(ValueError):
+            tool.chunked_array_teardown({'inner_count': 2, 'slots': [1]}, True)
+        with self.assertRaises(ValueError):
+            tool.owner_sequence_teardown(_D({r: None for r in tool.OWNER_SEQUENCE}))
+        self.assertEqual(tool.visited_slot_count(2, 5), 4)
+        self.assertEqual(tool.chunked_array_teardown({'inner_count': 2, 'slots': [1, 2]}, 0x200),
+                         [('free_chunk', 512), ('free_chunk', 512), ('free_inner', 16)])
+        self.assertEqual(tool.owner_sequence_teardown({r: None for r in tool.OWNER_SEQUENCE}), [])
+
