@@ -5,7 +5,9 @@
 import hashlib
 import json
 import subprocess
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -240,3 +242,29 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+
+class Sync115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sync115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._fresh_error(True, 123)
+        with self.assertRaises(ValueError):
+            tool._copy_status('ab')
+        with self.assertRaises(ValueError):
+            tool.resolve_file('ab')
+        with self.assertRaises(ValueError):
+            tool._writer('false', 1, True, 1)
+        with self.assertRaises(ValueError):
+            tool._status(True, message=123, retryable=1)
+        with self.assertRaises(ValueError):
+            tool._uleb('ab', True)
+        self.assertEqual(tool._fresh_error(5, 'x')['state'], 'x')
+        self.assertEqual(tool._writer(False, True, None, False)['pending_sync'], True)
+        tool._exact_tables()
