@@ -68,10 +68,25 @@ def zero(m, addr, size):
 
 # ---- models -------------------------------------------------------------------------
 
-def scaler_model(flags, lo, mid, hi, mode, digits):
-    """Decimal (flags, 96-bit mantissa) * 10**digits rounded by mode 2 -> ('ok', n) or ('err',)."""
+def _exact(value, what):
+    if type(value) is not int:
+        raise Error('%s is not an exact integer' % what)
+    return value
+
+
+def _decimal(flags, lo, mid, hi, digits):
+    for what, value in (('flags', flags), ('lo', lo), ('mid', mid), ('hi', hi), ('digits', digits)):
+        _exact(value, what)
+    if not 0 <= flags <= 0xffffffff or min(lo, mid, hi, digits) < 0:
+        raise Error('decimal outside the canonical domain')
     if flags & 0x7f00ffff or not 0 <= (flags >> 16 & 0xff) <= 28:
         raise Error('decimal outside the canonical domain')
+
+
+def scaler_model(flags, lo, mid, hi, mode, digits):
+    """Decimal (flags, 96-bit mantissa) * 10**digits rounded by mode 2 -> ('ok', n) or ('err',)."""
+    _decimal(flags, lo, mid, hi, digits)
+    _exact(mode, 'mode')
     mant = lo | (mid << 32) | (hi << 64)
     scale = (flags >> 16) & 0xff
     if digits > 19:
@@ -100,6 +115,10 @@ def wrap_model(result, collapse_zero):
 
 def model(kind, case, mut=None):
     """Expected (tag, value) or 'panic' for one case of a wrapper class."""
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec'):
+        raise Error('unknown wrapper kind %r' % (kind,))
+    if mut is not None and mut not in MODEL_MUTANTS:
+        raise Error('unknown model mutant %r' % (mut,))
     flags, lo, mid, hi = case['dec']
     rnd = 2
     if mut == 'mode_half_up':
@@ -109,11 +128,12 @@ def model(kind, case, mut=None):
     elif kind == 'digits':
         digits = case['digits'] & 0xff
     elif kind == 'pair':
-        idx = case['index']
-        if idx >= ARRAY_LEN:
+        idx = _exact(case['index'], 'index')
+        if idx < 0 or idx >= ARRAY_LEN:
             return 'panic'
         a, b = case['pairs'][idx]
-        if a >= TABLE_LEN or b >= TABLE_LEN:
+        _exact(a, 'pair a'); _exact(b, 'pair b')
+        if a < 0 or b < 0 or a >= TABLE_LEN or b >= TABLE_LEN:
             return 'panic'
         base = case['table'][b][1]
         quote = case['table'][a][0]
@@ -123,14 +143,16 @@ def model(kind, case, mut=None):
         if mut == 'swap_pair':
             digits = case['table'][a][1] - case['table'][b][0] & 0xff
     else:
-        ident = case['asset']
+        ident = _exact(case['asset'], 'asset')
+        if ident < 0:
+            return 'panic'
         hi_part, lo_part = divmod(ident, 10000)
         if mut == 'div_1000':
             hi_part, lo_part = divmod(ident, 1000)
         if hi_part != DEX_NUMBER or lo_part >= ARRAY_LEN:
             return 'panic'
-        sz = case['sizes'][lo_part]
-        if sz >= 7:
+        sz = _exact(case['sizes'][lo_part], 'size')
+        if sz < 0 or sz >= 7:
             return 'panic'
         digits = 6 - sz
         if mut == 'digits_plus1':
@@ -151,6 +173,7 @@ def model(kind, case, mut=None):
 
 
 def half_up(flags, lo, mid, hi, digits):
+    _decimal(flags, lo, mid, hi, digits)
     mant = lo | (mid << 32) | (hi << 64)
     if digits > 19:
         return ('err',)
