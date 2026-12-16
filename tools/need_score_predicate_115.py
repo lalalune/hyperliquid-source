@@ -69,9 +69,21 @@ def _s32(value):
 
 def _exact(name, value):
     # Raw qword/dword/byte fields: bool must not alias 1/0, and
-    # float/string/None must be refused, not crash in the mask.
-    if isinstance(value, bool) or not isinstance(value, int):
+    # float/string/None must be refused, not crash in the mask.  An
+    # int subclass is refused too: it can override __and__/__sub__
+    # and spell one qword while the mask and difference read another.
+    if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_seq(name, value):
+    # needs/scores are the documented plain lists (a tuple of ranges
+    # reads the same): a dict scores would answer scores[0] by key
+    # and a bytes scores would be scanned as its byte values, neither
+    # of which is the double array at obj+0xf38.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be a list" % name)
     return value
 
 
@@ -101,9 +113,12 @@ def predicate(obj):
         needs = obj["needs"]
     except KeyError as exc:
         raise ValueError("missing object field: %s" % exc.args[0])
+    _exact_seq("needs", needs)
     if len(needs) != 5:
         raise ValueError("needs must hold exactly five ranges")
-    for first, second, base in needs:
+    for entry in needs:
+        _exact_seq("need range", entry)
+        first, second, base = entry
         if need_sum(first, second, base) != 0:
             # The native predicate returns here without ever reading
             # the score array at obj+0xf38 (or the gate fields), so a
@@ -123,10 +138,13 @@ def predicate(obj):
             scores = obj["scores"]
         except KeyError as exc:
             raise ValueError("missing object field: %s" % exc.args[0])
+        _exact_seq("scores", scores)
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
-        if isinstance(score, bool) or not isinstance(score, (int, float)):
+        # Exact int/float only: a subclass can override the compare
+        # and answer >= 1.0 for a double that is below it.
+        if type(score) not in (int, float):
             raise ValueError("score must be a number")
         index += 1
         if score >= SCORE_THRESHOLD:
