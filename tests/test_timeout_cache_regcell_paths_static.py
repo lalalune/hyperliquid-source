@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -150,6 +151,31 @@ class TimeoutCacheRegcellPathsStaticTest(unittest.TestCase):
         self.assertEqual(self.got['locations']['0x64c57c8'],
                          {'file': 'std/src/sync/once.rs',
                           'line': 219, 'col': 49})
+
+
+
+class TimeoutCacheRegcellPathsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'timeout_cache_regcell_paths_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sections('ab')
+        with self.assertRaises(ValueError):
+            tool.pt_loads('ab')
+        with self.assertRaises(ValueError):
+            tool.rela_map('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.fde_starts('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.store_census('ab', True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        self.assertEqual(tool.store_census(b'\x00' * 16, 0x1000), [])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
