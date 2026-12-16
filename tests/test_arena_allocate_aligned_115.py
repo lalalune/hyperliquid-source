@@ -9,6 +9,7 @@ end state), not only pinned constants.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -347,6 +348,32 @@ def main():
             print("PASS", test.__name__)
     print("%d passed, %d failed" % (len(TESTS) - failed, failed))
     return 1 if failed else 0
+
+
+
+class ArenaAllocateAligned115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'arena_allocate_aligned_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.TempString(123, 0x1000, 3)
+        with self.assertRaises(ValueError):
+            tool.TempString('x', 0x1000, 3, is_sso=1)
+        with self.assertRaises(ValueError):
+            tool.Hooks(grow=123)
+        with self.assertRaises(ValueError):
+            tool.Arena115(hooks=123)
+        with self.assertRaises(ValueError):
+            tool.Arena115(cursor=0x1000, remaining=0x800).allocate_aligned(16, 16, True)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        self.assertEqual(tool.Arena115(cursor=0x1000, remaining=0x800).allocate_aligned(0x30, True, None), 0x1000)
+
 
 
 if __name__ == "__main__":
