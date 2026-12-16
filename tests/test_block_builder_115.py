@@ -8,7 +8,9 @@ Prints the number of checks and "checks pass" on success.
 
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -335,3 +337,30 @@ for make in (lambda: BlockBuilder(True, 0, 0, 0, 1.0),
         check(False, "non-integer operand refused")
 
 print("%d checks pass" % CHECKS)
+
+
+
+class BlockBuilder115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'block_builder_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._s32(True)
+        with self.assertRaises(ValueError):
+            tool.encode_varint32(True)
+        with self.assertRaises(ValueError):
+            tool.hash32('ab', 1)
+        with self.assertRaises(ValueError):
+            tool._cvttsd2si32(True)
+        with self.assertRaises(ValueError):
+            tool.trailer_word(True, 1)
+        self.assertEqual(tool.encode_varint32(300), b'\xac\x02')
+        self.assertEqual(tool._cvttsd2si32(1.5), 1)
+        builder = tool.BlockBuilder(16, 0, 0, 0, 0.75)
+        builder.add(b'k', b'v')
+        self.assertTrue(builder.finish())
+        tool._exact_tables()
