@@ -80,6 +80,19 @@ class AbciHashTreeTests(unittest.TestCase):
         # mov dword [rsp+0x28], 0x400 -> 0x500
         self._rejects(self._patch(0x41c5185 + 5, b'\x05'))
 
+    def test_inexact_inputs_refused(self):
+        for make in (lambda: packet.bind(bytearray(self.data), self.fdes),
+                     lambda: packet.bind(self.data, 'no'),
+                     lambda: packet.bind(self.data, [{'start': True, 'end': 1}]),
+                     lambda: packet.render([1]),
+                     lambda: packet.slot_calls(self.data, True),
+                     lambda: packet.fixed(self.data, True, 'zz'),
+                     lambda: packet.fixed(self.data, 0, 'abc'),
+                     lambda: packet.rip_target(self.data, 0, 'ab', 6),
+                     lambda: packet.rip_target(self.data, 0, b'ab', True)):
+            with self.assertRaises(ValueError):
+                make()
+
 
 if __name__ == '__main__':
     unittest.main()
