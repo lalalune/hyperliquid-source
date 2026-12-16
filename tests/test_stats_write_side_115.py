@@ -8,7 +8,9 @@ tools/stats_write_side_115.py and the evidence packet
 research/work-items/RE-001-stats-write-side-115/.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -300,3 +302,25 @@ check(m.DISPATCH_SITES == {0xB0: 400, 0xB8: 36, 0xC0: 42,
       "dispatch site counts")
 
 print("%d checks passed" % CHECKS)
+
+
+
+class StatsWriteSide115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_write_side_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.bucket_index(True)
+        with self.assertRaises(ValueError):
+            tool.cpu_shard_pick(True, True)
+        with self.assertRaises(ValueError):
+            tool._hash_bytes('ab', True)
+        with self.assertRaises(ValueError):
+            tool.HistogramRecord().record(True)
+        self.assertEqual(tool.bucket_index(5), 4)
+        self.assertEqual(tool.StatisticsImpl().name(), 'BasicStatistics')
+        tool._exact_tables()
