@@ -15,7 +15,9 @@ how many differential cases ran (zero when unicorn is absent).
 import json
 import random
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -698,6 +700,39 @@ def main():
         "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
     print("ALL TESTS PASSED")
     return 0
+
+
+
+class TwoFlagCallbackExits115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'two_flag_callback_exits_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._unwind([], [True], 'ab')
+        with self.assertRaises(ValueError):
+            tool._lock([], 'ab', 0x1000)
+        with self.assertRaises(ValueError):
+            tool.free_mem_with_cache(tool.Mem(0, 0x100), [], True, 1)
+        with self.assertRaises(ValueError):
+            tool.free_mem_with_cache(tool.Mem(0, 0x100), [], 0, 1,
+                                     chain_call=123)
+        with self.assertRaises(ValueError):
+            tool.maybe_end_write_stall(tool.Mem(0, 0x100), [], 0, 'ab')
+        with self.assertRaises(ValueError):
+            tool.Mem(True, 16)
+        with self.assertRaises(ValueError):
+            tool.ThrowSystemError(True)
+        log = []
+        tool._unwind(log, [0x1000], 0x2000)
+        self.assertEqual(log, [('unlock', 0x1000), ('unlock', 0x2000)])
+        mem = tool.Mem(0, 16)
+        mem.setq(0, 7)
+        self.assertEqual(mem.q(0), 7)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
