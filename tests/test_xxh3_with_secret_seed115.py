@@ -10,6 +10,7 @@ independent public-formula reference, or checks a pinned binary fact
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -126,6 +127,34 @@ class BinaryGroundingTests(unittest.TestCase):
             self.assertEqual(result["total_cases"], 2400)
             self.assertEqual(result["mismatches"], 0)
             self.assertEqual(len(result["cases"]), 2400)
+
+
+
+class Xxh3WithSecretSeed115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh3_with_secret_seed115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.xxh3_with_seed(b'a', True)
+        with self.assertRaises(ValueError):
+            tool.xxh3_with_seed('a', 0)
+        with self.assertRaises(ValueError):
+            tool.xxh3_with_seed(_B(b'a'), 0)
+        with self.assertRaises(ValueError):
+            tool.xxh3_with_secret(b'a', list(tool.KSECRET))
+        with self.assertRaises(ValueError):
+            tool._rotl64(True, 1)
+        with self.assertRaises(ValueError):
+            tool.verify_binary('x')
+        self.assertEqual(tool.xxh3_with_seed(b'a', 0), 0xE6C632B61E964E1F)
+
 
 
 if __name__ == "__main__":
