@@ -165,5 +165,43 @@ class Tag3SupplyPacketTests(unittest.TestCase):
         self.assertEqual(pins['0x5cf970e'], '48c70302000000')
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = TOOL_MOD
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasList(list): pass
+        class AliasSet(set): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0x1000, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0x1000, 1.0),
+                     lambda: m.body_record(b'x', AliasList([]), (0, 1), 'x'),
+                     lambda: m.body_record(b'x', [], [0, 1], 'x'),
+                     lambda: m.body_record(b'x', [], (True, 1), 'x'),
+                     lambda: m.body_record(b'x', [], (0, 1), AliasStr('x')),
+                     lambda: m.disasm_rows(b'x', True, 1),
+                     lambda: m._verified_sites(b'x', [], AliasSet(), 1),
+                     lambda: m._verified_sites(b'x', [], set(), True),
+                     lambda: m.rel32_census(b'x', AliasList([]), 0x1000),
+                     lambda: m.rel32_census(b'x', [], True),
+                     lambda: m.got_slot_census(LyingBytes(b'x'), []),
+                     lambda: m.tail_census('x'),
+                     lambda: m.tag3_store_census(LyingBytes(b'x')),
+                     lambda: m._writes_reg(AliasStr('mov %rax,%rcx'), {'%rcx'}),
+                     lambda: m._writes_reg('mov %rax,%rcx', ['%rcx']),
+                     lambda: m.reg_write_scan(b'x', True, 1, {'%rcx'}),
+                     lambda: m.cfg_reads(LyingBytes(b'x')),
+                     lambda: m.parse_rela('x'),
+                     lambda: m.rela_hits(LyingBytes(b'x')),
+                     lambda: m.imm64_census('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.exports(b'x', True, 1),
+                     lambda: m.frame_lines(AliasSet())):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertTrue(m._writes_reg('mov %rax,%rcx', {'%rcx'}))
+        self.assertFalse(m._writes_reg('cmp %rax,%rcx', {'%rcx'}))
+
+
 if __name__ == '__main__':
     unittest.main()
