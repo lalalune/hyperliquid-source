@@ -4,7 +4,9 @@ Run directly (pytest is not installed on this VM):
     python3 -c "import importlib.util; ..."
 or through the packet's verify.py, which runs every test_* function here.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -248,3 +250,26 @@ def test_int_subclass_fields_refused_where_read():
                    waiter_byte=_Sub(9))[0] == 12
     assert refresh("stored", 1, 0, 0, 3, _Sub(7), 5,
                    slot98=OTHER_PRODUCER)[0] == 2
+
+
+
+class CounterRefresh50030115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'counter_refresh_50030_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool._phase_b(True, [], tool.KNOWN_HANDLER, 0)
+        with self.assertRaises(ValueError):
+            tool._phase_b(5, (), tool.KNOWN_HANDLER, 0)
+        self.assertEqual(tool.refresh(10, 0, 0, 0, 3, 7, 5)[0], 12)
+        self.assertEqual(tool.refresh(
+            None, None, 0x100, 'x', None, 'x', None,
+            slot98=None, slot_c8='x', waiter_byte=None),
+            (None, 'return', []))
+        tool._exact_tables()
