@@ -23,5 +23,33 @@ class U32ReaderRustTests(unittest.TestCase):
                          '99303a883c2ac9fecd38312cfd952cb5745958d94fcb0394e8bcb9a0f3390ed2')
 
 
+
+class U32Reader115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u32_reader115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.expected(b'', True, tool.MAX, 0)
+        with self.assertRaises(ValueError):
+            tool.expected('ab', 0, 0, 19)
+        with self.assertRaises(ValueError):
+            tool.expected(b'\x01', 0, True, 19)
+        with self.assertRaises(ValueError):
+            tool.native_record('ab')
+        with self.assertRaises(ValueError):
+            tool.compile_probe(123, 456, 789)
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.evaluate('ab', b'\x01', 0, 0, 19, 0)
+        self.assertEqual(tool.expected(b'\x01', 0, 0, 19),
+                         [18, 1, 0, 0, 1, 0, 19])
+        tool._exact_tables()
+
+
 if __name__ == '__main__':
     unittest.main()
