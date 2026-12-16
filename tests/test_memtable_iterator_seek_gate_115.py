@@ -7,6 +7,7 @@ under plain python3 via the __main__ runner below.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from memtable_iterator_seek_gate_115 import (  # noqa: E402
@@ -213,6 +214,39 @@ def test_native_width_exactness():
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+
+
+
+class MemtableIteratorSeekGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'memtable_iterator_seek_gate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, 123)
+        with self.assertRaises(ValueError):
+            tool.chain_gate(123)
+        with self.assertRaises(ValueError):
+            tool.chain_gate([(tool.KNOWN_FN, None)] * 3 + [(1, 1)])
+        with self.assertRaises(ValueError):
+            tool.probe(123, 0, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.seek_gate(None, 0, 100, [], {}, 0, 0, 0, 0, 0, 0, 'false')
+        with self.assertRaises(ValueError):
+            tool.seek_gate(None, True, 100, [], {}, 0, 0, 0, 0, 0, 0, True)
+        with self.assertRaises(ValueError):
+            tool.seek_gate(object(), 0, 100,
+                           [(tool.KNOWN_FN, None)] * 3 + [(1, True)],
+                           123, 0, 1, 1, 0, 0, 0, True)
+        self.assertEqual(
+            tool.seek_gate(None, 0, 100, [], {}, True, True, True,
+                           1, True, True, True),
+            ('inner', True, {}, None))
+        self.assertIs(tool.probe({0: -1}, 0, 1, 1), True)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
