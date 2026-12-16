@@ -111,12 +111,45 @@ REFERENCES = (
 )
 
 
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    return data
+
+
+def _exact_va(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError('%s must be an exact address' % label)
+    return value
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise ValueError('fdes must be an exact list')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise ValueError('fde entries must be exact dicts')
+        _exact_va(fde.get('start'), 'fde start')
+        _exact_va(fde.get('end'), 'fde end')
+    return fdes
+
+
 def fixed(data, va, expect):
+    _exact_data(data)
+    _exact_va(va, 'va')
+    if type(expect) is not str or not expect or len(expect) % 2:
+        raise ValueError('expect must be exact nonempty hex text')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    _exact_data(data)
+    _exact_va(va, 'va')
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError('prefix must be exact nonempty bytes')
+    if type(length) is not int or length <= len(prefix):
+        raise ValueError('length must be an exact int past the prefix')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -124,6 +157,8 @@ def rip_target(data, va, prefix, length):
 
 
 def slot_calls(data, slot):
+    _exact_data(data)
+    _exact_va(slot, 'slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -134,6 +169,8 @@ def slot_calls(data, slot):
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _exact_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -190,6 +227,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('result must be an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
