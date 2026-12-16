@@ -128,3 +128,39 @@ if __name__ == "__main__":
         fn()
         print(f"PASS {name}")
     print(f"{len(tests)} tests passed")
+
+
+def test_entries_and_getter_shape_refused():
+    # Entries must spell the [begin, end) range as a list/tuple of
+    # entry dicts; run_getter only runs the two modelled getters.
+    for bad in ({"f10": 1}, "ab", 123, None, ({"f10": 1},).__iter__()):
+        for fn in (getter_a, getter_b):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad entries accepted: {bad!r}")
+    for bad in ([[]], ["f10"], [None]):
+        try:
+            getter_a(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad entry accepted: {bad!r}")
+    assert getter_a(({"f10": 1, "e50": 0},)) == 63
+    for bad_getter in (lambda entries: 999, None, "getter_a"):
+        try:
+            run_getter(bad_getter, outer([]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad getter accepted: {bad_getter!r}")
+    for bad_outer in ([], None, {"member788": []},
+                      {"member788": {"sub30": []}}):
+        try:
+            run_getter(getter_a, bad_outer)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad outer accepted: {bad_outer!r}")
