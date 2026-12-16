@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -146,3 +147,24 @@ class PriorityPrefixDlRouteTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class PriorityPrefixDlRouteStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'priority_prefix_dl_route_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._pin(b"ab", 0, "61", 123, "who")
+        with self.assertRaises(ValueError):
+            tool._disp(b"\x00" * 8, True)
+        with self.assertRaises(ValueError):
+            tool.branch_edges(123)
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.branch_edges(""), {})
+        tool._exact_tables()
