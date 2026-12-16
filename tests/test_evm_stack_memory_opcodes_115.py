@@ -6,6 +6,7 @@ import hashlib
 import pathlib
 import random
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -274,6 +275,30 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(sorted(listed), files)
         for name in files:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), listed[name], name)
+
+
+
+class EvmStackMemoryOpcodes115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_stack_memory_opcodes_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.count_for(True)
+        with self.assertRaises(ValueError):
+            tool.words_for('ab')
+        with self.assertRaises(ValueError):
+            tool.limbs_ok(True)
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.limbs_ok(5), True)
+        self.assertEqual(tool.words_for(33), 2)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
