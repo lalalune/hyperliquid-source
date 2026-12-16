@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+from types import MappingProxyType
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from fde_extents import eh_frame_records
@@ -18,17 +19,17 @@ from elf_index import sections
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-BODIES = {
+BODIES = MappingProxyType({
     0x475b050: (0x475b154, '683c50744953528c7928e1f474427f6572bcc888bae889f736321d5bb24a539e', 'complete-accept-helper'),
     0x2afae20: (0x2afbc22, '92908861d63235792ddd6bcbb3d3b6ce395a05acef307cf5a09585bd2feb263a', 'caller-context'),
     0x2cc02d0: (0x2cc111b, 'd1ec5f7dcbdd2d86aa75c88a47170efdab7c542907a58e45627e7c39ce027e95', 'caller-context'),
     0x5a5e290: (0x5a60a43, '756cc162667af4c15d359cd796c15cf85d5d609c866d1311113e8cc467754c1e', 'caller-context'),
     0x5cdfe50: (0x5ce008a, 'e18322da7cb3b488959029668bd5bf1eb377763a5a856aad6ce7f84752231a28', 'caller-context'),
     0x5cdf1b0: (0x5cdf270, 'e758390109ee25add42b3477791c42c1a3906444b1b2dc737dedf6a17faa8257', 'error-kind-context'),
-}
+})
 CALLS = [0x2afb455, 0x2cc0958, 0x5a5f9ac, 0x5cdfefe]
-IMPORTS = {'accept4': 0x64eb068, '__errno_location': 0x64dffc8, 'close': 0x64dfe78}
-TABLES = {0x6043fc: 4, 0x60bce8: 4, 0x939504: 4, 0x94c7a4: 4, 0x94c7b4: 122}
+IMPORTS = MappingProxyType({'accept4': 0x64eb068, '__errno_location': 0x64dffc8, 'close': 0x64dfe78})
+TABLES = MappingProxyType({0x6043fc: 4, 0x60bce8: 4, 0x939504: 4, 0x94c7a4: 4, 0x94c7b4: 122})
 
 
 
@@ -42,14 +43,27 @@ def need(ok, message):
 
 
 def sha(raw):
+    need(type(raw) is bytes, 'sha input must be exact bytes')
     return hashlib.sha256(raw).hexdigest()
+
+
+def exact_int(name, value, lo=0):
+    need(type(value) is int and value >= lo,
+         name + ' must be an exact int >= ' + str(lo))
+    return value
 
 
 class Image:
     def __init__(self, data):
+        need(type(data) is bytes, 'image data must be exact bytes')
         self.data = data
         self.secs = sections(data)
-        by = {s['name']: s for s in self.secs if s['type'] != 8}
+        by = {}
+        for s in self.secs:
+            if s['type'] == 8:
+                continue
+            need(s['name'] not in by, 'duplicate section ' + s['name'])
+            by[s['name']] = s
         for name in ('.text', '.rela.dyn', '.dynsym', '.dynstr'):
             need(name in by, f'no file-backed {name}')
         self.text = by['.text']
@@ -74,6 +88,8 @@ class Image:
         self.fdes = sorted((f['start'], f['end']) for f in fdes)
 
     def offset(self, va, size=1):
+        exact_int('va', va)
+        exact_int('size', size)
         hits = [s for s in self.secs if s['type'] != 8 and s['address'] and
                 s['address'] <= va and va + size <= s['address'] + s['size']]
         need(len(hits) == 1, f'VA {va:#x}+{size} is not in exactly one file-backed section')
@@ -84,6 +100,7 @@ class Image:
         return self.data[off:off + size]
 
     def fde_of(self, va):
+        exact_int('va', va)
         hits = [f for f in self.fdes if f[0] <= va < f[1]]
         need(len(hits) == 1, f'{va:#x} is not inside exactly one FDE')
         return hits[0]
@@ -97,6 +114,9 @@ class Image:
 
 
 def decoded(im, start, end):
+    exact_int('start', start)
+    exact_int('end', end)
+    need(end > start, 'decode end must exceed start')
     md = Cs(CS_ARCH_X86, CS_MODE_64); md.detail = True
     rows = list(md.disasm(im.read(start, end - start), start))
     need(rows and rows[0].address == start and rows[-1].address + rows[-1].size == end
@@ -105,6 +125,7 @@ def decoded(im, start, end):
 
 
 def frame_bytes(im, va):
+    exact_int('va', va)
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
     sec = next(s for s in im.secs if s['name'] == '.eh_frame')
     at = im.offset(va, 4)
@@ -114,6 +135,9 @@ def frame_bytes(im, va):
 
 
 def direct_calls(im, targets):
+    need(type(targets) in (list, tuple), 'targets must be an exact list/tuple')
+    for target in targets:
+        exact_int('target', target)
     base, text = im.text_bytes(); hits = {t: [] for t in targets}
     cache = {}
     for m in re.finditer(b'\xe8', text):
@@ -156,6 +180,8 @@ CALLER_STAGES = [
 
 
 def inspect(data, authenticate=True):
+    need(type(data) is bytes, 'image data must be exact bytes')
+    need(type(authenticate) is bool, 'authenticate must be an exact bool')
     if authenticate:
         need(len(data) == 105896032 and sha(data) == TARGET_SHA, 'whole target identity')
     im = Image(data); cies, frames = eh_frame_records(data, im.secs)
