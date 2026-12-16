@@ -1,3 +1,4 @@
+import os
 import importlib.util
 import unittest
 from pathlib import Path
@@ -175,6 +176,27 @@ class NativeWidthExactnessTests(unittest.TestCase):
                           hooks)
         self.assertIn("observe", out["events"])
         self.assertEqual(out["counter"], 15)
+
+
+class InstrumentedAcquire6ca40115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'instrumented_acquire_6ca40_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        hooks = {'tls_byte': 0, 'counter': [0], 'prologue': lambda: None, 'lock': lambda: None}
+        with self.assertRaises(ValueError):
+            tool.acquire('ab', dict(hooks))
+        with self.assertRaises(ValueError):
+            tool.acquire({'ctx': None, 'flag_nonzero': False, 'type_code': 0x33}, 'ab')
+        with self.assertRaises(ValueError):
+            tool._exact(1, True, 'x')
+        out = tool.acquire({'ctx': None, 'flag_nonzero': False, 'type_code': 0x33}, dict(hooks))
+        self.assertEqual(out['events'], ['prologue', 'lock'])
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     unittest.main()
