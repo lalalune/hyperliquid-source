@@ -5,7 +5,9 @@ reconstruction (tools/decide_rate_limiter_priority115.py)."""
 import hashlib
 import json
 import subprocess
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -120,3 +122,33 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+
+class DecideRateLimiterPriority115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'decide_rate_limiter_priority115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.decide(True, 2)
+        with self.assertRaises(ValueError):
+            tool.decide(1, True)
+        with self.assertRaises(ValueError):
+            tool.name_of(True)
+        with self.assertRaises(ValueError):
+            tool._u32(True)
+        with self.assertRaises(ValueError):
+            tool.run_case(_D())
+        self.assertEqual(tool.decide(1, 4), 1)
+        self.assertEqual(tool.name_of(1), 'IO_MID')
+
