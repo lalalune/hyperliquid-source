@@ -1207,6 +1207,35 @@ def exports(data, role):
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _refuse_rel_sections(secs):
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+
+
 def caller_census(data):
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
@@ -1218,7 +1247,7 @@ def caller_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -1269,7 +1298,7 @@ RIP_OPS = (0x8D, 0x8B, 0x89, 0x88, 0x39, 0x3B)
 
 def rip_references(data, target):
     """Rip-relative references to an exact address anywhere in .text."""
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base = text_sec['address']
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
@@ -1298,11 +1327,17 @@ def rip_references(data, target):
 
 def slot_census(data):
     """The six indirect-invocation boundaries, from the relocations."""
-    rela = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    secs = sections(data)
+    _refuse_rel_sections(secs)
+    rela = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if rela['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     entries = {}
     for i in range(rela['size'] // 24):
         off, typ, add = struct.unpack_from('<QQq', data,
                                            rela['offset'] + 24 * i)
+        if off in entries:
+            raise ValueError(f'duplicate relocation slot {off:#x}')
         entries[off] = (typ, add)
     records = {}
     for role, (start, slot, want_refs) in SLOT_SUBJECTS.items():
