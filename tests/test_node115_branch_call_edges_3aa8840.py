@@ -1,3 +1,4 @@
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -81,6 +82,36 @@ class BranchCallEdgesTest(unittest.TestCase):
         listing = (CHECK.PACKET / 'window.txt').read_text()
         with self.assertRaisesRegex(AssertionError, 'saved disassembly address gap'):
             CHECK.captured_listing_bytes(listing.replace('3aa8840:', '3aa8841:', 1), CHECK.SOURCE, CHECK.SOURCE_END)
+
+
+
+class Node115BranchCallEdges3aa8840ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-branch-call-edges-3aa8840', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256(_B(b'abcd'))
+        with self.assertRaises(ValueError):
+            tool.rel32_target(True, _B(b'\xe8\x00\x00\x00\x00'))
+        with self.assertRaises(ValueError):
+            tool.section_named(_L([{'name': '.text', 'type': 1}]), _S('.text'))
+        with self.assertRaises(ValueError):
+            tool.verify(exact_capture=1)
+        self.assertEqual(tool.rel32_target(0x1000, b'\xe8\x00\x00\x00\x00'), 0x1005)
+        self.assertEqual(tool.section_named([{'name': '.text', 'type': 1}], '.text'), {'name': '.text', 'type': 1})
+
 
 
 if __name__ == '__main__':
