@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -211,6 +212,37 @@ class BookOrderUnlinkStaticTests(unittest.TestCase):
             ran = subprocess.run(
                 [str(binary)], text=True, capture_output=True, check=False)
             self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+
+
+
+class BookOrderUnlinkStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'book_order_unlink_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.saturating_dec(True)
+        with self.assertRaises(ValueError):
+            tool.saturating_sub(3, True)
+        with self.assertRaises(ValueError):
+            tool._u64(_B(b'\x01' + b'\x00' * 7), 0)
+        self.assertEqual(tool.saturating_dec(3), 2)
+        self.assertEqual(tool._u64(b'\x01' + b'\x00' * 7, 0), 1)
+
 
 
 if __name__ == '__main__':
