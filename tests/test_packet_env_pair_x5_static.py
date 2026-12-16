@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Tests for the X5 closure environment pair source packet."""
 
@@ -148,6 +149,29 @@ class PacketEnvPairX5StaticTest(unittest.TestCase):
         mutated = subject.slot_targets(bytes(data))
         self.assertNotEqual(mutated['caller_table_slot']['target'],
                             '0x5cf5100')
+
+
+
+class PacketEnvPairX5StaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_env_pair_x5_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.identity("ab")
+        with self.assertRaises(ValueError):
+            tool.canonical([])
+        with self.assertRaises(ValueError):
+            tool.direct_branch_hits(b"\x00" * 64, True)
+        self.assertEqual(tool.hx(0x1000), "0x1000")
+        self.assertEqual(tool.identity(b"ab")["size"], 2)
+        self.assertEqual(tool.canonical({"a": 1}), '{\n "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
