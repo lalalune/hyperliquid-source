@@ -7,7 +7,9 @@ rule, and the input guards. Run from the repository root:
     python3 tests/test_stats_emit_52020_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -164,6 +166,29 @@ def main():
         check("bool capacity raises", True)
     check("capacity is read after emit", len(calls) == 1)
     print("%d checks pass" % len(CHECKS))
+
+
+
+class StatsEmit52020115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'stats_emit_52020_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.TempString("t", 0, "false")
+        with self.assertRaises(ValueError):
+            tool.stats_emit([], lambda *a: None, lambda *a: None, [])
+        with self.assertRaises(ValueError):
+            tool.stats_emit({"ptr_0x548": None}, lambda *a: None, lambda *a: None, ())
+        with self.assertRaises(ValueError):
+            tool.stats_emit({"ptr_0x548": None}, "x", lambda *a: None, [])
+        events = []
+        self.assertEqual(tool.stats_emit({"ptr_0x548": None}, lambda *a: None, lambda *a: None, events), "returned")
+        self.assertEqual(events, ["early-return: +0x548 slot null"])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
