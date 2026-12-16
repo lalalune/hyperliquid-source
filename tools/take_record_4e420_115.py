@@ -85,6 +85,14 @@ def move_assign(dest, src, delete_array):
     +0x08 pointer zeroing the source's, and delete the destination's
     old +0x08 pointer with delete[] when it is non-null.
     """
+    # Exact records and a real deleter, checked before any field
+    # moves: a Record subclass can fake value/flags/pointer
+    # through properties, and a non-callable deleter crashed only
+    # after dest/src were already rewritten.
+    if type(dest) is not Record or type(src) is not Record:
+        raise ModelError("move_assign needs exact Records")
+    if not callable(delete_array):
+        raise ModelError("delete_array must be callable")
     if dest is src:
         return
     value = _exact(src.value, "value") & VALUE_MASK
@@ -106,6 +114,20 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     """Run the take, returning the out record."""
     if out is None or source is None:
         raise ModelError("null out or source")
+    # Validate the exact shapes and every callee before acquire:
+    # a malformed out/source or a non-callable callee previously
+    # crashed with AttributeError/TypeError after the guard was
+    # acquired (and release never ran), instead of the model's
+    # stated ModelError for malformed inputs.
+    if type(out) is not Record or type(source) is not Source:
+        raise ModelError("out and source must be exact Record/Source")
+    for name, callee in (("acquire", acquire), ("release", release),
+                         ("fill", fill), ("destroy", destroy),
+                         ("delete_object", delete_object),
+                         ("report", report),
+                         ("delete_array", delete_array)):
+        if not callable(callee):
+            raise ModelError("%s must be callable" % name)
     guard = source.guard
     acquire(guard)
     out.value = 0
