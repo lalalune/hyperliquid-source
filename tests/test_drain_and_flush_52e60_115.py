@@ -4,7 +4,9 @@ Run directly (pytest is not installed on this VM):
     python3 -c "import importlib.util; ..."
 or through the packet's verify.py, which runs every test_* function here.
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -214,3 +216,41 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+
+
+class DrainAndFlush52e60115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'drain_and_flush_52e60_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        class _T(tuple):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._qword(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool._dispose_string('A', _T(('t', None)))
+        with self.assertRaises(ValueError):
+            tool.drain(_L([[1]]), 'A', 8)
+        with self.assertRaises(ValueError):
+            tool.drain([[1]], 'A', 8, entry_guard=1)
+        with self.assertRaises(ValueError):
+            tool.drain([[1]], 'A', True)
+        with self.assertRaises(ValueError):
+            tool.flush([], [], _D(), {}, 4, None, 0, 0)
+        self.assertEqual(tool._dispose_string('A', ('t', None)),
+                         ('dispose_string', 'A', 'short'))
+        ops, state = tool.flush([], [], {}, {}, 4, None, 0, 0)
+        self.assertEqual(state['count'], 0)
+
