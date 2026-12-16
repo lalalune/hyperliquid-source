@@ -227,5 +227,57 @@ class SharedInsertReturnStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import shared_insert_return_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "address": 0x1000,
+               "offset": 0, "size": 4}
+        for make in (lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.hx(True),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.relative_relocations('x'),
+                     lambda: m.read(b'x', AliasList([sec]), 0x1000, 1),
+                     lambda: m.read(b'x', [AliasDict(sec)], 0x1000, 1),
+                     lambda: m.read(b'x', [dict(sec, size=True)], 0x1000, 1),
+                     lambda: m.read(LyingBytes(b'x'), [sec], 0x1000, 1),
+                     lambda: m.read(b'x', [sec], True, 1),
+                     lambda: m.read(b'x', [sec], 0x1000, 1.0),
+                     lambda: m.location(b'x', [sec], AliasDict({}), 0x1000),
+                     lambda: m.location(b'x', [sec], {0x1000: True}, 0x1000),
+                     lambda: m.location(b'x', [sec], {}, True),
+                     lambda: m.saturating_add(True, 1),
+                     lambda: m.saturating_add(1, 1.0),
+                     lambda: m.effective_mode(True, 0, 2, 0),
+                     lambda: m.effective_mode(1, 0, 2, 0.0),
+                     lambda: m.slot_decision(True, 2, 0),
+                     lambda: m.slot_decision(2, 2, 0.0),
+                     lambda: m.resolve(LyingBytes(b'x'), 0, 0, 5),
+                     lambda: m.resolve(b'x', True, 0, 5),
+                     lambda: m.owner_trace(b'x', 0, AliasStr('a'), {}, {}),
+                     lambda: m.owner_trace(b'x', 0, 'a', AliasDict({}), {}),
+                     lambda: m.owner_trace(b'x', 0, 'a', {'frame_bytes': True}, {}),
+                     lambda: m.owner_trace(b'x', 0, 'a', {}, AliasDict({})),
+                     lambda: m.authenticate(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.twin_difference(b'x', 1),
+                     lambda: m.generate(1, 'y'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.saturating_add(2, 3), 5)
+        self.assertEqual(m.effective_mode(1, 0, 2, 0), 1)
+        self.assertEqual(m.effective_mode(0, 0, 2, 0), 0)
+        self.assertEqual(m.slot_decision(2, 2, 0), ('append', 2))
+        self.assertEqual(m.slot_decision(1, 2, 2), ('reuse', 1))
+        self.assertEqual(m.resolve(b'\xe8\x01\x00\x00\x00', 0x1000, 0, 5), 0x1006)
+        self.assertEqual(m.hx(0x1000), '0x1000')
+        self.assertEqual(len(m.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
