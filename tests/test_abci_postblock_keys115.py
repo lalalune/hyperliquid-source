@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -268,6 +269,31 @@ class PostblockKeysEvidenceTests(unittest.TestCase):
         self.assertEqual(val['cleanup_second_tail_stride'], 0x68)
         self.assertEqual(val['cleanup_first_tail_inner'], 8)
         self.assertEqual(val['cleanup_second_tail_allocation'], 0x30)
+
+
+
+class AbciPostblockKeys115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_postblock_keys115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.counter_model(True, 2)
+        with self.assertRaises(ValueError):
+            tool.ring_count_model(128, True)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab')
+        with self.assertRaises(ValueError):
+            tool.named_section([], 123)
+        self.assertEqual(tool.counter_model(1, 2), (1, 3))
+        self.assertEqual(tool.ring_count_model(128, 3), 6)
+        self.assertEqual(tool.tsv([{'a': 'b'}]), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
