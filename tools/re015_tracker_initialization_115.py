@@ -534,8 +534,10 @@ def tracker_template(image):
 
 
 def device_match(image, data):
-    if not isinstance(data, bytes):
-        raise TypeError('candidate must be bytes')
+    # Exact bytes: a subclass lying in __len__/__getitem__ must
+    # not spell the 9-byte device candidate its buffer lacks.
+    if type(data) is not bytes:
+        raise TypeError('candidate must be exact bytes')
     for witness in WITNESSES:
         if witness[0] in ('ack_device_length', 'ack_device_first_8', 'ack_device_prefix_xor', 'ack_device_tail_compare', 'ignore_device_length', 'ignore_device_first_8', 'ignore_device_prefix_xor', 'ignore_device_tail_compare'):
             image.witness(*witness)
