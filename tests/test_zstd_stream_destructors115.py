@@ -28,6 +28,7 @@ contract.
 """
 
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -209,6 +210,30 @@ class LedgerTests(unittest.TestCase):
         data = (m.ROOT / "artifacts" / "node" / "115" / "hl-node").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(),
                          m.ARTIFACT_SHA256)
+
+
+
+class ZstdStreamDestructors115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'zstd_stream_destructors115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            list(tool.generate_cases(True))
+        with self.assertRaises(ValueError):
+            tool.make_holder(123)
+        with self.assertRaises(ValueError):
+            tool.expected_outcome('x')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(len(list(tool.generate_cases(115))), 2400)
+        holder, _registry = tool.make_holder('compress')
+        self.assertEqual([event[0] for event in tool.destroy_d1(holder)],
+                         ['store_vptr', 'free_ctx'])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
