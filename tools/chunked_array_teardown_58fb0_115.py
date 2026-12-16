@@ -31,11 +31,20 @@ def chunked_array_teardown(holder):
                           and holder & MASK64 == 0):
         return []
     ops = []
-    for _slot in holder["slots"]:
+    slots = holder["slots"]
+    # The slot range is an ordered range of chunk pointers: a
+    # str/bytes/dict/set spelling would free one chunk per
+    # character/key/member, which no slot range does. (A list or
+    # other ordered iterable of slots still walks as before.)
+    if type(slots) in (str, bytes, bytearray, dict, set, frozenset):
+        raise ValueError("slots must be an ordered slot range")
+    for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range.
     count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool):
+    # Exact int only: an int subclass overriding __and__ could make
+    # the qword mask below read a different count (and free size).
+    if type(count) is not int:
         raise ValueError("inner_count must be a qword integer")
     ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
     return ops
