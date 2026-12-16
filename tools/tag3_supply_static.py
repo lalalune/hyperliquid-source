@@ -565,13 +565,70 @@ OPEN_EDGES = [
 ]
 
 
+
+def _section(data, name):
+    # A duplicated section name must not decide (first/last-wins)
+    # which bytes a census reads.
+    matches = [s for s in sections(data) if s['name'] == name]
+    if len(matches) != 1:
+        raise ValueError(f'duplicate or missing section: {name}')
+    return matches[0]
+
+
+def _relocation_tables(data):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug
+    # tables such as .rela.debug_info are section-relative and
+    # never applied.  A section reusing a dynamic relocation
+    # name must be exactly that alloc table -- a duplicated,
+    # non-alloc, or wrong-type shadow must not decide which
+    # table is read (or silently hide the real one).
+    rows = sections(data)
+    tables = []
+    for s in rows:
+        if s['name'] not in ('.rela.dyn', '.rela.plt',
+                             '.rel.dyn', '.rel.plt'):
+            continue
+        want = 4 if s['name'].startswith('.rela.') else 9
+        if sum(r['name'] == s['name'] for r in rows) != 1:
+            raise ValueError(
+                f"duplicate relocation section: {s['name']}")
+        entry = 24 if want == 4 else 16
+        if not (s['type'] == want and s['flags'] & 2
+                and s['size'] % entry == 0
+                and 0 <= s['offset']
+                and s['offset'] + s['size'] <= len(data)):
+            raise ValueError(
+                f"malformed relocation section: {s['name']}")
+        tables.append(s)
+    return tables
+
+
+def _text_section(data):
+    row = _section(data, '.text')
+    if not (row['type'] == 1 and row['flags'] & 2
+            and row['flags'] & 4
+            and 0 <= row['offset']
+            and row['offset'] + row['size'] <= len(data)):
+        raise ValueError('malformed section: .text')
+    return row
+
+
 def read(data, va, size):
-    for section in sections(data):
-        start = section['address']
-        if start <= va < start + section['size']:
-            off = section['offset'] + va - start
-            return data[off:off + size]
-    raise KeyError(hex(va))
+    matches = [section for section in sections(data)
+               if section['type'] != 8 and section['flags'] & 2
+               and section['address'] <= va
+               and va + size <= section['address']
+               + section['size']
+               and 0 <= section['offset'] + va
+               - section['address']
+               and section['offset'] + va - section['address']
+               + size <= len(data)]
+    if len(matches) != 1:
+        raise KeyError(hex(va))
+    section = matches[0]
+    off = section['offset'] + va - section['address']
+    return data[off:off + size]
 
 
 def fde_extents():
@@ -656,9 +713,7 @@ def _verified_sites(data, extents, sites, kind_mask):
 # what keeps the inflated raw hits honest.
 def rel32_census(data, extents, target):
     found = {'call': set(), 'jmp': set()}
-    for section in sections(data):
-        if section['name'] != '.text':
-            continue
+    for section in (_text_section(data),):
         base = section['address']
         blob = data[section['offset']:section['offset']
                     + section['size']]
@@ -685,9 +740,7 @@ def got_slot_census(data, extents):
     target is the builder's GOT slot, boundary-verified
     against its containing FDE body's disassembly."""
     raw_hits = set()
-    for section in sections(data):
-        if section['name'] != '.text':
-            continue
+    for section in (_text_section(data),):
         base = section['address']
         blob = data[section['offset']:section['offset']
                     + section['size']]
@@ -737,9 +790,7 @@ def tail_census(data):
     exactly there.  Mid-instruction phantoms are
     recorded raw and rejected here."""
     raw_hits = set()
-    for section in sections(data):
-        if section['name'] != '.text':
-            continue
+    for section in (_text_section(data),):
         base = section['address']
         blob = data[section['offset']:section['offset']
                     + section['size']]
@@ -853,16 +904,42 @@ def cfg_reads(data):
 
 
 def parse_rela(data):
-    secs = {s['name']: s for s in sections(data)}
     entries = []
-    for name in ('.rela.dyn', '.rela.plt'):
-        sec = secs.get(name)
-        if not sec:
+    seen_offsets = set()
+    for sec in _relocation_tables(data):
+        if sec['type'] == 9:  # SHT_REL: no addend field
+            for off in range(sec['offset'], sec['offset']
+                             + sec['size'], 16):
+                r_off, r_info = struct.unpack_from(
+                    '<QQ', data, off)
+                if r_info & 0xFFFFFFFF == 8:
+                    raise ValueError(
+                        'RELATIVE relocation in an SHT_REL '
+                        'table carries an implicit addend '
+                        'this reader cannot verify')
+                if r_off in seen_offsets:
+                    raise ValueError(
+                        f'duplicate relocation for slot: '
+                        f'{r_off:#x}')
+                seen_offsets.add(r_off)
             continue
         for off in range(sec['offset'], sec['offset']
                          + sec['size'], 24):
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', data, off)
+            if r_info & 0xFFFFFFFF == 8 and r_info >> 32:
+                raise ValueError(
+                    'RELATIVE relocation carries a '
+                    'symbol index')
+            if r_off in seen_offsets:
+                raise ValueError(
+                    f'duplicate relocation for slot: '
+                    f'{r_off:#x}')
+            seen_offsets.add(r_off)
+            if r_info & 0xFFFFFFFF == 8 and r_add < 0:
+                raise ValueError(
+                    'RELATIVE relocation has a '
+                    'negative addend')
             entries.append((r_off, r_info & 0xFFFFFFFF,
                             r_add, off + 16))
     return entries
