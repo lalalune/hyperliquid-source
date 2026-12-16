@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -179,6 +180,35 @@ class CfgByteConsumersStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(
                 ValueError, 'cfg_ctor zero dword at \\+0xe5'):
             analyze(data)
+
+
+
+class CfgByteConsumersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'cfg_byte_consumers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.reg_width(_S('rax'))
+        with self.assertRaises(ValueError):
+            tool.kind_of('mov %rax,(%rbx)', 1)
+        with self.assertRaises(ValueError):
+            tool.census_tuples(_L())
+        tool.require(True, 'x')
+        self.assertEqual(tool.reg_width('rax'), 8)
+        self.assertEqual(tool.kind_of('mov %rax,(%rbx)', True), 'store')
+
 
 
 if __name__ == '__main__':
