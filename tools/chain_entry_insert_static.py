@@ -397,16 +397,54 @@ def read(data, va, n):
     raise ValueError(f'unmapped read {va:#x}+{n}')
 
 
+def _exact_section(data, secs, name, typ, flags_mask, required=True):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if not rows and not required:
+        return None
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+def _refuse_rel_sections(secs):
+    # An SHT_REL section carries slot bindings this RELA census
+    # would silently miss, so a duplicated slot could hide there.
+    if any(sec['type'] == 9 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+
 def relocations(data):
     """All dynamic relocations as dicts. Covers .rela.dyn and .rela.plt:
     (slot, type, sym index, addend, addend file offset)."""
+    secs = sections(data)
+    _refuse_rel_sections(secs)
     out = []
+    seen_slots = set()
     for name in ('.rela.dyn', '.rela.plt'):
-        sec = next((s for s in sections(data) if s['name'] == name), None)
+        sec = _exact_section(data, secs, name, 4, 0x2,
+                             required=name == '.rela.dyn')
         if sec is None:
             continue
+        if sec['size'] % 24:
+            raise ValueError(f'{name} size is not a whole number of entries')
         for i, (off, info, add) in enumerate(
                 struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
+            if off in seen_slots:
+                raise ValueError(f'duplicate relocation slot {off:#x}')
+            seen_slots.add(off)
             out.append({'slot': off, 'type': info & 0xffffffff, 'sym': info >> 32,
                         'addend': add, 'addend_file_offset': sec['offset'] + 24 * i + 16,
                         'offset_file_offset': sec['offset'] + 24 * i})
@@ -414,11 +452,24 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
-    st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
+    secs = sections(data)
+    sym = _exact_section(data, secs, '.dynsym', 11, 0x2)
+    strs = _exact_section(data, secs, '.dynstr', 3, 0x2)
+    if type(index) is not int or index < 0 \
+            or (index + 1) * 24 > sym['size']:
+        raise ValueError(f'dynsym index {index!r} out of range')
+    st_name = struct.unpack_from(
+        '<I', data, sym['offset'] + 24 * index)[0]
+    if st_name >= strs['size']:
+        raise ValueError(f'dynstr name offset {st_name} out of range')
     start = strs['offset'] + st_name
-    return data[start:data.index(b'\0', start)].decode()
+    end = data.find(b'\0', start, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('unterminated dynstr name')
+    try:
+        return data[start:end].decode()
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
 
 def _pin(body, base, va, hexbytes, what):
@@ -506,7 +557,7 @@ def body_lea_targets(body, base):
 
 
 def slot_census(data, slot, owner):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _exact_section(data, sections(data), '.text', 1, 0x6)
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = []
