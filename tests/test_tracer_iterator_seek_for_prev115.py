@@ -13,6 +13,7 @@ binary is never executed.
 
 import csv
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -369,6 +370,36 @@ class CasesTests(unittest.TestCase):
         for kind, inp, want in generate_cases():
             lines.append(f"{kind}\t{inp}\t{want}")
         self.assertEqual(committed, "\n".join(lines) + "\n")
+
+
+
+class TracerIteratorSeekForPrev115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tracer_iterator_seek_for_prev115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Status(True, 123)
+        with self.assertRaises(ValueError):
+            tool.Trace(True, 1.5, 'ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.encode_varint32(True)
+        with self.assertRaises(ValueError):
+            tool.put_fixed64('ab', True)
+        with self.assertRaises(ValueError):
+            tool.set_payload_map(True, 123)
+        with self.assertRaises(ValueError):
+            tool.build_iterator_seek_for_prev_payload(True, 'ab', 'cd', 'ef')
+        with self.assertRaises(ValueError):
+            tool._bounds_combo(True)
+        with self.assertRaises(ValueError):
+            tool.write_cases(123)
+        self.assertEqual(tool.encode_varint32(300), b'\xac\x02')
+        self.assertTrue(tool.Status(0, b'').ok())
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
