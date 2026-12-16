@@ -28,6 +28,13 @@ def require(condition: bool, message: str) -> None:
 
 
 def verify(data: bytes, check_identity: bool = True) -> dict:
+    # Exact inputs before any read: a mutable/lying buffer must
+    # not change between the identity hash and the section
+    # reads, and a non-bool flag must not silently skip the
+    # identity check (0/[] are falsy, "no" is truthy).
+    require(type(data) is bytes, "data must be exact bytes")
+    require(type(check_identity) is bool,
+            "check_identity must be an exact bool")
     require(len(data) == TARGET_SIZE, "target size")
     digest = hashlib.sha256(data).hexdigest()
     if check_identity:
