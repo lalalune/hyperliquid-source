@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -132,6 +133,29 @@ class ElementBuilderStaticTest(unittest.TestCase):
             self.assertEqual(entry['field_stores'], [], name)
             self.assertEqual(
                 entry['stores_at_eight_displacements_nonstack'], 0, name)
+
+
+
+class ElementBuilderStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'element_builder_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool._split_ops(123)
+        with self.assertRaises(ValueError):
+            tool._reg_of(123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._hx(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
