@@ -12,7 +12,9 @@ root:
     python3 tests/test_flag_clear_52cf0_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -231,6 +233,36 @@ def main():
             check("non-exact walk field raises", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class FlagClear52cf0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'flag_clear_52cf0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        owner = {'cursor': 0, 'chunk_end': 0, 'end': 0,
+                 'slots': [0], 'chunks': {}}
+        with self.assertRaises(ValueError):
+            tool.flag_clear(_D(owner), 0, [])
+        with self.assertRaises(ValueError):
+            tool.flag_clear(owner, 0, _L([]))
+        with self.assertRaises(ValueError):
+            tool.Chunk(0, _L([]))
+        events = []
+        self.assertEqual(tool.flag_clear(owner, 0, events), 'returned')
+        self.assertEqual(len(events), 2)
+        self.assertEqual(tool.Entry(5, flag=0x100).flag, 0)
+
 
 
 if __name__ == "__main__":
