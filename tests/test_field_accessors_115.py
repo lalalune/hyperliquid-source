@@ -161,6 +161,25 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_dict_subclass_object_refuses():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return 999
+
+    class DroppingDict(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    for fn in (lambda: get_field70(LyingDict({0x70: 5})),
+               lambda: get_field18(LyingDict({0x18: 5})),
+               lambda: raise_field70(DroppingDict({0x70: 5}), 9)):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("dict-subclass object accepted")
+
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +200,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("dict subclass object refuses", test_dict_subclass_object_refuses),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
