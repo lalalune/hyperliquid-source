@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -121,6 +122,32 @@ class BlockFillWritersPacketTests(unittest.TestCase):
                 raw[offset] ^= 0xFF
                 with self.assertRaises(ValueError):
                     packet.analyze(bytes(raw))
+
+
+
+class BlockFillWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'block_fill_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.check(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.check(True, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.sha(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.owners(_S('x'))
+        with self.assertRaises(ValueError):
+            tool.read(True, b'ab', 1)
+        tool.check(True, 'x')
+
 
 
 if __name__ == '__main__':
