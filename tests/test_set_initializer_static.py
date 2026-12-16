@@ -147,5 +147,44 @@ class SetInitializerTests(unittest.TestCase):
         self.assertEqual(committed, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read(LyingBytes(b'x'), 0x1000, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0x1000, 1.0),
+                     lambda: m._pin(b'x', True, b'x', 'x'),
+                     lambda: m._pin(b'x', 0x1000, LyingBytes(b'x'), 'x'),
+                     lambda: m._pin(b'x', 0x1000, b'x', AliasStr('x')),
+                     lambda: m._pins(b'x', AliasDict({}), 'r'),
+                     lambda: m._pins(b'x', {AliasStr('a'): (0x1000, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': [0x1000, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {'a': (True, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {}, AliasStr('r')),
+                     lambda: m._slot_call(b'x', 0x1000, True, 'x'),
+                     lambda: m._slot_call(b'x', 0x1000, 0x2000, AliasStr('x')),
+                     lambda: m._relocations('x'),
+                     lambda: m._dynsym_name(b'x', True),
+                     lambda: m.slot_bindings(LyingBytes(b'x')),
+                     lambda: m.descriptor_template('x'),
+                     lambda: m.template_image(LyingBytes(b'x')),
+                     lambda: m.body_call_census('x'),
+                     lambda: m.buckets_to_capacity(True),
+                     lambda: m.buckets_to_capacity(8.0),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._objdump(1, 0, 1),
+                     lambda: m._objdump('x', True, 1),
+                     lambda: m.generate(1, 'y'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.buckets_to_capacity(8), 7)
+        self.assertEqual(m.buckets_to_capacity(16), 14)
+        self.assertEqual(m.first_init_trace()['new_buckets'], 4)
+
+
 if __name__ == '__main__':
     unittest.main()
