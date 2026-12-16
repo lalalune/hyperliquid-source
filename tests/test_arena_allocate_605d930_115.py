@@ -168,6 +168,33 @@ def test_bool_and_float_operands_refuse():
             pass
         assert slow.calls == []
 
+def test_fake_arena_and_bad_slow_refuse():
+    class Fake:
+        end = 0x5000
+        remaining = 0x800
+
+    class SubArena(Arena):
+        pass
+
+    for bad_arena in (Fake(), SubArena(end=0x5000, remaining=0x800),
+                      None, {"end": 0x5000, "remaining": 0x800}):
+        try:
+            arena_allocate(bad_arena, 0x100, Slow())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("arena %r accepted" % (bad_arena,))
+    a = Arena(end=0x5000, remaining=0)
+    for bad_slow in (None, "slow", 123):
+        try:
+            arena_allocate(a, 1, bad_slow)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("slow %r accepted" % (bad_slow,))
+    assert (a.end, a.remaining) == (0x5000, 0)
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
