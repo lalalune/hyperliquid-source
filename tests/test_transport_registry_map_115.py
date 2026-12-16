@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -131,6 +132,41 @@ class Determinism(Fixture):
         first = [(index, digest, steps) for index, _, _, digest, steps in tr.suite_cases(tr.Rig(self.image), tr.check_hash, 40, 5)]
         second = [(index, digest, steps) for index, _, _, digest, steps in tr.suite_cases(tr.Rig(self.image), tr.check_hash, 40, 5)]
         self.assertEqual(first, second)
+
+
+
+class TransportRegistryMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'transport_registry_map_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.rol64(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.hash_bytes_state('ab')
+        with self.assertRaises(ValueError):
+            tool.mask_to_capacity(True)
+        with self.assertRaises(ValueError):
+            tool.capacity_to_buckets(True)
+        with self.assertRaises(ValueError):
+            tool.f64(True)
+        with self.assertRaises(ValueError):
+            tool.compare_result('ab', 1, 123)
+        with self.assertRaises(ValueError):
+            tool.write_lines(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.tables_match('ab', 'cd')
+        self.assertEqual(tool.rol64(1, 3), 8)
+        self.assertEqual(tool.mask_to_capacity(7), 7)
+        self.assertEqual(tool.capacity_to_buckets(3), 4)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
