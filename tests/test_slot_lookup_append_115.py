@@ -279,5 +279,30 @@ class TestLazyAndExactFields(unittest.TestCase):
         self.assertEqual(group["items"], [])
 
 
+
+class SlotLookupAppend115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slot_lookup_append_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.make_slot(chain1="ab")
+        with self.assertRaises(ValueError):
+            tool.make_group(items="ab")
+        with self.assertRaises(ValueError):
+            tool.make_accumulator(groups="ab")
+        with self.assertRaises(ValueError):
+            tool._need({123: 1}, 123)
+        with self.assertRaises(ValueError):
+            tool.slot_lookup("ab", tool.make_accumulator(), tool.make_element(), 0)
+        acc = tool.make_accumulator([tool.make_group()])
+        slot = tool.make_slot(chain1=[5])
+        self.assertEqual(tool.slot_lookup([slot], acc, tool.make_element(key=5, flag=0), 0), "leaf")
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
