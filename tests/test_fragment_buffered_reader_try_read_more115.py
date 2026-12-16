@@ -14,6 +14,7 @@ and file growth after EOF).
 """
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -379,6 +380,27 @@ class BindingsTests(unittest.TestCase):
 class LiveEngineTests(unittest.TestCase):
     def test_live_engine_check(self):
         self.assertEqual(m.live_engine_check(), (True, True, True))
+
+
+
+class FragmentBufferedReaderTryReadMore115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fragment_buffered_reader_try_read_more115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._pattern(True)
+        with self.assertRaises(ValueError):
+            tool.make_file_reader('ab')
+        with self.assertRaises(ValueError):
+            tool._free_status('ab', [])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._pattern(4, 1), bytes([4, 11, 18, 25]))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
