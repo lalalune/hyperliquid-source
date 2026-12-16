@@ -44,6 +44,8 @@ class LaterGroupPredicate:
         if type(group) is not int or group < 0:
             raise ValueError("group must be a non-negative index")
         self.count = _s32(_exact_int(count, "count"))
+        if type(entries) is not list:
+            raise ValueError("entries must be a list of (begin, end) pairs")
         self.entries = list(entries)
         self.group = group & MASK32
         # r8d is read only on the group == 0 arm, so carry elem_index
@@ -55,7 +57,10 @@ class LaterGroupPredicate:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        begin, end = self.entries[index]
+        entry = self.entries[index]
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be a (begin, end) pair")
+        begin, end = entry
         # Begin/end are qwords in the entry array: the native equality
         # test compares the stored 64-bit patterns, so bits above bit 63
         # in a Python representation cannot make an empty group nonempty.
@@ -80,7 +85,12 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                if not callable(self.selector):
+                    raise ValueError("selector must be callable")
+                verdict = self.selector(nxt)
+                if type(verdict) is not int or verdict not in (0, 1):
+                    raise ValueError("selector must return 0 or 1")
+                if verdict:
                     return 1
             nxt = _s32(nxt + 1)
         return 0
