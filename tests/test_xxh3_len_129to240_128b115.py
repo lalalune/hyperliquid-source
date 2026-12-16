@@ -9,6 +9,7 @@ values confirmed against the system libxxhash 0.8.2 oracle at the
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -146,6 +147,26 @@ class BinaryGroundingTests(unittest.TestCase):
         self.assertEqual(result["total_cases"], 2400)
         self.assertEqual(result["mismatches"], 0)
         self.assertEqual(result["artifact_sha256"], m.ARTIFACT_DIGEST)
+
+
+
+class Xxh3Len129to240128b115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh3_len_129to240_128b115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.xxh3_len_129to240(b'x' * 130, True)
+        with self.assertRaises(ValueError):
+            tool.xxh3_len_129to240('ab' * 100)
+        with self.assertRaises(ValueError):
+            tool.len_129to240_128b(b'x' * 130, 'ab' * 100, 0)
+        self.assertEqual(tool.xxh3_len_129to240(b'x' * 130, 0),
+                         (9321216779315103643, 12610299484985220310))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
