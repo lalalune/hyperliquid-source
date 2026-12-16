@@ -15,7 +15,9 @@ on either path -- the pair itself is left byte-for-
 byte intact.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -126,6 +128,34 @@ def main():
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0
+
+
+
+class MemMappingDestructorD4f70115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'mem_mapping_destructor_d4f70_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        mem = bytearray(0x10000)
+        mem[0x4000:0x4008] = (0x5000).to_bytes(8, 'little')
+        mem[0x4008:0x4010] = (0x1000).to_bytes(8, 'little')
+        with self.assertRaises(ValueError):
+            tool._rd64(bytes(mem), True)
+        class Mem(bytearray):
+            pass
+        with self.assertRaises(ValueError):
+            tool.mem_mapping_release(Mem(mem), 0x4000, object())
+        with self.assertRaises(ValueError):
+            tool.mem_mapping_release(bytes(mem), True, object())
+        class Env:
+            def munmap(self, ptr, length):
+                return (ptr, length)
+        self.assertEqual(tool.mem_mapping_release(bytes(mem), 0x4000, Env()),
+                         (0x5000, 0x1000))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
