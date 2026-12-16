@@ -75,12 +75,24 @@ def _compaction_count(bd0, bc8, b38):
     return _u64((_s64((_u64(bd0) - _u64(bc8)) & MASK) >> 4) + _u64(b38))
 
 
+def _double(value, name):
+    """A double field read exactly: an exact int/float spelling that
+    a binary double can hold. An int past the double range has no
+    double spelling, so it refuses with ValueError instead of
+    escaping as float()'s bare OverflowError."""
+    if type(value) not in (int, float):
+        raise ValueError("%s must be an exact number" % name)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError(
+            "%s is outside the double range" % name) from None
+
+
 def _fmt_double_2(value):
     """C %.2f of a double. Python's format uses the same binary-double
     value and the same round-half-even rule glibc printf applies."""
-    if type(value) not in (int, float):
-        raise ValueError("double must be an exact number")
-    return format(float(value), ".2f")
+    return format(_double(value, "double"), ".2f")
 
 
 def format_group_report(obj, groups):
@@ -101,9 +113,7 @@ def format_group_report(obj, groups):
     # part of the count.
     flag = _exact(obj["flag_a90"], "flag") & 0xFF
     count = _s32(obj["count"])
-    if type(obj["af8"]) not in (int, float):
-        raise ValueError("af8 must be an exact number")
-    af8 = float(obj["af8"])
+    af8 = _double(obj["af8"], "af8")
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,
     # so NaN also takes it (NaN != 0.0 in Python too) and -0.0 does
