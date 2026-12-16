@@ -1,5 +1,6 @@
 """Node #115 MessagePack path above the user_states reader. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,31 @@ class UserStatesMsgpackRootTests(unittest.TestCase):
                 packet.bind(self.data)
         finally:
             packet.HOLDERS = saved
+
+
+
+class UserStatesMsgpackRoot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_states_msgpack_root_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render([])
+        with self.assertRaises(ValueError):
+            tool.table_entry(b'x', 0, True)
+        with self.assertRaises(ValueError):
+            tool.rel_target(b'x', True, 5)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.bind('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
