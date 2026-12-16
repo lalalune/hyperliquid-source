@@ -268,7 +268,7 @@ def truth_table():
 
 
 def direct_callers(data):
-    text=_exact_section(data,sections(data),'.text',1,0x2)
+    text=_exact_section(data,sections(data),'.text',1,0x6)
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
     while index!=-1:

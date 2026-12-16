@@ -151,5 +151,12 @@ class FieldAdapterByteArmSectionExactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.raw_va_occurrences(DATA, 0x2010)
 
+    def test_text_alloc_non_exec_refused(self):
+        # An alloc but non-executable .text must refuse: the
+        # census scans it for call sites, so exec is exact.
+        self.use([sec('.text', 1, 2, 0x400000, 0x2000, 16)])
+        with self.assertRaises(ValueError):
+            subject.direct_callers(DATA)
+
 if __name__ == '__main__':
     unittest.main()
