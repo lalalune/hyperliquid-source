@@ -100,12 +100,14 @@ class Image:
         return start, end
 
     def _only_section(self, name, types):
-        """The one section called name, of an expected type; refuse ambiguity."""
+        """The one section called name, of an expected type, inside the blob."""
         rows = [s for s in self.sections if s["name"] == name]
         if len(rows) != 1:
             raise EvidenceError("expected exactly one %s section, found %d" % (name, len(rows)))
         if rows[0]["type"] not in types:
             raise EvidenceError("%s has unexpected section type %d" % (name, rows[0]["type"]))
+        if rows[0]["offset"] + rows[0]["size"] > len(self.blob):
+            raise EvidenceError("%s extends past the end of the file" % name)
         return rows[0]
 
     def text_bytes(self):

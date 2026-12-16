@@ -125,6 +125,22 @@ class ConstNameFlowRelaExactTest(unittest.TestCase):
                                                   (0x2008, 6, 0)))])
         self.assertEqual(self.relative(image), {0x2000: 0x3000})
 
+    def test_out_of_bounds_text_is_refused(self):
+        image = self.image([('.text', 1, b'\x90\xc3')])
+        for row in image.sections:
+            if row['name'] == '.text':
+                row['size'] += 4096
+        with self.assertRaises(subject.EvidenceError):
+            image.text_bytes()
+
+    def test_out_of_bounds_rela_is_refused(self):
+        image = self.image([('.rela.dyn', 4, rela((0x2000, 8, 1)))])
+        for row in image.sections:
+            if row['name'] == '.rela.dyn':
+                row['size'] += 24 * 64
+        with self.assertRaises(subject.EvidenceError):
+            list(image.relocations())
+
 
 if __name__ == '__main__':
     unittest.main()
