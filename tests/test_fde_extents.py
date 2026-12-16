@@ -1,5 +1,6 @@
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -221,6 +222,42 @@ class FdeExtentTests(unittest.TestCase):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
         with self.assertRaises(ValueError): fde_extents(data)
+
+
+
+class FdeExtentsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fde_extents.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.uleb(_B(b'\x01'), 0, 1)
+        with self.assertRaises(ValueError):
+            tool.sleb(b'\x01', 0.0, 1)
+        with self.assertRaises(ValueError):
+            tool.is_int3_fill(b'\xcc\xcc', _D(offset=0, address=0), 0, 2)
+        with self.assertRaises(ValueError):
+            tool.eh_frame_records(b'\x00' * 64, _L([{'name': '.eh_frame', 'type': 1, 'offset': 0, 'size': 4, 'address': 0x1000}]))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), tool.ROOT / 'x')
+        with self.assertRaises(ValueError):
+            tool.load_inventory(_S('/nonexistent'))
+        self.assertEqual(tool.uleb(b'\x01', 0, 1), (1, 1))
+        self.assertTrue(tool.is_int3_fill(b'\xcc\xcc', {'offset': 0, 'address': 0}, 0, 2))
+
 
 
 if __name__ == '__main__':
