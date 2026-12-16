@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 RB insert-position models 0x5d4e260 /
 0x5d49910 (RE-001).
 
@@ -239,6 +240,33 @@ class TestHinted(unittest.TestCase):
         tree.count = True
         with self.assertRaises(ValueError):
             get_insert_hint_unique_pos(tree, tree.header, 99)
+
+
+
+class RbInsertHint4e260115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rb_insert_hint_4e260_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tree = tool.Tree()
+        node = tool.Node(5)
+        tree.root = node
+        tree.count = 1
+        with self.assertRaises(ValueError):
+            tool.get_insert_unique_pos({}, 5)
+        with self.assertRaises(ValueError):
+            tool.get_insert_hint_unique_pos(tree, {}, 5)
+        with self.assertRaises(ValueError):
+            tool.increment({})
+        with self.assertRaises(ValueError):
+            tool.Node(True)
+        self.assertEqual(tool.get_insert_unique_pos(tree, 5), (node, None))
+        self.assertEqual(tool.get_insert_unique_pos(tree, 3)[1].key, 5)
+        self.assertEqual(tool.get_insert_hint_unique_pos(tree, tree.header, 9)[1].key, 5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
