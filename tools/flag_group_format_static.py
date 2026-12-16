@@ -290,7 +290,7 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
-    text=_exact_section(data,sections(data),'.text',1,0x2)
+    text=_exact_section(data,sections(data),'.text',1,0x6)
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     ff15=[];index=body.find(b'\xff\x15')
     while index!=-1:

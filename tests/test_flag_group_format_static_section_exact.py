@@ -143,5 +143,12 @@ class FlagGroupFormatSectionExactTests(unittest.TestCase):
         self.assertEqual(target_hits, [0x500008])
         self.assertEqual(by_offset[0x500008], [(8, subject.CONSUMER)])
 
+    def test_text_alloc_non_exec_refused(self):
+        # An alloc but non-executable .text must refuse: the
+        # census scans it for call sites, so exec is exact.
+        self.use([sec('.text', 1, 2, 0x400000, 0x2000, 16)])
+        with self.assertRaises(ValueError):
+            subject.slot_call_census(DATA, [])
+
 if __name__ == '__main__':
     unittest.main()
