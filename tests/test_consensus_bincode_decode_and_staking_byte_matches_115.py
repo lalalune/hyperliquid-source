@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -69,6 +70,34 @@ class TestConsensusBincodeDecodeAndStakingByteMatches115(unittest.TestCase):
         )
         self.assertIn("PASS: 16/16 relocation-qualified, 3871 B", proc.stdout)
         self.assertIn("4/4 negative controls rejected", proc.stdout)
+
+
+
+class ConsensusBincodeDecodeAndStakingByteMatches115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-consensus-bincode-decode-and-staking-byte-matches', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.extract_obj_functions(_B(b'\x00' * 64))
+        with self.assertRaises(ValueError):
+            tool.check_disjointness(_L([]), _L([]))
+        with self.assertRaises(ValueError):
+            tool.run_verify(1, 0)
+        self.assertEqual(tool.parse_elf_sections(b'\x00' * 64), [])
+        self.assertIsNone(tool.check_disjointness([], []))
+
 
 
 if __name__ == "__main__":
