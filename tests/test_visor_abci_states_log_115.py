@@ -1,4 +1,5 @@
 """Node #115 'node save visor_abci_state' periodic task. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -91,6 +92,33 @@ class VisorAbciStatesLogTests(unittest.TestCase):
     def test_eintr_retry_rejected(self):
         # cmp eax, 4 -> cmp eax, 5
         self._rejects(0x5a39774 + 2, b'\x05')
+
+
+
+class VisorAbciStatesLog115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'visor_abci_states_log_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.location(b'x', True, {})
+        with self.assertRaises(ValueError):
+            tool.location(b'x', 0, [1])
+        with self.assertRaises(ValueError):
+            tool.census(b'x', 'ab', [])
+        with self.assertRaises(ValueError):
+            tool.bind(b'x', 'ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
