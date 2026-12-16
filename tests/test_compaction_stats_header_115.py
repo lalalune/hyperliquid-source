@@ -198,6 +198,27 @@ def test_row_format_literals_match_binary():
     assert m.ROW_FMT.count("%s") == 21
 
 
+def test_exact_str_and_dict_spellings():
+    class S(str):
+        def split(self, *a):
+            return ["PWNED"]
+    class D(dict):
+        def __contains__(self, k):
+            return True
+        def __getitem__(self, k):
+            return "X"
+    for fn in (lambda: m.header_row(S("Level")),
+               lambda: m.header_row(b"Level"),
+               lambda: m.header_row("Level", D()),
+               lambda: m.format_header(S("db"), "Level"),
+               lambda: m.format_header("db", S("Level"))):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("non-exact spelling not refused")
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -205,7 +226,8 @@ def main():
              test_missing_key_throws, test_key_two_is_never_read,
              test_empty_name_and_label, test_percent_in_name_is_literal,
              test_snprintf_cross_check, test_long_name_truncation,
-             test_row_format_literals_match_binary]
+             test_row_format_literals_match_binary,
+             test_exact_str_and_dict_spellings]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
