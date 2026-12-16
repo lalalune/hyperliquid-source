@@ -12,7 +12,9 @@ effects for every arm of the routine.
 import math
 import random
 import struct
+import os
 import sys
+import unittest
 from fractions import Fraction
 from pathlib import Path
 
@@ -375,6 +377,35 @@ def compare_reference():
     print("Rust Duration inputs", len(seen), "mismatches", mismatches)
     if len(seen) != 24576 or mismatches:
         raise AssertionError("duration comparison failed")
+
+
+
+class AsyncDurationStep2f760115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'async_duration_step_2f760_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ConversionPanic(True)
+        with self.assertRaises(ValueError):
+            tool.GuardPanic(True)
+        with self.assertRaises(ValueError):
+            tool.step(tool.StepObject(3), 1)
+        with self.assertRaises(ValueError):
+            tool.step(tool.StepObject(3), False, counter_reaches_zero=1)
+        with self.assertRaises(ValueError):
+            tool._byte(1, _S('x'))
+        with self.assertRaises(TypeError):
+            tool.convert_f64_seconds(True)
+        self.assertEqual(tool.convert_f64_seconds(0), (0, 0))
+        self.assertTrue(tool.step(tool.StepObject(3), True)[0])
+
 
 
 if __name__ == "__main__":
