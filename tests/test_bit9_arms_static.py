@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -226,6 +227,33 @@ class AuthenticatedBit9ArmsTest(unittest.TestCase):
             arms.authenticate(self.capture[:1000])
         with self.assertRaises(ValueError):
             arms.authenticate(mutate(self.capture, 0x298A490, 0x54))
+
+
+
+class Bit9ArmsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bit9_arms_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.split_operands(_S('rax, rbx'))
+        with self.assertRaises(ValueError):
+            tool.parse_operand(_S('rax'))
+        with self.assertRaises(ValueError):
+            tool.Insn(True, b'\x90', 'nop')
+        with self.assertRaises(ValueError):
+            tool.sections(_S('x'))
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.split_operands('rax, rbx'), ['rax', 'rbx'])
+
 
 
 if __name__ == "__main__":
