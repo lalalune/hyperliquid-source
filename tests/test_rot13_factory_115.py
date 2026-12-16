@@ -9,6 +9,7 @@ Expectations are grounded in the binary (work/hl-node-115.bin):
   * Map 0x65052c0 holds one entry, "block_size": type 22, verification 1,
     flags 0x400, offset 0.
 """
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -166,6 +167,28 @@ class TestNativeWidthExactness(unittest.TestCase):
         out = rot13_block(memoryview(array("H", [0x6261])), 2)
         self.assertEqual(out, bytes([97 + 13, 98 + 13]))
         self.assertEqual(rot13_block(bytearray(b"ab"), 2), out)
+
+
+class Rot13Factory115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rot13_factory_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_block_size(b"x:16")
+        with self.assertRaises(ValueError):
+            tool.parse_block_size(type("S", (str,), {})("x:16"))
+        with self.assertRaises(ValueError):
+            tool.rot13_block(b"ab", True)
+        with self.assertRaises(ValueError):
+            tool.create_cipher("x", (None,))
+        self.assertEqual(tool.parse_block_size("x:16"), 16)
+        self.assertEqual(tool.rot13_block(b"ab", 2), b"no")
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     unittest.main()
