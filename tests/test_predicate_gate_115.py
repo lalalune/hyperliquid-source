@@ -187,6 +187,29 @@ def test_gate_single_link_load_and_tail_reload():
         assert gate(obj) == result
         assert reads == ["link_value", "value"] + tail
 
+def test_record_shape_refused():
+    # Non-dict records and missing fields refuse with ValueError,
+    # not TypeError/KeyError; the threshold stays unread (and may be
+    # absent) on the flag-return arm.
+    for bad in ([], "flag", None, 1):
+        for fn in (flag_compare, gate, getter):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-dict record accepted: {bad!r}")
+    for bad in ({}, {"flag": 0}, {"value": 1},
+                {"flag": 0, "value": 1},
+                {"link_value": 1, "value": 1}):
+        try:
+            flag_compare(bad) if "link_value" not in bad else gate(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"missing field accepted: {bad!r}")
+    assert flag_compare({"flag": 2, "value": 5}) == 2
+
 
 TESTS = [
     test_threshold_read_only_after_flag_and_signed_branch,
@@ -205,6 +228,7 @@ TESTS = [
     test_non_integer_fields_rejected,
     test_non_integer_link_and_branch_result_rejected,
     test_native_width_wrapping_preserved,
+    test_record_shape_refused,
 ]
 
 
