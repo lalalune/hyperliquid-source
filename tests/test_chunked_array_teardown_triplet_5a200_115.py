@@ -97,3 +97,39 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder, ROUTINES[0x5D5A270])
     assert ops == [("free_chunk", 0x1F8), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_bad_shapes_refuse():
+    for bad_size in (999, True, 512.0, "512", None):
+        try:
+            chunked_array_teardown({"inner_count": 1, "slots": ["a"]},
+                                   bad_size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("chunk_size %r accepted" % (bad_size,))
+    for bad_holder in ([], "holder", {}, {"slots": []},
+                       {"inner_count": 1},
+                       {"inner_count": 1, "slots": "ab"},
+                       {"inner_count": 1, "slots": {"a": 1}},
+                       {"inner_count": 1, "slots": 123}):
+        try:
+            chunked_array_teardown(bad_holder, 0x200)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("holder %r accepted" % (bad_holder,))
+    for bad in ((True, 2), (0, 2.5), ("0", 2), (0, None)):
+        try:
+            visited_slot_count(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("visited %r accepted" % (bad,))
+    for bad_holders in ([], {}, {0x5D5A2E0: None}):
+        try:
+            owner_sequence_teardown(bad_holders)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("holders %r accepted" % (bad_holders,))
