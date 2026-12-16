@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -134,6 +135,38 @@ class FeeSchedulePostTests(unittest.TestCase):
                 subject._analyze(self.mutate(va, raw))
         with self.assertRaises(ValueError):
             subject.analyze(self.data[:-1])
+
+
+
+class FeeSchedulePostStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fee_schedule_post_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _F(float):
+            pass
+        tool._exact_tables()
+        cert = {'cross_range': {
+            'fail_if': ['0.0 ja x', 'x ja 0.001'],
+            'positive_test': 'continue if 0.0001 jbe x, else fail',
+            'positive_minimum': 'continue if 0.0001 jbe x, else fail'}}
+        with self.assertRaises(ValueError):
+            tool.taken(_S('ja'), 1.0, 0.0)
+        with self.assertRaises(ValueError):
+            tool.cross_ok(_D(cert), 0.0005)
+        with self.assertRaises(ValueError):
+            tool.cross_ok(cert, _F(0.0005))
+        self.assertTrue(tool.taken('ja', 1.0, 0.0))
+        self.assertTrue(tool.cross_ok(cert, 0.0005))
+
 
 
 if __name__ == '__main__':
