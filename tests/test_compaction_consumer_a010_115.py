@@ -17,7 +17,9 @@ synthetic inputs whose expected out maps are computed by hand.
 import ctypes
 import math
 import random
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -393,6 +395,30 @@ def main():
         fn()
         print("PASS", fn.__name__)
     print("ALL TESTS PASSED (%d)" % len(tests))
+
+
+
+class CompactionConsumerA010115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'compaction_consumer_a010_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.s32(True)
+        with self.assertRaises(ValueError):
+            tool.to_decimal(True)
+        with self.assertRaises(ValueError):
+            tool.label_for(True)
+        with self.assertRaises(ValueError):
+            tool.format_f(1)
+        self.assertEqual(tool.s32(5), 5)
+        self.assertEqual(tool.to_decimal(123), '123')
+        self.assertEqual(tool.label_for(2), 'L2')
+        self.assertEqual(tool.format_f(1.5), '1.500000')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
