@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -160,3 +161,32 @@ class FlagGroupFirstByteTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class FlagGroupFirstByteStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'flag_group_first_byte_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.formatter_selection(True)
+        with self.assertRaises(ValueError):
+            tool.first_byte_value(_S('A'))
+        with self.assertRaises(ValueError):
+            tool.parse_asm(_S(''))
+        with self.assertRaises(ValueError):
+            tool.split_ops(_S('a, b'))
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertEqual(tool.formatter_selection(1)[2], b'Warn')
+        self.assertEqual(tool.first_byte_value('A'), 1)
+        self.assertEqual(tool.parse_asm(''), [])
+
