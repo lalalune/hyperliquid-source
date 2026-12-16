@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 import json
@@ -60,6 +61,33 @@ class TestNode115BlockRulesAndTcVerify(unittest.TestCase):
         tampered["windows"][0]["sha256"] = "f" * 64
         with self.assertRaises(ValueError):
             mod.verify_packet(TARGET, tampered)
+
+
+
+class Node115BlockRulesAndTcVerifyExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-block-rules-and-tc-verify', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.verify_packet(_S('/nonexistent'), _D({}))
+        with self.assertRaises(ValueError):
+            tool.Overlay(object(), 0, _B(b'x'))
+        self.assertIsNone(tool.require(True, 'x'))
+
 
 
 if __name__ == "__main__":
