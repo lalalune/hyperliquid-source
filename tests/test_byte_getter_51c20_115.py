@@ -12,7 +12,9 @@ byte when empty -- all read from the whole-function excerpt in
 the packet.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -129,6 +131,32 @@ def main():
                   "mutated subclass flag raises")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class ByteGetter51c20115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'byte_getter_51c20_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ByteSource(0, 0, _B(b'z'))
+        with self.assertRaises(ValueError):
+            tool._byte(1, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.byte_getter(_S('x'))
+        self.assertEqual(tool.byte_getter(tool.ByteSource(0, 0, b'z', 9)), 122)
+        self.assertEqual(tool.byte_getter(tool.ByteSource(1, 0, b'z', 9)), 0)
+
 
 
 if __name__ == "__main__":
