@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,27 @@ class LuLazyLockGlobalStaticTest(unittest.TestCase):
         # census loses one validated reference.
         with self.assertRaises(Exception):
             text_census(self.mutated(0x150bd74, 2, 0x06))
+
+
+
+class LuLazylockGlobalStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'lu_lazylock_global_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'm')
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0x1000, 2)
+        with self.assertRaises(ValueError):
+            tool.word(b'\x00' * 64, True)
+        with self.assertRaises(ValueError):
+            tool.dynsym_name(b'\x00' * 64, True)
+        self.assertIsNone(tool.require(True, 'm'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
