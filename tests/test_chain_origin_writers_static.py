@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -216,6 +217,34 @@ class ChainOriginWritersTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,
                                     'boundary registry_worker body hash changed'):
             pkt.analyze(mutated(off, b'\xff'))
+
+
+
+class ChainOriginWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_origin_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._pin(_B(b'\x90\x90'), 0, 0, _S('9090'), _S('x'))
+        with self.assertRaises(ValueError):
+            tool._role_of(True)
+        with self.assertRaises(ValueError):
+            tool.executable(_S('/bin/true'), [])
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertIsNone(tool._pin(b'\x90\x90', 0, 0, '9090', 'x'))
+        self.assertIsNone(tool._role_of(0))
+
 
 
 if __name__ == '__main__':
