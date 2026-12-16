@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from list_teardown_596f0_115 import list_teardown  # noqa: E402
@@ -147,3 +148,22 @@ def test_exact_holder_keys_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class ListTeardown596f0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'list_teardown_596f0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.list_teardown('ab')
+        self.assertEqual(tool.list_teardown(
+            {'nodes': 2, 'count': 3, 'buffer_inline': False})[-1],
+            ('free_buffer', 24))
+        tool._exact_tables()
