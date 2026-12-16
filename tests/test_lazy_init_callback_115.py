@@ -133,6 +133,14 @@ def test_unread_fields_and_exact_ints():
     inner = {"first": None, "field20": 7, "field18": "bad"}
     callback(inner, "bad")
     assert inner["field18"] == "bad"
+    # Same arm through lazy_init: [inner] == 0 with field20 != 0
+    # calls the callback, whose null arm never reads the amount,
+    # so a malformed cb_arg stays unread and the flag is set.
+    for bad in (True, 1.5, "7", None):
+        inner = {"first": None, "field20": 7, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg=bad)
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
     # Read fields refuse bool/float/string instead of aliasing/crashing.
     for bad in (True, 1.5, "7", None):
         inner = {"first": None, "field20": bad, "field18": 50}
