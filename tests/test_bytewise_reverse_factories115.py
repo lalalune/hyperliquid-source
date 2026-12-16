@@ -40,6 +40,7 @@ binary, not against itself:
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -303,6 +304,28 @@ def _va_to_off(va):
             if v <= va < v + f:
                 return o + (va - v)
     raise ValueError(hex(va))
+
+
+
+class BytewiseReverseFactories115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bytewise_reverse_factories115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.make_factory(123)
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.ComparatorObject(123)
+        self.assertEqual(type(tool.make_factory('bytewise')).__name__, 'SingletonFactory')
+        self.assertEqual(len(tool.generate_cases(115)), 2400)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
