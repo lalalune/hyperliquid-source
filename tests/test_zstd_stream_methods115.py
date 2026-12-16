@@ -44,6 +44,7 @@ import hashlib
 import json
 import struct
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -394,6 +395,31 @@ class BindingsTests(unittest.TestCase):
     def test_artifact_digest(self):
         data = open(BIN, "rb").read()
         self.assertEqual(hashlib.sha256(data).hexdigest(), DIGEST)
+
+
+
+class ZstdStreamMethods115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'zstd_stream_methods115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            list(tool.generate_cases(True))
+        with self.assertRaises(ValueError):
+            tool.make_holder(123)
+        with self.assertRaises(ValueError):
+            tool.is_error(True)
+        with self.assertRaises(ValueError):
+            tool.compress_direct('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        frame = tool.compress_direct(b'hello world')
+        self.assertTrue(frame.startswith(b'(\xb5/\xfd'))
+        self.assertEqual(tool.is_error(0), False)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
