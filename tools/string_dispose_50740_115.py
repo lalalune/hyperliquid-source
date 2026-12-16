@@ -60,6 +60,11 @@ class Record:
     """
 
     def __init__(self, fields):
+        # The fields map is read exactly: a dict subclass can fake
+        # membership/lookup for fields that are not stored, and a
+        # non-dict crashed with TypeError instead of being refused.
+        if type(fields) is not dict:
+            raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
             if offset not in fields:
                 raise ValueError("missing string field %#x" % offset)
@@ -74,13 +79,31 @@ def dispose_record_strings(record):
     The record's own slots are left unchanged, exactly as the
     routine leaves them.
     """
-    freed = []
+    # Read the record exactly, before any disposal is recorded: a
+    # fake field object (or StringField subclass) can spell pointer,
+    # capacity and inline through properties, a truthy non-bool
+    # inline silently skips a heap free, and an int-subclass
+    # capacity can alias capacity + 1 through __add__. The inline
+    # capacity stays unread, as in the routine.
+    if type(record) is not Record or type(record.fields) is not dict:
+        raise ValueError("record must be an exact Record of exact fields")
+    fields = []
     for offset in FIELD_OFFSETS:
+        if offset not in record.fields:
+            raise ValueError("missing string field %#x" % offset)
         field = record.fields[offset]
+        if type(field) is not StringField:
+            raise ValueError("field %#x must be an exact StringField"
+                             % offset)
+        if type(field.inline) is not bool:
+            raise ValueError("field %#x inline must be a bool" % offset)
+        fields.append(field)
+    freed = []
+    for field in fields:
         if field.inline:
             continue
         capacity = field.capacity
-        if not isinstance(capacity, int) or isinstance(capacity, bool):
+        if type(capacity) is not int:
             raise TypeError("capacity must be an integer")
         freed.append((field.pointer,
                       (capacity + 1) & ((1 << 64) - 1)))
