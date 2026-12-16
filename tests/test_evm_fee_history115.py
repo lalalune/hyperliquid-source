@@ -1,3 +1,4 @@
+import os
 """Static controls for the node-115 history adapter evidence collector."""
 from contextlib import contextmanager
 import math
@@ -351,6 +352,30 @@ class TargetEvidenceTests(unittest.TestCase):
             self.image.read(0x2a1fd20, 0)
         with self.assertRaises(ValueError):
             self.image.read(0x459498, 8, executable=True)
+
+
+
+class EvmFeeHistory115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_fee_history115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.compare_f64(True, 1.0)
+        with self.assertRaises(ValueError):
+            tool.json_bytes('ab')
+        with self.assertRaises(ValueError):
+            tool.to_tsv('ab')
+        with self.assertRaises(ValueError):
+            tool.Image('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.compare_f64(1.0, 2.0), 'less')
+        self.assertEqual(tool.model_bound_key(b'x', 1), b'x' + (1).to_bytes(8, 'big'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
