@@ -2,6 +2,7 @@ import collections
 import math
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -270,6 +271,34 @@ class ToolOutput(unittest.TestCase):
         for text in files.values():
             for marker in tuple("/" + word + "/" for word in ("home", "mnt", "srv", "tmp", "root", "opt", "var", "etc")):
                 self.assertNotIn(marker, text)
+
+
+
+class VaultWithdrawGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'vault_withdraw_gate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sgn(True)
+        with self.assertRaises(ValueError):
+            tool.hexbits(True)
+        with self.assertRaises(ValueError):
+            tool.model_date_add(True, 1)
+        with self.assertRaises(ValueError):
+            tool.model_time_add(True, 0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.memcmp_result('ab', 'ac')
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.sgn(5), 5)
+        self.assertEqual(tool.model_date_add(10, 1), 11)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
