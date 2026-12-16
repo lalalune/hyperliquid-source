@@ -55,9 +55,17 @@ def leaf_value(f10):
 
 def sums(entries):
     """(leaf_sum, other_sum) over the entry range, both wrapping."""
+    # The entry range is read exactly: a dict/str/generator spelling
+    # is not the [begin, end) range (a generator is consumed by the
+    # sums and then has no len for the report count), and a fake
+    # mapping entry could answer f10/e50 differently per read.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
     leaf_sum = 0
     other_sum = 0
     for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
         leaf_sum = (leaf_sum + leaf_value(entry["f10"])) & MASK
         other_sum = (other_sum + _exact(entry["e50"], "e50")) & MASK
     return leaf_sum, other_sum
@@ -75,7 +83,9 @@ def amplification(leaf_sum, other_sum):
 
 def format_double(value):
     """Default ostream double format: 6 significant digits, %g style."""
-    if type(value) is bool or not isinstance(value, (int, float)):
+    # Exact int/float only: a subclass overriding __format__ could
+    # print text the ostream ratio never contained.
+    if type(value) not in (int, float):
         raise ValueError("value must be a number")
     return format(value, ".6g")
 
@@ -95,7 +105,15 @@ def report(entries):
 def run_reporter(outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns
     (1, report_string)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    if type(outer) is not dict:
+        raise ValueError("outer must be an exact dict")
+    member = outer["member788"]
+    if type(member) is not dict:
+        raise ValueError("member788 must be an exact dict")
+    sub = member["sub30"]
+    if type(sub) is not dict:
+        raise ValueError("sub30 must be an exact dict")
+    entries = sub["entries"]
     return 1, report(entries)
 
 
