@@ -116,6 +116,31 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("12#k", -1),
                          (0xFFFFFFFFFFFFFFFF, ""))
 
+    def test_exact_string_and_bound_inputs(self):
+        class FindLiar(str):
+            def find(self, *args):
+                return -1
+
+        class SplitLiar(str):
+            def split(self, *args):
+                return ["999"]
+
+        class BoundLiar(int):
+            def __and__(self, other):
+                return 0
+
+        with self.assertRaises(TypeError):
+            parse_delimited_key(FindLiar("12#k"), 0)
+        with self.assertRaises(TypeError):
+            parse_delimited_key("12#k", BoundLiar(999))
+        with self.assertRaises(TypeError):
+            parse_delimited_key("12#k", True)
+        with self.assertRaises(TypeError):
+            _parse_prefix_number(SplitLiar("1"))
+        with self.assertRaises(TypeError):
+            _extract_suffix(SplitLiar("abcd"), 2)
+        self.assertEqual(parse_delimited_key("12#k", 12), (12, "k"))
+
     def test_extract_suffix_pos_exact(self):
         self.assertEqual(_extract_suffix("abcd", 2), "cd")
         for bad in (True, 1.0, -1, "2"):
