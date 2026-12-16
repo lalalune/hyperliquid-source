@@ -226,7 +226,30 @@ def test_exact_shapes():
     print("%d checks passed" % CHECKS[0])
 
 
+def test_loop_vector_step_and_keys_exact():
+    class Step(int):
+        def __rmod__(self, other):
+            return 0
+        def __rfloordiv__(self, other):
+            return 1
+    vector = {"begin": 0x1000, "end": 0x1028, "cap": 0x1028,
+              "elements": [{"string_0x08": string(0x2000, 1, 0x3000)}]}
+    for step in (Step(0x999), 0, -0x28, True, float(0x28)):
+        expect_raises(lambda step=step: destroy_loop_vector(
+            vector, step, ("string_0x08",)),
+            "non-exact/non-positive step raises")
+    for keys in ("string_0x08", ["string_0x08"], (),
+                 ("string_0x08", "string_0x08"), (1,), ("",)):
+        expect_raises(lambda keys=keys: destroy_loop_vector(
+            vector, 0x28, keys),
+            "non-exact/duplicate element_strings raises")
+    deletes, _ = destroy_loop_vector(vector, 0x28, ("string_0x08",))
+    check(deletes == [(0x2000, 2), (0x1000, 0x28)],
+          "exact step/keys control")
+
+
 if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
     test_exact_shapes()
+    test_loop_vector_step_and_keys_exact()
