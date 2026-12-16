@@ -9,6 +9,7 @@ the census, and the catalogue's vendor attribution
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -180,6 +181,31 @@ def main():
 
     print("all %d tests passed" % n)
     return 0
+
+
+
+class ZstdDecompressCache115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'zstd_decompress_cache_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.claim(123, 0, tool.SeedState(1), lambda: object())
+        with self.assertRaises(ValueError):
+            tool.teardown(123, lambda o: None)
+        with self.assertRaises(ValueError):
+            tool.teardown(None, True)
+        with self.assertRaises(ValueError):
+            tool.pick_index(0, 123, 3)
+        with self.assertRaises(ValueError):
+            tool.make_holder(7, 0, 0, True)
+        self.assertIsNone(tool.make_holder(6, True, 'x', lambda: None))
+        self.assertEqual(tool.cpuid_picker(0, True), -1)
+
 
 
 if __name__ == "__main__":
