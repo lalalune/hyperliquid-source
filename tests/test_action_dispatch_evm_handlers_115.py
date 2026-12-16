@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-010-node115-evm-handlers"
@@ -84,3 +85,26 @@ class EvmHandlers(unittest.TestCase):
                 changed[pos] ^= 1
                 with self.assertRaisesRegex(ValueError, "non-relocation difference"):
                     h.check(*head, changed, target, fields, {})
+
+
+
+class ActionDispatchEvmHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-evm-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(_S('ad_val_ref'), _S('central'), True)
+        with self.assertRaises(ValueError):
+            tool.bole_difference(_B(b'\x90' * 0x600), 1, 0)
+        self.assertEqual(len(tool.expected('ad_val_ref', 'central', 18)), 12)
+
