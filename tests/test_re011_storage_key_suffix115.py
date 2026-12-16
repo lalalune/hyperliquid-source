@@ -47,6 +47,28 @@ class StorageKeySuffixEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "malformed address"):
             subject.verify_vectors("\n".join(lines) + "\n")
 
+    def test_duplicate_column_is_rejected(self):
+        # A second copy of a column keeps the header set equal while
+        # DictReader keeps only the last copy, shadowing the first.
+        text = subject.VECTORS.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        lines[0] = lines[0] + "\tcase"
+        lines = [lines[0]] + [line + "\tshadow" for line in lines[1:]]
+        with self.assertRaisesRegex(ValueError, "wrong key-vector columns"):
+            subject.verify_vectors("\n".join(lines) + "\n")
+
+    def test_wrong_row_width_is_rejected(self):
+        text = subject.VECTORS.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        wide = list(lines)
+        wide[1] = wide[1] + "\textra"
+        with self.assertRaisesRegex(ValueError, "wrong key-vector row width"):
+            subject.verify_vectors("\n".join(wide) + "\n")
+        narrow = list(lines)
+        narrow[1] = narrow[1].rsplit("\t", 1)[0]
+        with self.assertRaisesRegex(ValueError, "wrong key-vector row width"):
+            subject.verify_vectors("\n".join(narrow) + "\n")
+
     def test_duplicate_vector_case_is_rejected(self):
         text = subject.VECTORS.read_text(encoding="utf-8")
         lines = text.splitlines()
