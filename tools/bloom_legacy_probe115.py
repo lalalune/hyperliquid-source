@@ -211,17 +211,42 @@ class Image(base.Image):
 
 
 # ---------------------------------------------------------------- reconstruction (pure Python)
+def _exact_int(name, value, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError("%s must be an exact int in range" % name)
+    return value
+
+
+def _exact_bytes(name, value):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % name)
+    return value
+
+
+def _exact_mut(mut):
+    if type(mut) is not tuple or any(type(m) is not str for m in mut):
+        raise ValueError("mut must be an exact tuple of str")
+    return mut
+
+
 def rol32(x, n):
+    _exact_int("x", x, 0, M32)
+    _exact_int("n", n, 0)
     n &= 31
     return ((x << n) | (x >> (32 - n))) & M32 if n else x
 
 
 def sext8(b):
+    _exact_int("b", b, 0, 255)
     return b - 256 if b & 0x80 else b
 
 
 def hash32(data, seed=SEED, mut=()):
     """Model of 0x61c34a0 (hash(data, len, seed))."""
+    _exact_bytes("data", data)
+    _exact_int("seed", seed, 0, M32)
+    _exact_mut(mut)
     m = MUL - 1 if "mul" in mut else MUL
     n = len(data)
     h = (seed ^ (((n + 1) if "initlen" in mut else n) * m)) & M32
@@ -247,6 +272,12 @@ def hash32(data, seed=SEED, mut=()):
 
 def probe(data, off, num_probes, h, log2_line, mut=()):
     """Test num_probes bits of one cache line starting at byte offset off; h is the key hash."""
+    _exact_bytes("data", data)
+    _exact_int("off", off, 0)
+    _exact_int("num_probes", num_probes, 0)
+    _exact_int("h", h, 0, M32)
+    _exact_int("log2_line", log2_line, 0, 28)
+    _exact_mut(mut)
     delta = rol32(h, 14 if "rol14" in mut else (17 if "ror15" in mut else 15))
     bits = log2_line + (2 if "mask2" in mut else 4 if "mask4" in mut else 3)
     mask = ((1 << (bits & 31)) - 1) & M32
@@ -264,18 +295,31 @@ def probe(data, off, num_probes, h, log2_line, mut=()):
 
 
 def line_offset(h, num_lines, log2_line, mut=()):
+    _exact_int("h", h, 0, M32)
+    _exact_int("num_lines", num_lines, 1)
+    _exact_int("log2_line", log2_line, 0, 28)
+    _exact_mut(mut)
     idx = (h & (num_lines - 1)) if "andlines" in mut else h % num_lines
     return (idx << (log2_line + 1 if "line+1" in mut else log2_line)) & M32
 
 
 def single_may_match(data, num_probes, num_lines, log2_line, key, mut=()):
     """Model of 0x612d930: True iff every probe bit of the key's line is set."""
+    _exact_bytes("data", data)
+    _exact_bytes("key", key)
+    _exact_mut(mut)
     h = hash32(key)
     return probe(data, line_offset(h, num_lines, log2_line, mut), num_probes, h, log2_line, mut)
 
 
 def multi_may_match(data, num_probes, num_lines, log2_line, keys, mut=()):
     """Model of 0x612d7b0 over a batch of up to 32 keys."""
+    _exact_bytes("data", data)
+    if type(keys) not in (list, tuple) or not 1 <= len(keys) <= MAX_BATCH:
+        raise ValueError("keys must be an exact list/tuple of 1..32 keys")
+    for key in keys:
+        _exact_bytes("key", key)
+    _exact_mut(mut)
     hashes = [hash32(k) for k in keys]
     out = []
     for i, h in enumerate(hashes):
@@ -287,6 +331,13 @@ def multi_may_match(data, num_probes, num_lines, log2_line, keys, mut=()):
 
 def add_key(entries, cap, key, mut=()):
     """Model of 0x61365c0: hash-append with adjacent duplicate suppression.  Returns (entries, grew)."""
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    for entry in entries:
+        _exact_int("entry", entry, 0, M32)
+    _exact_int("cap", cap, 0)
+    _exact_bytes("key", key)
+    _exact_mut(mut)
     h = hash32(key)
     if "nodedupe" in mut:
         dup = False
@@ -304,6 +355,10 @@ def add_key(entries, cap, key, mut=()):
 
 def set_bits(data, num_lines, log2_line, key, num_probes):
     """Builder-side insert implied by the probe geometry (used only to create matching inputs)."""
+    if type(data) is not bytearray:
+        raise ValueError("data must be an exact bytearray")
+    _exact_bytes("key", key)
+    _exact_int("num_probes", num_probes, 0)
     h = hash32(key)
     off = line_offset(h, num_lines, log2_line)
     delta = rol32(h, 15)
