@@ -8,6 +8,7 @@ which invokes every test_ function here.
 """
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from list_string_teardown_59780_115 import list_string_teardown
@@ -165,3 +166,22 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+
+class ListStringTeardown59780115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'list_string_teardown_59780_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.list_string_teardown('ab')
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        ops = tool.list_string_teardown(
+            {'nodes': [('short',), ('heap', 3)], 'buffer': 'inline', 'count': 2})
+        self.assertEqual(ops[-1], 'return_inline_buffer')
+        tool._exact_tables()
