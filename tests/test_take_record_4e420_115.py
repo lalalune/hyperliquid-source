@@ -227,6 +227,47 @@ def test_native_width_exactness():
         assert calls == [("acquire", "G")], calls
 
 
+def test_malformed_inputs_refused_before_acquire():
+    # Exact Record/Source and callable callees are validated
+    # before acquire, so malformed inputs raise ModelError with
+    # no guard acquired (previously AttributeError/TypeError
+    # after acquire, with release never running).
+    source, calls, callees = harness(slot=None)
+    bad_runs = [
+        (object(), source, callees),
+        (Record(), object(), callees),
+        (Record(), source, (None,) + callees[1:]),
+        (Record(), source, callees[:2] + (None,) + callees[3:]),
+    ]
+
+    class FakeSource(Source):
+        pass
+
+    bad_runs.append((Record(), FakeSource(slot=None, guard="G"),
+                     callees))
+    for out, src, cbs in bad_runs:
+        try:
+            run(out, src, *cbs)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("malformed input not refused")
+    assert calls == [], calls
+    # move_assign likewise refuses fake records / deleter first.
+    dest, src = Record(7, 8, "old"), Record(1, 2, "new")
+    for args in ((object(), src, lambda ptr: None),
+                 (dest, object(), lambda ptr: None),
+                 (dest, src, None)):
+        try:
+            move_assign(*args)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("malformed move_assign not refused")
+    assert (dest.value, dest.flags, dest.pointer) == (7, 8, "old")
+    assert (src.value, src.flags, src.pointer) == (1, 2, "new")
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -237,6 +278,7 @@ def main():
     test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
     test_native_width_exactness()
+    test_malformed_inputs_refused_before_acquire()
     print("ALL MODEL TESTS PASSED")
 
 
