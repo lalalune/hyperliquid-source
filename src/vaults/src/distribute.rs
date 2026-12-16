@@ -136,6 +136,21 @@ pub fn distribute_vault(
         };
     }
 
+    // `weight_fraction` is a normalized share (`weight / total_weight`), so
+    // it must lie in `[0, 1]`. A negative share would settle as a negative
+    // ledger change (no transfer, yet `net_deposit` grows and the cost
+    // basis is still burned), a share above 1 pays out more than the
+    // distribution, and a non-finite share silently zeroes the ledger
+    // change while still burning basis. Refuse before mutating anyone.
+    if followers
+        .iter()
+        .any(|f| !f.weight_fraction.is_finite() || !(0.0..=1.0).contains(&f.weight_fraction))
+    {
+        return VaultDistributeOutcome::Rejected {
+            tag: TAG_INVALID_DISTRIBUTE_AMOUNT,
+        };
+    }
+
     let mut payouts = Vec::with_capacity(followers.len());
     let mut total_ledger_change = 0i64;
     let mut total_commission = 0i64;
