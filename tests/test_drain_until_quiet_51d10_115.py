@@ -14,7 +14,9 @@ worker does and what the fields denote are not claimed, so the
 worker here is a test double that clears the fields.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -169,6 +171,34 @@ def main():
           "bool dword unread while qword pending")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class DrainUntilQuiet51d10115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'drain_until_quiet_51d10_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._pending(1, 255, _S('x'))
+        with self.assertRaises(ValueError):
+            tool.drain_until_quiet(
+                type('Sub', (tool.DrainObject,), {})(), lambda a: None)
+        with self.assertRaises(ValueError):
+            tool.DrainTrace(_L(), 0, 0)
+        self.assertEqual(
+            tool.drain_until_quiet(tool.DrainObject(),
+                                   lambda a: None).calls, 0)
+
 
 
 if __name__ == "__main__":
