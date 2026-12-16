@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -90,3 +91,26 @@ class WeightedComparisonTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class WeightedComparisonStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'weighted_comparison_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.checked_sum([True, 2])
+        with self.assertRaises(ValueError):
+            tool.checked_sum('ab')
+        with self.assertRaises(ValueError):
+            tool.wide_relation({'left_carry_shift': 63, 'right_factor': 3, 'condition_opcode': 0x92}, True, 1)
+        with self.assertRaises(ValueError):
+            tool.read(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.checked_sum([1, 2]), 3)
+        tool._exact_tables()
