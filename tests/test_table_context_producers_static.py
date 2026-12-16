@@ -1,3 +1,4 @@
+import os
 import hashlib
 import tempfile
 import unittest
@@ -83,6 +84,29 @@ class TableContextProducersPacketTests(unittest.TestCase):
             self.assertEqual(digest, actual, name)
         on_disk = {p.name for p in PACKET_DIR.iterdir()}
         self.assertEqual(seen, on_disk - {'MANIFEST.sha256'})
+
+
+
+class TableContextProducersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'table_context_producers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._owner('ab', {}, True)
+        with self.assertRaises(ValueError):
+            tool._census('ab', [], {}, [], set(), lambda x: {})
+        with self.assertRaises(ValueError):
+            tool._last_writes('ab', 123, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool._owner([0x1000], {0x1000: (0x2000,)}, 0x1500), 0x1000)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
