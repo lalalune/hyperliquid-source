@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,30 @@ class DisplayNameEvidenceTests(unittest.TestCase):
             for name in sorted(expected):
                 with self.subTest(name=name):
                     self.assertEqual((out / name).read_bytes(), (packet / name).read_bytes())
+
+
+
+class DisplayNamePath115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'display_name_path_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.Image('ab')
+        with self.assertRaises(ValueError):
+            tool.branch('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.table_index(True, {'tag_bias': 0, 'tag_default_index': 0}, 2)
+        with self.assertRaises(ValueError):
+            tool.predict(True, False, False, {})
+        self.assertEqual(tool.table_index(
+            5, {'tag_bias': 5, 'tag_default_index': 0}, 2), 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
