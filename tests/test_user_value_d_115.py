@@ -1,5 +1,6 @@
 """Node #115 per-user value D decoder. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -101,6 +102,32 @@ class UserValueDTests(unittest.TestCase):
         # array element key call target moved by one byte
         rel = struct.unpack_from('<i', self.data, self._off(0x1bd5c8f + 1))[0] + 1
         self._rejects(self._patch(0x1bd5c8f + 1, struct.pack('<i', rel)), 0x1bd5c7b)
+
+
+
+class UserValueD115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_value_d_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.owner([1], 5)
+        with self.assertRaises(ValueError):
+            tool.owner({0: 10}, True)
+        with self.assertRaises(ValueError):
+            tool.disp32(b'x', 0, 'ab')
+        with self.assertRaises(ValueError):
+            tool.render([])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        self.assertEqual(tool.owner({0: 10}, 5), 0)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
