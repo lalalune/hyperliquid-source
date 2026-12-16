@@ -12,7 +12,9 @@ unless the single leading backslash already matched; byte[1] and
 drive-letter-style ``?:\`` case returns byte[1]==':' & byte[2]=='\'.
 """
 
+import os
 import sys
+import unittest
 from array import array
 from pathlib import Path
 
@@ -119,6 +121,29 @@ def main():
           is True, "memoryview leading backslash")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class BackslashRootPrefix141c3a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'backslash_root_prefix_141c3a0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._signed8(True)
+        with self.assertRaises(ValueError):
+            tool._is_continuation(True)
+        with self.assertRaises(ValueError):
+            tool.backslash_root_prefix('ab')
+        with self.assertRaises(ValueError):
+            tool.backslash_root_prefix([92])
+        self.assertEqual(tool._signed8(200), -56)
+        self.assertTrue(tool.backslash_root_prefix(b'C:\\x'))
+        self.assertFalse(tool.backslash_root_prefix(b'ab'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
