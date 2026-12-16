@@ -5,7 +5,9 @@ Run from the repository root:
 Prints "checks pass" on success, else raises.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -160,6 +162,29 @@ def main():
     expect_raises("mutated-kind",
                   lambda: destroy_object(obj(strings={0xC8: bad_kind})))
     print("checks pass (%d checks)" % len(CHECKS))
+
+
+
+class TwoTreeDestructor115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'two_tree_destructor_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 5)
+        with self.assertRaises(ValueError):
+            tool.Node(123)
+        with self.assertRaises(ValueError):
+            tool.Node("a", child=[])
+        with self.assertRaises(ValueError):
+            tool.Node("a", str_a=[])
+        obj = {"trees": {0x288: None, 0x258: tool.Node("n", str_a=tool.StringField("heap", 10))}, "strings": {o: tool.StringField("inline") for o in tool.STRING_OFFSETS}}
+        self.assertEqual(tool.destroy_object(obj), [("delete-string-A", "n", 11), ("delete-node", "n", 96)])
+        self.assertIsNone(tool.StringField("inline", True).delete_size())
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
