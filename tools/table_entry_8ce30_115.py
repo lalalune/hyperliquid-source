@@ -49,10 +49,12 @@ def table_entry(owner, index):
     Returns the entry qword, or None when the table is empty.
     """
     # The owner is a pointer: None and any qword-zero spelling
-    # are the null owner the binary would dereference.
-    if isinstance(owner, bool):
-        raise ValueError("owner pointer must not be a bool")
-    if owner is None or (isinstance(owner, int)
+    # are the null owner the binary would dereference. An int
+    # subclass owner is refused outright: its __and__ could spell
+    # a different qword than its face value in the zero test.
+    if isinstance(owner, int) and type(owner) is not int:
+        raise ValueError("owner pointer must not be an int subclass")
+    if owner is None or (type(owner) is int
                          and owner & ((1 << 64) - 1) == 0):
         raise ValueError("null owner pointer")
     begin = owner["table_begin_0x988"]
@@ -61,8 +63,10 @@ def table_entry(owner, index):
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
-    if isinstance(index, bool) or not isinstance(index, int):
-        raise ValueError("index must be an integer")
+    # Exact int only: an int subclass passes isinstance, and its
+    # __and__ could alias the qword mask below (index 2 read as 0).
+    if type(index) is not int:
+        raise ValueError("index must be an exact integer")
     # The index arrives in rsi: read at qword width (-1 is the
     # maximum qword, still out of range for any real table).
     index &= (1 << 64) - 1
@@ -70,11 +74,12 @@ def table_entry(owner, index):
         entry = begin[index]
     except IndexError:
         raise ValueError("index out of range")
-    # The entry load is one qword: an integer entry reads at
-    # 64-bit width (wide spellings wrap, a bool must not alias
-    # 1); opaque non-integer entry tokens pass through unchanged.
-    if isinstance(entry, bool):
-        raise ValueError("entry qword must not be a bool")
+    # The entry load is one qword: an exact integer entry reads
+    # at 64-bit width (wide spellings wrap); a bool or other int
+    # subclass must not alias a qword through __and__, and opaque
+    # non-integer entry tokens pass through unchanged.
     if isinstance(entry, int):
+        if type(entry) is not int:
+            raise ValueError("entry qword must be an exact integer")
         return entry & ((1 << 64) - 1)
     return entry
