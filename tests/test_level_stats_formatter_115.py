@@ -2,7 +2,9 @@
 
 Run with pytest, or directly: python3 tests/test_level_stats_formatter_115.py
 """
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -135,6 +137,24 @@ def test_packet_checks():
     for name in ("getter_0x5eecbb0.objdump", "group_sum_0x5f6c300.objdump",
                  "leaf_0x5da4de0.objdump"):
         assert (packet / name).exists()
+
+
+
+class LevelStatsFormatter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'level_stats_formatter_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.leaf_sum('ab')
+        with self.assertRaises(ValueError):
+            tool.format_levels(1, 'ab')
+        self.assertEqual(tool.format_levels(1, [{'elements': [{'size_field': 1048576}]}]),
+                         tool.HEADER + '  0        1        1\n')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
