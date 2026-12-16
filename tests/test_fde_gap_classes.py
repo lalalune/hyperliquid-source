@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -229,6 +230,28 @@ class TargetScopeTests(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn('invalid choice', result.stderr)
+
+
+
+class FdeGapClassesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'fde_gap_classes.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.is_fill(123)
+        with self.assertRaises(ValueError):
+            tool.parse_instructions(123)
+        with self.assertRaises(ValueError):
+            tool.fill_length('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.island_index([], True)
+        self.assertEqual(tool.is_fill('nop'), True)
+        self.assertEqual(tool.island_index([], 5), None)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
