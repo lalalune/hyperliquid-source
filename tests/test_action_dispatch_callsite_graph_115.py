@@ -1,3 +1,4 @@
+import os
 import hashlib
 import json
 import tempfile
@@ -63,6 +64,25 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         row = next(row for row in rows if row["call_site_va"] == "0x2c719c3")
         self.assertEqual(row["caller_fde_start"], "0x2c71250")
         self.assertEqual(row["caller_fde_end"], "0x2c71ea5")
+
+
+
+class ActionDispatchCallsiteGraph115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_dispatch_callsite_graph_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.direct_calls('ab')
+        with self.assertRaises(ValueError):
+            tool.verify_direct_call(b'\xe8\x01\x00\x00\x00', True, 7)
+        with self.assertRaises(ValueError):
+            tool.write_outputs('ab')
+        tool.verify_direct_call(b'\xe8\x01\x00\x00\x00', 0, 6)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
