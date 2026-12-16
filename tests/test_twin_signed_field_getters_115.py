@@ -135,6 +135,20 @@ def test_packet_checks():
         assert "endbr64" in text
         assert "ret" in text
 
+def test_out_must_be_one_element_list():
+    # out is the documented one-element list: a dict taking the
+    # store at key 0 (or a longer list) is not the modelled slot.
+    for bad_out in ({}, {0: None}, [None, None], [], (None,), "x"):
+        for getter in (getter_a, getter_b):
+            try:
+                getter(outer_for(7, 9), bad_out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad out accepted: {bad_out!r}")
+    out = [None]
+    assert getter_a(outer_for(7, 9), out) == 1 and out == [7]
+
 
 TESTS = [
     test_leaf_a_reads_field10_only,
@@ -146,6 +160,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_dword_width,
     test_fields_read_as_exact_integers,
+    test_out_must_be_one_element_list,
     test_packet_checks,
 ]
 
