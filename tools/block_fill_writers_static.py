@@ -658,17 +658,131 @@ PINS = {
 }
 
 
-def read(va, data, size=None):
-    for section in sections(data):
-        if section['type'] == 8:
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    # Validate every row with .get() first: a row missing a
+    # field must refuse as ValueError, not escape as KeyError.
+    for row in secs:
+        if type(row.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _exact_relocations(data, secs=None):
+    secs = sections(data) if secs is None else secs
+    # Validate every row before any comparison decides which
+    # rows the census reads: a malformed row (e.g. type "4")
+    # must refuse as ValueError, not be silently skipped while
+    # a duplicate binding hides in it.
+    for sec in secs:
+        if type(sec.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(sec.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    # An alloc SHT_REL section carries runtime slot bindings
+    # this RELA census would silently miss, so a duplicated
+    # slot could hide there. Non-alloc debug relocation
+    # sections (.rel.debug_*) bind no runtime slots: ignore.
+    if any(sec['type'] == 9 and sec['flags'] & 0x2 for sec in secs):
+        raise ValueError('unexpected SHT_REL section')
+    sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
+    if sec['size'] % 24:
+        raise ValueError(
+            '.rela.dyn size is not a whole number of entries')
+    out = {}
+    for address, info, addend in struct.iter_unpack(
+            '<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if address in out:
+            raise ValueError(f'duplicate relocation slot {address:#x}')
+        out[address] = (info, addend)
+    # Any other SHT_RELA section (e.g. .rela.plt) can carry a
+    # second binding for a slot this census checks, so fold its
+    # slots into the duplicate check instead of ignoring it.
+    # The returned census stays the .rela.dyn bindings only.
+    seen = set(out)
+    for other in secs:
+        # Only alloc SHT_RELA sections can carry a second
+        # runtime binding; non-alloc .rela.debug_* sections
+        # relocate debug data and are ignored.
+        if other is sec or other['type'] != 4 or not other['flags'] & 0x2:
             continue
-        if (section['address'] <= va and
-                va < section['address'] + section['size']):
-            offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
-            return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+        _exact_section(data, [other], other['name'], 4, 0x2)
+        if other['size'] % 24:
+            raise ValueError(
+                f"{other['name']} size is not a whole number of entries")
+        for address, info, addend in struct.iter_unpack(
+                '<QQq',
+                data[other['offset']:other['offset'] + other['size']]):
+            if address in seen:
+                raise ValueError(
+                    f'duplicate relocation slot {address:#x}')
+            seen.add(address)
+    return out
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        if type(s.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
+        raise ValueError('expected one file-backed mapping')
+    sec = matches[0]
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(va, data, size=None):
+    # Uniqueness is decided among alloc file-backed sections
+    # only, every row is validated as exact ints first, and the
+    # section must lie fully inside the file: a non-alloc
+    # overlap must not decide or block the mapping, a span
+    # running past the section end must refuse instead of
+    # returning neighbouring bytes, and a truncated section
+    # must refuse instead of returning a short slice.
+    secs = sections(data)
+    if size is None:
+        section = _mapped_section(data, secs, va, 1)
+        size = section['address'] + section['size'] - va
+    else:
+        section = _mapped_section(data, secs, va, size)
+    offset = section['offset'] + va - section['address']
+    raw = bytes(data[offset:offset + size])
+    if len(raw) != size:
+        raise ValueError('mapping runs outside the file')
+    return offset, raw
 
 
 def check(condition, message):
@@ -807,8 +921,8 @@ def caller_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    text_sec = next((s for s in sections(data) if s['name'] == '.text'), None)
-    check(text_sec is not None, 'missing.text section')
+    # Exactly one alloc+exec .text (mask 0x6), fully in file.
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
@@ -854,8 +968,8 @@ RIP_OPS = (0x8D, 0x8B, 0x89, 0x88, 0x39, 0x3B)
 
 def rip_references(data, target):
     """Rip-relative references to an exact address anywhere in .text."""
-    text_sec = next((s for s in sections(data) if s['name'] == '.text'), None)
-    check(text_sec is not None, 'missing.text section')
+    # Exactly one alloc+exec .text (mask 0x6), fully in file.
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base = text_sec['address']
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
@@ -888,18 +1002,17 @@ def slot_census(data):
         pos = data.find(needle, pos + 1)
     check(len(occurrences) == 1,
           'b-side caller address occurrence count changed')
-    rela = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
-    check(rela is not None, 'missing.rela.dyn section')
-    check(rela['size'] % 24 == 0, 'truncated.rela.dyn section')
-    entries = {}
-    for i in range(rela['size'] // 24):
-        off, typ, add = struct.unpack_from('<QQq', data,
-                                           rela['offset'] + 24 * i)
-        entries[off] = (typ, add)
+    # Exact .rela.dyn census: duplicated/wrong-type/non-alloc
+    # or truncated sections, duplicate slots (including one
+    # hidden in another alloc SHT_RELA section) and alloc
+    # SHT_REL sections refuse instead of first-match order or
+    # a silent overwrite deciding the slot binding.
+    entries = _exact_relocations(data)
     check(entries.get(B_SIDE_SLOT) == (8, B_SIDE_CALLER),
           'b-side caller relocation slot changed')
     neighbours = {}
     for slot in (0x64B9188, 0x64B91A0, 0x64B91A8):
+        check(slot in entries, f'missing neighbour slot {slot:#x}')
         neighbours[hex(slot)] = hex(entries[slot][1])
     check(rip_references(data, B_SIDE_SLOT) == [],
           'b-side slot gained a rip-relative reference')
