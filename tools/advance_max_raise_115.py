@@ -26,12 +26,22 @@ def _u64(value, label):
     return value & MASK64
 
 
+def _exact_obj(obj):
+    # The object holder is a plain mapping keyed by field offset:
+    # a list/set containing 0xd8/0xe0, or a dict subclass with
+    # lying __contains__/__getitem__/__setitem__, must not alias
+    # the native object fields.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict keyed by field offset")
+
+
 def advance_past(obj, value):
     """Apply the 0x5f6f400 rule to a mapping keyed by field offset.
 
     Raises ValueError when field 0xd8 is absent, so a caller cannot
     silently model a partially known object.
     """
+    _exact_obj(obj)
     if 0xD8 not in obj:
         raise ValueError("obj is missing field 0xd8")
     value = _u64(value, "value")
@@ -45,6 +55,7 @@ def max_store(obj, value):
     Raises ValueError when field 0xe0 is absent, so a caller cannot
     silently model a partially known object.
     """
+    _exact_obj(obj)
     if 0xE0 not in obj:
         raise ValueError("obj is missing field 0xe0")
     value = _u64(value, "value")
@@ -60,6 +71,7 @@ def shared_caller_sequence(obj, value_max, value_adv1, value_adv2):
     # Validate both fields and all three values before the first
     # store, so a refusal leaves the object untouched instead of
     # applying the max-store and first advance first.
+    _exact_obj(obj)
     if 0xD8 not in obj:
         raise ValueError("obj is missing field 0xd8")
     if 0xE0 not in obj:
