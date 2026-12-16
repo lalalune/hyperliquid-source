@@ -122,3 +122,20 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_exact_obj_shape():
+    class FakeObj(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 999
+
+    for bad in (["link_byte"], {"link_byte"}, FakeObj(), "obj", None):
+        try:
+            predicate_from_obj(bad, 5, 0)
+            raise AssertionError("fake obj accepted: %r" % (bad,))
+        except ValueError:
+            pass
+    assert predicate_from_obj({"link_byte": 1, "count": 6}, 5, 0) == 1
