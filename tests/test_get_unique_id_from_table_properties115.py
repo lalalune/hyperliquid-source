@@ -16,7 +16,9 @@ cases.tsv is written from exactly the cases the tests check.
 import hashlib
 import json
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -241,3 +243,24 @@ def test_cases_tsv_matches():
                 int(row["w0_hex"], 16), int(row["w1_hex"], 16), 0, False)
             out = m.encode_unique_id_bytes(m0, m1, 0, False)
             assert out.hex() == row["out_hex"]
+
+
+
+class GetUniqueIdFromTableProperties115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'get_unique_id_from_table_properties115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._u64(b'\x01\x00\x00\x00\x00\x00\x00\x00', True)
+        with self.assertRaises(ValueError):
+            tool.xxh3_128bits('ab')
+        with self.assertRaises(ValueError):
+            tool.to_external(True, 0, 0, True)
+        with self.assertRaises(ValueError):
+            tool.get_unique_id_from_table_properties(b'0192a3f4-5b6c-7d8e-9f01-23456789abcd', b'0123456789abcd', True)
+        self.assertEqual(tool.to_external(0, 0, 0, True), (0, 0, 0))
+        tool._exact_tables()
