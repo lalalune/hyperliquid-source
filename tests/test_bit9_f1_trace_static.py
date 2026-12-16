@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -137,6 +138,35 @@ class AuthenticatedBit9F1TraceTest(unittest.TestCase):
         changed = mutate(self.capture, 0x298C6B0 + 8, 0x90)
         with self.assertRaises(ValueError):
             f1.analyse(changed)
+
+
+
+class Bit9F1TraceStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'bit9_f1_trace_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.split_operands(_S('rax, rbx'))
+        with self.assertRaises(ValueError):
+            tool.va_to_offset(_L(), 0x1000)
+        with self.assertRaises(ValueError):
+            tool.va_to_offset([], 0x1000, True)
+        with self.assertRaises(ValueError):
+            tool.parse_range(_S('0x1000..0x2000'))
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.parse_range('0x1000..0x2000'), (0x1000, 0x2000))
+
 
 
 if __name__ == "__main__":
