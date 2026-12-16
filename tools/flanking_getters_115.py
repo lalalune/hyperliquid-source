@@ -51,6 +51,23 @@ def _exact_int(value, name):
     return value
 
 
+def _exact_record(value, name):
+    # Records are plain dicts: a dict subclass overriding
+    # __getitem__ can fabricate a vptr/member/field that is not
+    # stored, so only the exact spelling is read.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict, got %r" % (name, value))
+    return value
+
+
+def _exact_out(out):
+    # out is a one-element list: a list subclass can drop the
+    # store while the getter still returns 1.
+    if type(out) is not list or len(out) < 1:
+        raise ValueError("out must be an exact non-empty list, got %r" % (out,))
+    return out
+
+
 def _u64(value, name="target result"):
     # The stored result is one qword: read it at 64-bit width.
     return _exact_int(value, name) & MASK64
@@ -65,20 +82,31 @@ def _signed32(value, name="field1440"):
 
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
-    slot = obj["vptr"]["slot478"]
+    _exact_out(out)
+    _exact_record(obj, "obj")
+    slot = _exact_record(obj["vptr"], "vptr")["slot478"]
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
 
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
-    member = outer["field788"]
-    out[0] = _u64(target(member["field28"]))
+    _exact_out(out)
+    _exact_record(outer, "outer")
+    member = _exact_record(outer["field788"], "member")
+    sub = member["field28"]
+    out[0] = _u64(target(sub))
     return 1
 
 
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
-    refresh(obj["field700"])
-    out[0] = _signed32(obj["field1440"])
+    _exact_out(out)
+    _exact_record(obj, "obj")
+    refresh_arg = obj["field700"]
+    # Validate the stored field before the refresh side effect,
+    # so a refused field leaves refresh uncalled and out untouched.
+    value = _signed32(obj["field1440"])
+    refresh(refresh_arg)
+    out[0] = value
     return 1
