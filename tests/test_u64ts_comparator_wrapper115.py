@@ -17,7 +17,9 @@ import hashlib
 import json
 import struct
 import subprocess
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -285,3 +287,35 @@ def test_cases_tsv_matches():
         case = generated[int(row["index"])]
         assert _row(case) == row, row
         assert _expected(case) == case["out"], row
+
+
+
+class U64tsComparatorWrapper115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u64ts_comparator_wrapper115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        import struct
+        with self.assertRaises(ValueError):
+            tool.compare_timestamp('abcdefgh', 'abcdefgi')
+        with self.assertRaises(ValueError):
+            tool.compare_without_timestamp(
+                b'key' + struct.pack('<Q', 1), 'false',
+                b'key' + struct.pack('<Q', 2), 1)
+        with self.assertRaises(ValueError):
+            tool._timestamp(b'ab' + struct.pack('<Q', 5), True)
+        with self.assertRaises(ValueError):
+            tool.compare_model([1, 2], [1, 3])
+        with self.assertRaises(ValueError):
+            tool.read_binary(123)
+        with self.assertRaises(ValueError):
+            tool.find_callers('x', True)
+        self.assertEqual(tool.compare_timestamp(
+            struct.pack('<Q', 3), struct.pack('<Q', 5)), -1)
+        self.assertEqual(tool.compare_without_timestamp(
+            b'key' + struct.pack('<Q', 1), 1,
+            b'key' + struct.pack('<Q', 2), 1), 0)
+        tool._exact_tables()
