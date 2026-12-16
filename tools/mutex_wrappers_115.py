@@ -33,12 +33,22 @@ def run_wrapper(op, mutex, result, error_text):
     events lists the observable steps in order; on the fatal
     path the final event is "abort", after which nothing runs.
     """
-    if op not in OPS:
+    # The op word is read exactly: a str subclass overriding
+    # __eq__/__hash__ could alias "lock" while spelling another
+    # word, which the fatal report would then print.
+    if type(op) is not str or op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
         raise ValueError("mutex pointer must not be a bool")
+    # An integer mutex spelling is a qword: an int subclass
+    # overriding __and__ could make a zero pointer read nonzero
+    # (bypassing the null guard) or a nonzero pointer read zero,
+    # so refuse it like the exact-int result below. Opaque
+    # non-integer tokens still pass through unchanged.
+    if isinstance(mutex, int) and type(mutex) is not int:
+        raise ValueError("mutex pointer must be an exact integer")
     if mutex is None or (isinstance(mutex, int)
                          and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
@@ -51,6 +61,11 @@ def run_wrapper(op, mutex, result, error_text):
         result -= 1 << 32
     if result in ACCEPTED_RESULTS:
         return "ok", []
+    # The report text is read exactly on the fatal path: a str
+    # subclass could spell one string for the check and print
+    # another through %s formatting.
+    if type(error_text) is not str:
+        raise ValueError("error_text must be an exact string")
     return "fatal", [
         "build_error_string:%d" % result,
         "fprintf:" + ERROR_FORMAT % (op, error_text),
