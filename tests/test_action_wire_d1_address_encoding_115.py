@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -74,6 +75,31 @@ class D1AddressEncodingTests(unittest.TestCase):
         changed[0x44340ef - 0x1000] ^= 1
         with self.assertRaisesRegex(ValueError, 'instruction witness mismatch at 0x44340ef'):
             subject.extract(bytes(changed), expected_digest=None)
+
+
+
+class ActionWireD1AddressEncoding115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'action_wire_d1_address_encoding_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'0123456789', {'address': 0, 'size': 10, 'offset': 0, 'name': 'x'}, True, 2)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'0123', [], 0, 1)
+        with self.assertRaises(ValueError):
+            tool.extract('x')
+
 
 
 if __name__ == '__main__':
