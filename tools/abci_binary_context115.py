@@ -150,6 +150,8 @@ def authenticate(data, expected=DIGEST):
 def named_section(secs, name):
     try:
         found = [s for s in secs if s['name'] == name]
+        if len(found) == 1 and type(found[0]['type']) is not int:
+            raise ValueError('malformed section record')
         nobits = found[0]['type'] == 8 if len(found) == 1 else False
     except (KeyError, TypeError) as error:
         raise ValueError('malformed section record') from error
@@ -178,8 +180,14 @@ def read_va(data, secs, va, size):
     if end > (1 << 64):
         raise ValueError('virtual-address range overflow')
     try:
-        hits = [s for s in secs if s['type'] != 8 and s['flags'] & 2
-                and s['address'] <= va and end <= s['address'] + s['size']]
+        hits = []
+        for s in secs:
+            if any(type(s[field]) is not int
+                   for field in ('type', 'flags', 'address', 'offset', 'size')):
+                raise ValueError('malformed section record')
+            if s['type'] != 8 and s['flags'] & 2 \
+                    and s['address'] <= va and end <= s['address'] + s['size']:
+                hits.append(s)
         off = hits[0]['offset'] + va - hits[0]['address'] if len(hits) == 1 else 0
     except (KeyError, TypeError) as error:
         raise ValueError('malformed section record') from error

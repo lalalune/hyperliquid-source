@@ -385,6 +385,14 @@ class ExactRecordTests(unittest.TestCase):
             subject.read_va(b'\x00' * 16, [{'name': '.text'}], 0x1000, 4)
         with self.assertRaisesRegex(ValueError, 'malformed section record'):
             subject.named_section([{'type': 1}], '.rela.dyn')
+        row = {'type': 1, 'flags': 2, 'address': 0x100, 'offset': 0, 'size': 6}
+        for field, value in (('offset', 0.0), ('size', 6.0), ('address', True),
+                             ('flags', True), ('type', 1.0)):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, 'malformed section record'):
+                    subject.read_va(b'abcdef', [dict(row, **{field: value})], 0x100, 6)
+        with self.assertRaisesRegex(ValueError, 'malformed section record'):
+            subject.named_section([{'name': '.x', 'type': 8.0}], '.x')
 
     def test_locus_selector_requires_bytes(self):
         head = bytes.fromhex(next(r for n, _, r in subject.WINDOWS if n == 'ctx_selector'))
