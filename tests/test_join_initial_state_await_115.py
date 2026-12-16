@@ -80,6 +80,19 @@ class JoinInitialStateAwaitTests(unittest.TestCase):
         # running non-validator -> Running
         self._rejects(self._patch(0x605fe1, b'R'))
 
+    def test_inexact_inputs_refused(self):
+        for make in (lambda: packet.bind(bytearray(self.data), self.fdes),
+                     lambda: packet.bind(self.data, 'no'),
+                     lambda: packet.bind(self.data, [{'start': 0, 'end': 'x'}]),
+                     lambda: packet.render('x'),
+                     lambda: packet.call_census(self.data, 'ab'),
+                     lambda: packet.call_census(self.data, (True,)),
+                     lambda: packet.call_census(self.data, (1, 1)),
+                     lambda: packet.location(self.data, [], 0x1000),
+                     lambda: packet.location(self.data, {True: 1}, 0x1000)):
+            with self.assertRaises(ValueError):
+                make()
+
 
 if __name__ == '__main__':
     unittest.main()
