@@ -49,43 +49,66 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_dict(value, name):
+    # State shapes are plain dicts (see module docstring): a dict
+    # subclass overriding __getitem__ could fabricate a member or
+    # sub-object its underlying mapping does not hold, so each
+    # record on the getter's path is read exactly. A missing key
+    # in an exact dict still raises KeyError, as documented.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict: %r" % (name, value))
+    return value
+
+
+def _member(outer):
+    return _exact_dict(_exact_dict(outer, "outer")["field788"], "member")
+
+
+def _sub(member, key):
+    return _exact_dict(member[key], key)
+
+
+def _store(out, value):
+    # ``out`` is a one-element list: a list subclass overriding
+    # __setitem__ could silently drop the store while the getter
+    # still returns 1, so refuse it before storing.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be an exact one-element list")
+    out[0] = value
+    return 1
+
+
 def getter_a(outer, out):
     """Getter 0x5eeb250: *out = sign_extend32([sub30 + 0xb30])."""
-    member = outer["field788"]
-    out[0] = _signed32(member["field30"]["fieldb30"])
-    return 1
+    member = _member(outer)
+    return _store(out, _signed32(_sub(member, "field30")["fieldb30"]))
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb270: *out = [sub30 + 0x1008]."""
-    member = outer["field788"]
-    out[0] = _u64(member["field30"]["field1008"])
-    return 1
+    member = _member(outer)
+    return _store(out, _u64(_sub(member, "field30")["field1008"]))
 
 
 def getter_c(outer, out):
     """Getter 0x5eeb2f0: *out = [sub8e8 + 0xcd0]."""
-    member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fieldcd0"])
-    return 1
+    member = _member(outer)
+    return _store(out, _u64(_sub(member, "field8e8")["fieldcd0"]))
 
 
 def getter_d(outer, out):
     """Getter 0x5eeb320: *out = [sub8e8 + 0xa70]."""
-    member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fielda70"])
-    return 1
+    member = _member(outer)
+    return _store(out, _u64(_sub(member, "field8e8")["fielda70"]))
 
 
 def getter_e(outer, out):
     """Getter 0x5eeb350: *out = [sub8e8 + 0xa78]."""
-    member = outer["field788"]
-    out[0] = _u64(member["field8e8"]["fielda78"])
-    return 1
+    member = _member(outer)
+    return _store(out, _u64(_sub(member, "field8e8")["fielda78"]))
 
 
 def getter_f(outer, out):
     """Getter 0x5eeb380: *out = [member + 0x928]."""
-    member = outer["field788"]
-    out[0] = _u64(member["field928"])
-    return 1
+    member = _member(outer)
+    return _store(out, _u64(member["field928"]))
