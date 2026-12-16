@@ -39,6 +39,15 @@ def _qword(value, name):
     return value & MASK64
 
 
+def _exact_dict(value, name):
+    # Holder/inner are documented plain dicts: a dict subclass can
+    # spell a field through its own __getitem__ or swallow the
+    # flag/field18 store through __setitem__, so refuse it.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def callback(inner, amount):
     """Callback 0x606a110.
 
@@ -46,6 +55,7 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
+    _exact_dict(inner, "inner")
     if inner["first"] is None:
         return
     # field18/amount are read only on the subtract arm.
@@ -64,11 +74,15 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
+    _exact_dict(holder, "holder")
     inner = holder["inner"]
     if inner is None:
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
+    # Inner is read only past the flag gate, so its shape is
+    # refused only on the arm that actually reads it.
+    _exact_dict(inner, "inner")
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
     if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:
