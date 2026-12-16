@@ -44,6 +44,16 @@ def _to_signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_out(out):
+    # ``out`` is the documented one-element plain list: a
+    # dict would silently take the store at key 0, and a
+    # tuple/str would fail only after leaf side effects
+    # (getter D's refresh call) had already run.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element plain list")
+    return out
+
+
 def leaf550(obj):
     """Leaf 0x5e4b550: return [[obj + 0x68] + 0xe0], no null check.
 
@@ -82,18 +92,21 @@ def leaf610_raw(value32):
 
 def getter_c(outer, out, obj):
     """Getter 0x5eeb6c0: *out = leaf550(obj); return 1. Outer ignored."""
+    _exact_out(out)
     out[0] = leaf550(obj)
     return 1
 
 
 def getter_d(outer, out, obj, refresh):
     """Getter 0x5eeb6e0: *out = leaf560(obj); return 1. Outer ignored."""
+    _exact_out(out)
     out[0] = leaf560(obj, refresh)
     return 1
 
 
 def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
+    _exact_out(out)
     count = _to_signed32(obj["count"])
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
     # ptr is only read on the positive arm.
@@ -108,5 +121,6 @@ def getter_f(outer, out, value32):
     is exactly 1 iff the signed 32-bit value is positive, else 0.
     Outer ignored; ``value32`` mirrors [obj + 0x1100].
     """
+    _exact_out(out)
     out[0] = leaf610_raw(value32) & 0xFF
     return 1
