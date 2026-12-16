@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -216,6 +217,28 @@ class Bn254Precompiles115(unittest.TestCase):
         bad[0x38] ^= 1
         self.assertFalse(t.compare(c, (bytes(bad), want[1], want[2]), got, t.box_of(self.machine, c, want)))
         self.assertFalse(t.compare(c, (want[0], [e for e in want[1] if e[0] != "alloc"], want[2]), got, t.box_of(self.machine, c, want)))
+
+
+
+class EvmBn254Precompiles115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'evm_bn254_precompiles_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.stale(True)
+        with self.assertRaises(ValueError):
+            tool.normalise_events('ab')
+        with self.assertRaises(ValueError):
+            tool.arg_text('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.stale(3), b'ZZZ')
+        self.assertEqual(tool.normalise_events([('box', 'x')]), [('box', 'x')])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
