@@ -173,6 +173,34 @@ def test_exact_integer_reads_refuse_malformed_values():
                                      source=(True, "x", None, 1.0)) == 1)
 
 
+def test_fake_selector_source_and_verdict_refused():
+    good = {"link": 0x1000, "source": (0, 8, 0, 8)}
+    # Non-callable selector and non-tuple / wrong-length source refuse
+    # as ValueError on the nonzero arm (zero index still reads nothing).
+    for oracle, kwargs in ((None, good), (42, good),
+                           (Capture(0), {"link": 0x1000,
+                                          "source": [0, 8, 0, 8]}),
+                           (Capture(0), {"link": 0x1000,
+                                          "source": (0, 8, 0)}),
+                           (Capture(0), {"link": 0x1000,
+                                          "source": "abcd"})):
+        try:
+            selector_inversion_wrapper(3, oracle, **kwargs)
+            check("fake selector/source refused: %r" % (kwargs,), False)
+        except ValueError:
+            check("fake selector/source refused: %r" % (kwargs,), True)
+    check("zero index ignores non-callable selector",
+          selector_inversion_wrapper(0, None) == 1)
+    # A verdict outside the pinned 0/1 contract is refused, not xor-ed
+    # into a value the native wrapper could never return for it.
+    for bad in (2, -1, 1 << 32):
+        try:
+            selector_inversion_wrapper(3, Capture(bad), **good)
+            check("non-0/1 verdict refused: %r" % (bad,), False)
+        except ValueError:
+            check("non-0/1 verdict refused: %r" % (bad,), True)
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
@@ -182,6 +210,7 @@ def main():
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
     test_exact_integer_reads_refuse_malformed_values()
+    test_fake_selector_source_and_verdict_refused()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0
