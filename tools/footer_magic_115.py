@@ -58,6 +58,34 @@ def _exact(value, name):
     return value
 
 
+_PINNED = {
+    "BLOCK_LEGACY": 0xDB4775248B80FB57,
+    "BLOCK_CURRENT": 0x88E241B785F4CFF7,
+    "PAIR2_WRITTEN": 0x4F3418EB7A8F13B8,
+    "PAIR2_CURRENT": 0x8242229663BF9564,
+    "CUCKOO_CANDIDATE": 0x926789D0C5F17873,
+    "MASK32": (1 << 32) - 1,
+    "MASK64": (1 << 64) - 1,
+}
+
+
+def _pinned():
+    # The magics are stored .rodata qwords, not caller inputs: a
+    # mutated module constant or substitution entry would build or
+    # accept a footer the binary never writes. Read them exactly
+    # at each entry point instead of trusting the globals.
+    for name, expect in _PINNED.items():
+        value = globals()[name]
+        if type(value) is not int or value != expect:
+            raise ValueError("%s must be the pinned constant" % name)
+    if type(SUBSTITUTIONS) is not dict or SUBSTITUTIONS != {
+            BLOCK_CURRENT: BLOCK_LEGACY,
+            PAIR2_CURRENT: PAIR2_WRITTEN} or any(
+            type(key) is not int or type(value) is not int
+            for key, value in SUBSTITUTIONS.items()):
+        raise ValueError("SUBSTITUTIONS must be the pinned table")
+
+
 def encode_block_handle(offset, size):
     """Unsigned LEB128 varint64 pair, as written by the helper at
     0x6167dd0 (rocksdb::BlockHandle::EncodeTo)."""
@@ -87,6 +115,7 @@ def build_footer(format_version, checksum_type, table_magic,
     # The packet pins the argument widths: candidate magic in rsi
     # (qword), format version in edx (dword), checksum type in r8b
     # (byte). Bits above those widths never reach the routine.
+    _pinned()
     format_version = _exact(format_version, "format_version") & MASK32
     checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
@@ -110,6 +139,7 @@ def decode_gate(trailing, expected):
     """Entry gate of Footer::DecodeFrom (see module docstring)."""
     # The gate reads the buffer's trailing 8 bytes and compares them
     # against the expected qword in r9; wider bits are not read.
+    _pinned()
     trailing = _exact(trailing, "trailing") & MASK64
     expected = _exact(expected, "expected") & MASK64
     if trailing == BLOCK_LEGACY:
