@@ -273,15 +273,62 @@ LITERALS = [
 ]
 
 
+# Exact-record gates: evidence records are read exactly, so a malformed
+# record is refused with ValueError instead of being credited through
+# bool/float aliasing, signed-displacement wraparound, or a leaked
+# KeyError/TypeError/struct.error from shape-trusted fields.
+def _exact_int(value):
+    return type(value) is int
+
+
+def _word(value, label):
+    if not _exact_int(value) or not 0 <= value <= MASK64:
+        raise ValueError(label + ' outside unsigned 64-bit range')
+    return value
+
+
+def _bytes(data, label):
+    if not isinstance(data, (bytes, bytearray)):
+        raise ValueError(label + ' is not a byte string')
+    return data
+
+
+def _section_rows(sec_rows):
+    try:
+        rows = list(sec_rows)
+    except TypeError:
+        raise ValueError('malformed section records') from None
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('name'), str) or any(
+                not _exact_int(row.get(field)) or row[field] < 0
+                for field in ('type', 'flags', 'address', 'offset', 'size')):
+            raise ValueError('malformed section record')
+    return rows
+
+
+def _record_rows(rows, fields, label):
+    try:
+        rows = list(rows)
+    except TypeError:
+        raise ValueError('malformed ' + label + ' records') from None
+    for row in rows:
+        if not isinstance(row, dict) or any(
+                not _exact_int(row.get(field)) or row[field] < 0 for field in fields):
+            raise ValueError('malformed ' + label + ' record')
+    return rows
+
+
 def check_identity(data):
+    _bytes(data, 'target data')
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError('target size or SHA-256 mismatch')
 
 
 def file_mapping(sec_rows, va, size, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if not _exact_int(va) or not _exact_int(size) or va < 0 or size <= 0 \
+            or type(executable) is not bool:
         raise ValueError('invalid address or length')
-    matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in _section_rows(sec_rows) if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -291,19 +338,27 @@ def file_mapping(sec_rows, va, size, executable=False):
 
 
 def read_va(data, sec_rows, va, size, executable=False):
+    _bytes(data, 'target data')
     off, _ = file_mapping(sec_rows, va, size, executable)
     if off < 0 or off + size > len(data):
         raise ValueError('file-backed range exceeds input')
-    return data[off:off + size]
+    result = data[off:off + size]
+    if len(result) != size:
+        raise ValueError('file-backed range exceeds input')
+    return result
 
 
 def instruction_scope(va, length):
+    if not _exact_int(va) or not _exact_int(length) or va < 0 or length <= 0:
+        raise ValueError('invalid address or length')
     return ('selected' if any(start <= va and va + length <= end
                               for _, start, end in FUNCTIONS) else 'context')
 
 
 def unique_section(sec_rows, name, typ=None):
-    matches = [s for s in sec_rows if s['name'] == name]
+    if not isinstance(name, str) or (typ is not None and not _exact_int(typ)):
+        raise ValueError('malformed section lookup')
+    matches = [s for s in _section_rows(sec_rows) if s['name'] == name]
     if len(matches) != 1 or matches[0]['type'] == 8:
         raise ValueError('missing, duplicated, or NOBITS section: ' + name)
     if typ is not None and matches[0]['type'] != typ:
@@ -312,6 +367,26 @@ def unique_section(sec_rows, name, typ=None):
 
 
 def selected_fdes(frame_rows, header_rows, specs=FUNCTIONS):
+    frame_rows = _record_rows(frame_rows, ('start', 'end', 'fde'), 'FDE')
+    if any(row['end'] < row['start']
+           or ('cie' in row and (not _exact_int(row['cie']) or row['cie'] < 0))
+           or ('lsda' in row and row['lsda'] is not None
+               and (not _exact_int(row['lsda']) or row['lsda'] < 0))
+           for row in frame_rows):
+        raise ValueError('malformed FDE record')
+    header_rows = _record_rows(header_rows, ('start', 'fde'), 'unwind header')
+    if any('index' in row and (not _exact_int(row['index']) or row['index'] < 0)
+           for row in header_rows):
+        raise ValueError('malformed unwind header record')
+    try:
+        specs = list(specs)
+    except TypeError:
+        raise ValueError('malformed FDE selection') from None
+    for spec in specs:
+        if not isinstance(spec, (tuple, list)) or len(spec) != 3 \
+                or not isinstance(spec[0], str) or not _exact_int(spec[1]) \
+                or not _exact_int(spec[2]) or not 0 <= spec[1] < spec[2]:
+            raise ValueError('malformed FDE selection')
     found = []
     for label, start, end in specs:
         candidates = [r for r in frame_rows if r['start'] == start]
@@ -329,31 +404,56 @@ def selected_fdes(frame_rows, header_rows, specs=FUNCTIONS):
 
 
 def validate_window(read, label, va, expected):
+    if not isinstance(label, str) or not _exact_int(va) or va < 0 \
+            or not isinstance(expected, str):
+        raise ValueError('malformed instruction window')
     expected_bytes = bytes.fromhex(expected)
     actual = read(va, len(expected_bytes), True)
-    if actual != expected_bytes:
+    if not isinstance(actual, (bytes, bytearray)) or bytes(actual) != expected_bytes:
         raise ValueError('instruction window mismatch: ' + label)
-    return actual
+    return bytes(actual)
 
 
 def pinned_read(read, va, size):
+    if not _exact_int(va) or not _exact_int(size) or va < 0 or size <= 0:
+        raise ValueError('invalid address or length')
     if not any(start <= va and va + size <= start + len(bytes.fromhex(hx))
                for _, _, start, hx in PINS):
         raise ValueError('operand outside pinned windows')
-    return read(va, size, True)
+    raw = read(va, size, True)
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) != size:
+        raise ValueError('short read inside pinned windows')
+    return bytes(raw)
+
+
+# Width-1 operands whose final byte is a sign-extended [reg+disp8]
+# displacement, not an immediate. Every genuine displacement in this
+# model is a small positive offset, so a negative one is refused rather
+# than credited as a large positive slot.
+_DISP8_PREFIXES = {'488d77', '4c8b70', '488b40', '488d4b'}
 
 
 def operand_value(read, va, prefix, width):
+    if not isinstance(prefix, str):
+        raise ValueError('malformed operand prefix')
     marker = bytes.fromhex(prefix)
-    if width not in (1, 4, 8):
+    if not _exact_int(width) or width not in (1, 4, 8):
         raise ValueError('unsupported operand width')
     raw = pinned_read(read, va, len(marker) + width)
     if raw[:len(marker)] != marker:
         raise ValueError('operand opcode mismatch')
-    return int.from_bytes(raw[len(marker):], 'little')
+    field = raw[len(marker):]
+    if width == 4 or (width == 1 and prefix in _DISP8_PREFIXES):
+        value = int.from_bytes(field, 'little', signed=True)
+        if value < 0:
+            raise ValueError('negative operand displacement')
+        return value
+    return int.from_bytes(field, 'little')
 
 
 def relative_target(read, va, branch=False):
+    if type(branch) is not bool:
+        raise ValueError('malformed transfer form')
     prefix = pinned_read(read, va, 1)[0]
     if prefix == 0x0f:
         raw = pinned_read(read, va, 6)
@@ -383,8 +483,17 @@ def relative_target(read, va, branch=False):
 
 
 def parse_relocations(data, sec_rows, wanted=RELOCATION_EXPECTATIONS):
+    _bytes(data, 'target data')
+    if not isinstance(wanted, dict) or any(
+            not _exact_int(slot) or slot < 0
+            or not isinstance(expectation, (tuple, list)) or len(expectation) != 3
+            or not _exact_int(expectation[0]) or expectation[0] < 0
+            or not _exact_int(expectation[1]) or expectation[1] < 0
+            or not _exact_int(expectation[2])
+            for slot, expectation in wanted.items()):
+        raise ValueError('malformed relocation expectation')
     sec = unique_section(sec_rows, '.rela.dyn', 4)
-    if sec['size'] % 24:
+    if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('truncated relocation table')
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -404,6 +513,10 @@ def parse_relocations(data, sec_rows, wanted=RELOCATION_EXPECTATIONS):
 
 def lsda_sites(data, sec_rows, start, end, lsda):
     """Decode the selected ULEB call-site tables, leaving action types unresolved."""
+    _bytes(data, 'target data')
+    if not _exact_int(start) or not _exact_int(end) or not _exact_int(lsda) \
+            or not 0 <= start < end or lsda < 0:
+        raise ValueError('invalid LSDA range')
     section = unique_section(sec_rows, '.gcc_except_table')
     off, name = file_mapping(sec_rows, lsda, 1)
     limit = section['offset'] + section['size']
@@ -444,17 +557,24 @@ def lsda_sites(data, sec_rows, start, end, lsda):
         action, pos = uleb(data, pos, table_end)
         site_start, site_end = start + begin, start + begin + length
         target = start + landing if landing else None
-        if site_start < prior_end or site_end > end or (target is not None and not start <= target < end):
+        if length <= 0 or site_start < prior_end or site_end > end or (target is not None and not start <= target < end):
             raise ValueError('invalid or overlapping LSDA call-site range')
         sites.append((entry_off, site_start, site_end, target, action))
         prior_end = site_end
+    if pos != table_end:
+        raise ValueError('LSDA call-site table does not end on an entry boundary')
     return sites
 
 
 def symbol_name(data, sec_rows, index):
+    _bytes(data, 'target data')
+    if not _exact_int(index):
+        raise ValueError('invalid dynamic symbol index')
     syms = unique_section(sec_rows, '.dynsym', 11)
     names = unique_section(sec_rows, '.dynstr', 3)
-    if syms['size'] % 24 or not 0 <= index < syms['size'] // 24:
+    if syms['size'] % 24 or not 0 <= index < syms['size'] // 24 \
+            or syms['offset'] + syms['size'] > len(data) \
+            or names['offset'] + names['size'] > len(data):
         raise ValueError('invalid dynamic symbol index')
     name_offset = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]
     if name_offset >= names['size']:
@@ -463,25 +583,31 @@ def symbol_name(data, sec_rows, index):
     end = data.find(b'\0', start, names['offset'] + names['size'])
     if end < 0:
         raise ValueError('unterminated symbol name')
-    return data[start:end].decode('ascii')
+    try:
+        return data[start:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('invalid symbol name encoding') from None
 
 
 def take_pending(word):
-    if not 0 <= word <= MASK64:
-        raise ValueError('word outside unsigned 64-bit range')
+    _word(word, 'pending word')
     return 1 << 63, word != 1 << 63
 
 
 def roll_bucket(word, multiplier, shift, step):
-    if not 0 <= word <= MASK64:
-        raise ValueError('word outside unsigned 64-bit range')
+    _word(word, 'word')
+    _word(multiplier, 'multiplier')
+    if not _exact_int(shift) or not 0 <= shift <= 64:
+        raise ValueError('shift outside the modelled range')
+    if not _exact_int(step) or not 1 <= step <= MASK64:
+        raise ValueError('step outside unsigned 64-bit range')
     previous = word - int(word != 0)
     return ((previous * multiplier) >> (64 + shift)) * step
 
 
 def sink_admission(flag_word, word, previous_bucket, multiplier, shift, step):
-    if not 0 <= flag_word <= MASK64 or not 0 <= previous_bucket <= MASK64:
-        raise ValueError('word outside unsigned 64-bit range')
+    _word(flag_word, 'flag word')
+    _word(previous_bucket, 'previous bucket')
     if flag_word == 1 << 63:
         return 'disabled', None
     bucket = roll_bucket(word, multiplier, shift, step)
@@ -489,7 +615,10 @@ def sink_admission(flag_word, word, previous_bucket, multiplier, shift, step):
 
 
 def buffer_route(capacity, used, length):
-    if not (0 <= used <= capacity <= MASK64 and 0 <= length <= MASK64):
+    _word(capacity, 'capacity')
+    _word(used, 'used')
+    _word(length, 'length')
+    if used > capacity:
         raise ValueError('invalid buffered range')
     return 'copy' if length < capacity - used else 'fallback'
 

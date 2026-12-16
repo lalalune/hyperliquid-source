@@ -318,5 +318,125 @@ class ContextResultEvidenceTests(unittest.TestCase):
                          (ord('{'), ord('}')))
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records are refused, not credited or leaked."""
+
+    ROW = {'name': 'code', 'type': 1, 'flags': 6, 'address': 100, 'offset': 9, 'size': 10}
+    MULTIPLIER = 0x346dc5d63886594b
+
+    def test_section_records_are_read_exactly(self):
+        self.assertEqual(evidence.file_mapping([self.ROW], 100, 10, True), (9, 'code'))
+        for rows, va, size in (
+                ([self.ROW], 100, True),
+                ([dict(self.ROW, address=100.0)], 100, 1),
+                ([dict(self.ROW, offset=-5)], 100, 1),
+                ([{'name': 'x'}], 100, 1),
+                ([dict(self.ROW, flags=6.0)], 100, 1)):
+            with self.subTest(rows=rows, size=size), self.assertRaises(ValueError):
+                evidence.file_mapping(rows, va, size, True)
+        with self.assertRaises(ValueError):
+            evidence.unique_section([dict(self.ROW, type=True)], 'code', 1)
+        with self.assertRaises(ValueError):
+            evidence.unique_section([{'type': 1}], 'code')
+
+    def test_fde_records_are_read_exactly(self):
+        good = [{'start': 10, 'end': 20, 'fde': 100}]
+        header = [{'start': 10, 'fde': 100, 'index': 0}]
+        spec = [('test', 10, 20)]
+        self.assertEqual(len(evidence.selected_fdes(good, header, spec)), 1)
+        for frames, headers, specs in (
+                ([{'start': 10, 'fde': 100}], header, spec),
+                ([{'start': 10, 'end': 20.0, 'fde': 100}], header, spec),
+                ([{'start': 10, 'end': 20, 'fde': 100, 'lsda': 'x'}], header, spec),
+                (good, header, [('test', 10.0, 20)])):
+            with self.subTest(frames=frames, specs=specs), self.assertRaises(ValueError):
+                evidence.selected_fdes(frames, headers, specs)
+
+    def test_short_reads_and_truncated_operands_are_refused(self):
+        with self.assertRaises(ValueError):
+            evidence.relative_target(lambda va, size, executable=False: b'\x0f',
+                                     0x5a8b15e, branch=True)
+        with self.assertRaises(ValueError):
+            evidence.relative_target(lambda va, size, executable=False: b'',
+                                     0x5a8b15e, branch=True)
+        with self.assertRaises(ValueError):
+            evidence.operand_value(lambda va, size, executable=False: bytes.fromhex('ba5004'),
+                                   0x5a6c132, 'ba', 4)
+        with self.assertRaises(ValueError):
+            evidence.operand_value(lambda va, size, executable=False: bytes.fromhex('ba50'),
+                                   0x5a6c132, 'ba', True)
+        with self.assertRaises(ValueError):
+            evidence.rip_lea(lambda va, size, executable=False: b'\x48\x8d\x15\x01', 0x3c1352f)
+        with self.assertRaises(ValueError):
+            evidence.pinned_read(lambda va, size, executable=False: b'', 0x5a6c10a, -1)
+
+    def test_negative_displacements_are_not_credited_as_large_offsets(self):
+        with self.assertRaises(ValueError):
+            evidence.operand_value(
+                lambda va, size, executable=False: bytes.fromhex('488d77f0'),
+                0x5a8b1af, '488d77', 1)
+        with self.assertRaises(ValueError):
+            evidence.operand_value(
+                lambda va, size, executable=False: bytes.fromhex('4c89b424f0ffffff'),
+                0x5a6c10a, '4c89b424', 4)
+        self.assertEqual(evidence.operand_value(
+            lambda va, size, executable=False: bytes.fromhex('488d7710'),
+            0x5a8b1af, '488d77', 1), 0x10)
+
+    def test_relocation_and_symbol_records_are_read_exactly(self):
+        slot = 0x64e72a0
+        wanted = {slot: evidence.RELOCATION_EXPECTATIONS[slot]}
+        row = {'name': '.rela.dyn', 'type': 4, 'flags': 2, 'address': 0, 'offset': 0, 'size': 24}
+        with self.assertRaises(ValueError):
+            evidence.parse_relocations(b'\x00' * 10, [row], wanted)
+        with self.assertRaises(ValueError):
+            evidence.parse_relocations(struct.pack('<QQq', slot, 8, 0x5a8b130), [row], {slot: 8})
+        syms = {'name': '.dynsym', 'type': 11, 'flags': 2, 'address': 0, 'offset': 0, 'size': 48}
+        names = {'name': '.dynstr', 'type': 3, 'flags': 2, 'address': 0, 'offset': 48, 'size': 16}
+        data = (struct.pack('<I', 0) + b'\x00' * 20 + struct.pack('<I', 1) + b'\x00' * 20
+                + b'\x00memcpy\x00' + b'\x00' * 8)
+        self.assertEqual(evidence.symbol_name(data, [syms, names], 1), 'memcpy')
+        for index in (True, 1.0):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                evidence.symbol_name(data, [syms, names], index)
+        with self.assertRaises(ValueError):
+            evidence.symbol_name(b'\x01\x00', [syms, names], 1)
+
+    def test_word_models_reject_bool_and_float_aliasing(self):
+        for word in (True, 1.5, float(1 << 63)):
+            with self.subTest(word=word), self.assertRaises(ValueError):
+                evidence.take_pending(word)
+        self.assertEqual(evidence.take_pending(1), (1 << 63, True))
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(True, self.MULTIPLIER, 11, 10000)
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(10001, self.MULTIPLIER, 11.0, 10000)
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(10001, self.MULTIPLIER, 11, 0)
+        self.assertEqual(evidence.roll_bucket(10001, self.MULTIPLIER, 11, 10000), 10000)
+        with self.assertRaises(ValueError):
+            evidence.sink_admission(0.0, 10001, 0, self.MULTIPLIER, 11, 10000)
+        with self.assertRaises(ValueError):
+            evidence.sink_admission(0, 10001, 9999.5, self.MULTIPLIER, 11, 10000)
+        with self.assertRaises(ValueError):
+            evidence.buffer_route(100, 90.5, 9)
+        with self.assertRaises(ValueError):
+            evidence.buffer_route(True, 0, 0)
+        self.assertEqual(evidence.buffer_route(100, 90, 9), 'copy')
+
+    def test_lsda_ranges_are_read_exactly(self):
+        section = {'name': '.gcc_except_table', 'type': 1, 'flags': 2,
+                   'address': 200, 'offset': 0, 'size': 8}
+        self.assertEqual(evidence.lsda_sites(
+            bytes.fromhex('ffff010401020300'), [section], 100, 110, 200),
+            [(4, 101, 103, 103, 0)])
+        with self.assertRaises(ValueError):
+            evidence.lsda_sites(bytes.fromhex('ffff010401020300'), [section], 100.0, 110, 200)
+        with self.assertRaises(ValueError):
+            evidence.lsda_sites(bytes.fromhex('ffff010401000300'), [section], 100, 110, 200)
+        with self.assertRaises(ValueError):
+            evidence.check_identity('x' * evidence.SIZE)
+
+
 if __name__ == '__main__':
     unittest.main()
