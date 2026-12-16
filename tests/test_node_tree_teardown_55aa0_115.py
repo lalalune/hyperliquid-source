@@ -9,6 +9,7 @@ then its +0x10 chain.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -201,3 +202,22 @@ def test_revisited_nodes_and_extra_slots_refused():
         pass
     else:
         raise AssertionError("non-callable emit did not raise")
+
+
+
+class NodeTreeTeardown55aa0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_tree_teardown_55aa0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._payload(1.5)
+        with self.assertRaises(ValueError):
+            tool.destroy('ab', lambda event: None)
+        events = []
+        tool.destroy(tool.Node(payload='p'), events.append)
+        self.assertEqual([event[0] for event in events], ['release', 'free'])
+        tool._exact_tables()
