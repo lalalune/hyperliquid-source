@@ -9,6 +9,7 @@ PrepareOptions, GetId/Name and the emulated offsets/counters.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -250,3 +251,31 @@ def test_chain_canonicals():
     assert m.CHAIN_CANONICAL[19] == (0x64ECF80, 0x5D4D490)
     assert m.CHAIN_CANONICAL[23] == (0x64ED5F8, 0x5DD41A0)
     assert m.CHAIN_CANONICAL[24] == (0x64ED3E8, 0x5D4B100)
+
+
+
+class SystemclockWrapperVtable115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'systemclock_wrapper_vtable_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.slot_address('ab', True)
+        with self.assertRaises(ValueError):
+            tool.Status(1, 123)
+        with self.assertRaises(ValueError):
+            tool.Clock('ab', 'cd')
+        with self.assertRaises(ValueError):
+            tool.PosixClock(True, 1.5)
+        with self.assertRaises(ValueError):
+            tool.SystemClockWrapper()._get_option(['i', 'd'])
+        with self.assertRaises(ValueError):
+            tool.PosixClock()._sleep(True)
+        with self.assertRaises(ValueError):
+            tool.PosixClock()._is_instance_of(123)
+        self.assertEqual(tool.slot_address({19: (123, 'x')}, 19), 123)
+        self.assertEqual(tool.PosixClock()._is_instance_of('PosixClock'), True)
+        tool._exact_tables()
