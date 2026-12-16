@@ -176,6 +176,55 @@ def test_native_width_exactness():
     assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
 
 
+def test_bit_operands_and_emitted_text_read_exactly():
+    # The +0xd9 operands are single bits: "false"/1/[0] must not
+    # read as a set bit through truthiness, on the arms that read
+    # them; unread arms keep them unread.
+    for bad in ("false", "0", 1, 0, [0], None):
+        try:
+            dispatch_full(0, 0, 1, 1, 0, bad, False)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bit0 %r not refused" % (bad,))
+        try:
+            dispatch_full(0, 0, 21, 1, 0, False, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bit7 %r not refused" % (bad,))
+    # Block A and the +0x28 == 2 arm never read the bits.
+    assert dispatch_full(0, 0, 1, 0, 0, "false", "false")[0] == BLOCK_A
+    assert dispatch_full(0, 0, 21, 1, 2, False, "false")[0] == BLOCK_C
+
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+
+    for args in (("", "opt", b"v", "; "), ("", b"opt", "v", "; "),
+                 ("", "opt", 0, "; "), ("", "opt", LyingStr("v"), "; "),
+                 (b"", "opt", "v", "; "), ("", "opt", "v", b"; ")):
+        try:
+            emit_entry(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("emit_entry %r not refused" % (args,))
+    assert emit_entry("", "opt", "v", "; ") == "opt=v; "
+
+    class EntryDict(dict):
+        pass
+
+    for bad_entries in ("ab", {"a": 1}, [EntryDict(entry())], ["x"]):
+        try:
+            serialize_map(bad_entries)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("entries %r not refused" % (bad_entries,))
+    assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
