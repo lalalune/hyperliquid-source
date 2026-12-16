@@ -25,8 +25,18 @@ def _s32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_record(record):
+    # A record is documented as a plain dict: a dict subclass can
+    # spell flag/value/threshold/link_value differently on each
+    # read than stored, so refuse it like the exact-int fields.
+    if type(record) is not dict:
+        raise ValueError("record must be an exact dict")
+    return record
+
+
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
+    _exact_record(record)
     flag = _exact_int(record["flag"], "flag") & 0xFF
     value = _s32(_exact_int(record["value"], "value"))
     if flag != 0 and value > 0:
@@ -38,6 +48,7 @@ def flag_compare(record):
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
+    _exact_record(record)
     link_value = record["link_value"]
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
