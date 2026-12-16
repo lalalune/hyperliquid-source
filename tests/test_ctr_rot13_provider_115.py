@@ -205,5 +205,36 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(provider.deleting_dtor, wide)
 
 
+
+class TestDoubleDestroyRefused(unittest.TestCase):
+    def test_second_destroy_refused_no_underflow(self):
+        out = [None]
+        provider = create_provider_1_test(out)
+        destroy_provider(provider)
+        self.assertEqual(provider.wrapper.use_count, 0)
+        with self.assertRaises(ValueError):
+            destroy_provider(provider)
+        # No second release/free: count stays 0, trace unchanged.
+        self.assertEqual(provider.wrapper.use_count, 0)
+        self.assertEqual(provider.destroy_trace[-1],
+                         ("free_object", PROVIDER_SIZE))
+
+    def test_release_of_dead_control_refused(self):
+        wrapper, _group = build_rot13_wrapper()
+        ptr = SharedPtr(wrapper.cipher, wrapper)
+        self.assertTrue(ptr.release())
+        with self.assertRaises(ValueError):
+            ptr.release()
+        self.assertEqual(wrapper.use_count, 0)
+
+    def test_malformed_groups_refused_before_release(self):
+        out = [None]
+        provider = create_provider_1_test(out)
+        provider.groups = "Cipher"
+        with self.assertRaises(ValueError):
+            destroy_provider(provider)
+        self.assertFalse(provider.destroyed)
+        self.assertEqual(provider.wrapper.use_count, 1)
+
 if __name__ == "__main__":
     unittest.main()
