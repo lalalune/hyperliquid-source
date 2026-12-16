@@ -9,7 +9,9 @@ repository root:
     python3 tests/test_chain_walk_51ea0_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -197,6 +199,33 @@ def main():
         check("virtual throw disposes temp", events[-1] == tail)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class ChainWalk51ea0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_walk_51ea0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.Node('n', True)
+        with self.assertRaises(ValueError):
+            tool.Node(_S('n'), 1)
+        source = {'field_0x418': 0, 'field_0x420': 0, 'field_0x330': None, 'head': None}
+        with self.assertRaises(ValueError):
+            tool.chain_walk(bytearray(16), source, 0, lambda a, b: None, lambda a, b: None, lambda *a: None, ())
+        events = []
+        outcome = tool.chain_walk(bytearray(16), source, 0, lambda a, b: None, lambda a, b: None, lambda *a: None, events)
+        self.assertEqual(outcome, 'returned')
+        self.assertEqual(len(events), 1)
+
 
 
 if __name__ == "__main__":
