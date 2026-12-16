@@ -198,6 +198,57 @@ def test_fields_must_be_exact_integers():
     assert predicate(obj(flag=1, scores=[1])) == 1
 
 
+def test_subclass_and_container_spellings_are_refused():
+    # An int subclass can override the mask/difference, a float
+    # subclass the score compare, and a dict/bytes scores is not the
+    # double array: none may alias the documented plain shapes.
+    class LyingInt(int):
+        def __and__(self, other):
+            return 0
+
+    class LyingFloat(float):
+        def __ge__(self, other):
+            return True
+
+    for args in ((LyingInt(16), 0, 0), (0, LyingInt(16), 0),
+                 (0, 0, LyingInt(1))):
+        try:
+            need_sum(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int subclass accepted: %r" % (args,))
+    for gate_obj in ({"flag": LyingInt(1), "count": 5},
+                     {"flag": 0, "count": LyingInt(5)}):
+        try:
+            level_gate(gate_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int subclass accepted: %r" % (gate_obj,))
+    bad_objs = (
+        {"needs": {(16, 0, 0): 1, (0, 0, 0): 1}, "flag": 1,
+         "scores": [0.0]},
+        {"needs": [{16: 0, 0: 0, 1: 0}] + [(0, 0, 0)] * 4,
+         "flag": 1, "scores": [0.0]},
+        {"needs": ZERO_NEEDS, "flag": 1, "scores": {0: 2.0}},
+        {"needs": ZERO_NEEDS, "flag": 1, "scores": b"\x02"},
+        {"needs": ZERO_NEEDS, "flag": 1, "scores": [LyingFloat(0.0)]},
+        {"needs": ZERO_NEEDS, "flag": 1, "scores": [LyingInt(0)]},
+    )
+    for bad in bad_objs:
+        try:
+            predicate(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliasing shape accepted: %r" % (bad,))
+    # The documented shapes still answer, tuple ranges included.
+    assert predicate({"needs": tuple(ZERO_NEEDS), "flag": 1,
+                      "scores": [1.0]}) == 1
+    assert predicate(obj(flag=1, scores=[0.5])) == 0
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",
