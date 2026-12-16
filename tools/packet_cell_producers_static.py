@@ -420,9 +420,32 @@ def check_pins(data):
     return records
 
 
+
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
+
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes are read.
+    """
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    for field in ('type', 'flags', 'address', 'offset', 'size'):
+        if type(sec[field]) is not int:
+            raise ValueError(f'{name} {field} is not an exact int')
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
 def rela_entries(data):
-    secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = _exact_section(data, sections(data), '.rela.dyn', 4, 0x2)
+    if dyn['size'] % 24:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -432,8 +455,16 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, add in rows if typ == 8}
+    out = {}
+    for off, rows in rela_entries(data).items():
+        for typ, add in rows:
+            if typ != 8:
+                continue
+            if off in out:
+                raise ValueError(
+                    f'duplicate RELATIVE relocation offset {off:#x}')
+            out[off] = add
+    return out
 
 
 def tables(data):
@@ -554,7 +585,7 @@ _LEA = re.compile(rb'[\x48\x49\x4c\x4d]\x8d[\x05\x0d\x15\x1d'
 
 
 def _text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
@@ -629,6 +660,8 @@ def lea_census(data):
     out = {}
     for m in _LEA.finditer(tb):
         va = base + m.start()
+        if m.end() + 4 > len(tb):
+            continue
         disp = struct.unpack_from('<i', tb, m.end())[0]
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
@@ -650,6 +683,8 @@ def call_census(data):
                'thread_start': OWNERS['thread_start'][0]}
     out = {k: [] for k in targets}
     for m in re.finditer(rb'\xe8', tb):
+        if m.start() + 5 > len(tb):
+            continue
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.start() + 1)[0]
         tgt = va + 5 + disp
