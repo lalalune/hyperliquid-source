@@ -16,6 +16,7 @@ that index. The occupied path never updates the index.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from hash_table_rehash_115 import (  # noqa: E402
@@ -306,6 +307,27 @@ def _run_all():
         fn()
         print("ok", name)
     print("all %d tests passed" % len(fns))
+
+
+
+class HashTableRehash115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_table_rehash_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._allocate_buckets(True)
+        with self.assertRaises(ValueError):
+            tool.Node(True)
+        with self.assertRaises(ValueError):
+            tool.Table('ab', 1, None)
+        with self.assertRaises(ValueError):
+            tool.rehash('ab', 2)
+        self.assertEqual(tool._allocate_buckets(2), [None, None])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
