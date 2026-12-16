@@ -5,7 +5,9 @@ Every expectation is grounded in the 0x5d4dc00..0x5d4dd50
 disassembly in research/work-items/RE-001-chain-reset-dispatch-4dc00-115/main.txt.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -316,6 +318,34 @@ def main():
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
+
+
+
+class ChainResetDispatch4dc00115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'chain_reset_dispatch_4dc00_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _I(int):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.ChainString(0, _I(3), True)
+        with self.assertRaises(ValueError):
+            tool.LookupResult(_I(1), 0)
+        with self.assertRaises(ValueError):
+            tool.run(0, object(), 1, tool.FourthStruct(None), _S('l'), lambda a: None, lambda o: tool.ProduceResult(1), lambda a: None, lambda *a: 0, lambda a: None)
+        self.assertTrue(tool._inline_flag(True))
+        self.assertTrue(tool._inline_flag(1))
+        outcome = tool.run(0, object(), 1, tool.FourthStruct(None), lambda v: None, lambda a: None, lambda o: tool.ProduceResult(1), lambda a: None, lambda *a: 0, lambda a: None)
+        self.assertEqual(outcome[0], 0)
+
 
 
 if __name__ == "__main__":
