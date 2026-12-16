@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -53,6 +54,27 @@ class StorageKeySuffixEvidenceTests(unittest.TestCase):
         lines[2] = lines[2].replace(lines[2].split("\t", 1)[0], lines[1].split("\t", 1)[0], 1)
         with self.assertRaisesRegex(ValueError, "duplicate key-vector case"):
             subject.verify_vectors("\n".join(lines) + "\n")
+
+
+
+class Re011StorageKeySuffix115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're011_storage_key_suffix115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hex_bytes("x", b"ab")
+        with self.assertRaises(ValueError):
+            tool._hex_bytes(123, "ab")
+        with self.assertRaises(ValueError):
+            tool._hex_bytes("x", "abcd", True)
+        with self.assertRaises(ValueError):
+            tool.verify(b"x", [])
+        self.assertEqual(tool._hex_bytes("x", "abcd", 2), b"\xab\xcd")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
