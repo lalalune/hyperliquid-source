@@ -3,6 +3,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -82,6 +83,35 @@ class U32TwinSearchStaticTest(unittest.TestCase):
             self.assertEqual(info['class'], 'flag_only')
             self.assertEqual(info['flag'], site + 5)
             self.assertIsNone(info['triple'])
+
+
+
+class U32TwinSearchStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u32_twin_search_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._sha256('ab')
+        with self.assertRaises(ValueError):
+            tool._slot_reads({}, True)
+        with self.assertRaises(ValueError):
+            tool._check_pins({}, {}, 123)
+        with self.assertRaises(ValueError):
+            tool._check_calls('ab', {}, 'x')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate('ab', '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._slot_reads(
+            {0x1000: ('00', 'mov 0x20(%rsp),%rax')}, 0x20), [0x1000])
+        self.assertEqual(tool.main(['x']), 2)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
