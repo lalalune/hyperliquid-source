@@ -1,3 +1,4 @@
+import os
 """Controls for the node #115 ROCKSDB_XXH64 one-shot function."""
 import hashlib
 import random
@@ -110,6 +111,36 @@ class XXH64OneshotTests(unittest.TestCase):
                 committed = (m.PACKET / name).read_bytes()
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
+
+
+
+class Xxh64Oneshot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'xxh64_oneshot115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.xxh64_model(b'a', True)
+        with self.assertRaises(ValueError):
+            tool.xxh64_model('a', 0)
+        with self.assertRaises(ValueError):
+            tool.XXH64Stream(True)
+        with self.assertRaises(ValueError):
+            tool.XXH64Stream(0).update([97])
+        with self.assertRaises(ValueError):
+            tool.generate_cases(True, 0)
+        with self.assertRaises(ValueError):
+            tool.run_cases(_D())
+        with self.assertRaises(ValueError):
+            tool.authenticate('x')
+        self.assertEqual(tool.xxh64_model(b'abc', 0), 0x44BC2CF5AD770999)
+
 
 
 if __name__ == '__main__':
