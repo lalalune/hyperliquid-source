@@ -818,6 +818,21 @@ fn sub_account_modify_0x366b0d0_enforces_label_guard_and_membership() {
     assert_eq!(modify_sub_account(&mut list, [1; 20], "Gamma"), Ok(TAG_SUCCESS));
     assert_eq!(list[0].label, "Gamma");
     assert_eq!(list[1].label, "Beta");
+
+    // The target's own label is not a duplicate of itself: a case-only
+    // rename and a rename to the identical label both succeed, while
+    // another sub-account's label still rejects as a duplicate.
+    assert_eq!(modify_sub_account(&mut list, [1; 20], "gamma"), Ok(TAG_SUCCESS));
+    assert_eq!(list[0].label, "gamma");
+    assert_eq!(modify_sub_account(&mut list, [1; 20], "gamma"), Ok(TAG_SUCCESS));
+    assert_eq!(list[0].label, "gamma");
+    assert_eq!(
+        modify_sub_account(&mut list, [1; 20], "bEtA")
+            .unwrap_err()
+            .tag(),
+        TAG_ERR_DUPLICATE_LABEL
+    );
+    assert_eq!(list[0].label, "gamma");
 }
 
 #[test]
