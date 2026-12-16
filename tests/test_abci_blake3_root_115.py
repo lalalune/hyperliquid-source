@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-blake3-root"
@@ -32,6 +33,31 @@ class AbciBlake3Root115Tests(unittest.TestCase):
             MOD.run_negative_controls(self.data, self.sections, self.bounds, self.relocs, self.record),
             5,
         )
+
+
+
+class AbciBlake3Root115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-009-node115-abci-blake3-root', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.read_va(_B(b'\x01\x02\x03\x04'), _L([{'address': 0, 'offset': 1, 'size': 4}]), True, 1)
+        with self.assertRaises(ValueError):
+            tool.load_elf(_S('/nonexistent'))
+        self.assertEqual(tool.read_va(b'\x01\x02\x03\x04', [{'address': 0, 'offset': 1, 'size': 4}], 0, 2), b'\x02\x03')
+
 
 
 if __name__ == "__main__":
