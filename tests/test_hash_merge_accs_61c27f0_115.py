@@ -209,5 +209,23 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+def test_exact_acc_and_secret_shapes():
+    for bad_acc in ({i: 999 for i in range(8)}, set(range(8)),
+                    bytes(range(8)), "12345678"):
+        try:
+            merge_accs(bad_acc, CUSTOM_WIN, 0)
+            raise AssertionError("fake acc accepted: %r" % (bad_acc,))
+        except ValueError:
+            pass
+    class FakeSecret(bytes):
+        pass
+    try:
+        merge_accs((0,) * 8, FakeSecret(CUSTOM_WIN), 0)
+        raise AssertionError("bytes-subclass secret accepted")
+    except ValueError:
+        pass
+    assert merge_accs([0] * 8, CUSTOM_WIN, 0) == \
+        merge_accs((0,) * 8, CUSTOM_WIN, 0)
+
 if __name__ == "__main__":
     main()
