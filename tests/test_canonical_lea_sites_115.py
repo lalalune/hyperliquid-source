@@ -10,7 +10,9 @@ behavior, the site gates, and the vtable slot tables from
 the RELATIVE records.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -276,6 +278,31 @@ def main():
           resolver_fast_path({"cb8": 0xFFFFFFFFFFFFFFFF}), False)
 
     print("%d checks, 0 failed" % len(CHECKS))
+
+
+
+class CanonicalLeaSites115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'canonical_lea_sites_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.scaled_add(True)
+        with self.assertRaises(ValueError):
+            tool.site_a_sum('ab')
+        with self.assertRaises(ValueError):
+            tool.walk_dispatch({}, 0, 123)
+        with self.assertRaises(ValueError):
+            tool.entry_install(True, {}, 5, 6)
+        with self.assertRaises(ValueError):
+            tool.site_b_first_use(True, 10, 4)
+        self.assertEqual(tool.scaled_add(2 ** 40), 1099511)
+        self.assertEqual(tool.site_a_sum([1, 2]), 3)
+        self.assertEqual(tool.site_b_first_use(0, 10, 4), ('continue', 8))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
