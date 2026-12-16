@@ -158,31 +158,107 @@ def _slot_call(data, site, slot, label):
     require(site + 6 + disp == slot, f'{label} slot changed')
 
 
+def _section(data, rows, name):
+    # A duplicated section name must not decide (first-wins in a
+    # next() scan) which bytes a census reads.
+    matches = [s for s in rows if s['name'] == name]
+    require(len(matches) == 1,
+            f'duplicate or missing section: {name}')
+    return matches[0]
+
+
+def _entry_sizes(data, rows):
+    require(len(data) >= 64, 'malformed ELF header')
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    shentsize, shnum = struct.unpack_from('<HH', data, 58)
+    require(shentsize >= 64 and shnum == len(rows)
+            and shoff + shentsize * shnum <= len(data),
+            'malformed ELF section table')
+    return [struct.unpack_from('<Q', data, shoff + i * shentsize + 56)[0]
+            for i in range(shnum)]
+
+
+def _relocation_tables(data, rows):
+    # Only the alloc dynamic relocation tables the loader applies
+    # (.rela.dyn/.rela.plt/.rel.dyn/.rel.plt); non-alloc debug
+    # tables such as .rela.debug_info are section-relative and
+    # never applied.  A duplicated relocation-section name
+    # (including a non-relocation shadow reusing the name) must
+    # not decide which table is read.
+    tables = [s for s in rows if s['type'] in (4, 9)
+              and s['flags'] & 2  # SHF_ALLOC
+              and s['name'] in ('.rela.dyn', '.rela.plt',
+                                '.rel.dyn', '.rel.plt')]
+    entry_sizes = _entry_sizes(data, rows) if tables else []
+    for section in tables:
+        require(sum(s['name'] == section['name'] for s in rows) == 1,
+                f"duplicate relocation section: {section['name']}")
+        entry = 24 if section['type'] == 4 else 16
+        require(entry_sizes[rows.index(section)] == entry
+                and section['size'] % entry == 0
+                and 0 <= section['offset']
+                and section['offset'] + section['size'] <= len(data),
+                f"malformed relocation section: {section['name']}")
+    return tables
+
+
 def _relocations(data):
-    s = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
-    if s is None:
-        raise ValueError('missing.rela.dyn section')
-    if s['size'] % 24 != 0:
-        raise ValueError('truncated.rela.dyn section')
     out = {}
-    for off in range(s['offset'], s['offset'] + s['size'], 24):
-        offset, info, addend = struct.unpack_from('<QQq', data, off)
-        out[offset] = {'type': info & 0xffffffff,
-                       'symbol': info >> 32, 'addend': addend}
+    seen_offsets = set()
+    for section in _relocation_tables(data, sections(data)):
+        blob = data[section['offset']:section['offset'] + section['size']]
+        if section['type'] == 9:  # SHT_REL: no addend field
+            for cursor in range(0, len(blob), 16):
+                offset, info = struct.unpack_from('<QQ', blob, cursor)
+                require(info & 0xffffffff != 8,
+                        'RELATIVE relocation in an SHT_REL table '
+                        'carries an implicit addend this reader '
+                        'cannot verify')
+                require(offset not in seen_offsets,
+                        f'duplicate relocation for slot: {offset:#x}')
+                seen_offsets.add(offset)
+            continue
+        for cursor in range(0, len(blob), 24):
+            offset, info, addend = struct.unpack_from(
+                '<QQq', blob, cursor)
+            kind = info & 0xffffffff
+            require(kind != 8 or info >> 32 == 0,
+                    'RELATIVE relocation carries a symbol index')
+            require(offset not in seen_offsets,
+                    f'duplicate relocation for slot: {offset:#x}')
+            seen_offsets.add(offset)
+            if kind == 8:  # R_X86_64_RELATIVE
+                require(addend >= 0,
+                        'RELATIVE relocation has a negative addend')
+            out[offset] = {'type': kind, 'symbol': info >> 32,
+                           'addend': addend}
     return out
 
 
 def _dynsym_name(data, index):
-    ds = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
-    if ds is None:
-        raise ValueError('missing.dynsym section')
-    dstr = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
-    if dstr is None:
-        raise ValueError('missing.dynstr section')
+    rows = sections(data)
+    ds = _section(data, rows, '.dynsym')
+    dstr = _section(data, rows, '.dynstr')
+    entry_sizes = _entry_sizes(data, rows)
+    require(ds['type'] == 11
+            and entry_sizes[rows.index(ds)] == 24
+            and ds['size'] % 24 == 0
+            and 0 <= ds['offset']
+            and ds['offset'] + ds['size'] <= len(data)
+            and dstr['type'] == 3
+            and 0 <= dstr['offset']
+            and dstr['offset'] + dstr['size'] <= len(data),
+            'malformed .dynsym/.dynstr section')
+    require(0 <= index < ds['size'] // 24,
+            f'dynamic symbol index out of range: {index}')
     name_off = struct.unpack_from('<I', data, ds['offset'] + index * 24)[0]
+    require(name_off < dstr['size'],
+            'dynamic symbol name offset out of range')
     start = dstr['offset'] + name_off
+    end = data.find(b'\0', start, dstr['offset'] + dstr['size'])
+    require(end != -1, 'unterminated dynamic symbol name')
     try:
-        return data[start:data.index(b'\0', start)].decode()
+        return data[start:end].decode()
     except UnicodeDecodeError:
         raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
