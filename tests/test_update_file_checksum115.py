@@ -111,3 +111,23 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def test_inputs_read_exactly():
+    import pytest
+    for bad_len in (True, 1.0, -1, "8", None):
+        with pytest.raises(ValueError):
+            tool.update(GEN_WRITER, {"ptr": "buf", "len": bad_len})
+    with pytest.raises(ValueError):
+        tool.update({"checksum_generator": {"name": 7}},
+                    {"ptr": "buf", "len": 1})
+    with pytest.raises(ValueError):
+        tool.update(GEN_WRITER, {"ptr": b"buf", "len": 1})
+    with pytest.raises(ValueError):
+        tool.run_case({"generator": 7, "data_ptr": "buf", "data_len": 1})
+    with pytest.raises(ValueError):
+        tool.invariant_value(b"body_sha256")
+    # wider exact ints still truncate to the native size_t width
+    assert tool.update(GEN_WRITER, {"ptr": "buf",
+                                    "len": 0x1FFFFFFFFFFFFFFFF}
+                       )["update_call"]["n"] == 0xFFFFFFFFFFFFFFFF
