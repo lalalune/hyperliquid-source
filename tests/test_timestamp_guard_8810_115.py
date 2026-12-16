@@ -8,7 +8,9 @@ input guards. Run from the repository root:
     python3 tests/test_timestamp_guard_8810_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -197,6 +199,34 @@ def main():
           Status(0x104, 0x100, None) == Status(4, 0, None))
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+class TimestampGuard8810115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'timestamp_guard_8810_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._is_null_pointer(None, 123)
+        with self.assertRaises(ValueError):
+            tool.build_status(123, "")
+        with self.assertRaises(ValueError):
+            tool.build_status("a", type("S", (str,), {})("b"))
+        with self.assertRaises(ValueError):
+            tool.Status(0, 0, 123)
+        with self.assertRaises(ValueError):
+            tool.timestamp_guard(None, object(), "x", lambda o: "cf", [])
+        with self.assertRaises(ValueError):
+            tool.timestamp_guard(None, object(), lambda o: {"field_0x28": None}, lambda o: "cf", ())
+        result = tool.timestamp_guard(None, object(), lambda o: {"field_0x28": 1}, lambda o: "cf", [])
+        self.assertEqual(result.msg, "cannot call this method on column family cf that enables timestamp")
+        result = tool.timestamp_guard([], object(), lambda o: {"field_0x28": None}, lambda o: "cf", [])
+        self.assertEqual(result.code, 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
