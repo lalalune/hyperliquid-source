@@ -137,6 +137,24 @@ class LoopTests(unittest.TestCase):
             subject.indexed_call_loop(
                 {}, "a", "b", "c", 0, recorder([]))
 
+    def test_exact_obj_and_callable_callee(self):
+        for bad_obj in ("count", ["count"], None, 3):
+            with self.assertRaises(ValueError):
+                subject.indexed_call_loop(
+                    bad_obj, "a", "b", "c", 0, recorder([]))
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 2}, "a", "b", "c", 0, None)
+        # No-call arm never reads the callee.
+        self.assertIsNone(subject.indexed_call_loop(
+            {"count": 0}, "a", "b", "c", 0, None))
+        # A callee deleting count refuses on the re-read, ValueError.
+        def deleter(obj, *args):
+            obj.pop("count", None)
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 3}, "a", "b", "c", 0, deleter)
+
     def test_packet_checks(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
