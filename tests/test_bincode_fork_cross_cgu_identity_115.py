@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -51,6 +52,34 @@ class TestBincodeForkCrossCguIdentity115(unittest.TestCase):
             text=True,
             check=True,
         )
+
+
+
+class BincodeForkCrossCguIdentity115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-005-node115-bincode-fork-cross-cgu-identity', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._parse_int(True)
+        with self.assertRaises(ValueError):
+            tool._parse_int(_S('0x10'))
+        with self.assertRaises(ValueError):
+            tool._is_first_party_bincode_symbol(_S('bincode_fork'))
+        with self.assertRaises(ValueError):
+            tool.check_no_overlaps(_L([]))
+        self.assertEqual(tool._parse_int('0x10'), 16)
+        self.assertTrue(tool._is_first_party_bincode_symbol('bincode_fork'))
+
 
 
 if __name__ == "__main__":
