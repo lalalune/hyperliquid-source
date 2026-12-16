@@ -12,6 +12,7 @@ import math
 import os
 import random
 import sys
+import unittest
 
 import pytest
 
@@ -474,3 +475,31 @@ def test_dump_allocator_callback_receives_total():
     buf = idx.dump()
     assert seen == [len(buf)]
     assert len(buf) == 1 + 1 + 4 + 9
+
+
+
+class PlainTableIndex115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'plain_table_index_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._u64(True)
+        with self.assertRaises(ValueError):
+            tool.rocksdb_hash(b"ab", True)
+        with self.assertRaises(ValueError):
+            tool.hex_encode(b"ab", True)
+        with self.assertRaises(ValueError):
+            tool.Histogram("ab")
+        with self.assertRaises(ValueError):
+            tool.PlainTableIndex([1, 10], ratio=True)
+        with self.assertRaises(ValueError):
+            tool.PlainTableIndex([1, 10]).serialize([None], "ab")
+        self.assertEqual(tool.rocksdb_hash(b"", 397), 397)
+        self.assertEqual(tool.hex_encode(b"\xab", 1), b"AB")
+        self.assertEqual(tool.varint_encode(300), b"\xac\x02")
+        self.assertEqual(tool.bucket_index(5, [1, 10]), 1)
+        tool._exact_tables()
