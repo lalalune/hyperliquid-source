@@ -516,6 +516,16 @@ fn liquidation_backstop_allocation_0x44dcf80_and_adl_classification_match_rules(
         LiquidationAction::AdlDeficit { deficit_usd: 250 }
     );
     assert_eq!(classify_liquidation(500, 500, 333), LiquidationAction::Healthy);
+    // Equity at or above maintenance is healthy even when the backstop
+    // margin handed in sits above maintenance; below maintenance the
+    // backstop band still decides first.
+    assert_eq!(classify_liquidation(550, 500, 600), LiquidationAction::Healthy);
+    assert_eq!(
+        classify_liquidation(450, 500, 600),
+        LiquidationAction::BackstopLiquidate {
+            shortfall_to_backstop: 150
+        }
+    );
 }
 
 #[test]
