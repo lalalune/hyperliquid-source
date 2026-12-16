@@ -6,7 +6,9 @@ import json
 import re
 import struct
 import subprocess
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -264,3 +266,31 @@ def test_records_match():
     assert records["direct_calls"]["Name"] == []
     assert records["tail_jumps"]["Factory"] == ["0x61beac4"]
     assert records["vtable_slots"]["Name"][0]["offset"] == "0x70"
+
+
+
+class U64tsNameFactory115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'u64ts_name_factory115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.assemble_stream('ab')
+        with self.assertRaises(ValueError):
+            tool.assemble_stream([b'a', 'b'])
+        with self.assertRaises(ValueError):
+            tool.assemble_stream_model('ab')
+        with self.assertRaises(ValueError):
+            tool.Factory(123)
+        with self.assertRaises(ValueError):
+            tool.read_binary(123)
+        with self.assertRaises(ValueError):
+            tool.find_e8_callers('x', True)
+        self.assertEqual(tool.k_class_name_internal(),
+                         b'leveldb.BytewiseComparator.u64ts')
+        self.assertEqual(tool.Factory(b't')(), (b't', True))
+        self.assertEqual(tool.assemble_stream([b'a', b'b']), b'ab')
+        tool._exact_tables()
