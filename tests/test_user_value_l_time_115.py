@@ -1,5 +1,6 @@
 """Node #115 per-user value field l. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -80,6 +81,31 @@ class UserValueLTimeTests(unittest.TestCase):
 
     def test_text_length_rejected(self):
         self._rejects(self._patch(self.data, 0x1560963, b'\x1f'), 'length 0x20')
+
+
+
+class UserValueLTime115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'user_value_l_time_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render([1])
+        with self.assertRaises(ValueError):
+            tool.read_va(b'x', True, 1)
+        with self.assertRaises(ValueError):
+            tool.rel_target(b'x', 0, True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 456)
+        with self.assertRaises(ValueError):
+            tool.bind('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
