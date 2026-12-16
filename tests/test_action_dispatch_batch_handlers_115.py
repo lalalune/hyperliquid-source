@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-010-node115-batch-handlers"
@@ -92,3 +93,28 @@ class BatchHandlers(unittest.TestCase):
                 h.verify_sets(keys, source)
         with self.assertRaisesRegex(ValueError, "two caller sets"):
             h.verify_sets(self.keys + [bytes(20)], source)
+
+
+
+class ActionDispatchBatchHandlers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-batch-handlers', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.expected(True)
+        with self.assertRaises(ValueError):
+            tool.verify_sets(_L([]), _S('x'))
+        with self.assertRaises(ValueError):
+            tool.compile_handlers(_S('/nonexistent'))
+        self.assertEqual(len(tool.expected(3)), 16)
+
