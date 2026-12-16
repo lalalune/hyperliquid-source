@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -156,6 +157,38 @@ class EntryTagConsumersTests(unittest.TestCase):
     def test_packet_records_match(self):
         committed = json.loads((PACKET / 'records.json').read_text())
         self.assertEqual(committed, self.report)
+
+
+
+class EntryTagConsumersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'entry_tag_consumers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._pins(b'x', _D(), 'r')
+        with self.assertRaises(ValueError):
+            tool._slot_calls(b'x', _D(), 'r')
+        with self.assertRaises(ValueError):
+            tool._pin(b'ab', 0, _B(b'a'), 'x')
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        with self.assertRaises(ValueError):
+            tool.direct_call_census(b'x', _L([1]))
+
 
 
 if __name__ == '__main__':
