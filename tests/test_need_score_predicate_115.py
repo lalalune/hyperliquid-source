@@ -7,6 +7,7 @@ import json
 import math
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from need_score_predicate_115 import (  # noqa: E402
@@ -208,6 +209,34 @@ def test_packet_files_present():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["windows"]["predicate"]["start"] == "0x5dbd6d0"
     assert records["windows"]["gate"]["start"] == "0x5f6b720"
+
+
+
+class NeedScorePredicate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'need_score_predicate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _I(int):
+            pass
+        with self.assertRaises(ValueError):
+            tool._s64(True)
+        with self.assertRaises(ValueError):
+            tool._s32(True)
+        with self.assertRaises(ValueError):
+            tool._exact(123, 1)
+        with self.assertRaises(ValueError):
+            tool.need_sum(_I(16), 0, 0)
+        with self.assertRaises(ValueError):
+            tool.level_gate([])
+        with self.assertRaises(ValueError):
+            tool.predicate([])
+        self.assertEqual(tool.need_sum(48, 0, 0), 3)
+        self.assertEqual(tool.predicate({"needs": [(0, 0, 0)] * 5, "flag": 1, "count": 0, "scores": [1.0]}), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
