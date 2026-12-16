@@ -8,7 +8,9 @@ on the deleter, and the no-write-back property (the holder fields
 keep their objects).
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -129,3 +131,27 @@ def test_bool_count_half_is_rejected():
         except ValueError:
             continue
         raise AssertionError("bool count half was accepted")
+
+
+
+class ThreeRelease55830115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'three_release_55830_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._dword(123, 5)
+        with self.assertRaises(ValueError):
+            tool._dword("low", type("I", (int,), {})(5))
+        with self.assertRaises(ValueError):
+            tool.release([], [])
+        with self.assertRaises(ValueError):
+            tool.teardown([])
+        with self.assertRaises(ValueError):
+            tool.teardown(type("D", (dict,), {})({"+0x28": None, "+0x18": None, "+0x08": None}))
+        events = tool.teardown({"+0x28": tool.RefCounted("a", 1, 1), "+0x18": None, "+0x08": tool.RefCounted("b", 2, 1)})
+        self.assertEqual(events, [("destructor", "a"), ("deleter", "a")])
+        tool._exact_tables()
