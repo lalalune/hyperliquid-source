@@ -249,3 +249,15 @@ class RingSpanTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RingSpanShapeTests(unittest.TestCase):
+    def test_non_sequence_words_refused(self):
+        # Words are four unsigned qwords: operands that merely iterate
+        # as integers (bytes, dict keys) are not word sequences, and a
+        # missing operand must fail closed with ValueError.
+        for bad in (b'\x08\x01\x02\x03', {8: 0, 4096: 0, 2: 0, 3: 0}, None, 8):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                bind.model(bad)
+        self.assertEqual(bind.model((8, 4096, 2, 3)),
+                         [2, 4192, 4336, 4096, 4096, 0, 4336, 4096, 0])

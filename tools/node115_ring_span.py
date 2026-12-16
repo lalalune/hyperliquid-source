@@ -292,6 +292,7 @@ def validate_body(body):
 
 def model(words, params=None):
     """Independent raw-word equation, not a native object API or CPU emulator."""
+    require(isinstance(words, (tuple, list)), 'expected four unsigned qwords')
     require(len(words) == 4 and all(type(w) is int and 0 <= w <= MASK for w in words),
             'expected four unsigned qwords')
     p = params or {'sentinel': 1 << 63, 'stride': 48, 'ring_tag': 2, 'zero_word': 0}
