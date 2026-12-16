@@ -11,14 +11,14 @@ def elf(sections):
         if name not in offsets:
             offsets[name]=len(names); names+=name.encode()+b'\0'
     shstr=len(names); names+=b'.shstrtab\0'
-    body=bytearray(b'\x7fELF\x02\x01'+b'\0'*58); rows=[(0,0,0,0,0)]; addrs={}
+    body=bytearray(b'\x7fELF\x02\x01'+b'\0'*58); rows=[(0,0,0,0,0,'')]; addrs={}
     for name,typ,payload in sections:
         off=len(body); body+=payload; addrs.setdefault(name,0x1000+off)
-        rows.append((offsets[name],typ,0x1000+off,off,len(payload)))
-    soff=len(body); body+=names; rows.append((shstr,3,0,soff,len(names)))
+        rows.append((offsets[name],typ,0x1000+off,off,len(payload),name))
+    soff=len(body); body+=names; rows.append((shstr,3,0,soff,len(names),'.shstrtab'))
     shoff=len(body)
-    for no,typ,addr,off,size in rows:
-        body+=struct.pack('<IIQQQQIIQQ',no,typ,0,addr,off,size,0,0,1,0)
+    for no,typ,addr,off,size,sname in rows:
+        body+=struct.pack('<IIQQQQIIQQ',no,typ,0 if sname.startswith(('.rela.debug','.rel.debug')) else 2 if typ in (4,9) else 6 if typ==1 else 0,addr,off,size,0,0,1,24 if typ==4 else 16 if typ==9 else 24 if typ==11 else 0)
     struct.pack_into('<Q',body,40,shoff); struct.pack_into('<HHH',body,58,64,len(rows),len(rows)-1)
     return bytes(body),addrs
 
@@ -103,4 +103,14 @@ class RelDuplicateSlotTest(unittest.TestCase):
     def test_rel_first_collision_with_rela_is_refused(self):
         data,_=elf([TEXT,('.rel.plt',9,rel((0x2000,7))),RELA])
         with self.assertRaises(ValueError): relocs(data)
+class DynamicRelocationTableTest(unittest.TestCase):
+    def test_nonalloc_debug_rela_is_ignored(self):
+        data,_=elf([TEXT,RELA,('.rela.debug_info',4,rela((0x2000,8,0x3000)))])
+        self.assertEqual(relocs(data),{0x2000:(8,0,0x3000)})
+    def test_wrong_declared_entry_size_is_refused(self):
+        data=bytearray(elf([TEXT,RELA])[0])
+        shoff=struct.unpack_from('<Q',data,40)[0]
+        struct.pack_into('<Q',data,shoff+2*64+56,32)
+        with self.assertRaises(ValueError): relocs(bytes(data))
+
 if __name__=='__main__': unittest.main()
