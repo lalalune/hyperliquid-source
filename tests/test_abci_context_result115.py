@@ -1,3 +1,4 @@
+import os
 # SPDX-License-Identifier: MIT
 """Negative and boundary controls for the selected node 115 state handoff."""
 
@@ -316,6 +317,31 @@ class ContextResultEvidenceTests(unittest.TestCase):
         self.assertEqual(self.arithmetic['record_newline_byte'], 10)
         self.assertEqual((self.arithmetic['serializer_open_byte'], self.arithmetic['serializer_close_byte']),
                          (ord('{'), ord('}')))
+
+
+
+class AbciContextResult115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'abci_context_result115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check_identity('ab')
+        with self.assertRaises(ValueError):
+            tool.take_pending(True)
+        with self.assertRaises(ValueError):
+            tool.buffer_route(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.tsv_text(123, [])
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.take_pending(3), (9223372036854775808, True))
+        self.assertEqual(tool.buffer_route(10, 2, 3), 'copy')
+        self.assertEqual(tool.tsv_text(['a'], [['b']]), 'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
