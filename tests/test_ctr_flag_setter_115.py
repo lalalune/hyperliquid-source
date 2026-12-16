@@ -1,4 +1,5 @@
 """Node #115 ctr flag setter 0x55817e0 and its call site. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,27 @@ class CtrFlagSetterTests(unittest.TestCase):
     def test_location_line_rejected(self):
         # impl_ntl.rs:70 -> 71
         self._rejects(self._patch(0x64a9918 + 16, b'\x47'))
+
+
+
+class CtrFlagSetter115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ctr_flag_setter_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        with self.assertRaises(ValueError):
+            tool.location('ab', {}, 0)
+        with self.assertRaises(ValueError):
+            tool.bind(b'\x00' * 10, 'ab')
+        self.assertEqual(tool.render({'x': 1}), b'{\n  "x": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
