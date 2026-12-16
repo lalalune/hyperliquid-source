@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -176,6 +177,37 @@ class BuilderWrapperIdentitiesStaticTest(unittest.TestCase):
         data = self.mutated(0x1419318, 3, 0x00)
         with self.assertRaises(ValueError):
             run_pins(data, 'entry_start')
+
+
+
+class BuilderWrapperIdentitiesStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'builder_wrapper_identities_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        class _D(dict):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.pin(_BA(b'ab'), 0, b'a', 'x')
+        with self.assertRaises(ValueError):
+            tool.relative_at(_D({}), 0)
+        with self.assertRaises(ValueError):
+            tool.generate(_S('/nonexistent'), '/tmp/x')
+        self.assertIsNone(tool.require(True, 'x'))
+        self.assertIsNone(tool.pin(b'ab', 0, b'a', 'x'))
+        self.assertIsNone(tool.relative_at({}, 0))
+
 
 
 if __name__ == '__main__':
