@@ -60,6 +60,23 @@ COLUMN_KEYS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 MAXLEN = 2000
 
 
+def _exact_str(text, name):
+    if type(text) is not str:
+        raise ValueError("%s must be an exact str" % name)
+    return text
+
+
+def _exact_second(second):
+    if second is None:
+        return SECOND
+    if type(second) is not dict:
+        raise ValueError("second must be an exact dict")
+    for key in COLUMN_KEYS:
+        if key in second:
+            _exact_str(second[key], "second[%d]" % key)
+    return second
+
+
 def _c_string(text):
     """The part of `text` a C ``%s`` conversion reads: up to the NUL.
 
@@ -94,8 +111,8 @@ def _snprintf(buf, offset, maxlen, text):
 
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
-    names = second if second is not None else SECOND
-    cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
+    names = _exact_second(second)
+    cols = [_c_string(_exact_str(label, "label"))] + [_c_string(names[k]) for k in COLUMN_KEYS]
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
     return ROW_FMT % tuple(cols)
@@ -112,7 +129,9 @@ def format_header(name, label, second=None):
     Raises MissingKeyError when a looked-up pair-map key is absent,
     mirroring the binary's map::at throw.
     """
-    names = second if second is not None else SECOND
+    names = _exact_second(second)
+    _exact_str(name, "name")
+    _exact_str(label, "label")
     for key in COLUMN_KEYS:
         if key not in names:
             raise MissingKeyError(key)
