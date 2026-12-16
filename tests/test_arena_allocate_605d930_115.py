@@ -6,6 +6,7 @@ runner below) — pytest is not installed on the author's VM.
 
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -180,6 +181,26 @@ def _run():
             print("FAIL", fn.__name__, exc)
     print("%d passed, %d failed" % (len(fns) - failed, failed))
     return 1 if failed else 0
+
+
+
+class ArenaAllocate605d930115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'arena_allocate_605d930_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.arena_allocate(123, 1, lambda s, z: 0)
+        with self.assertRaises(ValueError):
+            tool.arena_allocate(tool.Arena(end=0x5000, remaining=0x800), 0x100, True)
+        with self.assertRaises(ValueError):
+            tool._exact_qword(5, 123)
+        self.assertEqual(tool.arena_allocate(tool.Arena(end=0x5000, remaining=0x800), 0x100, 123), 0x4F00)
+
 
 
 if __name__ == "__main__":
