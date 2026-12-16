@@ -235,5 +235,40 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
         self.assertFalse(output.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import field1_5_caller_args_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0x1000, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0x1000, 1.0),
+                     lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.relocations('x'),
+                     lambda: m.dynsym_name(b'x', True),
+                     lambda: m.pin(LyingBytes(b'\x90'), 0, b'\x90', 'x'),
+                     lambda: m.pin(b'\x90', True, b'\x90', 'x'),
+                     lambda: m.pin(b'\x90', 0, LyingBytes(b'\x90'), 'x'),
+                     lambda: m.pin(b'\x90', 0, b'\x90', AliasStr('x')),
+                     lambda: m.call_target(b'\xe8\x01\x00\x00\x00', True, 0x1000),
+                     lambda: m.call_target(b'\xe8\x01\x00\x00\x00', 0, 1.0),
+                     lambda: m.twin_semantics(b'x', AliasStr('twin_a'), 0, 0, 0, 0),
+                     lambda: m.twin_semantics(b'x', 'twin_a', True, 0, 0, 0),
+                     lambda: m.bulk_a_semantics(LyingBytes(b'x')),
+                     lambda: m.access_inventory(AliasStr('twin_a'), ''),
+                     lambda: m.access_inventory('twin_a', AliasStr('')),
+                     lambda: m.census('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate(1, 'y'),
+                     lambda: m.generate('x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.require(True, 'ok')
+        m.pin(b'\x90\xc3', 1, b'\xc3', 'ret')
+        self.assertEqual(m.call_target(b'\xe8\x01\x00\x00\x00', 0, 0x1000), 0x1006)
+        self.assertEqual(m.access_inventory('twin_a', ''), {'reads': [], 'stores': []})
+
+
 if __name__ == '__main__':
     unittest.main()
