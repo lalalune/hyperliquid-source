@@ -13,7 +13,9 @@ callers hand it: the with-seed caller's custom secret
 default secret at 0x97df00 + 11, read out of the binary.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -207,6 +209,33 @@ def main():
           "wide accumulator wraps at qword width")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class HashMergeAccs61c27f0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'hash_merge_accs_61c27f0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _L(list):
+            pass
+        class _BA(bytearray):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool._fold64(True, 1)
+        with self.assertRaises(ValueError):
+            tool.merge_accs(_L([0] * 8), bytes(64), 0)
+        with self.assertRaises(ValueError):
+            tool.merge_accs([0] * 8, _BA(bytes(64)), 0)
+        self.assertEqual(tool._fold64(3, 5), 15)
+        self.assertEqual(tool.merge_accs([0] * 8, bytes(64), 0), 0)
+        self.assertEqual(tool.merge_accs((0,) * 8, bytearray(64), 0), 0)
+
 
 
 if __name__ == "__main__":
