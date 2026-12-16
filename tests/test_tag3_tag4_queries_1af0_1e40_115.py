@@ -14,7 +14,9 @@ and payload, and the zero-out path.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -366,6 +368,34 @@ def test_build_and_frame_reject_bool_fields():
             pass
         else:
             raise AssertionError("bool field accepted")
+
+
+
+class Tag3Tag4Queries1af01e40115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'tag3_tag4_queries_1af0_1e40_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123)
+        with self.assertRaises(ValueError):
+            tool.check_append_room(True, True)
+        with self.assertRaises(ValueError):
+            tool.build_message_tag3('ab')
+        with self.assertRaises(ValueError):
+            tool.build_message_tag3(('ab', 2))
+        with self.assertRaises(ValueError):
+            tool.frame(1, 3, 'ab')
+        with self.assertRaises(ValueError):
+            tool.pick_handler('ab')
+        with self.assertRaises(ValueError):
+            tool.Obj('ab', True, 1.5, 'x', 123, 456)
+        self.assertEqual(tool.set_bit(0, 1), (2, 1))
+        self.assertEqual(tool.build_message_tag3((b'ab', 2))[-2:], b'ab')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
