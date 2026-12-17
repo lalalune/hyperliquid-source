@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RE-001: replay the #115 entropy-provider rows through src/node115-entropy-provider.
 
-1. Re-derive the 53 target rows from the pinned ELF by running the emulation
+1. Re-derive the 61 target rows from the pinned ELF by running the emulation
    packet's verify.py (it interprets 0x17718f0..0x1771bdc with hooked imports
    and fails on any drift from its vectors.tsv).
    It also runs RE-001-node115-rng-reseed-emulation/verify.py, which
@@ -87,6 +87,21 @@ MUTANTS = {
     'probe-result-i32': (
         'if os.getrandom(&mut []) >= 0 {', 'if os.getrandom(&mut []) as i32 >= 0 {',
         'the probe tests only the low 32 bits of the result'),
+    'probe-eagain-unavailable': (
+        '(errno != ENOSYS && errno != EPERM)', '(errno != ENOSYS && errno != EPERM && errno != EAGAIN)',
+        'probe caches 0 after errno 11'),
+    'probe-retries-eintr': (
+        '    if os.getrandom(&mut []) >= 0 {\n        return 1;\n    }\n    let errno = os.errno();',
+        '    let mut errno = EINTR as i32;\n    while errno == EINTR as i32 {\n'
+        '        if os.getrandom(&mut []) >= 0 {\n            return 1;\n        }\n        errno = os.errno();\n    }',
+        'the probe retries errno 4 like the fill loops'),
+    'cached-fd-overrides-getrandom': (
+        'if caches.has_getrandom != 0 {', 'if caches.has_getrandom != 0 && caches.fd == UNINIT {',
+        'a cached descriptor selects the device path although getrandom is available'),
+    'open-retries-eagain': (
+        'if status != EINTR {\n            return Err(status);',
+        'if status != EINTR && status != 11 {\n            return Err(status);',
+        'both open loops retry errno 11 as well as 4'),
     'adapter-nonzero-status-seed': (
         '_ => EntropyOutcome::Unavailable,', '_ => EntropyOutcome::Seed(seed),',
         'the adapter returns the buffer whatever the status'),
@@ -170,7 +185,7 @@ def main():
     reseed_rows = [line for line in RESEED_ROWS.read_text().splitlines() if not line.startswith('#')]
     need(len(reseed_rows) == 127, 'reseed row count')
     rows = VECTORS.read_text().splitlines()[1:]
-    need(len(rows) == emulated['cases'] == 53, 'row count')
+    need(len(rows) == emulated['cases'] == 61, 'row count')
     rustc = run(['rustc', TOOLCHAIN, '-vV'], ROOT).stdout
     result = {
         'target_sha256': SHA256,

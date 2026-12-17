@@ -200,6 +200,8 @@ def cases():
     add('g-split-overcount', 1, u, {'syscall': [31, 2]})
     add('g-cache-2', 2, u, {'syscall': [32]})
     add('g-len0', 1, u, {}, length=0)
+    # A cached descriptor does not take precedence over a nonzero availability word.
+    add('g-fd-cached', 1, 7, {'syscall': [32]})
     # Results outside the i32 range: both loops test all 64 bits of RAX.
     add('g-above-u32', 1, u, {'syscall': [(1 << 32) + 32]})
     add('g-below-i32', 1, u, {'syscall': [-(1 << 32) - 1]})
@@ -215,6 +217,12 @@ def cases():
     # The probe's `test rax,rax; jns` also reads all 64 bits.
     add('p-below-i32-enosys', u, 7, {'syscall': [[-(1 << 32), 38]], 'read': [32]})
     add('p-above-i32', u, u, {'syscall': [1 << 31, 32]})
+    # Probe errnos other than 38 and 1 cache 1, and errno 4 is not retried.
+    add('p-eintr', u, u, {'syscall': [[-1, 4], 32]})
+    add('p-eagain', u, u, {'syscall': [[-1, 11], 32]})
+    add('p-eacces', u, u, {'syscall': [[-1, 13], 32]})
+    add('p-errno-minus1', u, u, {'syscall': [[-1, -1], 32]})
+    add('p-ok-fd-cached', u, 7, {'syscall': [0, 32]})
     # Device path with a cached descriptor.
     add('f-cached', 0, 7, {'read': [32]})
     add('f-split', 0, 7, {'read': [8, 24]})
@@ -233,6 +241,7 @@ def cases():
     add('i-open-eintr', 0, u, {'open': [[-1, 4], 3, [-1, 4], 4], 'poll': [1], 'read': [32]})
     add('i-random-enoent', 0, u, {'open': [[-1, 2]]})
     add('i-random-errno0', 0, u, {'open': [[-1, 0]]})
+    add('i-random-eagain', 0, u, {'open': [[-1, 11]]})
     add('i-poll-eintr', 0, u, {'open': [3, 4], 'poll': [[-1, 4], 1], 'read': [32]})
     add('i-poll-eagain', 0, u, {'open': [3, 4], 'poll': [[-1, 11], 1], 'read': [32]})
     add('i-poll-enomem', 0, u, {'open': [3], 'poll': [[-1, 12]]})
@@ -240,6 +249,7 @@ def cases():
     add('i-poll-zero', 0, u, {'open': [3, 4], 'poll': [0], 'read': [32]})
     add('i-urandom-eacces', 0, u, {'open': [3, [-1, 13]], 'poll': [1]})
     add('i-urandom-errno0', 0, u, {'open': [3, [-1, 0]], 'poll': [1]})
+    add('i-urandom-eagain', 0, u, {'open': [3, [-1, 11]], 'poll': [1]})
     add('i-fd0', 0, u, {'open': [0, 0], 'poll': [1], 'read': [32]})
     add('i-read-eio', 0, u, {'open': [3, 4], 'poll': [1], 'read': [[-1, 5]]})
     return rows
