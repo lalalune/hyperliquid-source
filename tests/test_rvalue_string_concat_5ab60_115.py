@@ -137,3 +137,14 @@ def test_heap_result_capacity_is_usable():
         make_string(b"a" * 20, capacity=64, sso=False),
         make_string(b"b" * 10, capacity=10, sso=False))
     assert path == "append" and appended["capacity"] == 64
+
+
+def test_grown_capacity_doubles_like_libstdcxx():
+    # (lhs length, lhs heap capacity or None for SSO, rhs length, result capacity)
+    for size, cap, extra, expected in (
+            (20, 20, 10, 40), (20, 20, 20, 40), (20, 20, 21, 41),
+            (10, None, 6, 30), (15, None, 15, 30), (15, None, 16, 31)):
+        lhs = make_string(b"a" * size, capacity=cap, sso=cap is None)
+        rhs = make_string(b"b" * extra, capacity=extra, sso=extra <= 15)
+        result, path, _l, _r = concat(lhs, rhs)
+        assert path == "append" and result["capacity"] == expected

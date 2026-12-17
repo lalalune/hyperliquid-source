@@ -86,6 +86,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
             hits = [w for w in windows if w["start"] < end and start < w["end"]]
             self.assertEqual([w["id"] for w in hits], [wid])
             self.assertEqual(hits[0]["component"], "bridge")
+            self.assertEqual(hits[0].get("dependency"), "rust-alloc" if name in BUILD else None, name)
 
 
 if __name__ == "__main__":

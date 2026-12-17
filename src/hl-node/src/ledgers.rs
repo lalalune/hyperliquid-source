@@ -39,6 +39,7 @@ use crate::block_actions::ReplayLedger;
 use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
+use crate::epochs::EpochTracker;
 use crate::perp_ledger::PerpLedger;
 use crate::spot_send::TokenIds;
 use crate::validators;
@@ -101,6 +102,8 @@ pub(crate) struct Ledgers {
     pub delegations: DelegationState,
     /// Their profiles and signers, and who may register.
     pub validators: ValidatorLifecycleState,
+    /// The stakes of earlier rounds, which give the epoch.
+    pub epochs: EpochTracker,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -354,6 +357,7 @@ impl Ledgers {
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
+            epochs: EpochTracker::default(),
         }
     }
 
@@ -459,6 +463,7 @@ impl Ledgers {
             self.perps.encode_leverages(),
             delegation::encode(&self.delegations),
             validators::encode(&self.validators),
+            self.epochs.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -577,6 +582,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.validators = validators::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.epochs = EpochTracker::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -713,6 +721,7 @@ mod tests {
         l.agents = Agents::sample();
         l.delegations = delegation::sample();
         l.validators = validators::sample();
+        l.epochs = EpochTracker::sample();
         l
     }
 
@@ -759,7 +768,12 @@ mod tests {
 
     /// The state before profiles of validators were stored.
     fn without_validators() -> Ledgers {
-        Ledgers { validators: ValidatorLifecycleState::default(), ..full() }
+        Ledgers { validators: ValidatorLifecycleState::default(), ..without_epochs() }
+    }
+
+    /// The state before epochs were stored.
+    fn without_epochs() -> Ledgers {
+        Ledgers { epochs: EpochTracker::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -854,6 +868,7 @@ mod tests {
         assert_eq!(after.perps, before.perps);
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
+        assert_eq!(after.epochs.encode(), before.epochs.encode());
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -889,6 +904,7 @@ mod tests {
             without_leverages(),
             without_delegations(),
             without_validators(),
+            without_epochs(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

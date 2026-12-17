@@ -50,6 +50,8 @@ TARGETS = [
          start=0x2aad8a0, end=0x2aad8e7, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$",)),
     dict(name="drop_in_place of a struct { Arc<A>, Arc<B>, Arc<B> } whose Arc payload drops can unwind",
          start=0x5a56f00, end=0x5a56f94, symbol=(b"drop_in_place$LT$nested_future_drop..T3$GT$",)),
+    dict(name="drop_in_place of a struct { Option<A> with outlined drop, String, Wv with an upstream Drop impl over a Vec<u8> }",
+         start=0x2df9c40, end=0x2df9ce3, symbol=(b"drop_in_place$LT$nested_future_drop..Sq$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
@@ -59,7 +61,7 @@ DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "n
           0x2c85400: "nested_future_drop..Bg3$GT$", 0x2a931a0: "nested_future_drop..Zt$GT$",
           0x2c820f0: "nested_future_drop..Zt2$GT$", 0x2abbcc0: "nested_future_drop..Zt$GT$",
           0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$",
-          0x2a95c40: "nested_future_drop..Pl$GT$"}
+          0x2a95c40: "nested_future_drop..Pl$GT$", 0x2df6940: "nested_future_drop..G$GT$", 0x2dfcf60: "..Wv$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 

@@ -222,7 +222,7 @@ A writer could take a `C` lock inside a callee that receives the lock address, o
 
 For every call and tail jump, reaching definitions give each argument register that can hold such an address. Each callee is then classified by what it does with that register:
 
-- the memory offsets it accesses through the register. Every operand form is parsed (`[rdi + 8]`, `[rbx - 0x10]`, `[rax + rcx*8 + 0x20]`). Offsets are followed through copies, `add` and `sub` of a constant, base-only `lea` and `cmov`;
+- the memory offsets it loads or stores through the register. Every operand form is parsed (`[rdi + 8]`, `[rbx - 0x10]`, `[rax + rcx*8 + 0x20]`). Offsets are followed through copies, `add` and `sub` of a constant, base-only `lea` and `cmov`. A `lea` operand only computes an address and is not an access; the loads, stores and forwards that use the computed address are;
 - whether it loads the qword there and dereferences it;
 - whether it reads the register at all, following unchanged copies into the calls it makes, two levels deep;
 - which addresses derived from it (argument plus an offset) it passes on. Such an address counts as an access at that offset unless the receiving callee does not read the register.
@@ -233,14 +233,21 @@ An address computed from the argument with a variable (pointer arithmetic or an 
 | --- | --- | --- | --- |
 | word only | `0x5bb1a60` (slot `0x64e0fd8`), `0x5bb2110` (`0x64e0fe8`), `0x5bb2440` (`0x64e0ff0`), `0x5bb35f0` (`0x64e1000`), all `rdi` | 107, 105, 28, 10 | the parking_lot slow paths access only `[arg + 0]`; the copies they pass on reach `sched_yield` or functions that never read them |
 | not read | `0x5bb2110` `rcx`, `0x5c842e0` `rcx` | 8, 8 | `rcx` is not read; its only onward use is `rcx` of `0x5bb6400` (not read) or of `clock_gettime` (2 arguments) |
-| pointer field | `0x5a8c9f0` (slot `0x64e7270`), `0x5ce86d0` (`0x64dfdb8`), `0x5ce8da0` (`0x64dfdc8`) | 4, 2, 2 | loads `[arg]` and dereferences it (`Arc` drop paths), so the `+0x6a8` qword is a pointer, not a lock word |
-| beyond C | `0x15b9940`, `0x172f2b0`, `0x2a9a390`, `0x5628d20` | 2 each | access `arg + 0x30..0x60` (and `+0x8`; `0x2a9a390` also `+0x1`), or `+0x8` and `+0x458`/`+0x460`, and pass on `arg + 0x28` or more; past the `0x28` bytes from `C`'s lock word to its end |
+| pointer field | `0x5a8c9f0` (slot `0x64e7270`), `0x5ce86d0` (`0x64dfdb8`), `0x5ce8da0` (`0x64dfdc8`) | 4, 2, 2 | loads `[arg]` and dereferences it (`Arc` drop paths; `0x5a8c9f0`: `lock dec qword ptr [rbx + 8]` at `0x5a8ca06`), so the `+0x6a8` qword is a pointer, not a lock word |
+| beyond C | `0x15b9940`, `0x172f2b0`, `0x2a9a390`, `0x5628d20` | 2 each | load or store past the `0x28` bytes from `C`'s lock word to its end: `[arg + 0x60]` (`0x15b9994`, `0x172f304`); `+0x30`, `+0x40`, `+0x49` (`0x2a9a3b4..0x2a9a3bc`) and a byte store at `+0x59` (`0x2a9a3a8`); `[arg + 0x458]` and `[arg + 0x460]` (`0x5628d2f`, `0x5628d4e`). The first three also read `+0x0..0x20` (`0x2a9a390` also `+0x1`); all pass on `arg + 0x8` or `arg + 0x28` and more |
 | beyond C | `memcpy` destination in constructors `0x2505040`, `0x5649680`, `0x567bd50` | 3 | copies `0x88` or `0x478` bytes, which is more than `0x28` |
 | btree node | `memmove`, fed by `add rdi, 0x6a8` in `0x1caed00`, `0x34c4f80`, `0x34df190` (twice) and `0x4c37410` | 5 | non-constant sizes, in functions whose panic Locations are `alloc/.../btree/node.rs` (inference: edge arrays of B-tree nodes) |
 
-`verify.py` fails on any other class (`inside C`, `negative offset`, unresolved forms, a callee that only passes the address on to code that reads it), any unresolved callee, or any copy of such an address stored outside the stack frame. The 120 copies are all stack spills: 112 in shared readers and 8 in the exclusive writers.
+`verify.py` fails on any other class (`inside C`, `negative offset`, unresolved forms, a callee that only passes the address on to code that reads it), any unresolved callee, or any copy of such an address stored outside the stack frame. The 120 copies are all stack spills: 112 in shared readers and 8 in the exclusive writers. `beyond C` needs a load or store of the callee's own at or past `+0x28`. An address computed there, or a derived address passed on, does not qualify; such a callee falls to `inside C` and fails.
 
 > **Correction** (review of `c27d39314b`): the first version matched only `[reg]` and `[reg + 0x..]` operands of the unchanged argument register. It missed decimal displacements (`[rbx + 8]` at `0x15b995b`, `0x172f2cb`, `0x2a9a6b9`, `0x2a9a7dd`; `[rbx + 1]` at `0x2a9a6b1`), negative and indexed forms, and accesses through `add`- or `lea`-derived registers (`lea rbx, [rdi + 8]` in `0x5628d20`). It also accepted a callee that only passed the address on, and analysed only the first eight forwards. With the corrected method every class and site count is unchanged; the offsets above now include `+0x1` and `+0x8`.
+
+> **Correction** (review of `a193b878db`): that version still counted `lea` operands of the argument as accesses, and it decided `beyond C` before `inside C` on any offset at or past `+0x28`. So a callee that only computed an address past `C`'s end hid a real write inside `C`: `lea rax, [rdi + 0x28]; mov [rdi + 8], rsi` was classed `beyond C`, and that callee writes `C + 0x6b0`, the vector capacity. Now `lea` operands are not accesses, and `beyond C` needs a load or store at or past `+0x28` (rule above). Classes and site counts are unchanged, because each of the four callees loads or stores there (table). The records drop the offsets that only a `lea` produced:
+> - `+0x28` and `+0x30` of `0x15b9940` and `0x172f2b0`;
+> - `+0x28` of `0x2a9a390`;
+> - `+0x8` of `0x5628d20`.
+>
+> `0x5a8c9f0`'s first dereference moves from `lea rdi, [rbx + 0x10]` (`0x5a8c9f7`) to `0x5a8ca06`.
 
 Of the 11 functions that read the flag byte `0x64fdc1c`, ten store it with `setne` at one object offset each, and `0x24b7920` stores none:
 
@@ -332,10 +339,17 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 ## Implementation and comparison
 
 - Rust: `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs` no longer derives `Default`, an empty cache that the first request with any vaults rebuilds. `VaultSummaryCache::from_startup_build` creates it holding a complete build, as `0x2504af0` does at startup, and `InfoStateSnapshot::new` passes the build of an empty vault table. A request whose vault count still equals the startup count therefore serves the startup records and their `tvl`, as the target does.
-- `startup_build_is_served_until_the_vault_count_changes` in `src/info-api/tests/vault_summaries.rs` binds this to `records.json`: both futures' `inner_poll` `0x2979c10`, the constructor calls `0x2aed998` and `0x2cb8fb8`, and the constructor's vector store. It also binds to the cache-read packet's compute stage (inner poll `0x2979c10`) and its equal-count branch target `0x2969615`. Two mutants fail it: `refresh` always rebuilding, and a startup build that keeps no records.
+- `startup_build_is_served_until_the_vault_count_changes` in `src/info-api/tests/vault_summaries.rs` binds this to `records.json`: both futures' `inner_poll` `0x2979c10`, the constructor calls `0x2aed998` and `0x2cb8fb8`, and the constructor's vector store. It also binds to the cache-read packet's compute stage (inner poll `0x2979c10`) and its equal-count branch target `0x2969615`. Two mutants of the cache type fail it: `refresh` always rebuilding, and a startup build that keeps no records.
+- `request_serves_the_startup_build_while_the_vault_count_is_unchanged` in the same file covers the request path. It posts `{"type":"vaultSummaries"}` to `InfoApiServer::handle_post`:
+  - The startup cache holds two records built at equity `2.5e6` (`tvl` `2.5`), and the same two vaults now hold `7e6`. Two requests return the startup body.
+  - A third vault changes the count, so the next request rebuilds from the current equity (`tvl` `7.0`).
+  - A later equity change at the same count does not change the body.
+  - The test binds to the cache-read records of the comparison at `0x29694b4`: `cmp rax, r12` with `r12` from `mov r12, rdx` (the `num_vaults` result) and `je 0x2969615`.
+  - Three handler mutants fail it: `refresh(usize::MAX, ..)` and `refresh(vaults.len() + 1, ..)`, which rebuild on every request, and `refresh(vault_cache.len(), ..)`, which never rebuilds.
+  - > **Correction** (review of `756ef9dafb`): the first version tested `VaultSummaryCache` directly. No test sent a request through the handler, so handler mutants that rebuild on every request passed every suite.
 - Compiled-byte comparison is not yet measured.
 - Negative controls in `--controls`:
-  - 31 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
+  - 32 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
   - > **Correction** (review of `c27d39314b`): the first version counted a control as rejected whenever the derived records differed from the unmutated run, without checking which assertion fired, and compared emulation vectors instead of checking their claims. Its `C`-like initialiser check could not fire: the constructor-flag check rejects any second `+0x6c8` constructor first. Each of the 38 earlier controls trips its intended check.
   - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
     - constructor `0x2505040`'s flag moved to `+0x6c8`;
@@ -345,11 +359,12 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - the lock of an unrelated RwLock (FDE `0x5ce7380`, word `[rdi + 0x130]`, sites `0x5ce74b0`, `0x5ce74c9`, `0x5ce7517`, `0x5ce74d3`, `0x5ce74ef`) moved to `[rdi + 0xda0]`, and in a second control to `[rdi + 0xdb0]`;
     - future 1's user-role cache copy shortened from `0x6f8` to `0x700` bytes (`0x2aedc0c`, no obligation);
     - the `ArcInner` drop `0x2a966c0` pointed at `+0x710` instead of `+0x708` for `C` (`0x2a966d0`, no obligation).
-  - Seven controls test the operand forms (review of `c27d39314b`). The shared slow-path slot `0x64e0fd8` (107 sites) is redirected:
+  - Eight controls test the operand forms (reviews of `c27d39314b` and `a193b878db`). The shared slow-path slot `0x64e0fd8` (107 sites) is redirected:
     - to `0x5ca5df0` (reads and writes `[rdi + 8]`) and to `0x5d48460` (`mov [rdi + 8], rsi`): `inside C`;
     - to `0x14e5aa0` (`lock inc [rdi - 0x10]`): `negative offset`;
     - to `0x5d48460` rewritten as `mov [rdi + rsi*8], rsi`: unresolved form;
-    - to `0x5d48460` rewritten as `lea rax, [rdi + 8]; mov [rax], rsi`: `inside C` through a derived register.
+    - to `0x5d48460` rewritten as `lea rax, [rdi + 8]; mov [rax], rsi`: `inside C` through a derived register;
+    - to `0x5d48460` rewritten as `lea rax, [rdi + 0x28]; mov [rdi + 8], rsi`: `inside C`. The address computed past `C`'s end must not hide the write (review of `a193b878db`; the earlier method classed it `beyond C`).
   - The park slot `0x64ec158` is redirected to `0x5d48460`, so the word-only slow paths pass the address to a writer of `[rdi + 8]`.
   - Writer `0x4fcbe60`'s store through `lea [rbx + 0x6b0]` (`0x4fcc092`) is made indexed (`[rax + rbp]`).
   - Two controls reach checks that no other control trips (review of `c27d39314b`):
@@ -377,6 +392,8 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - A derived address passed to an unresolved (vtable) callee counts as an access at its offset.
     - Not covered: pointers to the vector (`lea [R + 0x6b0]`) passed to callees. `0x2a5c2e0` passes one to the element drop `0x23297e0`.
   - Callee use is followed two levels deep. The `btree node` class and the three residue stores rest on panic Locations (inference).
+  - Inside a callee, an address stored to memory (a spill or a field) and loaded back is not followed; only register copies are.
+  - `beyond C` and `pointer field` are type inferences: a load or store past `C`'s end, or the word used as a pointer, shows that the pointee is not a `C`. Such a callee's other accesses near the word are not classified.
   - Plain writes are found by displacement from the object base. A move of a whole `O` or `C` through `memcpy` is not seen; it preserves the contents.
   - `C` inside its `ArcInner` is covered by the lock and slow-path censuses (`[R + 0xdb0]`, `[R + 0xda0]`), not by the pointer census. Frame and stack copies (`rbx + 0x1a88` inside the startup futures, the staging area and the image) are not covered.
   - That the handler's `O` is the `ArcInner` pointer `A` rests on the matching offset `0x708` (inference); the handoff of `A` from the init futures to the handler future is not traced.

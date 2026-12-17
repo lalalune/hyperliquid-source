@@ -77,6 +77,21 @@ CONTROLS = [
      "(peer.octets()[0] == 172 && (peer.octets()[1] & 0xf0) == 16) || table.into_iter().any(|(_, ip)| *ip == peer)"),
     ("private_172_16_value_matches",
      "table.into_iter().any(|(_, ip)| *ip == peer || (ip.octets()[0] == 172 && (ip.octets()[1] & 0xf0) == 16))"),
+    # Round-4 review (partial-width compares): no miss row of rows 1..164 held a value sharing the
+    # query's last octet, last two octets or octets 1..3, so compares of part of the dword survived
+    # (rust-controls-164-rows.log). The closure compares all 32 bits (`cmp dword ptr [rcx + 0x14],
+    # ebp` at 0x4fc5200, `cmp dword ptr [rdx], ebp` at 0x4fc51f1): rows 165..184 hold values equal
+    # to the query 192.0.2.10 except in exactly one octet, or in octets 0 and 2, and all miss.
+    ("last_octet_only", "table.into_iter().any(|(_, ip)| ip.octets()[3] == peer.octets()[3])"),
+    ("low_byte_truncation", "table.into_iter().any(|(_, ip)| u32::from(*ip) as u8 == u32::from(peer) as u8)"),
+    ("low_half_truncation", "table.into_iter().any(|(_, ip)| u32::from(*ip) as u16 == u32::from(peer) as u16)"),
+    ("ignores_octet_0", "table.into_iter().any(|(_, ip)| ip.octets()[1..] == peer.octets()[1..])"),
+    ("ignores_octet_1",
+     "table.into_iter().any(|(_, ip)| ip.octets()[0] == peer.octets()[0] && ip.octets()[2..] == peer.octets()[2..])"),
+    ("ignores_octet_2",
+     "table.into_iter().any(|(_, ip)| ip.octets()[..2] == peer.octets()[..2] && ip.octets()[3] == peer.octets()[3])"),
+    ("ignores_octet_3", "table.into_iter().any(|(_, ip)| ip.octets()[..3] == peer.octets()[..3])"),
+    ("ignores_lowest_bit", "table.into_iter().any(|(_, ip)| u32::from(*ip) >> 1 == u32::from(peer) >> 1)"),
 ]
 
 

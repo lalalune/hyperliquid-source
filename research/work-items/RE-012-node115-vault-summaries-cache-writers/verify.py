@@ -866,7 +866,8 @@ def arg_offsets(flow, k, reg, areg):
 
 def argument_use(img, dec, target, reg, depth=0):
     """What callee `target` does with the value of argument register `reg`: memory offsets it accesses through it,
-    whether it loads the qword there and dereferences that, and whether it reads or forwards it at all."""
+    whether it loads the qword there and dereferences that, and whether it reads or forwards it at all. A `lea`
+    operand only computes an address: derived_offsets follows it into the loads, stores and forwards that use it."""
     rows = dec.rows(target)
     lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
     flow, entry = Flow(img, rows), "argument %s at entry" % reg
@@ -887,7 +888,7 @@ def argument_use(img, dec, target, reg, depth=0):
                 if offs - {0}:
                     moved.append((k, a, t, r, offs - {0}))
         first = t.partition(" ")[2].split(", ")[0]
-        for m in MEM_OPERAND.finditer(t) if mn != "nop" else ():
+        for m in MEM_OPERAND.finditer(t) if mn not in ("nop", "lea") else ():
             parsed = parse_mem(m.group(1))
             regs = {SUB[x] for x in re.findall(r"[a-z][a-z0-9]*", m.group(1)) if SUB.get(x)}
             derived = {r: o for r in regs for o in [arg_offsets(flow, k, r, reg)] if o}
@@ -930,7 +931,7 @@ def argument_use(img, dec, target, reg, depth=0):
         cls = "unresolved forward"
     elif (disps | moved_offs) and min(disps | moved_offs) < 0:
         cls = "negative offset"
-    elif (disps | moved_offs) and max(disps | moved_offs) >= C_TAIL:
+    elif disps and max(disps) >= C_TAIL:  # a load or store of its own past C's end; a forward alone does not count
         cls = "beyond C"
     elif disps <= {0} and not moved_offs:
         cls = "word only"
@@ -1596,6 +1597,9 @@ CONTROLS = [
      [("reloc", 0x64E0FD8, 0x5D48460), (0x5D48464, "48897708", "488934f7")]),
     ("slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 8]; mov [rax], rsi", True,
      [("reloc", 0x64E0FD8, 0x5D48460), (0x5D48460, "f30f1efa48897708", "488d470848893090")]),
+    # Review of a193b878db: an address computed past C's end (lea, no access) must not hide the write at +0x8.
+    ("slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 0x28]; mov [rdi + 8], rsi", True,
+     [("reloc", 0x64E0FD8, 0x5D48460), (0x5D48460, "f30f1efa48897708", "488d472848897708")]),
     ("park slot 0x64ec158 -> 0x5d48460: word-only slow paths forward the address to it", True,
      ("reloc", 0x64EC158, 0x5D48460)),
     ("writer 0x4fcbe60 store through lea [rbx + 0x6b0] made indexed", True,
@@ -1641,6 +1645,8 @@ CONTROL_EXPECT = {
     "slot 0x64e0fd8 -> 0x5d48460 rewritten as mov [rdi + rsi*8], rsi":
         "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['unresolved memory form'])",
     "slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 8]; mov [rax], rsi":
+        "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['inside C'])",
+    "slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 0x28]; mov [rdi + 8], rsi":
         "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['inside C'])",
     "park slot 0x64ec158 -> 0x5d48460: word-only slow paths forward the address to it":
         "rdi (['word only, forwarded to unsafe code'])",

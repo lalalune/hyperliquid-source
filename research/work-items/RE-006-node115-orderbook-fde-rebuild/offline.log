@@ -598,3 +598,22 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py (
 register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
 $ overlaps.py
 (no output)
+$ git show HEAD:research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py > census.py   (occupied_intervals before the fix: index list only)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 141 (723266 B)
+0x22e7590 138 orderbook:l1/src/books.rs:19:47
+0x5af0640 138 orderbook:l1/src/books.rs:19:47
+0x5af06d0 138 orderbook:l1/src/books.rs:19:47
+$ (restore fixed census.py: occupied_intervals reads the index list plus every shard)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 111 (712275 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
+0x5938ac0 635 orderbook:l1/src/books.rs:14:16
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+REVIEW FIX (2026-12-17): the line "$ add sweep module (0x3d987f0) to lib_jem.rs" above is a narrative note (the module was edited by hand), not a command, and the census --diff after it had no captured output. Rerun on current main:
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+0x3d987f0 target 834 B, built _ZN6ob_jem5sweep17ob_sweep_t3d987f017h4bcd3ca3be1d5254E 834 B, 0 changed lines
+

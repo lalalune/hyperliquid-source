@@ -127,3 +127,17 @@ $ python3 -B tests/test_alt_action_serializers_115.py
 Ran 9 tests in 0.609s
 
 OK
+
+== audit follow-up: serde_json 1.0.154 harness check (#3912), base 106b093e13, 2026-12-17T10:43:36Z; Compiling lines filtered with grep -v ==
+$ python3 -B research/work-items/RE-010-alt-action-serializers/serde_json_154_check.py
+    Updating crates.io index
+    Removing ryu v1.0.23
+    Updating serde_json v1.0.140 -> v1.0.154
+      Adding zmij v1.0.23
+note: pass `--verbose` to see 10 unchanged dependencies behind latest
+    Finished `release` profile [optimized] target(s) in 19.46s
+stored records 2502 serde_json 1.0.154 records 2500
+only stored 2 only 1.0.154 0
+common records with another body 0
+only stored 0x3c24bf0 462 node115_alt_trading_action_serialize..types..Cancel$GT$9serialize basis caller 0x41a2190
+only stored 0x51a4090 462 node115_alt_trading_action_serialize..types..Cancel$GT$9serialize basis caller 0x52f6790

@@ -1,6 +1,6 @@
 //! Critical-message repeat admission at node #115 0x1509d6e.
 
-use crate::cadence::FlushGate;
+use crate::crit_msg::{RepeatDecision as Decision, RepeatState};
 use crate::lock_id::CodeLocation;
 use crate::time::NaiveDateTime;
 use std::collections::HashMap;
@@ -15,7 +15,7 @@ pub enum RepeatDecision {
     Suppress,
 }
 
-type Rows = HashMap<(CodeLocation, bool), (FlushGate, FlushGate, u64)>;
+type Rows = HashMap<(CodeLocation, bool), RepeatState>;
 
 #[derive(Default)]
 pub struct RepeatThrottle {
@@ -34,22 +34,30 @@ impl RepeatThrottle {
         second: bool,
         now: &NaiveDateTime,
     ) -> RepeatDecision {
-        let (primary, short, count) =
-            self.rows.entry((site, first || second)).or_insert_with(|| {
-                (
-                    FlushGate::with_interval(300.0).unwrap(),
-                    FlushGate::with_interval(1.0).unwrap(),
-                    0,
-                )
-            });
-        if primary.tick(now) {
-            RepeatDecision::Primary
-        } else if short.tick(now) {
-            RepeatDecision::Drain(std::mem::take(count))
-        } else {
-            *count = count.saturating_add(1);
-            RepeatDecision::Suppress
+        match self.record_with_ignore(site, first, second, now, || false) {
+            Decision::Proceed => RepeatDecision::Primary,
+            Decision::Drain(count) => RepeatDecision::Drain(count),
+            Decision::Suppress => RepeatDecision::Suppress,
+            Decision::Ignored => unreachable!("no ignore rules supplied"),
         }
+    }
+
+    /// Select or insert the row before admission (0x1509c3a). Only admitted
+    /// messages consult the current rules. The match path at 0x150a3b2
+    /// looks up the same key again, so keep the row borrowed across the check.
+    #[must_use]
+    pub fn record_with_ignore(
+        &mut self,
+        site: CodeLocation,
+        first: bool,
+        second: bool,
+        now: &NaiveDateTime,
+        matches: impl FnOnce() -> bool,
+    ) -> Decision {
+        self.rows
+            .entry((site, first || second))
+            .or_default()
+            .record_with_ignore(now, matches)
     }
 }
 
@@ -62,6 +70,19 @@ mod tests {
         fln: "site",
         line: 2,
     };
+
+    #[test]
+    fn ignored_first_hit_keeps_the_inserted_row() {
+        let mut table = RepeatThrottle::default();
+        let now = NaiveDateTime::MIN;
+        assert_eq!(
+            table.record_with_ignore(SITE, true, false, &now, || true),
+            Decision::Ignored
+        );
+        assert!(table.rows.contains_key(&(SITE, true)));
+        assert_eq!(table.record(SITE, false, true, &now), Primary);
+        assert_eq!(table.rows.len(), 1);
+    }
 
     #[test]
     fn primary_skips_short_and_preserves_suppressed_count() {
@@ -96,19 +117,18 @@ mod tests {
     }
 
     #[test]
-    fn earlier_readings_saturate_and_the_next_short_tick_drains() {
+    fn earlier_readings_count_toward_the_next_short_drain() {
         let mut table = RepeatThrottle::default();
         let now = from_unix_millis(5_000).unwrap();
         assert_eq!(table.record(SITE, false, false, &now), Primary);
         assert_eq!(table.record(SITE, false, false, &now), Drain(0));
-        table.rows.get_mut(&(SITE, false)).unwrap().2 = u64::MAX;
         assert_eq!(
             table.record(SITE, false, false, &from_unix_millis(0).unwrap()),
             Suppress
         );
         assert_eq!(
             table.record(SITE, false, false, &from_unix_millis(6_001).unwrap()),
-            Drain(u64::MAX)
+            Drain(1)
         );
     }
 }

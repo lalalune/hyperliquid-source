@@ -269,6 +269,7 @@ CLASS_HITS = ("127.0.0.2", "127.0.0.1", "0.0.0.0", "10.0.0.2", "192.168.1.1", "1
               "224.0.0.1", "8.8.8.8")
 # 172.16/12, the third private range, appears in no row before round 4.
 CLASS_MISSES = CLASS_HITS + ("172.16.0.1",)
+NEAR_MISSES = ("10.0.0.10", "10.0.2.10", "192.1.2.10", "192.0.3.10", "192.0.2.11")
 
 
 def round4_cases():
@@ -290,6 +291,16 @@ def round4_cases():
         for q in CLASS_MISSES[len(CLASS_HITS):]:
             yield "ring_class_hit_" + q, dict(ring, live=[entry(1, A), entry(2, q)], query=q)
             yield "tree_class_hit_" + q, dict(tree, live=[entry(1, A), entry(2, q)], query=q)
+    # Round-4 review rows (partial-width compares), after all class rows. No miss row above holds a
+    # value sharing the query's last octet, last two octets or octets 1..3 (192.0.2.20 differs from
+    # 192.0.2.10 in the last octet only). Each value here equals the query 192.0.2.10 except in
+    # octet 0 (10.0.2.10), octet 1 (192.1.2.10), octet 2 (192.0.3.10), bit 0 of octet 3
+    # (192.0.2.11), or octets 0 and 2 (10.0.0.10).
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        for value in NEAR_MISSES:
+            yield "ring_near_miss_" + value, dict(base, form="ring", cap=4, head=0, live=[entry(1, value)], query=A)
+            yield "tree_near_miss_" + value, dict(base, form="tree", live=[entry(1, value)], query=A)
 
 
 HEADER = "case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"

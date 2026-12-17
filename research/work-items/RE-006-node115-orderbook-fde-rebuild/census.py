@@ -89,9 +89,12 @@ def tbytes(data, text, s, e):
 
 
 def occupied_intervals():
-    """Registry intervals excluding this packet's own windows."""
+    """Registry intervals (index list and every shard) excluding this packet's own windows."""
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    iv = sorted((w['start'], w['end']) for w in bw['windows']
+    ws = list(bw['windows'])
+    for rel in bw.get('shards', []):
+        ws += json.loads((ROOT / rel).read_text())['windows']
+    iv = sorted((w['start'], w['end']) for w in ws
                 if w.get('target') == 'node115' and not w['id'].startswith(PREFIX))
     merged = []
     for s, e in iv:

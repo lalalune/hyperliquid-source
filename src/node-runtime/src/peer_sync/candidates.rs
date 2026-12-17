@@ -8,7 +8,7 @@ use net_utils::{
 use std::{
     collections::{BTreeMap, VecDeque},
     net::Ipv4Addr,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 /// Snapshot for one search. A retry from the initial list reuses these
@@ -39,6 +39,9 @@ impl CandidateFailure {
 }
 
 impl NvStreamCandidates {
+    // 0x5a64b25 selects 5.0 for send_abci=false before polling the dial.
+    const LIVE_TIMEOUT: Duration = Duration::from_secs(5);
+
     #[cfg(unix)]
     pub fn from_startup_at(
         source: &mut crate::gossip_config::GossipStartup,
@@ -74,7 +77,8 @@ impl NvStreamCandidates {
     }
 
     /// Send the live NV greeting and keep the connected stream only after
-    /// the matching response. The dialer owns address selection and timeouts.
+    /// the matching response. The blocking dialer must bound its own call.
+    /// Time spent dialing also consumes the greeting budget.
     /// A framing or I/O error is surfaced after this single exchange.
     pub fn attempt_live(
         &mut self,
@@ -84,24 +88,41 @@ impl NvStreamCandidates {
     ) -> Option<Result<(Ipv4Addr, FramedTcpStream), CandidateFailure>> {
         self.attempt(
             random_word,
-            |ip, chain, greeting| Self::greet_live(dial(ip, chain)?, greeting),
+            |ip, chain, greeting| {
+                let deadline = Instant::now() + Self::LIVE_TIMEOUT;
+                Self::greet_until(dial(ip, chain)?, greeting, deadline)
+            },
             query_peers,
         )
     }
 
-    /// Exchange the live greeting selected for an NV connection. The
-    /// blocking transport adapter uses the deadlines on the supplied socket.
+    /// For a separately supplied stream, start the live budget at handoff.
     pub fn greet_live(
-        mut stream: FramedTcpStream,
+        stream: FramedTcpStream,
         greeting: TcpGreeting,
     ) -> Result<FramedTcpStream, NodeError> {
-        stream
-            .send_bincode(greeting)
-            .map_err(|e| NodeError::Gossip(e.to_string()))?;
-        // 0x5a66b63..0x5a66b70 selects 1,000 when send_abci is false.
-        let reply = stream
-            .recv_limited_bincode::<AbciStreamGreeting>(1_000)
-            .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        Self::greet_until(stream, greeting, Instant::now() + Self::LIVE_TIMEOUT)
+    }
+
+    fn greet_until(
+        mut stream: FramedTcpStream,
+        greeting: TcpGreeting,
+        deadline: Instant,
+    ) -> Result<FramedTcpStream, NodeError> {
+        // Pending write and read converge at 0x5a67066. Expiry gives
+        // 0x34 at 0x5a67456. Preserve unrelated framing and I/O errors.
+        use net_utils::TcpError;
+        use std::io::ErrorKind;
+        let reply = match stream.exchange_until(greeting, 1_000, deadline) {
+            Err(TcpError::Read(e) | TcpError::Write(e))
+                if matches!(e.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock)
+                    && Instant::now() >= deadline =>
+            {
+                return Err(NodeError::PeerTimeout);
+            }
+            Err(e) => return Err(NodeError::Gossip(e.to_string())),
+            Ok(reply) => reply,
+        };
         // The decoder's 0x935bfc and connector's 0x939668 are
         // separate jump tables. Tag 3 retains the live stream.
         match reply {

@@ -17,7 +17,7 @@ types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2
 | generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,684 | 637,451 |
 
 Raw equality is 999,036 of 1,094,818 bytes. Other packets already hold some of these
-functions. This packet registers the 1,500 that no other packet holds, 711,971 bytes. It had
+functions. This packet registers the 1,513 that no other packet holds, 716,612 bytes (after the 2026-12-17 audit follow-ups below; 708 of them neutrally as vendored serde/rmp-serde generics). It had
 also registered five copies of impl-serde's `serialize_uint` (1,650 bytes) as payload code;
 they belong to that dependency (see `hex.rs` below).
 
@@ -35,6 +35,12 @@ the recorded source and harness matched 2,093. Three changes followed:
 The other 42 (24,917 bytes) are no longer counted. They are MessagePack bodies, mostly of payloads, that this
 source compiles with another block layout. The old source still matches them, but no single source here
 matches both sets. Registered windows went from 1,500 to 1,505 and registered bytes down by 2,835.
+
+### Reconciliation of the correction counts (audit follow-up, 2026-12-17)
+
+- The correction narrative above does not add up: 2,093 + 320 + 28 = 2,441, but the record holds 2,502 functions. The narrative does not explain 61 records, and the build logs from that time were not kept. The authoritative count is the stored record, which two clean builds reproduce (see `offline.log`).
+- The statements "42 (24,917 bytes) are no longer counted" and "1,500 to 1,505" do not match the registry diff of 9375c263ec: 36 windows (23,462 B) removed and 41 (20,627 B) added. Use the registry, not that sentence, for those changes. After the audit follow-ups this packet registers 1,513 windows (716,612 B).
+- serde_json version. The harness locks crates.io serde_json 1.0.140. The library crate lock and its `[patch]` use the vendored 1.0.154, which neighbouring windows attribute to the target, so the crate `cargo test` runs 1.0.154. `serde_json_154_check.py` builds the harness with 1.0.154: 2,500 of the 2,502 records come out with identical bodies and no new record appears. Two `Cancel::serialize` copies (0x3c24bf0 and 0x51a4090, 462 B each, caller basis) are no longer reached through their rmp-serde `serialize_newtype_struct` callers. The bodies therefore cannot tell the two versions apart. The target is believed to use 1.0.154 (from the vendored tree and neighbouring windows). The harness keeps 1.0.140 only because the stored record was made with it. The versions are not unified, because switching would drop those two records. Raw output is in `offline.log`.
 
 ## What counts as a match
 

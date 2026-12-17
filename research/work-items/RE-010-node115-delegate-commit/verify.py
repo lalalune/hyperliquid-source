@@ -15,9 +15,10 @@ entries and inserts, the ring growth 0x4560110/0x4560300 -> 0x43bc3d0 -> 0x43bd5
 0x64df480), the overflow reporter (slot 0x64e4ea8) and the panic (slot 0x64df770) are stubs. Rows cover absent
 +0xf0/+0x110 outer rows (or_default, first inner insert grows to 4), the active-stake overflow (0x4225b6c builds 0xc3
 and drops it), and the date maximum 0x4679d0 taken when the lockup addition fails (new row 0x4222228, existing
-row 0x4222453). Every changed heap byte is listed; a
-whole-heap comparison fails the run if any byte outside the listed regions and the output record changes.
-Corruption controls: each patched byte must change the table.
+row 0x4222453). Existing rows whose lock runs past `now` (now + 43200 s, now + 604800 s) show that the existing-row
+lockup starts from `now` (block+0x58, 0x4222349/0x4222352), not from the row's time. Every changed heap byte is
+listed; a whole-heap comparison fails the run if any byte outside the listed regions and the output record changes.
+Corruption controls: each patched byte (or byte run) must change the table.
 
 The captured binary is not executed.
 """
@@ -81,6 +82,7 @@ WITNESS = {
     0x4221F8C: "66b80b01",            # mov $0x10b,%ax
     0x4221F90: "48396a50",            # cmp %rbp,0x50(%rdx)          available
     0x4221F94: "0f8238070000",        # jb 0x42226d2
+    0x4221F9A: "4989d4",              # mov %rdx,%r12                argument block
     0x4221FA5: "4889bc2488000000",    # mov %rdi,0x88(%rsp)          output record
     0x4221FC1: "0fb6828c000000",      # movzbl 0x8c(%rdx),%eax       no-lockup bit
     0x4221FDD: "498b2f",              # mov (%r15),%rbp              balance word
@@ -102,6 +104,10 @@ WITNESS = {
     0x42220C0: "49894500",            # mov %rax,0x0(%r13)           shared store of the sum
     0x42220C4: "80bc24a000000000",    # cmpb $0x0,0xa0(%rsp)         no-lockup, existing row
     0x42220D4: "0f846f020000",        # je 0x4222349                 lockup: compute a new locked-until
+    0x42220DA: "418b4510",            # mov 0x10(%r13),%eax          no-lockup: the row's own time (nanos)
+    0x42220E2: "498b4508",            # mov 0x8(%r13),%rax           no-lockup: the row's own date and secs
+    0x4222349: "418b442408",          # mov 0x8(%r12),%eax           lockup, existing row: base now (nanos)
+    0x4222352: "498b0424",            # mov (%r12),%rax              lockup, existing row: base now (date, secs)
     0x42222FA: "4c8d2c01",            # lea (%rcx,%rax,1),%r13       ring row
     0x42222FE: "4983c518",            # add $0x18,%r13               value at row + 0x18
     0x4222302: "498b5d00",            # mov 0x0(%r13),%rbx           ring row: delegated amount
@@ -190,7 +196,20 @@ CONTROLS = (
     ("new_row_date_max_elsewhere", 0x422222B, 0xA1, 0xB1),
     ("existing_row_date_max_elsewhere", 0x4222456, 0x76, 0x86),
     ("grow_to_eight", 0x43BC3E7, 0x04, 0x08),
+    # Review finding on 9ed837692f: `mov (%r12),%rax` -> `mov 0x8(%r13),%rax`, the existing-row lockup starts from
+    # the row's own date and seconds instead of `now`.
+    ("existing_row_base_is_row", 0x4222354, b"\x04\x24", b"\x45\x08"),
 )
+LOCKED_LATER = ("existing_lock_unexpired", "existing_lock_past_lockup")  # rows that control must change
+
+
+def run_of(value):
+    """A control's byte (int) or byte run (bytes) as bytes."""
+    return bytes([value]) if isinstance(value, int) else value
+
+
+def shown(value):
+    return "%#04x" % value if isinstance(value, int) else value.hex()
 
 STATE = HEAP_BASE + 0x1000
 BLOCK, OUT, HIST = HEAP_BASE + 0x4000, HEAP_BASE + 0x6000, HEAP_BASE + 0x7000
@@ -222,14 +241,19 @@ OLD = struct.pack("<iII", date(2025, 100, 0o11), 5, 0)
 LATE = struct.pack("<iII", date(262142, 365, 0o16), 82800, 0)  # 262142-12-31 23:00:00 (flags 0o16, G)
 LEAP = struct.pack("<iII", date(2025, 166, 0o11), 86399, 1500000000)  # 2025-06-15 23:59:60.5
 MAX_STAMP = struct.pack("<iII", date(262142, 365, 0o16), 86399, 999999999)
-BASE = dict(chain=3, no_lockup=0, now=NOW, balance=1000, pending=None, amount=500, delegation=None, record=None,
-            total=300, active=5000, shrink=None, user_row=True, validator_row=True)
+UNEXPIRED = struct.pack("<iII", date(2025, 166, 0o11), 46800, 0)  # now + 43200 s: a lock that has not expired
+BEYOND = struct.pack("<iII", date(2025, 173, 0o11), 3600, 0)  # now + 604800 s: past now + the Mainnet lockup
+BASE = dict(chain=3, no_lockup=0, now=NOW, balance=1000, pending=None, amount=500, delegation=None, locked=OLD,
+            record=None, total=300, active=5000, shrink=None, user_row=True, validator_row=True)
 SCENARIOS = (
     ("new_lockup", {}),
     ("new_no_lockup", dict(no_lockup=1)),
     ("existing_lockup", dict(delegation=200, record=(200, 50, EPOCH))),
     ("existing_no_lockup", dict(no_lockup=1, delegation=200, record=(200, 50, EPOCH))),
     ("existing_next_epoch", dict(delegation=200, record=(200, 50, EPOCH - 1))),
+    ("existing_lock_unexpired", dict(delegation=200, locked=UNEXPIRED, record=(200, 50, EPOCH))),
+    ("existing_lock_past_lockup", dict(delegation=200, locked=BEYOND, record=(200, 50, EPOCH))),
+    ("existing_no_lockup_unexpired", dict(no_lockup=1, delegation=200, locked=UNEXPIRED, record=(200, 50, EPOCH))),
     ("lockup_local", dict(chain=0)),
     ("lockup_sandbox", dict(chain=1)),
     ("lockup_testnet", dict(chain=2)),
@@ -316,7 +340,7 @@ def build(mem, case):
     mem.write(STATE + 0x80, 8, CLOCK)
     mem.write(HIST, 8, EPOCH)
     # An absent outer row leaves its inner buffer unwritten (poison); the allocator stub hands that buffer out.
-    dlg = [] if case["delegation"] is None else [(VALIDATOR, u64s(case["delegation"]) + OLD + bytes(4))]
+    dlg = [] if case["delegation"] is None else [(VALIDATOR, u64s(case["delegation"]) + case["locked"] + bytes(4))]
     dlg = dlg + [(OTHER, u64s(77) + OLD + bytes(4))] if case["user_row"] else []
     rec = [] if case["record"] is None else [(USER, u64s(*case["record"]))]
     rec = rec + [(OTHER, u64s(9, 9, 9))] if case["validator_row"] else []
@@ -453,7 +477,7 @@ def show(case, column):
     if value is None:
         return "-"
     if column == "delegation":
-        return "%d@old" % value
+        return "%d@%s" % (value, when(case["locked"], case["now"]))
     if column == "record":
         return "/".join(map(str, value))
     return str(value)
@@ -540,8 +564,8 @@ def check_static(image):
             raise Failure("call site %#x does not reach %#x" % (va, target))
     for name, va, old, _ in CONTROLS:
         at = max(start for start in rows if start <= va)
-        if rows[at].data[va - at] != old:
-            raise Failure("control %s: byte at %#x is not %#x" % (name, va, old))
+        if bytes(rows[at].data[va - at:va - at + len(run_of(old))]) != run_of(old):
+            raise Failure("control %s: bytes at %#x are not %s" % (name, va, shown(old)))
     after = reachable(core, TEST_PASSED)
     rets = sorted(va for va in after if core[va].op == "ret")
     words = sorted(va for va in after if word_sized(core[va].data))
@@ -593,11 +617,14 @@ def main():
     elif TABLE.read_text() != text:
         raise Failure("commit.tsv differs from the derived table")
     for name, va, old, new in CONTROLS:
-        mutated, _ = derive(image, {va: new})
-        rows = sum(1 for a, b in zip(text.splitlines(), mutated.splitlines()) if a != b)
-        if not rows:
+        mutated, _ = derive(image, {va + i: byte for i, byte in enumerate(run_of(new))})
+        changed_rows = [a.split("\t")[0] for a, b in zip(text.splitlines(), mutated.splitlines()) if a != b]
+        if not changed_rows:
             raise Failure("control %s left the table unchanged" % name)
-        print("control %-24s %#x %#04x -> %#04x: %d rows changed" % (name, va, old, new, rows))
+        missed = sorted(set(LOCKED_LATER) - set(changed_rows)) if name == "existing_row_base_is_row" else []
+        if missed:
+            raise Failure("control %s left %s unchanged" % (name, ", ".join(missed)))
+        print("control %-24s %#x %s -> %s: %d rows changed" % (name, va, shown(old), shown(new), len(changed_rows)))
     try:
         run(image, dict(BASE), {}, uncovered=("dlg",))
         raise Failure("the whole-heap check missed the new delegation row once dlg is not compared")

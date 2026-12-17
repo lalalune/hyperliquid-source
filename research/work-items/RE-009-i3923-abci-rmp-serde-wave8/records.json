@@ -1,0 +1,2338 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-rmp-serde-wave8",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, rmp-serde=1.3.0, rmp=0.8.15, serde=1.0.228, tikv-jemallocator=0.6.0)",
+  "forbid_unsafe_code": true,
+  "window_count": 33,
+  "unique_templates": 20,
+  "total_bytes": 10686,
+  "raw_equal_bytes": 9862,
+  "raw_equal_pct": 92.29,
+  "total_relocations": 221,
+  "total_masked_bytes": 884,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "d13924b0ce6d9177d791b14ad8315faf924081b6c3e02d3e6688f36e8ae3e5c2",
+  "records": [
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce7240",
+      "label": "abci Compound::serialize_field<HilConfig> key='hil' (copy 1) (0x2ce7240)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47084096,
+      "end": 47084810,
+      "size": 714,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h01715fe672cc54dbE",
+      "target_body_sha256": "85c8325f6a2c64d8644df68e917a7486edfd9b21f59249c9938b4038f181dabf",
+      "source_offset": 0,
+      "source_body_sha256": "bd03ffb19630c57c211bb37956d617ce7964fd7562597ded5689d010573690d0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 714,
+        "body_sha256": "bd03ffb19630c57c211bb37956d617ce7964fd7562597ded5689d010573690d0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 21,
+      "masked_bytes": 84,
+      "raw_equal_bytes": 630,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5677610",
+      "label": "abci Compound::serialize_field<HilConfig> key='hil' (copy 2) (0x5677610)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90666512,
+      "end": 90667226,
+      "size": 714,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h01715fe672cc54dbE",
+      "target_body_sha256": "73a4e8cfff372f31f482a9117e9a5e13ac2a1666824f98c26812cf288934dad7",
+      "source_offset": 0,
+      "source_body_sha256": "bd03ffb19630c57c211bb37956d617ce7964fd7562597ded5689d010573690d0",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 714,
+        "body_sha256": "bd03ffb19630c57c211bb37956d617ce7964fd7562597ded5689d010573690d0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 700,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 21,
+      "masked_bytes": 84,
+      "raw_equal_bytes": 642,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2a1d030",
+      "label": "abci Compound::serialize_field<ChainMempool> dyn-key (copy 1) (0x2a1d030)",
+      "component": "abci",
+      "target": "node115",
+      "start": 44159024,
+      "end": 44159455,
+      "size": 431,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd57722eb644b11cfE",
+      "target_body_sha256": "836dd0568667ce9ea9aac693ef637c6bc71f6806cda33662f212adf437e304ba",
+      "source_offset": 714,
+      "source_body_sha256": "409114b77ead8c4f524613a404f5a27c884f862b3e09e5f432665284d37eb086",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 714,
+        "length": 431,
+        "body_sha256": "409114b77ead8c4f524613a404f5a27c884f862b3e09e5f432665284d37eb086"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "masked_bytes": 52,
+      "raw_equal_bytes": 380,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5678810",
+      "label": "abci Compound::serialize_field<ChainMempool> dyn-key (copy 2) (0x5678810)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90671120,
+      "end": 90671551,
+      "size": 431,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd57722eb644b11cfE",
+      "target_body_sha256": "491b4fd3eb9a522f0a942beb01a232bfe540052cd39b79a9a42ec86a074afa0f",
+      "source_offset": 714,
+      "source_body_sha256": "409114b77ead8c4f524613a404f5a27c884f862b3e09e5f432665284d37eb086",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 714,
+        "length": 431,
+        "body_sha256": "409114b77ead8c4f524613a404f5a27c884f862b3e09e5f432665284d37eb086"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "masked_bytes": 52,
+      "raw_equal_bytes": 386,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-293dae0",
+      "label": "abci Compound::serialize_field<RField> key='r' (copy 1) (0x293dae0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43244256,
+      "end": 43244663,
+      "size": 407,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h77f6a1a3db37ea1fE",
+      "target_body_sha256": "530424b2f6663f621c82f8bba3b4f753de07db5cac5dc1cfd12cfa2d000fd303",
+      "source_offset": 1145,
+      "source_body_sha256": "0360337579e3fba643da6be2bd8c0091140f630a5fd2d67046cf0369e56e731b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1145,
+        "length": 407,
+        "body_sha256": "0360337579e3fba643da6be2bd8c0091140f630a5fd2d67046cf0369e56e731b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 15,
+      "masked_bytes": 60,
+      "raw_equal_bytes": 347,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5b6aa70",
+      "label": "abci Compound::serialize_field<RField> key='r' (copy 2) (0x5b6aa70)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95857264,
+      "end": 95857671,
+      "size": 407,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h77f6a1a3db37ea1fE",
+      "target_body_sha256": "080874aa9c030dab0720f7876ca03566e3b41d46add7a95af39e51d6fb29c268",
+      "source_offset": 1145,
+      "source_body_sha256": "0360337579e3fba643da6be2bd8c0091140f630a5fd2d67046cf0369e56e731b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1145,
+        "length": 407,
+        "body_sha256": "0360337579e3fba643da6be2bd8c0091140f630a5fd2d67046cf0369e56e731b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 15,
+      "masked_bytes": 60,
+      "raw_equal_bytes": 347,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2940b60",
+      "label": "abci Compound::serialize_field<Option<Time>> key='lfd' (copy 1) (0x2940b60)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43256672,
+      "end": 43257011,
+      "size": 339,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h60a14b7561c22851E",
+      "target_body_sha256": "42e32067cc2ac46c17c97bf3a43e56a14145596848f67abfe0d56d039cf076cf",
+      "source_offset": 1552,
+      "source_body_sha256": "f111902d44e7b148ed69618836513ed3d4a23b9abe4d8f738fc20b38694cb9aa",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1552,
+        "length": 339,
+        "body_sha256": "f111902d44e7b148ed69618836513ed3d4a23b9abe4d8f738fc20b38694cb9aa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 6,
+      "masked_bytes": 24,
+      "raw_equal_bytes": 315,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5b68680",
+      "label": "abci Compound::serialize_field<Option<Time>> key='lfd' (copy 2) (0x5b68680)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95848064,
+      "end": 95848403,
+      "size": 339,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h60a14b7561c22851E",
+      "target_body_sha256": "71b9e7a6a6e75dbf51af8073f5f8ffb4c26c4d6588ebbcf6175a396eaba113a0",
+      "source_offset": 1552,
+      "source_body_sha256": "f111902d44e7b148ed69618836513ed3d4a23b9abe4d8f738fc20b38694cb9aa",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1552,
+        "length": 339,
+        "body_sha256": "f111902d44e7b148ed69618836513ed3d4a23b9abe4d8f738fc20b38694cb9aa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 6,
+      "masked_bytes": 24,
+      "raw_equal_bytes": 315,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-233a1b0",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='native_token' (copy 1) (0x233a1b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36938160,
+      "end": 36938493,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd6ac4b74d6d3e5a8E",
+      "target_body_sha256": "fcf6ed4e0417635191bb12a601f9aef5d00d831adfb53c26f64771fcd43a8887",
+      "source_offset": 1891,
+      "source_body_sha256": "ac253c0eb46581f0b74ed67f27ec92c9d3daa0c5d864aade3ef1d1d709a127bf",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1891,
+        "length": 333,
+        "body_sha256": "ac253c0eb46581f0b74ed67f27ec92c9d3daa0c5d864aade3ef1d1d709a127bf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 315,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5b6b9f0",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='native_token' (copy 2) (0x5b6b9f0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95861232,
+      "end": 95861565,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd6ac4b74d6d3e5a8E",
+      "target_body_sha256": "05d9a8b61eff75025f03170612e5b3b3b2966aa466e3a916e3b52c80ad776c35",
+      "source_offset": 1891,
+      "source_body_sha256": "ac253c0eb46581f0b74ed67f27ec92c9d3daa0c5d864aade3ef1d1d709a127bf",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 1891,
+        "length": 333,
+        "body_sha256": "ac253c0eb46581f0b74ed67f27ec92c9d3daa0c5d864aade3ef1d1d709a127bf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 313,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2a1d600",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='mrb' (0x2a1d600)",
+      "component": "abci",
+      "target": "node115",
+      "start": 44160512,
+      "end": 44160845,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9d4b71fe50dd7e89E",
+      "target_body_sha256": "399687598f3c5a09429bb04e4cbf4a211137da62902f466a1f9d4aee9b192ed4",
+      "source_offset": 2224,
+      "source_body_sha256": "a635ea093ae1f529b6d8c707b235a4e88382c1d9b0d4a905e1a22faf06d573b6",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 2224,
+        "length": 333,
+        "body_sha256": "a635ea093ae1f529b6d8c707b235a4e88382c1d9b0d4a905e1a22faf06d573b6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 313,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce6e40",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='native_token_reserve' (copy 1) (0x2ce6e40)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47083072,
+      "end": 47083405,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h668deccd2f3e418cE",
+      "target_body_sha256": "2d30b2f52201667ab8973aaef4fafa3b42bf94a686e4c30f8f9ea322df8e7ee3",
+      "source_offset": 2557,
+      "source_body_sha256": "84c5f1cb5e74e23bc0132205b5c8d9e8ba88ee0764ad402b63cce20b838b4a1c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 2557,
+        "length": 333,
+        "body_sha256": "84c5f1cb5e74e23bc0132205b5c8d9e8ba88ee0764ad402b63cce20b838b4a1c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 313,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5678520",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='native_token_reserve' (copy 2) (0x5678520)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90670368,
+      "end": 90670701,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h668deccd2f3e418cE",
+      "target_body_sha256": "2332319c0ca2d671d0f65d49f0178360cdc8309100a713d64536a35e1e3b4f0a",
+      "source_offset": 2557,
+      "source_body_sha256": "84c5f1cb5e74e23bc0132205b5c8d9e8ba88ee0764ad402b63cce20b838b4a1c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 2557,
+        "length": 333,
+        "body_sha256": "84c5f1cb5e74e23bc0132205b5c8d9e8ba88ee0764ad402b63cce20b838b4a1c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 318,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2cea010",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='hlp_start_of_day_account_value' (copy 1) (0x2cea010)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47095824,
+      "end": 47096157,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3f8143baa7f667b1E",
+      "target_body_sha256": "ece93d54c70203d1978c63339313da995c38c1c97fa544d6bbbac5ca0cd836d1",
+      "source_offset": 2890,
+      "source_body_sha256": "cbdeab4308890a64011f10f9c443a699b1410a4f17262641cd6971f9fad74ba3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 2890,
+        "length": 333,
+        "body_sha256": "cbdeab4308890a64011f10f9c443a699b1410a4f17262641cd6971f9fad74ba3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 314,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-56774c0",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='hlp_start_of_day_account_value' (copy 2) (0x56774c0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90666176,
+      "end": 90666509,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3f8143baa7f667b1E",
+      "target_body_sha256": "e03102342d6278809adf1c2c5fda99276d6c1f80d60abb526b419243c7f91442",
+      "source_offset": 2890,
+      "source_body_sha256": "cbdeab4308890a64011f10f9c443a699b1410a4f17262641cd6971f9fad74ba3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 2890,
+        "length": 333,
+        "body_sha256": "cbdeab4308890a64011f10f9c443a699b1410a4f17262641cd6971f9fad74ba3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 317,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ceabe0",
+      "label": "abci Compound::serialize_field<Option<NewtypeU64>> key='scheduled_freeze_height' (0x2ceabe0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47098848,
+      "end": 47099181,
+      "size": 333,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4e53a604d3b637feE",
+      "target_body_sha256": "eac006d0165457d9c60af5bc4adc31f6b90dd96d7a6e11b333e9e4ed80c937e3",
+      "source_offset": 3223,
+      "source_body_sha256": "d3fc09cd5914af81ee263a9c870d4b0e7f7b8cfb0917a1bddd77da59687fb8ae",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 3223,
+        "length": 333,
+        "body_sha256": "d3fc09cd5914af81ee263a9c870d4b0e7f7b8cfb0917a1bddd77da59687fb8ae"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 313,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5677fc0",
+      "label": "abci Compound::serialize_field<Option<Address>> key='pmi' (0x5677fc0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90668992,
+      "end": 90669320,
+      "size": 328,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7d6960b3c2b2feabE",
+      "target_body_sha256": "98069c8708bc477fe5e76be50b6a47f0c8177bc9099606c34af0c197a13c0579",
+      "source_offset": 3556,
+      "source_body_sha256": "0a9646b24e363440a284670b76c8c77903515d289ac75b9c3a5e1de6b3503c5d",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 3556,
+        "length": 328,
+        "body_sha256": "0a9646b24e363440a284670b76c8c77903515d289ac75b9c3a5e1de6b3503c5d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 6,
+      "masked_bytes": 24,
+      "raw_equal_bytes": 307,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2339870",
+      "label": "abci Compound::serialize_field<Option<NicheU64At0>> key='eebl' (copy 1) (0x2339870)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36935792,
+      "end": 36936117,
+      "size": 325,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h0e1331ddc2199923E",
+      "target_body_sha256": "3bb54b116be8ab73aa1b4058145a1a4c39cdb5e1884bf50db0220b3fafa8e244",
+      "source_offset": 3884,
+      "source_body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 3884,
+        "length": 325,
+        "body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 307,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5b68aa0",
+      "label": "abci Compound::serialize_field<Option<NicheU64At0>> key='eebl' (copy 2) (0x5b68aa0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95849120,
+      "end": 95849445,
+      "size": 325,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h0e1331ddc2199923E",
+      "target_body_sha256": "c2e1203edc40c0d09cca8fce919d773e51e08fc2e4d613d6dab9eb5c794887e4",
+      "source_offset": 3884,
+      "source_body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 3884,
+        "length": 325,
+        "body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 305,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5675090",
+      "label": "abci Compound::serialize_field<Option<u64>> dyn-key (0x5675090)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90656912,
+      "end": 90657236,
+      "size": 324,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hacf9c267d1c6d3faE",
+      "target_body_sha256": "a06c3566344df88d99e6346c6a0cd47c240f536ece4f0c9f4184a67e3a4cd03e",
+      "source_offset": 4209,
+      "source_body_sha256": "d7d48949bd18f7460ae236ef68363e29ac112cfd657bb441b2ee9725cb009227",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 4209,
+        "length": 324,
+        "body_sha256": "d7d48949bd18f7460ae236ef68363e29ac112cfd657bb441b2ee9725cb009227"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 312,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce8220",
+      "label": "abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 1) (0x2ce8220)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47088160,
+      "end": 47088476,
+      "size": 316,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h52f10f2d6121e773E",
+      "target_body_sha256": "4cc47f89a06b454044d7fcee3f0318e6ffc06b54973a7c3dcb416f17f4b87200",
+      "source_offset": 4533,
+      "source_body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 4533,
+        "length": 316,
+        "body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 296,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5674ef0",
+      "label": "abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 2) (0x5674ef0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90656496,
+      "end": 90656812,
+      "size": 316,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h52f10f2d6121e773E",
+      "target_body_sha256": "5b26a1265c8cbd62375e8fc61bf05123da86d4d71c2062148ad3b47c3ddeeb74",
+      "source_offset": 4533,
+      "source_body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 4533,
+        "length": 316,
+        "body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 299,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce85b0",
+      "label": "abci Compound::serialize_field<Option<f64>> dyn-key (copy 1) (0x2ce85b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47089072,
+      "end": 47089383,
+      "size": 311,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hc77986bf384de12eE",
+      "target_body_sha256": "93245637686017ec45c95b40bc932fcb12b6aa4e22a0d93e8a9af5d616fda854",
+      "source_offset": 4849,
+      "source_body_sha256": "41629e13c22b04addc1ebffa692c54402b29669441db0321e4c79b826378faf6",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 4849,
+        "length": 311,
+        "body_sha256": "41629e13c22b04addc1ebffa692c54402b29669441db0321e4c79b826378faf6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 295,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5678670",
+      "label": "abci Compound::serialize_field<Option<f64>> dyn-key (copy 2) (0x5678670)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90670704,
+      "end": 90671015,
+      "size": 311,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hc77986bf384de12eE",
+      "target_body_sha256": "3b0aa41c41039b65d599bd93c3b9d73a92cf4d8dbece33a9f4bb9dcbd4afcdbe",
+      "source_offset": 4849,
+      "source_body_sha256": "41629e13c22b04addc1ebffa692c54402b29669441db0321e4c79b826378faf6",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 4849,
+        "length": 311,
+        "body_sha256": "41629e13c22b04addc1ebffa692c54402b29669441db0321e4c79b826378faf6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 298,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce80f0",
+      "label": "abci Compound::serialize_field<Option<NicheU32Eq2>> dyn-key (copy 1) (0x2ce80f0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47087856,
+      "end": 47088160,
+      "size": 304,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd2b7e1acaba4a9acE",
+      "target_body_sha256": "8974fd40f536051f449edc48b0db0613b03a23ea277a2e9e8baf9a04a84f7196",
+      "source_offset": 5160,
+      "source_body_sha256": "a33e6c37a47de05bfd9e6045b057d61fa731e08f9fff82cdf2df1bcb92f796bb",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 5160,
+        "length": 304,
+        "body_sha256": "a33e6c37a47de05bfd9e6045b057d61fa731e08f9fff82cdf2df1bcb92f796bb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 288,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5673520",
+      "label": "abci Compound::serialize_field<Option<NicheU32Eq2>> dyn-key (copy 2) (0x5673520)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90649888,
+      "end": 90650192,
+      "size": 304,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd2b7e1acaba4a9acE",
+      "target_body_sha256": "f0024902a0cae2952a471ee52bee30b7a58728f0c3c5a771aa0965b09c62a260",
+      "source_offset": 5160,
+      "source_body_sha256": "a33e6c37a47de05bfd9e6045b057d61fa731e08f9fff82cdf2df1bcb92f796bb",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 5160,
+        "length": 304,
+        "body_sha256": "a33e6c37a47de05bfd9e6045b057d61fa731e08f9fff82cdf2df1bcb92f796bb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 293,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2b70c30",
+      "label": "abci Compound::serialize_field<bool> key='pdl' (0x2b70c30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 45550640,
+      "end": 45550930,
+      "size": 290,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hca720d0da9fd2871E",
+      "target_body_sha256": "ba1f7afd31bf27f7aacf7538638b81841b63ecf43953fdad9f3710b546611bc9",
+      "source_offset": 5464,
+      "source_body_sha256": "917c53df614376f3aaf7d9a269852ce522ac993e2b6cc9c44ee928bf8c8b767c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 5464,
+        "length": 290,
+        "body_sha256": "917c53df614376f3aaf7d9a269852ce522ac993e2b6cc9c44ee928bf8c8b767c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 270,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-56764b0",
+      "label": "abci Compound::serialize_field<Mode3> key='hcm' (0x56764b0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90662064,
+      "end": 90662276,
+      "size": 212,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hbb85dc713fe8ee6dE",
+      "target_body_sha256": "da7a876f488b91543837fb81e69ef6a2ed791c8044e2ebfaae08167632086968",
+      "source_offset": 5754,
+      "source_body_sha256": "66485054faf739de296aea24c4eb5d9414c726342e7b36327811beceda5bc004",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 5754,
+        "length": 212,
+        "body_sha256": "66485054faf739de296aea24c4eb5d9414c726342e7b36327811beceda5bc004"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 184,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-56771f0",
+      "label": "abci Compound::serialize_field<NewtypeU64> key-len=22 (0x56771f0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90665456,
+      "end": 90665594,
+      "size": 138,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h861185fd4ffb810dE",
+      "target_body_sha256": "4c1b5af153a719fd7eceabdfc5fc61895f5c22550aac214a7cce58ca4c7ae006",
+      "source_offset": 5966,
+      "source_body_sha256": "618cf5958a8774350ad04e9c0d94d026da3161c06db7a8d95c759855b72fd860",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 5966,
+        "length": 138,
+        "body_sha256": "618cf5958a8774350ad04e9c0d94d026da3161c06db7a8d95c759855b72fd860"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 132,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ceaa20",
+      "label": "abci Compound::serialize_field<NewtypeF64> key-len=3 (copy 1) (0x2ceaa20)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47098400,
+      "end": 47098525,
+      "size": 125,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hfed09ffc021c9d2dE",
+      "target_body_sha256": "16c4f90777dde47f28f4fe908c30aa43dacc44c9f6559c5cca0e91d4b9dad156",
+      "source_offset": 6104,
+      "source_body_sha256": "61b864087a2b5974c6f6724d5e34d64eae8e4cd99d5ce7eb3ec6514ba3717007",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 6104,
+        "length": 125,
+        "body_sha256": "61b864087a2b5974c6f6724d5e34d64eae8e4cd99d5ce7eb3ec6514ba3717007"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 117,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5676f00",
+      "label": "abci Compound::serialize_field<NewtypeF64> key-len=3 (copy 2) (0x5676f00)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90664704,
+      "end": 90664829,
+      "size": 125,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hfed09ffc021c9d2dE",
+      "target_body_sha256": "dba55c03ce3edb006206dbde8101306ec6ac052b3a5065637346eb4a234dce4e",
+      "source_offset": 6104,
+      "source_body_sha256": "61b864087a2b5974c6f6724d5e34d64eae8e4cd99d5ce7eb3ec6514ba3717007",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 6104,
+        "length": 125,
+        "body_sha256": "61b864087a2b5974c6f6724d5e34d64eae8e4cd99d5ce7eb3ec6514ba3717007"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 118,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-2ce8ab0",
+      "label": "abci Compound::serialize_field<Time> dyn-key (copy 1) (0x2ce8ab0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47090352,
+      "end": 47090445,
+      "size": 93,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hae6e67f1267712f3E",
+      "target_body_sha256": "b8ed84167565c74d08dbf2a8dd2a8cb18266b0e15313344f2794f5483266a7de",
+      "source_offset": 6229,
+      "source_body_sha256": "b6a3c19058ad16e340d371bd3ab26f85b3c45db03206119358f3a48f0a6ec700",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 6229,
+        "length": 93,
+        "body_sha256": "b6a3c19058ad16e340d371bd3ab26f85b3c45db03206119358f3a48f0a6ec700"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 81,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w8-5676bd0",
+      "label": "abci Compound::serialize_field<Time> dyn-key (copy 2) (0x5676bd0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90663888,
+      "end": 90663981,
+      "size": 93,
+      "compiled_section": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hae6e67f1267712f3E",
+      "target_body_sha256": "4822b9b6f22a1866071c4c652513d97f0c9755f87c199ab0b8ef1b0f5920f808",
+      "source_offset": 6229,
+      "source_body_sha256": "b6a3c19058ad16e340d371bd3ab26f85b3c45db03206119358f3a48f0a6ec700",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+        "encoding": "binary",
+        "offset": 6229,
+        "length": 93,
+        "body_sha256": "b6a3c19058ad16e340d371bd3ab26f85b3c45db03206119358f3a48f0a6ec700"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO rmp-serde 1.3.0 clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 82,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}
