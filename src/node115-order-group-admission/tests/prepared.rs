@@ -260,3 +260,36 @@ fn helper_payload_is_forwarded_only_on_helper_failure() {
         );
     }
 }
+
+#[test]
+fn conversion_success_feeds_group_checks() {
+    use node115_order_group_admission::{admit, conversion::Converted};
+    let fields = Converted {
+        asset: 12345,
+        price: 100,
+        lots: 0,
+        size_step: 100,
+        trigger_price: 90,
+    };
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[54] = 1;
+    row[1..9].fill(0xeb);
+    row[37..53].fill(0x64);
+    let project =
+        |r: &InputRow| -> PreparedRow { fields.success(r, [0xa5; 112])[8..80].try_into().unwrap() };
+    let limit = project(&row);
+    assert_eq!(&limit[17..25], &[0xeb; 8]);
+    assert_eq!(&limit[51..67], &[0x64; 16]);
+    assert_eq!(&limit[26..32], &[0xa5; 6]);
+    assert_eq!(&limit[67..], &[0xa5; 5]);
+    row[9] = 1;
+    row[8] = 0;
+    assert_eq!(admit(1, &[limit, project(&row)]), Ok(0x6f));
+    row[53] = 1;
+    let trigger = project(&row);
+    assert_eq!(&trigger[16..24], &90u64.to_le_bytes());
+    assert_eq!(admit(1, &[limit, trigger]), Ok(0x1a2));
+    row[54] = 0;
+    assert_eq!(admit(1, &[limit, project(&row)]), Ok(0x70));
+}

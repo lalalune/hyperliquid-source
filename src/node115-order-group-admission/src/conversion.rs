@@ -72,3 +72,38 @@ pub fn prepare(
         Batch::Rejected([*output])
     })
 }
+
+/// Values live on the successful path through 0x517b760. The trigger
+/// helper's quotient is ignored for a limit row (kind 2).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Converted {
+    pub asset: u64,
+    pub price: u64,
+    pub lots: u64,
+    pub size_step: u64,
+    pub trigger_price: u64,
+}
+
+impl Converted {
+    /// Apply only the success stores after all checks, including the band
+    /// check. The caller supplies initialized scratch bytes. Inactive input
+    /// bytes copied by the target have no implied business meaning.
+    pub fn success(&self, row: &InputRow, mut scratch: Image) -> Image {
+        let size = u64::from_le_bytes(row[24..32].try_into().unwrap());
+        scratch[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        scratch[8..16].copy_from_slice(&u64::from(size >= self.size_step).to_le_bytes());
+        scratch[16..24].copy_from_slice(&self.lots.to_le_bytes());
+        if row[9] == 2 {
+            scratch[24..32].copy_from_slice(&row[..8]);
+        } else {
+            scratch[24..32].copy_from_slice(&self.trigger_price.to_le_bytes());
+        }
+        scratch[32..34].copy_from_slice(&row[8..10]);
+        scratch[40..48].copy_from_slice(&self.price.to_le_bytes());
+        scratch[48..56].copy_from_slice(&self.asset.to_le_bytes());
+        scratch[56] = row[53] ^ 1;
+        scratch[57] = row[54];
+        scratch[58..75].copy_from_slice(&row[36..53]);
+        scratch
+    }
+}
