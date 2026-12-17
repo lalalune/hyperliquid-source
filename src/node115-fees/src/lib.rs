@@ -11,6 +11,7 @@
 pub mod cached_state;
 pub mod credit;
 pub mod lifecycle;
+pub mod owned_scaling;
 pub mod referral_volume;
 pub mod schedule;
 pub mod selection;
