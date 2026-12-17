@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 37,556 | 109 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,438 | 351 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 34,478 | 154 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 554,946 | 1,617 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 504,441 | 1,507 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,150 | 2,229 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 71,499 | 320 |
@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 87,820 | 341 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 59,646 | 159 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 65,503 | 202 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,149,264/83,719,936 bytes (43.17880%). Raw-equal positions: 35,408,911/83,719,936 (42.29448%). Whole ELF reproduced: no.
+Compared .text: 36,100,023/83,719,936 bytes (43.11998%). Raw-equal positions: 35,363,862/83,719,936 (42.24067%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,468 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,359 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1585,116 +1585,6 @@ Of 135,313 node #115 unwind-index entries, 89,468 start at the address of a comp
 | [<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::SignatureTracker<_>  (0x47bc1d0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x47bc1d0..0x47bdd45` | first-party clean-room rebuild | 6,653/7,029 (94.65%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x49dfdd0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x49dfdd0..0x49e2312` | first-party clean-room rebuild | 9,012/9,538 (94.49%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::HashSignatureTracker<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4a760c0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x4a760c0..0x4a78602` | first-party clean-room rebuild | 9,011/9,538 (94.47%) |
-| [Root enum visitor, slot helper or constructor (0x43d1030)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43d1030..0x43d10ec` | Independent Rust 1.95.0 layout model | 180/188 (95.74%) |
-| [Root enum visitor, slot helper or constructor (0x3b842a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3b842a0..0x3b8436a` | Independent Rust 1.95.0 layout model | 194/202 (96.04%) |
-| [Root enum visitor, slot helper or constructor (0x37145d0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x37145d0..0x37146a1` | Independent Rust 1.95.0 layout model | 201/209 (96.17%) |
-| [Root enum visitor, slot helper or constructor (0x3d26b40)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d26b40..0x3d26c2d` | Independent Rust 1.95.0 layout model | 229/237 (96.62%) |
-| [Root enum visitor, slot helper or constructor (0x3b69ea0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3b69ea0..0x3b69fcc` | Independent Rust 1.95.0 layout model | 292/300 (97.33%) |
-| [Root enum visitor, slot helper or constructor (0x37bab10)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x37bab10..0x37bac58` | Independent Rust 1.95.0 layout model | 320/328 (97.56%) |
-| [Root enum visitor, slot helper or constructor (0x46f4b70)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x46f4b70..0x46f4cb8` | Independent Rust 1.95.0 layout model | 320/328 (97.56%) |
-| [Root enum visitor, slot helper or constructor (0x3714df0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3714df0..0x3714e53` | Independent Rust 1.95.0 layout model | 91/99 (91.92%) |
-| [Root enum visitor, slot helper or constructor (0x3b84aa0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3b84aa0..0x3b84b03` | Independent Rust 1.95.0 layout model | 91/99 (91.92%) |
-| [Root enum visitor, slot helper or constructor (0x47194f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x47194f0..0x4719565` | Independent Rust 1.95.0 layout model | 109/117 (93.16%) |
-| [Root enum visitor, slot helper or constructor (0x150d5b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x150d5b0..0x150d63d` | Independent Rust 1.95.0 layout model | 133/141 (94.33%) |
-| [Root enum visitor, slot helper or constructor (0x15b3fd0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x15b3fd0..0x15b4098` | Independent Rust 1.95.0 layout model | 184/200 (92.00%) |
-| [Root enum visitor, slot helper or constructor (0x2456a50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x2456a50..0x2456bcc` | Independent Rust 1.95.0 layout model | 354/380 (93.16%) |
-| [Root enum visitor, slot helper or constructor (0x2457d10)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x2457d10..0x2457ec4` | Independent Rust 1.95.0 layout model | 406/436 (93.12%) |
-| [Root enum visitor, slot helper or constructor (0x2707af0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x2707af0..0x2707c4e` | Independent Rust 1.95.0 layout model | 318/350 (90.86%) |
-| [Root enum visitor, slot helper or constructor (0x2707c50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x2707c50..0x2707dae` | Independent Rust 1.95.0 layout model | 318/350 (90.86%) |
-| [Root enum visitor, slot helper or constructor (0x285efc0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x285efc0..0x285f0a9` | Independent Rust 1.95.0 layout model | 215/233 (92.27%) |
-| [Root enum visitor, slot helper or constructor (0x285f0b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x285f0b0..0x285f193` | Independent Rust 1.95.0 layout model | 209/227 (92.07%) |
-| [Root enum visitor, slot helper or constructor (0x285f1a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x285f1a0..0x285f283` | Independent Rust 1.95.0 layout model | 209/227 (92.07%) |
-| [Root enum visitor, slot helper or constructor (0x2e4b5f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x2e4b5f0..0x2e4b73c` | Independent Rust 1.95.0 layout model | 308/332 (92.77%) |
-| [Root enum visitor, slot helper or constructor (0x35c2d50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x35c2d50..0x35c2e41` | Independent Rust 1.95.0 layout model | 215/241 (89.21%) |
-| [Root enum visitor, slot helper or constructor (0x35c2e50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x35c2e50..0x35c2f41` | Independent Rust 1.95.0 layout model | 215/241 (89.21%) |
-| [Root enum visitor, slot helper or constructor (0x35c2f50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x35c2f50..0x35c3042` | Independent Rust 1.95.0 layout model | 216/242 (89.26%) |
-| [Root enum visitor, slot helper or constructor (0x35c3050)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x35c3050..0x35c3142` | Independent Rust 1.95.0 layout model | 216/242 (89.26%) |
-| [Root enum visitor, slot helper or constructor (0x364c940)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x364c940..0x364ca10` | Independent Rust 1.95.0 layout model | 186/208 (89.42%) |
-| [Root enum visitor, slot helper or constructor (0x364ca70)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x364ca70..0x364cb48` | Independent Rust 1.95.0 layout model | 190/216 (87.96%) |
-| [Root enum visitor, slot helper or constructor (0x3714e60)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3714e60..0x3715c43` | Independent Rust 1.95.0 layout model | 3,176/3,555 (89.34%) |
-| [Root enum visitor, slot helper or constructor (0x37bac60)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x37bac60..0x37bb24a` | Independent Rust 1.95.0 layout model | 1,343/1,514 (88.71%) |
-| [Root enum visitor, slot helper or constructor (0x37bd740)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x37bd740..0x37bd820` | Independent Rust 1.95.0 layout model | 198/224 (88.39%) |
-| [Root enum visitor, slot helper or constructor (0x37bdfe0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x37bdfe0..0x37be176` | Independent Rust 1.95.0 layout model | 364/406 (89.66%) |
-| [Root enum visitor, slot helper or constructor (0x3918670)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3918670..0x39186f0` | Independent Rust 1.95.0 layout model | 113/128 (88.28%) |
-| [Root enum visitor, slot helper or constructor (0x392b690)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x392b690..0x392b710` | Independent Rust 1.95.0 layout model | 113/128 (88.28%) |
-| [Root enum visitor, slot helper or constructor (0x3b69fd0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3b69fd0..0x3b6a52b` | Independent Rust 1.95.0 layout model | 1,224/1,371 (89.28%) |
-| [Root enum visitor, slot helper or constructor (0x3b6a5b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3b6a5b0..0x3b6a75c` | Independent Rust 1.95.0 layout model | 378/428 (88.32%) |
-| [Root enum visitor, slot helper or constructor (0x3bcca10)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3bcca10..0x3bccc05` | Independent Rust 1.95.0 layout model | 454/501 (90.62%) |
-| [Root enum visitor, slot helper or constructor (0x3d1dc20)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d1dc20..0x3d1dd64` | Independent Rust 1.95.0 layout model | 295/324 (91.05%) |
-| [Root enum visitor, slot helper or constructor (0x3d25c40)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d25c40..0x3d25d10` | Independent Rust 1.95.0 layout model | 186/208 (89.42%) |
-| [Root enum visitor, slot helper or constructor (0x3d2a5f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d2a5f0..0x3d2a6a8` | Independent Rust 1.95.0 layout model | 165/184 (89.67%) |
-| [Root enum visitor, slot helper or constructor (0x3d2e2d0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d2e2d0..0x3d2e350` | Independent Rust 1.95.0 layout model | 113/128 (88.28%) |
-| [Root enum visitor, slot helper or constructor (0x3d37a50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d37a50..0x3d37adc` | Independent Rust 1.95.0 layout model | 125/140 (89.29%) |
-| [Root enum visitor, slot helper or constructor (0x3d38910)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d38910..0x3d38aae` | Independent Rust 1.95.0 layout model | 374/414 (90.34%) |
-| [Root enum visitor, slot helper or constructor (0x3d3a040)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d3a040..0x3d3a184` | Independent Rust 1.95.0 layout model | 295/324 (91.05%) |
-| [Root enum visitor, slot helper or constructor (0x3d3eaf0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d3eaf0..0x3d3eb78` | Independent Rust 1.95.0 layout model | 125/136 (91.91%) |
-| [Root enum visitor, slot helper or constructor (0x3d3eb80)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d3eb80..0x3d3ec08` | Independent Rust 1.95.0 layout model | 125/136 (91.91%) |
-| [Root enum visitor, slot helper or constructor (0x3d66060)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x3d66060..0x3d661fe` | Independent Rust 1.95.0 layout model | 374/414 (90.34%) |
-| [Root enum visitor, slot helper or constructor (0x41f92f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41f92f0..0x41f9434` | Independent Rust 1.95.0 layout model | 292/324 (90.12%) |
-| [Root enum visitor, slot helper or constructor (0x41f9590)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41f9590..0x41f9660` | Independent Rust 1.95.0 layout model | 184/208 (88.46%) |
-| [Root enum visitor, slot helper or constructor (0x4303c20)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4303c20..0x4303ca3` | Independent Rust 1.95.0 layout model | 115/131 (87.79%) |
-| [Root enum visitor, slot helper or constructor (0x43040b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43040b0..0x4304271` | Independent Rust 1.95.0 layout model | 401/449 (89.31%) |
-| [Root enum visitor, slot helper or constructor (0x4305e80)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4305e80..0x4305f16` | Independent Rust 1.95.0 layout model | 134/150 (89.33%) |
-| [Root enum visitor, slot helper or constructor (0x4307a90)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4307a90..0x4307b66` | Independent Rust 1.95.0 layout model | 186/214 (86.92%) |
-| [Root enum visitor, slot helper or constructor (0x43086b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43086b0..0x43087a2` | Independent Rust 1.95.0 layout model | 218/242 (90.08%) |
-| [Root enum visitor, slot helper or constructor (0x43d10f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43d10f0..0x43d1400` | Independent Rust 1.95.0 layout model | 696/784 (88.78%) |
-| [Root enum visitor, slot helper or constructor (0x43d1450)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43d1450..0x43d1520` | Independent Rust 1.95.0 layout model | 184/208 (88.46%) |
-| [Root enum visitor, slot helper or constructor (0x43d29f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43d29f0..0x43d2b16` | Independent Rust 1.95.0 layout model | 262/294 (89.12%) |
-| [Root enum visitor, slot helper or constructor (0x43d9e90)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x43d9e90..0x43d9fb6` | Independent Rust 1.95.0 layout model | 262/294 (89.12%) |
-| [Root enum visitor, slot helper or constructor (0x4436c80)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4436c80..0x4436d6e` | Independent Rust 1.95.0 layout model | 210/238 (88.24%) |
-| [Root enum visitor, slot helper or constructor (0x44e6df0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e6df0..0x44e6fe5` | Independent Rust 1.95.0 layout model | 449/501 (89.62%) |
-| [Root enum visitor, slot helper or constructor (0x44e7700)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e7700..0x44e78db` | Independent Rust 1.95.0 layout model | 419/475 (88.21%) |
-| [Root enum visitor, slot helper or constructor (0x44e7a70)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e7a70..0x44e7cbc` | Independent Rust 1.95.0 layout model | 528/588 (89.80%) |
-| [Root enum visitor, slot helper or constructor (0x44e84b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e84b0..0x44e85b1` | Independent Rust 1.95.0 layout model | 229/257 (89.11%) |
-| [Root enum visitor, slot helper or constructor (0x44e8940)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e8940..0x44e8ade` | Independent Rust 1.95.0 layout model | 370/414 (89.37%) |
-| [Root enum visitor, slot helper or constructor (0x44e9a00)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e9a00..0x44e9b58` | Independent Rust 1.95.0 layout model | 308/344 (89.53%) |
-| [Root enum visitor, slot helper or constructor (0x44e9cb0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44e9cb0..0x44e9d2d` | Independent Rust 1.95.0 layout model | 109/125 (87.20%) |
-| [Root enum visitor, slot helper or constructor (0x44ea980)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44ea980..0x44eadde` | Independent Rust 1.95.0 layout model | 1,014/1,118 (90.70%) |
-| [Root enum visitor, slot helper or constructor (0x44ebe70)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44ebe70..0x44ebfb4` | Independent Rust 1.95.0 layout model | 292/324 (90.12%) |
-| [Root enum visitor, slot helper or constructor (0x44ec010)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44ec010..0x44ec30a` | Independent Rust 1.95.0 layout model | 686/762 (90.03%) |
-| [Root enum visitor, slot helper or constructor (0x44ec890)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44ec890..0x44ec8e8` | Independent Rust 1.95.0 layout model | 76/88 (86.36%) |
-| [Root enum visitor, slot helper or constructor (0x44f3140)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44f3140..0x44f378f` | Independent Rust 1.95.0 layout model | 1,471/1,615 (91.08%) |
-| [Root enum visitor, slot helper or constructor (0x44f51a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44f51a0..0x44f542a` | Independent Rust 1.95.0 layout model | 578/650 (88.92%) |
-| [Root enum visitor, slot helper or constructor (0x44fdc50)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x44fdc50..0x44fdcd5` | Independent Rust 1.95.0 layout model | 121/133 (90.98%) |
-| [Root enum visitor, slot helper or constructor (0x45049c0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x45049c0..0x4504c63` | Independent Rust 1.95.0 layout model | 607/675 (89.93%) |
-| [Root enum visitor, slot helper or constructor (0x459c210)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x459c210..0x459c290` | Independent Rust 1.95.0 layout model | 112/128 (87.50%) |
-| [Root enum visitor, slot helper or constructor (0x459d000)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x459d000..0x459d29e` | Independent Rust 1.95.0 layout model | 598/670 (89.25%) |
-| [Root enum visitor, slot helper or constructor (0x45a45a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x45a45a0..0x45a46a4` | Independent Rust 1.95.0 layout model | 228/260 (87.69%) |
-| [Root enum visitor, slot helper or constructor (0x4671400)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4671400..0x467155f` | Independent Rust 1.95.0 layout model | 315/351 (89.74%) |
-| [Root enum visitor, slot helper or constructor (0x46f4560)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x46f4560..0x46f4611` | Independent Rust 1.95.0 layout model | 161/177 (90.96%) |
-| [Root enum visitor, slot helper or constructor (0x46f4cc0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x46f4cc0..0x46f53cb` | Independent Rust 1.95.0 layout model | 1,676/1,803 (92.96%) |
-| [Root enum visitor, slot helper or constructor (0x4713a30)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4713a30..0x4713b9a` | Independent Rust 1.95.0 layout model | 322/362 (88.95%) |
-| [Root enum visitor, slot helper or constructor (0x47151c0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x47151c0..0x4715382` | Independent Rust 1.95.0 layout model | 402/450 (89.33%) |
-| [Root enum visitor, slot helper or constructor (0x4715460)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4715460..0x47154ed` | Independent Rust 1.95.0 layout model | 129/141 (91.49%) |
-| [Root enum visitor, slot helper or constructor (0x4718810)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4718810..0x471889c` | Independent Rust 1.95.0 layout model | 124/140 (88.57%) |
-| [Root enum visitor, slot helper or constructor (0x47188a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x47188a0..0x471892a` | Independent Rust 1.95.0 layout model | 122/138 (88.41%) |
-| [Root enum visitor, slot helper or constructor (0x4718980)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4718980..0x4718ac4` | Independent Rust 1.95.0 layout model | 292/324 (90.12%) |
-| [Root enum visitor, slot helper or constructor (0x4718ad0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4718ad0..0x4718bd1` | Independent Rust 1.95.0 layout model | 229/257 (89.11%) |
-| [Root enum visitor, slot helper or constructor (0x4719400)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4719400..0x47194ee` | Independent Rust 1.95.0 layout model | 210/238 (88.24%) |
-| [Root enum visitor, slot helper or constructor (0x4719570)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x4719570..0x471aa4a` | Independent Rust 1.95.0 layout model | 4,922/5,338 (92.21%) |
-| [Root enum visitor, slot helper or constructor (0x471b7f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x471b7f0..0x471b870` | Independent Rust 1.95.0 layout model | 112/128 (87.50%) |
-| [Root enum visitor, slot helper or constructor (0x472e2d0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x472e2d0..0x472e3a0` | Independent Rust 1.95.0 layout model | 184/208 (88.46%) |
-| [Root enum visitor, slot helper or constructor (0x472e500)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x472e500..0x472e6c5` | Independent Rust 1.95.0 layout model | 405/453 (89.40%) |
-| [Root enum visitor, slot helper or constructor (0x472ec60)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x472ec60..0x472edfe` | Independent Rust 1.95.0 layout model | 370/414 (89.37%) |
-| [Root enum visitor, slot helper or constructor (0x534b8a0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x534b8a0..0x534b983` | Independent Rust 1.95.0 layout model | 207/227 (91.19%) |
-| [Root enum visitor, slot helper or constructor (0x534b990)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x534b990..0x534ba79` | Independent Rust 1.95.0 layout model | 213/233 (91.42%) |
-| [Root enum visitor, slot helper or constructor (0x534ba80)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x534ba80..0x534bb63` | Independent Rust 1.95.0 layout model | 207/227 (91.19%) |
-| [Root enum visitor, slot helper or constructor (0x5829540)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x5829540..0x58295e2` | Independent Rust 1.95.0 layout model | 149/162 (91.98%) |
-| [Root enum visitor, slot helper or constructor (0x58295f0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x58295f0..0x5829692` | Independent Rust 1.95.0 layout model | 149/162 (91.98%) |
-| [Root enum visitor, slot helper or constructor (0x59689e0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x59689e0..0x5968b5c` | Independent Rust 1.95.0 layout model | 357/380 (93.95%) |
-| [Root enum visitor, slot helper or constructor (0x59d7fe0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x59d7fe0..0x59d815a` | Independent Rust 1.95.0 layout model | 359/378 (94.97%) |
-| [Root enum visitor, slot helper or constructor (0x5ab10b0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x5ab10b0..0x5ab11fc` | Independent Rust 1.95.0 layout model | 312/332 (93.98%) |
-| [Root enum visitor, slot helper or constructor (0x5abab20)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x5abab20..0x5abac7e` | Independent Rust 1.95.0 layout model | 325/350 (92.86%) |
-| [Root enum visitor, slot helper or constructor (0x5abac80)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x5abac80..0x5abadde` | Independent Rust 1.95.0 layout model | 325/350 (92.86%) |
-| [Root enum visitor, slot helper or constructor (0x41aed60)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41aed60..0x41aee9a` | Independent Rust 1.95.0 layout model | 304/314 (96.82%) |
-| [Root enum visitor, slot helper or constructor (0x41aeea0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41aeea0..0x41af0f7` | Independent Rust 1.95.0 layout model | 583/599 (97.33%) |
-| [Root enum visitor, slot helper or constructor (0x41af100)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41af100..0x41af2c1` | Independent Rust 1.95.0 layout model | 436/449 (97.10%) |
-| [Root enum visitor, slot helper or constructor (0x41af2d0)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41af2d0..0x41af889` | Independent Rust 1.95.0 layout model | 1,434/1,465 (97.88%) |
-| [Root enum visitor, slot helper or constructor (0x41af890)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41af890..0x41af931` | Independent Rust 1.95.0 layout model | 154/161 (95.65%) |
-| [Root enum visitor, slot helper or constructor (0x41af940)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41af940..0x41afe65` | Independent Rust 1.95.0 layout model | 1,289/1,317 (97.87%) |
-| [Root enum visitor, slot helper or constructor (0x41afe70)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41afe70..0x41b020d` | Independent Rust 1.95.0 layout model | 903/925 (97.62%) |
-| [Root enum visitor, slot helper or constructor (0x41b0210)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41b0210..0x41b0666` | Independent Rust 1.95.0 layout model | 1,085/1,110 (97.75%) |
-| [Root enum visitor, slot helper or constructor (0x41b0670)](../research/work-items/RE-002-node115-elf-root-enums/records.json) | `0x41b0670..0x41b0957` | Independent Rust 1.95.0 layout model | 725/743 (97.58%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -4571,6 +4461,7 @@ Of 135,313 node #115 unwind-index entries, 89,468 start at the address of a comp
 | [bridge node115-i3917-bridge-w2-5255360 (0x5255360)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x5255360..0x52553de` | first-party clean-room rebuild | 118/126 (93.65%) |
 | [bridge node115-i3917-bridge-w2-3d02a90 (0x3d02a90)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d02a90..0x3d02b65` | first-party clean-room rebuild | 210/213 (98.59%) |
 | [bridge node115-i3917-bridge-w2-3d00060 (0x3d00060)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d00060..0x3d0013a` | first-party clean-room rebuild | 218/218 (100.00%) |
+| [Validator set member equality (0x392b930)](../research/work-items/RE-011-node115-bridge-identity-batch-19/records.json) | `0x392b930..0x392be20` | Rust 1.95.0 equality of bridge::finalize_set::members::Members, thin LTO, 2 codegen units | 1,240/1,264 (98.10%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
