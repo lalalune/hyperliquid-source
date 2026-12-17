@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 104,923 | 285 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 106,104 | 287 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 284,077 | 676 |
@@ -82,9 +82,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,493,033/83,719,936 bytes (36.42267%). Raw-equal positions: 29,997,408/83,719,936 (35.83066%). Whole ELF reproduced: no.
+Compared .text: 30,494,214/83,719,936 bytes (36.42408%). Raw-equal positions: 29,998,505/83,719,936 (35.83197%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,098 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,100 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79205,5 +79205,7 @@ Of 135,313 node #115 unwind-index entries, 79,098 start at the address of a comp
 | [Bridge finished withdrawal map field](../research/work-items/RE-011-node115-bridge-identity-batch-12/records.json) | `0x293ece0..0x293ee0a` | Rust 1.95.0 MessagePack iterator with independent ELF placement | 298/298 (100.00%) |
 | [Bridge finished withdrawal map field](../research/work-items/RE-011-node115-bridge-identity-batch-12/records.json) | `0x44f7d10..0x44f7e3a` | Rust 1.95.0 MessagePack iterator with independent ELF placement | 298/298 (100.00%) |
 | [Bridge finished withdrawal map field](../research/work-items/RE-011-node115-bridge-identity-batch-12/records.json) | `0x5b684f0..0x5b6861a` | Rust 1.95.0 MessagePack iterator with independent ELF placement | 298/298 (100.00%) |
+| [Consensus stakes history (0x595e5c0)](../research/work-items/RE-008-node115-consensus-identity-batch-9/records.json) | `0x595e5c0..0x595e80a` | first-party clean-room rebuild | 544/586 (92.83%) |
+| [Consensus jailed validators history (0x595c3a0)](../research/work-items/RE-008-node115-consensus-identity-batch-9/records.json) | `0x595c3a0..0x595c5f3` | first-party clean-room rebuild | 553/595 (92.94%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
