@@ -128,8 +128,9 @@ registers and touches no box byte. The `memcpy` call at `0x273ff7b` gets a
 box-derived source (RSI). Under the C `memcpy` contract it only reads the
 results buffer.
 
-**Base budget.** Exactly one instruction in the 26 FDEs writes any byte of
-`+0x150..+0x157`: `0x5bb952c mov qword ptr [rax + 0x150], 0x10000`. The 16-byte
+**Base budget.** Exactly one instruction in the 26 FDEs writes any of the 8
+bytes at `+0x150` (bytes `+0x150` to `+0x157` inclusive):
+`0x5bb952c mov qword ptr [rax + 0x150], 0x10000`. The 16-byte
 stores nearest to it end at `+0x150` (reseed `0x5bb998b movaps [r14 + 0x20]`,
 refill counter stores), and the 8-byte stores after it start at `+0x158`. The
 test is an overlap (`base_writes()`): a write counts if it starts below
@@ -182,22 +183,27 @@ RSI = box + 0x10).
 | `0x4e36fed` `4889e2->4889da` (`mov rdx, rsp -> rbx`) | handle passes to `0x5a8a610` | 0 |
 | `0x15622b3` `89->88` (call target `-> 0x5bb933f`) | lazy-init references | 8 |
 | none, `0x5bb950b movups [rax + 0x118], xmm0` | Capstone write flag / packet rule | 0/1 |
-| `0x5bb998f` `20->28` (reseed 16-byte store `+0x140 -> +0x148`) | base writers in `0x5bb9850` | `0x5bb998b` |
-| `0x15013db` `58->54` (window store `+0x158 -> +0x154`) | base writers in `0x1501360` | `0x15013d8` |
+| `0x5bb998f` `20->21` (reseed 16-byte store `+0x140 -> +0x141`) | base writers in `0x5bb9850` | `0x5bb998b` |
+| `0x15013db` `58->57` (window store `+0x158 -> +0x157`) | base writers in `0x1501360` | `0x15013d8` |
 
-Control 6 starts below `+0x150` and reaches into it. Control 7 starts inside
-the base after its first byte. The unpatched stores next to the base, 16
-bytes ending at `+0x150` and 8 bytes starting at `+0x158`, must not count:
-`check()` fails if `base_writers` lists any of them.
+Control 6 starts below `+0x150` and covers only the base's first byte (bytes
+`+0x141` to `+0x150`). Control 7 starts at its last byte (bytes `+0x157` to
+`+0x15e`).
+The unpatched stores next to the base, 16 bytes ending at `+0x150` and 8
+bytes starting at `+0x158`, must not count: `check()` fails if
+`base_writers` lists any of them. The patched copies are only analysed,
+never executed.
 
 **Correction** (review of `1b7c4cd918`). Controls 1 and 2 used to filter the
 records with their own expressions, control 1 with `offset == +0x150`, and no
 recorded write straddles `+0x150`. Replacing the census rule with
 `off == BASE` left every output unchanged, so that mutant passed a plain run
 (reproduced on the pre-fix script). The results of controls 1 and 2 are
-unchanged; writer lists replace the counts 1 and 0. Each rule below replaced
-the overlap test in `base_writes()` in a plain run against the committed
-outputs:
+unchanged; writer lists replace the counts 1 and 0. Controls 6 and 7 first
+moved the stores to `+0x148` and `+0x154` (`4273eeb67a`). The edge offsets
+above also reject the two off-by-one rules at the end of this table. Each
+rule below replaced the overlap test in `base_writes()` in a plain run
+against the committed outputs:
 
 | Rule | Result |
 | --- | --- |
@@ -205,6 +211,8 @@ outputs:
 | `off <= BASE and off + size > BASE` | fails: control 7 gives none |
 | `off < BASE + 8 and off + size >= BASE` | fails in `check()`: `0x5bb9525` (`+0x148`, 8 bytes) and the six 16-byte `+0x140` stores are listed |
 | `off <= BASE + 8 and off + size > BASE` | fails in `check()`: the `+0x158` stores are listed |
+| `off < BASE + 7 and off + size > BASE` | fails: control 7 gives none |
+| `off < BASE + 8 and off + size > BASE + 1` | fails: control 6 gives none |
 
 ## Implementation and comparison
 

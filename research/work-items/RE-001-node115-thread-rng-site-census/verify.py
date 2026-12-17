@@ -990,20 +990,20 @@ def controls(image, lsda, entries):
     op = insn.operands[0]
     out.append(['none (0x5bb950b movups xmmword ptr [rax + 0x118], xmm0)', 'Capstone write flag / packet rule',
                 '%d/%d' % (bool(op.access & CS_AC_WRITE), 'W' in access(insn, 0, op))])
-    # 6. a write that starts below the base and reaches into it: the reseed's 16-byte store at box +0x140
-    #    (r14 = box + 0x120, the census entry state) moved to +0x148 covers bytes +0x148..+0x157; an
-    #    exact-start rule (off == BASE) misses it
-    img = patched(0x5bb998b + 4, bytes([0x20]), bytes([0x28]))
+    # 6. a write that starts below the base and reaches only its first byte: the reseed's 16-byte store at
+    #    box +0x140 (r14 = box + 0x120, the census entry state) moved to +0x141 covers bytes +0x141..+0x150;
+    #    an exact-start rule (off == BASE) or a stricter end test (off + size > BASE + 1) misses it
+    img = patched(0x5bb998b + 4, bytes([0x20]), bytes([0x21]))
     code = Code(img, lsda)
     records, complete = Flow(code, {}).run(RESEED, entries[RESEED])
-    out.append(['0x5bb998f 20->28 (reseed 16-byte store [r14 + 0x20] -> [r14 + 0x28], box +0x140 -> +0x148)',
+    out.append(['0x5bb998f 20->21 (reseed 16-byte store [r14 + 0x20] -> [r14 + 0x21], box +0x140 -> +0x141)',
                 'base writers in 0x5bb9850', writers(code, RESEED, records, complete)])
-    # 7. a write that starts inside the base after its first byte: the window's 8-byte store moved to
-    #    +0x154 covers bytes +0x154..+0x15b; a rule that needs off <= BASE misses it
-    img = patched(0x15013d8 + 3, bytes([0x58]), bytes([0x54]))
+    # 7. a write that starts at the base's last byte: the window's 8-byte store moved to +0x157 covers
+    #    bytes +0x157..+0x15e; a rule that needs off <= BASE or off < BASE + 7 misses it
+    img = patched(0x15013d8 + 3, bytes([0x58]), bytes([0x57]))
     code = Code(img, lsda)
     records, complete = Flow(code, {LAZY: frozenset({('tp', TP_BOX)})}).run(0x1501360, {})
-    out.append(['0x15013db 58->54 (store +0x158 -> +0x154)', 'base writers in 0x1501360',
+    out.append(['0x15013db 58->57 (store +0x158 -> +0x157)', 'base writers in 0x1501360',
                 writers(code, 0x1501360, records, complete)])
     return out
 
