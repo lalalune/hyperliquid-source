@@ -1,0 +1,78 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "e4b1e883c2be2f54235c0242dd7d405cb6f92df422719c4dfd17e37d005709bb",
+ "records": [
+  {
+   "id": "node115-re006-statusrows-233c470",
+   "label": "Vec extend with the (user, id) rows of orders in status 10 from the ring-or-tree order map (0x233c470)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 36947056,
+   "end": 36947493,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17hb0635384f4021405E",
+   "source_offset": 0,
+   "source_body_sha256": "e4b1e883c2be2f54235c0242dd7d405cb6f92df422719c4dfd17e37d005709bb",
+   "raw_equal_bytes": 430,
+   "relocations": [
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h627f2f769ca5e9a4E",
+     "destination": 37264672,
+     "section": ".text",
+     "callee_bytes": 537,
+     "callee_equal": false
+    },
+    {
+     "offset": 416,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9d31a30cce0bc70cE",
+     "destination": 36823120,
+     "section": ".text",
+     "callee_bytes": 142,
+     "callee_equal": true
+    }
+   ]
+  },
+  {
+   "id": "node115-re006-statusrows-5b6d440",
+   "label": "Vec extend with the (user, id) rows of orders in status 10 from the ring-or-tree order map (0x5b6d440)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 95867968,
+   "end": 95868405,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17hb0635384f4021405E",
+   "source_offset": 0,
+   "source_body_sha256": "e4b1e883c2be2f54235c0242dd7d405cb6f92df422719c4dfd17e37d005709bb",
+   "raw_equal_bytes": 429,
+   "relocations": [
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h627f2f769ca5e9a4E",
+     "destination": 85187888,
+     "section": ".text",
+     "callee_bytes": 537,
+     "callee_equal": false
+    },
+    {
+     "offset": 416,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9d31a30cce0bc70cE",
+     "destination": 93731344,
+     "section": ".text",
+     "callee_bytes": 142,
+     "callee_equal": true
+    }
+   ]
+  }
+ ]
+}
