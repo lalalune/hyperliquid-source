@@ -1,0 +1,49 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+debug
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (src/node115-governance-codec/target/debug/deps/node115_governance_codec-87a7f123a8be25e4)
+
+running 8 tests
+test proposal::long_string_headers_match_target_before_copy ... ok
+test tests::category_field_matches_target_with_prefix_and_tight_buffers ... ok
+test tests::quorum_boundary_encodings_match_target ... ok
+test proposal::voter_pairs_match_target ... ok
+test tests::vote_dispatch_is_total_but_category_jump_table_is_bounded ... ok
+test tests::proposal_record_matches_target_and_nested_error_prefixes ... ok
+test tests::serializers_match_all_saved_target_cases ... ok
+test tests::all_eighteen_visitors_match_saved_target_cases ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_governance_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+release
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+    Finished `release` profile [optimized] target(s) in 0.52s
+     Running unittests src/lib.rs (src/node115-governance-codec/target/release/deps/node115_governance_codec-74c7105975bc46f4)
+
+running 8 tests
+test proposal::long_string_headers_match_target_before_copy ... ok
+test tests::category_field_matches_target_with_prefix_and_tight_buffers ... ok
+test tests::quorum_boundary_encodings_match_target ... ok
+test tests::proposal_record_matches_target_and_nested_error_prefixes ... ok
+test tests::vote_dispatch_is_total_but_category_jump_table_is_bounded ... ok
+test proposal::voter_pairs_match_target ... ok
+test tests::serializers_match_all_saved_target_cases ... ok
+test tests::all_eighteen_visitors_match_saved_target_cases ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_governance_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

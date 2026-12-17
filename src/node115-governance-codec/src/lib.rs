@@ -77,20 +77,24 @@ pub fn append_quorum_field(out: &mut Vec<u8>, mode: u8, quorum: u64) {
     if mode != 0 {
         append_name(out, "quorum");
     }
-    match quorum {
-        0..=127 => out.push(quorum as u8),
-        128..=255 => out.extend_from_slice(&[0xcc, quorum as u8]),
+    append_uint(out, quorum);
+}
+
+fn append_uint(out: &mut Vec<u8>, value: u64) {
+    match value {
+        0..=127 => out.push(value as u8),
+        128..=255 => out.extend_from_slice(&[0xcc, value as u8]),
         256..=65535 => {
             out.push(0xcd);
-            out.extend_from_slice(&(quorum as u16).to_be_bytes());
+            out.extend_from_slice(&(value as u16).to_be_bytes());
         }
         65536..=0xffff_ffff => {
             out.push(0xce);
-            out.extend_from_slice(&(quorum as u32).to_be_bytes());
+            out.extend_from_slice(&(value as u32).to_be_bytes());
         }
         _ => {
             out.push(0xcf);
-            out.extend_from_slice(&quorum.to_be_bytes());
+            out.extend_from_slice(&value.to_be_bytes());
         }
     }
 }
