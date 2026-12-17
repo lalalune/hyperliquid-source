@@ -36,6 +36,7 @@ pub mod priority;
 pub mod priority_debit;
 pub mod reserve_vote;
 pub mod resting_priority;
+pub mod set_bole;
 pub mod spot_deploy;
 pub mod spot_orders;
 pub mod stake_requirement;
