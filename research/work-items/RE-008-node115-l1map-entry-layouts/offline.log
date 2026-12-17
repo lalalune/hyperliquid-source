@@ -2,103 +2,113 @@ $ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/verify.py > 
 exit status 0
 verify-output.json identical on rerun
 rustc 1.95.0 (59807616e 2026-04-14)
-imports: {"0x64df4a0": "R_X86_64_RELATIVE 0x635de30 (node115-native-w3-tls-0320)", "0x64df480": "R_X86_64_RELATIVE 0x6355830 (node115-native-w3-tls-0315)", "0x64df498": "R_X86_64_RELATIVE 0x141e264 (node115-std-141e264)", "0x64df4c0": "R_X86_64_RELATIVE 0x1680cab (node115-std-1680cab)", "0x64dfb50": "R_X86_64_GLOB_DAT memcmp", "0x63f0a50": "PLT stub, JUMP_SLOT 0x64ee178 _Unwind_Resume"}
+imports: {"0x64df4a0": "R_X86_64_RELATIVE 0x635de30 (node115-native-w3-tls-0320)", "0x64df480": "R_X86_64_RELATIVE 0x6355830 (node115-native-w3-tls-0315)", "0x64df498": "R_X86_64_RELATIVE 0x141e264 (node115-std-141e264)", "0x64df4c0": "R_X86_64_RELATIVE 0x1680cab (node115-std-1680cab)", "0x64df490": "R_X86_64_RELATIVE 0x141e251 (node115-reserve-failure-141e251)", "0x64dfb50": "R_X86_64_GLOB_DAT memcmp", "0x63f0a50": "PLT stub, JUMP_SLOT 0x64ee178 _Unwind_Resume"}
 role | fde | length reloc_fields nonreloc_diffs raw_equal | lsda_bytes lsda_equal | binding | rel32_callers
 L1Map<u64, u64>::entry (k64_v64) | ['0x2db7040', '0x2db7419'] | 985 8 0 953 | 36 True | ['t'] | ['0x2d34204', '0x2d34624']
-    0xcf 4 0x2354ad0 ['node115-fde-twin-2354ad0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x117 4 0x24465c0 ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x15e 4 0x24c5280 ['node115-l1map-ring-search-24c5280'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1af 4 0x23a2560 ['node115-fde-twin-23a2560'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x24b 9 0x64df4a0 - _rjem_sdallocx
-    0x287 4 0x24465c0 ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x3b6 4 0x63f0a50 - _Unwind_Resume
-    0x3d5 4 0x63f0a50 - _Unwind_Resume
+    0xcf 4 0x2354ad0  ['node115-fde-twin-2354ad0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x117 4 0x24465c0  ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x15e 4 0x24c5280  ['node115-l1map-ring-search-24c5280'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1af 4 0x23a2560  ['node115-fde-twin-23a2560'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x24b 9 0x64df4a0  - _rjem_sdallocx
+    0x287 4 0x24465c0  ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x3b6 4 0x63f0a50  - _Unwind_Resume
+    0x3d5 4 0x63f0a50  - _Unwind_Resume
 L1Map<u64, u64>::entry (k64_v64) | ['0x2db7420', '0x2db77f9'] | 985 8 0 953 | 36 True | ['t'] | ['0x2d33570', '0x2d3399d', '0x2dc3df8']
-    0xcf 4 0x2377ea0 ['node115-fde-twin-2377ea0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x117 4 0x24465c0 ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x15e 4 0x24c5280 ['node115-l1map-ring-search-24c5280'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1af 4 0x23acf60 ['node115-fde-twin-23acf60'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x24b 9 0x64df4a0 - _rjem_sdallocx
-    0x287 4 0x24465c0 ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x3b6 4 0x63f0a50 - _Unwind_Resume
-    0x3d5 4 0x63f0a50 - _Unwind_Resume
+    0xcf 4 0x2377ea0  ['node115-fde-twin-2377ea0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x117 4 0x24465c0  ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x15e 4 0x24c5280  ['node115-l1map-ring-search-24c5280'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1af 4 0x23acf60  ['node115-fde-twin-23acf60'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x24b 9 0x64df4a0  - _rjem_sdallocx
+    0x287 4 0x24465c0  ['node115-w20-sysroot-mono-24465c0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x3b6 4 0x63f0a50  - _Unwind_Resume
+    0x3d5 4 0x63f0a50  - _Unwind_Resume
 L1Map<[u8; 20], u64>::entry (ka20_v64) | ['0x2dbab40', '0x2dbaf8f'] | 1103 9 0 1067 | 36 True | ['t'] | ['0x2e09108', '0x2e0e5bc', '0x2e0e994', '0x2e10287', '0x2e1244c', '0x2e12686', '0x2e12ae8', '0x2e18050']
-    0xc5 4 0x2357d00 ['node115-fde-twin-2357d00'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x147 4 0x2445350 ['node115-w20-sysroot-mono-2445350'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x182 4 0x24c65e0 ['node115-foundation-map-search-24c65e0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1d3 4 0x23ab290 ['node115-fde-twin-23ab290'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x268 9 0x64df4a0 - _rjem_sdallocx
-    0x2b7 4 0x2445350 ['node115-w20-sysroot-mono-2445350'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x2f7 9 0x64dfb50 - memcmp
-    0x430 4 0x63f0a50 - _Unwind_Resume
-    0x44b 4 0x63f0a50 - _Unwind_Resume
+    0xc5 4 0x2357d00  ['node115-fde-twin-2357d00'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x147 4 0x2445350  ['node115-w20-sysroot-mono-2445350'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x182 4 0x24c65e0  ['node115-foundation-map-search-24c65e0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1d3 4 0x23ab290  ['node115-fde-twin-23ab290'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x268 9 0x64df4a0  - _rjem_sdallocx
+    0x2b7 4 0x2445350  ['node115-w20-sysroot-mono-2445350'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x2f7 9 0x64dfb50  - memcmp
+    0x430 4 0x63f0a50  - _Unwind_Resume
+    0x44b 4 0x63f0a50  - _Unwind_Resume
 L1Map<[u8; 20], u64>::entry (ka20_v64) | ['0x3cd0030', '0x3cd047f'] | 1103 9 0 1069 | 36 True | ['t'] | ['0x3becb9c', '0x3bed01c']
-    0xc5 4 0x3dcf300 ['node115-upper-twin-3dcf300'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x147 4 0x3905690 ['node115-w20-sysroot-mono-3905690'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x182 4 0x4553fd0 ['node115-foundation-map-search-4553fd0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1d3 4 0x3882100 ['node115-fde-twin-3882100'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x268 9 0x64df4a0 - _rjem_sdallocx
-    0x2b7 4 0x3905690 ['node115-w20-sysroot-mono-3905690'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x2f7 9 0x64dfb50 - memcmp
-    0x430 4 0x63f0a50 - _Unwind_Resume
-    0x44b 4 0x63f0a50 - _Unwind_Resume
+    0xc5 4 0x3dcf300  ['node115-upper-twin-3dcf300'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x147 4 0x3905690  ['node115-w20-sysroot-mono-3905690'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x182 4 0x4553fd0  ['node115-foundation-map-search-4553fd0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1d3 4 0x3882100  ['node115-fde-twin-3882100'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x268 9 0x64df4a0  - _rjem_sdallocx
+    0x2b7 4 0x3905690  ['node115-w20-sysroot-mono-3905690'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x2f7 9 0x64dfb50  - memcmp
+    0x430 4 0x63f0a50  - _Unwind_Resume
+    0x44b 4 0x63f0a50  - _Unwind_Resume
 L1Map<String, [u8; 20]>::entry (ks_va20) | ['0x3cc9c90', '0x3cca3a2'] | 1810 17 0 1745 | 64 True | ['t'] | ['0x3c196ec', '0x3c19f48']
-    0xc4 4 0x3dd33c0 - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x146 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x161 9 0x64df4a0 - _rjem_sdallocx
-    0x19b 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x1e0 4 0x4556ea0 - _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x230 4 0x38825b0 - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x35f 9 0x64df4a0 - _rjem_sdallocx
-    0x3ab 9 0x64df4a0 - _rjem_sdallocx
-    0x3e4 9 0x64df4a0 - _rjem_sdallocx
-    0x411 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x432 9 0x64df4a0 - _rjem_sdallocx
-    0x46d 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x520 9 0x64dfb50 - memcmp
-    0x58c 9 0x64df4a0 - _rjem_sdallocx
-    0x60c 9 0x64df4a0 - _rjem_sdallocx
-    0x706 9 0x64df4a0 - _rjem_sdallocx
-    0x70e 4 0x63f0a50 - _Unwind_Resume
+    0xc4 4 0x3dd33c0  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x146 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x161 9 0x64df4a0  - _rjem_sdallocx
+    0x19b 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x1e0 4 0x4556ea0  - _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x230 4 0x38825b0  - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x35f 9 0x64df4a0  - _rjem_sdallocx
+    0x3ab 9 0x64df4a0  - _rjem_sdallocx
+    0x3e4 9 0x64df4a0  - _rjem_sdallocx
+    0x411 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x432 9 0x64df4a0  - _rjem_sdallocx
+    0x46d 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x520 9 0x64dfb50  - memcmp
+    0x58c 9 0x64df4a0  - _rjem_sdallocx
+    0x60c 9 0x64df4a0  - _rjem_sdallocx
+    0x706 9 0x64df4a0  - _rjem_sdallocx
+    0x70e 4 0x63f0a50  - _Unwind_Resume
 L1Map<u64, [u64; 3]>::entry (k64_vq3) | ['0x3ccabb0', '0x3ccaf89'] | 985 8 0 955 | 36 True | ['t'] | ['0x3bf4bb9', '0x3bfa9e7', '0x3bfb250', '0x3bfb350', '0x3bfcac4', '0x3c0d40a', '0x3c0d574', '0x3c0d5b0', '0x3c0d839', '0x3c0dbd9', '0x3c0e068', '0x3c0e367', '0x3c0eb49', '0x3c0ee4b', '0x3c0f2d3', '0x3c0f422']
-    0xcf 4 0x3dbe740 ['node115-upper-twin-3dbe740'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x117 4 0x3905a40 ['node115-rust-vendor-w5-rust-alloc-3905a40'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x15e 4 0x45584b0 ['node115-foundation-map-search-45584b0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1af 4 0x38837a0 ['node115-fde-twin-38837a0'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x24b 9 0x64df4a0 - _rjem_sdallocx
-    0x287 4 0x3905a40 ['node115-rust-vendor-w5-rust-alloc-3905a40'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x3b6 4 0x63f0a50 - _Unwind_Resume
-    0x3d5 4 0x63f0a50 - _Unwind_Resume
+    0xcf 4 0x3dbe740  ['node115-upper-twin-3dbe740'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x117 4 0x3905a40  ['node115-rust-vendor-w5-rust-alloc-3905a40'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x15e 4 0x45584b0  ['node115-foundation-map-search-45584b0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1af 4 0x38837a0  ['node115-fde-twin-38837a0'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x24b 9 0x64df4a0  - _rjem_sdallocx
+    0x287 4 0x3905a40  ['node115-rust-vendor-w5-rust-alloc-3905a40'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x3b6 4 0x63f0a50  - _Unwind_Resume
+    0x3d5 4 0x63f0a50  - _Unwind_Resume
 L1Map<u64, [u64; 6]>::entry (k64_vq6) | ['0x3cd7aa0', '0x3cd7e79'] | 985 8 0 955 | 36 True | ['t'] | ['0x2bed98a', '0x3c10834', '0x3c1093e', '0x3c1a327', '0x3c1a4bc', '0x3c1af32', '0x3c1b0fb', '0x54c76a1', '0x54c82a1']
-    0xcf 4 0x3db50f0 ['node115-upper-twin-3db50f0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
-    0x117 4 0x3906900 ['node115-w20-sysroot-mono-3906900'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x15e 4 0x455aff0 ['node115-foundation-map-search-455aff0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
-    0x1af 4 0x3886390 ['node115-fde-twin-3886390'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
-    0x24b 9 0x64df4a0 - _rjem_sdallocx
-    0x287 4 0x3906900 ['node115-w20-sysroot-mono-3906900'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x3b6 4 0x63f0a50 - _Unwind_Resume
-    0x3d5 4 0x63f0a50 - _Unwind_Resume
+    0xcf 4 0x3db50f0  ['node115-upper-twin-3db50f0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x117 4 0x3906900  ['node115-w20-sysroot-mono-3906900'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x15e 4 0x455aff0  ['node115-foundation-map-search-455aff0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1af 4 0x3886390  ['node115-fde-twin-3886390'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x24b 9 0x64df4a0  - _rjem_sdallocx
+    0x287 4 0x3906900  ['node115-w20-sysroot-mono-3906900'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x3b6 4 0x63f0a50  - _Unwind_Resume
+    0x3d5 4 0x63f0a50  - _Unwind_Resume
 callee _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$ | ['0x3dd33c0', '0x3dd3672'] | 690 16 0 627 | 76 True | ['T'] | ['0x3c19da9', '0x3cc9d53']
-    0x36 9 0x64df498 - _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
-    0x4c 9 0x64df480 - _rjem_malloc
-    0x127 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x1a7 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x1c2 9 0x64df4a0 - _rjem_sdallocx
-    0x1fb 4 0x3904b80 ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
-    0x23f 4 0x43bd910 ['node115-coll-w12-43bd910'] _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_
-    0x25e 4 0x393ca80 ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
-    0x266 9 0x64df4c0 - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
-    0x27a 4 0x393ca80 ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
-    0x282 9 0x64df4c0 - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
-    0x28d 4 0x3d95a10 ['node115-w20-unattributed-b-3d95a10'] _ZN4core3ptr100drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc
-    0x295 4 0x63f0a50 - _Unwind_Resume
-    0x2a0 4 0x393ca80 ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
-    0x2a8 4 0x63f0a50 - _Unwind_Resume
-    0x2ae 9 0x64df4c0 - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    0x36 9 0x64df498  - _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    0x4c 9 0x64df480  - _rjem_malloc
+    0x127 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x1a7 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x1c2 9 0x64df4a0  - _rjem_sdallocx
+    0x1fb 4 0x3904b80  ['node115-w20-sysroot-mono-3904b80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x23f 4 0x43bd910  ['node115-coll-w12-43bd910'] _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_
+    0x25e 4 0x393ca80  ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
+    0x266 9 0x64df4c0  - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    0x27a 4 0x393ca80  ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
+    0x282 9 0x64df4c0  - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    0x28d 4 0x3d95a10  ['node115-w20-unattributed-b-3d95a10'] _ZN4core3ptr100drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc
+    0x295 4 0x63f0a50  - _Unwind_Resume
+    0x2a0 4 0x393ca80  ['node115-coll-w12-393ca80'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
+    0x2a8 4 0x63f0a50  - _Unwind_Resume
+    0x2ae 9 0x64df4c0  - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hacda5631f56c129cE of 0x3cc9 | ['0x4556ea0', '0x4557162'] | 706 5 0 686 | 0 None | ['T'] | ['0x3c19cdf', '0x3cc9e6f']
-    0x77 9 0x64dfb50 - memcmp
-    0x158 9 0x64dfb50 - memcmp
-    0x1b1 9 0x64dfb50 - memcmp
-    0x239 9 0x64dfb50 - memcmp
-    0x285 9 0x64dfb50 - memcmp
-total_bytes 9352
+    0x77 9 0x64dfb50  - memcmp
+    0x158 9 0x64dfb50  - memcmp
+    0x1b1 9 0x64dfb50  - memcmp
+    0x239 9 0x64dfb50  - memcmp
+    0x285 9 0x64dfb50  - memcmp
+callee _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect | ['0x38825b0', '0x3882740'] | 400 9 0 367 | 28 True | ['T'] | ['0x3cc9ebf']
+    0x2d 4 0x3dc7ab0  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x6e 9 0x64df480  - _rjem_malloc
+    0xe6 4 0x35696a0  ['node115-rust-vendor-w8-rust-alloc-35696a0'] _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..c
+    0x127 9 0x64df4a0  - _rjem_sdallocx
+    0x14e 4 0x436f690  ['node115-coll-w12-436f690'] _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_l
+    0x163 9 0x64df490  - _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+    0x170 9 0x64e9098 0x36e7860 ['node115-coll-w12-36e7860'] _ZN4core5slice4sort6stable14driftsort_main17h5a106e66242861b
+    0x184 4 0x38feb20  ['node115-w20-unattributed-b-38feb20'] _ZN4core3ptr100drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc
+    0x18c 4 0x63f0a50  - _Unwind_Resume
+total_bytes 9752

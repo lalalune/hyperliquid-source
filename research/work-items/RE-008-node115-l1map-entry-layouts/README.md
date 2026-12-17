@@ -1,7 +1,8 @@
-# RE-008 node 115: seven L1Map::entry instances and two callees from one layout sweep
+# RE-008 node 115: seven L1Map::entry instances and three callees from one layout sweep
 
-Status: **nine functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` reproduces seven
-complete `L1Map<K, V>::entry` FDEs (five layouts) and two complete std callees of the String-key instance, outside
+Status: **ten functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces seven complete `L1Map<K, V>::entry` FDEs (five layouts) and three complete std callees
+of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
 `l1map.rs` starts with that file. Appended users (three per layout, same module) make rustc internalize each
@@ -22,17 +23,20 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x3cd7aa0..0x3cd7e79` | 985 | `L1Map<u64, [u64; 6]>::entry` | 8 | 36 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
+| `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 
-* Total 9,352 bytes, 0 differences outside relocation fields in every row. None of the nine starts had a
+* Total 9,752 bytes, 0 differences outside relocation fields in every row. None of the ten starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
-  and `panic_in_cleanup`, whose RELATIVE targets are registered windows. The two callee rows are reached through the
+  `panic_in_cleanup` and `handle_alloc_error`, whose RELATIVE targets are registered windows. The GOT call of
+  `0x38825b0` to `driftsort_main` (slot `0x64e9098`) resolves through its RELATIVE target `0x36e7860`, which is a
+  registered window. The callee rows are reached through the
   resolved relocations of the matched `0x3cc9c90` body.
 * For each relocation the log lists the destination and whether a window is registered there. All Rust callees of the
-  six non-String entries are registered. Of the `0x3cc9c90` callees, `0x3dd33c0` and `0x4556ea0` are matched here.
-  `BTreeMap::from_iter` `0x38825b0` is not.
-* All entry symbols are local (`t`) in the build. The two callees are global (`T`).
+  six non-String entries are registered. The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
+  here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
+* All entry symbols are local (`t`) in the build. The three callees are global (`T`).
 
 ## Inferences
 
@@ -44,8 +48,11 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   whose relocations resolve to different callees.
 * Exploration (prose only): the sweep built 132 and then 336 layouts (Copy and Clone values, integer, byte-array and
   `String` keys) and matched these seven of the 186 unregistered functions that have the entry prologue pattern. The
-  other 179 need other layouts. A trial of `BTreeMap::from_iter` `0x38825b0` in this build gives 399 bytes against
-  400 (not recorded).
+  other 179 need other layouts. Further sweeps (492 more layouts, then 108 value shapes with a 32-byte key) matched
+  nothing more. Without `bridge.rs`, `0x38825b0` builds to 399 bytes against 400 (not recorded). With it, the
+  downstream crate calls the upstream `driftsort_main` through the GOT, the same mechanism as
+  [0x387d5c0](../RE-008-node115-lifecycle-btreemap-from-vecdeque/README.md). `0x3dc7ab0` builds to 784 bytes
+  against 1111 (not recorded).
 
 ## Not established
 

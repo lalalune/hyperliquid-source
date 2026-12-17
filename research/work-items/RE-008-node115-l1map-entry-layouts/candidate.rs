@@ -27,3 +27,6 @@ mod jem {
 
 #[path = "l1map.rs"]
 mod l1map;
+
+/// Links the upstream crate (bridge.rs), whose driftsort_main the downstream BTreeMap::from_iter reuses.
+pub use bridge::up;
