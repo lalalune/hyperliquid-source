@@ -59,6 +59,12 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
+    # The delegate tail-jump runs on every path, so refuse a
+    # non-callable delegate before the on_170 call and before
+    # the field10 subtract: otherwise it is discovered only
+    # after those effects have already landed.
+    if not callable(delegate):
+        raise ValueError("delegate must be callable")
     if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         on_170(obj)
     elif not _is_null_ptr(obj["first"], "first"):
