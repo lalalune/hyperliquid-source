@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 225,532 | 668 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,189 | 670 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 169,107 | 173 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,222,311/83,719,936 bytes (36.09930%). Raw-equal positions: 29,758,641/83,719,936 (35.54547%). Whole ELF reproduced: no.
+Compared .text: 30,222,968/83,719,936 bytes (36.10008%). Raw-equal positions: 29,759,240/83,719,936 (35.54618%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,891 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,893 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79008,5 +79008,7 @@ Of 135,313 node #115 unwind-index entries, 78,891 start at the address of a comp
 | [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-2/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with independent RELA placement | 403/403 (100.00%) |
 | [BridgeRequest agent builder, lookup mode and owned chain payload](../research/work-items/RE-011-node115-bridge-identity-batch-3/records.json) | `0x4526e40..0x45270f8` | Rust bridge::request::AgentRequest with opaque helpers and ELF-based RELA placement | 696/696 (100.00%) |
 | [Bridge ABI pair encoder outer token drop](../research/work-items/RE-011-node115-bridge-identity-batch-4/records.json) | `0x42328a0..0x4232a31` | Rust 1.95.0 core drop_in_place with layout-equivalent token types and ELF-based placement | 401/401 (100.00%) |
+| [action-wire tagged Action::MultiSig MultiSigAction MessagePack Serialize::serialize (0x3c26bf0)](../research/work-items/RE-005-i3912-multisig-tagged-rmp/records.json) | `0x3c26bf0..0x3c26dc3` | first-party clean-room rebuild | 428/467 (91.65%) |
+| [action-wire tagged Action::ScheduleCancel ScheduleCancelAction MessagePack Serialize::serialize (0x44c4360)](../research/work-items/RE-005-i3912-tagged-arm-serializers/records.json) | `0x44c4360..0x44c441e` | first-party clean-room rebuild | 171/190 (90.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
