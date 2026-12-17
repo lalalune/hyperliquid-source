@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**63 functions, 47,107 bytes match** (42,712 bytes raw-equal), from 35 compiled bodies. The rest of the list is open.
+**75 functions, 48,739 bytes match** (44,264 bytes raw-equal), from 40 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -23,13 +23,17 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   reads it with `Option<T>::deserialize`. The earlier harnesses declared a plain size with a default.
   With the option, the 184-byte record and the functions that move it match. The
   `OrderCore` reader itself (0x1eb2650, 7,590 bytes) is still 2 bytes longer in the harness and is not registered.
-* Twelve `next_element::<T>` functions (0x1d6de70, 0x1d6f030, 0x1d6ff60, 0x1d70270, 0x1d71050, 0x1d71950 and their copies at
-  0x3eedae0, 0x3eed870, 0x3ef1320, 0x3eedb60, 0x3eecc60, 0x3eef040) match with stand-in element types from
-  [seqel.rs](harness/l/src/seqel.rs). A stand-in fixes only the size and niche of the element: a two-valued eight-byte tag
-  followed by padding (0xf8, 0x150 and 0xbb8 bytes), an optional float, an optional such record, and a word followed by a
-  three-valued byte. The real element types and their readers are not identified; the census symbols name stand-ins.
-  The stand-ins derive their readers: hand-written readers with `#[inline(never)]` kept default visibility and were called through
-  the GOT, where the target calls directly.
+* Twenty-four `next_element::<T>` functions in 0x1d6de70-0x1d72f35 and 0x3eecc60-0x3ef154e (census operands `function: 2`)
+  match with stand-in element types from [seqel.rs](harness/l/src/seqel.rs). A stand-in fixes only the size and niche of
+  the element: an optional string followed by padding, so the element keeps one capacity niche value of its own
+  (0x30, 0x48, 0x78 and 0x130 bytes); a two-valued eight-byte tag followed by padding (0x58, 0xf8, 0x150 and 0xbb8 bytes);
+  an optional float; an optional such record; a word followed by a three-valued byte. The real element types and their
+  readers are not identified; the census symbols name stand-ins.
+* The stand-ins derive their readers: hand-written readers with `#[inline(never)]` kept default visibility and were called
+  through the GOT, where the target calls directly. LLVM inlined `next_element` for the first six fields of `Holder` and kept
+  it outlined for later fields, so `Holder2` puts those six element types after forty other fields.
+* Not reproduced: 0x1d6e660 and 0x3eed650, an eight-byte float element read by a separate one-element sequence reader.
+  Elements `F(f64, ())` and `(f64,)` were inlined into their parent.
 
 ## Observed, inferred, unknown
 
