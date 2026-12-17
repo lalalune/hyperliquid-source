@@ -7,8 +7,9 @@ use node_runtime::{
     peer_sync::{self, ClientBatchError},
 };
 use node115_consensus::{
-    BlockAdmissionError, BlockProposerProvider, BlockRuleError, Context, StakeSetProvider,
-    verification_primitives, verify_signed_block,
+    Address, BlockAdmissionError, BlockProposerProvider, BlockRuleError, Context, ProposerError,
+    StakeSetProvider, jailed_validators_query_round, nested_certificate::stake::StakeMap,
+    select_proposer, verification_primitives, verify_signed_block,
 };
 
 pub type GossipBatchError<E> = ClientBatchError<BlockAdmissionError<BlockRuleError<E>>>;
@@ -79,5 +80,74 @@ pub fn replay_step<'a, L: BlockProposerProvider>(
         execution,
         io,
         verify_snapshot,
+    )
+}
+
+/// Proposer inputs kept alongside the execution stake history. A missing
+/// snapshot differs from an empty set of jailed validators.
+#[derive(Default)]
+pub struct BatchProposers {
+    pub jailed_base: u64,
+    pub jailed: std::collections::BTreeMap<u64, Vec<Address>>,
+    /// Strictly increasing, as are the addresses in each jailed snapshot.
+    pub extra_members: Vec<Address>,
+}
+
+/// Borrow the verifier's stake sets and diagnostic counter for block rules.
+pub struct BatchSchedule<'a>(pub &'a peer_sync::NvExecution<BatchProposers>);
+
+impl BlockProposerProvider for BatchSchedule<'_> {
+    type Error = ProposerError;
+
+    fn proposer_for_block(&self, block_round: u64, query: u64) -> Result<Address, ProposerError> {
+        let history = &self.0.history;
+        let inputs = &self.0.proposers;
+        // Both #115 lookups use the same query and counter. The branch at
+        // 0x595cb74 skips the stake lookup (including its warning) on failure.
+        let (cutoff, warn) = jailed_validators_query_round(
+            history.base,
+            history.execution,
+            inputs.jailed_base,
+            query,
+        );
+        if warn {
+            history.warnings.set(history.warnings.get().wrapping_add(1));
+        }
+        let (_, blocked) = inputs
+            .jailed
+            .range(..=cutoff)
+            .next_back()
+            .ok_or(ProposerError::MissingHistory)?;
+        let set = history.lookup(query).ok_or(ProposerError::MissingHistory)?;
+        let weights: Vec<_> = match &set.stakes {
+            StakeMap::Tree(tree) => tree.iter().map(|(&key, &weight)| (key, weight)).collect(),
+            StakeMap::Ring { rows, head, len } => {
+                if *len > rows.len() || (*head >= rows.len() && *head != 0) {
+                    return Err(ProposerError::InvalidSnapshot);
+                }
+                let (front, tail) = rows.split_at(*head);
+                tail.iter()
+                    .chain(front)
+                    .take(*len)
+                    .map(|row| (row.key, row.weight))
+                    .collect()
+            }
+        };
+        select_proposer(blocked, &inputs.extra_members, &weights, block_round)
+    }
+}
+
+/// Offline NvStream verification callback for a shared execution history.
+pub fn verify_execution_batch(
+    clients: &[Client],
+    last_send_round: u64,
+    state: &peer_sync::NvExecution<BatchProposers>,
+) -> Result<(), GossipBatchError<ProposerError>> {
+    verify_client_batch(
+        clients,
+        last_send_round,
+        &state.context,
+        &state.history,
+        &BatchSchedule(state),
     )
 }
