@@ -97,6 +97,15 @@ pub enum CheckpointPrefix<'a> {
     Deferred,
 }
 
+/// Root map dispatch before any Exchange has been installed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootKey {
+    Exchange,
+    Unknown,
+    /// Other marker families or a cached marker. Cursor unchanged.
+    Deferred,
+}
+
 const EMPTY_STATE: &str = "invalid length 0, expected struct AbciStateDe with 1 element";
 
 impl CheckpointPrefix<'_> {
@@ -170,6 +179,35 @@ impl<'a> DecoderInput<'a> {
             Scalar(_) | Deferred => None,
         };
         error.map_or(Ok(prefix), Err)
+    }
+
+    /// Read the next key of a nonempty root map (0x3266718). Leave the
+    /// value for Exchange (0x32caf70) or the ignored-value reader (0x31d5e50).
+    pub fn read_root_key(&mut self) -> Result<RootKey, DecoderError> {
+        let Self::Rmp {
+            byte_20: 1,
+            argument: 0,
+            span_10,
+            ..
+        } = self
+        else {
+            return Ok(RootKey::Deferred);
+        };
+        if !matches!(span_10.first(), None | Some(0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb)) {
+            return Ok(RootKey::Deferred);
+        }
+        // Invalid UTF-8 takes the byte comparison at 0x3266a49. Valid
+        // strings and binary keys compare against the same eight bytes.
+        match self.read_prefix()? {
+            CheckpointPrefix::Str(key) | CheckpointPrefix::Binary(key) => {
+                Ok(if key == b"exchange" {
+                    RootKey::Exchange
+                } else {
+                    RootKey::Unknown
+                })
+            }
+            _ => unreachable!(),
+        }
     }
 
     /// Read one fresh marker at 0x3266520. Only the second span advances.

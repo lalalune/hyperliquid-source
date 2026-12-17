@@ -995,3 +995,31 @@ fn root_depth_precedes_empty_container_errors() {
         }
     }
 }
+
+#[test]
+fn root_keys_preserve_the_value_and_defer_non_bytes() {
+    use node115_abci::state::restore::{CheckpointPrefix, RootKey};
+    let bytes = b"\x83\xa8exchang\xff\x00\xc4\x08exchange\x01\x02\x03";
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(
+                input.read_root_prefix(|_| panic!()),
+                Ok(CheckpointPrefix::Map(3))
+            );
+            assert_eq!(input.read_root_key(), Ok(RootKey::Unknown));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Exchange));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Deferred));
+            assert!(matches!(
+                input,
+                DecoderInput::Rmp {
+                    span_10: [2, 3],
+                    word_22: 31,
+                    ..
+                }
+            ));
+            Ok(())
+        })
+        .unwrap();
+}
