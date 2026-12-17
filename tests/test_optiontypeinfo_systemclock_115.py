@@ -93,6 +93,23 @@ def test_copy_record():
     check("copy never writes padding", "+0x04" not in out)
 
 
+def test_copy_record_valid_inline_members():
+    # Valid-path control for the direct manager loads at 0x5e332de,
+    # 0x5e3330e, 0x5e3334a, 0x5e33386 and 0x5e333c5. Every member is
+    # inline storage; a live manager clones and copies its own pair.
+    src = _record_with_members(0x40, 0, 2)
+    for index, member in enumerate(("+0x08", "+0x28", "+0x48",
+                                    "+0x68", "+0x88")):
+        src[member] = {"functor": "functor-%d" % index,
+                       "manager": m.MANAGER,
+                       "invoker": m.INVOKER + index}
+    out = m.copy_record({}, src)
+    for index, member in enumerate(("+0x08", "+0x28", "+0x48",
+                                    "+0x68", "+0x88")):
+        check("copy valid inline member %d" % index,
+              out[member] == src[member] and out[member] is not src[member])
+
+
 def test_status_move():
     dst = m.Status(code=1, subcode=2, state="old")
     src = m.Status(code=3, subcode=4, state="new")
@@ -351,10 +368,49 @@ def test_default_predicate():
           m.default_slot_0x80_predicate(clock, b"Alt") is True)
     check("default predicate rejects other",
           m.default_slot_0x80_predicate(clock, b"Nope") is False)
+    check("default predicate rejects slot-0x70 prefix",
+          m.default_slot_0x80_predicate(clock, b"System") is False)
+    null_second = m.Clock(name_70=b"Other", name_90=None,
+                          slot_90_is_default=False)
+    check("default predicate retains slot-0x90 null test",
+          m.default_slot_0x80_predicate(null_second, b"Alt") is False)
     check("default slot-0x90 is empty", m.default_slot_0x90_name() == b"")
     check("sentinel constants",
           m.SENTINEL_SLOT_0X80 == 0x5D2E770
           and m.SENTINEL_SLOT_0X90 == 0x5D2CA10)
+
+
+def test_reset_clears_slot_before_release():
+    # Differential valid-path controls for 0x5fd4c99..0x5fd4ca8 and
+    # 0x5fd494b..0x5fd495c: release observes two cleared slot words and
+    # the original Status; only after release does the caller clear Status.
+    for atomic in (True, False):
+        observed = []
+        slot = m.SharedPtr("old", m.CountedBase(use=1, weak=2))
+        out = m.Status(code=9)
+
+        def invoker_dispose(cb):
+            observed.append((slot.obj, slot.control, out.code))
+
+        m.invoker(out, None, b"id", b"", [slot], lambda *args: None,
+                  selector_zero=atomic, dispose_fn=invoker_dispose)
+        check("invoker reset clears both words before release",
+              observed == [(None, None, 9)])
+        check("invoker reset clears status after release", out.is_empty())
+
+        observed = []
+        old = m.CountedBase(dispose=lambda cb: observed.append(
+            (slot.obj, slot.control, out.code)))
+        slot = m.SharedPtr("old", old)
+        out = m.Status(code=9)
+        current = _make_current(name_70=b"Other")
+        m.create_host(out, {"byte_1": False}, b"Unknown", slot, current,
+                      _noop_translator(), _noop_factory(), _noop_second(),
+                      selector_zero=atomic)
+        check("default reset clears both words before release",
+              observed == [(None, None, 9)])
+        check("default reset clears status after release",
+              out.is_empty() and old.destroyed)
 
 
 def test_accessor_slow_path():
@@ -381,36 +437,33 @@ def test_default_init_registers():
 
 
 def test_null_qword_pointers():
-    # Pointer qwords spelled 0 / 2**64 are the same null as None:
-    # Status state, shared_ptr obj/control, std::function member and
-    # manager, destination slot and its control, current/old control
-    # blocks and a zero option count.
+    # Pointer qwords spelled 0 / 2**64 are the same null as None only
+    # where the target tests a pointer: Status state, shared_ptr
+    # obj/control, internal std::function managers, and current/old
+    # control blocks. Inline record members and required destination
+    # storage are not nullable pointer arguments.
     check("shared ptr null qwords is null",
           m.SharedPtr(0, 2 ** 64).is_null())
     check("status null-qword state is empty",
           m.Status(0, 0, 0).is_empty())
     src = _record_with_members(0, 1, 0x2000)
     src["+0x08"] = {"functor": None, "manager": 0, "invoker": m.INVOKER}
-    src["+0x28"] = 2 ** 64
+    src["+0x28"] = {"functor": None, "manager": 2 ** 64,
+                    "invoker": m.INVOKER}
     out = {}
     m.copy_record(out, src)
     check("copy null-qword manager not cloned",
           out["+0x08"]["manager"] is None)
-    check("copy null-qword member left empty",
-          out["+0x28"]["manager"] is None)
+    check("copy second null-qword manager not cloned",
+          out["+0x28"]["manager"] is None
+          and out["+0x28"]["invoker"] is None)
     slot = m.SharedPtr(obj="old", control=0)
     out_status = m.Status(code=9, subcode=9, state="x")
     m.invoker(out_status, None, b"id", b"", [slot], lambda *a: None)
     check("invoker null-qword control empties status",
           out_status.is_empty())
-    out_status = m.Status(code=9)
-    check("empty control still clears object", slot.obj is None and slot.control is None)
-    try:
-        m.invoker(out_status, None, b"id", b"", [0], lambda *a: None)
-    except ValueError:
-        check("invalid slot cannot write a success status", out_status.code == 9)
-    else:
-        check("fast reset requires storage", False)
+    check("empty control still clears object",
+          slot.obj is None and slot.control is None)
     current = m.SharedPtr(
         obj=m.Clock(name_70=b"SystemClock"), control=0)
     dest = m.SharedPtr(obj="old", control=2 ** 64)
@@ -462,6 +515,27 @@ def test_host_control_lifetime():
               observed == [(True, True, 3)] and old.destroyed and
               dest.control is cur.control and cur.control.use == 2)
 
+        # Mixed controls exercise the independent tests at 0x5fd49a5
+        # and 0x5fd49be without changing the publish order at 0x5fd49c8.
+        cur = _make_current()
+        dest = m.SharedPtr("unowned", None)
+        status = run(cur, dest, b"SystemClock", _noop_translator())
+        check("adopt old-null new-live retains and publishes control",
+              status.is_empty() and dest.obj is cur.obj
+              and dest.control is cur.control and cur.control.use == 2)
+
+        cur = _make_current()
+        cur.control = None
+        observed = []
+        old = m.CountedBase(dispose=lambda cb: observed.append(
+            (dest.obj is cur.obj, dest.control is cb)))
+        dest = m.SharedPtr("previous", old)
+        status = run(cur, dest, b"SystemClock", _noop_translator())
+        check("adopt old-live new-null releases before null publish",
+              status.is_empty() and observed == [(True, True)]
+              and old.destroyed and dest.obj is cur.obj
+              and dest.control is None)
+
         cur = _make_current(predicate=lambda name: False)
         seen = []
 
@@ -503,6 +577,7 @@ def main():
     test_builder_temp_cleanup_noop()
     test_manager_ops()
     test_copy_record()
+    test_copy_record_valid_inline_members()
     test_status_move()
     test_counted_release()
     test_invoker_id_fast_path()
@@ -516,6 +591,7 @@ def main():
     test_host_default_no_name_no_error_releases()
     test_host_error_path_builds_status()
     test_default_predicate()
+    test_reset_clears_slot_before_release()
     test_accessor_slow_path()
     test_default_init_registers()
     test_null_qword_pointers()
