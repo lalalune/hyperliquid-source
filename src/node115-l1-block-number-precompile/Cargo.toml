@@ -24,3 +24,73 @@ opt-level = 3
 overflow-checks = true
 codegen-units = 1
 lto = "thin"
+
+[patch.crates-io]
+alloy-primitives = { path = "vendor/alloy-primitives-1.7.3" }
+alloy-sol-macro = { path = "vendor/alloy-sol-macro-1.8.1" }
+alloy-sol-macro-expander = { path = "vendor/alloy-sol-macro-expander-1.8.1" }
+alloy-sol-macro-input = { path = "vendor/alloy-sol-macro-input-1.8.1" }
+alloy-sol-types = { path = "vendor/alloy-sol-types-1.7.3" }
+autocfg = { path = "vendor/autocfg-1.5.2" }
+bitflags = { path = "vendor/bitflags-2.13.2" }
+block-buffer = { path = "vendor/block-buffer-0.12.2" }
+bytes = { path = "vendor/bytes-1.11.1" }
+cc = { path = "../node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+chacha20 = { path = "vendor/chacha20-0.10.2" }
+const-hex = { path = "vendor/const-hex-1.20.0" }
+convert_case = { path = "vendor/convert_case-0.10.0" }
+core_detect = { path = "vendor/core_detect-1.0.0" }
+cpufeatures = { path = "vendor/cpufeatures-0.3.2" }
+crunchy = { path = "vendor/crunchy-0.2.4" }
+crypto-common = { path = "vendor/crypto-common-0.2.2" }
+derive_more = { path = "vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "vendor/derive_more-impl-2.1.1" }
+digest = { path = "vendor/digest-0.11.3" }
+dunce = { path = "vendor/dunce-1.0.5" }
+equivalent = { path = "../node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+find-msvc-tools = { path = "../node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+hashbrown = { path = "vendor/hashbrown-0.17.2" }
+heck = { path = "vendor/heck-0.5.0" }
+hybrid-array = { path = "vendor/hybrid-array-0.4.16" }
+indexmap = { path = "vendor/indexmap-2.15.0" }
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+keccak = { path = "vendor/keccak-0.2.4" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+libm = { path = "vendor/libm-0.2.16" }
+macro-string = { path = "vendor/macro-string-0.3.0" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "vendor/paste-1.0.15" }
+proc-macro-error-attr3 = { path = "vendor/proc-macro-error-attr3-3.1.1" }
+proc-macro-error3 = { path = "vendor/proc-macro-error3-3.1.1" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+proptest = { path = "vendor/proptest-1.12.0" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+rand-0-8-8 = { package = "rand", path = "vendor/rand-0.8.8" }
+rand-0-9-5 = { package = "rand", path = "vendor/rand-0.9.5" }
+rand-0-10-5 = { package = "rand", path = "vendor/rand-0.10.5" }
+rand_core-0-6-4 = { package = "rand_core", path = "../net-utils/vendor/rand_core-0.6.4" }
+rand_core-0-9-5 = { package = "rand_core", path = "vendor/rand_core-0.9.5" }
+rand_core-0-10-1 = { package = "rand_core", path = "vendor/rand_core-0.10.1" }
+rand_xorshift = { path = "vendor/rand_xorshift-0.5.0" }
+ruint = { path = "vendor/ruint-1.21.1" }
+ruint-macro = { path = "vendor/ruint-macro-1.2.1" }
+rustc_version = { path = "vendor/rustc_version-0.4.1" }
+semver = { path = "vendor/semver-1.0.28" }
+serde_core = { path = "vendor/serde_core-1.0.230" }
+serde_derive = { path = "vendor/serde_derive-1.0.230" }
+sha3 = { path = "vendor/sha3-0.11.0" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+syn-2-0-119 = { package = "syn", path = "vendor/syn-2.0.119" }
+syn-3-0-10 = { package = "syn", path = "../node-runtime/vendor/syn-3.0.10" }
+syn-solidity = { path = "vendor/syn-solidity-1.8.1" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tiny-keccak = { path = "vendor/tiny-keccak-2.0.2" }
+typenum = { path = "vendor/typenum-1.20.1" }
+unarray = { path = "vendor/unarray-0.1.4" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "vendor/unicode-segmentation-1.14.0" }
+unicode-xid = { path = "vendor/unicode-xid-0.2.6" }
+valuable = { path = "vendor/valuable-0.1.1" }
+zeroize = { path = "vendor/zeroize-1.9.2" }
