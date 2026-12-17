@@ -1,0 +1,108 @@
+//! ABCI stream wire values before map normalization (#115 0x2ce1dc0).
+//! Use standard configuration. Rows retain wire order and duplicates.
+use crate::{
+    AllowedEnumVariants, Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl,
+    Reader, Writer, de::BlockSignature,
+};
+use node115_bulk_record_decoder::Record;
+
+type Row = ([u8; 20], BlockSignature);
+// Vec decoding reserves and releases size_of::<T>() for each element.
+// #115 0x232cfe0, 0x232c5f0 and 0x232be90 use these strides.
+const _: () = assert!(size_of::<BlockSignature>() == 72 && size_of::<Row>() == 96);
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum GreetingHash {
+    Signatures {
+        first: [u8; 32],
+        left: Vec<BlockSignature>,
+        right: Vec<BlockSignature>,
+        last: [u8; 32],
+    },
+    Maps {
+        first: [u8; 32],
+        left: Vec<Row>,
+        right: Vec<Row>,
+        last: [u8; 32],
+    },
+    Fixed(Box<[Record; 3]>),
+}
+
+impl Decode for GreetingHash {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(match d.read_u32()? {
+            0 => Self::Signatures {
+                first: Decode::decode(d)?,
+                left: Vec::decode(d)?,
+                right: Vec::decode(d)?,
+                last: Decode::decode(d)?,
+            },
+            1 => Self::Maps {
+                first: Decode::decode(d)?,
+                left: Vec::decode(d)?,
+                right: Vec::decode(d)?,
+                last: Decode::decode(d)?,
+            },
+            // Three independent 0x2cd9710 calls. No array-wide reservation.
+            2 => Self::Fixed(Box::new([
+                Record::decode(d)?,
+                Record::decode(d)?,
+                Record::decode(d)?,
+            ])),
+            found => {
+                return Err(DecodeError::UnexpectedVariant {
+                    type_name: "GreetingHash",
+                    allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                    found,
+                });
+            }
+        })
+    }
+}
+
+impl Encode for Record {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(e)?;
+        e.write_bytes(&self.bytes)
+    }
+}
+
+impl Encode for GreetingHash {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Signatures {
+                first,
+                left,
+                right,
+                last,
+            } => {
+                e.write_u32(0)?;
+                e.write_bytes(first)?;
+                left.encode(e)?;
+                right.encode(e)?;
+                e.write_bytes(last)
+            }
+            Self::Maps {
+                first,
+                left,
+                right,
+                last,
+            } => {
+                e.write_u32(1)?;
+                e.write_bytes(first)?;
+                for rows in [left, right] {
+                    e.write_usize(rows.len())?;
+                    for (key, sig) in rows {
+                        e.write_bytes(key)?;
+                        sig.encode(e)?;
+                    }
+                }
+                e.write_bytes(last)
+            }
+            Self::Fixed(parts) => {
+                e.write_u32(2)?;
+                parts.as_ref().encode(e)
+            }
+        }
+    }
+}

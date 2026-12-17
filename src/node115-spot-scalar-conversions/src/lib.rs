@@ -731,3 +731,59 @@ impl SideTwoStore {
         Ok((effect, next, entry))
     }
 }
+
+/// Outer map at owner +24. Keys compare as twenty unsigned bytes.
+/// As with SideTwoStore, ring entries must be sorted and unique.
+pub enum SideTwoAccounts {
+    Ring(std::collections::VecDeque<([u8; 20], SideTwoStore)>),
+    Tree(std::collections::BTreeMap<[u8; 20], SideTwoStore>),
+}
+
+impl SideTwoAccounts {
+    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
+    /// Even a subsequent quantity miss leaves a newly inserted account.
+    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
+        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(std::mem::take(tree).into_iter().collect());
+            }
+        }
+        let mut index = 0;
+        if let Self::Ring(rows) = self {
+            match rows.binary_search_by_key(&key, |row| row.0) {
+                Ok(i) => index = i,
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (key, empty()));
+                    index = i;
+                }
+                Err(_) => *self = Self::Tree(std::mem::take(rows).into_iter().collect()),
+            }
+        }
+        match self {
+            Self::Ring(rows) => &mut rows[index].1,
+            Self::Tree(tree) => tree.entry(key).or_insert_with(empty),
+        }
+    }
+
+    /// Resolve the account before the first quantity lookup at 0x2d301fe.
+    /// The second entry probe uses the same key with no intervening outer edits.
+    pub fn dispatch_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        first: [u8; 12],
+        context_time: [u8; 12],
+        adjusted: [u8; 12],
+    ) -> Result<(QuantityEffect, Option<SideTwoAction>), Stop> {
+        self.account(event.account).dispatch_quantities(
+            event,
+            pairs,
+            tokens,
+            first,
+            context_time,
+            adjusted,
+        )
+    }
+}

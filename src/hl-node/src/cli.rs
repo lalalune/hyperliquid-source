@@ -746,6 +746,44 @@ pub enum CheckpointHandoff {
     Missing(node_runtime::GossipConfigInner),
 }
 
+/// The catch-up child holds the original snapshot separately from its
+/// shuffled queue. No status results or live override reads enter a refill.
+#[cfg(unix)]
+pub struct CatchUpPeers<'a> {
+    config: &'a node_runtime::GossipConfigInner,
+    queue: std::collections::VecDeque<std::net::Ipv4Addr>,
+}
+
+#[cfg(unix)]
+impl CheckpointHandoff {
+    pub fn catch_up_peers(&self) -> Option<CatchUpPeers<'_>> {
+        let config = match self {
+            Self::Fresh(_) => return None,
+            Self::Stale(config) | Self::Missing(config) => config,
+        };
+        Some(CatchUpPeers {
+            config,
+            queue: config.root_node_ips.iter().copied().collect(),
+        })
+    }
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// One selection at 0x2ad7790. Call again only on a retry edge.
+    /// Surface an empty snapshot instead of looping on invalid input.
+    pub fn select_peer(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+    ) -> Option<(std::net::Ipv4Addr, node_runtime::Chain)> {
+        if self.queue.is_empty() {
+            self.queue.extend(self.config.root_node_ips.iter().copied());
+        }
+        let ip = node_runtime::peer_sync::shuffle_pop_peer(&mut self.queue, random_word)?;
+        Some((ip, self.config.chain))
+    }
+}
+
 #[cfg(unix)]
 impl<L> NonValidatorGossip<L> {
     fn current_config(&self) -> &node_runtime::GossipConfigInner {

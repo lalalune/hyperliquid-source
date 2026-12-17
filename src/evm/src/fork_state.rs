@@ -403,7 +403,7 @@ pub trait ReadPrecompileProvider {
 
 /// Execute any of the 21 HyperEVM read precompiles (`0x0800..=0x0814`) with exact node #115
 /// gas preflight (`input.len() <= 2000`, `1000 + 33 * in_len <= gas_limit`), integer ABI
-/// validation (`0x3896ec0..0x389733e`), fixed-output-length verification, and phase-2 total gas
+/// validation (including inline position tuples), fixed-output-length verification, and phase-2 total gas
 /// (`1000 + 33 * (in_len + out_len) <= gas_limit`).
 pub fn dispatch_read_precompile(
     suffix: u16,
@@ -422,7 +422,7 @@ pub fn dispatch_read_precompile(
     }
     let decoded_integer = match decode_integer_read(suffix, input) {
         Some(Ok(v)) => Some(v),
-        // All twelve integer callbacks collapse non-success decoder tags
+        // All fourteen integer callbacks collapse non-success decoder tags
         // to the same 13-byte error before consulting provider state.
         Some(Err(_)) => return ReadPrecompileOutput::Error("Invalid input".into()),
         None => None,
