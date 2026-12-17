@@ -528,7 +528,6 @@ pub struct NodeEngine {
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     ledgers: Ledgers,
-    evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
 }
@@ -589,8 +588,6 @@ impl NodeEngine {
     }
 
     /// Continue from a detached engine whose checkpoint is already stored.
-    /// The EVM adapter is outside checkpoints and starts empty, as it does
-    /// after a restart.
     /// After an error this engine has no live store and must not be used.
     pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
         if let Some(store) = self.evm_kv_store.take() {
@@ -624,11 +621,6 @@ impl NodeEngine {
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
                     ledgers: Ledgers::new(chain),
-                    evm_state: {
-                        let mut adapter = EvmStateAdapter::new();
-                        adapter.install_system_contract_markers();
-                        adapter
-                    },
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
                 };
@@ -739,11 +731,6 @@ impl NodeEngine {
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             ledgers,
-            evm_state: {
-                let mut adapter = EvmStateAdapter::new();
-                adapter.install_system_contract_markers();
-                adapter
-            },
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
@@ -1422,7 +1409,7 @@ impl NodeEngine {
             }
             return None;
         }
-        let adapted = self.evm_state.storage_peek(&addr, &slot);
+        let adapted = self.ledgers.evm.storage_peek(&addr, &slot);
         if adapted != [0u8; 32] {
             Some(adapted)
         } else {
@@ -1447,7 +1434,7 @@ impl NodeEngine {
         self.evm_kvs
             .get(&key)
             .map(Vec::as_slice)
-            .or_else(|| self.evm_state.code_at(&addr))
+            .or_else(|| self.ledgers.evm.code_at(&addr))
     }
 
     /// Borrow the integrated node #115 `Bridge2State` validator quorum/deposit/withdrawal engine.
@@ -1462,12 +1449,12 @@ impl NodeEngine {
 
     /// Borrow the integrated 3-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter.
     pub fn evm_state(&self) -> &EvmStateAdapter {
-        &self.evm_state
+        &self.ledgers.evm
     }
 
     /// Mutably borrow the integrated HyperEVM state adapter.
-    pub fn evm_state_mut(&mut self) -> &mut EvmStateAdapter {
-        &mut self.evm_state
+    pub fn evm_state_mut(&mut self) -> LedgerMut<'_, EvmStateAdapter> {
+        LedgerMut { engine: self, get: |l| &l.evm, get_mut: |l| &mut l.evm }
     }
 
     /// Construct a validated node #115 `HyperEvmBlockEnv` (`0x433dc40..0x433e79c`)

@@ -1,0 +1,17 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --test evm_restart   # new test on the base sources
+test served_code_and_storage_survive_a_restart ... FAILED
+test altered_adapter_state_is_refused ... FAILED
+thread 'served_code_and_storage_survive_a_restart' panicked at tests/evm_restart.rs:66:5:
+thread 'altered_adapter_state_is_refused' panicked at tests/evm_restart.rs:92:5:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test evm_restart`
+error: 1 target failed:
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # with the change
+passed 117 failed 0
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test served_code_and_storage_survive_a_restart ... ok
+test altered_adapter_state_is_refused ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
