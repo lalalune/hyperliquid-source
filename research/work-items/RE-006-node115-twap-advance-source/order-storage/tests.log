@@ -1,0 +1,183 @@
+
+running 2 tests
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+test duration_counter_and_invalid_moments ... ok
+test heap_orders_due_then_user_then_order ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test independent_calendar_and_float_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test duration_counter_and_invalid_moments ... ok
+test heap_orders_due_then_user_then_order ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test independent_calendar_and_float_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 12 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test missing_reference_reschedules_then_finishes ... ok
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "issue": 3915,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 8,
+  "selected_bytes": 4388,
+  "selected_instructions": 1083,
+  "semantic_facts": 66,
+  "semantic_corruptions_rejected": [
+    "changed user entry helper",
+    "changed user entry resolver",
+    "changed order lookup",
+    "changed stored due load",
+    "changed thirty second step",
+    "changed time addition slot",
+    "changed date addition slot",
+    "changed maximum fallback date",
+    "changed signed date comparison",
+    "changed seconds comparison",
+    "changed time difference slot",
+    "changed nanosecond divisor",
+    "changed gap seconds addition",
+    "changed divide by thirty",
+    "changed ceiling slot",
+    "changed catchup seconds",
+    "changed duration conversion slot",
+    "changed second time addition",
+    "changed second date addition",
+    "changed second fallback",
+    "changed counter load",
+    "changed filled load",
+    "changed counter store",
+    "changed total comparison",
+    "changed duration division",
+    "changed finish threshold",
+    "changed finish handoff",
+    "changed queue insertion",
+    "changed queue length load",
+    "changed entry offset",
+    "changed queue length update",
+    "changed parent index",
+    "changed signed date comparison",
+    "changed unsigned seconds comparison",
+    "changed unsigned nanos comparison",
+    "changed user key comparison",
+    "changed order id comparison",
+    "changed sift parent",
+    "changed write sifted entry",
+    "changed time seconds addition",
+    "changed leap threshold",
+    "changed nanosecond carry threshold",
+    "changed day seconds divisor",
+    "changed day remainder",
+    "changed difference nanos threshold",
+    "changed nanoseconds difference",
+    "changed difference scaling",
+    "changed difference day scaling",
+    "changed date ordinal addition",
+    "changed ordinal range check",
+    "changed four hundred year cycle",
+    "changed days in cycle",
+    "changed ceiling exponent mask",
+    "changed ceiling fraction check",
+    "changed positive ceiling increment",
+    "changed positive fraction unit",
+    "changed duration scaling",
+    "changed nanos per second",
+    "changed duration product",
+    "changed duration nano carry",
+    "changed maximum fallback",
+    "wrong time add binding",
+    "wrong date add binding",
+    "wrong time difference binding",
+    "wrong ceiling binding",
+    "wrong duration binding"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+6000 synthetic calendar and binary64 cases; sha256 6dfbf7116d830d665a40db1310e6708eec018f591b2e772064b2e068cc1d64c3

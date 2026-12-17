@@ -8,6 +8,9 @@ use std::{
     collections::{BTreeMap, BinaryHeap},
 };
 
+mod orders;
+pub use orders::UserOrders;
+
 const NANOS: i128 = 1_000_000_000;
 const DAY: i128 = 86_400;
 
@@ -74,7 +77,7 @@ pub struct QueueEntry {
 
 #[derive(Default)]
 pub struct Tracker {
-    pub users: BTreeMap<[u8; 20], BTreeMap<u64, Order>>,
+    pub users: BTreeMap<[u8; 20], UserOrders>,
     pub queue: BinaryHeap<Reverse<QueueEntry>>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
