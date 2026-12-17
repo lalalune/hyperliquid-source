@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 890,366 | 1,588 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 246,038 | 353 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,353 | 390 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 148,754 | 479 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 151,348 | 481 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 158,582 | 595 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 132,415 | 389 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,253,986/83,719,936 bytes (51.66510%). Raw-equal positions: 42,009,553/83,719,936 (50.17867%). Whole ELF reproduced: no.
+Compared .text: 43,256,580/83,719,936 bytes (51.66820%). Raw-equal positions: 42,011,754/83,719,936 (50.18130%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,271 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,273 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10931,6 +10931,8 @@ Of 135,313 node #115 unwind-index entries, 99,271 start at the address of a comp
 | [rest_a::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-perp-rest-match/README.md) | `0x2c2c5c0..0x2c2cb35` | first-party rebuild | 1,249/1,397 (89.41%) |
 | [rest_b::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-perp-rest-match/README.md) | `0x5568a80..0x5568ff5` | first-party rebuild | 1,278/1,397 (91.48%) |
 | [rest_c::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-perp-rest-match/README.md) | `0x5569000..0x5569575` | first-party rebuild | 1,277/1,397 (91.41%) |
+| [halt_l::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-perp-halt-match/README.md) | `0x54c9c70..0x54ca181` | first-party rebuild | 1,101/1,297 (84.89%) |
+| [halt_m::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-perp-halt-match/README.md) | `0x54ca190..0x54ca6a1` | first-party rebuild | 1,100/1,297 (84.81%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
