@@ -58,9 +58,12 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             raise IndexError("first array index out of range")
         if len(collection["second"]) < max(0, total - 8):
             raise IndexError("second array index out of range")
-        counter = holder.get("counter")
-        if not isinstance(counter, int) or isinstance(counter, bool):
-            raise ValueError("holder must carry an integer counter")
+        # The counter is a dword store: refuse a non-exact
+        # spelling (bool, float, or an int subclass whose
+        # __and__ could spell the increment) here, before the
+        # guard is acquired and any element is zeroed/prepared,
+        # not after the first callback has already run.
+        _exact(holder.get("counter"), "counter")
 
     if guard_log is None:
         guard_log = []
