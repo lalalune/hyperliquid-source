@@ -20,6 +20,7 @@ FUNCS = dict(
     validator_set_row48_b=(0x3685e30, 0x3686088, "node115-i3917-bridge-vote-tracker-ser-3685e30", "0x41964c0"),
     validator_set_votes_sig=(0x36811f0, 0x3681466, "node115-i3917-bridge-vote-key-state-ser-36811f0", "0x4170970"),
     validator_set_votes_unit=(0x367ee80, 0x367f0f6, "node115-i3917-bridge-vote-key-state-ser-367ee80", "0x416d870"),
+    withdrawal_votes_h256=(0x367e750, 0x367e9e8, "node115-i3917-bridge-vote-key-state-ser-367e750", "0x414b670"),
 )
 SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110",
               serialize_newtype_variant="0x41ab1d0")
@@ -48,7 +49,7 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         for name, (start, end, _wid, _own) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
             rows = self.records["probe"][name]["relocations"]
-            nrel = 12 if "votes" in name else 11
+            nrel = 14 if "h256" in name else 12 if "votes" in name else 11
             self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
@@ -60,7 +61,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
             calls = [r for r in rows if r["type"] == 4]
             checks = set(r["check"] for r in rows)
             self.assertTrue(checks <= {"fde-start", "rodata-literal-equal:1", "rodata-literal-equal:3",
-                                      "rodata-literal-equal:4", "rodata-literal-equal:12"}, name)
+                                      "rodata-literal-equal:4", "rodata-literal-equal:12",
+                                      "got-relative-fde:0x2eabb50"}, name)
             for r in calls:
                 if "collect_seq" in r["symbol"]:
                     self.assertEqual(r["destination"], own, name)
@@ -73,6 +75,13 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         chain = self.records["call_chain"]
         self.assertEqual(chain["validator_set_row48_a"]["calls"], "0x36811f0")
         self.assertEqual(chain["validator_set_row48_b"]["calls"], "0x367ee80")
+        self.assertEqual(chain["withdrawal_row104_b"]["calls"], "0x367e750")
+
+    def test_h256_hex_writer(self):
+        rows = self.records["probe"]["withdrawal_votes_h256"]["relocations"]
+        got = [r for r in rows if r["type"] == 9]
+        self.assertEqual([(r["symbol"], r["check"]) for r in got], [("impl_serde::serialize::to_hex_raw", "got-relative-fde:0x2eabb50")])
+        self.assertEqual(self.records["probe"]["withdrawal_votes_h256"]["build"], "probe_inline_newtype")
 
     def test_negative_controls_differ(self):
         for key in ("control_no_adapter", "control_inlined_writers"):

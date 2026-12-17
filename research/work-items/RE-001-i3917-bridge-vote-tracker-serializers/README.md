@@ -3,12 +3,12 @@
 Linux x86-64 hl-node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-Six first-party serializers under the Bridge2 state serializer 0x44d2370 are rebuilt from Rust
+Seven first-party serializers under the Bridge2 state serializer 0x44d2370 are rebuilt from Rust
 source. The tracker-field helpers 0x44fb690, 0x44f7b50, 0x44f78f0 and 0x44f85b0 (see
 [batch 11](../RE-011-node115-bridge-identity-batch-11/)) call four `VoteTrackerInner` serializers.
-The two validator-set trackers reach two `UniqueKeyState` serializers through their
-`collect_seq`. All six are **relocation-qualified**, not raw-equal: every byte outside the RELA
-fields is equal and every field destination is checked. 3,630 B, 6 `bridge` windows.
+Three trackers reach `UniqueKeyState` serializers through their
+`collect_seq`. All seven are **relocation-qualified**, not raw-equal: every byte outside the RELA
+fields is equal and every field destination is checked. 4,294 B, 7 `bridge` windows.
 
 | Window | Extent | Bytes | RELA | Own `collect_seq` callee |
 | --- | --- | ---: | ---: | --- |
@@ -18,8 +18,9 @@ fields is equal and every field destination is checked. 3,630 B, 6 `bridge` wind
 | `node115-i3917-bridge-vote-tracker-ser-3685e30` | 0x3685e30..0x3686088 | 600 | 11 | 0x41964c0 |
 | `node115-i3917-bridge-vote-key-state-ser-36811f0` | 0x36811f0..0x3681466 | 630 | 12 | 0x4170970 |
 | `node115-i3917-bridge-vote-key-state-ser-367ee80` | 0x367ee80..0x367f0f6 | 630 | 12 | 0x416d870 |
+| `node115-i3917-bridge-vote-key-state-ser-367e750` | 0x367e750..0x367e9e8 | 664 | 14 | 0x414b670 |
 
-The first four landed in 5e92fc36bb; the two `UniqueKeyState` windows are added by the follow-up.
+The first four landed in 5e92fc36bb, 0x36811f0 and 0x367ee80 in 561cb0b935; 0x367e750 is added by the next follow-up.
 
 ## Observations (target)
 
@@ -33,9 +34,13 @@ The first four landed in 5e92fc36bb; the two `UniqueKeyState` windows are added 
   (0x79d311), variant 0, `Q` (0x79cfe4) and a pointer to +0x21. 0x41ab1d0 writes a 1-entry map,
   the variant name and the byte 0xc0 (nil): the vote value is `()`. Then `vts` (0x79d326), an
   `L1Map` at +0x0.
+* 0x367e750 (reached from tracker 0x3683bd0 through 0x41625c0, call at 0x4162942) writes the Q payload inline:
+  a 1-entry map, `Q`, then a zeroed 66-byte buffer passed with the 32 bytes at +0x21 to the GOT slot
+  0x64e4d08, whose RELATIVE target 0x2eabb50 is the registered impl-serde 0.4.0 `to_hex_raw`, and the result
+  to `write_str`. That is the impl-serde `H256` serializer: the vote value is a 32-byte hash.
 * The writers are called out of line: `write_map_len` 0x3d4f6d0, `write_array_len` 0x3d50270,
-  `write_str` 0x41c6110, and 0x41ab1d0. Each binds to the same destination in every body.
-* Each body calls its own `collect_seq` instance; the six destinations are distinct.
+  `write_str` 0x41c6110, and 0x41ab1d0 (not called by 0x367e750). Each binds to the same destination in every body.
+* Each body calls its own `collect_seq` instance; the seven destinations are distinct.
 * Call chain: tracker 0x36842c0 calls 0x4160910, which calls 0x36811f0 (at 0x4160c92), which
   calls 0x4170970. Tracker 0x3685e30 calls 0x41964c0, which calls 0x367ee80 (at 0x4196842),
   which calls 0x416d870. The probe types bind the same way.
@@ -58,12 +63,14 @@ The first four landed in 5e92fc36bb; the two `UniqueKeyState` windows are added 
   `write_str`, `write_array_len`, `write_map_len` and `serialize_newtype_variant`
   `#[inline(never)]`. This is a codegen-context control. The target calls all four out of line
   (its writers are 1,270, 713 and 713 B, with `do_reserve_and_handle` inlined into them). In a
-  small probe they stay small and get inlined. The control without these patches gives 984 to
+  small probe they stay small and get inlined. The target inlines `serialize_newtype_variant` for the
+  H256 value but not for `()`, so 0x367e750 comes from a second build (`probe_inline_newtype`) with that
+  one patch left out. The `build` field in `records.json` names the build of each body. The control without these patches gives 984 to
   1,226 B bodies.
 
 ## Inferences and limits
 
-* `K`, `A`, `B`, `S` and the withdrawal `V` are stand-ins chosen only for their size:
+* `K`, `A`, `B`, `S` and the `V` of tracker 0x3683980 are stand-ins chosen only for their size:
   tracker rows of 104 and 48 B, `ValueState` rows of 104 B (`Sig`, two 32-byte words and
   a byte) and 32 B. The body bytes depend only on these sizes and on the callees. The real types are
   not identified. Within the 0x3683980 pair the stand-in to address assignment is arbitrary;
@@ -76,8 +83,8 @@ The first four landed in 5e92fc36bb; the two `UniqueKeyState` windows are added 
   does not come from this packet.
 * Callee destinations are checked as FDE starts and for consistent binding. The bodies of the
   callees are not compared here. The `collect_seq` and `serialize_newtype_variant` instances
-  are rmp-serde generics and are not claimed. The withdrawal `UniqueKeyState` serializers
-  (0x3680740, 710 B; 0x367e750, 664 B) and the key serializers 0x367d400, 0x367f3a0 (1,162 B),
+  are rmp-serde generics and are not claimed. The other withdrawal `UniqueKeyState` serializer
+  (0x3680740, 710 B, value written by 0x44d6240) and the key serializers 0x367d400, 0x367f3a0 (1,162 B),
   0x3681900 (1,014 B) and 0x367fc60 (1,062 B) remain open.
 
 ## Reproduce
@@ -88,5 +95,5 @@ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115 -v
 ```
 
 `verify.py --write` rewrites `records.json` and the `*.o.bin` bodies, and `register.py` refreshes
-the six windows in `research/byte-windows/fp-bridge.json` and their evidence pins.
+the seven windows in `research/byte-windows/fp-bridge.json` and their evidence pins.
 [offline.log](offline.log) holds the commands and outputs behind every number above.
