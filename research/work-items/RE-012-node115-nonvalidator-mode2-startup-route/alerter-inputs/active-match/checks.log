@@ -1,0 +1,18 @@
+Before: staging-request
+publisher=False directory=0x93add8+31 path=38 b'visor_staging_NOT_READY_FOR_USE/active'
+publisher=True directory=0x93adf7+51 path=58 b'validator-publisher/visor_staging_NOT_READY_FOR_USE/active'
+After: active-match
+record -> monitor quorum +0x2d, social +0x2c
+quorum 2 social [absent,false,true] error deadline deadline
+quorum 0 social [absent,false,true] error deadline deadline
+quorum 1 social [absent,false,true] error quorum quorum
+unsigned floor below/equal/high-bit passed, 32/32 one-byte mismatches continued
+00000000064e1248  0000003000000006 R_X86_64_GLOB_DAT      0000000000000000 clock_gettime@GLIBC_2.17 + 0
+s/mode = operand(0x5A37B3B/mode = operand(0x5A38235/
+ValueError: ((44, 44), (45, 44))
+s/quorum \& operand(0x526C03A)/quorum | operand(0x526C03A)/
+ValueError: (['error', 'quorum', 'quorum'], ['error', 'deadline', 'deadline'])
+s/lanes\[j\] and lanes/lanes[j] or lanes/
+ValueError: ('quorum', 'next')
+s/index < active/index <= active/
+ValueError: (['skip', 'skip', 'skip'], ['error', 'deadline', 'deadline'])
