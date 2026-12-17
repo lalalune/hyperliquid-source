@@ -1,0 +1,70 @@
+$ python3 -B research/work-items/RE-008-node115-certificate-pair-deque-encoders/probe.py --sweep
+$ rustc +1.95.0 -V: rustc 1.95.0 (59807616e 2026-04-14)
+$ objdump: GNU objdump (GNU Binutils for Ubuntu) 2.42
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+== target FDE extents (eh_frame pc_range)
+  0x58265d0..0x582679d 461 B
+  0x5827110..0x58272dd 461 B
+  0x58275b0..0x5827755 421 B
+  0x5827760..0x582792d 461 B
+  0x5827930..0x5827ad5 421 B
+  0x5827ae0..0x5827c85 421 B
+  0x5ab7ae0..0x5ab7b98 184 B
+  0x5ab7ba0..0x5ab7c5c 188 B
+== registry (research/byte-windows.json and shards) by window start
+  0x58265d0: node115-fp-consensus-writer-58265d0
+  0x5827110: not registered
+  0x58275b0: node115-fp-consensus-writer-58275b0
+  0x5827760: not registered
+  0x5827930: not registered
+  0x5827ae0: not registered
+  0x5ab7ae0: not registered
+  0x5ab7ba0: not registered
+== normalized twin equality (rip displacements and branch targets relative)
+  0x5827930 vs 0x5827ae0: equal
+  0x5827760 vs 0x5827110: equal
+== external call/jmp targets
+  0x5827930: 0x5822b90 0x5967f70 0x64df520
+  0x5827ae0: 0x5822b90 0x5967f70 0x64df520
+  0x58275b0: 0x5822b90 0x5967f70 0x64df520
+  0x5827760: 0x5822910 0x59681d0 0x5963a10
+  0x5827110: 0x5822910 0x59681d0 0x5963a10
+  0x58265d0: 0x5822910 0x59681d0 0x5963a10
+  0x5ab7ae0: 0x5822370 0x51ff060 0x5827930 0x51ff060 0x5827ae0
+  0x5ab7ba0: 0x5822260 0x51ffaa0 0x5827760 0x51ffaa0 0x5827110
+== direct E8/E9 references (byte scan over .text, FDE-attributed)
+  0x5827110 <- 0x5ab7c48 in FDE 0x5ab7ba0
+  0x5827760 <- 0x5ab7beb in FDE 0x5ab7ba0
+  0x5827930 <- 0x5ab7b27 in FDE 0x5ab7ae0
+  0x5827ae0 <- 0x5ab7b84 in FDE 0x5ab7ae0
+  0x5ab7ae0 <- 0x58201f0 in FDE 0x58200f0
+  0x5ab7ba0 <- 0x5820545 in FDE 0x5820410
+== builds (rustc 1.95.0, -Zrandomize-layout -Zlayout-seed=10, cg1, lto off, pie)
+  queues.rs VecDeque<Signed> (registered source) count  insns 114  vs new 0x5827930 115: 0.6987  vs registered 0x58275b0 114: 0.9825
+  queues.rs VecDeque<Signed> (registered source) buffer insns 125  vs new 0x5827760 126: 0.7092  vs registered 0x58265d0 125: 0.9760
+  loop while-let newtype                       count  insns 115  vs new 0x5827930 115: 0.7217  vs registered 0x58275b0 114: 0.8297
+  loop while-let newtype                       buffer insns 126  vs new 0x5827760 126: 0.7381  vs registered 0x58265d0 125: 0.8287
+  loop try_for_each newtype                    count  insns 139  vs new 0x5827930 115: 0.2598  vs registered 0x58275b0 114: 0.2688
+  loop try_for_each newtype                    buffer insns 164  vs new 0x5827760 126: 0.3517  vs registered 0x58265d0 125: 0.3529
+  generic G<tuple>                             count  insns 114  vs new 0x5827930 115: 0.6550  vs registered 0x58275b0 114: 0.9298
+  generic G<tuple>                             buffer insns 125  vs new 0x5827760 126: 0.6693  vs registered 0x58265d0 125: 0.9280
+  generic G<struct SV, sig@0>                  count  insns 115  vs new 0x5827930 115: 0.8870  vs registered 0x58275b0 114: 0.6114
+  generic G<struct SV, sig@0>                  buffer insns 127  vs new 0x5827760 126: 0.7984  vs registered 0x58265d0 125: 0.5476
+  generic G<struct SA, sig@0x18>               count  insns 119  vs new 0x5827930 115: 0.8034  vs registered 0x58275b0 114: 0.5322
+  generic G<struct SA, sig@0x18>               buffer insns 130  vs new 0x5827760 126: 0.8047  vs registered 0x58265d0 125: 0.5569
+  generic G<P<A,B> generic struct, sig@0x18>   count  insns 114  vs new 0x5827930 115: 0.6550  vs registered 0x58275b0 114: 0.9298
+  generic G<P<A,B> generic struct, sig@0x18>   buffer insns 125  vs new 0x5827760 126: 0.6693  vs registered 0x58265d0 125: 0.9280
+== CGU/LTO sweep of the registered source (cdylib roots, -Csave-temps, pic)
+  lto=off  cg=1  count  insns 113  vs new 0.6316  vs registered 0.9163
+  lto=off  cg=1  buffer insns 122  vs new 0.6129  vs registered 0.8826
+  lto=off  cg=16 count  insns 118  vs new 0.5751  vs registered 0.6897
+  lto=off  cg=16 buffer insns 114  vs new 0.4583  vs registered 0.5105
+  lto=thin cg=1  count  insns 113  vs new 0.6316  vs registered 0.9163
+  lto=thin cg=1  buffer insns 122  vs new 0.6129  vs registered 0.8826
+  lto=thin cg=2  count  insns 114  vs new 0.6987  vs registered 0.9825
+  lto=thin cg=2  buffer insns 125  vs new 0.7092  vs registered 0.9760
+  lto=thin cg=16 count  insns 114  vs new 0.6987  vs registered 0.9825
+  lto=thin cg=16 buffer insns 125  vs new 0.7092  vs registered 0.9760
+  lto=fat  cg=1  count  insns 112  vs new 0.6167  vs registered 0.9027
+  lto=fat  cg=1  buffer insns 122  vs new 0.6129  vs registered 0.8826
+exit 0
