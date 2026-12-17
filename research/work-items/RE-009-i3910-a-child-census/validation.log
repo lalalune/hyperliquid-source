@@ -1,0 +1,8 @@
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor: PASS
+make verify (before changes): PASS
+make reproduce: PASS, node and visor inventories; neither executable run
+make catalogue-check: initial stale components inventory; make catalogue PASS; subsequent make catalogue-check PASS
+make test: interrupted before integration at [51/3400] test_abci_i3923_l1map_serializers_wave2_115.py. No full-suite pass claimed; suite-partial.log retains output.
+Scoped reproduction: check.sh PASS (offline.log), five Python controls, storage Rust suite, zero window overlaps.
+make verify (after packet and manifest): PASS

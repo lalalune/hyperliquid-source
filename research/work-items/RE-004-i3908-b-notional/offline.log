@@ -1,0 +1,40 @@
+research/work-items/RE-004-i3908-b-notional
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 research/work-items/RE-004-i3908-b-notional/verify.py --rebuild
+RE-004-i3908-b-notional a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 raw 208 / 223, 40 literal bytes equal
+Uncredited. Unresolved: cap allow-list predicate, cap table resolution, cap panic Location
+python3 -m unittest -v tests.test_assets_b_notional_115
+test_changed_literal (tests.test_assets_b_notional_115.UpperNotional.test_changed_literal) ... ok
+test_opcode_and_truncation (tests.test_assets_b_notional_115.UpperNotional.test_opcode_and_truncation) ... ok
+test_uncredited (tests.test_assets_b_notional_115.UpperNotional.test_uncredited) ... ok
+test_wrong_got_operand (tests.test_assets_b_notional_115.UpperNotional.test_wrong_got_operand) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK
+RE-004-i3908-b-notional a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 raw 208 / 223, 40 literal bytes equal
+Uncredited. Unresolved: cap allow-list predicate, cap table resolution, cap panic Location
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-assets/Cargo.toml
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test projected_abi ... ok
+test tier_limit_and_overflow ... ok
+test exposure_boundary_precedes_lookup ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+python3 tools/byte_window_overlaps.py
+exit 0

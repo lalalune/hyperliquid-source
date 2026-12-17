@@ -1,0 +1,59 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "records": [
+    {
+      "name": "empty_words",
+      "target_hex": "4889f80f57c00f110748c74710080000000f114718c3",
+      "full_extent": 22,
+      "corruption_controls": 4
+    },
+    {
+      "name": "tagged_payload",
+      "target_hex": "4889f80f10060f104e100f114f180f11470848b9130000000000008048890fc3",
+      "full_extent": 32,
+      "corruption_controls": 4
+    }
+  ],
+  "builds": {
+    "no": {
+      "results": {
+        "empty_words": {
+          "hex": "4889f80f57c00f110748c74710080000000f114718c3",
+          "size": 22,
+          "sha256": "010dce1ef1bcf5283bf456e9af65a0195e59c1310a908357a71a5be504592ef3",
+          "raw_equal": true
+        },
+        "tagged_payload": {
+          "hex": "4889f848b9130000000000008048890f0f10060f104e100f1147080f114f18c3",
+          "size": 32,
+          "sha256": "23780e7955cf078a18d503238e8bdde9c99698bc039173ae50af4933dfe924c4",
+          "raw_equal": false
+        }
+      },
+      "disassembly": "\n<object>:     file format elf64-x86-64\n\n\nDisassembly of section .text.empty_words:\n\n0000000000000000 <empty_words>:\n   0:\t48 89 f8             \tmov    rax,rdi\n   3:\t0f 57 c0             \txorps  xmm0,xmm0\n   6:\t0f 11 07             \tmovups XMMWORD PTR [rdi],xmm0\n   9:\t48 c7 47 10 08 00 00 \tmov    QWORD PTR [rdi+0x10],0x8\n  10:\t00 \n  11:\t0f 11 47 18          \tmovups XMMWORD PTR [rdi+0x18],xmm0\n  15:\tc3                   \tret\n\nDisassembly of section .text.tagged_payload:\n\n0000000000000000 <tagged_payload>:\n   0:\t48 89 f8             \tmov    rax,rdi\n   3:\t48 b9 13 00 00 00 00 \tmovabs rcx,0x8000000000000013\n   a:\t00 00 80 \n   d:\t48 89 0f             \tmov    QWORD PTR [rdi],rcx\n  10:\t0f 10 06             \tmovups xmm0,XMMWORD PTR [rsi]\n  13:\t0f 10 4e 10          \tmovups xmm1,XMMWORD PTR [rsi+0x10]\n  17:\t0f 11 47 08          \tmovups XMMWORD PTR [rdi+0x8],xmm0\n  1b:\t0f 11 4f 18          \tmovups XMMWORD PTR [rdi+0x18],xmm1\n  1f:\tc3                   \tret\n",
+      "tests": "\nrunning 2 tests\ntest tests::layout_and_constructor ... ok\ntest tests::payload_boundaries ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+    },
+    "yes": {
+      "results": {
+        "empty_words": {
+          "hex": "554889e54889f80f57c00f110748c74710080000000f1147185dc3",
+          "size": 27,
+          "sha256": "71466ca3e9eef032835ce92b52255de41a3e1bf223e7abb1e50b1596d6746a75",
+          "raw_equal": false
+        },
+        "tagged_payload": {
+          "hex": "554889e54889f848b9130000000000008048890f0f10060f104e100f1147080f114f185dc3",
+          "size": 37,
+          "sha256": "2633d652c6dfd15148f1c6db6f4d5bd890e6b21d3fe358e03ef5693e49d4bf91",
+          "raw_equal": false
+        }
+      },
+      "disassembly": "\n<object>:     file format elf64-x86-64\n\n\nDisassembly of section .text.empty_words:\n\n0000000000000000 <empty_words>:\n   0:\t55                   \tpush   rbp\n   1:\t48 89 e5             \tmov    rbp,rsp\n   4:\t48 89 f8             \tmov    rax,rdi\n   7:\t0f 57 c0             \txorps  xmm0,xmm0\n   a:\t0f 11 07             \tmovups XMMWORD PTR [rdi],xmm0\n   d:\t48 c7 47 10 08 00 00 \tmov    QWORD PTR [rdi+0x10],0x8\n  14:\t00 \n  15:\t0f 11 47 18          \tmovups XMMWORD PTR [rdi+0x18],xmm0\n  19:\t5d                   \tpop    rbp\n  1a:\tc3                   \tret\n\nDisassembly of section .text.tagged_payload:\n\n0000000000000000 <tagged_payload>:\n   0:\t55                   \tpush   rbp\n   1:\t48 89 e5             \tmov    rbp,rsp\n   4:\t48 89 f8             \tmov    rax,rdi\n   7:\t48 b9 13 00 00 00 00 \tmovabs rcx,0x8000000000000013\n   e:\t00 00 80 \n  11:\t48 89 0f             \tmov    QWORD PTR [rdi],rcx\n  14:\t0f 10 06             \tmovups xmm0,XMMWORD PTR [rsi]\n  17:\t0f 10 4e 10          \tmovups xmm1,XMMWORD PTR [rsi+0x10]\n  1b:\t0f 11 47 08          \tmovups XMMWORD PTR [rdi+0x8],xmm0\n  1f:\t0f 11 4f 18          \tmovups XMMWORD PTR [rdi+0x18],xmm1\n  23:\t5d                   \tpop    rbp\n  24:\tc3                   \tret\n",
+      "tests": "\nrunning 2 tests\ntest tests::layout_and_constructor ... ok\ntest tests::payload_boundaries ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+    }
+  },
+  "semantic_constant_mutation_rejected_hex": "4889f80f57c00f110748c74710090000000f114718c3",
+  "borrowed_input_negative_control_hex": "4889f848b9130000000000008048890f0f10060f104e100f1147080f114f18c3"
+}

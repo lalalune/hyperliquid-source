@@ -60,6 +60,23 @@ All 15 are newly registered by this packet in research/byte-windows/abci-p02.jso
 on the vendored-crates part list; it is a third copy of the same writer shape as 0x2bbb580 and
 0x537f290 with the second entry left out of line.
 
+## Owners (added by the abci lead)
+
+[owners.py](owners.py) follows callers from each writer up to the first registered window that is neither
+foundation nor a dependency; [owners.log](owners.log) is its output. The record types are still unknown; the
+component follows the first-party struct writer that contains the field.
+
+| Writer | Copies | First first-party caller | Component |
+|---|---|---|---|
+| ExchangeOnly | 0x3c136f0 0x5481690 0x5482640 | ABCI state writer write_value (direct caller) | abci |
+| Guarded | 0x2d20c50 0x3672b10 0x5a03950 | a 2.6 to 2.7 KB Exchange struct writer two levels up (0x3c2f460 ExchangeState, 0x55fc350, 0x2c6c800) | exchange |
+| Guarded2 | 0x2d20ef0 0x3672870 0x5a03bf0 | risk OracleTracker 0x2d18b90 / 0x5180740, OracleState 0x38b8ba0 | risk |
+| Tracker | 0x2bb39d0 0x3692600 0x548df30 | exchange ExchangeFlagsB 0x27617e0, ExchangeFlagsA 0x54900b0, and 0x3699620 under ExchangeCompact | exchange |
+| OptsIn, Opts | 0x2bbb580 0x537f290 0x3695530 | exchange ExchangeFlagsB, ExchangeFlagsA, ExchangeCompact 0x3c2e340 | exchange |
+
+12 of the 15 windows were moved from abci (9 to exchange, 3 to risk). Labels, bytes and matches are unchanged.
+Reproduce: `python3 -B research/work-items/RE-009-i3923-abci-json-field-writers-115/owners.py`.
+
 ## Reproduce from the repository root
 
 ``` bash

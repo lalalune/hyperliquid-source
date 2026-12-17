@@ -24,6 +24,8 @@
 //!   `token <= 195 && chain == 3` one-time init from `0` and no-reset-to-zero rule).
 
 mod relative;
+mod scale_map;
+pub use scale_map::{Map as TokenScaleMap, TokenScaleParameters};
 mod fixed_tick;
 pub use fixed_tick::FixedTickIndex;
 
@@ -274,6 +276,23 @@ pub struct SpotMeta {
 impl SpotMeta {
     pub fn new(universe: Vec<SpotPairMeta>, tokens: Vec<SpotTokenMeta>) -> Self {
         Self { universe, tokens }
+    }
+
+    /// #115 0x3c49220: resolve a token parameter, scale, then apply the strict cap.
+    /// A missing map entry derives the parameter from token zero's wei precision.
+    /// A present zero is used as zero. Metadata errors propagate, while arithmetic
+    /// refusal or a result >= u64::MAX / 100 returns the original quantity.
+    pub fn token_scale_clamped(
+        &self, token: Token, quantity: u64, parameters: &TokenScaleParameters,
+    ) -> Result<u64, MetaError> {
+        let parameter = match parameters.get(&token.0) {
+            Some(value) => *value,
+            None => self.usdc_wei_per_base_sz(token)?,
+        };
+        Ok(match self.token_mul_floor(quantity, token, parameter)? {
+            Some(value) if value < u64::MAX / 100 => value,
+            _ => quantity,
+        })
     }
 
     /// Multiply then floor by the token scale (#115 `0x434f660`).

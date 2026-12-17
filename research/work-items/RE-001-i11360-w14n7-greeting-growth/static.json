@@ -1,0 +1,72 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": [
+    {
+      "start": "0x2cd8270",
+      "end": "0x2cd8368",
+      "sha256": "3592324458d210970fe4ac55cf3a982db80d3dec3789f9a7f5b2b5745c9e0a7e"
+    },
+    {
+      "start": "0x231e050",
+      "end": "0x231e0de",
+      "sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484"
+    },
+    {
+      "start": "0x231dc90",
+      "end": "0x231dd79",
+      "sha256": "0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966"
+    }
+  ],
+  "calls": [
+    {
+      "site": "0x232ba08",
+      "destination": "0x2cd8270",
+      "bytes": "e863c89a00"
+    },
+    {
+      "site": "0x2cd82ec",
+      "destination": "0x231e050",
+      "bytes": "e85f5d64ff"
+    },
+    {
+      "site": "0x2cd8317",
+      "destination": "0x231e050",
+      "bytes": "e8345d64ff"
+    },
+    {
+      "site": "0x2cd8350",
+      "destination": "0x231e050",
+      "bytes": "e8fb5c64ff"
+    },
+    {
+      "site": "0x231e0af",
+      "destination": "0x231dc90",
+      "bytes": "e8dcfbffff"
+    }
+  ],
+  "allocator_slots": [
+    {
+      "slot": "0x64df480",
+      "kind": 8,
+      "addend": 104159280,
+      "symbol": null
+    },
+    {
+      "slot": "0x64df498",
+      "kind": 8,
+      "addend": 21095012,
+      "symbol": null
+    },
+    {
+      "slot": "0x64df588",
+      "kind": 8,
+      "addend": 104179616,
+      "symbol": null
+    }
+  ],
+  "inputs": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  }
+}

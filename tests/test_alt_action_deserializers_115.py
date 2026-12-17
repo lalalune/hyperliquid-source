@@ -34,7 +34,7 @@ class ActionDeserializers(unittest.TestCase):
         cls.records = packet.unpack(cls.document)
         cls.data = (PACKET / 'bodies.bin').read_bytes()
         shard = json.loads(packet.SHARD.read_text())['windows']
-        cls.windows = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
+        cls.windows = [w for w in shard if w["id"].startswith(packet.PREFIX)]
 
     def rejects(self, records, data, message):
         with self.assertRaisesRegex(ValueError, message):

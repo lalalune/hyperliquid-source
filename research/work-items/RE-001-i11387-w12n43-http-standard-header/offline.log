@@ -1,0 +1,65 @@
+target_sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+python Python 3.12.3
+binutils GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7 pyelftools 0.33
+complete_fde 0x2e542f0 30 raw 488d0531597cfd400fb6cf488b14c8488d35aa5b7cfd4863048e4801f0c3
+0x2e542f0 488d0531597cfd lea rax, [rip - 0x283a6cf]
+0x2e542f7 400fb6cf movzx ecx, dil
+0x2e542fb 488b14c8 mov rdx, qword ptr [rax + rcx*8]
+0x2e542ff 488d35aa5b7cfd lea rsi, [rip - 0x283a456]
+0x2e54306 4863048e movsxd rax, dword ptr [rsi + rcx*4]
+0x2e5430a 4801f0 add rax, rsi
+0x2e5430d c3 ret
+length_table_sha256 84aeb440cd6bbc36b80a29b7aadea97962b8bca43cf37a32ecf40f55907e88d7 offset_table_sha256 8af38c808b3e3ff3c1e9b71028496521c38e09386bdd81dedd457a6c01063654
+ordered_strings_sha256 7828272d57a3dc9bb85896e74057c38d6d522d1d2531af92a79c5f02615abb31
+verified_incoming_call 0x1779d9b enclosing_fde 0x1778e90
+verified_incoming_call 0x177a050 enclosing_fde 0x1778e90
+verified_incoming_call 0x17984ed enclosing_fde 0x1798430
+verified_incoming_call 0x17ae1e5 enclosing_fde 0x17ad510
+verified_incoming_call 0x17af867 enclosing_fde 0x17ad510
+verified_incoming_call 0x17af8ac enclosing_fde 0x17ad510
+candidate_complete_body 30 488d05e912ffff400fb6cf488b14c8488d356215ffff4863048e4801f0c3 raw_equal False
+normalization_byte_offsets [3, 4, 5, 6, 18, 19, 20, 21]
+PASS complete normalized leaf and all ordered table strings; no helper calls
+running 2 tests
+test tests::all_target_rows ... ok
+test tests::boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alternative uppercase_headers extent 30 raw 488d051913ffff400fb6cf488b14c8488d359215ffff4863048e4801f0c3
+REJECTED uppercase_headers
+alternative reversed_header_order extent 30 raw 488d052113ffff400fb6cf488b14c8488d359a15ffff4863048e4801f0c3
+REJECTED reversed_header_order
+alternative http_methods extent 30 raw 488d055114ffff400fb6cf488b14c8488d358a14ffff4863048e4801f0c3
+REJECTED http_methods
+REJECTED instruction_byte_0
+REJECTED instruction_byte_1
+REJECTED instruction_byte_2
+REJECTED instruction_byte_7
+REJECTED instruction_byte_8
+REJECTED instruction_byte_9
+REJECTED instruction_byte_10
+REJECTED instruction_byte_11
+REJECTED instruction_byte_12
+REJECTED instruction_byte_13
+REJECTED instruction_byte_14
+REJECTED instruction_byte_15
+REJECTED instruction_byte_16
+REJECTED instruction_byte_17
+REJECTED instruction_byte_22
+REJECTED instruction_byte_23
+REJECTED instruction_byte_24
+REJECTED instruction_byte_25
+REJECTED instruction_byte_26
+REJECTED instruction_byte_27
+REJECTED instruction_byte_28
+REJECTED instruction_byte_29
+REJECTED length
+REJECTED relative_offset
+REJECTED string
+REJECTED RIP_displacement_3
+REJECTED RIP_displacement_18
+REJECTED truncated_extent
+REJECTED wrong_target_digest
+PASS replay; static target inspection only; no version/gate/coverage claim

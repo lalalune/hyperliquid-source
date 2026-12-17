@@ -1,0 +1,63 @@
+
+[1/1] test_evm_i3918_remaining_relocations_115.py
+test_ancestry_identity_mutations (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_ancestry_identity_mutations) ... ok
+test_current_ownership_bytes_and_compact_ancestry (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_current_ownership_bytes_and_compact_ancestry) ... ok
+test_deterministic_rebuild_and_negative_controls (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_deterministic_rebuild_and_negative_controls) ... ok
+test_focus_rejects_registry_mutations (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_focus_rejects_registry_mutations) ... ok
+test_manifest_integrity (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_manifest_integrity) ... ok
+test_staged_byte_progress_and_post_merge_idempotency (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_staged_byte_progress_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 116.214s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "focus": {
+    "windows_checked": 64,
+    "fde_extents_checked": 64,
+    "compact_ancestry_windows": 6
+  },
+  "historical_summary": {
+    "eligible_windows_scanned": 59,
+    "windows_upgraded": 58,
+    "total_bytes": 24185,
+    "relocations_before": 634,
+    "relocations_placed": 208,
+    "relocations_surviving": 426,
+    "raw_equal_bytes_before": 21809,
+    "raw_equal_bytes_after": 22624,
+    "raw_equal_gain_bytes": 815,
+    "newly_full_raw_equal_windows": 25,
+    "newly_full_raw_equal_bytes": 6957,
+    "placed_bin_sha256": "dc71a805da8381e9af898d6e37b49a6b07a3d0e2967c396bcaf045cd57fb1384",
+    "rule_counts": {
+      "dr_slice_3band": 23,
+      "dr_slice_unique": 2,
+      "rodata_pic_jump_table": 4,
+      "witness_from_utf8_lossy": 23,
+      "witness_got_sdallocx": 46,
+      "witness_ser_got_ctx": 48,
+      "witness_serde_json_field_r0": 2,
+      "witness_serde_json_field_r1": 2,
+      "witness_serde_json_variant_r0": 2,
+      "witness_serde_json_variant_r1": 2,
+      "witness_serde_rmp_field_r0": 2,
+      "witness_serde_rmp_field_r1": 2,
+      "witness_serde_rmp_field_r2": 2,
+      "witness_serde_rmp_variant_r0": 7,
+      "witness_serde_rmp_variant_r1": 7,
+      "witness_serde_rmp_variant_r2": 7,
+      "witness_unwind_resume_plt": 23,
+      "witness_wst_got_ctx": 4
+    },
+    "negative_controls": {
+      "shift_8_rejected": 208,
+      "jt_shift_4_rejected": 4,
+      "bitflip_rejected": 58,
+      "reversible_verified": 58
+    }
+  }
+}

@@ -130,12 +130,31 @@ def compiled():
             out.setdefault((len(b), b, json.dumps(rr, sort_keys=True)), name)
     return out
 
+def unwrap(n):
+    while True:
+        m = re.search(r"\b([QS])" + "<" + r"(\d+),", n)
+        if not m: return n
+        depth, j, cut = 1, m.end(), None
+        while depth:
+            c = n[j]
+            if c == "<": depth += 1
+            elif c == ">": depth -= 1
+            elif c == "," and depth == 1: cut = j
+            j += 1
+        if m.group(1) == "Q": parts = [m.group(2), n[m.end():j - 1], "0"]
+        else: parts = [m.group(2), n[m.end():cut], n[cut + 1:j - 1]]
+        f = ["[u64; " + parts[0] + "]"] if parts[0] != "0" else []
+        f.append(parts[1])
+        if parts[2] != "0": f.append("[u64; " + parts[2] + "]")
+        n = n[:m.start()] + "repr" + chr(40) + "C" + chr(41) + " " + chr(40) + ", ".join(f) + chr(41) + n[j:]
+
 def short(name):
     n = name[len("core::ptr::drop_in_place<"):-1].replace("dg::", "").replace("_usize", "")
     for a, b in (("alloc::collections::vec_deque::", ""), ("alloc::collections::btree::map::", ""), ("core::result::", ""), ("core::option::", ""),
                  ("alloc::string::", ""), ("alloc::vec::", ""), ("alloc::boxed::", ""), ("rmp_serde::decode::Error", "rmp_serde Error"), ("serde_json::error::Error", "serde_json Error")): n = n.replace(a, b)
     n = re.sub(r"\bP<(\d+)>", r"[u64; \1]", re.sub(r"\bO<(\d+),\d+>", r"Droppable<[u64; \1]>", n))
-    return re.sub(r"\bL1<", "L1Map<", n)
+    n = re.sub(r"\bK20\b", "[u8; 20]", n)
+    return unwrap(re.sub(r"\bL1<", "L1Map<", n))
 
 def match():
     t = Target(); cand = collections.defaultdict(list)
@@ -187,7 +206,8 @@ def register():
     q = ROOT / "research/byte-windows.json"; reg = json.loads(q.read_text())
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
     for x in (ev, src): reg["evidence_sha256"][x] = h256((ROOT / x).read_bytes())
-    q.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n"); print("registered", len(doc["records"]))
+    raw = q.read_text(); fmt = {"indent": 2} if raw.startswith("{\n") else {"separators": (",", ":")}
+    q.write_text(json.dumps(reg, ensure_ascii=False, **fmt) + "\n"); print("registered", len(doc["records"]))
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

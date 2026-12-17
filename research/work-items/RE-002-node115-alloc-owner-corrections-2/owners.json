@@ -1,0 +1,258 @@
+{
+ "schema_version": 1,
+ "issue": 11390,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rule": "A window belongs to the crate that defines the function item its rebuilt body instantiates, as the packet records it (mangled symbol or function name). Closures and callee types inlined into a library generic do not change the owner. Same rule as the 38 registered rust-alloc windows with inlined crate closures.",
+ "corrections": [
+  {
+   "start": "0x2318720",
+   "end": "0x2318858",
+   "id": "node115-fp-consensus-2318720",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::dedup_by",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-25/records.json",
+    "quote": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by"
+   }
+  },
+  {
+   "start": "0x5b2d1d0",
+   "end": "0x5b2d308",
+   "id": "node115-fp-consensus-5b2d1d0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::dedup_by",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-25/records.json",
+    "quote": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by"
+   }
+  },
+  {
+   "start": "0x5b2e330",
+   "end": "0x5b2e5af",
+   "id": "node115-fp-consensus-5b2e330",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::dedup_by",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-24/records.json",
+    "quote": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by"
+   }
+  },
+  {
+   "start": "0x5b2e870",
+   "end": "0x5b2e992",
+   "id": "node115-fp-consensus-5b2e870",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::dedup_by",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-25/records.json",
+    "quote": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by"
+   }
+  },
+  {
+   "start": "0x53492e0",
+   "end": "0x534947f",
+   "id": "node115-fp-consensus-53492e0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-14/records.json",
+    "quote": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9fro"
+   }
+  },
+  {
+   "start": "0x59615d0",
+   "end": "0x59618d9",
+   "id": "node115-fp-consensus-59615d0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "vec::in_place_collect::from_iter_in_place",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-24/records.json",
+    "quote": "_ZN5alloc3vec16in_place_collect18from_iter_in_place"
+   }
+  },
+  {
+   "start": "0x5acc370",
+   "end": "0x5acc6c8",
+   "id": "node115-fp-consensus-5acc370",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter (SpecFromIterNested)",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-14/records.json",
+    "quote": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter"
+   }
+  },
+  {
+   "start": "0x3877fa0",
+   "end": "0x38781b2",
+   "id": "node115-i3917-bridge-b24-3877fa0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::ExtractIf::next",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/records.json",
+    "quote": "btree_map::ExtractIf::next (WithdrawKey, BridgeTime)"
+   }
+  },
+  {
+   "start": "0x3878410",
+   "end": "0x3878622",
+   "id": "node115-i3917-bridge-b24-3878410",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::ExtractIf::next",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/records.json",
+    "quote": "btree_map::ExtractIf::next (EthKey, FinishedDeposit)"
+   }
+  },
+  {
+   "start": "0x451f3b0",
+   "end": "0x451f559",
+   "id": "node115-i3917-bridge-b25-451f3b0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/records.json",
+    "quote": "BTreeSet<[u8; 20]>::from_iter over SmallMap<[u8; 20], ()> keys"
+   }
+  },
+  {
+   "start": "0x4556720",
+   "end": "0x4556849",
+   "id": "node115-i3917-bridge-b25-4556720",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::binary_search_by",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/records.json",
+    "quote": "VecDeque<(EthKey, FinishedDeposit)>::binary_search_by"
+   }
+  },
+  {
+   "start": "0x4557490",
+   "end": "0x45577bc",
+   "id": "node115-i3917-bridge-b25-4557490",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::binary_search_by",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/records.json",
+    "quote": "VecDeque<(WithdrawalKey, BridgeTime)>::binary_search_by"
+   }
+  },
+  {
+   "start": "0x45450e0",
+   "end": "0x454527e",
+   "id": "node115-i3917-bridge-b25-45450e0",
+   "allocation": "bridge",
+   "dependency": "rust-core",
+   "function": "slice::binary_search_by",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/records.json",
+    "quote": "slice::binary_search_by ((EthKey, FinishedDeposit))"
+   }
+  },
+  {
+   "start": "0x5863ab0",
+   "end": "0x586405f",
+   "id": "node115-fp-action-dispatch-timed-stream-caller-5863ab0",
+   "allocation": "action-dispatch",
+   "dependency": "rust-alloc",
+   "function": "Vec IntoIter::fold",
+   "proof": {
+    "file": "research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json",
+    "quote": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hdba16024db96369bE"
+   }
+  },
+  {
+   "start": "0x5b7bc60",
+   "end": "0x5b7c3de",
+   "id": "node115-fp-consensus-5b7bc60",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter (SpecFromIter)",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-26/records.json",
+    "quote": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter"
+   }
+  },
+  {
+   "start": "0x4550fd0",
+   "end": "0x45510ca",
+   "id": "node115-i3917-bridge-w7-4550fd0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::partition_point",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave7/comparison.json",
+    "quote": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h8a4ff15f6fd15519E"
+   }
+  },
+  {
+   "start": "0x5345700",
+   "end": "0x534589f",
+   "id": "node115-i3917-bridge-w4-5345700",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json",
+    "quote": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hf"
+   }
+  },
+  {
+   "start": "0x5b9ccf0",
+   "end": "0x5b9cff5",
+   "id": "node115-i3917-bridge-w5-5b9ccf0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter (SpecFromIterNested)",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json",
+    "quote": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h2fd237b384"
+   }
+  },
+  {
+   "start": "0x5b9dab0",
+   "end": "0x5b9de08",
+   "id": "node115-i3917-bridge-w4-5b9dab0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter (SpecFromIterNested)",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json",
+    "quote": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc123c27944"
+   }
+  }
+ ],
+ "held": [
+  {
+   "start": "0x3da3970",
+   "why": "evidence records only a prose label (Release a vector of vote rows); the compiled function item is not named"
+  },
+  {
+   "start": "0x3da77d0",
+   "why": "evidence records only a prose label (Release a vector of signature rows); the compiled function item is not named"
+  },
+  {
+   "start": "0x451db50",
+   "why": "its evidence record does not name the compiled function item"
+  },
+  {
+   "start": "0x4557cc0",
+   "why": "evidence records only a prose label (Find a vote row by key); the compiled function item is not named"
+  },
+  {
+   "start": "0x2706500",
+   "why": "vec IntoIter::try_fold is recorded, but the abci batch-fold packet (tests/test_abci_batch_fold_115.py) asserts this window first-party; owner disputed, left to the abci lane"
+  }
+ ]
+}

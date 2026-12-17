@@ -1,0 +1,63 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "baseline": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "records": [
+    {
+      "name": "empty_words",
+      "fde": 15520216,
+      "cie": 13266648,
+      "start": 72530736,
+      "end": 72530758,
+      "lsda": null,
+      "offset": 72526640,
+      "hex": "4889f80f57c00f110748c74710080000000f114718c3",
+      "sha256": "010dce1ef1bcf5283bf456e9af65a0195e59c1310a908357a71a5be504592ef3",
+      "fde_hex": "100000000463220050e965031600000000000000",
+      "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "disassembly": [
+        "0x452bb30: 4889f8 mov rax, rdi",
+        "0x452bb33: 0f57c0 xorps xmm0, xmm0",
+        "0x452bb36: 0f1107 movups xmmword ptr [rdi], xmm0",
+        "0x452bb39: 48c7471008000000 mov qword ptr [rdi + 0x10], 8",
+        "0x452bb41: 0f114718 movups xmmword ptr [rdi + 0x18], xmm0",
+        "0x452bb45: c3 ret "
+      ],
+      "registered_overlaps": [],
+      "direct_calls": [],
+      "relocation_references": [
+        {
+          "section": ".rela.dyn",
+          "offset": "0x64fdb00",
+          "type": 8,
+          "addend": "0x452bb30"
+        }
+      ]
+    },
+    {
+      "name": "tagged_payload",
+      "fde": 14178276,
+      "cie": 13266648,
+      "start": 45994544,
+      "end": 45994576,
+      "lsda": null,
+      "offset": 45990448,
+      "hex": "4889f80f10060f104e100f114f180f11470848b9130000000000008048890fc3",
+      "sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869",
+      "fde_hex": "1000000010e90d00447ae5012000000000000000",
+      "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "disassembly": [
+        "0x2bdd230: 4889f8 mov rax, rdi",
+        "0x2bdd233: 0f1006 movups xmm0, xmmword ptr [rsi]",
+        "0x2bdd236: 0f104e10 movups xmm1, xmmword ptr [rsi + 0x10]",
+        "0x2bdd23a: 0f114f18 movups xmmword ptr [rdi + 0x18], xmm1",
+        "0x2bdd23e: 0f114708 movups xmmword ptr [rdi + 8], xmm0",
+        "0x2bdd242: 48b91300000000000080 movabs rcx, 0x8000000000000013",
+        "0x2bdd24c: 48890f mov qword ptr [rdi], rcx",
+        "0x2bdd24f: c3 ret "
+      ],
+      "registered_overlaps": [],
+      "direct_calls": [],
+      "relocation_references": []
+    }
+  ]
+}

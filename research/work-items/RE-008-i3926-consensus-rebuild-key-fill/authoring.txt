@@ -1,0 +1,14 @@
+Original independently authored by-value iterator / direct key write candidate:
+114 bytes; iterator was advanced in argument storage and next_key used GOT.
+No identity claim. Changed to explicit borrowed iterator clone and private
+next_key; moved the length guard locally with ManuallyDrop to prevent stale
+second destructor write. First attempt failed E0502 (simultaneous mutable and
+immutable borrows of sink); reading filled/base before reborrowing length fixed it.
+The resulting 144-byte candidate with out.write(*key) still differed in copy
+instruction scheduling/register use. ptr::copy_nonoverlapping implements the
+observed nonaliasing copy and reproduces all nonrelocation bytes. Both have an
+explicit nonoverlapping live-storage safety premise. Final next_key remains an
+extent mismatch (511 vs 534), not a new helper reconstruction claim.
+Baseline doctor passed; make verify exited 2 at verify_packets:
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+Final staged whitespace check initially found a trailing tab on the ret disassembly row; removed before commit.

@@ -9,9 +9,9 @@ export CARGO_HOME="$out/home" CARGO_TARGET_DIR="$out/build"
 cargo +1.95.0 rustc --release --offline --locked --manifest-path "$p/Cargo.toml" -- \
     -Ccodegen-units=1 -Clink-arg=-Wl,--emit-relocs
 python3 -B "$p/verify.py" "$CARGO_TARGET_DIR/release/heap-poll" "$out"
-for file in records.json rebuilt.hex edges.tsv; do
-    diff -u "$p/$file" "$out/$file"
-done
+# The channel change moves linked helpers. Keep the original raw comparison
+# in this packet and check all three complete files from the current link.
+(cd "$out" && sha256sum -c "$OLDPWD/$p/after-recv.sha256")
 
 mv "$CARGO_TARGET_DIR/release/heap-poll" "$out/reporting-poll"
 # Same roots and codegen settings, retaining the non-reporting features.

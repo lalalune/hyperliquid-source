@@ -1,0 +1,307 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=8",
+    "-Clto=thin",
+    "-Awarnings"
+  ],
+  "start": "0x2376960",
+  "end": "0x2376ca2",
+  "fde_offset": 4552864,
+  "caller": {
+    "site": "0x28b45dd",
+    "bytes": "e87e23acff",
+    "fde_start": "0x28b2f10",
+    "fde_size": 6121
+  },
+  "source_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h24bd07b78e2f78f1E",
+  "source_sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0",
+  "native_sha256": "33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67",
+  "extent": 834,
+  "raw_equal": 804,
+  "equal_outside_relocations": 802,
+  "compared_outside_relocations": 802,
+  "evaluated_placement_equal": 834,
+  "relocations": [
+    {
+      "offset": 101,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN5probe7history9tree_next17h9ea6d108007061acE.llvm.158416710045305184",
+      "native_destination": "0x23874c0",
+      "resolved_slot_target": null
+    },
+    {
+      "offset": 295,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "native_destination": "0x64df498",
+      "resolved_slot_target": "0x141e264"
+    },
+    {
+      "offset": 304,
+      "type": 9,
+      "addend": -4,
+      "symbol": "malloc",
+      "native_destination": "0x64df480",
+      "resolved_slot_target": "0x6355830"
+    },
+    {
+      "offset": 564,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN5probe7history9tree_next17h9ea6d108007061acE.llvm.158416710045305184",
+      "native_destination": "0x23874c0",
+      "resolved_slot_target": null
+    },
+    {
+      "offset": 712,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0277daf05a745605E",
+      "native_destination": "0x231e050",
+      "resolved_slot_target": null
+    },
+    {
+      "offset": 792,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "native_destination": "0x64df498",
+      "resolved_slot_target": "0x141e264"
+    },
+    {
+      "offset": 822,
+      "type": 9,
+      "addend": -4,
+      "symbol": "sdallocx",
+      "native_destination": "0x64df4a0",
+      "resolved_slot_target": "0x635de30"
+    },
+    {
+      "offset": 830,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume",
+      "native_destination": "0x63f0a50",
+      "resolved_slot_target": null
+    }
+  ],
+  "cfg_branches": [
+    [
+      "0x2376978",
+      "je",
+      "0x2376a0f"
+    ],
+    [
+      "0x237698b",
+      "jne",
+      "0x23769c1"
+    ],
+    [
+      "0x237699c",
+      "jne",
+      "0x23769b8"
+    ],
+    [
+      "0x23769b6",
+      "je",
+      "0x2376a0f"
+    ],
+    [
+      "0x23769bf",
+      "jmp",
+      "0x23769d1"
+    ],
+    [
+      "0x23769cf",
+      "je",
+      "0x2376a0f"
+    ],
+    [
+      "0x23769d8",
+      "je",
+      "0x2376a2b"
+    ],
+    [
+      "0x23769de",
+      "jne",
+      "0x2376a33"
+    ],
+    [
+      "0x2376a0d",
+      "jmp",
+      "0x2376a37"
+    ],
+    [
+      "0x2376a26",
+      "jmp",
+      "0x2376c5c"
+    ],
+    [
+      "0x2376a31",
+      "jmp",
+      "0x2376a5a"
+    ],
+    [
+      "0x2376a7e",
+      "je",
+      "0x2376a8b"
+    ],
+    [
+      "0x2376a97",
+      "je",
+      "0x2376c6e"
+    ],
+    [
+      "0x2376aef",
+      "je",
+      "0x2376c42"
+    ],
+    [
+      "0x2376b05",
+      "jmp",
+      "0x2376b2b"
+    ],
+    [
+      "0x2376b25",
+      "je",
+      "0x2376c42"
+    ],
+    [
+      "0x2376b39",
+      "jne",
+      "0x2376b90"
+    ],
+    [
+      "0x2376b48",
+      "jne",
+      "0x2376b70"
+    ],
+    [
+      "0x2376b6a",
+      "je",
+      "0x2376c36"
+    ],
+    [
+      "0x2376b7c",
+      "jne",
+      "0x2376ba4"
+    ],
+    [
+      "0x2376b7e",
+      "jmp",
+      "0x2376c42"
+    ],
+    [
+      "0x2376b9e",
+      "je",
+      "0x2376c42"
+    ],
+    [
+      "0x2376ba9",
+      "jne",
+      "0x2376b10"
+    ],
+    [
+      "0x2376bb7",
+      "je",
+      "0x2376bf4"
+    ],
+    [
+      "0x2376bbf",
+      "jne",
+      "0x2376bfb"
+    ],
+    [
+      "0x2376bf2",
+      "jmp",
+      "0x2376c00"
+    ],
+    [
+      "0x2376bf9",
+      "jmp",
+      "0x2376c16"
+    ],
+    [
+      "0x2376c11",
+      "je",
+      "0x2376c16"
+    ],
+    [
+      "0x2376c31",
+      "jmp",
+      "0x2376b10"
+    ],
+    [
+      "0x2376c3c",
+      "jne",
+      "0x2376ba4"
+    ],
+    [
+      "0x2376c87",
+      "je",
+      "0x2376c9a"
+    ]
+  ],
+  "bridge": {
+    "symbol": "_ZN5probe7history9tree_next17h9ea6d108007061acE.llvm.158416710045305184",
+    "bytes": "e900000000",
+    "fields": [
+      {
+        "offset": 1,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hda53b6cab6eab766E"
+      }
+    ],
+    "callee_extent": 500,
+    "native_callee_extent": 532
+  },
+  "reserve": {
+    "extent": 142,
+    "sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8"
+  },
+  "negative_controls": [
+    "unmasked byte 0",
+    "unmasked byte 829",
+    "extent extension",
+    "masked operand rejected by destination 101",
+    "masked operand rejected by destination 295",
+    "masked operand rejected by destination 304",
+    "masked operand rejected by destination 564",
+    "masked operand rejected by destination 712",
+    "masked operand rejected by destination 792",
+    "masked operand rejected by destination 822",
+    "masked operand rejected by destination 830"
+  ],
+  "compiled_controls": {
+    "early-inline": {
+      "extent": 806,
+      "body_sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "equal_except_fields": false,
+      "forward_bridge": true
+    },
+    "reverse-tree": {
+      "extent": 834,
+      "body_sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0",
+      "equal_except_fields": true,
+      "forward_bridge": false
+    }
+  },
+  "tests_per_profile": 3,
+  "flat_corruption_rejected": true,
+  "full_linked_identity": false,
+  "new_helper_credit": 0
+}

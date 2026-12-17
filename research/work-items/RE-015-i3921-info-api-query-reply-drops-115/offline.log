@@ -1,0 +1,24 @@
+python3 -u research/work-items/RE-015-i3921-info-api-query-reply-drops-115/verify.py --rebuild --self-test
+RE-015-i3921-info-api-query-reply-drops-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+    Finished `release` profile [optimized] target(s) in 0.02s
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected spotMeta missing cleanup
+rejected spotMeta changed allocator
+rejected spotMeta wrong callee
+rejected spotMeta partial extent
+rejected spotMeta swapped query
+rejected spotMeta changed opcode
+rejected gossipPriorityAuctionStatus missing cleanup
+rejected gossipPriorityAuctionStatus changed allocator
+rejected gossipPriorityAuctionStatus wrong callee
+rejected gossipPriorityAuctionStatus partial extent
+rejected gossipPriorityAuctionStatus swapped query
+rejected gossipPriorityAuctionStatus changed opcode
+spotMeta 0x29ef790 {'bytes': 247, 'raw_equal_bytes': 231, 'relocation_bytes': 16, 'non_relocation_bytes': 231, 'equal_non_relocation_bytes': 231, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [32, 33, 34, 35, 97, 98, 99, 100, 121, 122, 123, 124, 233, 234, 235, 236], 'non_relocation_difference_offsets': []}
+wrong stride [51, 80, 83, 87, 88, 89]
+gossipPriorityAuctionStatus 0x29e7c40 {'bytes': 67, 'raw_equal_bytes': 59, 'relocation_bytes': 8, 'non_relocation_bytes': 59, 'equal_non_relocation_bytes': 59, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [32, 33, 34, 35, 61, 62, 63, 64], 'non_relocation_difference_offsets': []}
+wrong stride [21]
+PASS 2 FDEs, 314 bytes, 6 allocator relocations, 5 cleanup calls
+python3 -m pytest -q tests/test_info_api_query_reply_drops_115.py
+...                                                                      [100%]
+3 passed in 0.64s

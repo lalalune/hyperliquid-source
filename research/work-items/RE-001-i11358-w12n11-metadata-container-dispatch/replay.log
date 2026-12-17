@@ -1,0 +1,17 @@
+artifact and focused FDE/CIE/call windows: PASS
+normal CFG: 57 instructions; full FDE: 69 instructions
+local byte-corruption controls: 245 rejected; source mutants: 9 rejected
+compiled Rust / instruction-derived table: 78 rows equal; no normalization
+Capstone 5.0.7
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test delegated_unwinds_do_not_double_release ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test nonnegative_tags_are_objects ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test release_decision_uses_original_tag ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

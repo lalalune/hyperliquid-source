@@ -1,0 +1,48 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_fold 0x294c090..0x294c24c raw 433/444, 3 operands placed
+try_fold 0x294c780..0x294c93c raw 433/444, 3 operands placed
+try_fold 0x294c940..0x294cafd raw 434/445, 3 operands placed
+try_fold 0x294d440..0x294d5fc raw 433/444, 3 operands placed
+try_fold 0x294e4c0..0x294e67c raw 433/444, 3 operands placed
+try_fold 0x543f2c0..0x543f47c raw 434/444, 3 operands placed
+try_fold 0x543f600..0x543f7bc raw 434/444, 3 operands placed
+try_fold 0x543f990..0x543fb4c raw 434/444, 3 operands placed
+try_fold 0x5440590..0x544074c raw 434/444, 3 operands placed
+try_fold 0x5440750..0x544090c raw 434/444, 3 operands placed
+try_fold 0x5440910..0x5440acc raw 434/444, 3 operands placed
+try_fold 0x5441060..0x544121c raw 434/444, 3 operands placed
+try_fold 0x5441220..0x54413dd raw 435/445, 3 operands placed
+try_fold 0x54415b0..0x544176d raw 435/445, 3 operands placed
+try_fold 0x5441770..0x544192c raw 434/444, 3 operands placed
+15 FDEs 6663 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_fold 0x294c090..0x294c24c raw 433/444, 3 operands placed
+try_fold 0x294c780..0x294c93c raw 433/444, 3 operands placed
+try_fold 0x294c940..0x294cafd raw 434/445, 3 operands placed
+try_fold 0x294d440..0x294d5fc raw 433/444, 3 operands placed
+try_fold 0x294e4c0..0x294e67c raw 433/444, 3 operands placed
+try_fold 0x543f2c0..0x543f47c raw 434/444, 3 operands placed
+try_fold 0x543f600..0x543f7bc raw 434/444, 3 operands placed
+try_fold 0x543f990..0x543fb4c raw 434/444, 3 operands placed
+try_fold 0x5440590..0x544074c raw 434/444, 3 operands placed
+try_fold 0x5440750..0x544090c raw 434/444, 3 operands placed
+try_fold 0x5440910..0x5440acc raw 434/444, 3 operands placed
+try_fold 0x5441060..0x544121c raw 434/444, 3 operands placed
+try_fold 0x5441220..0x54413dd raw 435/445, 3 operands placed
+try_fold 0x54415b0..0x544176d raw 435/445, 3 operands placed
+try_fold 0x5441770..0x544192c raw 434/444, 3 operands placed
+15 FDEs 6663 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_asset_key_try_fold_115
+test_all_functions (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_changed_records) ... ok
+test_each_copy_has_its_own_instance (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_each_copy_has_its_own_instance) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_registered_windows) ... ok
+test_wrong_drop (tests.test_action_dispatch_asset_key_try_fold_115.AssetKeyTryFold.test_wrong_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests
+
+OK

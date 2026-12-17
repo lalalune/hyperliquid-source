@@ -28,6 +28,22 @@ pub struct Five<A, B, C, D, E>(A, B, C, D, E);
 /// Two plain cases and one that owns a map.
 pub enum Choice { A(u64), B(u64), C(BTreeMap<u64, u64>) }
 
+/// Plain words with a destructor that is never inlined. It stands in for a field that the node drops by calling
+/// a separate function; what that field really is, is not known.
+pub struct OutOfLine<const N: usize>([u64; N]);
+
+impl<const N: usize> Drop for OutOfLine<N> {
+    #[inline(never)]
+    fn drop(&mut self) {
+        black_box(&self.0);
+    }
+}
+
+/// A row with an out-of-line field.
+type Item = Three<Option<u64>, OutOfLine<39>, Words<4>>;
+/// 72 bytes: a vector of items, plain words, a shared string and one cell.
+type Shared = Four<Vec<Item>, Words<4>, Arc<String>, Cell<[u64; 1]>>;
+
 /// The compiler chooses the memory order here.
 pub struct Described {
     name: String,
@@ -104,6 +120,9 @@ pub fn inserts() {
         Bytes<32> => Four<Vec<Named<42>>, Words<4>, Arc<String>, Cell<u64>>;
         u64 => Three<Option<u64>, Words<5>, NamedRows<10>>;
         u64 => Three<Option<u64>, Rows<4>, BTreeSet<Bytes<20>>>;
+        Bytes<4> => (Option<u64>, u64, u64, u64, u64);
+        Bytes<32> => Two<(u64, u64), Shared>;
+        Bytes<32> => Shared;
     }
 }
 
@@ -114,6 +133,12 @@ pub fn builds() {
         u64 => Described;
         String => Described;
         String => Three<Rows<3>, NamedRows<8>, u64>;
+        u64 => (Option<Vec<(u64, u64, u64)>>, u64);
+        u64 => (u64, Option<Vec<(u64, u64, u64)>>);
+        Bytes<32> => Shared;
+        Bytes<32> => Two<(u64, u64), Shared>;
+        Bytes<20> => Vec<Two<Option<u64>, OutOfLine<42>>>;
+        (u32, u32, u32) => Vec<Two<Option<u64>, OutOfLine<39>>>;
     }
 }
 

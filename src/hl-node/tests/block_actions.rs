@@ -303,6 +303,27 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
 }
 
 #[test]
+fn a_multi_sig_action_is_rejected() {
+    use action_wire::user::{MultiSigEnvelope, MultiSigPayload};
+    let dir = Dir::new("multi-sig");
+    let mut engine = dir.open();
+    let payload = MultiSigPayload { payload_multi_sig_user: [2; 20], outer_signer: [3; 20] };
+    let envelope =
+        MultiSigEnvelope { signature_chain_id_le: [0; 32], signatures: &[], payload, msgpack_action: NOOP };
+    let action = envelope.encode().unwrap();
+    let one = signed(&action, NOW);
+    assert_ne!(signer(&one), [3; 20]);
+    open_accounts(&mut engine, &[one]);
+    // The key is not the outer signer that the action names. The rejection
+    // leaves the nonce, so the same action is rejected again in the same way.
+    assert_eq!(run(&mut engine, NOW, &[one, one]), [const { ActionResult::Rejected(0x12b) }; 2]);
+    // The noop after it runs.
+    let noop = signed(NOOP, NOW);
+    open_accounts(&mut engine, &[noop]);
+    assert_eq!(run(&mut engine, NOW, &[one, noop]), [ActionResult::Rejected(0x12b), ActionResult::Noop]);
+}
+
+#[test]
 fn exchange_status_has_the_clock_of_the_blocks() {
     let dir = Dir::new("status");
     let status = || {

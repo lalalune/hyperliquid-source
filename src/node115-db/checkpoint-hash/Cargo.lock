@@ -91,6 +91,25 @@ name = "cpufeatures"
 version = "0.3.1"
 
 [[package]]
+name = "crossbeam-deque"
+version = "0.8.8"
+dependencies = [
+ "crossbeam-epoch",
+ "crossbeam-utils",
+]
+
+[[package]]
+name = "crossbeam-epoch"
+version = "0.9.21"
+dependencies = [
+ "crossbeam-utils",
+]
+
+[[package]]
+name = "crossbeam-utils"
+version = "0.8.23"
+
+[[package]]
 name = "crypto-common"
 version = "0.2.2"
 dependencies = [
@@ -123,6 +142,10 @@ dependencies = [
  "block-buffer",
  "crypto-common",
 ]
+
+[[package]]
+name = "either"
+version = "1.19.0"
 
 [[package]]
 name = "equivalent"
@@ -244,6 +267,7 @@ version = "0.1.0"
 dependencies = [
  "node115-abci",
  "node115-db",
+ "rayon",
  "revm-bytecode",
  "rmp-serde",
  "serde",
@@ -424,6 +448,22 @@ dependencies = [
 [[package]]
 name = "radium"
 version = "0.7.0"
+
+[[package]]
+name = "rayon"
+version = "1.10.0"
+dependencies = [
+ "either",
+ "rayon-core",
+]
+
+[[package]]
+name = "rayon-core"
+version = "1.12.1"
+dependencies = [
+ "crossbeam-deque",
+ "crossbeam-utils",
+]
 
 [[package]]
 name = "revm-bytecode"

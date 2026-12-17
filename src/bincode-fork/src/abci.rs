@@ -1,5 +1,6 @@
-//! ABCI stream wire values before map normalization (#115 0x2ce1dc0).
-//! Use standard configuration. Rows retain wire order and duplicates.
+//! ABCI stream values (#115 0x2ce1dc0). Use standard configuration.
+//! GreetingHash preserves the wire rows. NormalizedGreetingHash reconstructs
+//! the ordered maps used by the receiver, including duplicate handling.
 use crate::{
     AllowedEnumVariants, Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl,
     Reader, Writer, de::BlockSignature,
@@ -11,8 +12,36 @@ type Row = ([u8; 20], BlockSignature);
 // #115 0x232cfe0, 0x232c5f0 and 0x232be90 use these strides.
 const _: () = assert!(size_of::<BlockSignature>() == 72 && size_of::<Row>() == 96);
 
+mod normalized;
+pub use normalized::SignatureMap;
+
+/// Lossless row order, including repeated keys.
+pub type GreetingHash = GreetingHashWith<Vec<Row>>;
+
+/// Each map is sorted and deduplicated before reading the next field.
+pub type NormalizedGreetingHash = GreetingHashWith<SignatureMap>;
+
+const _: () =
+    assert!(size_of::<SignatureMap>() == 32 && size_of::<NormalizedGreetingHash>() == 128);
+
+impl Decode for SignatureMap {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self::from_wire(Vec::decode(d)?))
+    }
+}
+
+impl Encode for SignatureMap {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Small(rows) => rows.encode(e),
+            Self::Large(tree) => tree.encode(e),
+        }
+    }
+}
+
+/// The map representation only affects variant 1.
 #[derive(Debug, PartialEq, Eq)]
-pub enum GreetingHash {
+pub enum GreetingHashWith<M> {
     Signatures {
         first: [u8; 32],
         left: Vec<BlockSignature>,
@@ -21,26 +50,26 @@ pub enum GreetingHash {
     },
     Maps {
         first: [u8; 32],
-        left: Vec<Row>,
-        right: Vec<Row>,
+        left: M,
+        right: M,
         last: [u8; 32],
     },
     Fixed(Box<[Record; 3]>),
 }
 
-impl Decode for GreetingHash {
+impl<M: Decode> Decode for GreetingHashWith<M> {
     fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         Ok(match d.read_u32()? {
             0 => Self::Signatures {
                 first: Decode::decode(d)?,
-                left: Vec::decode(d)?,
-                right: Vec::decode(d)?,
+                left: Decode::decode(d)?,
+                right: Decode::decode(d)?,
                 last: Decode::decode(d)?,
             },
             1 => Self::Maps {
                 first: Decode::decode(d)?,
-                left: Vec::decode(d)?,
-                right: Vec::decode(d)?,
+                left: Decode::decode(d)?,
+                right: Decode::decode(d)?,
                 last: Decode::decode(d)?,
             },
             // Three independent 0x2cd9710 calls. No array-wide reservation.
@@ -62,12 +91,13 @@ impl Decode for GreetingHash {
 
 impl Encode for Record {
     fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
-        self.fields.encode(e)?;
+        self.fields[0].encode(e)?;
+        self.fields[1].encode(e)?;
         e.write_bytes(&self.bytes)
     }
 }
 
-impl Encode for GreetingHash {
+impl<M: Encode> Encode for GreetingHashWith<M> {
     fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         match self {
             Self::Signatures {
@@ -90,18 +120,17 @@ impl Encode for GreetingHash {
             } => {
                 e.write_u32(1)?;
                 e.write_bytes(first)?;
-                for rows in [left, right] {
-                    e.write_usize(rows.len())?;
-                    for (key, sig) in rows {
-                        e.write_bytes(key)?;
-                        sig.encode(e)?;
-                    }
-                }
+                left.encode(e)?;
+                right.encode(e)?;
                 e.write_bytes(last)
             }
             Self::Fixed(parts) => {
                 e.write_u32(2)?;
-                parts.as_ref().encode(e)
+                // #115 0x2a01300 writes three records without an array length.
+                parts[0].encode(e)?;
+                parts[1].encode(e)?;
+                parts[2].encode(e)?;
+                Ok(())
             }
         }
     }

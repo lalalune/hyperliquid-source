@@ -1,0 +1,75 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_snapshot": "d5b5674f36e497e62eba497860bcba06577a1536",
+  "selected_function": {
+    "start": "0x4535f30",
+    "end": "0x4535feb",
+    "registered_comparisons_at_snapshot": []
+  },
+  "helper_record": {
+    "id": "node115-rust-vendor-w5-rust-alloc-3905a40",
+    "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6cadc562587ca015E.llvm",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "start": 59791936,
+    "end": 59792874,
+    "target_body_sha256": "45239b649aa11ad7f920c15fef9af8a2d93dc11df0f5529b425b41659272c2ec",
+    "source": {
+      "path": "research/work-items/RE-002-node115-l1map-drop-layouts/placed.bin",
+      "encoding": "binary",
+      "offset": 3752,
+      "length": 938,
+      "body_sha256": "45239b649aa11ad7f920c15fef9af8a2d93dc11df0f5529b425b41659272c2ec"
+    },
+    "source_kind": "Rust 1.95.0 BTreeMap dying_next",
+    "boundary_basis": "Complete compiler definition and authenticated ELF FDE. Panic locations from disjoint iterator references. Matching unwind and exception tables.",
+    "evidence": "research/work-items/RE-002-node115-l1map-drop-layouts/comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "source": {
+        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 225026,
+        "body_sha256": "54a7281d198cb683ebce2478dc15c9b1bb01251d69bf432fff6c8de557b1ba59"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+        "pointer": [
+          "records",
+          204,
+          "relocations"
+        ]
+      },
+      "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (high_entropy_multi_copy)"
+    }
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component": "action-dispatch",
+  "existing_source_consulted": [
+    "src/node115-referral-code/lib.rs"
+  ],
+  "existing_source_changed": false,
+  "ownership_record": {
+    "referral_core": "0x3c193d0",
+    "referrer_entry": "0x3ccb770",
+    "deque_cleanup": "0x458fc90",
+    "row_cleanup": "0x4535f30"
+  },
+  "prior_blocker": {
+    "source": "research/work-items/RE-002-node115-sysroot-residual-census/residual-verdicts.json",
+    "pointer": [
+      "fdes",
+      "0x4548960"
+    ],
+    "verdict": "undetermined",
+    "evidence_field_sha256": "505e4a6de5a9f840d311aa1742e0b748262cf7c338780aaca9e85af481d1621d",
+    "exact_first_segment": "Round 6 (nearhit): Own body exists (rsc3_btdrops_f); blocked by glue 0x4535f30 (187 B, no harness body). Not attempted in round 6; undetermined."
+  }
+}

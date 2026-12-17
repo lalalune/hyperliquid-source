@@ -1,0 +1,396 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "adapters": [
+    42974096,
+    91898928,
+    91899040
+  ],
+  "callees": [
+    46289248,
+    89505504,
+    89500960
+  ],
+  "callers": [
+    46370944,
+    89728592,
+    89707712
+  ],
+  "owners": [
+    {
+      "start_va": "0x28fbb90",
+      "end_va": "0x28fbbf6",
+      "size": "102",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:action-wire",
+      "rule": "inventory",
+      "evidence": "only this inventory lists it",
+      "registered_as": "",
+      "inventories": "action-wire"
+    },
+    {
+      "start_va": "0x2c25160",
+      "end_va": "0x2c26590",
+      "size": "5168",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:assets",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": "",
+      "inventories": "exchange"
+    },
+    {
+      "start_va": "0x2c39080",
+      "end_va": "0x2c39aa6",
+      "size": "2598",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:exchange",
+      "rule": "inventory",
+      "evidence": "only this inventory lists it",
+      "registered_as": "",
+      "inventories": "exchange"
+    },
+    {
+      "start_va": "0x555ad20",
+      "end_va": "0x555bedd",
+      "size": "4541",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:assets",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": "",
+      "inventories": "exchange"
+    },
+    {
+      "start_va": "0x555bee0",
+      "end_va": "0x555d09d",
+      "size": "4541",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:assets",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": "",
+      "inventories": "exchange"
+    },
+    {
+      "start_va": "0x558d4c0",
+      "end_va": "0x558e025",
+      "size": "2917",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:dex-registry",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": "",
+      "inventories": ""
+    },
+    {
+      "start_va": "0x5592650",
+      "end_va": "0x55931b5",
+      "size": "2917",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:dex-registry",
+      "rule": "inlined-location",
+      "evidence": "most Locations; they can be inlined",
+      "registered_as": "",
+      "inventories": ""
+    },
+    {
+      "start_va": "0x57a4430",
+      "end_va": "0x57a4496",
+      "size": "102",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:action-wire",
+      "rule": "inventory",
+      "evidence": "only this inventory lists it",
+      "registered_as": "",
+      "inventories": "action-wire"
+    },
+    {
+      "start_va": "0x57a44a0",
+      "end_va": "0x57a4506",
+      "size": "102",
+      "compared": "0",
+      "class": "lead",
+      "owner": "component:action-wire",
+      "rule": "inventory",
+      "evidence": "only this inventory lists it",
+      "registered_as": "",
+      "inventories": "action-wire"
+    }
+  ],
+  "functions": [
+    {
+      "va": 42974096,
+      "end": 42974198,
+      "sha256": "c75eda51378faad4330e66cec2ddb5ce8fcce68d712e9e3671df2edf1a29099c",
+      "fde": [
+        795388,
+        102
+      ]
+    },
+    {
+      "va": 46289248,
+      "end": 46294416,
+      "sha256": "d0d2f8cdc66ea1ba285e3c6d61440d1d7a2658626052477c7ff31a7c0e2d7e06",
+      "fde": [
+        5128944,
+        5168
+      ]
+    },
+    {
+      "va": 46370944,
+      "end": 46373542,
+      "sha256": "07b9fbecb6e2b407163f8a144f8bc5fba0e47585df9d24108615893154fdda38",
+      "fde": [
+        5131212,
+        2598
+      ]
+    },
+    {
+      "va": 89500960,
+      "end": 89505501,
+      "sha256": "8590d20c62622e00e2068a15731b62a31a8593c4c04e730c1d34c407acdc5f00",
+      "fde": [
+        7021844,
+        4541
+      ]
+    },
+    {
+      "va": 89505504,
+      "end": 89510045,
+      "sha256": "6905a22b3460d95b62a49c225d16195803a0a362927fbc71899f7e059aa1298d",
+      "fde": [
+        7022156,
+        4541
+      ]
+    },
+    {
+      "va": 89707712,
+      "end": 89710629,
+      "sha256": "b73e23bb57e531ebf3c76bdad3538523bc9b93667f526088598a3356efe772d8",
+      "fde": [
+        7028332,
+        2917
+      ]
+    },
+    {
+      "va": 89728592,
+      "end": 89731509,
+      "sha256": "df675b83a72bf5e8e2511e0813151430e1b5e0562d872148902918c47e22345a",
+      "fde": [
+        7029340,
+        2917
+      ]
+    },
+    {
+      "va": 91898928,
+      "end": 91899030,
+      "sha256": "45e04b4ff5c8d9d3bca23163a2050a081b6bc12e56d88674c1e18e20078acbe3",
+      "fde": [
+        3047476,
+        102
+      ]
+    },
+    {
+      "va": 91899040,
+      "end": 91899142,
+      "sha256": "e35716d3e648c1d02790be78cd062c2fbb3790ee92f7e4f2fd925cfe9fefccc3",
+      "fde": [
+        3047520,
+        102
+      ]
+    }
+  ],
+  "memcpy": [
+    {
+      "offset": 105772296,
+      "type": 6,
+      "symbol": "memcpy"
+    }
+  ],
+  "locations": [
+    {
+      "function": 46289248,
+      "instruction": 46289513,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 46289248,
+      "instruction": 46294082,
+      "location_va": 105343192,
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+    },
+    {
+      "function": 46289248,
+      "instruction": 46294097,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 46289248,
+      "instruction": 46294121,
+      "location_va": 105430976,
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+    },
+    {
+      "function": 46370944,
+      "instruction": 46372474,
+      "location_va": 105175104,
+      "file": "l1/src/exchange/impl_abstraction.rs",
+      "line": 279,
+      "column": 28
+    },
+    {
+      "function": 46370944,
+      "instruction": 46373430,
+      "location_va": 105429392,
+      "file": "l1/src/dex_registry/clearinghouses.rs",
+      "line": 11,
+      "column": 29
+    },
+    {
+      "function": 89500960,
+      "instruction": 89501256,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 89500960,
+      "instruction": 89505122,
+      "location_va": 105343192,
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+    },
+    {
+      "function": 89500960,
+      "instruction": 89505137,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 89500960,
+      "instruction": 89505161,
+      "location_va": 105430976,
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+    },
+    {
+      "function": 89505504,
+      "instruction": 89505800,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 89505504,
+      "instruction": 89509666,
+      "location_va": 105343192,
+      "file": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+    },
+    {
+      "function": 89505504,
+      "instruction": 89509681,
+      "location_va": 105462576,
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "column": 26
+    },
+    {
+      "function": 89505504,
+      "instruction": 89509705,
+      "location_va": 105430976,
+      "file": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+    },
+    {
+      "function": 89707712,
+      "instruction": 89708948,
+      "location_va": 105555648,
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "column": 20
+    },
+    {
+      "function": 89707712,
+      "instruction": 89710519,
+      "location_va": 105429392,
+      "file": "l1/src/dex_registry/clearinghouses.rs",
+      "line": 11,
+      "column": 29
+    },
+    {
+      "function": 89728592,
+      "instruction": 89729828,
+      "location_va": 105555648,
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "column": 20
+    },
+    {
+      "function": 89728592,
+      "instruction": 89731399,
+      "location_va": 105429392,
+      "file": "l1/src/dex_registry/clearinghouses.rs",
+      "line": 11,
+      "column": 29
+    }
+  ],
+  "inventory_rows": [
+    "0x28fbb90\t0x28fbbf6\t102\t0\t0\t0\t1\taction_wire_bracketed_residual\taction_wire_bracketed_uncompared_fde",
+    "0x57a4430\t0x57a4496\t102\t0\t0\t0\t1\taction_wire_bracketed_residual\taction_wire_bracketed_uncompared_fde",
+    "0x57a44a0\t0x57a4506\t102\t0\t0\t0\t1\taction_wire_bracketed_residual\taction_wire_bracketed_uncompared_fde"
+  ],
+  "direct_calls": [
+    [
+      46372956,
+      42974096
+    ],
+    [
+      46373031,
+      42974096
+    ],
+    [
+      89730890,
+      91898928
+    ],
+    [
+      89731356,
+      91898928
+    ],
+    [
+      89710010,
+      91899040
+    ],
+    [
+      89710476,
+      91899040
+    ]
+  ]
+}

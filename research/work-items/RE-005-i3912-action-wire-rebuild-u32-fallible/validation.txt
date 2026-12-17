@@ -1,0 +1,13 @@
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Platform: Linux x86-64; Python 3.12.3; capstone 5.0.7; pyelftools 0.33; rustc 1.95.0 (59807616e).
+make doctor verify > work/w16-doctor-verify.log 2>&1: PASS; 10800 packet manifests, 79023 entries, 39 imports.
+python3 research/work-items/RE-005-i3912-action-wire-rebuild-u32-fallible/replay.py --write > work/w16-u32-final.log 2>&1: PASS; copied raw output in replay.log.
+python3 work/w16-isolated-a/research/work-items/RE-005-i3912-action-wire-rebuild-u32-fallible/replay.py: PASS.
+python3 work/w16-isolated-longer-path-b/research/work-items/RE-005-i3912-action-wire-rebuild-u32-fallible/replay.py: PASS.
+Both isolated copies include only the new packet, two pinned ELF parsers and a hardlink to the authenticated target. No historical Git objects or other packets are required. Results, compiler bytes and relocations reproduce exactly.
+make verify > work/w16-u32-verify.log 2>&1: PASS; 10801 manifests, 79035 entries, one pre-existing grandfathered row, 39 imports.
+(cd research/work-items/RE-005-i3912-action-wire-rebuild-u32-fallible && sha256sum -c MANIFEST.sha256): PASS.
+git diff --check; git diff --cached --check: PASS.
+Global verification preceded this validation-text update; final packet digests were regenerated and directly checked afterward.
+Full suite/catalogue: coordinator-owned, not run. make reproduce: not applicable; no inventory/literal interpretation.
+Retained negative results: initial JE/JNE CFG mutant survived structural validation (replaced by interior branch destination); 208-byte Rust candidate fails identity against 395-byte target. Five Rust and 23 static/CFG controls reject corruption. Warning in replay.log comes from the deliberately unused failure variant in a Rust mutant.

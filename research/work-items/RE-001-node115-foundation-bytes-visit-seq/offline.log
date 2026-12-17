@@ -1,0 +1,39 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-bytes-visit-seq/build.sh work/k/a
+objects 105
+$ bash research/work-items/RE-001-node115-foundation-bytes-visit-seq/build.sh work/k/b
+objects 105
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq/replay.py --write work/k/a work/k/b
+RE-001-node115-foundation-bytes-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 80 bytes 56752 distinct bodies 20 outside relocations 51388 raw equal 51594
+functions referred to 466 with the body of the compiled function 457 windows where all agree 71
+named by own text 57 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq/replay.py work/k/a work/k/b
+RE-001-node115-foundation-bytes-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 80 bytes 56752 distinct bodies 20 outside relocations 51388 raw equal 51594
+functions referred to 466 with the body of the compiled function 457 windows where all agree 71
+named by own text 57 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq/replay.py
+RE-001-node115-foundation-bytes-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 211 windows 80 bytes 56752 distinct bodies 20 outside relocations 51388 raw equal 51594
+functions referred to 466 with the body of the compiled function 457 windows where all agree 71
+named by own text 57 by callers 23
+$ python3 -B -m unittest -v tests/test_foundation_bytes_visit_seq_115.py
+test_records (tests.test_foundation_bytes_visit_seq_115.BytesVisitSeqTests.test_records) ... ok
+test_registered_by_others (tests.test_foundation_bytes_visit_seq_115.BytesVisitSeqTests.test_registered_by_others)
+Every matched extent already has a window from another packet, so this packet registers none. ... ok
+test_reject_another_type_name (tests.test_foundation_bytes_visit_seq_115.BytesVisitSeqTests.test_reject_another_type_name)
+The same code with the name of another struct is not accepted. ... ok
+test_reject_changed_bytes (tests.test_foundation_bytes_visit_seq_115.BytesVisitSeqTests.test_reject_changed_bytes) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in 3.671s
+OK
+$ overlaps of node115 windows
+(end)

@@ -127,6 +127,10 @@ node115-read-admission = { path = "../node115-l1-block-number-precompile/admissi
 node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# Bind separate IPv4 source addresses to exercise per-address admission.
+socket2 = "=0.6.5"
+
 [profile.release]
 opt-level = 3
 overflow-checks = true

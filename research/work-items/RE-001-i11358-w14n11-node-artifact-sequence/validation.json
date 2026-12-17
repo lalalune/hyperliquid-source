@@ -1,0 +1,33 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "scope": "New packet only; existing untracked w12 packet unchanged.",
+  "checks": {
+    "make doctor": "passed; analysis ready, exact rebuild not ready",
+    "make verify": "passed initially and after packet edits; final-verify.log",
+    "make reproduce": "passed; reproduce.log",
+    "focused startup route": "passed; startup-route.log",
+    "focused metadata visitor": "passed; metadata-route.log",
+    "new no-argument replay": "passed; 5 Rust tests, 5325 comparisons, 11 source mutants, 1012 fingerprint controls",
+    "isolated replay": "passed; same replay source at a second absolute root; only packet, two pinned parser sources and target copied",
+    "make catalogue-check": "failed exit 2: stale shared research/catalogue/byte-coverage.json; unchanged",
+    "full unsharded make test": "not run per assignment; coordinator shards own full suite",
+    "git diff --cached --check": "passed after trimming trailing blank line in rust-tests.log",
+    "gzip indexed blobs": "verified byte-equal to working files and decompressible; no LFS pointers",
+    "packet manifest": "all entries checked before commit"
+  },
+  "tools": {
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "failures_retained": [
+    "projection excerpt originally ended mid-instruction; corrected to branch end",
+    "initial trailing blank line in rust-tests.log; full raw output retained in replay-record.log",
+    "inherited LFS filter discovered during staging; packet-local override keeps ordinary Git blobs"
+  ],
+  "limits": [
+    "opaque helper bodies and native ABI not reconstructed",
+    "retained 1012 versus 986 compiled extent mismatch unresolved",
+    "conditional parser reachability; enclosing startup projection rejects NodeArtifact variant",
+    "no captured artifact execution, instruction interpretation, networking, shared source edits or completion credit"
+  ]
+}

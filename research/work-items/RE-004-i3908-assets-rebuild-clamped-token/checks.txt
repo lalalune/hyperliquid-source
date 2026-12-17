@@ -1,0 +1,39 @@
+Node #115 only: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+All commands ran through ./run in the assigned remote checkout; no target execution or networking.
+
+python3 -B research/work-items/RE-004-i3908-assets-rebuild-clamped-token/replay.py
+PASS. Full ELF/FDE/source-input checks; two identical compiler builds; four complete
+instruction/CFG comparisons with resolved call roles; original-byte and semantic
+corruption controls; 71,342 cases with four implementations each.
+
+python3 -B work/clamped-isolated-root/research/work-items/RE-004-i3908-assets-rebuild-clamped-token/replay.py
+PASS. /home/user/jobs/5 and /home/user/jobs/5/work/clamped-isolated-root have
+identical complete replay stdout (offline.log), including compiler-body and corpus hashes.
+Isolated copy has this new packet, required local Cargo/source dependency closure,
+and the target hardlink used only for reads. No prior evidence or git objects.
+First isolation attempt failed because Cargo's external [lib] path to
+node115-quantity-preparation/lib.rs was omitted. Added that necessary source closure;
+rerun passed with all controls enabled. This was an incomplete copy, not a code workaround.
+
+cargo test --offline --locked -j 2 --manifest-path src/node115-assets/Cargo.toml
+PASS. Existing no_std-in-module warnings remain. Verbose output: work/worker26-cargo-test.log.
+
+make doctor verify
+Initial run PASS, before adding this packet (10,684 manifests / 77,782 entries).
+Verbose output: work/worker26-doctor-verify.log. Final result recorded below.
+
+make reproduce
+PASS. Reproduced hl-node-115 and hl-visor inventories. work/worker26-reproduce.log.
+
+git diff --check
+PASS.
+
+Full suite/catalogue validation is assigned to the coordinator.
+No gate, shared registry, prior evidence or reserved source was changed.
+
+Final make doctor verify: PASS; verified 10,685 manifests / 77,790 entries.
+Verbose output: work/worker26-final-doctor-verify.log.
+Assets Cargo tests: 48 passed, 0 failed; doc-tests: 0.
+Versions: Python 3.12.3; pyelftools 0.33; Capstone 5.0.7;
+rustc 1.95.0 (59807616e 2026-04-14).
+Packet sha256sum -c MANIFEST.sha256: PASS (regenerated after this result entry).

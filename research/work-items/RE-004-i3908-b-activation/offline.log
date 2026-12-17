@@ -1,0 +1,37 @@
+research/work-items/RE-004-i3908-b-activation
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 research/work-items/RE-004-i3908-b-activation/verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14) post-ThinLTO STT_FUNC SHA-256 4c12e5b827ccfc72a9854dc6ab8218e48651833d2e57df6929619a564ae9e850 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+rustc 1.95.0 (59807616e 2026-04-14) post-ThinLTO STT_FUNC SHA-256 4c12e5b827ccfc72a9854dc6ab8218e48651833d2e57df6929619a564ae9e850 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+RE-004-i3908-b-activation a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two FDEs, 200/200 raw equal, zero masks
+python3 -m unittest -v tests.test_assets_b_activation_115
+test_caller_retargeting (tests.test_assets_b_activation_115.UpperActivation.test_caller_retargeting) ... ok
+test_complete_fdes_and_registry (tests.test_assets_b_activation_115.UpperActivation.test_complete_fdes_and_registry) ... ok
+test_distinct_layouts_cannot_be_substituted (tests.test_assets_b_activation_115.UpperActivation.test_distinct_layouts_cannot_be_substituted) ... ok
+test_no_mask_or_prefix_credit (tests.test_assets_b_activation_115.UpperActivation.test_no_mask_or_prefix_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK
+RE-004-i3908-b-activation a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two FDEs, 200/200 raw equal, zero masks
+CARGO_TARGET_DIR=work/activation-build cargo +1.95.0 test --offline --locked --manifest-path src/node115-assets/Cargo.toml
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test activation_layouts ... ok
+test sealed_activation_cases ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+python3 tools/byte_window_overlaps.py
+exit 0

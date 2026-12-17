@@ -1,0 +1,106 @@
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; Linux x86-64; rustc 1.95.0.
+make doctor verify: passed. Doctor analysis_ready=true; exact_rebuild_ready=false (existing missing whole-node evidence).
+make reproduce: passed. No target execution.
+
+Baseline verify tail:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10684 evidence-packet manifests and 77782 entries (1 grandfathered rows reference no committed file).
+Reproduce tail:
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+preflight-record:
+Static controls rejected: 7
+rustc 1.95.0 (59807616e 2026-04-14)
+running 4 tests
+test optional_length_and_unsigned_boundaries ... ok
+test fee_gate_and_precedence ... ok
+test exact_resolver_tag_all_u16_values ... ok
+test utf8_byte_length_and_messages ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test exact_resolver_tag_all_u16_values ... ok
+test optional_length_and_unsigned_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Compiled Rust mutants rejected: 5
+PASS: static #115 preflight evidence and authored Rust controls
+
+preflight-portability:
+Isolated root: /home/user/jobs/7/work/first-root-e91m8sg9
+Static controls rejected: 7
+rustc 1.95.0 (59807616e 2026-04-14)
+running 4 tests
+test optional_length_and_unsigned_boundaries ... ok
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test exact_resolver_tag_all_u16_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test exact_resolver_tag_all_u16_values ... ok
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test optional_length_and_unsigned_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Compiled Rust mutants rejected: 5
+PASS: static #115 preflight evidence and authored Rust controls
+Isolated root: /home/user/jobs/7/work/different-second-root-ngrqad03
+Static controls rejected: 7
+rustc 1.95.0 (59807616e 2026-04-14)
+running 4 tests
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test optional_length_and_unsigned_boundaries ... ok
+test exact_resolver_tag_all_u16_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test exact_resolver_tag_all_u16_values ... ok
+test utf8_byte_length_and_messages ... ok
+test optional_length_and_unsigned_boundaries ... ok
+test fee_gate_and_precedence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Compiled Rust mutants rejected: 5
+PASS: static #115 preflight evidence and authored Rust controls
+PASS: two distinct isolated absolute roots
+
+preflight-cargo-debug:
+   Compiling node115-token-id-permutation-adapter v0.1.0 (/home/user/jobs/7/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (/home/user/jobs/7/src/node115-token-id)
+   Compiling node115-token-name-gate v0.1.0 (/home/user/jobs/7/src/node115-token-id/name-gate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running tests/preflight.rs (work/preflight-cargo/debug/deps/preflight-402986d44812efdd)
+
+running 4 tests
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test exact_resolver_tag_all_u16_values ... ok
+test optional_length_and_unsigned_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+preflight-cargo-release:
+   Compiling node115-token-id-permutation-adapter v0.1.0 (/home/user/jobs/7/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (/home/user/jobs/7/src/node115-token-id)
+   Compiling node115-token-name-gate v0.1.0 (/home/user/jobs/7/src/node115-token-id/name-gate)
+    Finished `release` profile [optimized] target(s) in 1.07s
+     Running tests/preflight.rs (work/preflight-cargo/release/deps/preflight-a11d625fd9428fee)
+
+running 4 tests
+test exact_resolver_tag_all_u16_values ... ok
+test fee_gate_and_precedence ... ok
+test utf8_byte_length_and_messages ... ok
+test optional_length_and_unsigned_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

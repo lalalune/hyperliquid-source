@@ -2,14 +2,14 @@
 
 Issue #3929. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** Ten key and value layouts, compiled with Rust 1.95.0, emit 11 functions that equal 15 complete `.eh_frame`
-FDEs (53,032 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
-relocation-qualified: the 735 operand fields are resolved, not placed. All 15 are code of Rust's `alloc` library.
+**Result.** 18 key and value layouts, compiled with Rust 1.95.0, emit 16 functions that equal 23 complete `.eh_frame`
+FDEs (76,435 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
+relocation-qualified: the 1,048 operand fields are resolved, not placed. All 15 are code of Rust's `alloc` library.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
-| `Handle::insert_recursing` | 7 | 31,173 |
-| `NodeRef::bulk_push` | 8 | 21,859 |
+| `Handle::insert_recursing` | 9 | 40,198 |
+| `NodeRef::bulk_push` | 14 | 36,237 |
 
 ## Two builds
 
@@ -21,20 +21,33 @@ One compiler setting does not reproduce all 15 windows. The packet compiles the 
 
 | Equal in | Windows |
 | --- | --- |
-| `default` only | `0x1c6a640` `0x1c85030` `0x1ce8960` `0x1d1c330` `0x34bf110` |
+| `default` only | `0x1c6a640` `0x1c85030` `0x1ce8960` `0x1d18080` `0x1d1c330` `0x1d40bc0` `0x34bf110` `0x3596350` `0x4ce9ca0` |
 | `limit70` only | `0x1c97a60` `0x1caf870` `0x1d14110` `0x1d445e0` `0x4c77b70` `0x4cbdcb0` `0x4cca730` |
-| both | `0x1c73bf0` `0x1d2a3e0` `0x1d3a400` |
+| both | `0x1c73bf0` `0x1c862c0` `0x1caa7b0` `0x1d2a3e0` `0x1d3a400` `0x1d43cc0` `0x4cfc010` |
 
 **The flag is a device of this probe. Nothing here shows that the node was built with it.** `0x34bf110` and `0x1c97a60`
 equal the `default` and the `limit70` form of one probe function, so the node contains both forms. That fits import
 decisions that differ between places in the node, but the cause is not established. `offline.log` has the length of the
 form that does not match.
 
+## Stand-ins and helper layouts
+
+- `OutOfLine<N>` is plain words with a destructor marked `#[inline(never)]`. The node drops one field of some vector
+  items by calling a separate function (for example `0x2309b80`); the stand-in makes the probe do the same. What the
+  field is, is not known.
+- Some layouts are compiled only so that a destructor or a tree function has more than one caller, as it has in the
+  node: `Bytes<32> => Shared` and `u64 => (u64, Option<Vec<(u64, u64, u64)>>)`. Without them `0x1c862c0`,
+  `0x1d18080` and `0x3596350` are not equal. No window is claimed for them.
+
 ## Checks
 
 The comparison is the one of the [ops packet](../RE-001-node115-alt-l1map-ops/README.md): calls go to FDE starts or to
 the import the source names, one source symbol goes to one place inside a body, and private constants are compared by
 content or by panic location. The bodies of the called destructors are not compared here.
+
+A function whose types all come from the standard library is named after the probe binary, not the library, so
+`rebuild.py` reads both names. When one function has two different bodies in two codegen units, both are kept: the
+second is named `#2`.
 
 ## Unknowns
 

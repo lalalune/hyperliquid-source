@@ -47,11 +47,11 @@ is none. `owner_rule` and `owner_evidence` in each record say which applied.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.
-2. `vtable`: the first-party methods of every vtable that holds the copy belong to one component.
-3. `callers`: every function that references the copy and has a known first-party owner has the same one.
+4. `vtable`: the first-party methods of every vtable that holds the copy belong to one component.
+5. `callers`: every function that references the copy and has a known first-party owner has the same one.
    Copies of foundation, serialization, l1-shared and constants code skip this rule: their callers show who
    uses a container or codec, not who owns it.
-4. `inherited`: nothing of the above.
+6. `inherited`: nothing of the above.
 
 Windows of this packet are not evidence for each other. Copies of dependency code keep the dependency tag
 (`dependency`); their component is only the research allocation. Callers are weak evidence: in that packet's
@@ -64,7 +64,7 @@ hold-out, shared callers named the right component in 1,880 of 2,657 first-party
 
 Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
-41 of the windows have another owner than their source window. Rules: inherited 371, dependency 377, crate-location 1, callers 68, vtable 6.
+44 of the windows have another owner than their source window. Rules: inherited 368, dependency 377, crate-location 1, callers 68, vtable 6, owner-audit 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
@@ -72,8 +72,8 @@ Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 | foundation/rust-core | 115 | 25,410 |
 | foundation/vendored-crates | 120 | 24,718 |
 | action-wire | 72 | 17,940 |
-| foundation | 44 | 11,433 |
-| storage | 19 | 11,159 |
+| foundation | 47 | 11,988 |
+| storage | 16 | 10,604 |
 | storage/rust-core | 29 | 9,904 |
 | bridge | 14 | 8,926 |
 | risk | 22 | 8,163 |
@@ -133,14 +133,14 @@ drop glue (0x29ecd50 here). Both windows now count as vendored-crates, rayon-cor
 
 Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-dcopy-*`.
 
-75 of the windows have another owner than their source window. Rules: dependency 454, inherited 592, callers 108, vtable 3, reviewed 9, own-type 3.
+99 of the windows have another owner than their source window. Rules: dependency 454, inherited 568, callers 108, vtable 3, reviewed 9, enum-names 24, own-type 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
-| foundation/vendored-crates | 260 | 59,651 |
+| foundation/vendored-crates | 282 | 60,619 |
 | action-wire | 75 | 43,548 |
 | action-wire/vendored-crates | 11 | 38,676 |
-| foundation | 106 | 31,564 |
+| foundation | 107 | 31,608 |
 | bridge | 49 | 29,307 |
 | abci | 92 | 22,596 |
 | fees | 34 | 17,941 |
@@ -158,8 +158,8 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
 | abci/rust-std | 4 | 6,226 |
 | dex-registry/vendored-crates | 11 | 6,075 |
 | staking | 9 | 4,217 |
-| storage | 29 | 3,654 |
 | abci/rust-core | 7 | 2,978 |
+| storage | 5 | 2,598 |
 | exchange/vendored-crates | 8 | 2,375 |
 | action-wire/rust-core | 17 | 2,263 |
 | foundation/rust-alloc | 7 | 1,878 |
@@ -176,7 +176,7 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
 | transport/vendored-crates | 11 | 354 |
 | evm | 3 | 331 |
 | exchange/rust-core | 1 | 250 |
-| foundation/rust-std | 2 | 144 |
+| foundation/rust-std | 3 | 188 |
 | evm-rpc | 1 | 124 |
 | vaults | 1 | 120 |
 | orderbook/vendored-crates | 4 | 52 |

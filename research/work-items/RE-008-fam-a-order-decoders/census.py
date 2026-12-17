@@ -15,6 +15,31 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 byte_progress = base.byte_progress
 SHARD = 'research/byte-windows/fam-a-order-decoders.json'
+# A static link rewrites `mov reg, [rip+x@GOTTPOFF]` to `mov reg, imm32` (initial-exec to local-exec).
+# The registry's own rule (tools/byte_progress.py, `gottpoff-ie-le`) checks those three bytes exactly,
+# as RE-012-node115-tcp-write-polls/replay.py does; nothing else about the site is masked.
+GOTTPOFF, IE_LE = 22, 'gottpoff-ie-le'
+
+
+def relaxed(body, target, rel):
+    """Byte positions of the linker's TLS rewrites, or None if a GOTTPOFF site is not exactly that rewrite."""
+    out = set()
+    for off, kind, *_ in rel:
+        if kind == GOTTPOFF:
+            r = byte_progress.relaxation_bytes(body, target, off, kind, IE_LE)
+            if r is None:
+                return None
+            out |= r
+    return out
+
+
+def operands(t, o, f, a):
+    """base.operand_check for every field but the GOTTPOFF ones, which are counted as `tls-relaxed`."""
+    tls = [r for r in f[2] if r[1] == GOTTPOFF]
+    counts, bad, _ = base.operand_check(t, o, f[:2] + ([r for r in f[2] if r[1] != GOTTPOFF],) + f[3:], a)
+    if tls:
+        counts['tls-relaxed'] = len(tls)
+    return counts, bad
 CRATES = ('fam_a_decode', 'deps_content')
 
 
@@ -37,14 +62,15 @@ def pairs(t, dirs):
         rows = []
         for p in [p for crate in CRATES for p in base.objects(d, crate)]:
             o = base.Obj(p)
-            rows += [(o, f) for f in o.funcs if len(f[1]) in sizes and all(k in base.PC + base.GOT for _, k, _, _ in f[2])]
+            rows += [(o, f) for f in o.funcs if len(f[1]) in sizes and all(k in base.PC + base.GOT + (GOTTPOFF,) for _, k, _, _ in f[2])]
         for (o, f), name in zip(rows, base.demangle([f[0] for _, f in rows])):
             masked = {x + i for x, *_ in f[2] for i in range(4)}
             for a, (kind, _) in want.items():
                 if t.fde[a] - a != len(f[1]) or not any(re.search(r'\b' + n + r'\b', name) for n in names(plan, kind)):
                     continue
                 b = t.read(a, len(f[1]))
-                if all(x == y or i in masked for i, (x, y) in enumerate(zip(f[1], b))):
+                tls = relaxed(f[1], b, f[2])
+                if tls is not None and all(x == y or i in masked or i in tls for i, (x, y) in enumerate(zip(f[1], b))):
                     out[a].append((o, f, name))
     return out
 
@@ -56,7 +82,7 @@ def write(dirs):
         kind, comp = want[a]
         good = []
         for o, f, name in found.get(a, ()):
-            counts, bad, _ = base.operand_check(t, o, f, a)
+            counts, bad = operands(t, o, f, a)
             if not bad:
                 good.append((name, f, counts))
         if not good:
@@ -67,7 +93,7 @@ def write(dirs):
         if body not in where:
             where[body] = len(pool)
             pool += body
-        rel = [{'offset': o, 'type': k, 'addend': x} for o, k, _, x in f[2]]
+        rel = [{'offset': o, 'type': k, 'addend': x, **({'relaxation': IE_LE} if k == GOTTPOFF else {})} for o, k, _, x in f[2]]
         r = byte_progress.compare(body, target, rel)
         assert r['relocation_qualified']
         windows.append({'start': a, 'end': t.fde[a], 'component': comp, 'record': kind, 'symbol': name[:400], 'offset': where[body],
@@ -127,6 +153,18 @@ def verify(dirs=None):
         masked = {x['offset'] + i for x in w['relocations'] for i in range(4)}
         i = next(i for i in range(len(body)) if i not in masked)
         assert not byte_progress.compare(body[:i] + bytes([body[i] ^ 1]) + body[i + 1:], target, w['relocations'])['relocation_qualified'], hex(a)
+        for x in w['relocations']:           # corruption control: each relaxed opcode byte must be the exact rewrite
+            if x['type'] == GOTTPOFF:
+                for j in range(x['offset'] - 3, x['offset']):
+                    for side in (body, target):
+                        bad = bytearray(side)
+                        bad[j] ^= 1
+                        pair = (bytes(bad), target) if side is body else (body, bytes(bad))
+                        try:
+                            ok = byte_progress.compare(*pair, w['relocations'])['relocation_qualified']
+                        except Exception:
+                            ok = False
+                        assert not ok, ('relaxation not checked', hex(a), j)
     assert len(doc['windows']) == doc['windows_total'] and sum(w['end'] - w['start'] for w in doc['windows']) == doc['bytes_total']
     if dirs:
         fresh = pairs(t, dirs)

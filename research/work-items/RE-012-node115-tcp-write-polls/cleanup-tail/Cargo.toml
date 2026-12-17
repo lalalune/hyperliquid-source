@@ -20,11 +20,13 @@ company = []
 
 [dependencies]
 px = { path = "px" }
-rayon = "=1.12.0"
-rayon-core = "=1.13.0"
+# Versions from #115 panic locations: rayon 1.10.0 plumbing/mod.rs:427:25, rayon-core 1.12.1
+# sleep/counters.rs:258:9 and job.rs:102:32, crossbeam-deque 0.8.5 deque.rs:64:33 and 407:29.
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
 tikv-jemallocator = "=0.6.0"
 
-# probe.py sets codegen-units (3 or 4) on the command line.
+# probe.py sets codegen-units (3, 4 or 5) on the command line.
 [profile.release]
 opt-level = 3
 overflow-checks = true
@@ -32,7 +34,9 @@ lto = "thin"
 debug = false
 
 [patch.crates-io]
-crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+rayon = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+crossbeam-deque = { path = "../../RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5" }
 crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
 crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
 either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }

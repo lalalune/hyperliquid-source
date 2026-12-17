@@ -3,6 +3,7 @@
   --search          scan every .text FDE against the registry without this packet's own windows
   --remaining       the same scan against the whole registry: what is still unregistered
   --register GROUP  write GROUP.json and its registry shard from the last --search ('strict' or 'differing')
+  --place GROUP     place the registered copies again after a change to owners.py
   --withheld        status of the RE-010 rule_h_withheld entries in the last --search
   --check GROUP     recompute every record of GROUP.json from the ELF and the pinned compiled sources
 
@@ -26,6 +27,9 @@ from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
 REG = ROOT / 'research/byte-windows.json'
+# Copies whose own differing referent names them: a string that only one Rust function prints.
+NAMED = {0x41d5000: ('<core::array::TryFromSliceError as core::fmt::Display>::fmt; its own differing referent 0x457780 '
+                     'is the string "could not convert slice to array" (the twin prints "RefCell already mutably borrowed")')}
 PREFIX = {'strict': 'node115-xcopy-', 'differing': 'node115-dcopy-'}
 SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
           'differing': 'research/byte-windows/exact-copies-differing-callees.json'}
@@ -217,6 +221,9 @@ def label(r, group):
     diff = r['differing_fields']
     named = ', '.join(f'+{o:#x} {x:#x}->{y:#x}' for o, x, y in diff[:8])
     more = f' and {len(diff) - 8} more' if len(diff) > 8 else ''
+    if r['start'] in NAMED:
+        return (f"{NAMED[r['start']]}. Same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
+                f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}")
     return (f"same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
             f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. Concrete type not established")
 
@@ -271,6 +278,49 @@ def register(group):
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
     REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
+
+
+def place(group, rules=('enum-names', 'owner-audit')):
+    """Place the registered copies again after a change to owners.py; matches and byte counts stay as they are.
+
+    Only records that one of rules places, or placed before, change. The others keep the owner of the last
+    --register, so a newer registry does not move them silently."""
+    path, rel, shard = HERE / f'{group}.json', f'{REL}/{group}.json', ROOT / SHARDS[group]
+    doc, reg, out = json.loads(path.read_text()), json.loads(REG.read_text()), json.loads(shard.read_text())
+    windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
+               and not w['id'].startswith(tuple(PREFIX.values()))]
+    owners = Owners(Image(), windows, [r['start'] for r in doc['records']])
+    by_start = {w['start']: w for w in out['windows']}
+    assert len(by_start) == len(out['windows'])
+    for r in doc['records']:
+        w = by_start.get(r['start'])
+        if w is None:
+            continue    # another packet has taken the window since --register
+        old = r['component'], r.get('dependency')
+        before = r['owner_rule']
+        twin = dict(r, component=r['twin_owner'][0])
+        twin.pop('dependency', None)
+        if r['twin_owner'][1]:
+            twin['dependency'] = r['twin_owner'][1]
+        if before not in rules and owners.place(twin)[2] not in rules:
+            continue
+        r['component'], dependency = r['twin_owner']
+        r.pop('dependency', None)
+        if dependency:
+            r['dependency'] = dependency
+        r['component'], dependency, r['owner_rule'], r['owner_evidence'] = owners.place(r)
+        if dependency:
+            r['dependency'] = dependency
+        w.pop('dependency', None)
+        w.update(component=r['component'], label=label(r, group), **(dict(dependency=dependency) if dependency else dict()))
+        if old != (r['component'], dependency):
+            print(hex(r['start']), old, '->', (r['component'], dependency), r['owner_rule'])
+    doc['summary'] = totals(doc['records'])
+    path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
+    reg['evidence_sha256'][rel] = sha(path.read_bytes())
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    print(group, doc['summary']['by_owner_rule'])
 
 
 WITHHELD = ('RE-010-i3912-direct-action-serializers', 'RE-010-i3912-direct-action-decoders-wave2',
@@ -368,6 +418,8 @@ if __name__ == '__main__':
         search(sys.argv[1] == '--remaining')
     elif len(sys.argv) == 3 and sys.argv[1] == '--register':
         register(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == '--place':
+        place(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == '--check':
         check(sys.argv[2])
     elif sys.argv[1:] == ['--withheld']:

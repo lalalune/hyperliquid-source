@@ -1,0 +1,121 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.230
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling rmp-serde v1.3.0
+   Compiling w13n3_value_f32 v0.1.0 (/home/user/jobs/1/research/work-items/RE-001-i11389-w13n3-value-f32)
+    Finished `release` profile [optimized] target(s) in 5.55s
+PASS 12 f32 classes; widening-equivalent errors; 60 truncation controls; 2 valid tuples; 3 malformed tuples
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x589f6d0",
+  "end": "0x589f74b",
+  "source_symbol": "_ZN10serde_core2de7Visitor9visit_f3217hf9f4cf654992e341E",
+  "object_sha256": "84f4d5338733b2fe246737a0d70361484970e2b566bede70da56d2f86e1a27bb",
+  "object_hex": "534883ec504889fbf30f5ac0f20f11442440c644243803488d4424074889442408488d05000000004889442410488d4424384889442418488b05000000004889442420488d4424084889442428488d05000000004889442430488d3500000000488d542418e80000000048c74328040000004889d84883c4505bc3",
+  "target_hex": "534883ec504889fbf30f5ac0f20f11442440c644243803488d4424074889442408488d053827c1004889442410488d4424384889442418488b05c207c4004889442420488d4424084889442428488d054c78f0ff4889442430488d354af9bafa488d542418e8562bfffe48c74328040000004889d84883c4505bc3",
+  "relocations": [
+    {
+      "offset": 36,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "anon.9c7359e83188fd59901b117266b7e789.10.llvm.13888212909762501052"
+    },
+    {
+      "offset": 58,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h6531f9a6559a140bE"
+    },
+    {
+      "offset": 80,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1198835b457c6083E"
+    },
+    {
+      "offset": 92,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "anon.f9a22267f5a74c6cfed16d74fa8d1a95.5.llvm.13580137565230050036"
+    },
+    {
+      "offset": 102,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h168dc6449da195cbE.llvm.13580137565230050036"
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 36,
+      "target": "0x64b1e30"
+    },
+    {
+      "offset": 58,
+      "target": "0x64dfed0"
+    },
+    {
+      "offset": 80,
+      "target": "0x57a6f70"
+    },
+    {
+      "offset": 92,
+      "target": "0x44f07a"
+    },
+    {
+      "offset": 102,
+      "target": "0x4892290"
+    }
+  ],
+  "vtable": "0x64b1e30",
+  "expected_formatter": "0x5941c90",
+  "expected_literal": "0x937c9d",
+  "whole_body_normalized_equal": true,
+  "observed_placement_equal": true,
+  "independent_destination_prediction": false,
+  "controls": {
+    "body_mutations": 123,
+    "binding_changes": 5,
+    "boundary_shifts": 2,
+    "noncode_mutations": 71,
+    "vtable_slot": 1
+  },
+  "helpers": [
+    {
+      "role": "Unexpected formatter GOT",
+      "source": "0x2bc70",
+      "target": "0x5c4f380",
+      "source_size": 705,
+      "normalized_equal": true,
+      "source_sha256": "aa9be1fdb224169c7836e6d99d90d729d3f5c90903d32f8f7f7480df0bb4906e",
+      "target_prefix_sha256": "d21c179d2cbb1e3fb510920f0fcf91f0ed90abf342042d4b00e161201b3a94e5"
+    },
+    {
+      "role": "Expected Display adapter",
+      "source": "0x60e80",
+      "target": "0x57a6f70",
+      "source_size": 16,
+      "normalized_equal": true,
+      "source_sha256": "73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe",
+      "target_prefix_sha256": "73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe"
+    },
+    {
+      "role": "rmp Error custom",
+      "source": "0x5be90",
+      "target": "0x4892290",
+      "source_size": 154,
+      "normalized_equal": true,
+      "source_sha256": "fb3941af69563334eea983535c056613d9127d083a246e44dc7f4ca22e59fa86",
+      "target_prefix_sha256": "bb7baea73cd6d71e297979fe1ded9f4b637c5a9d9c4331b35528f7f3fa8a766a"
+    }
+  ],
+  "application_owner": "unresolved; bridge/DEX caller exclusion not established"
+}

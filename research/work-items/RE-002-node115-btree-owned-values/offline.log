@@ -7,34 +7,42 @@ release: 1.95.0
 LLVM version: 22.1.2
 $ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py --build /tmp/btree-owned-values
    Compiling btree-owned-values-probe v0.1.0 (research/work-items/RE-002-node115-btree-owned-values)
-    Finished `release` profile [optimized] target(s) in 31.01s
+    Finished `release` profile [optimized] target(s) in 28.90s
    Compiling btree-owned-values-probe v0.1.0 (research/work-items/RE-002-node115-btree-owned-values)
-    Finished `release` profile [optimized] target(s) in 31.00s
-{"functions": 11, "windows": 15, "bytes": 53032, "relocation_fields": 735, "bulk_push": {"windows": 8, "bytes": 21859}, "insert_recursing": {"windows": 7, "bytes": 31173}}
+    Finished `release` profile [optimized] target(s) in 23.50s
+{"functions": 16, "windows": 23, "bytes": 76435, "relocation_fields": 1048, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_recursing": {"windows": 9, "bytes": 40198}}
 exit 0
 $ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py --compare-builds /tmp/btree-owned-values
 0x1c6a640  4069  insert_recursing  default equal  limit70 differs (4089 bytes)
 0x1c73bf0  5107  insert_recursing  default equal  limit70 equal
 0x1c85030  4750  insert_recursing  default equal  limit70 differs (5031 bytes)
+0x1c862c0  5440  insert_recursing  default equal  limit70 equal
 0x1c97a60  4569  insert_recursing  default differs (4444 bytes)  limit70 equal
+0x1caa7b0  3585  insert_recursing  default equal  limit70 equal
 0x1caf870  4117  insert_recursing  default differs (4073 bytes)  limit70 equal
 0x1ce8960  3031  bulk_push  default equal  limit70 differs (2737 bytes)
 0x1d14110  2703  bulk_push  default differs (2593 bytes)  limit70 equal
+0x1d18080  2437  bulk_push  default equal  limit70 differs (2282 bytes)
 0x1d1c330  3031  bulk_push  default equal  limit70 differs (2737 bytes)
 0x1d2a3e0  2814  bulk_push  default equal  limit70 equal
 0x1d3a400  2575  bulk_push  default equal  limit70 equal
+0x1d40bc0  2422  bulk_push  default equal  limit70 differs (2416 bytes)
+0x1d43cc0  2330  bulk_push  default equal  limit70 equal
 0x1d445e0  2501  bulk_push  default differs (2431 bytes)  limit70 equal
 0x34bf110  4444  insert_recursing  default equal  limit70 differs (4569 bytes)
+0x3596350  2437  bulk_push  default equal  limit70 differs (2282 bytes)
 0x4c77b70  4117  insert_recursing  default differs (4073 bytes)  limit70 equal
 0x4cbdcb0  2703  bulk_push  default differs (2593 bytes)  limit70 equal
 0x4cca730  2501  bulk_push  default differs (2431 bytes)  limit70 equal
+0x4ce9ca0  2422  bulk_push  default equal  limit70 differs (2416 bytes)
+0x4cfc010  2330  bulk_push  default equal  limit70 equal
 exit 0
 $ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py
-{"functions": 11, "windows": 15, "bytes": 53032, "relocation_fields": 735, "bulk_push": {"windows": 8, "bytes": 21859}, "insert_recursing": {"windows": 7, "bytes": 31173}}
+{"functions": 16, "windows": 23, "bytes": 76435, "relocation_fields": 1048, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_recursing": {"windows": 9, "bytes": 40198}}
 exit 0
 $ python3 -B -m unittest tests.test_node115_btree_owned_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 4.446s
+Ran 4 tests in 3.321s
 OK
 exit 0

@@ -1,0 +1,34 @@
+Target: Linux x86-64 node #115
+SHA256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Initial source base: 7f8e5f20fa256fb0ef21f289b5d1e559870ab5ac
+Pre-commit fetched main: 8d1ee70a2
+Python 3.12.3; pyelftools 0.33; Capstone 5.0.7; Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+
+make -j2 doctor verify: baseline EXIT 0
+  work/worker31-round8/doctor-verify.log
+  Verified 10057 evidence-packet manifests and 72944 entries.
+make -j2 reproduce: EXIT 0
+  work/worker31-round8/reproduce.log
+  Reproduced hl-node-115 inventory. Reproduced hl-visor inventory.
+python3 -B research/work-items/RE-010-i3917-bridge-ownership-byte-seq-reader/replay.py --record: EXIT 0
+  work/worker31-round8/replay.log
+python3 -B research/work-items/RE-010-i3917-bridge-ownership-byte-seq-reader/replay.py: EXIT 0
+  work/worker31-round8/final-replay.log
+  PASS: two fresh builds; 3 source tests (3082 cases); 25 structural corruption controls
+  Complete helper: target 945 bytes; source 668 bytes; extent mismatch.
+  All build and test commands use --locked --offline, CARGO_BUILD_JOBS=2.
+  Only source test executables run. Captured node/visor never run.
+
+timeout 60 git fetch origin main: pre-commit EXIT 0
+  b2ebe0cd1..8d1ee70a2 main -> origin/main
+Latest-main git grep for 25176320/0x1802900 in registry shards and packet READMEs: no entries.
+Earlier initial bounded fetch: EXIT 124; original fetch completed and created round-8 branch.
+Earlier source test attempts: EXIT 101 (wrong numeric-enum assumption, then serde diagnostic name).
+Both were corrected, not waived. Complete source/target extent mismatch remains.
+Full suite and catalogue checks are coordinator-owned, not claimed here.
+
+make -j2 doctor verify: final EXIT 0
+  work/worker31-round8/final-doctor-verify.log
+python3 tools/verify_packets.py
+Verified 10448 evidence-packet manifests and 75516 entries (1 grandfathered rows reference no committed file).

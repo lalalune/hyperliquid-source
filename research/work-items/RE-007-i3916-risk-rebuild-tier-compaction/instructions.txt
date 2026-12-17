@@ -1,0 +1,69 @@
+Original ELF VA; complete 249-byte target FDE
+0x3d9a120 488b4710               mov rax, qword ptr [rdi + 0x10]
+0x3d9a124 4883f802               cmp rax, 2
+0x3d9a128 7234                   jb 0x3d9a15e
+0x3d9a12a 488b4f08               mov rcx, qword ptr [rdi + 8]
+0x3d9a12e 488d5170               lea rdx, [rcx + 0x70]
+0x3d9a132 be01000000             mov esi, 1
+0x3d9a137 4829c6                 sub rsi, rax
+0x3d9a13a 41b802000000           mov r8d, 2
+0x3d9a140 4c8b4ab8               mov r9, qword ptr [rdx - 0x48]
+0x3d9a144 4c3b4a90               cmp r9, qword ptr [rdx - 0x70]
+0x3d9a148 7415                   je 0x3d9a15f
+0x3d9a14a 4883c228               add rdx, 0x28
+0x3d9a14e 4e8d0c06               lea r9, [rsi + r8]
+0x3d9a152 49ffc1                 inc r9
+0x3d9a155 49ffc0                 inc r8
+0x3d9a158 4983f902               cmp r9, 2
+0x3d9a15c 75e2                   jne 0x3d9a140
+0x3d9a15e c3                     ret
+0x3d9a15f 0f104298               movups xmm0, xmmword ptr [rdx - 0x68]
+0x3d9a163 0f104aa8               movups xmm1, xmmword ptr [rdx - 0x58]
+0x3d9a167 0f1052c0               movups xmm2, xmmword ptr [rdx - 0x40]
+0x3d9a16b 0f105ad0               movups xmm3, xmmword ptr [rdx - 0x30]
+0x3d9a16f 0f1142c0               movups xmmword ptr [rdx - 0x40], xmm0
+0x3d9a173 0f115298               movups xmmword ptr [rdx - 0x68], xmm2
+0x3d9a177 0f114ad0               movups xmmword ptr [rdx - 0x30], xmm1
+0x3d9a17b 0f115aa8               movups xmmword ptr [rdx - 0x58], xmm3
+0x3d9a17f 498d70ff               lea rsi, [r8 - 1]
+0x3d9a183 4c29c0                 sub rax, r8
+0x3d9a186 7732                   ja 0x3d9a1ba
+0x3d9a188 e987000000             jmp 0x3d9a214
+0x3d9a18d 0f1f00                 nop dword ptr [rax]
+0x3d9a190 4c8d4ae0               lea r9, [rdx - 0x20]
+0x3d9a194 4d8b5120               mov r10, qword ptr [r9 + 0x20]
+0x3d9a198 4d895020               mov qword ptr [r8 + 0x20], r10
+0x3d9a19c 410f1001               movups xmm0, xmmword ptr [r9]
+0x3d9a1a0 410f104910             movups xmm1, xmmword ptr [r9 + 0x10]
+0x3d9a1a5 410f114810             movups xmmword ptr [r8 + 0x10], xmm1
+0x3d9a1aa 410f1100               movups xmmword ptr [r8], xmm0
+0x3d9a1ae 48ffc6                 inc rsi
+0x3d9a1b1 4883c228               add rdx, 0x28
+0x3d9a1b5 48ffc8                 dec rax
+0x3d9a1b8 745a                   je 0x3d9a214
+0x3d9a1ba 4c8d0cb6               lea r9, [rsi + rsi*4]
+0x3d9a1be 4e8d04c9               lea r8, [rcx + r9*8]
+0x3d9a1c2 4c8b52e0               mov r10, qword ptr [rdx - 0x20]
+0x3d9a1c6 4e3b54c9d8             cmp r10, qword ptr [rcx + r9*8 - 0x28]
+0x3d9a1cb 75c3                   jne 0x3d9a190
+0x3d9a1cd 4c8b4ae8               mov r9, qword ptr [rdx - 0x18]
+0x3d9a1d1 4d8b50e0               mov r10, qword ptr [r8 - 0x20]
+0x3d9a1d5 4c8952e8               mov qword ptr [rdx - 0x18], r10
+0x3d9a1d9 4d8948e0               mov qword ptr [r8 - 0x20], r9
+0x3d9a1dd 4c8b4af0               mov r9, qword ptr [rdx - 0x10]
+0x3d9a1e1 4d8b50e8               mov r10, qword ptr [r8 - 0x18]
+0x3d9a1e5 4c8952f0               mov qword ptr [rdx - 0x10], r10
+0x3d9a1e9 4d8948e8               mov qword ptr [r8 - 0x18], r9
+0x3d9a1ed 4c8b4af8               mov r9, qword ptr [rdx - 8]
+0x3d9a1f1 4d8b50f0               mov r10, qword ptr [r8 - 0x10]
+0x3d9a1f5 4c8952f8               mov qword ptr [rdx - 8], r10
+0x3d9a1f9 4d8948f0               mov qword ptr [r8 - 0x10], r9
+0x3d9a1fd 4c8b0a                 mov r9, qword ptr [rdx]
+0x3d9a200 4d8b50f8               mov r10, qword ptr [r8 - 8]
+0x3d9a204 4c8912                 mov qword ptr [rdx], r10
+0x3d9a207 4d8948f8               mov qword ptr [r8 - 8], r9
+0x3d9a20b 4883c228               add rdx, 0x28
+0x3d9a20f 48ffc8                 dec rax
+0x3d9a212 75a6                   jne 0x3d9a1ba
+0x3d9a214 48897710               mov qword ptr [rdi + 0x10], rsi
+0x3d9a218 c3                     ret

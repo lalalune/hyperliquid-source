@@ -1,0 +1,29 @@
+Reference checkout: 2e068446739e6ef1ffb577b2d4774b5cbfa41ed2
+Target: Linux x86-64 #115
+SHA256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify >work/w26-doctor-verify.log 2>&1
+PASS (exit 0). Authentic artifacts, imported files/pins and existing packet manifests.
+make reproduce >work/w26-reproduce.log 2>&1
+PASS (exit 0). Both retained inventories reproduced; no captured execution.
+
+python3 -B research/work-items/RE-004-i3908-assets-rebuild-price-lookup/replay.py
+PASS (exit 0), exact output observations.json.
+Two fresh compiler builds: identical 274-byte function and relocation records.
+Caller: 267/274 raw bytes, 266/266 non-relocation bytes.
+Existing rust-alloc helper: 289/289 raw bytes, no new helper coverage claimed.
+2,096 native/static/oracle fixtures pass; 548 caller and 289 helper mutations rejected.
+Shifted extent and missing relocation controls rejected.
+Original fallback only an explicit hook; no target fallback execution or identity claim.
+
+Second run from work/price-lookup-isolated-root, with only packet, three pinned
+Python modules and a copy of the authenticated artifact:
+(cd work/price-lookup-isolated-root && python3 -B research/work-items/RE-004-i3908-assets-rebuild-price-lookup/replay.py)
+PASS (exit 0). cmp against observations.json passes byte-for-byte.
+No source path, historical git object, mutable registry hash or Cargo cache needed.
+
+sha256sum -c MANIFEST.sha256
+PASS; every packet member hashed, manifest excludes itself.
+git diff --cached --check
+PASS. Only this new packet staged.
+Full test shards and catalogue remain coordinator-owned and were not rerun.

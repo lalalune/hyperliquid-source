@@ -1,0 +1,223 @@
+   Compiling cc v1.12.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling unicode-ident v1.0.27 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/unicode-ident-1.0.27)
+error[E0583]: file not found for module `apple`
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:4:1
+  |
+4 | mod apple;
+  | ^^^^^^^^^^
+  |
+  = help: to create the module `apple`, create file "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/apple.rs" or "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/apple/mod.rs"
+  = note: if there is a `mod apple` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `generated`
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:5:1
+  |
+5 | mod generated;
+  | ^^^^^^^^^^^^^^
+  |
+  = help: to create the module `generated`, create file "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/generated.rs" or "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/generated/mod.rs"
+  = note: if there is a `mod generated` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `llvm`
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:6:1
+  |
+6 | mod llvm;
+  | ^^^^^^^^^
+  |
+  = help: to create the module `llvm`, create file "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/llvm.rs" or "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/llvm/mod.rs"
+  = note: if there is a `mod llvm` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `parser`
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:7:1
+  |
+7 | mod parser;
+  | ^^^^^^^^^^^
+  |
+  = help: to create the module `parser`, create file "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/parser.rs" or "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target/parser/mod.rs"
+  = note: if there is a `mod parser` elsewhere in the crate already, import it with `use crate::...` instead
+
+   Compiling zmij v1.0.23 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-quantity-notification v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-notification)
+error: couldn't read `/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-notification/../node115-quantity-change/lib.rs`: No such file or directory (os error 2)
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-notification/lib.rs:6:1
+  |
+6 | pub mod prior;
+  | ^^^^^^^^^^^^^^
+
+error: could not compile `node115-quantity-notification` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error[E0599]: no method named `llvm_target` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:3273:32
+     |
+3273 |                         target.llvm_target(self.get_raw_target()?, version.as_deref());
+     |                                ^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+error[E0599]: no method named `llvm_target` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:3287:36
+     |
+3287 | ...                   target.llvm_target(self.get_raw_target()?, None)
+     |                              ^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+error[E0599]: no method named `apple_version_flag` found for struct `target::TargetInfo<'a>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:4173:30
+     |
+4173 |                 .push(target.apple_version_flag(&min_version).into());
+     |                              ^^^^^^^^^^^^^^^^^^ method not found in `target::TargetInfo<'_>`
+     |
+    ::: /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:15:1
+     |
+  15 | pub(crate) struct TargetInfo<'a> {
+     | -------------------------------- method `apple_version_flag` not found for this struct
+
+error[E0599]: no method named `apple_sdk_name` found for struct `target::TargetInfo<'a>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:4181:24
+     |
+4181 |                 target.apple_sdk_name(),
+     |                        ^^^^^^^^^^^^^^ method not found in `target::TargetInfo<'_>`
+     |
+    ::: /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:15:1
+     |
+  15 | pub(crate) struct TargetInfo<'a> {
+     | -------------------------------- method `apple_sdk_name` not found for this struct
+
+error[E0599]: no function or associated item named `from_rustc_target` found for struct `target::TargetInfo<'a>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:5229:29
+     |
+5229 |                 TargetInfo::from_rustc_target(t)
+     |                             ^^^^^^^^^^^^^^^^^ function or associated item not found in `target::TargetInfo<'_>`
+     |
+    ::: /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/target.rs:15:1
+     |
+  15 | pub(crate) struct TargetInfo<'a> {
+     | -------------------------------- function or associated item `from_rustc_target` not found for this struct
+
+error[E0599]: no method named `apple_deployment_target_var` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:5500:39
+     |
+5500 |             if let Some(var) = target.apple_deployment_target_var() {
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+error[E0599]: no method named `apple_sdk_name` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:5634:26
+     |
+5634 |         let sdk = target.apple_sdk_name();
+     |                          ^^^^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+error[E0599]: no method named `apple_sdk_name` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:5656:26
+     |
+5656 |         let sdk = target.apple_sdk_name();
+     |                          ^^^^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+error[E0599]: no method named `apple_deployment_target_var` found for reference `&target::TargetInfo<'_>` in the current scope
+    --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0/src/lib.rs:5682:31
+     |
+5682 |             let name = target.apple_deployment_target_var()?;
+     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `&target::TargetInfo<'_>`
+
+Some errors have detailed explanations: E0583, E0599.
+For more information about an error, try `rustc --explain E0583`.
+error: could not compile `cc` (lib) due to 13 previous errors
+
+Traceback (most recent call last):
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 142, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 88, in main
+    (W/'build.log').write_text(run(build))
+                               ^^^^^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 22, in run
+    result.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release', '--manifest-path', 'src/exchange/Cargo.toml', '--target-dir', '/home/user/jobs/4/work/w12n19/isolated-short/work/w12n19/target']' returned non-zero exit status 101.
+
+Second copy attempt (manifest lib.path missing):
+Compiling cc v1.12.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling node115-quantity-notification v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-notification)
+   Compiling quote v1.0.47 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/quote-1.0.47)
+   Compiling proc-macro2 v1.0.107 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling zmij v1.0.23 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling num-traits v0.2.19 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling node115-varint-buffer-writer v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-varint-buffer-writer)
+   Compiling serde_core v1.0.229 (/home/user/jobs/4/work/w12n19/isolated-short/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling node115-time-producer v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-time-producer)
+   Compiling node115-open-interest-cap v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-open-interest-cap)
+   Compiling node115-staking-weight-comparison v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-staking-weight-comparison)
+   Compiling secp256k1-sys v0.10.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-consensus/vendor/secp256k1-sys-0.10.0)
+   Compiling node115-certificate-long-sort v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-certificate-long-sort)
+   Compiling node115-stake-predicate v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-stake-predicate)
+   Compiling node115-nested-certificate-decision v0.2.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-nested-certificate-decision)
+   Compiling node115-price-list-retain v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-price-list-retain)
+   Compiling node115-three-digit-decimal v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-three-digit-decimal)
+   Compiling node115-f64-powi-leaf v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-f64-powi-leaf)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter)
+error: couldn't read `/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter/../node115-quantity-preparation/lib.rs`: No such file or directory (os error 2)
+
+error: could not compile `node115-quantity-preparation-adapter` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: secp256k1-sys@0.10.0: In file included from /usr/include/stdio.h:980,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/util.h:14,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/field.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/group.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/precomputed_ecmult_gen.c:3:
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0:    85 | {
+warning: secp256k1-sys@0.10.0:       | ^
+
+Traceback (most recent call last):
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 142, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 88, in main
+    (W/'build.log').write_text(run(build))
+                               ^^^^^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 22, in run
+    result.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release', '--manifest-path', 'src/exchange/Cargo.toml', '--target-dir', '/home/user/jobs/4/work/w12n19/isolated-short/work/w12n19/target']' returned non-zero exit status 101.
+
+Third attempt (child module missing):
+/home/user/jobs/4/work/w12n19/isolated-short 1 warning: secp256k1-sys@0.10.0: In file included from /usr/include/stdio.h:980,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/util.h:14,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/field.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/group.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/precomputed_ecmult_gen.c:3:
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0:    85 | {
+warning: secp256k1-sys@0.10.0:       | ^
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-vault-address/permutation-adapter)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter)
+error[E0583]: file not found for module `pdi_range`
+ --> /home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter/../node115-quantity-preparation/lib.rs:5:1
+  |
+5 | pub mod pdi_range;
+  | ^^^^^^^^^^^^^^^^^^
+  |
+  = help: to create the module `pdi_range`, create file "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter/../node115-quantity-preparation/pdi_range.rs" or "/home/user/jobs/4/work/w12n19/isolated-short/src/node115-quantity-preparation-adapter/../node115-quantity-preparation/pdi_range/mod.rs"
+  = note: if there is a `mod pdi_range` elsewhere in the crate already, import it with `use crate::...` instead
+
+For more information about this error, try `rustc --explain E0583`.
+error: could not compile `node115-quantity-preparation-adapter` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+
+Traceback (most recent call last):
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 142, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 88, in main
+    (W/'build.log').write_text(run(build))
+                               ^^^^^^^^^^
+  File "/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py", line 22, in run
+    result.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release', '--manifest-path', 'src/exchange/Cargo.toml', '--target-dir', '/home/user/jobs/4/work/w12n19/isolated-short/work/w12n19/target']' returned non-zero exit status 101.
+
+Traceback (most recent call last):
+  File "/home/user/jobs/4/research/work-items/RE-001-i11363-w12n19-disable-message/path-check.py", line 63, in <module>
+    result.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['python3', '-B', '/home/user/jobs/4/work/w12n19/isolated-short/research/work-items/RE-001-i11363-w12n19-disable-message/replay.py']' returned non-zero exit status 1.

@@ -1,0 +1,27 @@
+
+[1/1] test_collections_peer_relocations_115.py
+test_reconstruct_from_disjoint_functions (test_collections_peer_relocations_115.CollectionReferences.test_reconstruct_from_disjoint_functions) ... FAIL
+
+======================================================================
+FAIL: test_reconstruct_from_disjoint_functions (test_collections_peer_relocations_115.CollectionReferences.test_reconstruct_from_disjoint_functions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/6/tests/test_collections_peer_relocations_115.py", line 152, in test_reconstruct_from_disjoint_functions
+    self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
+AssertionError: {'pat[58 chars]ation/strict.json', 'pointer': ['records', 114, 'relocations']} != {'pat[58 chars]ation/strict.json', 'pointer': ['records', 108, 'relocations']}
+  {'path': 'research/work-items/RE-001-node115-exact-copy-registration/strict.json',
+-  'pointer': ['records', 114, 'relocations']}
+?                          ^^
+
++  'pointer': ['records', 108, 'relocations']}
+?                          ^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 8.908s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_collections_peer_relocations_115.py

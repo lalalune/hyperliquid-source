@@ -1,0 +1,116 @@
+ISOLATED ROOT /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/a
+
+running 3 tests
+test tests::absent_does_not_allocate ... ok
+test tests::allocation_order ... ok
+test tests::owns_and_preserves ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: unused variable: `number`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/a/packet/.replay-mox8yw4m/number.rs:20:32
+   |
+20 |         Query::Question { tag, number, name, description } => {
+   |                                ^^^^^^ help: try ignoring the field: `number: _`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused variable: `description`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/a/packet/.replay-mox8yw4m/string.rs:20:46
+   |
+20 |         Query::Question { tag, number, name, description } => {
+   |                                              ^^^^^^^^^^^ help: try ignoring the field: `description: _`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused variable: `bytes`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/a/packet/.replay-mox8yw4m/error.rs:19:22
+   |
+19 |         Query::Other(bytes) => Ok(Owned::Other([0;112])),
+   |                      ^^^^^ help: if this is intentional, prefix it with an underscore: `_bytes`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS
+Evidence corruption rejected: digest
+Evidence corruption rejected: body
+Evidence corruption rejected: extent
+Evidence corruption rejected: relocation
+PASS 1840 exact modeled output comparisons including allocation failures
+Rust convert extent 509 sha256 2af6eed13fc7157d29098a01cd6f06b7e73fa34b50cbc1eca3a7990310a8ed6d target extent 549 sha256 cb189d15615f81592023609a9eac10b3e5d4b5b2e22913b07216cfa9d2470165 raw_equal False
+Rust semantic mutant rejected: tag
+Rust semantic mutant rejected: number
+Rust semantic mutant rejected: string
+Rust semantic mutant rejected: error
+Instruction semantic mutant rejected (digest bypassed): result tag
+Instruction semantic mutant rejected (digest bypassed): variant
+Instruction semantic mutant rejected (digest bypassed): name length
+Instruction semantic mutant rejected (digest bypassed): destination
+Visited instructions 129 of 141 unvisited 0x2f17480,0x2f175b3,0x2f175b5,0x2f175b7,0x2f175ba,0x2f175bd,0x2f175bf,0x2f175c2,0x2f175c5,0x2f175c7,0x2f175cd,0x2f175d0
+Visited helper sites 0x2f173d2,0x2f1742a,0x2f17445,0x2f17463,0x2f1747a,0x2f174fc,0x2f17517,0x2f17531,0x2f17548,0x2f1759f,0x2f175ad
+rustc 1.95.0 (59807616e 2026-04-14)
+Replay PASS; no captured code executed; lookup/allocation/memcpy are fixtures; unwind excluded
+ISOLATED ROOT /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/b/deep
+
+running 3 tests
+test tests::absent_does_not_allocate ... ok
+test tests::allocation_order ... ok
+test tests::owns_and_preserves ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: unused variable: `number`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/b/deep/packet/.replay-69okqm_j/number.rs:20:32
+   |
+20 |         Query::Question { tag, number, name, description } => {
+   |                                ^^^^^^ help: try ignoring the field: `number: _`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused variable: `description`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/b/deep/packet/.replay-69okqm_j/string.rs:20:46
+   |
+20 |         Query::Question { tag, number, name, description } => {
+   |                                              ^^^^^^^^^^^ help: try ignoring the field: `description: _`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: unused variable: `bytes`
+  --> /home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/.isolated-nx97vvl_/b/deep/packet/.replay-69okqm_j/error.rs:19:22
+   |
+19 |         Query::Other(bytes) => Ok(Owned::Other([0;112])),
+   |                      ^^^^^ help: if this is intentional, prefix it with an underscore: `_bytes`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS
+Evidence corruption rejected: digest
+Evidence corruption rejected: body
+Evidence corruption rejected: extent
+Evidence corruption rejected: relocation
+PASS 1840 exact modeled output comparisons including allocation failures
+Rust convert extent 509 sha256 2af6eed13fc7157d29098a01cd6f06b7e73fa34b50cbc1eca3a7990310a8ed6d target extent 549 sha256 cb189d15615f81592023609a9eac10b3e5d4b5b2e22913b07216cfa9d2470165 raw_equal False
+Rust semantic mutant rejected: tag
+Rust semantic mutant rejected: number
+Rust semantic mutant rejected: string
+Rust semantic mutant rejected: error
+Instruction semantic mutant rejected (digest bypassed): result tag
+Instruction semantic mutant rejected (digest bypassed): variant
+Instruction semantic mutant rejected (digest bypassed): name length
+Instruction semantic mutant rejected (digest bypassed): destination
+Visited instructions 129 of 141 unvisited 0x2f17480,0x2f175b3,0x2f175b5,0x2f175b7,0x2f175ba,0x2f175bd,0x2f175bf,0x2f175c2,0x2f175c5,0x2f175c7,0x2f175cd,0x2f175d0
+Visited helper sites 0x2f173d2,0x2f1742a,0x2f17445,0x2f17463,0x2f1747a,0x2f174fc,0x2f17517,0x2f17531,0x2f17548,0x2f1759f,0x2f175ad
+rustc 1.95.0 (59807616e 2026-04-14)
+Replay PASS; no captured code executed; lookup/allocation/memcpy are fixtures; unwind excluded

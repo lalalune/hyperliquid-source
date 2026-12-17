@@ -2,7 +2,7 @@
  "schema_version": 1,
  "issue": 3914,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "anchors": 216,
+ "anchors": 248,
  "functions": 153,
  "verdicts": {
   "abci": {
@@ -14,28 +14,28 @@
    "bytes": 2239
   },
   "assets": {
-   "functions": 9,
-   "bytes": 9904
+   "functions": 12,
+   "bytes": 11549
   },
   "assets/named-string": {
    "functions": 6,
    "bytes": 5600
   },
   "assets/own-location": {
-   "functions": 3,
-   "bytes": 4304
+   "functions": 6,
+   "bytes": 5949
   },
   "dependency": {
-   "functions": 17,
-   "bytes": 16863
+   "functions": 28,
+   "bytes": 25605
   },
   "dependency/library-callees": {
-   "functions": 1,
-   "bytes": 392
+   "functions": 3,
+   "bytes": 1323
   },
   "dependency/library-location": {
-   "functions": 12,
-   "bytes": 15508
+   "functions": 21,
+   "bytes": 23319
   },
   "dependency/library-strings": {
    "functions": 1,
@@ -105,6 +105,14 @@
    "functions": 1,
    "bytes": 178
   },
+  "node-runtime": {
+   "functions": 1,
+   "bytes": 1045
+  },
+  "node-runtime/named-string": {
+   "functions": 1,
+   "bytes": 1045
+  },
   "risk": {
    "functions": 1,
    "bytes": 1276
@@ -122,8 +130,8 @@
    "bytes": 1871
   },
   "unresolved": {
-   "functions": 61,
-   "bytes": 95491
+   "functions": 46,
+   "bytes": 84059
   },
   "unresolved/caller-only": {
    "functions": 1,
@@ -138,8 +146,8 @@
    "bytes": 51060
   },
   "unresolved/none": {
-   "functions": 47,
-   "bytes": 40314
+   "functions": 32,
+   "bytes": 28882
   }
  },
  "file_bracket_holdout": [

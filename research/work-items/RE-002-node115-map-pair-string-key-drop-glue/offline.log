@@ -1,0 +1,35 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 research/work-items/RE-002-node115-map-pair-string-key-drop-glue/match.py --build
+15 7
+    Finished `release` profile [optimized] target(s) in 1m 16s
+710 75
+    Finished `release` profile [optimized] target(s) in 9.24s
++ python3 research/work-items/RE-002-node115-map-pair-string-key-drop-glue/match.py --match
+{
+ "windows": 22,
+ "bytes": 9908,
+ "raw_equal_bytes": 9317,
+ "distinct_bodies": 8,
+ "destinations": {
+  "allocator window": 72,
+  "callee registered under another label": 8,
+  "jump table equal": 10,
+  "plt import equal": 8,
+  "registered callee of the same family": 62
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin 8b39e4ab76adfef51344f47e424f4ac2702088a76f06a5ec71f0e540b339d16f
++ python3 research/work-items/RE-002-node115-map-pair-string-key-drop-glue/match.py --register
+registered 22
++ python3 research/work-items/RE-002-node115-map-pair-string-key-drop-glue/match.py --check
+rechecked 22 windows 9908 bytes
++ overlaps.py (overlapping node115 windows, none expected)

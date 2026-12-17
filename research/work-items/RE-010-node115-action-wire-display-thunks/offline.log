@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-010-node115-action-wire-display-thunks/verify.py
+S        4228d60..4228d96   54 bytes, raw equal 42, relocation bytes 12, equal outside them 42
+U        4228de0..4228e16   54 bytes, raw equal 43, relocation bytes 12, equal outside them 42
+string   41d5360..41d5374   20 bytes, raw equal 16, relocation bytes 4, equal outside them 16
+nonzero  4304280..4304376  246 bytes, raw equal 238, relocation bytes 8, equal outside them 238
+GOT slot 64dfa00 for _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral
+GOT slot 64df720 for _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad
+GOT slot 64df6f0 for _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+OK: 4 windows, 374 bytes
+exit 0
+
+$ python3 -B research/work-items/RE-010-node115-action-wire-display-thunks/scan.py
+shape at 4228d60: formatter 41d5360, template 43b857, GOT slot 64df6f0
+shape at 4228de0: formatter 4304280, template 43b857, GOT slot 64df6f0
+lea at 46f0b6e takes 4228de0
+lea at 46f2fc6 takes 4228d60
+exit 0
+
+$ rustc +1.95.0 --version --verbose
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+
+$ python3 tools/byte_window_overlaps.py  (after registration; the one row printed predates this packet and does not involve its windows)
+node115-dropglue-2c904b0@research/byte-windows/dep-rust-core-drop-glue.json [0x2c904b0,0x2c90538) overlaps node115-storage-a-tracker-owner-2c904b0@research/byte-windows/storage-a-tracker-owner.json [0x2c904b0,0x2c90538)
+exit 1

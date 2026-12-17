@@ -164,6 +164,9 @@ def build(image=None):
     return document, bytes(output), windows
 
 
+OWNER = ("component", "label")
+
+
 def registered(base, record, index):
     path = f"{REL}/comparison.json"
     return {**{k: v for k, v in base.items() if k not in ("source", "evidence", "relocations", "boundary_basis")},
@@ -173,6 +176,40 @@ def registered(base, record, index):
             "evidence": path,
             "relocations": {"path": path, "pointer": ["records", index, "relocations"]} if record["relocations"] else None,
             "prior_candidate": base}
+
+
+def same_body(a, b):
+    """Equal apart from owner and label, which other packets may change without touching the comparison."""
+    return {k: v for k, v in a.items() if k not in OWNER} == {k: v for k, v in b.items() if k not in OWNER}
+
+
+def update_registry(previous, records):
+    """Point each frozen window at this packet. The live owner and label are kept."""
+    index = ROOT / "research/byte-windows.json"
+    frozen = {w["id"]: (w, i) for i, w in enumerate(previous)}
+    done, skipped = set(), []
+    for path in (index, *(ROOT / s for s in json.loads(index.read_text()).get("shards", ()))):
+        document, changed = json.loads(path.read_text()), path == index
+        for at, live in enumerate(document["windows"]):
+            if live["id"] not in frozen:
+                continue
+            base, i = frozen[live["id"]]
+            mine = live["evidence"] == f"{REL}/comparison.json"
+            if mine or same_body(live, base):
+                owner = {k: live[k] for k in OWNER if k in live}
+                new = registered({**base, **owner}, records[i], i)
+                if mine:
+                    new["prior_candidate"] = {**live["prior_candidate"], **owner}
+                document["windows"][at], changed = new, changed or new != live
+                done.add(live["id"])
+            else:
+                skipped.append(live["id"])
+        if path == index:
+            for name in ("comparison.json", "placed.bin"):
+                document["evidence_sha256"][f"{REL}/{name}"] = digest((ROOT / REL / name).read_bytes())
+        if changed:
+            path.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n")
+    return sorted(done), skipped
 
 
 def main():
@@ -188,8 +225,8 @@ def main():
     require((HERE / "placed.bin").read_bytes() == output, "placed.bin differs from the replay")
     require((HERE / "comparison.json").read_text() == text, "comparison.json differs from the replay")
     if args.register:
-        BASE.WITNESS.update_registry(REL, [(r["id"], registered(b, r, i)) for i, (b, r)
-                                           in enumerate(zip(previous, document["records"], strict=True))])
+        done, skipped = update_registry(previous, document["records"])
+        print("linked", len(done), "left alone because another packet changed them:", skipped)
     print(json.dumps(document["summary"], indent=1))
 
 

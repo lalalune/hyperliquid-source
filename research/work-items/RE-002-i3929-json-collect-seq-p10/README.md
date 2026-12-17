@@ -6,12 +6,12 @@ Issue #3929, dependency `vendored-crates`. Linux x86-64 node #115, SHA-256
 ## Result
 
 One generic Rust harness, [harness/src/main.rs](harness/src/main.rs), compiled with the published serde_json
-1.0.154, serde 1.0.229 and itoa 1.0.11, gives 81 bodies that equal 252 whole `.text` functions
-(468,826 bytes) outside their relocation fields. Relocation fields stay zero in [bodies.bin](bodies.bin), so no
-window is raw-equal; 445,256 bytes are equal as they stand.
+1.0.154, serde 1.0.229 and itoa 1.0.11, gives 83 bodies that equal 254 whole `.text` functions
+(472,272 bytes) outside their relocation fields. Relocation fields stay zero in [bodies.bin](bodies.bin), so no
+window is raw-equal; 448,478 bytes are equal as they stand.
 
-All 252 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
-the compact formatter. The first 158 were registered on 2026-12-17, the other 94 with two more sets of types.
+All 254 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
+the compact formatter. The first 158 were registered on 2026-12-17, the other 96 with three more sets of types.
 More functions that this harness matches are held by packets that registered them first and are left out here:
 0x2560330, 0x4605470 and 0x505e3d0 (harness-rematch-02), 54 in dep-json-l1map-pair-seq,
 25 in the i3929-psj windows and 21 in other packets.
@@ -21,11 +21,12 @@ More functions that this harness matches are held by packets that registered the
 - Most take a nine-word iterator. Word 0 equal to 2 selects two slices of pairs (a ring buffer); other
   values select a B-tree iterator whose length is in word 8. Each item is written as a two-element array.
 - Some take a reference to a vector of pairs and write the first half from behind the second. A map type whose
-  own iterator struct wraps `slice::Iter` gives their code. The harness forms with `&Vec<(K, V)>`, `&[T]` and
+  own iterator struct wraps `slice::Iter` gives their code. In one
+  (0x2574b30) each row has a leading word that is not written. The harness forms with `&Vec<(K, V)>`, `&[T]` and
   `iter().map(..)` that were tried do not.
 - The pair stride and the offset of the second half are read from the code. Stand-in types give that layout.
-- 4,213 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
-  escaping, SerializeTuple). For 4,209 the callee has the compiled code outside relocations too.
+- 4,250 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
+  escaping, SerializeTuple). For 4,246 the callee has the compiled code outside relocations too.
 - The other 4 are `SerializeTuple::serialize_element::<&f64>` in 0x2579490, 0x257c2a0, 0x46057c0 and 0x5060ef0.
   The callee there differs, so the second half of those pairs is not an f64. Only the caller is matched.
 - The node holds several copies of the itoa u64 writer, for example 0x243c060 and 0x2e06970. Some functions
@@ -33,7 +34,7 @@ More functions that this harness matches are held by packets that registered the
 - The itoa writer must have the compiled code, because the code of the caller does not tell i64 halves
   (366-byte writer) from u64 halves (322 bytes). For 0x256b3c0 and 0x503e720 an i64 value gives equal caller
   code, but the node calls the u64 writer, so the value is u64.
-- All 468 panic locations name the file, line and column that the compiled code names in serde_json
+- All 471 panic locations name the file, line and column that the compiled code names in serde_json
   `src/ser.rs`. The target path is `z_vendor/serde_json`.
 - Every GOT slot leads to the symbol or to one fixed function per compiled symbol.
 
@@ -45,7 +46,7 @@ More functions that this harness matches are held by packets that registered the
 - The element types are layout stand-ins: `H160` is 20 bytes passed to a hex writer, `W<N>`, `H<N>` and `P<N>`
   are payloads with an out-of-line writer, `PhantomData` stands for a key that is written as null, `Date`
   and `Day` are 12 and 4 bytes written through a Debug form, `Q` and `Fw` are written through their first
-  field only, and `G` is `W` with a tag that makes each use a type of its own. 653 operands lead to stand-ins or to the out-of-line tree step.
+  field only, and `G` is `W` with a tag that makes each use a type of its own. 654 operands lead to stand-ins or to the out-of-line tree step.
   Their addresses and sizes are recorded, not their identity. Windows name no type.
 - Integer newtypes from [harness/ext](harness/ext/src/lib.rs) load their word later than those of the main crate.
   Hand-written and derived `Serialize` differ in instruction order. This suggests, but does not prove, which form

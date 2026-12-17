@@ -1,0 +1,26 @@
+make doctor verify: PASS before analysis; analysis_ready=true, exact_rebuild_ready=false.
+make reproduce: PASS (reproduce.log).
+Normal replay: PASS.
+Optimized replay: PASS with final raw-record checks.
+Isolated absolute-path replay: PASS with final raw-record checks.
+Four Rust tests: PASS in all replays.
+Original focused source replay and five compiled negative controls: PASS (focused.log).
+Seven existing Python tests: PASS (tests.log).
+Final make verify: PASS, raw output follows.
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10685 evidence-packet manifests and 77799 entries (1 grandfathered rows reference no committed file).
+
+Packet MANIFEST.sha256 checked independently; git diff --check and staged diff --check passed.
+Full repository test/catalogue-check not run: no shared implementation, tooling, registry or catalogue changed.

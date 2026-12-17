@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![allow(dead_code, unused_imports, unused_macros)]
 #![recursion_limit = "512"]
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
@@ -417,6 +417,7 @@ pub mod records;
 #[allow(non_snake_case)] pub mod oracle_hip3;
 mod spot_evm;
 #[allow(non_snake_case)] pub mod family;
+#[allow(non_snake_case)] pub mod locus;
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapId(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Oid(pub u64);
@@ -502,4 +503,5 @@ pub fn exercise_all(b: &[u8]) {
     #[cfg(feature = "second")] second::keep();
     #[cfg(feature = "book")] book::run(b);
     #[cfg(feature = "book")] family::run(b);
+    #[cfg(feature = "book")] locus::run(b);
 }

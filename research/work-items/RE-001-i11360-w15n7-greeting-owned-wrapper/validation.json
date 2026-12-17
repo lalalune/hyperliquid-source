@@ -1,0 +1,38 @@
+{
+  "base": "1f0f5564caf627047973d7736eff1c40ec380767",
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.",
+    "python": "Python 3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "scope": "RE-001 #11360 #3929; new packet only; no captured process execution",
+  "checks": {
+    "doctor": "PASS; exact_rebuild_ready false",
+    "initial_make_verify": "FAIL existing pinned ../../../src/node115-base/src/l1_map.rs digest mismatch",
+    "make_reproduce": "PASS",
+    "full_make_test": "not run; coordinator shards",
+    "existing_greeting_roundtrip": {
+      "command": "python3 -B research/work-items/RE-001-i11360-w19-gossip-greeting-roundtrip/replay.py",
+      "exit": 0,
+      "stdout": "{\"frames\": 8, \"greeting\": 120, \"mutations\": 4, \"reply\": 19}"
+    },
+    "isolated_replays": "PASS two different absolute paths; identical outputs; independent Python byte/path audit",
+    "final_make_verify": "FAIL same pre-existing l1_map.rs packet digest mismatch; target authentication and 39 imported files/pins passed",
+    "git_diff_check": "PASS"
+  },
+  "negative_trials": [
+    "First candidate used array configuration and repr(C) error: 230-byte body; ABI aggregate was passed by pointer.",
+    "Scalar-pair configuration and u64 error tag, non-unwinding release boundary: 232-byte body, 27 initialization-order differences remain.",
+    "Extra LLVM sroa and sroa/memcpyopt passes: same 232-byte body and 27 differences.",
+    "First landing-pad replay forgot the interpreter-pushed direct-call return address; freed synthetic wrong pointer. Corrected only by modeling removal of that return address before exceptional continuation."
+  ],
+  "focused_registry_subset": {
+    "start": "0x232b9b0",
+    "end": "0x232ba98",
+    "matching_records": [],
+    "snapshot": "1f0f5564caf627047973d7736eff1c40ec380767",
+    "meaning": "No registration overlapping the selected wrapper in this snapshot; not a global coverage claim"
+  }
+}

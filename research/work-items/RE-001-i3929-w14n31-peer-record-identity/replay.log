@@ -1,0 +1,16 @@
+PASS 0x5bd0470: 501 bytes, 52 relocation bytes, donor 0x143a860
+PASS 0x4529a30: 195 bytes, 48 relocation bytes, donor 0x2a8d4f0
+REJECT missing record
+REJECT duplicate record
+REJECT twin_start
+REJECT target_body_sha256
+REJECT end
+REJECT referent
+REJECT overlapping owner
+REJECT component
+REJECT relocations
+REJECT target byte 0
+REJECT target byte 30
+PASS complete historical peer regression
+REJECT actual regression overlapping owner
+PASS static proof and 12 mutation controls; no captured executable run

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fees-b-segments-compact-5ab7f60",
+      "component": "fees",
+      "target": "node115",
+      "label": "Compact segmented user volume fold (0x5ab7f60)",
+      "start": 95125344,
+      "end": 95125707,
+      "target_body_sha256": "6adda6a9f1d30896c5a5054d41faa12c2f243b0bc6eaf93bb45abc3f3ca59f7f",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-b-segments/source.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 363,
+        "body_sha256": "0422d1082c4ebcf626414f636fabb2bc981beb4e88893bec57988dfa143897ab"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO compact segmented volume fold",
+      "boundary_basis": "Complete #115 .text FDE and post-ThinLTO STT_FUNC. Four PLT32 calls bound. Helper bodies excluded.",
+      "evidence": "research/work-items/RE-004-i3913-b-segments/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-b-segments/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

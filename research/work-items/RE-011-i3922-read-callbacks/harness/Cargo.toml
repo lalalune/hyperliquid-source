@@ -1,0 +1,14 @@
+[package]
+name = "rpc_read"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+parking_lot = "=0.12.3"
+sampler = {path="sampler"}
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

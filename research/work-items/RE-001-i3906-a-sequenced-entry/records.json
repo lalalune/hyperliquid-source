@@ -1,0 +1,108 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "total_function_windows": null,
+  "identity": false,
+  "records": [
+    {
+      "start": 66148160,
+      "end": 66148703,
+      "source_offset": 0,
+      "source_va": 176944,
+      "source_body_sha256": "b6ca6805c2b3a2516d942df51d7781c44e56f6e982009475c15c52562c686980",
+      "source_destinations": [
+        177792,
+        183472,
+        116872,
+        731016,
+        757832
+      ],
+      "source_got_pointee": 164496,
+      "target_body_sha256": "7a4cecd3b2074cec6c7f7371e33cc3495812ff3f3e14634c0ce2895f11703b2a",
+      "target_destinations": [
+        57724880,
+        72664544,
+        8151629,
+        105372808,
+        105772912
+      ],
+      "got_pointee": 23595984,
+      "bindings": [
+        "btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "vec_deque::VecDeque<T,A>::insert_mut",
+        "Out of bounds access",
+        "base/src/l1_map/entry.rs:64:17",
+        "core::option::expect_failed"
+      ],
+      "callee_sha256": {
+        "0x370cfd0": "a6180b3e28a2876d27e5f51f7607d5fd482fed2cc5df69d481ba1e3cbd96001f",
+        "0x454c5e0": "742a1920e3f1a427ffce69d9355fd153b01ed39f2cd70b7460851028e92e2ccd",
+        "0x1680bd0": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+      },
+      "cfi_sha256": "ff68f1b53f1ade03d86b462a293bc779545b5cf37ca52fdce809069ddf698a93",
+      "relocations": [
+        {
+          "offset": 246,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 528,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 543,
+        "raw_equal_bytes": 524,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 523,
+        "equal_non_relocation_bytes": 523,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          246,
+          247,
+          248,
+          249,
+          449,
+          450,
+          451,
+          521,
+          522,
+          523,
+          524,
+          528,
+          529,
+          530,
+          531,
+          539,
+          540,
+          541,
+          542
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

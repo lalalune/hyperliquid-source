@@ -1,0 +1,467 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 83043152,
+   "end": 83043680,
+   "source_offset": 0,
+   "target_body_sha256": "5e88a9e1a2d5c728451b11792c3226067da892b1c161ef384009f99c9baff798",
+   "source_body_sha256": "50c44273792a3c5d4afb57e60c1c25bdc1e007cbc79cc3b732d34e74214a01e3",
+   "bytes": 528,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 508,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 73,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 239,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 456,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 516,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 524,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x4f08c10, 0x4f0c700 and 0x4f0cab0 are rayon-core StackJob bodies (job.rs:230); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two collect results",
+   "rust_type": "rayon_core::job::JobResult<(CollectResult<Elem136>, CollectResult<Elem136>)>",
+   "codegen_units": 2,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 3,
+   "lsda_equal": true
+  },
+  {
+   "start": 90372496,
+   "end": 90373024,
+   "source_offset": 0,
+   "target_body_sha256": "9dbfbfccfafe9e6134ee0267da487202b141e59886f375c49f5a59ac8f29f2fc",
+   "source_body_sha256": "50c44273792a3c5d4afb57e60c1c25bdc1e007cbc79cc3b732d34e74214a01e3",
+   "bytes": 528,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 508,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 73,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 239,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 456,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 516,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 524,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x565cb10, 0x565d3c0 and 0x5661fa0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two collect results",
+   "rust_type": "rayon_core::job::JobResult<(CollectResult<Elem136>, CollectResult<Elem136>)>",
+   "codegen_units": 2,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 3,
+   "lsda_equal": true
+  },
+  {
+   "start": 94676000,
+   "end": 94676528,
+   "source_offset": 0,
+   "target_body_sha256": "6b8364590aa66450181ece3277141d840cf20a43006b363c40d318343ebe6908",
+   "source_body_sha256": "50c44273792a3c5d4afb57e60c1c25bdc1e007cbc79cc3b732d34e74214a01e3",
+   "bytes": 528,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 508,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 73,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 239,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 456,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 516,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 524,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x59e7200, 0x59e7420 and 0x59e97c0 are rayon-core StackJob bodies (job.rs:230); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two collect results",
+   "rust_type": "rayon_core::job::JobResult<(CollectResult<Elem136>, CollectResult<Elem136>)>",
+   "codegen_units": 2,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 3,
+   "lsda_equal": true
+  },
+  {
+   "start": 94635232,
+   "end": 94635560,
+   "source_offset": 528,
+   "target_body_sha256": "1dd48fab299216f91dea5451a68e6dfdf2505693a4893f397899fbe08a3f39b6",
+   "source_body_sha256": "9e0881c680f0941f8ee2fce3693ea8173c81bb094ef07901cd19f34918bd20d2",
+   "bytes": 328,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 296,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 32,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 155,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 203,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 231,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 316,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x5859db0",
+    "0x64df4a0",
+    "0x51e06d0",
+    "0x64e4cb8",
+    "0x51e06d0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers include 0x5a82670, whose locations name node/src/gossip_rpc.rs, and 0x5a5c610",
+   "role": "map with an inline vector form and a tree form, after a hash list",
+   "rust_type": "HashIndex",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5859db0": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x51e06d0": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+    "0x64e4cb8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90374992,
+   "end": 90375169,
+   "source_offset": 856,
+   "target_body_sha256": "abc269f604eb6d8bf7bd1b4dd39af196afe708533f367ecf01560ef1a6bc9035",
+   "source_body_sha256": "0ef8a028af65fc5a8677bd890db2195eedf824bdb848b7d9cc77e4de3422c79f",
+   "bytes": 177,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 157,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 46,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 173,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x567a600",
+    "0x567a600",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x5660df0, 0x5666770 and 0x5668210 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two vector lists",
+   "rust_type": "rayon_core::job::JobResult<(LinkedList<Vec<Elem48>>, LinkedList<Vec<Elem48>>)>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x567a600": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90375440,
+   "end": 90375617,
+   "source_offset": 856,
+   "target_body_sha256": "19bb29f1140d8ee9b7e730719340e5ef8de0872fd532dd883bb1f6e4964d292f",
+   "source_body_sha256": "0ef8a028af65fc5a8677bd890db2195eedf824bdb848b7d9cc77e4de3422c79f",
+   "bytes": 177,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 157,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 46,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 173,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x567a320",
+    "0x567a320",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x5669a00 and 0x566b9c0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two vector lists",
+   "rust_type": "rayon_core::job::JobResult<(LinkedList<Vec<Elem48>>, LinkedList<Vec<Elem48>>)>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x567a320": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 90393392,
+   "end": 90393569,
+   "source_offset": 856,
+   "target_body_sha256": "ac6df0b4dac7c3d4052c71f7b298f335a4579b630823241aed0e967283481af1",
+   "source_body_sha256": "0ef8a028af65fc5a8677bd890db2195eedf824bdb848b7d9cc77e4de3422c79f",
+   "bytes": 177,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 157,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 46,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 173,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x567a710",
+    "0x567a710",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x565eca0, 0x5666d50 and 0x566a4d0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list",
+   "role": "rayon job result holding two vector lists",
+   "rust_type": "rayon_core::job::JobResult<(LinkedList<Vec<Elem48>>, LinkedList<Vec<Elem48>>)>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x567a710": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  }
+ ]
+}

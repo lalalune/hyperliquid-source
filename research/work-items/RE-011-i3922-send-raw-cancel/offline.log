@@ -1,0 +1,46 @@
+$ CARGO_BUILD_JOBS=5 python3 -B research/work-items/RE-011-i3922-send-raw-cancel/verify.py --rebuild
+RE-011-i3922-send-raw-cancel a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vtable 0x640e940: drop 0x174dad0, poll 0x17480e0, size 968, alignment 8
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected no pre-move exit (172 B)
+rejected short exchange (171 B)
+rejected default cold inlining (155 B)
+rejected single CGU without ThinLTO (146 B), non-relocation offsets [92, 93]
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dad0..0x174db7e 174 B raw=160 non-reloc diffs=0 edges=5 destinations=4 LSDA rows=5
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dba0..0x174dc5a 186 B raw=168 non-reloc diffs=0 edges=5 destinations=3 LSDA rows=3
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dc60..0x174dcf2 146 B raw=130 non-reloc diffs=0 edges=4 destinations=3 LSDA rows=3
+$ CARGO_BUILD_JOBS=5 python3 -B research/work-items/RE-011-i3922-send-raw-cancel/verify.py --rebuild
+RE-011-i3922-send-raw-cancel a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vtable 0x640e940: drop 0x174dad0, poll 0x17480e0, size 968, alignment 8
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected no pre-move exit (172 B)
+rejected short exchange (171 B)
+rejected default cold inlining (155 B)
+rejected single CGU without ThinLTO (146 B), non-relocation offsets [92, 93]
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dad0..0x174db7e 174 B raw=160 non-reloc diffs=0 edges=5 destinations=4 LSDA rows=5
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dba0..0x174dc5a 186 B raw=168 non-reloc diffs=0 edges=5 destinations=3 LSDA rows=3
+rejected flipped opcode
+rejected truncated extent
+rejected missing mask
+rejected exchanged callees
+PASS 0x174dc60..0x174dcf2 146 B raw=130 non-reloc diffs=0 edges=4 destinations=3 LSDA rows=3

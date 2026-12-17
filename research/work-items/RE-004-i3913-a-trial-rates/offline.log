@@ -1,0 +1,57 @@
+RE-004-i3913-a-trial-rates | Linux x86-64 | static offline comparison
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-004-i3913-a-trial-rates/verify.py --build
+Linked compiler callee sizes {'fee_decimal13parse_decimal': 596, 'ToPrimitive$GT$6to_f64': 838, 'drop_in_place$LT$fee_decimal..Error$GT$': 224, 'fee_decimal4rate': 336}
+RE-004-i3913-a-trial-rates a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36a5540 867 / 904 raw equal, all other bytes explained by 10 relocations
+0x421e4e0 325 / 336 raw equal, all other bytes explained by 3 relocations
+Unique lower caller body. Shared helper excluded. Six scales and floor verified.
+python3 -B -m unittest -v tests/test_fees_a_trial_rates_115.py
+test_every_bit_including_displacements (tests.test_fees_a_trial_rates_115.TrialRateTests.test_every_bit_including_displacements) ... ok
+test_reject_placed_missing_and_swapped_fields (tests.test_fees_a_trial_rates_115.TrialRateTests.test_reject_placed_missing_and_swapped_fields) ... ok
+test_replay (tests.test_fees_a_trial_rates_115.TrialRateTests.test_replay) ... ok
+test_solvency_constants_and_xrefs (tests.test_fees_a_trial_rates_115.TrialRateTests.test_solvency_constants_and_xrefs) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-004-i3913-a-trial-rates/Cargo.toml
+test decimal_fallback_and_length_gate ... ok
+test trial::tests::length_is_in_bytes_and_reports_the_offending_string ... ok
+test trial::tests::order_and_failure_precedence ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+python3 tools/byte_window_overlaps.py
+exit 0

@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**51 functions, 45,573 bytes match** (41,274 bytes raw-equal), from 29 compiled bodies. The rest of the list is open.
+**79 functions, 50,013 bytes match** (45,422 bytes raw-equal), from 42 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -23,6 +23,21 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   reads it with `Option<T>::deserialize`. The earlier harnesses declared a plain size with a default.
   With the option, the 184-byte record and the functions that move it match. The
   `OrderCore` reader itself (0x1eb2650, 7,590 bytes) is still 2 bytes longer in the harness and is not registered.
+* Twenty-four `next_element::<T>` functions in 0x1d6de70-0x1d72f35 and 0x3eecc60-0x3ef154e (census operands `function: 2`)
+  match with stand-in element types from [seqel.rs](harness/l/src/seqel.rs). A stand-in fixes only the size and niche of
+  the element: an optional string followed by padding, so the element keeps one capacity niche value of its own
+  (0x30, 0x48, 0x78 and 0x130 bytes); a two-valued eight-byte tag followed by padding (0x58, 0xf8, 0x150 and 0xbb8 bytes);
+  an optional float; an optional such record; a word followed by a three-valued byte. The real element types and their
+  readers are not identified; the census symbols name stand-ins.
+* The stand-ins derive their readers: hand-written readers with `#[inline(never)]` kept default visibility and were called
+  through the GOT, where the target calls directly. LLVM inlined `next_element` for the first six fields of `Holder` and kept
+  it outlined for later fields, so `Holder2` puts those six element types after forty other fields.
+* Not reproduced: 0x1d6e660 and 0x3eed650, an eight-byte float element read by a separate one-element sequence reader.
+  Elements `F(f64, ())` and `(f64,)` were inlined into their parent.
+* Four `MapAccess::next_key` functions read field keys: 0x1d6dab0 and 0x3eebef0 for `Trigger` (`m`/`isMarket`, `p`/`triggerPx`,
+  `t`/`tpsl`), 0x1d6d330 and 0x3eec280 for `HashHardQuorum` (`h`/`l1_hash`, `a`/`hot_user_to_signature`,
+  `b`/`hard_voter_to_signature`). The long names are the aliases compared in the target code. The earlier harness spelled the
+  `Trigger` aliases `is_market` and `trigger_px` and had no `HashHardQuorum` aliases.
 
 ## Observed, inferred, unknown
 

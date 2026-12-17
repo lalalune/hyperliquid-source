@@ -1,0 +1,14 @@
+Assigned repository: /home/user/jobs/4. Static inspection only, no captured execution.
+PASS baseline: make doctor verify > work/w20-doctor-verify.log 2>&1
+PASS inventory/literal reproduction: make reproduce > work/w20-reproduce.log 2>&1
+PASS full artifact replay: python3 research/work-items/RE-010-i3919-exchange-rebuild-native-rate/replay.py > work/rate-final-full.log 2>&1
+PASS final isolated replay A, cwd /home/user/jobs/4/work/w20-rate-isolated-first: python3 replay.py
+PASS final isolated replay B, cwd /home/user/jobs/4/work/w20-rate-path-check/deeper: python3 packet/replay.py
+The isolated copies contain only this packet; no captured artifact or prior evidence dependencies.
+PASS rustfmt --edition 2021 --check research/work-items/RE-010-i3919-exchange-rebuild-native-rate/{recovery,check}.rs
+PASS git diff --check
+PASS final: make doctor verify > work/w20-final-doctor-verify.log 2>&1
+verify_packets: Verified 10801 evidence-packet manifests and 79036 entries (1 grandfathered rows reference no committed file).
+PASS packet-local: sha256sum -c MANIFEST.sha256 (13 retained files).
+Final test addition (multi-entry config miss) passed at both isolated paths; native source, body, relocations and full-artifact checks were unchanged.
+Full suite/catalogue are coordinator-owned; not run here. No gate changes.

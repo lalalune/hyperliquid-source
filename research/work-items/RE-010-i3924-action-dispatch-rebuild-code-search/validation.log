@@ -1,0 +1,91 @@
+{
+  "binding": {
+    "addend": 0,
+    "slot": 105773904,
+    "symbol": "memcmp",
+    "type": 6
+  },
+  "callers": [
+    {
+      "bytes": "e8c24b9400",
+      "call": "0x3c176c9",
+      "fde": {
+        "cie": 17028612,
+        "end": 63012793,
+        "fde": 19150020,
+        "lsda": 3111720,
+        "start": 63010192
+      },
+      "sha256": "0f8f19e89488c46ca8c968c2fc38722a6be424b50c3fe055c71e83d9ffdcf428"
+    },
+    {
+      "bytes": "e89f299400",
+      "call": "0x3c198ec",
+      "fde": {
+        "cie": 17028612,
+        "end": 63021643,
+        "fde": 19150272,
+        "lsda": 3111888,
+        "start": 63017936
+      },
+      "sha256": "e33c62435665b1305df1c05d4a3270638c93e1a6107e162b98e3e37913130218"
+    }
+  ],
+  "candidate_length": 627,
+  "candidate_sha256_body": "a4e7a2215280daf6710f77f703438573ef13ff4c6b26ea7c6dd242d317fd07f4",
+  "capstone": "5.0.7",
+  "classification": "normalized-only",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "fde": {
+    "cie": 13266648,
+    "end": 72729859,
+    "fde": 15536204,
+    "lsda": null,
+    "start": 72729232
+  },
+  "masked_bytes": 20,
+  "normalized_equal_bytes": 627,
+  "python": "3.12.3",
+  "raw_equal_bytes": 607,
+  "relocations": [
+    {
+      "addend": -4,
+      "offset": 101,
+      "symbol": "memcmp",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 286,
+      "symbol": "memcmp",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 356,
+      "symbol": "memcmp",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 496,
+      "symbol": "memcmp",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 571,
+      "symbol": "memcmp",
+      "type": 9
+    }
+  ],
+  "rust_mutation_controls": 3,
+  "static_corruption_controls": 1262,
+  "target_length": 627,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_sha256_body": "6e52885f4f8fe23cdf3b255497eeaf5a83c880dba8438dcddf1746e62c6b661d",
+  "tests": [
+    "debug: 369683 search cases passed",
+    "optimized: 369683 search cases passed"
+  ]
+}

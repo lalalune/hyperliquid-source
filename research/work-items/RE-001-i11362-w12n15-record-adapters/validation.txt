@@ -1,0 +1,15 @@
+Assigned Boat Linux checkout; branch codex/next-twelve-15.
+All shell commands were sent through ./run; no networking or captured execution.
+make doctor verify: exit 0 (baseline).
+python3 research/work-items/RE-001-i11362-w12n15-record-adapters/replay.py: exit 0.
+python3 work/RE-001-i11362-w12n15-isolated/research/work-items/RE-001-i11362-w12n15-record-adapters/replay.py: exit 0.
+Isolated root contains only a copied packet and copied target; no historical objects or shared source modules.
+make reproduce: exit 0; raw log in reproduce.log.
+make catalogue-check: exit 2.
+  python3 tools/catalogue.py --check
+  Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+  make: *** [Makefile:32: catalogue-check] Error 1
+No shared file changed. Full make test not run under static-only scope.
+Final make verify: exit 0; 10685 manifests / 77793 entries verified.
+Packet sha256sum -c MANIFEST.sha256: all entries OK.
+Working tree before staging: only the new packet untracked.

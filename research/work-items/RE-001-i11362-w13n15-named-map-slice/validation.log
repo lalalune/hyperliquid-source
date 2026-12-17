@@ -1,0 +1,18 @@
+Commands: make doctor; make verify; make reproduce; python3 research/work-items/RE-001-i11362-w13n15-named-map-slice/replay.py
+All exited successfully. No captured executable run.
+
+Isolated replay setup: copied only this packet into each root, hardlinked authenticated artifacts/node/115/hl-node, created empty work/. Ran python3 <absolute packet path>/replay.py with cwd set to that root.
+/home/user/jobs/3/work/w13n15/isolated-a
+helper gap: candidate map comparator 828 bytes; target map comparator 425 bytes; no helper equivalence claimed
+comparison: complete 119-byte extent; 111 unmasked bytes equal; two verified relocation fields
+controls: 111 nonrelocation byte mutations, truncation, 2 destination mutations rejected
+boundary and mutation cases: 2752
+PASS; original type/source owner unresolved; no target code executed
+
+/home/user/jobs/3/work/w13n15/isolated-longer-path-b
+helper gap: candidate map comparator 828 bytes; target map comparator 425 bytes; no helper equivalence claimed
+comparison: complete 119-byte extent; 111 unmasked bytes equal; two verified relocation fields
+controls: 111 nonrelocation byte mutations, truncation, 2 destination mutations rejected
+boundary and mutation cases: 2752
+PASS; original type/source owner unresolved; no target code executed
+Final checks: make verify PASS (10801 manifests); sha256sum -c MANIFEST.sha256 PASS; git diff --cached --check PASS.
