@@ -123,15 +123,27 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
+        if None in row or any(field is None for field in row.values()):
+            raise ValueError(f"malformed case row: {row}")
         if row["found"] not in ("0", "1") or row["flag"] not in ("0", "1"):
             raise ValueError("non-boolean case flag")
+        bits_fields = {}
+        for name in ("numerator_bits", "denominator_bits",
+                     "threshold_bits", "age_bits"):
+            try:
+                bits_value = int(row[name])
+            except ValueError:
+                raise ValueError(f"malformed case row: {row}") from None
+            if not 0 <= bits_value < 2**64:
+                raise ValueError(f"malformed case row: {row}")
+            bits_fields[name] = bits_value
         observed = classify(
             row["found"] == "1",
-            value(int(row["numerator_bits"])),
-            value(int(row["denominator_bits"])),
-            value(int(row["threshold_bits"])),
+            value(bits_fields["numerator_bits"]),
+            value(bits_fields["denominator_bits"]),
+            value(bits_fields["threshold_bits"]),
             row["flag"] == "1",
-            value(int(row["age_bits"])),
+            value(bits_fields["age_bits"]),
         )
         if observed != (row["result"], row["payload"]):
             raise ValueError(f"case mismatch: {row}")
