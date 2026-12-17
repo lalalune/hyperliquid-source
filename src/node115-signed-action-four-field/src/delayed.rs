@@ -91,12 +91,52 @@ fn cancel_batch(
     Some(out)
 }
 
+// 0x22781fb tests human readability independently of named fields.
+fn write_bytes(out: &mut Vec<u8>, data: &[u8], human: bool) -> Option<()> {
+    if human {
+        let length = data.len().checked_mul(2)?.checked_add(2)?;
+        u32::try_from(length).ok()?;
+        let mut text = Vec::with_capacity(length);
+        text.extend_from_slice(b"0x");
+        for &byte in data {
+            text.extend_from_slice(&[hex_digit(byte >> 4), hex_digit(byte & 15)]);
+        }
+        write_str(out, &text);
+    } else {
+        match u32::try_from(data.len()).ok()? {
+            n @ 0..=255 => out.extend_from_slice(&[0xc4, n as u8]),
+            n @ 256..=65535 => {
+                out.push(0xc5);
+                out.extend_from_slice(&(n as u16).to_be_bytes());
+            }
+            n => {
+                out.push(0xc6);
+                out.extend_from_slice(&n.to_be_bytes());
+            }
+        }
+        out.extend_from_slice(data);
+    }
+    Some(())
+}
+
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
+/// Raw transaction data uses binary mode.
 /// Snapshot bounds and selector checks are adapter policy.
 pub fn encode_action_record(
     prefix: &[u8],
     mode: ContainerMode,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
+    action_with_format(prefix, mode, false, record, snapshot_base, snapshot)
+}
+
+fn action_with_format(
+    prefix: &[u8],
+    mode: ContainerMode,
+    human: bool,
     record: &[u8],
     snapshot_base: u64,
     snapshot: &[u8],
@@ -107,6 +147,29 @@ pub fn encode_action_record(
         0x86 => b"noop",
         0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
+        0x8e => {
+            let length = u32::try_from(word(24)?).ok()?;
+            let data = if length == 0 {
+                &[][..]
+            } else {
+                let ptr = word(16)?;
+                ptr.checked_add(length.into())?;
+                let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+                snapshot.get(offset..)?.get(..length as usize)?
+            };
+            let mut out = prefix.to_vec();
+            out.push(if mode == ContainerMode::Map {
+                0x82
+            } else {
+                0x92
+            });
+            field_str(&mut out, mode, "type", b"evmRawTx");
+            if mode == ContainerMode::Map {
+                write_str(&mut out, b"data");
+            }
+            write_bytes(&mut out, data, human)?;
+            return Some(out);
+        }
         0x98 => b"scheduleCancel",
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
@@ -209,7 +272,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, b"action");
     }
     let inner = &record[0x10..0x100];
-    out = encode_action_record(&out, mode, inner, snapshot_base, snapshot)?;
+    out = action_with_format(&out, mode, human_readable, inner, snapshot_base, snapshot)?;
     if map {
         write_str(&mut out, b"id");
     }
@@ -238,18 +301,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, &address_hex(data.try_into().ok()?));
     } else {
         write_str(&mut out, b"Evm");
-        if human_readable {
-            let mut text = [0; 66];
-            text[..2].copy_from_slice(b"0x");
-            for (pair, byte) in text[2..].chunks_exact_mut(2).zip(data) {
-                pair[0] = hex_digit(byte >> 4);
-                pair[1] = hex_digit(byte & 15);
-            }
-            write_str(&mut out, &text);
-        } else {
-            out.extend_from_slice(&[0xc4, 32]);
-            out.extend_from_slice(data);
-        }
+        write_bytes(&mut out, data, human_readable)?;
     }
     Some(out)
 }
@@ -257,6 +309,27 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn raw_tx_length_and_format_are_independent_of_field_names() {
+        let mut r = [0; 32];
+        r[0] = 142;
+        for (len, header) in [
+            (255u64, &[0xc4, 255][..]),
+            (256, &[0xc5, 1, 0]),
+            (65535, &[0xc5, 255, 255]),
+            (65536, &[0xc6, 0, 1, 0, 0]),
+        ] {
+            r[24..].copy_from_slice(&len.to_le_bytes());
+            let pool = vec![0xaf; len as usize];
+            let out = encode_action_record(&[], ContainerMode::Array, &r, 0, &pool).unwrap();
+            assert_eq!(&out[10..out.len() - pool.len()], header);
+            assert_eq!(&out[out.len() - pool.len()..], pool);
+        }
+        r[24..].copy_from_slice(&2u64.to_le_bytes());
+        let out = action_with_format(&[], ContainerMode::Map, true, &r, 0, &[0, 175]).unwrap();
+        assert_eq!(out, b"\x82\xa4type\xa8evmRawTx\xa4data\xa60x00af");
+    }
 
     #[test]
     fn weight_destination_has_no_alignment_gap() {
