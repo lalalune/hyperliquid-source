@@ -31,13 +31,14 @@ Result: 511 of 511 bytes in extent, 475 of 475 outside operands.
 
 ## Inferences
 
-* The freeze field is an `Option<u64>`, `scheduled_freeze_height` in the
-  [state encoder layout](../RE-009-state-encoder-layout-115/). The probe does not use
-  that type. In this build `Option<u64>` and `bool` tags are tested as a byte
-  against zero, where the target compares with 1. The code is equally long. The
-  probe declares three-value enums to get the comparison with 1. They are
-  stand-ins, not evidence for a third state. The cause of the difference is
-  open. The type of the publisher tag is unknown.
+* The freeze field is the `Option<u64>` `scheduled_freeze_height` of the
+  [state encoder layout](../RE-009-state-encoder-layout-115/). Both
+  conditions must stand in one `&&` test. A `match` on the freeze field with
+  the publisher test as a guard compares the option tag as a byte.
+* The type of the publisher tag is unknown. The target compares it with 1.
+  `bool`, `Option<[u8; 32]>` and two-value enums did not give that comparison
+  in 12 forms. The probe's three-value enum does. It is a stand-in, not
+  evidence for a third state.
 * The height is tested before the input. The reverse order gives 505 bytes.
 * Type, field and function names are inferred, except `freeze_height`,
   `locus` and `context.height()`. Atomic orderings are not visible in x86 code.

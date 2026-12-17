@@ -134,6 +134,12 @@ Observations:
 - `-C llvm-args=-inline-threshold=205` (used by some foundation packets) makes every shape worse (403 to 834 bytes,
   scratch run only).
 
+Ownership (observation, `probe3/callers.py` and `probe3/offline.log`): the only direct caller of 0x239afd0 is
+0x2dcf9d6 in FDE 0x2dcf770. The only direct caller of 0x2dcf770 is 0x2bea088, inside FDE 0x2bdf8f0..0x2beafa1.
+That FDE is the begin-block body that `src/exchange/src/begin_block.rs` already attributes to `exchange`. So the
+earlier statement that the caller is unattributed is superseded. 0x2dcf770 is a begin-block hook of the exchange.
+Which named hook it is remains unknown.
+
 Inference: the predicate is an inner closure that captures `&secs` and `&now` and calls a cross-crate saturating
 add. The exact source form of the timestamp copy is unknown. Matched windows: 0. No byte credit is claimed.
 

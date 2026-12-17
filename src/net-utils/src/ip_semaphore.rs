@@ -212,6 +212,35 @@ impl Profile {
     }
 }
 
+impl Profile {
+    // The receiver is the profile block (pool +0x78, registry +0x70); the
+    // registry is a separate argument (RSI/RDX at 0x4774de3 and 0x4774e29).
+    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
+    // checked_duration_since with backwards clock and +inf clamped to 0.0),
+    // then samples after unlocking. The admission caller consumes only the result.
+    #[inline(never)]
+    fn timed_acquire(
+        &self,
+        registry: &PerIp,
+        ip: &IpAddr,
+        // Both paths pass this location in R8. No use survives in this body.
+        _site: CodeLocation,
+        _allow_sample: bool,
+    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
+        let start = Instant::now();
+        let mut state = registry.lock_registry();
+        let acquired = Instant::now();
+        let wait = elapsed_secs(acquired, start);
+        let result = state.acquire(*ip, utc_now());
+        drop(state);
+        let held = elapsed_secs(Instant::now(), acquired);
+        #[cfg(feature = "tokio-permits")]
+        registry.finish_sample(_allow_sample, sample_one_in);
+        (result, wait, held)
+    }
+}
+
+
 impl std::fmt::Debug for Profile {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         f.debug_struct("Profile")
@@ -278,29 +307,6 @@ impl PerIp {
             },
             false,
         )
-    }
-
-    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
-    // checked_duration_since with backwards clock and +inf clamped to 0.0),
-    // then samples after unlocking. The admission caller consumes only the result.
-    #[inline(never)]
-    fn timed_acquire(
-        &self,
-        ip: &IpAddr,
-        // Both paths pass this location in R8. No use survives in this body.
-        _site: CodeLocation,
-        _allow_sample: bool,
-    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
-        let start = Instant::now();
-        let mut state = self.lock_registry();
-        let acquired = Instant::now();
-        let wait = elapsed_secs(acquired, start);
-        let result = state.acquire(*ip, utc_now());
-        drop(state);
-        let held = elapsed_secs(Instant::now(), acquired);
-        #[cfg(feature = "tokio-permits")]
-        self.finish_sample(_allow_sample, sample_one_in);
-        (result, wait, held)
     }
 
     #[cfg(feature = "tokio-permits")]
@@ -459,41 +465,30 @@ impl LockSite {
         Self(LockId::new(name))
     }
 
-    #[inline(never)]
+    #[inline]
     #[track_caller]
     pub(crate) fn run(
         &self,
         request: Request<'_>,
         skip_worker_check: bool,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        let id = &self.0;
-        // The caller site keys the worker warning independently of the lock name.
-        let site = code_location(Location::caller());
-        id.with_tracking(|_, _| {
-            if id.deadlock_detection && !skip_worker_check && on_rayon_worker() {
-                use node115_base::limited_display::LimitedDisplay;
-                // The TLS snapshot at 0x4774ce1 precedes occurrence sampling.
-                // The current lock is already on the stack at this point.
-                let stack = LockId::held_locks();
-                if let Some(n) = node115_base::occurrences::occurrence(site, Instant::now()) {
-                    eprintln!(
-                        "[error] {} @@ [self: {:?}] @ [stack: {:?}] n_occurrences={n}",
-                        LimitedDisplay(format_args!("unexpected rayon thread index")),
-                        LimitedDisplay(&id),
-                        LimitedDisplay(&stack)
-                    );
-                }
-            }
-            request
-                .registry
-                .timed_acquire(request.ip, *request.site, true)
-                .0
-        })
+        self.0.worker_scope(
+            || {
+                request
+                    .registry
+                    .profile
+                    .timed_acquire(request.registry, request.ip, *request.site, true)
+                    .0
+            },
+            skip_worker_check,
+            on_rayon_worker,
+        )
     }
 }
 
 // The packed permit model has no Rayon runtime. Only the native permit
 // feature includes the worker-index branch at 0x4774cc2.
+#[inline]
 fn on_rayon_worker() -> bool {
     #[cfg(feature = "tokio-permits")]
     {

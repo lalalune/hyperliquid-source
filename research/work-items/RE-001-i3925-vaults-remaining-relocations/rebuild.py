@@ -48,6 +48,7 @@ REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
+import vaults_registry_i3925 as vreg
 from elf_index import sections  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -608,7 +609,7 @@ def run_placement(root: Path, reg_path: Path):
     blob, secs, rela_rel, glob_dat = parse_target_elf(root)
     text = secs[".text"]
     tva, toff = text["address"], text["offset"]
-    reg = bp.load_registry(root, str(reg_path.relative_to(root)))
+    reg = vreg.load(reg_path)
 
     # Check if already integrated; if so, pull prior_candidate from previous.json or registry
     prev_path = PACKET_DIR / "previous.json"
@@ -829,22 +830,17 @@ def main() -> None:
 
     if args.apply:
         reg_path = REPO_ROOT / "research/byte-windows.json"
-        reg = bp.load_registry(root, str(reg_path.relative_to(root)))
-        by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
-        applied = 0
-        for w in delta["windows"]:
-            cur = reg["windows"][by_id[w["id"]]]
-            if cur.get("evidence") in (LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE):
-                continue
-            reg["windows"][by_id[w["id"]]] = w
-            applied += 1
-        reg.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
-        reg_path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+        reg = vreg.load(reg_path)
+        by_id = {w["id"]: w for w in reg["windows"]}
+        new = [w for w in delta["windows"]
+               if by_id[w["id"]].get("evidence") not in (LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE)]
+        vreg.replace_windows(new, delta["evidence_sha256"])
+        applied = len(new)
         print(f"applied {applied} windows")
 
     st_msg = ""
     if args.stage_check:
-        reg = load_json_retry(REPO_ROOT / "research/byte-windows.json")
+        reg = vreg.load(REPO_ROOT / "research/byte-windows.json")
         comps = load_json_retry(REPO_ROOT / "research/components.json")["components"]
         by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
         for w in delta["windows"]:

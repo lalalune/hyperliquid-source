@@ -11,6 +11,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import vaults_registry_i3925 as vreg  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3925-vaults-relocations"
 DELTA = ROOT / "work/i3925/delta-batch1-vaults-relocations.json"
@@ -101,7 +104,7 @@ class VaultsI3925RelocationsTest(unittest.TestCase):
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
         comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = vreg.load()
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json" for w in reg["windows"]
         )

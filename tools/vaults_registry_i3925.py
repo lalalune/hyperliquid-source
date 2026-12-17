@@ -1,0 +1,49 @@
+"""Shard-aware read/replace helpers for the #3925 vaults placement packets.
+
+research/byte-windows.json is an index that lists shard files (see tools/shard_byte_windows.py).
+load() returns the materialized registry; replace_windows() rewrites windows in whichever
+shard (or inline list) holds them and pins new evidence digests in the index.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = "research/byte-windows.json"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress as bp  # noqa: E402
+
+
+def load(path=None):
+    path = Path(path) if path else ROOT / INDEX
+    if not path.is_absolute():
+        path = ROOT / path
+    return bp.load_registry(ROOT, str(path.relative_to(ROOT)))
+
+
+def _dump(obj):
+    return json.dumps(obj, separators=(",", ":")) + "\n"
+
+
+def replace_windows(new_windows, evidence=None, index=None):
+    index_path = Path(index) if index else ROOT / INDEX
+    idx = json.loads(index_path.read_text(encoding="utf-8"))
+    todo = {w["id"]: w for w in new_windows}
+    for shard in idx.get("shards", []):
+        sp = ROOT / shard
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        hit = False
+        for i, w in enumerate(data["windows"]):
+            if w["id"] in todo:
+                data["windows"][i] = todo.pop(w["id"])
+                hit = True
+        if hit:
+            sp.write_text(_dump(data), encoding="utf-8")
+    for i, w in enumerate(idx.get("windows", [])):
+        if w["id"] in todo:
+            idx["windows"][i] = todo.pop(w["id"])
+    if todo:
+        raise KeyError(f"windows not in registry: {sorted(todo)}")
+    if evidence:
+        idx.setdefault("evidence_sha256", {}).update(evidence)
+    index_path.write_text(_dump(idx), encoding="utf-8")
