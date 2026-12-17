@@ -20,6 +20,9 @@ pub enum ParseError {
     Overflow,
 }
 pub fn parse_number_text(text: &str) -> Result<NumberSelector, ParseError> {
+    // Node #115 0x143e0ed calls str::to_lowercase (0x141cc40) before matching tags or 0x prefix.
+    let lower = text.to_lowercase();
+    let text = lower.as_str();
     let named = match text {
         "latest" => Some(0),
         "finalized" => Some(1),
@@ -82,7 +85,10 @@ mod tests {
             );
             assert_eq!(
                 parse_number_text(&name.to_uppercase()),
-                Err(ParseError::Unrecognized)
+                Ok(NumberSelector {
+                    raw_mode: tag,
+                    number: None
+                })
             );
             assert_eq!(
                 parse_number_text(&format!("{name} ")),
@@ -140,7 +146,8 @@ mod tests {
                 "{text}"
             );
         }
-        for text in ["", "0", "1", "0X1", "0x1 ".trim_start_matches('0')] {
+        assert_eq!(parse_number_text("0X1"), Ok(NumberSelector { raw_mode: 5, number: Some(1) }));
+        for text in ["", "0", "1", "0x1 ".trim_start_matches('0')] {
             assert_eq!(parse_number_text(text), Err(ParseError::Unrecognized));
         }
     }
