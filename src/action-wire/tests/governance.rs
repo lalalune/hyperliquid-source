@@ -117,3 +117,24 @@ fn proposal_inner_failures() {
         }
     });
 }
+
+#[test]
+fn vote_inner_failures() {
+    use action_wire::eip712::VoteChoice;
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/gov-vote-inner/target.log"
+    );
+    compare(log, 12, 76, |k| {
+        let mut chain_id = [0; 32];
+        chain_id[0] = k as u8;
+        UserSignedAction {
+            signature_chain_id_le: chain_id,
+            chain: ChainSelector::from_byte((k % 4) as u8).unwrap(),
+            action: UserAction::GovVote {
+                id: std::array::from_fn(|i| (i * k) as u8),
+                choice: [VoteChoice::Yes, VoteChoice::No, VoteChoice::Abstain][k % 3],
+                nonce: [127, 128, 65535, 65536, 1 << 32, u64::MAX][k],
+            },
+        }
+    });
+}

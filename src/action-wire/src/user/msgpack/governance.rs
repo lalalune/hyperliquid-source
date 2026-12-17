@@ -35,7 +35,9 @@ pub struct GovernanceBody<'a>(UserSignedAction<'a>);
 impl<'a> UserSignedAction<'a> {
     pub fn governance(&self) -> Option<GovernanceBody<'a>> {
         match self.action {
-            UserAction::GovPropose { .. } => Some(GovernanceBody(*self)),
+            UserAction::GovPropose { .. } | UserAction::GovVote { .. } => {
+                Some(GovernanceBody(*self))
+            }
             _ => None,
         }
     }
@@ -74,7 +76,7 @@ impl GovernanceBody<'_> {
         inline(out, self.0.chain.label());
         for (key, field) in fields {
             if named {
-                if matches!(key, "title" | "category") {
+                if matches!(key, "title" | "category" | "id") {
                     inline(out, key);
                 } else {
                     write(out, Text(key))?;
@@ -83,6 +85,11 @@ impl GovernanceBody<'_> {
             match field {
                 Field::Text(s) => write(out, Text(s))?,
                 Field::Category(c) => inline(out, c.label()),
+                Field::Id(id) => {
+                    let hex = super::prefixed_hex(&id).expect("fixed 32-byte proposal ID");
+                    write(out, Text(&hex))?;
+                }
+                Field::Vote(choice) => write(out, Text(choice.label()))?,
                 Field::Uint64(n) => write(out, Unsigned(n))?,
                 _ => unreachable!("governance payload field"),
             }
