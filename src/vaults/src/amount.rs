@@ -6,6 +6,7 @@
 
 pub mod index;
 
+use crate::weight_update::amount::{AmountStore, BaseFallback};
 use crate::{sat_add_i64, sat_add_u64};
 
 /// Overflow event emitted by [`vault_amount`] (`0x44a9430`).
@@ -205,11 +206,69 @@ pub fn accumulate_base_conversion<F>(
     values: &[u64],
     mode: ConversionMode,
     cap_divisor: u64,
-    mut scale_fn: F,
+    scale_fn: F,
 ) -> Result<ConversionAccumulators, ConversionStop>
 where
     F: FnMut(ConversionMode, u64, u32) -> u64,
 {
+    accumulate_rows(
+        start,
+        include_tagged,
+        items.iter().copied(),
+        values,
+        |x| *x,
+        mode,
+        cap_divisor,
+        scale_fn,
+    )
+}
+
+/// Direct-mode call at 0x44a949d. Each payload excludes the ring key.
+/// Values are 96-byte records in little-endian target word order.
+pub fn convert_base_store(
+    cell: &BaseFallback,
+    values: &[[u64; 12]],
+) -> Result<ConversionAccumulators, ConversionStop> {
+    fn decode(key: u64, words: &[u64; 8]) -> (u64, ConversionRow) {
+        (
+            key,
+            ConversionRow {
+                tag: words[0] as u32,
+                divisor: words[0] >> 32,
+                offset: words[1] as i64,
+                multiplier: words[2] as i64,
+                precision: words[7] as u32,
+            },
+        )
+    }
+    let convert = |items: &mut dyn Iterator<Item = (u64, ConversionRow)>| {
+        accumulate_rows(
+            cell.start,
+            true,
+            items,
+            values,
+            |row| row[4],
+            ConversionMode::DirectDivisor,
+            0,
+            |_, _, _| unreachable!(),
+        )
+    };
+    match &cell.entries.rows {
+        AmountStore::Ring(rows) => convert(&mut rows.iter().map(|(k, v)| decode(*k, v))),
+        AmountStore::Tree(rows) => convert(&mut rows.iter().map(|(&k, v)| decode(k, v))),
+    }
+}
+
+fn accumulate_rows<V>(
+    start: i64,
+    include_tagged: bool,
+    items: impl Iterator<Item = (u64, ConversionRow)>,
+    values: &[V],
+    value: impl Fn(&V) -> u64,
+    mode: ConversionMode,
+    cap_divisor: u64,
+    mut scale_fn: impl FnMut(ConversionMode, u64, u32) -> u64,
+) -> Result<ConversionAccumulators, ConversionStop> {
     let mut acc = ConversionAccumulators {
         signed_total: start,
         unsigned_second: 0,
@@ -219,7 +278,7 @@ where
         unsigned_overflows: 0,
     };
 
-    for &(key, row) in items {
+    for (key, row) in items {
         if row.tag != 0 && !include_tagged {
             continue;
         }
@@ -230,7 +289,8 @@ where
                 len: values.len(),
             });
         }
-        let entry = base_entry_amount(row, values[index], mode, cap_divisor, &mut scale_fn)?;
+        let entry =
+            base_entry_amount(row, value(&values[index]), mode, cap_divisor, &mut scale_fn)?;
         if entry.offset_overflowed {
             acc.signed_overflows += 1;
         }
