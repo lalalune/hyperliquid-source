@@ -286,6 +286,22 @@ def test_lazy_first_null_qword_spelling():
         assert seen == [(inner, "x")] and arg["flag"] == 1
 
 
+def test_lazy_inner_null_qword_spelling():
+    # [arg] is a qword pointer: a plain 0 (or 2**64 wrapping to
+    # it) is the null inner the binary returns on, not only None,
+    # so the flag is left untouched and no callback runs -- the
+    # same arm test_null_lazy_inner_skips_flag pins for None.
+    for null_inner in (0, 2**64):
+        arg = {"inner": null_inner, "cb_arg": "x", "flag": 0}
+        calls = []
+        lazy_init(arg, lambda *args: calls.append(args))
+        assert calls == [] and arg["flag"] == 0
+        # The null arm returns before the flag byte is read.
+        arg = {"inner": null_inner}
+        lazy_init(arg, lambda *args: calls.append(args))
+        assert calls == [] and arg == {"inner": null_inner}
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

@@ -1,0 +1,45 @@
+0x22ed918 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x22ed922 4c8b36 mov r14, qword ptr [rsi]
+0x22ed92d 4183be8000000001 cmp dword ptr [r14 + 0x80], 1
+0x22ed935 0f859b000000 jne 0x22ed9d6
+0x22ed93b 498b8e88000000 mov rcx, qword ptr [r14 + 0x88]
+0x22ed942 48898c24b0000000 mov qword ptr [rsp + 0xb0], rcx
+0x22ed94a 4d8bbe90050000 mov r15, qword ptr [r14 + 0x590]
+0x22ed951 4939ef cmp r15, rbp
+0x22ed954 0f8581000000 jne 0x22ed9db
+0x22ed9d6 4531c0 xor r8d, r8d
+0x22ed9d9 eb57 jmp 0x22eda32
+0x22ed9db 498dbe90050000 lea rdi, [r14 + 0x590]
+0x22ed9e2 488db424b0000000 lea rsi, [rsp + 0xb0]
+0x22ed9ea e8f16d2602 call 0x45547e0
+0x22ed9ef 4531c0 xor r8d, r8d
+0x22ed9f2 a801 test al, 1
+0x22ed9f4 753c jne 0x22eda32
+0x22ed9f6 493b96a8050000 cmp rdx, qword ptr [r14 + 0x5a8]
+0x22ed9fd 7333 jae 0x22eda32
+0x22ed9ff 490396a0050000 add rdx, qword ptr [r14 + 0x5a0]
+0x22eda06 31c0 xor eax, eax
+0x22eda08 4c39fa cmp rdx, r15
+0x22eda0b 490f43c7 cmovae rax, r15
+0x22eda0f 4829c2 sub rdx, rax
+0x22eda12 498b8698050000 mov rax, qword ptr [r14 + 0x598]
+0x22eda19 48c1e204 shl rdx, 4
+0x22eda1d 4801d0 add rax, rdx
+0x22eda20 4883c008 add rax, 8
+0x22eda24 eb03 jmp 0x22eda29
+0x22eda29 4c8b08 mov r9, qword ptr [rax]
+0x22eda2c 41b801000000 mov r8d, 1
+0x22eda32 0fb6d3 movzx edx, bl
+0x22eda35 488dbc24b0000000 lea rdi, [rsp + 0xb0]
+0x22eda3d 498db6880d0000 lea rsi, [r14 + 0xd88]
+0x22eda44 4c89f1 mov rcx, r14
+0x22eda47 ff15f3741f04 call qword ptr [rip + 0x41f74f3]
+0x3c3f7bc 4c898424a8010000 mov qword ptr [rsp + 0x1a8], r8
+0x3c3f7c4 4c898c24b0010000 mov qword ptr [rsp + 0x1b0], r9
+0x3c3f903 488d8424a8010000 lea rax, [rsp + 0x1a8]
+0x3c3f90b 48898424a8000000 mov qword ptr [rsp + 0xa8], rax
+0x3c3f930 488d9424a0000000 lea rdx, [rsp + 0xa0]
+0x3c3f938 e8e3c95e00 call 0x422c320
+PASS 42 anchors, 8 direct targets and independent displacement controls
+PASS indirect slot 0x64e4f40 R_X86_64_RELATIVE -> 0x3c3f780
+PASS authenticated target and four unwind extents; no captured code executed

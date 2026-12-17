@@ -101,3 +101,27 @@ def test_pointers_read_at_qword_width():
     assert buffer_inner_teardown(1 << 64) == []
     assert buffer_inner_teardown(
         {"buffer_begin": 1 << 64}) == [("free_inner", 24)]
+
+
+def test_int_subclass_pointers_rejected():
+    # An int subclass can override __and__ to mask a live buffer
+    # pointer to null (skipping its free) or __sub__ to invent the
+    # sized-delete length; qword pointers are exact integers.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+        __rand__ = __and__
+
+    class EvilSub(int):
+        def __sub__(self, other):
+            return 999
+
+    for holder in ({"buffer_begin": EvilAnd(0x1000),
+                    "buffer_cap_end": 0x1040},
+                   {"buffer_begin": 0x1000,
+                    "buffer_cap_end": EvilSub(0x1040)}):
+        try:
+            buffer_inner_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("accepted int-subclass pointer")
