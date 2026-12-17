@@ -425,23 +425,12 @@ fn handle_info_request(
 
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
-    let (acc_cs, ctr_cs, stg_cs) = eng.lt_hashes().checksums();
+    let (acc_cs, _, stg_cs) = eng.lt_hashes().checksums();
     let payload = match request {
-        InfoRequest::ExchangeStatus => format!(
-            "{{\"type\":\"exchangeStatus\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"books\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"beginBlockPhases\":{},\"ltHashes\":{{\"accounts\":\"{}\",\"contracts\":\"{}\",\"storage\":\"{}\"}}}}",
-            eng.chain_display(),
-            eng.latest_height(),
-            eng.latest_round(),
-            eng.committed_round(),
-            eng.abci_state_root_hex(),
-            eng.book_count(),
-            eng.active_trigger_count(),
-            eng.active_twap_count(),
-            eng.last_begin_block_phases().len(),
-            format_hex_32(&acc_cs),
-            format_hex_32(&ctr_cs),
-            format_hex_32(&stg_cs),
-        ),
+        // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
+        InfoRequest::ExchangeStatus => {
+            format!("{{\"specialStatuses\":null,\"time\":{}}}", eng.exchange_time_ms())
+        }
         InfoRequest::SpotMeta { .. } => {
             let tokens: Vec<SpotToken<'_>> = eng
                 .spot_tokens()
