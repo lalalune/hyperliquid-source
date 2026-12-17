@@ -328,6 +328,34 @@ impl PriorityLevelQueue {
         ))
     }
 
+    /// Cancel on a selected level with the resting order's priority tag.
+    /// At #115 0x23cf954 expiry still sees the occupied slot and live key.
+    /// Unlinking first would turn a due key into a stale ring entry and
+    /// let a later priority insertion jump its predecessors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn remove_order_at(
+        &mut self,
+        slab: &mut OrderSlab,
+        slot: SlabIndex,
+        priority: Option<u32>,
+        now: PackedTime,
+        window_seconds: f64,
+        asset: u64,
+        book_total: &mut Sz,
+        diffs: &mut Vec<LevelDiffEvent>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<Option<UnlinkResult>, SlabError> {
+        // 0x23cf52f..0x23cf55e screens the slot before looking up the level.
+        let Some(order) = slab.get(slot) else {
+            return Ok(None);
+        };
+        if (order.limit_px.raw() as i64) < 0 {
+            return Err(SlabError::NegativePriceKey);
+        }
+        self.expire_priority(slab, time_millis(now), window_seconds);
+        self.remove_order(slab, slot, priority, asset, book_total, diffs, sink)
+    }
+
     /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map
     /// (when `priority = Some(p)`), matching `#115` `0x58dfbc0`.
     ///

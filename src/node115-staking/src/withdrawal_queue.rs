@@ -165,17 +165,31 @@ impl WithdrawalQueueState {
     ///   small a balance (`0x3d5e15f`), is dropped from the result and changes nothing.
     ///   A balance debited to zero stays in the map.
     pub fn drain_mature_withdrawals(&mut self, now: JailingTime) -> Vec<QueuedWithdrawal> {
+        self.drain_mature_withdrawals_reporting(now, |_, _, _| {})
+    }
+
+    /// As above, forwarding kind, file and line to the arithmetic event sink
+    /// (0x3d6b9e4 -> 0x4524e40). A pending-wei borrow reports even when the
+    /// later balance check drops the row. A short balance alone is silent.
+    pub fn drain_mature_withdrawals_reporting(
+        &mut self,
+        now: JailingTime,
+        mut report: impl FnMut(u8, &'static str, u32),
+    ) -> Vec<QueuedWithdrawal> {
         let later = self.queue_by_maturity.split_off(&now);
         let due = std::mem::replace(&mut self.queue_by_maturity, later);
         let matured: Vec<QueuedWithdrawal> = due.into_values().flatten().collect();
         for row in &matured {
-            if let Some(summary) = self.pending_by_user.get_mut(&row.user) {
-                summary.pending_wei = summary.pending_wei.saturating_sub(row.wei);
-                if summary.pending_count <= 1 {
-                    self.pending_by_user.remove(&row.user);
-                } else {
-                    summary.pending_count -= 1;
-                }
+            // 0x3f153c0 supplies a zero summary even for a missing entry.
+            let summary = self.pending_by_user.entry(row.user).or_default();
+            summary.pending_wei = summary.pending_wei.checked_sub(row.wei).unwrap_or_else(|| {
+                report(0, "l1/src/qtys/impl_wei.rs", 6);
+                0
+            });
+            if summary.pending_count <= 1 {
+                self.pending_by_user.remove(&row.user);
+            } else {
+                summary.pending_count -= 1;
             }
         }
         matured

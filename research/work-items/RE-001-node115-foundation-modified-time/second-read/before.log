@@ -1,0 +1,24 @@
+running 5 tests
+test failed_reload_limits_the_whole_report_but_keeps_the_error ... FAILED
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test missing_before_and_after_the_stamp_have_different_error_effects ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+
+failures:
+
+---- failed_reload_limits_the_whole_report_but_keeps_the_error stdout ----
+
+thread 'failed_reload_limits_the_whole_report_but_keeps_the_error' (337770) panicked at tests/file_mod_time.rs:203:9:
+assertion `left == right` failed
+  left: 10000
+ right: 10005
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    failed_reload_limits_the_whole_report_but_keeps_the_error
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test file_mod_time`
