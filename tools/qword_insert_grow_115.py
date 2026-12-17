@@ -133,17 +133,23 @@ def append_group_element(groups, capacities, index, value, refcounts):
     # key is the masked value pointer, not its wide spelling.
     capacity = _exact_qword(capacities[index], "capacity")
     value = _exact_qword(value, "value")
+    # The +0xb0 refcount is a qword counter: read it (and refuse a
+    # malformed entry) before mutating the group, so a bad counter
+    # cannot half-apply the append on either arm, and the
+    # increment wraps at qword width like the native add.
+    refcount = (_exact_qword(refcounts[value], "refcount")
+                if value in refcounts else 0)
     # Stored elements are qwords on both arms: validate/mask
     # them before the capacity branch, so a bool element
     # refuses inplace exactly as it does on the grow path.
     elements[:] = [_exact_qword(el, "element") for el in elements]
     if len(elements) < capacity:
         elements.append(value)
-        refcounts[value] = refcounts.get(value, 0) + 1
+        refcounts[value] = (refcount + 1) & QWORD_MASK
         return "inplace", capacity
     new_elements, new_capacity, _ = insert_grow(
         elements, len(elements), value, old_begin_null=(len(elements) == 0 and capacity == 0))
     groups[index] = new_elements
     capacities[index] = new_capacity
-    refcounts[value] = refcounts.get(value, 0) + 1
+    refcounts[value] = (refcount + 1) & QWORD_MASK
     return "grow", new_capacity
