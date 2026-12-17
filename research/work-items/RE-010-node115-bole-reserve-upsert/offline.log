@@ -1,0 +1,27 @@
+$ python3 verify.py
+src/node115-priority-three/element-builder/tests/violations.tsv: 469 rows
+src/node115-priority-three/element-builder/tests/upserts.tsv: 702 rows
+0x36a1330: 424/462 instructions interpreted
+0x369f950: 268/297 instructions interpreted
+0x3cc6ac0: 145/222 instructions interpreted
+0x4556410: 60/89 instructions interpreted
+0x4556d70: 92/92 instructions interpreted
+0x3f1a150: 43/43 instructions interpreted
+0x4549a40: 47/72 instructions interpreted
+0x4574560: 47/170 instructions interpreted
+0x3f1a680: 21/26 instructions interpreted
+0x3da4ab0: 10/25 instructions interpreted
+0x370e210: 44/75 instructions interpreted
+0x34e4910: 67/678 instructions interpreted
+0x3db3a60: 103/161 instructions interpreted
+0x390e540: 81/222 instructions interpreted
+controls: 12, all effective
+
+$ python3 -m unittest -v tests/test_node115_bole_reserve_upsert.py
+test_rows_rederive_from_target (tests.test_node115_bole_reserve_upsert.BoleReserveUpsert.test_rows_rederive_from_target) ... ok
+test_source_matches_and_wrong_sources_fail (tests.test_node115_bole_reserve_upsert.BoleReserveUpsert.test_source_matches_and_wrong_sources_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 22.176s
+
+OK

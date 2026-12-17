@@ -278,6 +278,32 @@
     "plt:_Unwind_Resume"
    ]
   ],
+  "wait": [
+   [
+    "0x5c94ab7",
+    "0x5c875f0"
+   ],
+   [
+    "0x5c94aee",
+    "import:waitpid"
+   ],
+   [
+    "0x5c94af9",
+    "import:__errno_location"
+   ],
+   [
+    "0x5c94b32",
+    "0x5c74b90"
+   ],
+   [
+    "0x5c94b40",
+    "indirect:r12"
+   ],
+   [
+    "0x5c94baa",
+    "0x1680e80"
+   ]
+  ],
   "write_bytes_to_file": [
    [
     "0x15024cf",
@@ -514,7 +540,7 @@
   "sync_bodies_reached": [],
   "sync_imports_reached": []
  },
- "controls": 823,
+ "controls": 932,
  "emulation": {
   "mv": {
    "empty_text": [
@@ -838,7 +864,7 @@
    ]
   }
  },
- "equivalent_rex_b_encodings": 23,
+ "equivalent_rex_b_encodings": 24,
  "extents": {
   "ensure_dirs": [
    "0x15020f0",
@@ -870,6 +896,11 @@
    "0x4468b62",
    2434
   ],
+  "runner": [
+   "0x1535fd0",
+   "0x153661e",
+   1614
+  ],
   "staging_path": [
    "0x1502f90",
    "0x1503323",
@@ -884,6 +915,11 @@
    "0x422f320",
    "0x422f662",
    834
+  ],
+  "wait": [
+   "0x5c94a80",
+   "0x5c94bb0",
+   304
   ],
   "write_bytes_to_file": [
    "0x15024a0",
@@ -1271,6 +1307,21 @@
    "ff15afc6fd04",
    "call qword ptr [rip + 0x4fdc6af]"
   ],
+  "0x15030b8": [
+   "staging_path",
+   "837c240801",
+   "cmp dword ptr [rsp + 8], 1"
+  ],
+  "0x15030e7": [
+   "staging_path",
+   "c7442470ff010000",
+   "mov dword ptr [rsp + 0x70], 0x1ff"
+  ],
+  "0x15030ef": [
+   "staging_path",
+   "c644247401",
+   "mov byte ptr [rsp + 0x74], 1"
+  ],
   "0x150312d": [
    "staging_path",
    "488d352557f3fe",
@@ -1280,6 +1331,41 @@
    "staging_path",
    "ff159fc5fd04",
    "call qword ptr [rip + 0x4fdc59f]"
+  ],
+  "0x15031bb": [
+   "staging_path",
+   "837c240801",
+   "cmp dword ptr [rsp + 8], 1"
+  ],
+  "0x15031e6": [
+   "staging_path",
+   "c7442470ff010000",
+   "mov dword ptr [rsp + 0x70], 0x1ff"
+  ],
+  "0x15031ee": [
+   "staging_path",
+   "c644247401",
+   "mov byte ptr [rsp + 0x74], 1"
+  ],
+  "0x1503211": [
+   "staging_path",
+   "e87ad9ffff",
+   "call 0x1500b90"
+  ],
+  "0x150321c": [
+   "staging_path",
+   "ff11",
+   "call qword ptr [rcx]"
+  ],
+  "0x1503239": [
+   "staging_path",
+   "ff10",
+   "call qword ptr [rax]"
+  ],
+  "0x150323b": [
+   "staging_path",
+   "488b442460",
+   "mov rax, qword ptr [rsp + 0x60]"
   ],
   "0x1505a69": [
    "touch",
@@ -1341,6 +1427,11 @@
    "ff151eaefd04",
    "call qword ptr [rip + 0x4fdae1e]"
   ],
+  "0x1505b25": [
+   "touch",
+   "7533",
+   "jne 0x1505b5a"
+  ],
   "0x1505b27": [
    "touch",
    "bf01000000",
@@ -1360,6 +1451,31 @@
    "touch",
    "e829b0ffff",
    "call 0x1500b90"
+  ],
+  "0x15362fa": [
+   "runner",
+   "e881e77504",
+   "call 0x5c94a80"
+  ],
+  "0x15363b6": [
+   "runner",
+   "8b5c2424",
+   "mov ebx, dword ptr [rsp + 0x24]"
+  ],
+  "0x1536403": [
+   "runner",
+   "85db",
+   "test ebx, ebx"
+  ],
+  "0x1536405": [
+   "runner",
+   "0f85ea000000",
+   "jne 0x15364f5"
+  ],
+  "0x1536511": [
+   "runner",
+   "488d3db1e0effe",
+   "lea rdi, [rip - 0x1101f4f]"
   ],
   "0x16929be": [
    "evm_slow_hub",
@@ -1439,6 +1555,11 @@
   "0x431532": [
    "data",
    "0c656e737572655f6469727320c0023a20c000",
+   null
+  ],
+  "0x4345c9": [
+   "data",
+   "1f5368656c6c3a3a776169745f696e6e6572206661696c65642c20636d643a20c000",
    null
   ],
   "0x438859": [
@@ -1780,6 +1901,7 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "templates": {
   "0x431532": "ensure_dirs {dir}: {error}",
+  "0x4345c9": "Shell::wait_inner failed, cmd: {cmd}",
   "0x438859": "/tmp/{primary}",
   "0x43aa84": "{home}/cp_checkpoint_height",
   "0x43caba": "write_bytes_to_file {staged}, {destination}: {error}",

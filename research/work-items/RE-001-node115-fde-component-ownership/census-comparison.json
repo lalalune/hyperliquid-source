@@ -1,0 +1,120 @@
+{
+ "mapped_differently": {
+  "l1/src/bole/user_state.rs": [
+   "risk",
+   "l1-shared"
+  ],
+  "l1/src/exchange/impl_vault.rs": [
+   "vaults",
+   "exchange"
+  ],
+  "l1/src/raw_vlm.rs": [
+   "assets",
+   "fees"
+  ],
+  "l1/src/scaled_vlm.rs": [
+   "assets",
+   "fees"
+  ],
+  "l1/src/slab/slab.rs": [
+   "assets",
+   "orderbook"
+  ],
+  "z_forks/reth-chainspec/src/spec.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/reth-ethereum-forks/src/hardforks/mod.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/reth-rpc-eth-types/src/fee_history.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/reth-rpc-eth-types/src/utils.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/reth-rpc-server-types/src/result.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bls12_381/blst.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bls12_381/g1_msm.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bls12_381/g2_msm.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bls12_381/pairing.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bls12_381_utils.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bn254.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/bn254/arkworks.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/kzg_point_evaluation/blst.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/lib.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/modexp.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/secp256k1.rs": [
+   "evm",
+   null
+  ],
+  "z_forks/revm-precompile/src/secp256k1/bitcoin_secp256k1.rs": [
+   "evm",
+   null
+  ]
+ },
+ "reviewed_windows": 78925,
+ "hold_out": {
+  "callers: dependency": {
+   "actually first-party": 1732,
+   "correct": 51270
+  },
+  "callers: one component": {
+   "actually another component": 75,
+   "actually dependency": 1434,
+   "correct": 168
+  },
+  "library: dependency": {
+   "actually first-party": 488,
+   "correct": 11387
+  },
+  "location: one component": {
+   "actually another component": 27,
+   "actually dependency": 16,
+   "correct": 592
+  },
+  "location: several components": {
+   "includes it": 26
+  },
+  "no rule applies": {
+   "dependency": 9452,
+   "first-party": 2258
+  }
+ }
+}

@@ -11,9 +11,10 @@
   `0x44681e0`. This covers the completion marker (`0x1505a50`), the copied height
   (`0x422f320`), the shared writer `0x15024a0` with its staging path, error
   constructors and move helper `0x1502da0`, and the sync and rename sites of the whole
-  image. Excluded: the shell runner `0x1535fd0` internals, `/bin/sh` and the `mv`
-  program; the name source `0x1501360`; how the global `0x64f06c0` is initialized;
-  the copy steps (prior packets); opening and validating the restored state.
+  image, plus the wait-status branch of the shell runner `0x1535fd0`. Excluded: the
+  rest of the runner, `/bin/sh` and the `mv` program; the name source `0x1501360`;
+  how the global `0x64f06c0` is initialized; the copy steps (prior packets); opening
+  and validating the restored state.
 
 ## Reproduce
 
@@ -21,6 +22,7 @@
 python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
 cd src/node115-db && cargo +1.95.0 test --offline --locked \
     --test restore --test restore_publication --test file_publication
+cd ../.. && python3 -B research/work-items/RE-009-node115-restore-publication-staging/mutations.py
 ```
 
 Python 3.12.3, Capstone 5.0.7, NumPy 2.3.5, rustc/cargo 1.95.0, Linux 6.8 x86-64.
@@ -48,6 +50,8 @@ instruction boundaries and must reject every one-bit change of their bytes.
 | writer `0x15024a0..0x15026d1` | Ordered calls (deallocator `0x635de30` and `_Unwind_Resume` omitted): name `0x1501360`; format `0x141e3a0` with `fu_write_string_to_file_tmp/{}` (`0x44b7f0`); staging path `0x1502f90`; `std::fs::write` `0x5ca5110`; on error `0x15026e0` (`write_bytes_to_file {}, {}: {}`, `0x43caba`) and return; destination parent preparation (`0x5cab560`, `0x5c8e8c0`, `0x16815e0`, `0x1500a60`, `0x5c8f4c0`, `0x1500b90`); move `0x1502da0`. No unlink, unlinkat, remove, rmdir or `0x5ca0ef0` call here or in the move. |
 | staging `0x1502f90..0x1503323` | Base = global `0x64f06c0` (slot `0x64e0918`) + `0x18`. `{}/{}/{}` with `tmp` (`0x465a0e`, length 3) (`0x440e47`); fallback `/tmp/{}` (`0x438859`) over the whole primary path. `0x16929b0` renders `{base}/hyperliquid_data` → `/evm_db_hub_slow` from the same field (`0x44d722`, `0x43dde9`). |
 | move `0x1502da0..0x1502f82` | Metadata of the staged path (slot `0x64e0930` → `0x5c9c810`; `cmp dword [rsp+0x30], 2` = error). On success, exactly three slices — `mv` (`0x465a0c`, length 2), staged, destination — go to renderer `0x15b0450` with flag 0. Options with tag byte 0 at `rsp+0xf8` go to runner slot `0x64e0a20` → `0x1535fd0`. |
+| runner `0x1535fd0..0x153661e` (wait branch only) | `call 0x5c94a80` at `0x15362fa` (std child wait; its FDE `0x5c94a80..0x5c94bb0` calls the `waitpid` import at `0x5c94aee`). On a successful wait, `mov ebx, [rsp+0x24]` at `0x15363b6` takes the raw status; `test ebx, ebx; jne 0x15364f5` at `0x1536403` sends any nonzero status to `Shell::wait_inner failed, cmd: {}` (`0x4345c9`, `lea` at `0x1536511`), which the runner returns. |
+| staging, both preparations failing | Every preparation (`0x1505a50`, `0x15024a0`, both in `0x1502f90`) uses the whole path when `0x16815e0` reports invalid UTF-8 (`cmp dword [rsp+8], 1` at `0x1505add`, `0x15025e2`, `0x15030b8`, `0x15031bb`) and creates with mode `0x1ff`, recursive (`0x1505b04`, `0x150260d`, `0x15030e7`, `0x15031e6`). In `0x1502f90` a second creation error is made at `0x1503211`, dropped at `0x150321c`, the fallback is freed, the first error is dropped at `0x1503239`, and `0x150323b` returns the primary. In `0x1505a50` a creation error takes `jne 0x1505b5a` at `0x1505b25` to `0x1500b90` and returns before the call of `0x15024a0`. |
 
 Interpreted vectors (`emulation` in records.json):
 
@@ -127,9 +131,13 @@ is not the node's. The base is explicit. No rebuilt-object byte comparison is cl
 
 Tests use private temporary trees only.
 
-- [file_publication.rs](../../../src/node115-db/tests/file_publication.rs): 6 tests —
+- [file_publication.rs](../../../src/node115-db/tests/file_publication.rs): 11 tests —
   configured base, failed staged write, unprepared destination, existing regular file,
-  `/tmp/` fallback, name shape.
+  `/tmp/` fallback, name shape; and (review, 2026-12-17) a touch whose parent cannot be
+  created stages nothing and draws no name, a non-UTF-8 parent prepares the whole path,
+  created directories have mode `0o777 & !umask`, both preparations failing return the
+  primary, and a real `mv` refused with ENAMETOOLONG is an error that keeps the staged
+  bytes.
 - [restore_publication.rs](../../../src/node115-db/tests/restore_publication.rs): 5 tests —
   ordered `cp`, `cp`, `mv`, `mv` with exact three-element `mv` arguments, the default
   entry points, interrupted marker move, interrupted height move with the `u64::MAX`
@@ -149,12 +157,19 @@ This builds on [restore height](../RE-009-node115-restore-height/README.md),
 
 ## Results and limitations
 
-- verify.py: 11/11 FDE extents, 121/121 instruction facts and 14/14 data facts. 823
-  one-bit mutations were rejected; 23 were equivalent REX.B encodings on RIP-relative
+- verify.py: 13/13 FDE extents, 137/137 instruction facts and 15/15 data facts. 932
+  one-bit mutations were rejected; 24 were equivalent REX.B encodings on RIP-relative
   operands. 5/5 move vectors, 6/6 marker vectors and 5/5 patch controls matched.
-- Rust: the three suites pass 18/18. The full `node115-db` suite passes in debug and
-  release (117 passed, 0 failed). A legacy-API proof fails 2/2 on `3a59f1671`
-  (`IsADirectory`, `NotFound`) and passes 2/2 with the change.
+  (Before the 2026-12-17 review fixes: 11 extents, 121 + 14 facts, 823 controls.)
+- Rust: the three suites pass 23/23. The full `node115-db` suite passes in debug and
+  release (125 passed, 0 failed; 117 before the review tests and concurrent additions).
+  A legacy-API proof fails 2/2 on `3a59f1671` (`IsADirectory`, `NotFound`) and passes
+  2/2 with the change.
+- Mutation controls ([mutations.py](mutations.py)): the unmodified model passes the three
+  suites, and each of five one-branch mutations of `publish.rs` fails exactly the test
+  for its fact: M3 fallback after two failures (`0x150323b`), M4 UTF-8 filter removed
+  (`0x1505add`), M5 mode `0o700` (`0x1505b04`), M8 nonzero status ignored
+  (`0x1536403`), M9 touch writes before its own parent preparation (`0x1505b25`).
 - Not run: `src/node115-db/rocksdb-checkpoint` and the owned/exact restore probes,
   because `rocksdb =0.21.0` is not in this box's offline registry. The
   [owned restore](../RE-009-node115-owned-evm-restore/README.md) records hold rebuilt
@@ -162,6 +177,12 @@ This builds on [restore height](../RE-009-node115-restore-height/README.md),
   where that crate is available.
 - No progress gate is requested. The restore transaction is not closed: opening and
   validating the restored state remain open.
+
+Review correction (2026-12-17): an evidence review of `b316acff9` showed that the
+shipped suites still passed under these five mutations, so the README presented
+branches as binary-backed that no test pinned. The five tests above, the added runner
+and staging facts and the mutation log in [validation.txt](validation.txt) close that
+gap. The model code itself did not change.
 
 Next question: after `0x44681e0` returns to `0x434bb4f` (mode 1), which open of
 `{home}/EvmState` and which `lt_hashes.json` or marker test admit or reject the

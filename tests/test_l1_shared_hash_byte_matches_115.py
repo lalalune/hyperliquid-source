@@ -6,6 +6,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / 'research/work-items/RE-010-node115-l1-shared-hash-byte-matches'
 
 
@@ -18,7 +21,7 @@ class L1SharedHashByteMatches115(unittest.TestCase):
 
     def test_registry_points_at_these_records(self):
         records = json.loads((PACKET / 'records.json').read_text())['records']
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+        registry = byte_progress.load_registry(ROOT)['windows']
         base = PACKET.relative_to(ROOT).as_posix()
         rows = {w['start']: w for w in registry if w['evidence'] == f'{base}/records.json'}
         self.assertEqual(sorted(rows), [r['start'] for r in records])

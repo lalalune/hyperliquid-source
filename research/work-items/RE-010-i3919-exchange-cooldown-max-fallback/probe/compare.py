@@ -1,4 +1,5 @@
-import sys,struct,subprocess
+import sys,struct,subprocess,hashlib
+from pathlib import Path
 from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_64)
 def norm(code,base):
@@ -17,7 +18,9 @@ def rd(path,s,n):
         t,fl,o,va,pa,fs,ms,al=struct.unpack_from("<IIQQQQQQ",ph,56*i)
         if t==1 and va<=s<va+fs: f.seek(o+s-va); return f.read(n)
 so=sys.argv[1]; T=int(sys.argv[2],16); N=int(sys.argv[3])
-tn=norm(rd("/home/user/hl/artifacts/node/115/hl-node",T,N),T)
+NODE=Path(__file__).resolve().parents[4]/"artifacts/node/115/hl-node"
+assert hashlib.sha256(NODE.read_bytes()).hexdigest()=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "wrong target"
+tn=norm(rd(str(NODE),T,N),T)
 syms=subprocess.run(["nm","-S",so],capture_output=True,text=True).stdout.split("\n")
 data=open(so,"rb").read()
 for l in syms:

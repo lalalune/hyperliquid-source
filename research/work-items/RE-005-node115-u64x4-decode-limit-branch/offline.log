@@ -1,6 +1,6 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --rebuild --block-order --negatives
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --rebuild --block-order --prelink-order --negatives
 self-test: target authenticated; claim check 833e0175 at +20 in both FDEs; unclaim 49833e0074 at 0x5821540+125
 is_some  len=479 raw-equal=448/479 reloc-masked-bytes=32 non-reloc diffs=[20, 22, 23]
 if_let   len=479 raw-equal=442/479 reloc-masked-bytes=32 non-reloc diffs=[125, 128, 129, 192, 195, 196, 255, 258, 259]
@@ -8,6 +8,9 @@ rebuild: both variants reproduce the recorded residuals (neither is byte-identic
 as_optimized                                  len=479 diffs=[20, 22, 23, 95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=False other=[20, 22, 23]
 false_successor_after_true(bb6 after bb11)    len=479 diffs=[95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=True other=[]
 block-order: moving only the entry false-successor block yields 0x5821540 up to direct-call rel32 fields
+after_import_as_built                         len=479 diffs=[20, 22, 23, 95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=False other=[20, 22, 23]
+no_limit_block_after_err(bb6 after bb18)      len=479 diffs=[95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=True other=[]
+prelink-order: in the post-link input, moving only the no-limit block after the Err block yields 0x5821540 up to direct-call rel32 fields
 unclaim_field_is_some        len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
 unclaim_ne_none              len=479 raw-equal=442/479 first4@20=833e0175 non-reloc diffs=[125, 128, 129, 192, 195, 196, 255, 258, 259]
 unclaim_not_matches_none     len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]

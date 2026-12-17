@@ -39,6 +39,19 @@ impl Pool {
         Ok((global, local))
     }
 
+    /// 0x47710e0 returns the 0x320-byte pool by value. Capacity is checked
+    /// first, then the global Arc and registry precede the name formatting.
+    #[inline(never)]
+    pub(crate) fn new(global_permits: usize, per_ip_limit: usize, name: &str) -> Self {
+        Self {
+            global: Arc::new(Semaphore::new(global_permits)),
+            per_ip_semaphores: PerIp::new(
+                Registry::new(per_ip_limit),
+                format!("{name}_ip_semaphore"),
+            ),
+        }
+    }
+
     #[cfg(feature = "tokio-permits")]
     #[inline(never)]
     pub(crate) fn try_acquire_owned(&self, ip: &IpAddr) -> Result<Pair, TryAcquireError> {
@@ -56,6 +69,45 @@ use parking_lot::Mutex;
 use std::sync::Mutex;
 #[cfg(feature = "tokio-permits")]
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError};
+
+// The comparison crate supplies the 608-byte layout behind 0x1548bb0.
+#[cfg(node115_observer_layout)]
+use super::observer::Observer;
+#[cfg(not(node115_observer_layout))]
+use observer::Observer;
+
+/// Parameters for the shared observer constructor at 0x1548bb0 (mode zero)
+/// and the two fields each caller sets afterwards: the optional secondary
+/// threshold at +0 and the flag at +0x25c.
+#[cfg(not(node115_observer_layout))]
+mod observer {
+    #[derive(Clone, Debug, PartialEq)]
+    pub(crate) struct Observer {
+        pub(crate) name: String,
+        pub(crate) threshold: f64,
+        pub(crate) secondary: Option<f64>,
+        pub(crate) alert: bool,
+    }
+
+    impl Observer {
+        pub(crate) fn create(threshold: f64, name: &str) -> Self {
+            Self {
+                name: name.to_owned(),
+                threshold,
+                secondary: None,
+                alert: false,
+            }
+        }
+    }
+
+    impl Observer {
+        pub(crate) fn with_alert(mut self, alert: f64) -> Self {
+            self.secondary = Some(alert);
+            self.alert = true;
+            self
+        }
+    }
+}
 
 pub const IP_SEMAPHORE_STATS_INTERVAL_SECS: f64 = 60.0;
 pub const IP_SEMAPHORE_WARN_UTILIZATION: f64 = 0.8;
@@ -79,22 +131,8 @@ pub struct IpSemaphorePermit {
 }
 
 impl IpSemaphore {
-    pub fn new(name: impl Into<String>, global_permits: usize, per_ip_limit: usize) -> Self {
-        let name = format!("{}_ip_semaphore", name.into());
-        Self(Arc::new(Pool {
-            global: Arc::new(Semaphore::new(global_permits)),
-            per_ip_semaphores: PerIp {
-                state: Mutex::new(Registry::new(per_ip_limit)),
-                lock: LockSite(LockId::new(name.clone())),
-                name,
-                #[cfg(feature = "tokio-permits")]
-                sample_timing: true,
-            },
-        }))
-    }
-
-    pub fn metric_name(&self) -> &str {
-        &self.0.per_ip_semaphores.name
+    pub fn new(name: &str, global_permits: usize, per_ip_limit: usize) -> Self {
+        Self(Arc::new(Pool::new(global_permits, per_ip_limit, name)))
     }
 
     pub fn try_acquire(&self, ip: IpAddr) -> Result<IpSemaphorePermit, SemaphoreError> {
@@ -132,17 +170,89 @@ impl IpSemaphore {
     }
 }
 
+/// The profiled registry mutex at pool +8. Its name survives only in the
+/// lock identity and the compute-observer closure; 0x47710e0 stores no copy.
 #[derive(Debug)]
 #[repr(C)]
 struct PerIp {
     state: Mutex<Registry>,
     lock: LockSite,
-    name: String,
-    #[cfg(feature = "tokio-permits")]
-    sample_timing: bool,
+    profile: Profile,
 }
 
+type Compute = Box<dyn Fn(String) -> Observer + Send + Sync>;
+type Computes = std::collections::HashMap<
+    String,
+    Observer,
+    std::hash::BuildHasherDefault<std::hash::DefaultHasher>,
+>;
+
+/// Pool +0x78. The timed attempt reaches `enabled` as +0x2a0 of this field.
+#[repr(C)]
+struct Profile {
+    // Vtable 0x6496578: 24-byte capture, call_once shim 0x476fee0 and a
+    // shared call/call_mut body 0x4771660.
+    compute: Compute,
+    acquire: Mutex<Observer>,
+    // 0x64965a8 is an empty table with a zero-sized hasher; the hasher type
+    // itself is not established by the constructor.
+    computes: Mutex<Computes>,
+    enabled: bool,
+}
+
+impl Profile {
+    #[track_caller]
+    fn new(acquire: Observer, compute: Compute) -> Self {
+        Self {
+            compute,
+            acquire: Mutex::new(acquire),
+            computes: Mutex::new(Computes::default()),
+            enabled: true,
+        }
+    }
+}
+
+impl std::fmt::Debug for Profile {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("Profile")
+            .field("enabled", &self.enabled)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Observer threshold passed in xmm0 at 0x47712df and 0x47716af.
+const PROFILE_THRESHOLD: f64 = 1.0;
+const ACQUIRE_ALERT: f64 = 0.8;
+const COMPUTE_ALERT: f64 = 0.5;
+
 impl PerIp {
+    #[track_caller]
+    fn new(registry: Registry, name: impl Into<String>) -> Self {
+        let name = name.into();
+        // The acquire observer is an argument temporary held across the
+        // closure allocation; its formatted name is freed after both moves.
+        Self {
+            state: Mutex::new(registry),
+            lock: LockSite::new(name.clone()),
+            profile: Profile::new(
+                Observer::create(
+                    PROFILE_THRESHOLD,
+                    &format!("profiled_mutex/{name}/acquire_all"),
+                )
+                .with_alert(ACQUIRE_ALERT),
+                Box::new(move |action: String| {
+                    let name = format!("profiled_mutex/{name}/compute/{action}");
+                    Observer::create(PROFILE_THRESHOLD, &name).with_alert(COMPUTE_ALERT)
+                }),
+            ),
+        }
+    }
+
+    #[cfg(test)]
+    fn compute_observer(&self, action: &str) -> Observer {
+        (self.profile.compute)(action.to_owned())
+    }
+
     #[cfg(feature = "tokio-permits")]
     fn lock_registry(&self) -> parking_lot::MutexGuard<'_, Registry> {
         self.state.lock()
@@ -195,7 +305,7 @@ impl PerIp {
 
     #[cfg(feature = "tokio-permits")]
     fn finish_sample(&self, allow: bool, draw: impl FnOnce(std::num::NonZeroUsize) -> bool) {
-        if allow && self.sample_timing {
+        if allow && self.profile.enabled {
             // At 0x4784c35 the RNG advances even though the return is ignored.
             let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
         }
@@ -340,6 +450,11 @@ pub(crate) struct Request<'a> {
 }
 
 impl LockSite {
+    #[track_caller]
+    fn new(name: String) -> Self {
+        Self(LockId::new(name))
+    }
+
     #[inline(never)]
     #[track_caller]
     pub(crate) fn run(

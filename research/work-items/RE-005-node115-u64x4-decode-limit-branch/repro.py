@@ -206,6 +206,69 @@ def block_order(data):
     print('block-order: moving only the entry false-successor block yields 0x5821540 up to direct-call rel32 fields')
 
 
+def move_false_successor_after_err(ir, sym):
+    start = ir.index('define internal fastcc void @"' + sym)
+    end = ir.index('\n}\n', start) + 3
+    head, rest = ir[start:end].split('\n', 1)
+    blocks = rest[:-3].split('\n\n')
+    names = [b.split(':', 1)[0].strip() for b in blocks]
+    term = blocks[0].rstrip().split('\n')[-1].strip()
+    _, true_bb, false_bb = term.split('label %')
+    true_bb, false_bb = true_bb.rstrip(', '), false_bb.strip()
+    moved = blocks.pop(names.index(false_bb))
+    names.remove(false_bb)
+    err = [i for i in range(names.index(true_bb), len(blocks)) if 'store i8 2, ptr' in blocks[i]][0]
+    blocks.insert(err + 1, moved)
+    return ir[:start] + head + '\n' + '\n\n'.join(blocks) + '\n}\n' + ir[end:], false_bb, names[err]
+
+
+def prelink_order(data):
+    """Replay the ThinLTO post-link pipeline (opt thinlto<O3> + llc) on the rebuild's after-import bitcode,
+    as-is and with only the entry false-successor (no-limit) block moved after the LimitExceeded Err block."""
+    lib = fork_lib_source() + '\n' + (HERE / 'array_decode.rs').read_text()
+    target = target_bytes(data, 0x5821540, 479)
+    with tempfile.TemporaryDirectory(prefix='u64x4-pl-') as td:
+        td = Path(td)
+        (td / 'bincode_fork.rs').write_text(lib)
+        shutil.copy(HERE / 'signature_caller.rs', td / 'sig.rs')
+        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib', '--crate-name=bincode_fork',
+                        *common, '-C', 'embed-bitcode=yes', '-o', str(td / 'libbincode_fork.rlib'),
+                        str(td / 'bincode_fork.rs')], check=True, capture_output=True)
+        (td / 'out').mkdir()
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, '-C', 'lto=thin',
+                        '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
+                        'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
+                        str(td / 'sig.rs')], check=True, capture_output=True)
+        bc = [p for p in (td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc')][0]
+        subprocess.run([llvm_tool('opt'), '-passes=instnamer', '-S', str(bc), '-o', str(td / 'named.ll')],
+                       check=True, capture_output=True)
+        ir = (td / 'named.ll').read_text()
+        sym = [l for l in ir.splitlines() if l.startswith('define internal fastcc void @"') and SYM in l][0]
+        sym = sym.split('@"', 1)[1].split('"', 1)[0]
+        results = {}
+        for label, text in (('after_import_as_built', ir), ('no_limit_block_after_err', None)):
+            if text is None:
+                text, fb, eb = move_false_successor_after_err(ir, sym)
+                label += '(%s after %s)' % (fb, eb)
+            (td / 'in.ll').write_text(text)
+            subprocess.run([llvm_tool('opt'), '-passes=thinlto<O3>', str(td / 'in.ll'), '-o', str(td / 'in.bc')],
+                           check=True, capture_output=True)
+            subprocess.run([llvm_tool('llc'), '-O3', '-relocation-model=pic', '-filetype=obj', str(td / 'in.bc'),
+                            '-o', str(td / 'in.o')], check=True, capture_output=True)
+            name, body, masked = object_function((td / 'in.o').read_bytes(), SYM)
+            n = min(len(body), len(target))
+            diffs = [i for i in range(n) if body[i] != target[i] and i not in masked]
+            calls = [i for i in range(n - 4) if body[i] == 0xe8 and target[i] == 0xe8]
+            in_call = [i for i in diffs if any(c < i < c + 5 for c in calls)]
+            other = [i for i in diffs if i not in in_call]
+            print('%-45s len=%d diffs=%s call-rel32-only=%s other=%s' % (label, len(body), diffs, bool(diffs) and not other, other))
+            results[label.split('(')[0]] = (len(body), other)
+    if results['after_import_as_built'] != (479, [20, 22, 23]) or results['no_limit_block_after_err'] != (479, []):
+        raise SystemExit('unexpected prelink-order result')
+    print('prelink-order: in the post-link input, moving only the no-limit block after the Err block yields 0x5821540 up to direct-call rel32 fields')
+
+
 UNCLAIM_IF = 'if self.config.limit().is_some() ' + chr(123)
 LB, RB = chr(123), chr(125)
 CLAIM_IF = 'if let Some(limit) = self.config.limit() ' + LB
@@ -281,12 +344,15 @@ def main():
     ap.add_argument('--rebuild', action='store_true')
     ap.add_argument('--block-order', action='store_true')
     ap.add_argument('--negatives', action='store_true')
+    ap.add_argument('--prelink-order', action='store_true')
     a = ap.parse_args()
     data = self_test()
     if a.rebuild:
         rebuild(data)
     if a.block_order:
         block_order(data)
+    if a.prelink_order:
+        prelink_order(data)
     if a.negatives:
         negatives(data)
 
