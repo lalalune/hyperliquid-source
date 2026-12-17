@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from object_teardown_56f50_115 import teardown
+from object_teardown_56f50_115 import teardown as run_teardown
 
 
 def _empty():
@@ -40,7 +40,7 @@ def _record():
 
 
 def test_null_object_only_calls_member_and_returns_plainly():
-    ops = teardown(_empty())
+    ops = run_teardown(_empty())
     assert ops == [("member_call", "obj+0xb0", 0x5D35C30),
                    ("plain_return",)], ops
 
@@ -48,7 +48,7 @@ def test_null_object_only_calls_member_and_returns_plainly():
 def test_entry_pointer_calls_then_frees_0x10_first():
     obj = _empty()
     obj["ptr_1f0"] = "p"
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ops[0] == ("member_call", "obj+0x1f0", 0x5F3C850)
     assert ops[1] == ("free", "obj+0x1f0", 0x10)
 
@@ -57,7 +57,7 @@ def test_flags_cleared_only_when_nonzero():
     obj = _empty()
     obj["flag_148"] = True
     obj["flag_c8"] = True
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("clear_flag", "obj+0x148") in ops
     assert ("clear_flag", "obj+0xc8") in ops
     assert ops.count(("clear_flag", "obj+0x148")) == 1
@@ -66,7 +66,7 @@ def test_flags_cleared_only_when_nonzero():
 def test_reset_buffer_resets_before_freeing():
     obj = _empty()
     obj["buf_198"] = {"begin": True, "end_differs": True, "size": 0x40}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ops[0] == ("reset_end", "obj+0x198")
     assert ops[1] == ("free_buffer", "obj+0x198", 0x40)
 
@@ -74,7 +74,7 @@ def test_reset_buffer_resets_before_freeing():
 def test_reset_buffer_without_end_difference_skips_reset():
     obj = _empty()
     obj["buf_118"] = {"begin": True, "end_differs": False, "size": 0x10}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("reset_end", "obj+0x118") not in ops
     assert ("free_buffer", "obj+0x118", 0x10) in ops
 
@@ -90,7 +90,7 @@ def test_record_order_is_elem_then_reverse_count_then_strvec():
     rec["buf_50"] = {"begin": True, "end_differs": False, "size": 0x20}
     obj["records"] = [rec]
     obj["record_array"] = {"begin": True, "size": 0x218}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ops[0] == ("member_call", "record0+0x210", 0x5D8D820)
     assert ops[1] == ("free", "record0+0x210", 0x290)
     # Count strings dispose in reverse: "b" (heap) before "a" (short).
@@ -110,7 +110,7 @@ def test_empty_record_strvec_skips_end_reset():
     rec = _record()
     rec["strvec_buf"] = {"begin": True, "size": 0x30}
     obj["records"] = [rec]
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("reset_end", "record0+0x200") not in ops
     assert ("free_buffer", "record0+0x1f8", 0x30) in ops
 
@@ -119,7 +119,7 @@ def test_strvec_68_short_and_heap_and_buffer_free():
     obj = _empty()
     obj["strvec_68"] = [("a", None), ("b", 0x08)]
     obj["buf_68"] = {"begin": True, "size": 0x50}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("dispose_string", "obj+0x68[0]", "short") in ops
     assert ("dispose_string", "obj+0x68[1]", "sized", 0x09) in ops
     assert ("free_buffer", "obj+0x68", 0x50) in ops
@@ -129,7 +129,7 @@ def test_elems_38_member_call_then_string_then_buffer():
     obj = _empty()
     obj["elems_38"] = [(None, ("t", None)), ("m", ("u", 0x04))]
     obj["buf_38"] = {"begin": True, "size": 0x80}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("member_call", "obj+0x38[1]+0x38", 0x5D350C0) in ops
     assert ops.count(("member_call", "obj+0x38[0]+0x38", 0x5D350C0)) == 0
     assert ("dispose_string", "obj+0x38[1]", "sized", 0x05) in ops
@@ -140,7 +140,7 @@ def test_elems_08_two_strings_in_order_and_tail_exit():
     obj = _empty()
     obj["elems_08"] = [(("u", None), ("v", 0x04))]
     obj["buf_08"] = {"begin": True, "size": 0x40}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     tail = ops.index(("tail_free_buffer", "obj+0x08", 0x40))
     assert ops[tail - 2] == ("dispose_string", "obj+0x08[0]+0x20", "short")
     assert ops[tail - 1] == ("dispose_string", "obj+0x08[0]+0x00", "sized", 0x05)
@@ -153,7 +153,7 @@ def test_capacities_and_buffer_sizes_read_at_qword_width():
     obj["buf_68"] = {"begin": True, "size": (1 << 64) + 0x50}
     obj["buf_50"] = {"begin": False, "size": True}  # unread
     obj["buf_08"] = {"begin": True, "size": (1 << 64) + 0x40}
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ("dispose_string", "obj+0x68[0]", "sized", 8) in ops
     assert ("dispose_string", "obj+0x68[1]", "sized", 0) in ops
     assert ("free_buffer", "obj+0x68", 0x50) in ops
@@ -181,7 +181,7 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
         obj = _empty()
         mutate(obj)
         try:
-            teardown(obj)
+            run_teardown(obj)
         except ValueError:
             return
         raise AssertionError("accepted malformed shape: %r" % (obj,))
@@ -200,7 +200,7 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
         buf_198={"begin": False, "end_differs": "yes", "size": 0}))
     # Plain dicts with plain-str keys and every read member present.
     try:
-        teardown(DictSub(_empty()))
+        run_teardown(DictSub(_empty()))
         raise AssertionError("accepted dict-subclass object")
     except ValueError:
         pass
@@ -242,7 +242,7 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     obj["ptr_1f0"] = object()
     obj["records"] = [dict(_record(), extra=1,
                            strvec_buf={"begin": False})]
-    ops = teardown(obj)
+    ops = run_teardown(obj)
     assert ops[0] == ("member_call", "obj+0x1f0", 0x5F3C850)
     assert ("dispose_string", "obj+0x68[0]", "short") in ops
     assert ops[-1] == ("plain_return",)
