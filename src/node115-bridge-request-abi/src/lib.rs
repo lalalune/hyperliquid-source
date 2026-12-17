@@ -189,3 +189,29 @@ pub use stake::{WithdrawalHistory, WithdrawalStakes};
 
 mod tracker;
 pub use tracker::{TrackResult, WithdrawalGroup, WithdrawalTracker};
+
+mod pair;
+pub use pair::{nested_position, outer_position, NativeWithdrawalKey, NestedRing, OuterRing};
+
+impl From<WithdrawalKey> for NativeWithdrawalKey {
+    fn from(key: WithdrawalKey) -> Self {
+        Self {
+            word: key.word,
+            address: key.address,
+        }
+    }
+}
+
+impl WithdrawalKeys {
+    /// Ring/ring branch of the wrapper's paired membership test.
+    /// Resolve the nested ring by logical outer index only after a hit.
+    pub fn ring_positions<'a>(
+        &self,
+        outer: &OuterRing,
+        nested: impl FnOnce(usize) -> &'a NestedRing,
+    ) -> Option<(usize, usize)> {
+        let i = outer_position(outer, &self.outer.into()).ok()?;
+        let j = nested_position(nested(i), &self.nested.into()).ok()?;
+        Some((i, j))
+    }
+}
