@@ -83,5 +83,14 @@ class SecondCopies(Packet):
                 self.assertIn('called_from', w)
 
 
+class ThirdCopies(Packet):
+    batch, own = 12, (7, 37354)
+
+    def test_library_rows_are_called_from_a_credited_reader(self):
+        for w in self.doc['windows']:
+            if w['dependency']:
+                self.assertIn('called_from', w)
+
+
 if __name__ == '__main__':
     unittest.main()

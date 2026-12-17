@@ -61,6 +61,14 @@ class TempString:
         return "temp+0x10"
 
 
+def _is_null_field(value):
+    # The +0x548 slot is a qword pointer: a plain integer 0 (or
+    # 2**64 wrapping to it) is the null that returns at once,
+    # exactly like None. Opaque tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _delete_size(temp):
     if temp.pointer == temp.slot_address:
         return None
@@ -92,7 +100,7 @@ def stats_emit(obj, produce, emit, events):
     if obj is None:
         raise ValueError("null object pointer")
     field = obj["ptr_0x548"]
-    if field is None:
+    if _is_null_field(field):
         events.append("early-return: +0x548 slot null")
         return "returned"
     temp = produce("temp-slot", field)

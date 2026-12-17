@@ -1,0 +1,27 @@
+ 5a3017e:	0f 84 6c 03 00 00    	je     5a304f0
+ 5a30252:	0f 85 98 02 00 00    	jne    5a304f0
+ 5a30286:	48 8b 68 08          	mov    rbp,QWORD PTR [rax+0x8]
+ 5a30319:	48 8d 5d 40          	lea    rbx,[rbp+0x40]
+ 5a3031d:	48 83 7d 40 00       	cmp    QWORD PTR [rbp+0x40],0x0
+ 5a30327:	0f 84 82 00 00 00    	je     5a303af
+ 5a30360:	48 8d 05 00 39 a1 fa 	lea    rax,[rip+0xfffffffffaa13900]        # 443c67
+ 5a30393:	48 8d 0d 7e 08 a8 00 	lea    rcx,[rip+0xa8087e]        # 64b0c18
+ 5a303a4:	ff 15 6e 07 ab 00    	call   QWORD PTR [rip+0xab076e]        # 64e0b18
+ 5a303af:	66 0f 2e 55 18       	ucomisd xmm2,QWORD PTR [rbp+0x18]
+ 5a303b4:	0f 86 96 00 00 00    	jbe    5a30450
+ 5a303ba:	48 83 3b 00          	cmp    QWORD PTR [rbx],0x0
+ 5a303be:	0f 84 82 00 00 00    	je     5a30446
+ 5a303f7:	48 8d 05 69 38 a1 fa 	lea    rax,[rip+0xfffffffffaa13869]        # 443c67
+ 5a3042a:	48 8d 0d e7 07 a8 00 	lea    rcx,[rip+0xa807e7]        # 64b0c18
+ 5a3043b:	ff 15 d7 06 ab 00    	call   QWORD PTR [rip+0xab06d7]        # 64e0b18
+ 5a30446:	80 7d 20 00          	cmp    BYTE PTR [rbp+0x20],0x0
+ 5a3044a:	0f 84 3b 01 00 00    	je     5a3058b
+ 5a3047d:	ff 15 3d 0b ab 00    	call   QWORD PTR [rip+0xab0b3d]        # 64e0fc0
+ 5a304f0:	48 8b 4c 24 18       	mov    rcx,QWORD PTR [rsp+0x18]
+ 5a3054f:	48 8d 5d 40          	lea    rbx,[rbp+0x40]
+ 5a30553:	48 83 7d 40 00       	cmp    QWORD PTR [rbp+0x40],0x0
+ 5a3055d:	0f 85 ca fd ff ff    	jne    5a3032d
+ 5a30563:	e9 47 fe ff ff       	jmp    5a303af
+ 443c67 28 4c617374 206c6f61 64206f66 204669 (Last load of Fi
+ 443c77 6c 654d6f64 54696d65 54726163 6b6572 leModTimeTracker
+ 443c87 20 6661696c 65643a20 c000             failed: ..

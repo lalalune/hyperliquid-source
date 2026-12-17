@@ -14,8 +14,19 @@ def comparable_export(path):
     raw = path.read_bytes()
     if path.name == 'MANIFEST.sha256':
         rows = []
+        seen = set()
         for line in raw.decode().splitlines():
-            digest, name = line.split('  ', 1)
+            parts = line.split('  ', 1)
+            if len(parts) != 2 or not parts[0] or not parts[1]:
+                raise ValueError('export manifest entry is malformed: ' + line)
+            digest, name = parts
+            # One entry per file: a repeated name would duplicate its
+            # row in the comparable digest, so two manifests listing
+            # the same authenticated file once vs twice would compare
+            # as different evidence for the same export.
+            if name in seen:
+                raise ValueError('export manifest entry is duplicated: ' + name)
+            seen.add(name)
             target = (path.parent / name).resolve()
             if not target.is_relative_to(path.parent.resolve()):
                 raise ValueError('export manifest entry escapes its directory: ' + name)

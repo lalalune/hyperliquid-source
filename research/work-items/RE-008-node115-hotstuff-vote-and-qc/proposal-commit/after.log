@@ -1,0 +1,83 @@
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+38c9986f73aecfa88bdf3beae9d290178ca07adc32050c2f8999cd62a0f8f545  src/node115-consensus/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  src/node115-consensus/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test commit_batches proposal_commit
+
+running 2 tests
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... ok
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+exit 0
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+38c9986f73aecfa88bdf3beae9d290178ca07adc32050c2f8999cd62a0f8f545  src/node115-consensus/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  src/node115-consensus/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test commit_batches --test vote_certificate --test commit_requests --test highest_qc
+
+running 6 tests
+test only_higher_summary_redirects_commit ... ok
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... ok
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... ok
+test retry_ignores_certified_and_boundary_payloads ... ok
+test commit_reads_retained_certificate_after_conflict ... ok
+test first_unavailable_block_stops_the_walk ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+test boundary_requires_exact_round_even_for_zero_parent ... ok
+test zero_certified_key_bypasses_even_a_stored_chain ... ok
+test both_initial_misses_share_the_vote_request_book ... ok
+test missing_ancestor_aborts_the_entire_staged_commit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 3 tests
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test proposal_receipt_processes_only_the_selected_qc_before_storage ... ok
+test adjacent_round_comparison_saturates ... ok
+test adjacent_qc_drives_both_membership_and_routing ... ok
+test proposal_receipt_records_an_older_parent_without_replacing_the_local_qc ... ok
+test proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update ... ok
+test timeout_round_is_independent_of_parent_hash_and_stake_source ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+38c9986f73aecfa88bdf3beae9d290178ca07adc32050c2f8999cd62a0f8f545  src/node115-consensus/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  src/node115-consensus/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --release --test commit_batches proposal_commit
+
+running 2 tests
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... ok
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+exit 0

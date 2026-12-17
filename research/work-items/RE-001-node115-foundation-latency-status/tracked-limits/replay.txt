@@ -1,0 +1,26 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x5a30130	0x5a305da	1194	.text	0xfc326c	0xca6ed8		116668
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+binary: rustc
+commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+commit-date: 2026-07-14
+host: x86_64-unknown-linux-gnu
+release: 1.97.1
+LLVM version: 22.1.6
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock
+d1324a19c8f21fa50265558b3533e2ec39ea32d1a7222a6d8bc801402fdea423  src/node115-base/src/guards/latency.rs
+113dd3f324c96e24f5564f058cf684d9ac20bb6eea6efcf04f023a726e494286  src/node115-base/tests/file_mod_time.rs
+{"windows": 1, "bytes": 1194, "relocation_fields": 21}
+test_changed_source_operands_and_exception_data_are_rejected (tests.test_node115_foundation_latency_status.LatencyStatus.test_changed_source_operands_and_exception_data_are_rejected) ... ok
+test_every_changed_code_byte_is_rejected (tests.test_node115_foundation_latency_status.LatencyStatus.test_every_changed_code_byte_is_rejected) ... ok
+test_every_moved_operand_is_rejected (tests.test_node115_foundation_latency_status.LatencyStatus.test_every_moved_operand_is_rejected) ... ok
+test_registry_row_uses_the_packet (tests.test_node115_foundation_latency_status.LatencyStatus.test_registry_row_uses_the_packet) ... ok
+test_replay_reproduces_the_packet (tests.test_node115_foundation_latency_status.LatencyStatus.test_replay_reproduces_the_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.649s
+
+OK

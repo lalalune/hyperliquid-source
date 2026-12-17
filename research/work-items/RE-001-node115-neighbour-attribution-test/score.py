@@ -13,7 +13,7 @@ Without options, recompute both and compare with records.json and README.md.
 --write COMMIT freezes reviewed-later.tsv from that commit and rewrites records.json.
 The target is read as data and never run.
 """
-import collections, json, subprocess, sys
+import collections, hashlib, json, lzma, subprocess, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -21,7 +21,10 @@ ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-fde-component-ownership'))
 import ownership as own  # noqa: E402
 
-LEDGER = ROOT / 'research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv'
+# Same snapshot as the held-out reviews. Using the current residuals
+# would discard most of the functions whose ownership was later resolved.
+LEDGER = PACKET / 'neighbours.tsv.lzma'
+PREDICTIONS_SHA256 = '068da79d17593cee321abed43dec0982cbfe6b837c6c4db4b9a9c4bcb02ea5e2'
 LATER = PACKET / 'reviewed-later.tsv'
 DEP = 'dependency'
 
@@ -29,10 +32,13 @@ DEP = 'dependency'
 def predictions():
     """{function: component, 'dependency' or 'mixed'} from the committed ledger."""
     result = {}
-    for line in LEDGER.read_text().splitlines()[1:]:
-        fields = line.split('\t')
-        kind, _, name = fields[5].partition(':')
-        result[int(fields[0], 16)] = 'mixed' if not kind else DEP if kind == DEP else name
+    snapshot = lzma.decompress(LEDGER.read_bytes(), format=lzma.FORMAT_ALONE)
+    if hashlib.sha256(snapshot).hexdigest() != PREDICTIONS_SHA256:
+        raise ValueError('wrong historical ledger projection')
+    for line in snapshot.decode().splitlines()[1:]:
+        address, owner = line.split('\t')
+        kind, _, name = owner.partition(':')
+        result[int(address, 16)] = 'mixed' if not kind else DEP if kind == DEP else name
     return result
 
 

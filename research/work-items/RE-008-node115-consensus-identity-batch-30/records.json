@@ -1,0 +1,571 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "-Ldependency=out",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "--crate-type=rlib",
+    "--crate-name=extcrate",
+    "extcrate.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "-Ldependency=out",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "--extern=extcrate=out/libextcrate.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "extcrate.rs": "3d76581a77dd1a6b3840144244245895769a97720af027ac5b0664ee6cb3e1d9",
+  "main.rs": "551a6f530a70d6fb914f33dc045f86a44919f316cc37f787a101a0f10fa84755"
+ },
+ "got": {
+  "0x64e0990": "0x1629690",
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab",
+  "0x64e4f98": "0x5a8d7c0",
+  "0x64e4fa0": "0x5a8b3e0"
+ },
+ "imports": {
+  "0x64dfb50": "memcmp"
+ },
+ "control": {
+  "edit": [
+   "main.rs",
+   "pub fn trigger_dedup_32(v: &mut Vec<Rec32>) {\n    v.dedup_by(|later, kept| {\n        if later.key == kept.key {\n            std::mem::swap(later, kept);",
+   "pub fn trigger_dedup_32(v: &mut Vec<Rec32>) {\n    v.dedup_by(|later, kept| {\n        if later.key == kept.key {"
+  ],
+  "mutated_size": 226,
+  "target_size": 312
+ },
+ "records": [
+  {
+   "start": 81787760,
+   "end": 81787957,
+   "role": "BTreeSet<[u8; 20]>::contains (20-byte validator/address set lookup)",
+   "symbol": "contains_4dffb70",
+   "source_body_sha256": "873656c3889096ea092a7cc46073c658e318031b41a15a78d096331d1a1d473a",
+   "target_body_sha256": "cf8481759b0eaee4ecb9d020c572c84d67b70297896330256b65add51b781544",
+   "prediction_sha256": "cf8481759b0eaee4ecb9d020c572c84d67b70297896330256b65add51b781544",
+   "comparison": {
+    "bytes": 197,
+    "raw_equal_bytes": 193,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 193,
+    "equal_non_relocation_bytes": 193,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     37,
+     38,
+     39,
+     40
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 37,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "memcmp",
+     "destination": 105773904
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  },
+  {
+   "start": 94839536,
+   "end": 94839638,
+   "role": "Stack-init + 5-pointer call wrapper (consensus server helper)",
+   "symbol": "call_5a722f0",
+   "source_body_sha256": "3e80b29f0bae148444a48c4ebe7d0ddf50d7f02b0784ea754c6405c5c580c9c2",
+   "target_body_sha256": "074771f3a83db1ec44b2d199db29ed86f92181397dc97acec510d27dd0da5d52",
+   "prediction_sha256": "074771f3a83db1ec44b2d199db29ed86f92181397dc97acec510d27dd0da5d52",
+   "comparison": {
+    "bytes": 102,
+    "raw_equal_bytes": 95,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 94,
+    "equal_non_relocation_bytes": 94,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     25,
+     26,
+     27,
+     88,
+     89,
+     90,
+     91
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 25,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 88,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "ext_init_12",
+     "destination": 105777552
+    },
+    {
+     "role": "Sub1083run",
+     "destination": 81666384
+    }
+   ],
+   "source_offset": 197,
+   "build": "out"
+  },
+  {
+   "start": 94663504,
+   "end": 94663601,
+   "role": "2-level coroutine drop (+0xf70/+0xf6a/+0xf69 flag reset)",
+   "symbol": "drop_5a47350",
+   "source_body_sha256": "e6c2e597fe2ebc0103ce285173913ae65f0ce275c50f6e8d2ecd3172c9b84072",
+   "target_body_sha256": "8dac1562f8a413e80f07e690017d6e9be26d516368f77133375917415c773843",
+   "prediction_sha256": "8dac1562f8a413e80f07e690017d6e9be26d516368f77133375917415c773843",
+   "comparison": {
+    "bytes": 97,
+    "raw_equal_bytes": 86,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 81,
+    "equal_non_relocation_bytes": 81,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     54,
+     55,
+     69,
+     70,
+     71,
+     72,
+     93,
+     94,
+     95
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 42,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 54,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 69,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "drop_5a55a90",
+     "destination": 94722704
+    },
+    {
+     "role": "drop_5a55a90",
+     "destination": 94722704
+    },
+    {
+     "role": "drop_5a3ef40",
+     "destination": 94629696
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "source_offset": 299,
+   "build": "out"
+  },
+  {
+   "start": 94610112,
+   "end": 94610270,
+   "role": "Coroutine drop (+0xcfc: +0x150, +0x80, String@+0x118)",
+   "symbol": "drop_5a3a2c0",
+   "source_body_sha256": "4e70560ff29adbe871c0fc62203849188d1dd9bd17dd0a8b3f16dd5d68ad6923",
+   "target_body_sha256": "66d87187c352f5d34ca701dda219038cfc69481be5fdb8e44b2ff849fe5bb5da",
+   "prediction_sha256": "66d87187c352f5d34ca701dda219038cfc69481be5fdb8e44b2ff849fe5bb5da",
+   "comparison": {
+    "bytes": 158,
+    "raw_equal_bytes": 135,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 126,
+    "equal_non_relocation_bytes": 126,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     24,
+     25,
+     45,
+     46,
+     47,
+     79,
+     80,
+     81,
+     117,
+     118,
+     119,
+     125,
+     126,
+     127,
+     140,
+     141,
+     142,
+     148,
+     149,
+     150,
+     154,
+     155,
+     156
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 24,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 45,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 79,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 117,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 125,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 140,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 154,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "drop_5a41550",
+     "destination": 94639440
+    },
+    {
+     "role": "drop_5a50650",
+     "destination": 94701136
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "drop_5a505e0",
+     "destination": 94701024
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 396,
+   "build": "out"
+  },
+  {
+   "start": 40714880,
+   "end": 40715126,
+   "role": "insertion_sort_shift_left on (u64, &(i32, u32, u32)) (node115-indirect-triplet-insert)",
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left",
+   "source_body_sha256": "96b785127b56f7b4af1568aa67d397f88564ace441aff825c905cbc1cfc44531",
+   "target_body_sha256": "96b785127b56f7b4af1568aa67d397f88564ace441aff825c905cbc1cfc44531",
+   "prediction_sha256": "96b785127b56f7b4af1568aa67d397f88564ace441aff825c905cbc1cfc44531",
+   "comparison": {
+    "bytes": 246,
+    "raw_equal_bytes": 246,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 246,
+    "equal_non_relocation_bytes": 246,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "source_offset": 554,
+   "build": "out"
+  },
+  {
+   "start": 95597824,
+   "end": 95598047,
+   "role": "Verify two-Arc owner bundle (node115-certificate-caller/owners.rs)",
+   "symbol": "wrap_5b2b500",
+   "source_body_sha256": "0b0e93fa413ccc3c7dba5f5503845a2381d4aef82796c373c170f39110df2f8c",
+   "target_body_sha256": "bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a",
+   "prediction_sha256": "bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a",
+   "comparison": {
+    "bytes": 223,
+    "raw_equal_bytes": 198,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 191,
+    "equal_non_relocation_bytes": 191,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     128,
+     129,
+     130,
+     148,
+     149,
+     150,
+     184,
+     185,
+     186,
+     192,
+     193,
+     194,
+     205,
+     207,
+     208,
+     213,
+     214,
+     215,
+     219,
+     220,
+     221
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 42,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 128,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 192,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 205,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 219,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "verify_4fadcc0",
+     "destination": 83549376
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105795480
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105795488
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105795488
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_in_place",
+     "destination": 95467040
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 800,
+   "build": "out"
+  },
+  {
+   "start": 95606032,
+   "end": 95606344,
+   "role": "Vec<([u8; 20], [u8; 12])>::dedup_by keep-last (node115-adjacent-last)",
+   "symbol": "trigger_dedup_32",
+   "source_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "target_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "prediction_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "comparison": {
+    "bytes": 312,
+    "raw_equal_bytes": 312,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 312,
+    "equal_non_relocation_bytes": 312,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "source_offset": 1023,
+   "build": "out"
+  },
+  {
+   "start": 95605520,
+   "end": 95606030,
+   "role": "Vec<([u8; 20], [u8; 42])>::dedup_by keep-last (62-byte record compaction)",
+   "symbol": "trigger_dedup_62",
+   "source_body_sha256": "a77b492a20c6532f81f6d3899103a9d973f6b6ccd0a904bdb456d495d9b2c70e",
+   "target_body_sha256": "a77b492a20c6532f81f6d3899103a9d973f6b6ccd0a904bdb456d495d9b2c70e",
+   "prediction_sha256": "a77b492a20c6532f81f6d3899103a9d973f6b6ccd0a904bdb456d495d9b2c70e",
+   "comparison": {
+    "bytes": 510,
+    "raw_equal_bytes": 510,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 510,
+    "equal_non_relocation_bytes": 510,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "source_offset": 1335,
+   "build": "out"
+  }
+ ]
+}

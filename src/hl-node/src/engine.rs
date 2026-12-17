@@ -1610,8 +1610,8 @@ impl NodeEngine {
         dispatch_read_precompile(suffix, input, gas_limit, provider)
     }
 
-    /// Install the three node #115 HyperEVM system contract runtime bytecodes
-    /// (`CoreWriter` 544 B, `HypeSystem` 122 B, `WHype` 2,041 B) into live EVM state.
+    /// Install the clean-room HyperEVM system contract runtime bytecodes
+    /// (`CoreWriter`, `HypeSystem`, `WHype`) into live EVM state.
     pub fn install_evm_system_contracts(&mut self) {
         evm::install_system_contracts(&mut self.ledgers.evm);
         self.refresh_state_root();

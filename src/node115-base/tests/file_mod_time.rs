@@ -204,3 +204,40 @@ fn failed_reload_limits_the_whole_report_but_keeps_the_error() {
         assert_eq!(update, format!("{prefix}{body}{expected}"));
     }
 }
+
+#[test]
+fn latency_reports_failed_loads_only_for_fields_read() {
+    use node115_base::guards::{EmaTracker, LatencyFault, LatencyLimits};
+
+    let file = Fixture::new();
+    file.stamp(UNIX_EPOCH + Duration::from_secs(1));
+    let time = from_unix_millis(0).unwrap();
+    let now = from_unix_millis(180_500).unwrap();
+    let high = 0.5_f64.next_up();
+    let stale = Some(LatencyFault::Stale(180.5));
+    for (sample, max, enforce, expected, reads) in [
+        (Some(high), 0.5, true, Some(LatencyFault::High(high)), 2),
+        (Some(high), 0.5, false, stale, 2),
+        (Some(0.5), 0.5, true, stale, 1),
+        (Some(high), f64::NAN, true, stale, 1),
+        (Some(f64::INFINITY), 0.5, true, stale, 1),
+        (None, 0.5, true, Some(LatencyFault::Absent), 0),
+    ] {
+        let limits = LatencyLimits { max, enforce };
+        let mut source = TrackedFile::new(file.0.clone(), limits, 1.).unwrap();
+        let mut tracker = EmaTracker::new(1.);
+        let row = sample.map(|value| {
+            tracker.update(value, time);
+            (&tracker, time)
+        });
+        assert_eq!(source.latency_fault(row, now, |_| unreachable!()), expected);
+        assert!(!source.reload_if_changed(&now, |_| anyhow::bail!("bad limits"), |_| {}));
+        let mut reports = Vec::new();
+        let fault = source.latency_fault(row, now, |args| reports.push(args.to_string()));
+        assert_eq!(fault, expected);
+        assert_eq!(
+            reports,
+            vec!["Last load of FileModTimeTracker failed: bad limits"; reads]
+        );
+    }
+}

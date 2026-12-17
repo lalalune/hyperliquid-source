@@ -1,0 +1,31 @@
+ed06bcf7265d2c355e5710e12d37a2318b367ffd
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5c085c46e92ff96db810063cd6a5c3fc1430ef02d8ebf8bf2e6528c8245256bc  src/bincode-fork/Cargo.lock
+37a5717e44e590c492a4967494aaa7054a05d4a799ee3fb6b09dd0483263b9f0  src/bincode-fork/src/de.rs
+514ac28a3b22628c43bc9df73684c96fc52659ba2a25227a428bd94a868bd4c5  src/bincode-fork/tests/response_wire.rs
++ rustfmt +stable --edition 2024 --check src/bincode-fork/tests/response_wire.rs
++ cargo +stable test -q --locked --offline --manifest-path src/bincode-fork/Cargo.toml --test response_wire -- --test-threads=1 --format pretty
+
+running 5 tests
+test address_refund_and_unmetered_word ... ok
+test client_handoff ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+test status_round_invalid_marker_switches_at_nine_remaining_bytes ... ok
+test status_round_truncation_leaves_partial_payload_unread ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +stable test -q --release --locked --offline --manifest-path src/bincode-fork/Cargo.toml --test response_wire -- --test-threads=1 --format pretty
+
+running 5 tests
+test address_refund_and_unmetered_word ... ok
+test client_handoff ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+test status_round_invalid_marker_switches_at_nine_remaining_bytes ... ok
+test status_round_truncation_leaves_partial_payload_unread ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +stable test -q --locked --offline --manifest-path src/bincode-fork/Cargo.toml
++ awk '/test result:/ {n+=$4; f+=$6; i+=$8} END{print n,"passed", f,"failed",i,"ignored"}' work/re005-round/suite.log
+101 passed 0 failed 0 ignored

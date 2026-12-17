@@ -23,7 +23,10 @@ use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::spot_meta::{SpotMetadata, SpotToken};
-use info_api::router::{HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, check_request_access};
+use info_api::router::{
+    HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
+    INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
+};
 use node115_base::address_text::parse_address20;
 
 use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
@@ -58,6 +61,8 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
+    info_limiter: Mutex<InfoRequestRateLimiter>,
+    started_at: Instant,
     shutdown: Arc<AtomicBool>,
 }
 
@@ -93,6 +98,8 @@ impl LocalHttpServer {
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
@@ -166,6 +173,8 @@ struct Request {
     path: String,
     /// The first `Content-Type`, if there is one.
     content_type: Option<String>,
+    /// Client IP proxy headers (`cf-connecting-ip`, `x-forwarded-for`) for `user_ip.rs`.
+    forwarded_headers: Vec<(String, String)>,
     body: Vec<u8>,
 }
 
@@ -277,6 +286,9 @@ fn read_http_request(
     let mut buf = Vec::with_capacity(1024);
     let header_end = loop {
         if let Some(pos) = find_header_end(&buf) {
+            if pos > MAX_HTTP_HEAD_BYTES {
+                return Err(HttpError::HeadTooLarge);
+            }
             break pos;
         }
         if buf.len() > MAX_HTTP_HEAD_BYTES {
@@ -296,12 +308,18 @@ fn read_http_request(
     let path = parts.next().unwrap_or("").to_string();
 
     let (mut length, mut content_type) = (None, None);
+    let mut forwarded_headers = Vec::new();
     for (name, value) in lines.filter_map(|line| line.split_once(':')) {
         if name.eq_ignore_ascii_case("transfer-encoding") {
             return Err(HttpError::BadRequest("transfer encoding is not supported"));
         }
         if name.eq_ignore_ascii_case("content-type") && content_type.is_none() {
             content_type = Some(value.trim().to_owned());
+        }
+        if name.eq_ignore_ascii_case("cf-connecting-ip")
+            || name.eq_ignore_ascii_case("x-forwarded-for")
+        {
+            forwarded_headers.push((name.trim().to_owned(), value.trim().to_owned()));
         }
         if name.eq_ignore_ascii_case("content-length") {
             let value = value.trim();
@@ -330,7 +348,7 @@ fn read_http_request(
         read_more(stream, &mut buf, deadline, stop)?;
     }
     buf.truncate(body_start + length);
-    Ok(Request { method, path, content_type, body: buf.split_off(body_start) })
+    Ok(Request { method, path, content_type, forwarded_headers, body: buf.split_off(body_start) })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -342,7 +360,7 @@ fn dispatch_request(
     peer_ip: IpAddr,
     state: &ServerState,
 ) -> Result<Response, Rejection> {
-    let Request { method, path, content_type, body } = request;
+    let Request { method, path, content_type, forwarded_headers, body } = request;
     let (method, path) = (method.as_str(), path.as_str());
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
@@ -381,8 +399,30 @@ fn dispatch_request(
                 "{\"error\":\"info server disabled\"}".to_string(),
             ));
         }
+        let t0 = Instant::now();
         let request = info_request::read(content_type.as_deref(), body)?;
-        return Ok(handle_info_request(&request, peer_ip, &state.engine));
+        let user_ip = UserIp::from_headers(
+            peer_ip,
+            forwarded_headers.iter().map(|(k, v)| (k.as_str(), v.as_str())),
+        );
+        let now_ms = state.started_at.elapsed().as_millis() as u64;
+        let elapsed_secs = t0.elapsed().as_secs_f64();
+        if let Err(rej) = state
+            .info_limiter
+            .lock()
+            .expect("info rate limiter lock")
+            .check_and_record(user_ip, request.kind(), now_ms, elapsed_secs)
+        {
+            return Ok((
+                HTTP_STATUS_TOO_MANY_REQUESTS,
+                "Too Many Requests",
+                format!(
+                    r#"{{"error":"rate limit exceeded","metric":"{HANDLE_REQUEST_RATE_LIMITER}","weight":{},"usedWeight":{},"budget":{}}}"#,
+                    rej.weight, rej.used_weight, rej.budget
+                ),
+            ));
+        }
+        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine));
     }
 
     if method == "POST" && (path == "/evm" || path == "/") {
@@ -932,6 +972,8 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -969,5 +1011,70 @@ mod spot_meta_tests {
         std::fs::remove_dir_all(dir).unwrap();
         assert_eq!(status, 200);
         assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+    }
+
+    #[test]
+    fn info_route_enforces_user_ip_and_handle_request_rate_limiter() {
+        let dir = std::env::temp_dir().join(format!("hl-info-rl-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let state = ServerState {
+            engine,
+            serve_info: true,
+            serve_evm_rpc: false,
+            evm_router: MethodRouter::new(),
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::new(60, 60_000)),
+            started_at: Instant::now(),
+            shutdown: Arc::new(AtomicBool::new(false)),
+        };
+        let req = |xff: &str, body: &str| Request {
+            method: "POST".into(),
+            path: INFO_HTTP_PATH.into(),
+            content_type: Some("application/json".into()),
+            forwarded_headers: vec![("X-Forwarded-For".into(), xff.into())],
+            body: body.as_bytes().to_vec(),
+        };
+        let peer = IpAddr::V4(std::net::Ipv4Addr::LOCALHOST);
+        // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
+        let r1 = dispatch_request(&req("198.51.100.10", r#"{"type":"perpDexs"}"#), peer, &state).unwrap();
+        assert_ne!(r1.0, HTTP_STATUS_TOO_MANY_REQUESTS);
+        let r2 = dispatch_request(&req("198.51.100.10", r#"{"type":"perpDexs"}"#), peer, &state).unwrap();
+        assert_eq!(r2.0, HTTP_STATUS_TOO_MANY_REQUESTS);
+        assert!(r2.2.contains(HANDLE_REQUEST_RATE_LIMITER));
+        // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
+        let r3 = dispatch_request(&req("198.51.100.11", r#"{"type":"exchangeStatus"}"#), peer, &state).unwrap();
+        assert_eq!(r3.0, 200);
+        drop(state);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn single_packet_oversized_header_returns_431() {
+        let dir = std::env::temp_dir().join(format!("hl-node-hdr-431-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let cfg = HttpServerConfig {
+            bind_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(engine, cfg).unwrap();
+        let addr = server.local_addr();
+        let mut stream = TcpStream::connect(addr).unwrap();
+        let pad = "A".repeat(MAX_HTTP_HEAD_BYTES + 256);
+        let req = format!("GET /health HTTP/1.1\r\nHost: localhost\r\nX-Pad: {pad}\r\n\r\n");
+        stream.write_all(req.as_bytes()).unwrap();
+        let mut resp = String::new();
+        let _ = stream.read_to_string(&mut resp);
+        assert!(resp.starts_with("HTTP/1.1 431"), "expected 431, got: {resp}");
+        drop(server);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

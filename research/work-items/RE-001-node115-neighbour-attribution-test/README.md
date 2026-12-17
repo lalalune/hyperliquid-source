@@ -75,3 +75,33 @@ review, a missing review and an edited table row. Output is in [offline.log](off
 Both the position and the caller rule fail, so ownership needs evidence inside each function. The best candidates
 are the groups found here: `serde` visitors and serializers can be tied to a type through their field-name and
 struct-name strings. [A first scan](../RE-001-node115-decoder-type-names/README.md) finds 3,756 such functions.
+
+## Replaying the historical comparison
+
+The original hold-out compares predictions made before review with the owners
+recorded at `46c4b31899b562643b20dda29bab88eb33675175`. The residual ledger
+refresh in `8837006943` removed 4,228 of the 4,246 reviewed addresses. Using
+the refreshed ledger stops at `KeyError: 21096384` (`0x141e7c0`). Dropping
+those observations would bias the result toward cases still unresolved.
+
+[neighbours.tsv.lzma](neighbours.tsv.lzma) preserves only the original start
+and prediction columns in their original order, including blank predictions.
+The verifier checks the decompressed digest, so shallow checkouts can repeat
+the original measurement without Git history. The original scores, review
+rows, and current residual ledger remain unchanged. The
+[provenance check](replay.log) also reproduced the review table byte for byte
+from the registry and 39 shards. Five additional rows repeat a dependency
+label at an existing start.
+
+To reproduce the projection in a checkout with history, run from the root
+
+```sh
+old=46c4b31899b562643b20dda29bab88eb33675175
+path=research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv
+git show "$old:$path" | sha256sum
+git show "$old:$path" | cut -f1,6 | sha256sum
+lzma -dc research/work-items/RE-001-node115-neighbour-attribution-test/neighbours.tsv.lzma | sha256sum
+```
+
+The last two digests must agree. This replay measures attribution errors
+in the historical cohort only. It makes no new ownership assignments.

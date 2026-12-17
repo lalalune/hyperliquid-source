@@ -58,6 +58,29 @@ def test_full_path_tags_and_copy():
                       ("build", 2, 0x2002)], events
 
 
+def test_temp_null_qword_spelling_skips_delete():
+    # The temp qword is a pointer slot, so a plain integer null
+    # spelling (0, or 2**64 wrapping to it) is skipped by the
+    # delete check exactly like None, on both gated phases and
+    # on the zero-record assign path.
+    for null_qword in (0, 2 ** 64):
+        hs = Harness({0: Temp(0, 0, 0, null_qword),
+                      1: Temp(0, 0, 0, null_qword),
+                      2: Temp(0, 7, 8, 0xC2)})
+        out, events = map_at_lookup(1, 1, _full_graph(),
+                                    hs.builder, hs.assign, hs.delete)
+        assert hs.deletes == [], hs.deletes
+        assert events == [("build", 0, 0x000B), ("build", 1, 0x1001),
+                          ("build", 2, 0x2002)], events
+        assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
+        hs = Harness({0: Temp(1, 0, 0, null_qword)})
+        out, events = map_at_lookup(1, 1, _full_graph(),
+                                    hs.builder, hs.assign, hs.delete)
+        assert hs.deletes == [], hs.deletes
+        assert len(hs.assigns) == 1
+        assert (out.dword, out.word, out.qword) == (0, 0, 0)
+
+
 def test_phase_a_flag_zero_path():
     h = _full_graph()
     hs = Harness({0: Temp(1, 0, 0, 0xD0), 1: Temp(0), 2: Temp(0)})

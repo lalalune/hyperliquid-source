@@ -1,4 +1,6 @@
-use node115_db::rocks_db::file_inventory::{StorageFile::*, checkpoint_file};
+use node115_db::rocks_db::file_inventory::{
+    StorageFile::*, checkpoint_file, read_only_checkpoint_options,
+};
 #[test]
 fn classifies_checkpoint_filenames_and_preserves_archive_identity() {
     let samples = [
@@ -48,4 +50,66 @@ fn retains_rocksdb_aliases_without_treating_them_as_unique_paths() {
         Some((Wal { archived: true }, 1))
     );
     assert_eq!(checkpoint_file("//000001.sst"), None);
+}
+
+#[test]
+fn options_consume_a_decimal_prefix_after_testing_the_temporary_suffix() {
+    assert_eq!(checkpoint_file("OPTIONS-12.bak"), Some((Options, 12)));
+    assert_eq!(
+        checkpoint_file("OPTIONS-12.bak.dbtmp"),
+        Some((Temporary, 12))
+    );
+    assert_eq!(checkpoint_file("OPTIONS-12.dbtmp.bak"), Some((Options, 12)));
+    assert_eq!(checkpoint_file("OPTIONS-+1"), None);
+    assert_eq!(checkpoint_file("OPTIONS-.dbtmp"), None);
+    assert_eq!(checkpoint_file("OPTIONS-18446744073709551616.bak"), None);
+    assert_eq!(checkpoint_file("MANIFEST-12.bak"), None);
+}
+
+#[test]
+fn read_only_options_probe_only_the_canonical_unsigned_maximum() {
+    let names = [
+        "OPTIONS-9",
+        "OPTIONS-12.bak",
+        "OPTIONS-13.dbtmp",
+        "OPTIONS-000010",
+        "MANIFEST-99",
+    ];
+    let row = read_only_checkpoint_options(names, |name| {
+        assert_eq!(name, "OPTIONS-000012");
+        Ok(0)
+    })
+    .unwrap();
+    assert_eq!(row, Some((12, 0)));
+
+    let names = ["OPTIONS-18446744073709551615", "OPTIONS-7"];
+    let row = read_only_checkpoint_options(names, |name| {
+        assert_eq!(name, "OPTIONS-18446744073709551615");
+        Ok(8192)
+    })
+    .unwrap();
+    assert_eq!(row, Some((u64::MAX, 8192)));
+}
+
+#[test]
+fn read_only_options_skip_zero_and_propagate_the_selected_size_error() {
+    for names in [
+        &[][..],
+        &[
+            "OPTIONS-0",
+            "OPTIONS-8.dbtmp",
+            "OPTIONS-18446744073709551616",
+        ],
+    ] {
+        let row = read_only_checkpoint_options(names.iter().copied(), |_| {
+            panic!("unexpected size probe")
+        });
+        assert_eq!(row.unwrap(), None);
+    }
+    let error = read_only_checkpoint_options(["OPTIONS-000004", "OPTIONS-5"], |name| {
+        assert_eq!(name, "OPTIONS-000005");
+        Err(std::io::Error::from_raw_os_error(2))
+    })
+    .unwrap_err();
+    assert_eq!(error.raw_os_error(), Some(2));
 }

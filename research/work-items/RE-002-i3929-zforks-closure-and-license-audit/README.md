@@ -11,19 +11,19 @@
 2. **Reconstruction & byte-match closure (`RR-02`):** What is the exact per-fork status against live `research/byte-windows/*.json` and `src/`?
    - **1/8** fork has a full independently authored Rust replacement verified against #115 (`bincode-fork` → `src/bincode-fork`; `serialization` `mapped`+`built`+`behavior` approved).
    - **7/8** forks remain formally bounded and open for `RR-02` (each has verified upstream base, permissive license, exact `.rodata`/`.data.rel.ro` patch anchors, and exact unmatched Location-FDE frontier).
-   - Across all 8 forks, **180 / 382** Location-referencing `#115` FDEs (**110,910 / 611,166 B**, including **53 raw-equal**) are already matched in `research/byte-windows/*.json`.
+   - Across all 8 forks, **180 / 382** Location-referencing `#115` FDEs (**118,743 / 611,166 B**, including **53 raw-equal**) are already matched in `research/byte-windows/*.json`.
 
 | Fork (`z_forks/*`) | Upstream Base | Upstream SPDX | Location-FDEs Matched | Matched Bytes | Local Replacement | `RR-02` State |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| `bincode-fork` | `bincode 2.0.0 / 2.0.1` | `MIT` | **83 / 100** (35 raw) | 47,810 / 61,605 B (77.6%) | `src/bincode-fork` (`MIT`, 0 ext) | `reconstructed_and_verified` |
-| `revm-precompile` | `revm-precompile 36.0.0 / 36.0.1` | `MIT` | **19 / 23** (18 raw) | 20,055 / 24,911 B (80.5%) | None (4 `blst` FDEs open) | `bounded_open` |
-| `hyper-fork` | `hyper 0.14.16` | `MIT` | **75 / 247** (0 raw) | 42,877 / 503,606 B (8.5%) | None (`+31` line URL-override patch anchored) | `bounded_open` |
-| `hyper-tls-fork` | `hyper-tls 0.5.0` | `MIT OR Apache-2.0` | **3 / 6** (0 raw) | 168 / 7,276 B (2.3%) | None (`-8` line shift, 3 FDEs open) | `bounded_open` |
-| `reth-chainspec` | `reth v2.3.0 / v2.4.1` | `MIT OR Apache-2.0` | **0 / 1** | 0 / 2,645 B | None (`0x5bccf90..0x5bcd9e5`) | `bounded_open` |
-| `reth-ethereum-forks` | `reth v2.3.0 / v2.4.1` | `MIT OR Apache-2.0` | **0 / 1** | 0 / 1,224 B | None (`0x5bd51a0..0x5bd5668`) | `bounded_open` |
-| `reth-rpc-eth-types` | `reth v2.3.0 / v2.4.1` | `MIT OR Apache-2.0` | **0 / 3** | 0 / 9,598 B | None (3 FDEs, sync `fee_history.rs`) | `bounded_open` |
-| `reth-rpc-server-types` | `reth v2.3.0 / v2.4.1` | `MIT OR Apache-2.0` | **0 / 1** | 0 / 301 B | None (`0x5bda990..0x5bdaabd`) | `bounded_open` |
-| **Total (8/8)** | **8/8 identified** | **8/8 permissive** | **180 / 382** (53 raw) | **110,910 / 611,166 B (18.1%)** | **1/8 reconstructed** | **open (`7/8` remain)** |
+| `bincode-fork` | `bincode` (2.0.0 / 2.0.1) | `MIT` | `91/100` (52,937/61,605 B) | `reconstructed_and_verified` |
+| `hyper-fork` | `hyper` (0.14.16) | `MIT` | `75/247` (42,877/503,606 B) | `bounded_open` |
+| `hyper-tls-fork` | `hyper-tls` (0.5.0) | `MIT OR Apache-2.0` | `3/6` (168/7,276 B) | `bounded_open` |
+| `reth-chainspec` | `reth-chainspec` (reth v2.3.0 / v2.4.1 (revm 40.0.3 era)) | `MIT OR Apache-2.0` | `0/1` (0/2,645 B) | `bounded_open` |
+| `reth-ethereum-forks` | `reth-ethereum-forks` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `1/1` (1,224/1,224 B) | `bounded_open` |
+| `reth-rpc-eth-types` | `reth-rpc-eth-types` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `1/3` (737/9,598 B) | `bounded_open` |
+| `reth-rpc-server-types` | `reth-rpc-server-types` (reth v2.3.0 / v2.4.1) | `MIT OR Apache-2.0` | `1/1` (301/301 B) | `bounded_open` |
+| `revm-precompile` | `revm-precompile` (36.0.0 / 36.0.1 (revm 40.0.3 era)) | `MIT` | `21/23` (20,499/24,911 B) | `bounded_open` |
+| **Total (8/8)** | **8/8 identified** | **8/8 permissive** | **180 / 382** (53 raw) | **118,743 / 611,166 B (18.1%)** | **1/8 reconstructed** | **open (`7/8` remain)** |
 
 ## Controls & Limits
 

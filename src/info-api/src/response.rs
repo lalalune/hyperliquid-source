@@ -1,6 +1,7 @@
 //! Replica JSON response emission (`node115-replica-response-json`) and
 //! `save_l4_snapshots.rs` configuration types for node #115.
 
+pub mod extended;
 pub mod spot;
 pub mod spot_meta;
 pub mod vault_summaries;

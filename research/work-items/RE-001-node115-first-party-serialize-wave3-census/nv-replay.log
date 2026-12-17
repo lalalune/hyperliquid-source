@@ -1,0 +1,15 @@
+Before / original Wave 3 verifier (census.py SHA-256 95691195fa053b6d36dd974a50bc398e964310f82e72d0ead75623c8cd0bf676)
+AssertionError: overlap at 0x5a80250..0x5a80369 against research/work-items/RE-012-node115-gossip-nv-serialization/records.json (0x5a80250..0x5a80369)
+After / python3 -B tests/test_first_party_serialize_wave3_census_115.py -v
+Python 3.14.10
+test_all_records_strict_first_party_and_rodata_anchored (__main__.FirstPartySerializeWave3Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (__main__.FirstPartySerializeWave3Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (__main__.FirstPartySerializeWave3Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_nv_replay_keeps_one_owner_and_binds_both_bodies (__main__.FirstPartySerializeWave3Census115Test.test_nv_replay_keeps_one_owner_and_binds_both_bodies) ... ok
+test_verify_and_negative_controls (__main__.FirstPartySerializeWave3Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (__main__.FirstPartySerializeWave3Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 28.857s
+
+OK
