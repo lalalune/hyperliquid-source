@@ -86,7 +86,7 @@ pub fn account_value(
 }
 
 /// `(extra + ltv) / (extra + 1)`, or `(extra + 1) ltv / (1 + extra ltv)` below one half.
-fn weight(ltv: u64, extra: u128) -> u64 {
+pub(crate) fn weight(ltv: u64, extra: u128) -> u64 {
     let (ltv, one) = (u128::from(ltv), u128::from(BOLE_SCALE));
     let weight = if ltv >= one / 2 {
         (ltv + extra * one) / (extra + 1)
@@ -96,7 +96,7 @@ fn weight(ltv: u64, extra: u128) -> u64 {
     weight as u64 // at most the larger of the LTV and one
 }
 
-fn wei_to_shares(wei: u64, index: u64, round_up: bool) -> Result<u64, BoleMathError> {
+pub(crate) fn wei_to_shares(wei: u64, index: u64, round_up: bool) -> Result<u64, BoleMathError> {
     let index = NonZeroU64::new(index).ok_or(BoleMathError::DivisionByZero)?;
     scale_div_rounded(wei, BOLE_SCALE, index, round_up).ok_or(BoleMathError::Overflow)
 }

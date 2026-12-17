@@ -1,0 +1,176 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "l1map_from_rows",
+      "start": 81527024,
+      "end": 81527296,
+      "source_offset": 0,
+      "source_body_sha256": "5707e92912ae7db65402d532f56074befa7aa4e45a8d55bbbc103540204f3407",
+      "target_body_sha256": "19a1e1f521372d0ac7d2dbe0b698e7ace91609ad6af73e9fac74ef1ad2bcc71c",
+      "target_hex": "4156534883ec284989f64889fb488b7e08488b7610488d44240748894424084883fe020f83950000004c89f7e88fe4d600498b0e498b4608498b56104883fa40763f488d1492488d14d0488944240848894c241848894424104889542420488d7b08488d742408e8a435390048b800000000000000804889034883c4285b415ec348c744241800000000488954242048894c24084889442410488d7c240831f6e8cba0a4000f104424080f104c24180f114b100f11034883c4285b415ec34883fe157314488d4c2408ba01000000e86d5a6200e951ffffff488d542408ff15f57d7201e941ffffff4889c3488d7c2408e86be002004889dfe8630863014889c34c89f7e8c8bd02004889dfe850086301",
+      "relocations": [
+        {
+          "offset": 45,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 104,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 161,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 207,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 223,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 241,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 249,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 260,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 268,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 45,
+          "role": "dedup_by",
+          "address": "0x5b2e5b0"
+        },
+        {
+          "offset": 104,
+          "role": "btree_from_iter",
+          "address": "0x5153700"
+        },
+        {
+          "offset": 161,
+          "role": "shrink_to",
+          "address": "0x580a260",
+          "callee_window": "node115-w20-unattributed-b-580a260"
+        },
+        {
+          "offset": 207,
+          "role": "insertion_sort",
+          "address": "0x53e5c30",
+          "callee_window": "node115-coll-w12-53e5c30"
+        },
+        {
+          "offset": 223,
+          "role": "driftsort_main",
+          "address": "0x64e7fc8",
+          "slot_value": "0x4f44320",
+          "callee_window": "node115-coll-w12-4f44320"
+        },
+        {
+          "offset": 241,
+          "role": "drop_deque",
+          "address": "0x4dee250",
+          "callee_window": "node115-w20-unattributed-b-4dee250"
+        },
+        {
+          "offset": 249,
+          "role": "_Unwind_Resume",
+          "address": "0x63f0a50"
+        },
+        {
+          "offset": 260,
+          "role": "drop_vec",
+          "address": "0x4debfc0",
+          "callee_window": "node115-w20-unattributed-b-4debfc0"
+        },
+        {
+          "offset": 268,
+          "role": "_Unwind_Resume",
+          "address": "0x63f0a50"
+        }
+      ],
+      "comparison": {
+        "bytes": 272,
+        "raw_equal_bytes": 242,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 236,
+        "equal_non_relocation_bytes": 236,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          104,
+          105,
+          106,
+          161,
+          162,
+          163,
+          207,
+          208,
+          209,
+          223,
+          224,
+          225,
+          226,
+          241,
+          242,
+          243,
+          249,
+          250,
+          251,
+          252,
+          260,
+          261,
+          262,
+          268,
+          269,
+          270,
+          271
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 236,
+        "linked operand": 36,
+        "source symbol": 9
+      },
+      "direct_callers": [
+        "0x50fab99",
+        "0x50fb7f9"
+      ]
+    }
+  ],
+  "unclaimed_controls": []
+}

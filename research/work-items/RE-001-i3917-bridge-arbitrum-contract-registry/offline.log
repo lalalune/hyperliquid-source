@@ -515,3 +515,199 @@ test_registry_windows  ... ok
 Ran 5 tests in 2.932s
 
 OK
+
+== 2026-12-17 EvmChain Display 0x1603620 (ext derives strum::Display; verify.py loads ext objects, checks jump tables and .rodata.cstN literals) ==
+$ python3 -B research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/verify.py
+probe contract_addresses 0x154d390..0x154e96a: 5594 B, 90 RELA fields (360 B), 0 non-relocation differences, 14 distinct call targets
+probe outer_fold 0x155c8d0..0x155ca52: 386 B, 6 RELA fields (24 B), 0 non-relocation differences, 4 distinct call targets
+probe evm_chain_display 0x1603620..0x160371d: 253 B, 23 RELA fields (92 B), 0 non-relocation differences, 0 distinct call targets
+probe inner_fold 0x155cd10..0x155cec7: 439 B, 12 RELA fields (48 B), 0 non-relocation differences, 2 distinct call targets
+lto outer_collect 0x1533700..0x15339f8: 760 B, 20 RELA fields (80 B), 0 non-relocation differences, 7 distinct call targets
+lto from_iter 0x1533a00..0x1533d31: 817 B, 17 RELA fields (68 B), 0 non-relocation differences, 6 distinct call targets
+control outer_collect: 478 B, 15 RELA fields, 642 non-relocation differences, first at 0x153370a
+control from_iter: 466 B, 9 RELA fields, 717 non-relocation differences, first at 0x1533a0a
+control contract_addresses: 5612 B, 91 RELA fields, 118 non-relocation differences, first at 0x154e88c
+  contract_addresses +0x0046 t2 0x466e9f -> rodata-literal-equal:12  .rodata..Lanon.9
+  contract_addresses +0x006d t2 0x466eab -> rodata-literal-equal:42  .rodata..Lanon.10
+  contract_addresses +0x0084 t4 0x156e1c0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry
+  contract_addresses +0x00a6 t2 0x466ed5 -> rodata-literal-equal:14  .rodata..Lanon.11
+  contract_addresses +0x00f8 t9 0x64dfb50 -> got-import:memcmp  memcmp
+  contract_addresses +0x0163 t2 0x466ee3 -> rodata-literal-equal:42  .rodata..Lanon.12
+  contract_addresses +0x018a t2 0x466ed5 -> rodata-literal-equal:14  .rodata..Lanon.11
+  contract_addresses +0x01bc t2 0x466ee3 -> rodata-literal-equal:42  .rodata..Lanon.12
+  contract_addresses +0x01d3 t4 0x156e1c0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry
+  contract_addresses +0x032f t4 0x156e2f0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::B
+  contract_addresses +0x0367 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  contract_addresses +0x038b t2 0x466f0d -> rodata-literal-equal:14  .rodata..Lanon.13
+  contract_addresses +0x03b2 t2 0x466f1b -> rodata-literal-equal:42  .rodata..Lanon.14
+  contract_addresses +0x03cc t4 0x156e1c0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry
+  contract_addresses +0x0436 t2 0x466f45 -> rodata-literal-equal:12  .rodata..Lanon.15
+  contract_addresses +0x043c t9 0x64dfb50 -> got-import:memcmp  memcmp
+  contract_addresses +0x04a9 t2 0x466f51 -> rodata-literal-equal:42  .rodata..Lanon.16
+  contract_addresses +0x04d0 t2 0x466f45 -> rodata-literal-equal:12  .rodata..Lanon.15
+  contract_addresses +0x0502 t2 0x466f51 -> rodata-literal-equal:42  .rodata..Lanon.16
+  contract_addresses +0x0519 t4 0x156e1c0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry
+  contract_addresses +0x066f t4 0x156e2f0 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::B
+  contract_addresses +0x06a7 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  contract_addresses +0x0721 t4 0x1533700 -> fde-start  <alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<ar
+  contract_addresses +0x0734 t9 0x64e0918 -> got-relative-data:0x64f06c0  ext::CFG
+  contract_addresses +0x0747 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x0773 t9 0x64e0918 -> got-relative-data:0x64f06c0  ext::CFG
+  contract_addresses +0x0792 t2 0x15433a0 -> fde-start-fnptr  .text._RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt
+  contract_addresses +0x07a8 t9 0x64e1098 -> got-relative-fde:0x1603620  <ext::EvmChain as core::fmt::Display>::fmt
+  contract_addresses +0x07b7 t2 0x432652 -> rodata-literal-equal:30  .Lanon.17
+  contract_addresses +0x07c2 t9 0x64df6e8 -> got-relative-fde:0x141e3a0  alloc::fmt::format::format_inner
+  contract_addresses +0x07ee t9 0x64e0950 -> got-relative-fde:0x1500d20  ext::file_exists
+  contract_addresses +0x07f4 t2 0x64f01c0 -> static-data:0x64f01c0+0x18  .data._RNvCs_9arb_probe5TOUCH
+  contract_addresses +0x0812 t2 0x63fdcf8 -> location-cid:39:57  .data.rel.ro..Lanon.19
+  contract_addresses +0x0817 t4 0x1503330 -> fde-start  ext::read_json::<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>>
+  contract_addresses +0x0864 t4 0x153f020 -> fde-start  <alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<ar
+  contract_addresses +0x087b t2 0x64f01c0 -> static-data:0x64f01c0+0x0  .data._RNvCs_9arb_probe5TOUCH
+  contract_addresses +0x088f t2 0x64f01c0 -> static-data:0x64f01c0+0x18  .data._RNvCs_9arb_probe5TOUCH
+  contract_addresses +0x08a0 t2 0x63fe250 -> vtable-shape-equal:40  .data.rel.ro..Lanon.3
+  contract_addresses +0x08a7 t2 0x63fe278 -> location-equal:once.rs:219:20  .data.rel.ro..Lanon.2
+  contract_addresses +0x08ad t9 0x64df9f0 -> got-relative-fde:0x5c87d50  <std::sys::sync::once::futex::Once>::call
+  contract_addresses +0x0afa t4 0x149e710 -> fde-start  <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections
+  contract_addresses +0x0c4a t4 0x156ec70 -> fde-start  <alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::B
+  contract_addresses +0x0d0f t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x0d33 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x0d4a t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x0dba t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x0eef t4 0x149e710 -> fde-start  <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections
+  contract_addresses +0x0f64 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x1040 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x118f t4 0x149e710 -> fde-start  <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections
+  contract_addresses +0x1214 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x1315 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x138a t9 0x64e0918 -> got-relative-data:0x64f06c0  ext::CFG
+  contract_addresses +0x13ac t2 0x63fdbb0 -> vtable-shape-equal:40  .data.rel.ro..Lanon.0
+  contract_addresses +0x13b3 t2 0x63fdad0 -> location-equal:once.rs:219:20  .data.rel.ro..Lanon.2
+  contract_addresses +0x13b9 t9 0x64df9f0 -> got-relative-fde:0x5c87d50  <std::sys::sync::once::futex::Once>::call
+  contract_addresses +0x13c5 t2 0x64f01c0 -> static-data:0x64f01c0+0x0  .data._RNvCs_9arb_probe5TOUCH
+  contract_addresses +0x13d9 t2 0x64f01c0 -> static-data:0x64f01c0+0x18  .data._RNvCs_9arb_probe5TOUCH
+  contract_addresses +0x13ea t2 0x63fe250 -> vtable-shape-equal:40  .data.rel.ro..Lanon.3
+  contract_addresses +0x13f1 t2 0x63fe278 -> location-equal:once.rs:219:20  .data.rel.ro..Lanon.2
+  contract_addresses +0x13f7 t9 0x64df9f0 -> got-relative-fde:0x5c87d50  <std::sys::sync::once::futex::Once>::call
+  contract_addresses +0x1438 t2 0x63fd858 -> location-equal:navigate.rs:600:48  anon.6.llvm
+  contract_addresses +0x143e t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x144a t2 0x63fd858 -> location-equal:navigate.rs:600:48  anon.6.llvm
+  contract_addresses +0x1450 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x145c t2 0x63fd858 -> location-equal:navigate.rs:600:48  anon.6.llvm
+  contract_addresses +0x1462 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x1478 t2 0x467008 -> rodata-literal-equal:43  .rodata..Lanon.8
+  contract_addresses +0x147f t2 0x63fddd8 -> vtable-shape-equal:32  .data.rel.ro..Lanon.7
+  contract_addresses +0x1486 t2 0x63fdd10 -> location-cid:39:73  .data.rel.ro..Lanon.20
+  contract_addresses +0x1499 t9 0x64df6a0 -> got-relative-fde:0x1680c30  core::result::unwrap_failed
+  contract_addresses +0x14a2 t2 0x63fd998 -> location-equal:map.rs:306:46  anon.7.llvm
+  contract_addresses +0x14a8 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x14b1 t2 0x63fd888 -> location-equal:navigate.rs:198:39  anon.1.llvm
+  contract_addresses +0x14b7 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x14c0 t2 0x63fd888 -> location-equal:navigate.rs:198:39  anon.1.llvm
+  contract_addresses +0x14c6 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x14cf t2 0x63fd888 -> location-equal:navigate.rs:198:39  anon.1.llvm
+  contract_addresses +0x14d5 t9 0x64df830 -> got-relative-fde:0x1680c10  core::option::unwrap_failed
+  contract_addresses +0x14e6 t4 0x1542330 -> fde-start  <alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop
+  contract_addresses +0x14f5 t4 0x1542330 -> fde-start  <alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop
+  contract_addresses +0x150e t4 0x1542780 -> fde-start  <alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  contract_addresses +0x1547 t4 0x153be40 -> fde-start  <alloc::collections::btree::map::IntoIter<arb_probe::Cid, arb_probe::H160>>::dying_next
+  contract_addresses +0x1567 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  contract_addresses +0x158a t4 0x15425a0 -> fde-start  <alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::ops::drop::Drop>
+  contract_addresses +0x15af t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  contract_addresses +0x15bc t4 0x1541d50 -> fde-start  <alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<ar
+  contract_addresses +0x15c4 t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  contract_addresses +0x15ca t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  contract_addresses +0x15d0 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  outer_fold +0x0077 t4 0x153ba90 -> fde-start  <alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  outer_fold +0x00f6 t4 0x1533a00 -> fde-start  <alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::co
+  outer_fold +0x014a t4 0x15429c0 -> fde-start  <alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  outer_fold +0x0170 t4 0x15429c0 -> fde-start  <alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  outer_fold +0x0178 t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  outer_fold +0x017e t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  evm_chain_display +0x0009 t2 0x46a0bc -> jump-table-equal:11  .rodata._ZN52_$LT$ext..EvmChain$u20$as$u20$core..fmt..Display$GT$3fmt17h34edfd7cec687b82E
+  evm_chain_display +0x0019 t2 0x46a5ce -> rodata-literal-equal:9  .rodata..Lanon.3
+  evm_chain_display +0x0027 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x002e t2 0x459178 -> rodata-literal-equal:8  .Lanon.7
+  evm_chain_display +0x003c t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x0043 t2 0x46a607 -> rodata-literal-equal:9  .rodata..Lanon.12
+  evm_chain_display +0x0051 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x0058 t2 0x459460 -> rodata-literal-equal:8  .Lanon.5
+  evm_chain_display +0x0066 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x006d t2 0x46a5de -> rodata-literal-equal:15  .rodata..Lanon.6
+  evm_chain_display +0x007b t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x0082 t2 0x46a5f7 -> rodata-literal-equal:7  .rodata..Lanon.10
+  evm_chain_display +0x0090 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x0097 t2 0x46a5d7 -> rodata-literal-equal:7  .rodata..Lanon.4
+  evm_chain_display +0x00a5 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x00ac t2 0x45a198 -> rodata-literal-equal:4  .Lanon.8
+  evm_chain_display +0x00ba t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x00c1 t2 0x46a5ed -> rodata-literal-equal:10  .rodata..Lanon.9
+  evm_chain_display +0x00cf t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x00d6 t2 0x46a610 -> rodata-literal-equal:9  .rodata..Lanon.13
+  evm_chain_display +0x00e4 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  evm_chain_display +0x00eb t2 0x46a5fe -> rodata-literal-equal:9  .rodata..Lanon.11
+  evm_chain_display +0x00f9 t9 0x64df720 -> got-relative-fde:0x167fa70  <core::fmt::Formatter>::pad
+  inner_fold +0x006b t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  inner_fold +0x009d t9 0x64dff40 -> got-relative-fde:0x1546aa0  ext::short_key
+  inner_fold +0x00b4 t9 0x64e0b88 -> got-relative-fde:0x150d640  ext::parse_h160
+  inner_fold +0x0117 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  inner_fold +0x0142 t2 0x46787b -> rodata-literal-equal:43  anon.3.llvm
+  inner_fold +0x0149 t2 0x63fe8e0 -> vtable-shape-equal:32  anon.2.llvm
+  inner_fold +0x0150 t2 0x63fe5a0 -> location-cid:28:73  anon.1.llvm
+  inner_fold +0x0160 t9 0x64df6a0 -> got-relative-fde:0x1680c30  core::result::unwrap_failed
+  inner_fold +0x0197 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  inner_fold +0x01a7 t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  inner_fold +0x01ad t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  inner_fold +0x01b3 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  outer_collect +0x0075 t9 0x64df498 -> got-relative-fde:0x141e264  alloc::raw_vec::handle_error
+  outer_collect +0x008e t9 0x64df480 -> got-relative-fde:0x6355830  _rjem_malloc
+  outer_collect +0x0117 t4 0x155c8d0 -> fde-start  <core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::colle
+  outer_collect +0x0167 t9 0x64df480 -> got-relative-fde:0x6355830  _rjem_malloc
+  outer_collect +0x01d4 t4 0x149c130 -> fde-start  <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, ext::EvmCh
+  outer_collect +0x0214 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  outer_collect +0x023d t4 0x14cac50 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  outer_collect +0x0261 t4 0x14c6e60 -> fde-start  core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(ext::EvmChain, alloc::collections
+  outer_collect +0x0276 t9 0x64df490 -> got-relative-fde:0x141e251  alloc::alloc::handle_alloc_error
+  outer_collect +0x0283 t9 0x64e0e90 -> got-relative-fde:0x152dd30  core::slice::sort::stable::driftsort_main::<(ext::EvmChain, alloc::collections::btree::map::BTreeMap
+  outer_collect +0x0295 t4 0x1537c10 -> fde-start  .text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11colle
+  outer_collect +0x029d t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  outer_collect +0x02aa t4 0x15429c0 -> fde-start  <alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  outer_collect +0x02b2 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  outer_collect +0x02bf t4 0x1537c10 -> fde-start  .text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11colle
+  outer_collect +0x02ce t4 0x1537c10 -> fde-start  .text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11colle
+  outer_collect +0x02d6 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  outer_collect +0x02e6 t4 0x15429c0 -> fde-start  <alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&s
+  outer_collect +0x02ee t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  outer_collect +0x02f4 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  from_iter +0x006a t9 0x64df498 -> got-relative-fde:0x141e264  alloc::raw_vec::handle_error
+  from_iter +0x0083 t9 0x64df480 -> got-relative-fde:0x6355830  _rjem_malloc
+  from_iter +0x010c t4 0x155cd10 -> fde-start  <core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::con
+  from_iter +0x0143 t9 0x64df480 -> got-relative-fde:0x6355830  _rjem_malloc
+  from_iter +0x01d1 t4 0x1499e10 -> fde-start  <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, arb_probe:
+  from_iter +0x020e t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  from_iter +0x0237 t4 0x14cac50 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  from_iter +0x0261 t4 0x14c6c60 -> fde-start  core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(arb_probe::Cid, arb_probe::H160),
+  from_iter +0x0276 t9 0x64df490 -> got-relative-fde:0x141e251  alloc::alloc::handle_alloc_error
+  from_iter +0x0289 t9 0x64e0e78 -> got-relative-fde:0x152d9b0  core::slice::sort::stable::driftsort_main::<(arb_probe::Cid, arb_probe::H160), <[(arb_probe::Cid, ar
+  from_iter +0x02a8 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  from_iter +0x02b8 t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+  from_iter +0x02e7 t9 0x64df4a0 -> got-relative-fde:0x635de30  _rjem_sdallocx
+  from_iter +0x02ef t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  from_iter +0x0317 t4 0x153b6d0 -> fde-start  <alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next
+  from_iter +0x0327 t4 0x63f0a50 -> plt:_Unwind_Resume  _Unwind_Resume
+  from_iter +0x032d t9 0x64df4c0 -> got-relative-fde:0x1680cab  core::panicking::panic_in_cleanup
+
+$ python3 -B research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/register.py
+$ python3 overlaps.py | wc -l
+0
+$ python3 -B -m unittest -v (content tests)
+test_objects_equal_outside_relocations  ... ok
+test_every_field_has_a_check  ... ok
+test_display_jump_table_and_names  ... ok
+test_negative_control_differs  ... ok
+test_lto_sort_call_through_got  ... ok
+test_registry_windows  ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.178s
+
+OK

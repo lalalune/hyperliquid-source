@@ -108,6 +108,10 @@ too. The 557-byte 0x26ce820 body at rebuilt.hex offset 3702 still hashes to
 07da5877..., and admission record 6 and checkpoint-properties record 25 keep
 start, end, source offset, body digest and relocations; only symbol strings
 changed. placed.bin and comparison.json are unchanged.
+When an input is regenerated after its pin, replay.py reads the pinned
+version from git history by its SHA-256 instead of failing, so later
+refreshes such as 89ad137d34 (checkpoint-properties records again) need
+no re-pin. A full clone is required; any other digest is still rejected.
 
 ## Offline replay
 

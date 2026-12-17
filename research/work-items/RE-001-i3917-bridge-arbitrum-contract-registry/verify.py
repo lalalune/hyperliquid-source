@@ -26,6 +26,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, None),
     outer_fold=(0x155c8d0, 0x155ca52, 6, ("Map<alloc::collections::btree::map::IntoIter<ext::EvmChain", ">::fold")),
+    evm_chain_display=(0x1603620, 0x160371d, 23, ("^<ext::EvmChain as core::fmt::Display>::fmt",)),
     inner_fold=(0x155cd10, 0x155cec7, 12, ("Map<alloc::collections::btree::map::IntoIter<&str, &str>", ">::fold")),
 )
 LTO_FUNCS = dict(
@@ -65,8 +66,10 @@ def build(crate, out):
            "-C", "symbol-mangling-version=v0"]
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     objs = []
-    for obj in sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o")):
-        if obj.name.endswith(".o.rcgu.o"):
+    found = sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o"))
+    found += sorted((out / "release/deps").glob("arb_probe.ext-*.ext.*.rcgu.o.rcgu.o"))
+    for obj in found:
+        if obj.name.startswith("arb_probe.arb_probe.") and obj.name.endswith(".o.rcgu.o"):
             continue
         o = load(obj.read_bytes())
         o["name"] = obj.name.split(".", 2)[2]
@@ -111,7 +114,7 @@ def find_function(objs, pattern):
                 for r in rows:
                     if r["symbol"] == sym:
                         r.update(section=s, value=value, home=other)
-    return dict(object=o["name"], body=o["tables"][sec], rows=rows, tables=o["tables"], rela=o["rela"])
+    return dict(object=o["name"], body=o["tables"][sec], rows=rows, tables=o["tables"], rela=o["rela"], section=sec)
 
 
 def load(data):
@@ -217,8 +220,14 @@ def check_data(view, out, r, dest):
     if sec.startswith(".text"):
         assert dest in view["fdes"] and base == 0, r
         return "fde-start-fnptr"
+    if sec.startswith(".rodata") and out is r.get("home", out) and base == 0 and out["rela"](sec) and all(
+            e["section"] == out["section"] for e in out["rela"](sec)):
+        return check_jump_table(view, out, sec, r, dest)
     if sec.startswith(".rodata"):
         lit = out["tables"][sec][base:]
+        cst = re.fullmatch(r"\.rodata\.cst(\d+)", sec)
+        if cst:
+            lit = lit[:int(cst.group(1))]
         if ".str" in sec:
             lit = lit[:lit.index(0) + 1]
         assert lit and view["va_bytes"](dest, len(lit)) == lit, ("literal differs", r)
@@ -240,6 +249,20 @@ def check_data(view, out, r, dest):
         assert r["value"] == 0 and view["section_of"](dest) in (".data", ".bss"), r
         return "static-data:%s+0x%x" % (hex(dest), base)
     raise SystemExit("unclassified relocation %r" % (r,))
+
+
+def check_jump_table(view, out, sec, r, dest):
+    # Each probe entry is a PC32 relocation (label - entry) into the function own text, so the
+    # label offset is addend - 4k. The target entry k holds label - table as a signed 32-bit value.
+    entries = sorted(out["rela"](sec), key=lambda e: e["offset"])
+    assert [e["offset"] for e in entries] == [4 * k for k in range(len(entries))], r
+    assert len(out["tables"][sec]) == 4 * len(entries), r
+    tgt = view["va_bytes"](dest, 4 * len(entries))
+    for k, e in enumerate(entries):
+        assert e["type"] == 2, e
+        label = e["value"] + e["addend"] - 4 * k
+        assert dest + struct.unpack_from("<i", tgt, 4 * k)[0] - r["fn_start"] == label, ("jump table entry", k)
+    return "jump-table-equal:%d" % len(entries)
 
 
 def check_field(view, out, r, dest):
@@ -271,6 +294,7 @@ def compare(view, image, key, out, start, end, nrel):
     for r in rows:
         assert r["addend"] in (-4, 20), r
         dest = start + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
+        r["fn_start"] = start
         r["check"] = check_field(view, out, r, dest)
         ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]])
         if not r["check"].startswith("location-equal:"):
