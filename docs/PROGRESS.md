@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,205 | 684 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 121,391 | 438 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 57,516 | 263 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,443,237/83,719,936 bytes (37.55765%). Raw-equal positions: 30,901,167/83,719,936 (36.91017%). Whole ELF reproduced: no.
+Compared .text: 31,444,563/83,719,936 bytes (37.55923%). Raw-equal positions: 30,902,369/83,719,936 (36.91160%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,143 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -80997,16 +80997,6 @@ Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a comp
 | [spot_meta::scaled_div_ceil (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x3f10820..0x3f1093e` | first-party clean-room rebuild | 266/286 (93.01%) |
 | [account::net_account_value (RE-004 i3908-b3 reconstruction; lead l1/src/qtys/impl_ntl.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x4479470..0x4479585` | first-party clean-room rebuild | 218/277 (78.70%) |
 | [outcome::spot_name (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x45274c0..0x4527573` | first-party clean-room rebuild | 164/179 (91.62%) |
-| [spot_cancel::m: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x2c31ae0..0x2c31c68` | first-party rebuild | 338/392 (86.22%) |
-| [order_quote: quote of one resting spot order of a user (layout M) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x556c5e0..0x556c774` | first-party rebuild | 382/404 (94.55%) |
-| [order_quote: quote of one resting spot order of a user (layout L) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x556c780..0x556c914` | first-party rebuild | 382/404 (94.55%) |
-| [spot_cancel::l: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5573680..0x5573808` | first-party rebuild | 349/392 (89.03%) |
-| [spot_cancel::m2: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5573bb0..0x5573d38` | first-party rebuild | 349/392 (89.03%) |
-| [Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58df360..0x58df78b` | first-party rebuild | 1,001/1,067 (93.81%) |
-| [Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58df790..0x58dfbbb` | first-party rebuild | 1,000/1,067 (93.72%) |
-| [Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58dfbc0..0x58dff1c` | first-party rebuild | 804/860 (93.49%) |
-| [Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58dff20..0x58e027c` | first-party rebuild | 804/860 (93.49%) |
-| [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 | [h2 (0.3.26) _ZN2h25proto7streams4send4Send10send_reset17hf9e6f83efa34f6e5E](../research/work-items/RE-002-i3929-h2-tracing-log-census/census.json) | `0x14d00e0..0x14d0a09` | published-crate rebuild | 2,123/2,345 (90.53%) |
 | [h2 (0.3.26) _ZN2h25proto7streams4send4Send12send_headers17hcb7473d630eb52c3E](../research/work-items/RE-002-i3929-h2-tracing-log-census/census.json) | `0x14d0a10..0x14d0e16` | published-crate rebuild | 917/1,030 (89.03%) |
 | [h2 (0.3.26) _ZN2h25proto7streams4send4Send13send_trailers17h40035732ddb34db3E](../research/work-items/RE-002-i3929-h2-tracing-log-census/census.json) | `0x14d0e20..0x14d10c5` | published-crate rebuild | 586/677 (86.56%) |
@@ -81244,5 +81234,17 @@ Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a comp
 | [<NonceSet as Deserialize>::deserialize (rmp_serde slice, downstream crate copy)](../research/work-items/RE-010-node115-l1-shared-nonce-set-byte-matches/records.json) | `0x5b07c50..0x5b07db1` | first-party clean-room rebuild | 329/353 (93.20%) |
 | [l1/utils hard_link_and_replace (l1/src/utils.rs:121:5)](../research/work-items/RE-010-node115-l1-shared-hard-link-byte-match/records.json) | `0x38d7f20..0x38d80f7` | first-party clean-room rebuild | 401/471 (85.14%) |
 | [core drop_in_place of BTreeSet with 88-byte keys owning two byte buffers called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]](../research/work-items/RE-008-node115-lifecycle-std-callees/records.json) | `0x3934a00..0x3934ae9` | sysroot-crate rebuild | 221/233 (94.85%) |
+| [spot_cancel::m: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x2c31ae0..0x2c31c68` | first-party rebuild | 338/392 (86.22%) |
+| [order_quote: quote of one resting spot order of a user (layout M) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x556c5e0..0x556c774` | first-party rebuild | 382/404 (94.55%) |
+| [order_quote: quote of one resting spot order of a user (layout L) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x556c780..0x556c914` | first-party rebuild | 382/404 (94.55%) |
+| [spot_cancel::l: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5573680..0x5573808` | first-party rebuild | 349/392 (89.03%) |
+| [spot_cancel::m2: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5573bb0..0x5573d38` | first-party rebuild | 349/392 (89.03%) |
+| [Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58df360..0x58df78b` | first-party rebuild | 1,001/1,067 (93.81%) |
+| [Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58df790..0x58dfbbb` | first-party rebuild | 1,000/1,067 (93.72%) |
+| [Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58dfbc0..0x58dff1c` | first-party rebuild | 804/860 (93.49%) |
+| [Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x58dff20..0x58e027c` | first-party rebuild | 804/860 (93.49%) |
+| [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
+| [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
+| [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

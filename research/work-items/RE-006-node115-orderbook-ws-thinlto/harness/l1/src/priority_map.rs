@@ -3,20 +3,8 @@
 //! call boundary and key are modelled.
 use std::collections::BTreeMap;
 
-/// Declared priority first: the target stores that field first, while the
-/// layout places `oid` at 0 and `priority` at 8.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct PriorityKey {
-    pub priority: u32,
-    pub oid: u64,
-}
-
-impl PriorityKey {
-    #[inline]
-    pub fn new(oid: u64, priority: u32) -> Self {
-        Self { priority, oid }
-    }
-}
+pub use hl_re006_ob_ext::PriorityKey;
+use std::ops::Bound;
 
 pub enum PriorityMap {
     Small(Vec<(PriorityKey, usize)>),
@@ -32,6 +20,34 @@ impl PriorityMap {
                 Some(v.remove(i).1)
             }
             PriorityMap::Large(m) => m.remove(key),
+        }
+    }
+
+    #[inline(never)]
+    #[track_caller]
+    pub(crate) fn insert(&mut self, key: PriorityKey, slot: usize) {
+        std::hint::black_box((&mut *self, key, slot, std::panic::Location::caller()));
+    }
+    #[inline(never)]
+    pub(crate) fn range(&self, r: (Bound<PriorityKey>, Bound<PriorityKey>)) -> Range<'_> {
+        std::hint::black_box(&r);
+        match self {
+            PriorityMap::Small(v) => Range::Small(v.iter(), r.0),
+            PriorityMap::Large(m) => Range::Large(m.range(r)),
+        }
+    }
+}
+
+pub enum Range<'a> {
+    Small(std::slice::Iter<'a, (PriorityKey, usize)>, Bound<PriorityKey>),
+    Large(std::collections::btree_map::Range<'a, PriorityKey, usize>),
+}
+impl<'a> Range<'a> {
+    #[inline(never)]
+    pub(crate) fn next(&mut self) -> Option<(&'a PriorityKey, &'a usize)> {
+        match self {
+            Range::Small(i, _) => i.next().map(|(k, v)| (k, v)),
+            Range::Large(m) => m.next(),
         }
     }
 }

@@ -2,20 +2,11 @@
 //! the target). Bodies are placeholders; only the call boundary is modelled.
 #![forbid(unsafe_code)]
 use std::hint::black_box;
-use std::num::NonZeroU64;
 
 #[track_caller]
 #[inline(never)]
 pub fn qty_alert(kind: u32) {
     black_box((kind, std::panic::Location::caller()));
-}
-
-/// Reference-price adjustment: `(raw, adjusted)` or a rejection reason.
-/// The zero niche of `adjusted` encodes `Err`.
-#[inline(never)]
-pub fn adjust_px(a: u64, asset: usize, px: u64, b: u64) -> Result<(u64, NonZeroU64), u8> {
-    black_box((a, asset, b));
-    NonZeroU64::new(black_box(px)).map(|x| (px, x)).ok_or(black_box(3))
 }
 
 /// Field whose destructor may unwind.
@@ -80,6 +71,14 @@ pub enum DiffKind {
     Remove,
 }
 
+/// Book side.
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Side {
+    A = 0,
+    B = 1,
+}
+
 #[repr(C)]
 pub struct OrderDiff {
     pub kind: DiffKind,
@@ -87,7 +86,7 @@ pub struct OrderDiff {
     pub asset: usize,
     pub oid: u64,
     pub user: [u8; 20],
-    pub side: u8,
+    pub side: Side,
 }
 
 macro_rules! book_event {
@@ -122,5 +121,37 @@ book_event!(BookEvent2c8, 0x2c8, push_book_event2c8);
 pub fn bug_log(kind: u32, loc: &'static std::panic::Location<'static>) {
     if black_box(kind) != 0 {
         panic!("{}", loc);
+    }
+}
+
+/// 12-byte time value.
+#[derive(Clone, Copy)]
+#[repr(C)]
+pub struct Stamp {
+    pub date: i32,
+    pub secs: u32,
+    pub frac: u32,
+}
+
+/// Key of the per-level priority map. Declared priority first: the target
+/// stores that field first, while the layout places `oid` at 0.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PriorityKey {
+    pub priority: u32,
+    pub oid: u64,
+}
+
+/// Element of a level's insertion ring (0x20 B).
+pub type RingEntry = (PriorityKey, Stamp);
+
+/// Instantiates `VecDeque::<RingEntry>::grow` upstream.
+#[inline(never)]
+pub fn push_ring(v: &mut std::collections::VecDeque<RingEntry>, x: RingEntry) {
+    v.push_back(x);
+}
+impl PriorityKey {
+    #[inline]
+    pub fn new(oid: u64, priority: u32) -> Self {
+        Self { priority, oid }
     }
 }
