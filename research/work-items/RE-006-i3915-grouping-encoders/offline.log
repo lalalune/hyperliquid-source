@@ -1,0 +1,53 @@
+python3 research/work-items/RE-006-i3915-grouping-encoders/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+verified call edges [['0x59344f5', '0x50d8490'], ['0x5934159', '0x50d8800'], ['0x50d85b0', '0x57cfd20'], ['0x50d8835', '0x57cf860'], ['0x50d88ca', '0x57cf860'], ['0x50d885f', '0x57cf860'], ['0x50d88a6', '0x53021f0'], ['0x530223d', '0x57cf860'], ['0x5302255', '0x57d00b0'], ['0x57d0165', '0x57d0250'], ['0x57d0117', '0x57d0510'], ['0x57d0141', '0x57d0750']]
+18 corruptions rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling byteorder v1.5.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling serde_derive v1.0.229
+   Compiling rmp-serde v1.3.0
+   Compiling book-grouping v0.1.0 (research/work-items/RE-006-i3915-grouping-encoders)
+    Finished `release` profile [optimized] target(s) in 7.82s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling byteorder v1.5.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling serde_derive v1.0.229
+   Compiling rmp-serde v1.3.0
+   Compiling book-grouping v0.1.0 (research/work-items/RE-006-i3915-grouping-encoders)
+    Finished `release` profile [optimized] target(s) in 8.17s
+encode 0x50d8490 0x50d87f2 target 866 d76ac37b7d8b074d698cd1434d566636da273999d5e27393efd884992be3f697 compiler 885 d92141a356388607e8cf3aa8549489ade201f3c025b274b7d4fb1e83fa1e3b60 length mismatch, no credit
+borrowed 0x50d8800 0x50d88eb target 235 9b6d2b933d4cdde26ec6688f6d8e3f76abaa430a8dae4b72e6948cc3fab02593 compiler 868 4dee47cf93f383e350d63a6a0bc8b4d6377b524d53c159dd69d46ab7956a982d length mismatch, no credit
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-006-i3915-grouping-encoders/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests group.rs (research/work-items/RE-006-i3915-grouping-encoders/target/debug/deps/group-13b89244f4bb6ffd)
+
+running 2 tests
+test tests::units ... ok
+test tests::unsigned_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -124,9 +124,9 @@ def compile_units(cfg: str | None = None) -> tuple[dict[str, dict[str, tuple[byt
     with tempfile.TemporaryDirectory() as td:
         env = dict(os.environ)
         env["CARGO_TARGET_DIR"] = td
-        env["RUSTFLAGS"] = "-C save-temps" + (f" --cfg {cfg}" if cfg else "")
+        env["RUSTFLAGS"] = "-C save-temps --remap-path-prefix=src=l1/src/dex_registry" + (f" --cfg {cfg}" if cfg else "")
         subprocess.check_call(
-            ["cargo", "+1.95.0", "build", "--release", "--locked", "--quiet"],
+            ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--quiet"],
             cwd=PACKET_DIR / "probe",
             env=env,
         )
