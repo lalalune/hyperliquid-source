@@ -1,0 +1,172 @@
+{
+ "work_item": "RE-007-node115-risk-question-settle",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-settle",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_settle",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "tikv-jemallocator 0.6.0 global allocator",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 650,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 607,
+  "relocation_bytes": 48,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-settle-3c08e50",
+   "function": "settle",
+   "component": "risk",
+   "role": "Result<Option<u64>, RiskError>: outcome id -> question id in the u64 map at +0x48 (unknown: Ok(None)), question in the 0x78-bucket map at +0xd8 (else 0x193/8); settling the fallback outcome (+0x30) is refused, px 0.0 gives Ok(None), px other than 1.0 is refused, and px 1.0 needs the fallback plus the question outcome set (BTreeSet at +0x38) to collect to exactly 2 ids, giving Ok(Some(fallback))",
+   "attribution": "Strings 'cannot settle fallback outcome', 'question outcomes must be settled to exactly 0 or 1', 'cannot settle to 1 until all other outcomes are settled to 0' and the book maps and RiskError niche (Static 0x191, Sub 0x193, Ok 0x1a2) shared with the registered risk windows 0x3c0a5b0/0x3c09af0/0x3c0c7c0. Placement next to the risk book functions is the only risk attribution.",
+   "start": 62950992,
+   "end": 62951642,
+   "start_hex": "0x3c08e50",
+   "end_hex": "0x3c090da",
+   "target_fde_bytes": 650,
+   "built_bytes": 650,
+   "source_offset": 0,
+   "source_body_sha256": "ec85926d840fb31c763fb8dbf7d75d94ddee660919f14466c9b6632de02a517b",
+   "target_body_sha256": "9e50f2f5d67d6fed6a6c3fdf89ec2556963962e165a376369af12b137c1866d1",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he8608c0f9dadbc15E.llvm.2124765162046880187",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hfb64785e818e24acE",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.5448501b026ca31555c2fda831a15ad4.2",
+     "resolved": "0x7bb319"
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h9b67c7667fd8105bE.llvm.2124765162046880187",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h2ef98d64377270b1E",
+     "resolved": "0x3ed2b10"
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_0",
+     "resolved": "0x4592b0"
+    },
+    {
+     "offset": 504,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc663a9f15a9d038dE",
+     "resolved": "0x3d6e060"
+    },
+    {
+     "offset": 547,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.5448501b026ca31555c2fda831a15ad4.0",
+     "resolved": "0x7bb2aa"
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.5448501b026ca31555c2fda831a15ad4.1",
+     "resolved": "0x7bb2dd"
+    },
+    {
+     "offset": 619,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.ea305065044ebd502583da5ee28c2640.1.llvm.2124765162046880187",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 646,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 650,
+   "raw_equal_bytes": 607,
+   "relocation_bytes": 48,
+   "non_relocation_bytes": 602,
+   "equal_non_relocation_bytes": 602,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
