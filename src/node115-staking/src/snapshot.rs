@@ -408,3 +408,4 @@ impl crate::ValidatorLifecycleState {
 }
 
 pub mod history;
+pub mod membership;
