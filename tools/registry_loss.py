@@ -57,8 +57,13 @@ def merge_loss(base, parents, merged):
     return sorted(lost), sorted(reverted)
 
 
-GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/assets/research-progress.svg")
-GENERATED_PREFIXES = ("research/catalogue/", "research/byte-windows")
+GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/assets/research-progress.svg",
+             "research/byte-windows.json")
+# The registry skip covers the index file above and its shard
+# directory only: a bare "research/byte-windows" prefix also hid
+# sibling paths such as research/byte-windows-notes.md and
+# research/byte-windows2/... from the file-loss report.
+GENERATED_PREFIXES = ("research/catalogue/", "research/byte-windows/")
 
 
 def file_loss(base, parents, merged):
