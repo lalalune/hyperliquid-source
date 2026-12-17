@@ -198,6 +198,30 @@ fn compact_position(rows: &mut VecDeque<(u64, Position)>, asset: u64) -> Option<
 }
 
 impl MixedFundingLedger {
+    /// Install a live position in an existing funding account. The native
+    /// row carries leverage at +4, so its zero test must travel with the
+    /// replacement even when the position map changes representation.
+    /// Returns the incoming position unchanged if the account is absent.
+    /// The caller owns size accounting and any separate secondary updates.
+    pub fn insert_position(
+        &mut self,
+        user: Address,
+        asset: u64,
+        position: Position,
+        leverage: u32,
+    ) -> Result<Option<Position>, Position> {
+        let Some(account) = self.accounts.get_mut(&user) else {
+            return Err(position);
+        };
+        let previous = account.positions.insert(asset, position);
+        if leverage == 0 {
+            self.zero_leverage.insert((user, asset));
+        } else {
+            self.zero_leverage.remove(&(user, asset));
+        }
+        Ok(previous)
+    }
+
     /// Reduce in address order across both representations. A tie can
     /// cross storage kinds, so the stores cannot be settled in two batches.
     pub fn distribute(
