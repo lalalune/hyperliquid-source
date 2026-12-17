@@ -1,0 +1,57 @@
+Working directory: /home/user/jobs/6, bx_gtcsntpg, Linux x86-64
+make doctor >work/w35-doctor.log 2>&1: PASS
+make verify >work/w35-verify.log 2>&1: PASS
+make verify >work/w35-final-verify.log 2>&1: PASS
+python3 -B research/work-items/RE-001-i11389-r6w35-storage-full-text/replay.py: PASS
+All commands were invoked through the supplied ./run controller.
+No captured binary executed; no registry/shared-source changes.
+
+Failed builds (wrapper exit 1; underlying Cargo status not retained):
+CARGO_TARGET_DIR="$PWD/work/w35-storage-build" CARGO_BUILD_JOBS=2 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --manifest-path research/work-items/RE-009-i3910-storage-residual-rebuilds/harness/Cargo.toml --release --offline --locked -j2
+CARGO_TARGET_DIR="$PWD/work/w35-rocks-build" CARGO_BUILD_JOBS=2 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --manifest-path research/work-items/RE-009-i3910-rocksdb-crate-census/harness/Cargo.toml --release --offline --locked -j2
+
+work/w35-build.log
+error: no matching package named `mio` found
+location searched: crates.io index
+required by package `tokio v1.53.1`
+    ... which satisfies dependency `tokio = "=1.53.1"` (locked to 1.53.1) of package `hl_resid_probe v0.1.0 (/home/user/jobs/6/research/work-items/RE-009-i3910-storage-residual-rebuilds/harness)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+
+work/w35-rocks-build.log
+error: no matching package named `rocksdb` found
+location searched: crates.io index
+required by package `hl_rocks_probe v0.1.0 (/home/user/jobs/6/research/work-items/RE-009-i3910-rocksdb-crate-census/harness)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+
+work/w35-final-verify.log
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10003 evidence-packet manifests and 72641 entries (2651 grandfathered rows reference no committed file).
+
+rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+python3 --version
+Python 3.12.3
+
+objdump --version
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+1991866b1e521273e8298f2444401bf4c80c586df3b1c51e88cbee2eee029780  tools/byte_progress.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+2c52988732c5e30e7322dc70b164a7819681c63e49dfc89dcce06cef903b1280  tools/census_evidence.py
+a0594911a8fa021e408c1fc8d1d7baf594e438b268beea5bf67deef966c7ade3  research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py
