@@ -343,3 +343,25 @@ fn limit_exit_keeps_brace_and_spends_last_depth_unit() {
     assert_eq!((&data[cursor..], depth), (&b"{}"[..], Some(0)));
     assert!(read_next_chain_value(data, &mut cursor, &mut depth).is_none());
 }
+
+#[test]
+fn chn_map_slot_commits_once() {
+    use node115_chain_name_codec::{read_chain_field, ChainFieldRead, JsonValueRead};
+    let data = br#""chn" : {"M\u0061innet":null},"chn" ?"#;
+    let (mut at, mut depth, mut slot) = (5, Some(2), None);
+    assert!(matches!(
+        read_chain_field("chn", data, &mut at, &mut depth, &mut slot),
+        Some(ChainFieldRead::Value(JsonValueRead::Chain(_)))
+    ));
+    assert_eq!(
+        (slot, depth, data[at]),
+        (Some(ChainName::Mainnet), Some(2), b',')
+    );
+    at += 6;
+    assert_eq!(
+        read_chain_field("chn", data, &mut at, &mut depth, &mut slot),
+        Some(ChainFieldRead::Duplicate("duplicate field `chn`"))
+    );
+    assert_eq!(&data[at..], b" ?");
+    assert_eq!(slot, Some(ChainName::Mainnet));
+}

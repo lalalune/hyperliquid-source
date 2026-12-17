@@ -474,13 +474,68 @@ fn number_suffix(input: &[u8], mut at: usize, mut magnitude: u64) -> Option<Nume
     ))
 }
 
-fn read_name(input: &[u8], offset: usize, mut context: NameContext<'_>) -> Option<JsonValueRead> {
-    fn skip(input: &[u8], mut at: usize) -> usize {
-        while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
-            at += 1;
-        }
-        at
+/// Outcome at the enclosing map's decoded field dispatch.
+#[derive(Debug, Eq, PartialEq)]
+pub enum ChainFieldRead {
+    Other,
+    Duplicate(&'static str),
+    Value(JsonValueRead),
+}
+
+/// Start immediately after a decoded map key. Only the "chn" arm is
+/// handled. On success leave the next separator for the enclosing map.
+/// Duplicate errors carry the message before outer position correction.
+pub fn read_chain_field(
+    key: &str,
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    slot: &mut Option<ChainName>,
+) -> Option<ChainFieldRead> {
+    use ChainFieldRead::*;
+    if *cursor > input.len() {
+        return None;
     }
+    if key != "chn" {
+        return Some(Other);
+    }
+    if slot.is_some() {
+        return Some(Duplicate("duplicate field `chn`"));
+    }
+    let mut at = skip(input, *cursor);
+    if input.get(at) != Some(&b':') {
+        let peek = at < input.len();
+        let (line, column) = reader_position(&input[..at + usize::from(peek)]);
+        *cursor = at;
+        return Some(Value(JsonValueRead::Chain(JsonChainKey {
+            cursor: at,
+            result: Err(JsonKeyError::Syntax {
+                code: if peek { 6 } else { 3 },
+                line,
+                column,
+            }),
+        })));
+    }
+    at += 1;
+    let result = read_next_chain_value(input, &mut at, remaining)?;
+    *cursor = at;
+    if let JsonValueRead::Chain(JsonChainKey {
+        result: Ok(name), ..
+    }) = &result
+    {
+        *slot = Some(*name);
+    }
+    Some(Value(result))
+}
+
+fn skip(input: &[u8], mut at: usize) -> usize {
+    while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
+        at += 1;
+    }
+    at
+}
+
+fn read_name(input: &[u8], offset: usize, mut context: NameContext<'_>) -> Option<JsonValueRead> {
     let invalid = |cursor: usize, actual: core::fmt::Arguments<'_>| {
         let (line, column) = reader_position(&input[..cursor]);
         Some(JsonValueRead::InvalidType {
