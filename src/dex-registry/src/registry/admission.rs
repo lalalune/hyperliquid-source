@@ -26,7 +26,25 @@ pub enum AdmissionError {
     IndexOverflow,
 }
 
+const MAX_SUFFIX_BYTES: usize = 9;
+
 impl AdmissionError {
+    /// Owned String at output +8 for the four 0xf0 branches of 0x447d760.
+    /// Other tags have distinct payloads, even when they carry text.
+    pub fn owned_message(&self) -> Option<String> {
+        Some(match self {
+            Self::TrackedLimit => "Too many assets in perp dex".to_owned(),
+            Self::CrossMargin => "cross margin not supported".to_owned(),
+            Self::SuffixLength => {
+                format!("asset name must be between 1 and {MAX_SUFFIX_BYTES} characters")
+            }
+            Self::Character => {
+                "asset name only accepts upper case characters and digits".to_owned()
+            }
+            _ => return None,
+        })
+    }
+
     pub fn tag(&self) -> Option<u16> {
         use AdmissionError::*;
         Some(match self {
@@ -77,7 +95,7 @@ impl<M: std::borrow::Borrow<AssetMetadata>> Clearinghouse<M> {
             .strip_prefix(rules.prefix.as_bytes())
             .and_then(|s| s.strip_prefix(b":"))
             .ok_or(Prefix)?;
-        if !(1..=9).contains(&suffix.len()) {
+        if !(1..=MAX_SUFFIX_BYTES).contains(&suffix.len()) {
             return Err(SuffixLength);
         }
         if !suffix
