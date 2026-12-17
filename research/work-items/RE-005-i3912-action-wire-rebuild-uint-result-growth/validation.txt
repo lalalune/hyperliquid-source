@@ -1,0 +1,117 @@
+Baseline command: make doctor verify
+Exit: 2
+Doctor: analysis_ready=true; exact_rebuild_ready=false
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+Command: python3 research/work-items/RE-005-i3912-action-wire-rebuild-uint-result-growth/replay.py
+
+running 2 tests
+test tests::layout_limits_and_invalid_prefix ... ok
+test tests::result_reuse_after_error_preserves_only_defined_success_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{"output_sha256": "1ab0a156021505ed5cc1d895b4262928f408f288d657cb8f3f265d33a1279f18", "rust_cases_per_build": 147436, "rust_mutants_rejected": 7, "rustc": "rustc 1.95.0 (59807616e 2026-04-14)", "static_operand_controls": 34, "status_counts": [3900, 4572, 138964], "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+Unmodified compiler body: 1102 bytes; target: 626; raw identity: false; no relocation placement.
+
+Command: CARGO_BUILD_JOBS=2 cargo test --locked --offline --manifest-path src/node115-twap-action-wire/Cargo.toml --target-dir work/worker16-uint-result/cargo
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/home/user/jobs/3/src/node115-quantity-preparation-adapter)
+   Compiling node115-twap-action-wire v0.1.0 (/home/user/jobs/3/src/node115-twap-action-wire)
+warning: method `capacity` is never used
+  --> tests/../uint_result_growth.rs:25:12
+   |
+16 | impl UintBuffer {
+   | --------------- method in this implementation
+...
+25 |     pub fn capacity(&self) -> usize { self.capacity }
+   |            ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `node115-twap-action-wire` (test "uint_result_growth") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.18s
+     Running unittests lib.rs (work/worker16-uint-result/cargo/debug/deps/node115_twap_action_wire-27c1c9d81111430c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/worker16-uint-result/cargo/debug/deps/contract-bd918069495c4ff6)
+
+running 4 tests
+test signing_preimage_action_oracle_vectors ... ok
+test detail_string_width_boundaries ... ok
+test fixed_examples_and_quantity_domain ... ok
+test independent_object_packer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/uint_result_growth.rs (work/worker16-uint-result/cargo/debug/deps/uint_result_growth-1b6c7bdf3fdd91d3)
+
+running 2 tests
+test uint_result_growth::tests::result_reuse_after_error_preserves_only_defined_success_fields ... ok
+test uint_result_growth::tests::layout_limits_and_invalid_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Command: same Cargo test with --release
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/home/user/jobs/3/src/node115-quantity-preparation-adapter)
+   Compiling node115-twap-action-wire v0.1.0 (/home/user/jobs/3/src/node115-twap-action-wire)
+warning: method `capacity` is never used
+  --> tests/../uint_result_growth.rs:25:12
+   |
+16 | impl UintBuffer {
+   | --------------- method in this implementation
+...
+25 |     pub fn capacity(&self) -> usize { self.capacity }
+   |            ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `node115-twap-action-wire` (test "uint_result_growth") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.40s
+     Running unittests lib.rs (work/worker16-uint-result/cargo/release/deps/node115_twap_action_wire-e49221a3515fab49)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/worker16-uint-result/cargo/release/deps/contract-0f264bac7b9da45f)
+
+running 4 tests
+test detail_string_width_boundaries ... ok
+test fixed_examples_and_quantity_domain ... ok
+test signing_preimage_action_oracle_vectors ... ok
+test independent_object_packer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/uint_result_growth.rs (work/worker16-uint-result/cargo/release/deps/uint_result_growth-5a8a9452e50e97db)
+
+running 2 tests
+test uint_result_growth::tests::layout_limits_and_invalid_prefix ... ok
+test uint_result_growth::tests::result_reuse_after_error_preserves_only_defined_success_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Final git diff --check: passed (exit 0).
+Full suite/catalogue: assigned to coordinator; not run here.
+Initial staged git diff --check rejected a trailing space representing an empty sample output. Sample display now strips trailing whitespace; comparison data is unchanged.
