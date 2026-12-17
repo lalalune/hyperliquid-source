@@ -25,6 +25,20 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xd4 {
+        // 0x240e9f8 reads only the first byte after the action word.
+        let selector = *b"eizup".get(*record.get(8)? as usize)?;
+        let mut out = prefix.to_vec();
+        if mode == ContainerMode::Map {
+            out.push(0x82);
+            write_str(&mut out, b"type");
+        } else {
+            out.push(0x92);
+        }
+        write_str(&mut out, b"agentSetAbstraction");
+        field_str(&mut out, mode, "abstraction", &[selector]);
+        return Some(out);
+    }
     if matches!(action, 0xcf | 0xd2 | 0xd3) {
         // 0x240d140 places chain before enabled. 0x240dec0 puts it last.
         let pair = record.get(68..70)?;
@@ -196,6 +210,25 @@ fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn agent_has_only_an_abstraction_byte() {
+        let mut record = [0; 9];
+        record[0] = 0xd4;
+        for mode in [ContainerMode::Array, ContainerMode::Map] {
+            let encode = |r: &[u8]| encode_string_record(&[], mode, r, 0, &[]);
+            assert!(encode(&record[..8]).is_none());
+            for flag in 0..=255 {
+                record[8] = flag;
+                let head: &[u8] = match mode {
+                    ContainerMode::Array => b"\x92\xb3agentSetAbstraction\xa1",
+                    ContainerMode::Map => b"\x82\xa4type\xb3agentSetAbstraction\xababstraction\xa1",
+                };
+                let expected = b"eizup".get(flag as usize).map(|&v| [head, &[v]].concat());
+                assert_eq!(encode(&record), expected);
+            }
+        }
+    }
 
     #[test]
     fn enabled_follows_chain_for_both_user_variants() {
