@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -68,6 +69,37 @@ class PortfolioSimulationBalances(unittest.TestCase):
                          {'request': True, 'destination': 'surplus', 'location_line': 110, 'value': 0})
         self.assertFalse(self.relations.residual(184467440737095517, 1, 0, p)['request'])
         self.assertEqual(len(actual['actual_byte_counterfacts']), 7)
+
+
+
+class Node115PortfolioSimulationBalancesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-portfolio-simulation-balances', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha(_B(b'abcd'))
+        with self.assertRaises(ValueError):
+            tool.require(_S('yes'), _S('msg'))
+        with self.assertRaises(ValueError):
+            tool.encoded(_D({'a': 1}))
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.observe(b'abcd', body_hashes=1)
+        self.assertEqual(tool.sha(b'abcd'), tool.sha(b'abcd'))
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertEqual(tool.encoded({'a': 1}), '{\n  "a": 1\n}\n')
+
 
 
 if __name__ == '__main__':
