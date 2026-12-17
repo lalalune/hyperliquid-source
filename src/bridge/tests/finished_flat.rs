@@ -180,3 +180,103 @@ fn promote_wrapped_rows_and_exchange_tree_values() {
     assert_eq!(cases, 12480);
     println!("promotion cases {cases}");
 }
+
+fn time(days: i32, secs: u32, nanos: u32) -> [u8; 12] {
+    let mut value = [0; 12];
+    value[..4].copy_from_slice(&days.to_le_bytes());
+    value[4..8].copy_from_slice(&secs.to_le_bytes());
+    value[8..].copy_from_slice(&nanos.to_le_bytes());
+    value
+}
+
+#[test]
+fn prune_compares_signed_then_unsigned_words_in_both_forms() {
+    // Raw word boundaries, including high bits, exercise the comparisons
+    // at 0x454fec3, 0x454ff61 and 0x3878027 independently of calendar types.
+    let cutoff = bridge::BridgeTime::new(1, i32::MAX as u32, i32::MAX as u32);
+    let cases = [
+        (time(1, 1 << 31, 0), true),
+        (time(-1, u32::MAX, u32::MAX), false),
+        (time(1, cutoff.secs, 1 << 31), true),
+        (time(1, cutoff.secs, cutoff.nanos), false),
+        (time(1, cutoff.secs - 1, u32::MAX), false),
+        (time(2, 0, 0), true),
+        (time(1, cutoff.secs, cutoff.nanos - 1), false),
+    ];
+    for count in [cases.len(), 65] {
+        let mut map = FinishedWithdrawals::with_capacity(count);
+        let mut expected = Vec::new();
+        for i in 0..count {
+            let k = key(1, i as u64);
+            let (value, keep) = cases.get(i).copied().unwrap_or((time(3, 0, 0), true));
+            map.put(&k, value, &mut [0; 12]).unwrap();
+            if keep {
+                expected.push((k, value));
+            }
+        }
+        map.prune(cutoff);
+        assert_eq!(map.is_tree(), count == 65);
+        assert!(map.entries().eq(&expected));
+    }
+}
+
+#[test]
+fn prune_wrapped_ring_preserves_head_on_every_retention_mask() {
+    let cutoff = bridge::BridgeTime::new(1, 2, 3);
+    FinishedWithdrawals::with_capacity(0).prune(cutoff);
+    for split in 1..=6 {
+        for mask in 0u8..64 {
+            let mut map = FinishedWithdrawals::with_capacity(6);
+            for i in (0..split).rev().chain(split..6) {
+                let keep = (mask >> i) & 1;
+                map.put(
+                    &key(1, i as u64),
+                    time(1, 2, 3 + u32::from(keep)),
+                    &mut [0; 12],
+                )
+                .unwrap();
+            }
+            map.prune(cutoff);
+            let expected = (0..6)
+                .filter(|i| mask & (1 << i) != 0)
+                .map(|i| (key(1, i), time(1, 2, 4)));
+            assert!(map.entries().cloned().eq(expected));
+            assert_eq!((map.capacity(), map.head()), (6, 6 - split));
+            map.prune(bridge::BridgeTime::new(1, 2, 4));
+            assert_eq!(map.entries().count(), 0);
+            assert_eq!((map.capacity(), map.head()), (6, 6 - split));
+            map.put(&key(1, 0), time(2, 0, 0), &mut [0; 12]).unwrap();
+            assert_eq!(map.head(), (11 - split) % 6);
+        }
+    }
+}
+
+#[test]
+fn prune_demotes_only_below_32_into_an_exactly_full_ring() {
+    let mut tree = FinishedWithdrawals::with_capacity(0);
+    for i in (1..=65).rev() {
+        tree.put(&key(1, i), time(1, 0, i as u32), &mut [0; 12])
+            .unwrap();
+    }
+    for kept in 0..=65 {
+        let mut map = tree.clone();
+        map.prune(bridge::BridgeTime::new(1, 0, 65 - kept as u32));
+        assert_eq!(map.is_tree(), kept >= 32);
+        assert_eq!(
+            (map.head(), map.capacity()),
+            (0, if kept < 32 { kept } else { 0 })
+        );
+        let expected = (66 - kept..=65).map(|i| (key(1, i as u64), time(1, 0, i as u32)));
+        assert!(map.entries().cloned().eq(expected));
+        if kept < 32 {
+            // A miss must grow the new ring, including tiny demotions.
+            let mut old = [0xab; 12];
+            map.put(&key(2, 0), time(2, 0, 0), &mut old).unwrap();
+            assert_eq!(map.capacity(), (2 * kept).max(4));
+            assert_eq!(old[..4], [0; 4]);
+            assert_eq!(old[4..], [0xab; 8]);
+            map.put(&key(2, 0), time(3, 0, 0), &mut old).unwrap();
+            assert_eq!(old, time(2, 0, 0));
+        }
+    }
+}
