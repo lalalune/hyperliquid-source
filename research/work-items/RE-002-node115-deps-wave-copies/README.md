@@ -101,6 +101,13 @@ Main refreshed five RE-009 input records after this selection (49acd2431).
 Their pins in selection.json follow that refresh. The mangled symbols and
 labels changed. All compiler bodies, offsets and relocation shapes used here
 are identical, and replay reproduces comparison.json without changes.
+Later lock refreshes rewrote three more pinned inputs: the archive-admission
+rebuilt.hex and records.json (b2809dc3d) and the
+rocksdb-checkpoint-properties records.json (4b57a642b8). Their pins follow
+too. The 557-byte 0x26ce820 body at rebuilt.hex offset 3702 still hashes to
+07da5877..., and admission record 6 and checkpoint-properties record 25 keep
+start, end, source offset, body digest and relocations; only symbol strings
+changed. placed.bin and comparison.json are unchanged.
 
 ## Offline replay
 
