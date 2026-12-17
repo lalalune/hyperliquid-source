@@ -96,3 +96,4 @@ impl SelectedSide {
 pub mod book;
 pub mod collection;
 pub mod merge;
+pub mod ring;
