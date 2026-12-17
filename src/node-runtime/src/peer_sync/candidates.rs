@@ -13,6 +13,8 @@ use std::{
 
 /// Snapshot for one search. A retry from the initial list reuses these
 /// roots even if a newer override is available to the next search.
+/// After success, reuse starts a new search with the same configuration.
+/// For a reloadable source, call `from_startup_at` again on reconnect.
 #[derive(Debug)]
 pub struct NvStreamCandidates {
     roots: Vec<Ipv4Addr>,
@@ -125,7 +127,12 @@ impl NvStreamCandidates {
     ) -> Option<Result<(Ipv4Addr, T), CandidateFailure>> {
         let ip = self.next_ip(random_word)?;
         Some(match connect(ip, self.chain, self.greeting) {
-            Ok(stream) => Ok((ip, stream)),
+            Ok(stream) => {
+                // 0x5a85f29 releases this search's deque. Reconnect builds
+                // a fresh queue from roots at 0x5a84f2c before shuffling.
+                self.queue = VecDeque::new();
+                Ok((ip, stream))
+            }
             Err(error) => {
                 let discovery = self
                     .try_new_peers
