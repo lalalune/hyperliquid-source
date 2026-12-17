@@ -1,0 +1,31 @@
+# python3 -B research/work-items/RE-010-node115-token-delegate-lock-deadline/verify.py
+control major_unsigned       0x2c68e4f -> 0x92: 1 rows changed
+control seconds_signed       0x2c68e5c -> 0x9c: 1 rows changed
+control nanos_inclusive      0x2c68e69 -> 0x86: 1 rows changed
+control exempt_inverted      0x2c68db9 -> 0x75: 9 rows changed
+control delegate_mode_1      0x2c68c4f -> 0x01: 3 rows changed
+control zero_amount_allowed  0x2c68bf2 -> 0x75: 17 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+owner 0x2c68bb0..0x2c68e80 160 instructions; deadline slot shared with 0x3c3ce4d, 0x3c3eb71, 0x3c3ebe4
+scenarios 19, controls detected 6/6
+vectors.tsv matches
+
+# base (handle_token_delegate before this commit, new test file only): cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test token_delegate_deadline
+test leap_second_registration_uses_the_shared_deadline ... FAILED
+test every_interpreted_row_selects_the_same_mode_and_floor ... ok
+thread 'leap_second_registration_uses_the_shared_deadline' (215567) panicked at tests/token_delegate_deadline.rs:159:5:
+  left: Err(SelfDelegationInsufficient { remaining: 0, required: 777000 })
+ right: Ok(())
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# after: cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+test leap_second_manual_unjail_boundary ... ok
+test leap_second_profile_boundaries ... ok
+test leap_second_registration_uses_the_shared_deadline ... ok
+test every_interpreted_row_selects_the_same_mode_and_floor ... ok
+node115-staking: 19 test binaries, 86 passed, 0 failed
+exchange: 28 test binaries, 137 passed, 0 failed
+action-dispatch: 29 test binaries, 263 passed, 0 failed
+
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3

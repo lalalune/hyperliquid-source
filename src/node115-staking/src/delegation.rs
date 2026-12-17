@@ -239,7 +239,9 @@ impl DelegationState {
                     if self.permanent_self_delegation_validators.contains(&validator) {
                         self.self_delegation_requirement
                     } else {
-                        let unlock_at = add_secs_saturating(info.registered_at, 31_557_600);
+                        // 0x2c68e38..0x2c68e40: 31557600.0 through slot 0x64e7e88,
+                        // the deadline shared with manual unjail and profile clocks.
+                        let unlock_at = info.registered_at.cooldown_deadline(31_557_600, 0);
                         if unlock_at < now {
                             0
                         } else {
