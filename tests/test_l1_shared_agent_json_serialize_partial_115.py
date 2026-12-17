@@ -37,12 +37,17 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
-    def test_not_registered(self):
+    def test_only_rebuilt_probe_registered(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
-        reg = load_registry(ROOT)
-        self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
-                          and any(w["start"] < e and w["end"] > b for b, e in SPANS)])
+        spans = SPANS
+        rows = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"
+                and any(w["start"] < end and w["end"] > start for start, end in spans)]
+        self.assertEqual(sorted((w["start"], w["end"]) for w in rows), list(spans))
+        for row in rows:
+            self.assertEqual(row["component"], "l1-shared")
+            self.assertEqual(row["source"]["path"], "research/work-items/RE-001-main-agent-json-3be9170/bodies.bin")
+            self.assertEqual(row["evidence"], "research/work-items/RE-001-main-agent-json-3be9170/census.json")
 
 
 if __name__ == "__main__":
