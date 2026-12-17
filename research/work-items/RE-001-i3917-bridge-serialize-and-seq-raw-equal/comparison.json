@@ -1,0 +1,1292 @@
+{
+  "schema_version": 1,
+  "packet": "RE-001-i3917-bridge-serialize-and-seq-raw-equal",
+  "issue": 3917,
+  "component": "bridge",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "witnesses": {
+    "risk_enum_serialize": {
+      "cgu0": "node115-fp-ser-risk-22e3a20",
+      "cgu1": "node115-fp-ser-risk-366c890",
+      "cgu2": "node115-fp-ser-risk-4d72e00"
+    },
+    "fees_visit_seq": {
+      "cgu0": "node115-fp-wst-w1-fees-180de20",
+      "cgu1": "node115-fp-wst-w1-fees-2f92e00",
+      "cgu2": "node115-fp-wst-w1-fees-47e5740"
+    }
+  },
+  "summary": {
+    "windows": 11,
+    "total_bytes": 4959,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 11,
+    "raw_equal_bytes_before": 4448,
+    "raw_equal_bytes_after": 4959,
+    "raw_equal_bytes_gain": 511,
+    "relocations_placed": 129,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 129,
+    "jt_shift4_controls_failed": 5,
+    "bitflip_controls_failed": 11,
+    "reversibility_verified": 11,
+    "placed_bin_sha256": "f9a618a125158ae82ee663d9d8e2d5c20702df94b8aa7eb1b4d8abb5edb1378f"
+  },
+  "records": [
+    {
+      "id": "node115-fp-ser-bridge-291ee60",
+      "component": "bridge",
+      "family": "ser",
+      "cgu": 0,
+      "start_va": "0x291ee60",
+      "end_va": "0x291f091",
+      "start": 43118176,
+      "end": 43118737,
+      "size": 561,
+      "placed_offset": 0,
+      "target_body_sha256": "5673867eb314153907b316c40addcbf2155699a7bf5ec716d7066a6005059078",
+      "unlinked_body_sha256": "a4a67de273da8f73b8fad3f3804cd67ecc3baf1b47e3afbf7293e61b6bad99dd",
+      "placed_body_sha256": "5673867eb314153907b316c40addcbf2155699a7bf5ec716d7066a6005059078",
+      "raw_equal_before": 501,
+      "raw_equal_after": 561,
+      "fields": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6280440,
+          "basis": "blind_rodata_jt:bridge_event_serialize_6cell"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285566,
+          "basis": "cgu0_rodata_5block:Deposit"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285632,
+          "basis": "cgu0_rodata_5block:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285594,
+          "basis": "cgu0_rodata_5block:RequestedWithdrawal"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285613,
+          "basis": "cgu0_rodata_5block:FinalizedWithdrawal"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285573,
+          "basis": "cgu0_rodata_5block:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdateEvent"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 39580464,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:serialize_str"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser-bridge-291f0a0",
+      "component": "bridge",
+      "family": "ser",
+      "cgu": 0,
+      "start_va": "0x291f0a0",
+      "end_va": "0x291f2d1",
+      "start": 43118752,
+      "end": 43119313,
+      "size": 561,
+      "placed_offset": 561,
+      "target_body_sha256": "01e65e318c76f6690b509d8fcef1e956bcd978f7578ff5136711f4ea6b8b91fa",
+      "unlinked_body_sha256": "a4a67de273da8f73b8fad3f3804cd67ecc3baf1b47e3afbf7293e61b6bad99dd",
+      "placed_body_sha256": "01e65e318c76f6690b509d8fcef1e956bcd978f7578ff5136711f4ea6b8b91fa",
+      "raw_equal_before": 501,
+      "raw_equal_after": 561,
+      "fields": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6280464,
+          "basis": "blind_rodata_jt:bridge_event_serialize_6cell"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285566,
+          "basis": "cgu0_rodata_5block:Deposit"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285632,
+          "basis": "cgu0_rodata_5block:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285594,
+          "basis": "cgu0_rodata_5block:RequestedWithdrawal"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285613,
+          "basis": "cgu0_rodata_5block:FinalizedWithdrawal"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6285573,
+          "basis": "cgu0_rodata_5block:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdateEvent"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 39580464,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:serialize_str"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 36823120,
+          "basis": "witness_text:node115-fp-ser-risk-22e3a20:write_str_len"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser-bridge-44d2b50",
+      "component": "bridge",
+      "family": "ser",
+      "cgu": 1,
+      "start_va": "0x44d2b50",
+      "end_va": "0x44d2d81",
+      "start": 72166224,
+      "end": 72166785,
+      "size": 561,
+      "placed_offset": 1122,
+      "target_body_sha256": "aa8cef5863f5d4dfcc0f232c6aa65748b097030924530db34c9614e401b200a4",
+      "unlinked_body_sha256": "a4a67de273da8f73b8fad3f3804cd67ecc3baf1b47e3afbf7293e61b6bad99dd",
+      "placed_body_sha256": "aa8cef5863f5d4dfcc0f232c6aa65748b097030924530db34c9614e401b200a4",
+      "raw_equal_before": 502,
+      "raw_equal_after": 561,
+      "fields": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8190832,
+          "basis": "blind_rodata_jt:bridge_event_serialize_6cell"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194864,
+          "basis": "cgu1_rodata_5block:Deposit"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194930,
+          "basis": "cgu1_rodata_5block:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194892,
+          "basis": "cgu1_rodata_5block:RequestedWithdrawal"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194911,
+          "basis": "cgu1_rodata_5block:FinalizedWithdrawal"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194871,
+          "basis": "cgu1_rodata_5block:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdateEvent"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 73861296,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:serialize_str"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 71031056,
+          "basis": "witness_text:node115-fp-ser-risk-366c890:write_str_len"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser-bridge-5afbd90",
+      "component": "bridge",
+      "family": "ser",
+      "cgu": 2,
+      "start_va": "0x5afbd90",
+      "end_va": "0x5afbfc1",
+      "start": 95403408,
+      "end": 95403969,
+      "size": 561,
+      "placed_offset": 1683,
+      "target_body_sha256": "923d7ba1837069edfab8e1c95b6b509b99d441533edac36b583d680bd8b1b98d",
+      "unlinked_body_sha256": "a4a67de273da8f73b8fad3f3804cd67ecc3baf1b47e3afbf7293e61b6bad99dd",
+      "placed_body_sha256": "923d7ba1837069edfab8e1c95b6b509b99d441533edac36b583d680bd8b1b98d",
+      "raw_equal_before": 501,
+      "raw_equal_after": 561,
+      "fields": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9687696,
+          "basis": "blind_rodata_jt:bridge_event_serialize_6cell"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692603,
+          "basis": "cgu2_rodata_5block:Deposit"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692669,
+          "basis": "cgu2_rodata_5block:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692631,
+          "basis": "cgu2_rodata_5block:RequestedWithdrawal"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692650,
+          "basis": "cgu2_rodata_5block:FinalizedWithdrawal"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692610,
+          "basis": "cgu2_rodata_5block:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdateEvent"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 84555024,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:serialize_str"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser-bridge-5afbfd0",
+      "component": "bridge",
+      "family": "ser",
+      "cgu": 2,
+      "start_va": "0x5afbfd0",
+      "end_va": "0x5afc201",
+      "start": 95403984,
+      "end": 95404545,
+      "size": 561,
+      "placed_offset": 2244,
+      "target_body_sha256": "874f3c818e101d2894f4caff6f23b07afe748897f8c6c07e7c47000f5b73aef8",
+      "unlinked_body_sha256": "a4a67de273da8f73b8fad3f3804cd67ecc3baf1b47e3afbf7293e61b6bad99dd",
+      "placed_body_sha256": "874f3c818e101d2894f4caff6f23b07afe748897f8c6c07e7c47000f5b73aef8",
+      "raw_equal_before": 501,
+      "raw_equal_after": 561,
+      "fields": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9687720,
+          "basis": "blind_rodata_jt:bridge_event_serialize_6cell"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692603,
+          "basis": "cgu2_rodata_5block:Deposit"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692669,
+          "basis": "cgu2_rodata_5block:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692631,
+          "basis": "cgu2_rodata_5block:RequestedWithdrawal"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692650,
+          "basis": "cgu2_rodata_5block:FinalizedWithdrawal"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9692610,
+          "basis": "cgu2_rodata_5block:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdateEvent"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 84555024,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:serialize_str"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "basis": "witness_text:node115-fp-ser-risk-4d72e00:write_str_len"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-1802cc0",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 0,
+      "start_va": "0x1802cc0",
+      "end_va": "0x1802e27",
+      "start": 25177280,
+      "end": 25177639,
+      "size": 359,
+      "placed_offset": 2805,
+      "target_body_sha256": "49eb2748dec888cd52fed1ec701a187de43040c8f5a47227a3cab76138f9b01f",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "49eb2748dec888cd52fed1ec701a187de43040c8f5a47227a3cab76138f9b01f",
+      "raw_equal_before": 324,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976480,
+          "basis": "cgu0_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976016,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 25148224,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 38427008,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976480,
+          "basis": "cgu0_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976016,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 25148224,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105046712,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-180de20:panic_got"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-18099e0",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 0,
+      "start_va": "0x18099e0",
+      "end_va": "0x1809b47",
+      "start": 25205216,
+      "end": 25205575,
+      "size": 359,
+      "placed_offset": 3164,
+      "target_body_sha256": "6a1ac082dbbc102c7c27fb4392e181aafa6a36d8872321d1903ba746e7317ec8",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "6a1ac082dbbc102c7c27fb4392e181aafa6a36d8872321d1903ba746e7317ec8",
+      "raw_equal_before": 324,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976800,
+          "basis": "cgu0_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976016,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 25148224,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 38427008,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976800,
+          "basis": "cgu0_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104976016,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 25148224,
+          "basis": "witness_text:node115-fp-wst-w1-fees-180de20:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105046712,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-180de20:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-180de20:panic_got"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-2f87190",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 1,
+      "start_va": "0x2f87190",
+      "end_va": "0x2f872f7",
+      "start": 49836432,
+      "end": 49836791,
+      "size": 359,
+      "placed_offset": 3523,
+      "target_body_sha256": "207a45f54b5c40ae210f169de4ccf9194bb10c5738020f7acca4fefbc6bdc2a3",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "207a45f54b5c40ae210f169de4ccf9194bb10c5738020f7acca4fefbc6bdc2a3",
+      "raw_equal_before": 323,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260784,
+          "basis": "cgu1_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260240,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49806992,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 69313312,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260784,
+          "basis": "cgu1_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260240,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49806992,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105332616,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-2f92e00:panic_got"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-2f8e3b0",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 1,
+      "start_va": "0x2f8e3b0",
+      "end_va": "0x2f8e517",
+      "start": 49865648,
+      "end": 49866007,
+      "size": 359,
+      "placed_offset": 3882,
+      "target_body_sha256": "423e2319455d7ea3307d503e7309ae937730d9aeb9079b52322883738ac46eb8",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "423e2319455d7ea3307d503e7309ae937730d9aeb9079b52322883738ac46eb8",
+      "raw_equal_before": 323,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105261120,
+          "basis": "cgu1_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260240,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49806992,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 69313312,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105261120,
+          "basis": "cgu1_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105260240,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49806992,
+          "basis": "witness_text:node115-fp-wst-w1-fees-2f92e00:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105332616,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-2f92e00:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-2f92e00:panic_got"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-47d9fd0",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 2,
+      "start_va": "0x47d9fd0",
+      "end_va": "0x47da137",
+      "start": 75341776,
+      "end": 75342135,
+      "size": 359,
+      "placed_offset": 4241,
+      "target_body_sha256": "5eeb011c569d49003c34ab783611b2b4fcd6b6c3c975cfc6127ea927cda6590d",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "5eeb011c569d49003c34ab783611b2b4fcd6b6c3c975cfc6127ea927cda6590d",
+      "raw_equal_before": 324,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478840,
+          "basis": "cgu2_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478392,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 75312416,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 87554048,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478840,
+          "basis": "cgu2_relro_fatptr:struct UserAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478392,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 75312416,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105500408,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-47e5740:panic_got"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-47e10f0",
+      "component": "bridge",
+      "family": "seq",
+      "cgu": 2,
+      "start_va": "0x47e10f0",
+      "end_va": "0x47e1257",
+      "start": 75370736,
+      "end": 75371095,
+      "size": 359,
+      "placed_offset": 4600,
+      "target_body_sha256": "4145125999e018dbc549d4e29c9ad510859b08123a9413935e2e66500a2d5689",
+      "unlinked_body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "placed_body_sha256": "4145125999e018dbc549d4e29c9ad510859b08123a9413935e2e66500a2d5689",
+      "raw_equal_before": 324,
+      "raw_equal_after": 359,
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105479160,
+          "basis": "cgu2_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478392,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:expected_vtable"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 75312416,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:invalid_length"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 87554048,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:elem_deserialize"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105479160,
+          "basis": "cgu2_relro_fatptr:struct DestinationAndUsd with 2 elements"
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105478392,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:expected_vtable"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 75312416,
+          "basis": "witness_text:node115-fp-wst-w1-fees-47e5740:invalid_length"
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105500408,
+          "basis": "witness_relro:node115-fp-wst-w1-fees-47e5740:panic_location"
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772320,
+          "basis": "witness_got:node115-fp-wst-w1-fees-47e5740:panic_got"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}
