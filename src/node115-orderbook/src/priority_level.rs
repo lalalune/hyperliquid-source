@@ -49,6 +49,10 @@ pub const LEVEL_MODIFY_DIFF_BYTES: usize = 712;
 /// Verified node #115 per-level priority ring entry stride (`1 << 5 = 32`, `0x5911abe`).
 pub const PRIORITY_RING_ENTRY_BYTES: usize = 32;
 
+/// Fallback when decoding a missing Locus `msc.apw` (#115 0x3290413, 0x332fc27).
+/// Pass a supplied window through to `expire_priority` even when it is zero.
+pub const DEFAULT_PRIORITY_WINDOW_SECONDS: f64 = 0.4;
+
 /// Ordering key for node #115 `level.priority_orders` (`0x4dce5c7..0x4dce629`):
 /// sorts primarily by **`priority` descending** (`Reverse(priority)`), breaking ties by
 /// **`oid` ascending** (strict FIFO within equal priority).
@@ -362,4 +366,20 @@ impl OrderRecord {
         }
         true
     }
+}
+
+#[test]
+fn default_priority_window_expires_at_400_ms() {
+    let mut queue = PriorityLevelQueue::new();
+    let slab = OrderSlab::default();
+    // A cancelled order can still have a ring entry until its deadline.
+    queue.priority_ring.push_back(PriorityRingEntry {
+        oid: 7,
+        priority: 1,
+        timestamp: 1_000,
+    });
+    queue.expire_priority(&slab, 1_399, DEFAULT_PRIORITY_WINDOW_SECONDS);
+    assert_eq!(queue.priority_ring.len(), 1);
+    queue.expire_priority(&slab, 1_400, DEFAULT_PRIORITY_WINDOW_SECONDS);
+    assert!(queue.priority_ring.is_empty());
 }
