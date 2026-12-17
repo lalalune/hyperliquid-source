@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-004: node #115 `l1/src/qtys/impl_ntl.rs:683:1` address-keyed Ntl totals (0x54e5aa0, 0x54e5c20; 2 x 369 B) complete-FDE byte match.
+"""RE-004: node #115 `l1/src/qtys/impl_ntl.rs:683:1` address-keyed Ntl totals (0x54e0ec0, 0x54e1040: 2 x 379 B; 0x54e5aa0, 0x54e5c20: 2 x 369 B) complete-FDE byte match.
 
 Built from `#![forbid(unsafe_code)]` clean-room Rust with `rustc 1.95.0` ThinLTO, indexmap 2.10.0, chrono 0.4.38
 and the tikv-jemallocator 0.6.0 global allocator.
@@ -49,6 +49,18 @@ PROFILE = (
 )
 
 TARGET_SPECS = [
+    (
+        0x54e0ec0,
+        'take_ntl_a',
+        'address totals: local call 0x3bfa910 on state +0x80, Ntli::from(Ntl) unwrap, entry(user).or_default(), +0x18 += -(v/10_000) with qtys overflow alert (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1; map at state +0x968)',
+        'l1/src/qtys/mod.rs',
+    ),
+    (
+        0x54e1040,
+        'take_ntl_b',
+        'address totals: same shape as 0x54e0ec0 with the map at state +0x14d8 (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1)',
+        'l1/src/qtys/mod.rs',
+    ),
     (
         0x54e5aa0,
         'add_ntl_a',
