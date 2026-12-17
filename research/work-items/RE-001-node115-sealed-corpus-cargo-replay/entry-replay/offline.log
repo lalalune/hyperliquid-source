@@ -1,0 +1,143 @@
+Thu Dec 17 11:15:23 PM UTC 2026
+34a2c822faf4095c99f68369f7454be11e330e22
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c6efe9d2e9e3f12e591c00c23bed71d159a47f42d645eec96792fdde3de61415  tests/test_sealed_corpus_crates_115.py
+48cb2d1224508d97bc141eaf02e6a1e40a8d02f78f76fdac2718649ac1ba04ef  src/node115-packed-millis/Cargo.toml
+ff87ca140b2e8004aaa25fd188ec7fa5aea2c416c7d311c2a2b9026be1048be6  src/node115-packed-millis/Cargo.lock
+f6508421bdc537d4abbb070179520c11ee137a97107be06ee92794f79fd547dd  src/node115-packed-millis/packed_millis.rs
+3b6395a01d97036eed081e30c7c154cb64ef8bb459b7c30bd0617e8bc3f18409  src/node115-packed-millis/lib.rs
+2ab7315d2fcac9e6977c247559961b6eed35c352d5c88fa055f1284fc611c43f  src/node115-wrapped-u64-search/Cargo.toml
+e22c0c358b22c5bd8a1dd8b82274c21f573e6967911408cd56244d2eb58b267c  src/node115-wrapped-u64-search/Cargo.lock
+16d7be1ce70275809df1c40d17ab7386317b37f670f1cb1f23fd35b760601a14  src/node115-wrapped-u64-search/lib.rs
+8b2d8aa964009f0a688626f0e41a1adabd9cfdcfba35db4fb74cf885903eacce  src/node115-wrapped-u64-search/tests/sealed_corpus.rs
+fbeb05c77c6f498d9cc54942edc0533c3cd6860ea29f7bba0172f3fd3fb04ff6  research/work-items/RE-014-packed-millis-115/FREEZE.json
+b2222eae097643e5ab510a69311ef001b47feb70f653cbca43e57e6f43c7104c  research/work-items/RE-014-packed-millis-115/native.py
+6921b0fabfb83b7ce077cf0254da12244fbecc5d21a0d1a32d924643b166499b  research/work-items/RE-014-packed-millis-115/target-smoke.tsv
+a4f2f792c49b6bb98d64af10bdfc2483591423754dda5a9afa32e56530f85fd6  research/work-items/RE-001-wrapped-u64-search-115/proof.json
+6f64d48fa1fa42cf3c27714e8db84b1e77078428a79a233c7355453c991c53b9  research/work-items/RE-001-wrapped-u64-search-115/native.py
+3d4462375b4c31d4c7088b29a0dd4933552f91b0a014441be395b39d3bba99bb  research/work-items/RE-001-wrapped-u64-search-115/inputs.jsonl
+80620c51d7638d33b60c3a39b52614dcef7e9c40db225a4f29bb54536c80de6b  research/work-items/RE-001-wrapped-u64-search-115/expected.jsonl
+c2363fdac14525a4c8a321348171670d872ba39c840ce9f0fa14fa0818ef0bf0  tools/decimal_scaled_u64.py
+Before, selected failure lines
+FAIL: test_sources_match_every_sealed_row (test_sealed_corpus_crates_115.SealedCorpusCrates.test_sources_match_every_sealed_row) [node115-packed-millis]
+FAIL: test_wrong_sources_fail_the_comparison (test_sealed_corpus_crates_115.SealedCorpusCrates.test_wrong_sources_fail_the_comparison) [node115-wrapped-u64-search] (change=('if needle == pivot {', 'if false {'))
+AssertionError: 2 != 1 : if needle == pivot {
+FAIL: test_wrong_sources_fail_the_comparison (test_sealed_corpus_crates_115.SealedCorpusCrates.test_wrong_sources_fail_the_comparison) [node115-wrapped-u64-search] (change=('head - capacity', 'head - capacity + 1'))
+AssertionError: 2 != 1 : head - capacity
+FAILED (failures=3)
+AssertionError: 'test tests::' not found in '
+test conversion::tests::frozen_native_rows_across_five_instances ... ok
+After, debug replay
+test_sources_match_every_sealed_row (test_sealed_corpus_crates_115.SealedCorpusCrates.test_sources_match_every_sealed_row) ... ok
+test_wrong_sources_fail_the_comparison (test_sealed_corpus_crates_115.SealedCorpusCrates.test_wrong_sources_fail_the_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 35.209s
+
+OK
+Packet checks
+test_35_actual_code_corruptions_keep_raw_negative_observations (test_node115_packed_millis.PackedMillis115.test_35_actual_code_corruptions_keep_raw_negative_observations) ... ok
+test_full_extents_unwind_and_selected_coverage (test_node115_packed_millis.PackedMillis115.test_full_extents_unwind_and_selected_coverage) ... ok
+test_magic_division_bounds_bind_original_immediates (test_node115_packed_millis.PackedMillis115.test_magic_division_bounds_bind_original_immediates) ... ok
+test_native_frozen_smoke_all_five_instances (test_node115_packed_millis.PackedMillis115.test_native_frozen_smoke_all_five_instances) ... ok
+test_pre_rust_guard_under_optimized_python (test_node115_packed_millis.PackedMillis115.test_pre_rust_guard_under_optimized_python) ... ok
+test_unknown_inputs_and_read_write_footprint_fail_closed (test_node115_packed_millis.PackedMillis115.test_unknown_inputs_and_read_write_footprint_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.440s
+
+OK
+test_controls (test_wrapped_u64_search115.WrappedSearch.test_controls) ... ok
+test_duplicate_seam (test_wrapped_u64_search115.WrappedSearch.test_duplicate_seam) ... ok
+test_empty_no_query (test_wrapped_u64_search115.WrappedSearch.test_empty_no_query) ... ok
+test_frozen (test_wrapped_u64_search115.WrappedSearch.test_frozen) ... ok
+test_premises_and_unknown_storage (test_wrapped_u64_search115.WrappedSearch.test_premises_and_unknown_storage) ... ok
+test_sealed_replay (test_wrapped_u64_search115.WrappedSearch.test_sealed_replay) ... ok
+test_unsigned_and_gaps (test_wrapped_u64_search115.WrappedSearch.test_unsigned_and_gaps) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.176s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 packet research/work-items/RE-014-packed-millis-115
+fde 0x3673a10 0x3673b80 07521e107e18c644df429990a6c73c6d0ca66a3a904a24102737ad2f82202888
+fde 0x42306f0 0x423091b a8f6b79f17c2742c23e59739e3893bf9e4d8c869f17c5163ab5459d640cf3bbd
+fde 0x2d1d600 0x2d1d876 2edb63a7fc2a0cfafeecef48d8942031722ccf1799b211d5e4521abe532a1baa
+fde 0x5185200 0x5185476 6c03bc32f2c8a4c28b89e6d9d8e3f34b1b69522ac5316a7f484dd01cb69bac75
+fde 0x5185480 0x51856f6 f7d9f22a1d2b9005ee2a6d5f3498eb8660dc8a711601b5a95267ef7d7c741713
+selected instructions 219
+smoke Counter({0: 15, 1: 15, 2: 15, 3: 15, 4: 15}) 6921b0fabfb83b7ce077cf0254da12244fbecc5d21a0d1a32d924643b166499b
+rows 30220 input d7e7e352f48a88ad0b2c95977424d66294fbfc5ee97a56ee00c44cf4a3da6b7a expected 7cff1afeba3b3113c669b2b1d2f549be80936a80785a46eb26d71f69d77581cc
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 packet research/work-items/RE-001-wrapped-u64-search-115
+fde 0x2ee0640 0x2ee0761 1efd73cd0cb516ac291a6d28230f91c441e5953af233dd06c3d4f176560b91fa
+fde 0x4551810 0x455192b aa8a369d5696b55ad505513bedea408be36ff3115ae4a044755e38bca0148c13
+both bodies 181 instructions 572 bytes
+seam check [0, 4, 0, [1, 1, 1, 1], 1] [0, 3]
+seam check [0, 4, 4, [1, 1, 1, 1], 1] [0, 3]
+seam check [0, 4, 3, [1, 1, 1, 1], 1] [0, 1]
+seam check [0, 4, 7, [1, 1, 1, 1], 1] [0, 1]
+seam check [1, 4, 0, [1, 1, 1, 1], 1] [0, 3]
+seam check [1, 4, 4, [1, 1, 1, 1], 1] [0, 3]
+seam check [1, 4, 3, [1, 1, 1, 1], 1] [0, 1]
+seam check [1, 4, 7, [1, 1, 1, 1], 1] [0, 1]
+rows 8930 input 3d4462375b4c31d4c7088b29a0dd4933552f91b0a014441be395b39d3bba99bb expected 80620c51d7638d33b60c3a39b52614dcef7e9c40db225a4f29bb54536c80de6b
+Named Rust comparisons, debug then release, separate temporary crate copies
+Cargo 1.95.0 offline locked
+suite 22 crates 38 compiled mutations
+node115-packed-millis case 0 lib.rs 3b6395a01d97036eed081e30c7c154cb64ef8bb459b7c30bd0617e8bc3f18409 change None
+test conversion::tests::frozen_native_rows_across_five_instances ... ok Cargo status 0
+release
+test conversion::tests::frozen_native_rows_across_five_instances ... ok Cargo status 0
+node115-packed-millis case 1 lib.rs 4d60aa217fe6346b8bc536bfbf515492c4ccf8fb104d1651758c3a74418b7724 change ('719_163', '719_162')
+assertion `left == right` failed
+left: Milliseconds { raw: -8334632851200000, clamped: 0 }
+right: Milliseconds { raw: -8334632937600000, clamped: 0 }
+test conversion::tests::frozen_native_rows_across_five_instances ... FAILED Cargo status 101
+release
+assertion `left == right` failed
+left: Milliseconds { raw: -8334632851200000, clamped: 0 }
+right: Milliseconds { raw: -8334632937600000, clamped: 0 }
+test conversion::tests::frozen_native_rows_across_five_instances ... FAILED Cargo status 101
+node115-wrapped-u64-search case 0 lib.rs 16d7be1ce70275809df1c40d17ab7386317b37f670f1cb1f23fd35b760601a14 change None
+test every_sealed_row_matches_for_both_leaves ... ok Cargo status 0
+release
+test every_sealed_row_matches_for_both_leaves ... ok Cargo status 0
+node115-wrapped-u64-search case 1 lib.rs 36ebafc11191879552c0542c1dc43d318fb3b05a56c7a3bad65f3cec65cf34b0 change ('keys[mid] <= needle', 'keys[mid] < needle')
+assertion `left == right` failed: row 50, leaf 0
+left: Some(Search { status: 1, index: 0 })
+right: Some(Search { status: 0, index: 0 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
+release
+assertion `left == right` failed: row 50, leaf 0
+left: Some(Search { status: 1, index: 0 })
+right: Some(Search { status: 0, index: 0 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
+node115-wrapped-u64-search case 2 lib.rs d59ddf21099b13c0d8bc6f19297e496d055457d6da7b203797f8116c90db9b99 change ('let pivot = keys[first];\n        if needle == pivot {', 'let pivot = keys[first];\n        if false {')
+assertion `left == right` failed: row 910, leaf 0
+left: Some(Search { status: 0, index: 2 })
+right: Some(Search { status: 0, index: 1 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
+release
+assertion `left == right` failed: row 910, leaf 0
+left: Some(Search { status: 0, index: 2 })
+right: Some(Search { status: 0, index: 1 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
+node115-wrapped-u64-search case 3 lib.rs c8404376a13068b0cb81a79a78dcf7bce8f9fbd57a97c4e9f186de35da6697c4 change ('let normalized = if head >= capacity {\n        head - capacity', 'let normalized = if head >= capacity {\n        head - capacity + 1')
+assertion `left == right` failed: row 320, leaf 0
+left: Some(Search { status: 0, index: 0 })
+right: Some(Search { status: 0, index: 1 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
+release
+assertion `left == right` failed: row 320, leaf 0
+left: Some(Search { status: 0, index: 0 })
+right: Some(Search { status: 0, index: 1 })
+test every_sealed_row_matches_for_both_leaves ... FAILED Cargo status 101
