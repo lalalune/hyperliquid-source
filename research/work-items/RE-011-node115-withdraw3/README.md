@@ -38,6 +38,11 @@ user and nonce of a finished withdrawal. `0x3689150` only looks at open withdraw
 `0x44d83f0` panics on it and on a balance that is too small. The nonce rule of `withdraw3` is what keeps a finished
 withdrawal from coming back. The method and the three tests that asserted the old rules are changed.
 
+## In `hl-node`
+
+`withdraw3.rs` runs `withdraw::check` in signed blocks and makes the changes in the order above. The fee goes through
+`Venue::share_fee`, as for `usdSend`. The word at `+0x4c0` is a new last section of `ledgers.bin`, left out if unset.
+
 ## Evidence
 
 Change types: non-ui
@@ -50,6 +55,9 @@ Proof of change: [verify.py](verify.py) builds an exchange image for each of 228
 - 11 patches of the target code each change a row.
 - [mutants.py](mutants.py) breaks the Rust code in 23 places, and the test fails for each.
 
+The blocks are tested in `src/hl-node/tests/activation_fee.rs`. 14 deliberate faults in the `hl-node` code each fail a
+test there or in `withdraw3.rs`.
+
 Runtime logs: [offline.log](offline.log).
 
 ```sh
@@ -61,7 +69,9 @@ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.
 
 ## Limits
 
-- Nothing calls `withdraw::check` yet. The dispatcher still hands this action on unread, and `hl-node` refuses it.
+- `hl-node` does not store the times, heights and bytes of steps 2 and 3, the reserve of the bridge, the DEX total or the
+  user totals. So it never gives `0x79`, or `0x28` for the switch. Without the fee at `+0x4c0` it refuses the block, as it
+  does if something is left for the fee routes and the state has no trades.
 - The table lookups, `0x446bdd0`, the debit and credit of a balance, `0x4479590` and the user totals are stubs that
   record their arguments. Other packets cover them.
 - The account preparation in `0x2c3bd50` before and after the call is not covered. It applies to class 4 without the flag
@@ -72,5 +82,4 @@ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.
 
 ## Next
 
-Give `hl-node` the validator store at `+0x3f08` and the fee routes at `+0x7d8`. Then `withdraw3` and a `usdSend` to a new
-account can run in blocks.
+Done in [RE-011-node115-bridge-withdrawal-votes](../RE-011-node115-bridge-withdrawal-votes/README.md).

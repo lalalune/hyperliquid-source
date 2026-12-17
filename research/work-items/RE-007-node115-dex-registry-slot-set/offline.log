@@ -1,0 +1,102 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); [print(hex(a), hex(f[a]), f[a]-a) for a in (0x38b4a40, 0x38f9d40, 0x38fb820)]"
+0x38b4a40 0x38b4be5 421
+0x38f9d40 0x38f9e4d 269
+0x38fb820 0x38fbbe5 965
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta /tmp/slot-delta.json 2>/dev/null
+neg_checked_neg negative node115-fp-dexreg-slot-set-38b4a40: compiled lengths [362] vs target 421, qualified=0
+neg_per_arm_check negative node115-fp-dexreg-slot-set-38b4a40: compiled lengths [431] vs target 421, qualified=0
+neg_single_drop_user negative node115-fp-dexreg-slot-set-38b4a40: compiled lengths [739] vs target 421, qualified=0
+PASS: 1/1 dex-registry slot-set FDE verified (421 B first-party; raw_equal=340/421 B, reloc=88 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 1/1 dex-registry slot-set FDE verified (421 B first-party; raw_equal=340/421 B, reloc=88 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x38b4a40 --stop-address=0x38b4b35 ../../../artifacts/node/115/hl-node | cut -c1-110
+
+../../../artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000038b4a40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24939f0>:
+ 38b4a40:	55                   	push   rbp
+ 38b4a41:	41 57                	push   r15
+ 38b4a43:	41 56                	push   r14
+ 38b4a45:	41 55                	push   r13
+ 38b4a47:	41 54                	push   r12
+ 38b4a49:	53                   	push   rbx
+ 38b4a4a:	48 83 ec 78          	sub    rsp,0x78
+ 38b4a4e:	48 89 fb             	mov    rbx,rdi
+ 38b4a51:	83 3e 01             	cmp    DWORD PTR [rsi],0x1
+ 38b4a54:	75 64                	jne    38b4aba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2493976>
+ 38b4a56:	4c 8b 6e 08          	mov    r13,QWORD PTR [rsi+0x8]
+ 38b4a5a:	48 8b 6e 10          	mov    rbp,QWORD PTR [rsi+0x10]
+ 38b4a5e:	48 8b 45 08          	mov    rax,QWORD PTR [rbp+0x8]
+ 38b4a62:	4c 3b 68 10          	cmp    r13,QWORD PTR [rax+0x10]
+ 38b4a66:	0f 83 c9 00 00 00    	jae    38b4b35 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24938fb>
+ 38b4a6c:	49 89 d7             	mov    r15,rdx
+ 38b4a6f:	49 89 f4             	mov    r12,rsi
+ 38b4a72:	4c 8b 70 08          	mov    r14,QWORD PTR [rax+0x8]
+ 38b4a76:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 38b4a7c:	48 89 e7             	mov    rdi,rsp
+ 38b4a7f:	e8 8c bd c2 00       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 38b4a84:	48 8b 45 00          	mov    rax,QWORD PTR [rbp+0x0]
+ 38b4a88:	4c 3b 68 10          	cmp    r13,QWORD PTR [rax+0x10]
+ 38b4a8c:	0f 83 ce 00 00 00    	jae    38b4b60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24938d0>
+ 38b4a92:	4d 69 ed 10 05 00 00 	imul   r13,r13,0x510
+ 38b4a99:	66 c7 04 24 56 01    	mov    WORD PTR [rsp],0x156
+ 38b4a9f:	48 89 e7             	mov    rdi,rsp
+ 38b4aa2:	e8 29 d6 97 00       	call   42320d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b16360>
+ 38b4aa7:	31 c0                	xor    eax,eax
+ 38b4aa9:	4b 3b 84 2e 78 03 00 	cmp    rax,QWORD PTR [r14+r13*1+0x378]
+ 38b4ab0:	00 
+ 38b4ab1:	71 44                	jno    38b4af7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2493939>
+ 38b4ab3:	66 c7 03 56 01       	mov    WORD PTR [rbx],0x156
+ 38b4ab8:	eb 69                	jmp    38b4b23 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x249390d>
+ 38b4aba:	4c 8b 7e 08          	mov    r15,QWORD PTR [rsi+0x8]
+ 38b4abe:	4d 8d b7 00 02 00 00 	lea    r14,[r15+0x200]
+ 38b4ac5:	31 c0                	xor    eax,eax
+ 38b4ac7:	49 3b 87 78 05 00 00 	cmp    rax,QWORD PTR [r15+0x578]
+ 38b4ace:	71 30                	jno    38b4b00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2493930>
+ 38b4ad0:	66 c7 03 56 01       	mov    WORD PTR [rbx],0x156
+ 38b4ad5:	4c 89 ff             	mov    rdi,r15
+ 38b4ad8:	e8 63 52 04 00       	call   38f9d40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x244e6f0>
+ 38b4add:	4c 89 f7             	mov    rdi,r14
+ 38b4ae0:	e8 3b 6d 04 00       	call   38fb820 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x244cc10>
+ 38b4ae5:	be 10 07 00 00       	mov    esi,0x710
+ 38b4aea:	4c 89 ff             	mov    rdi,r15
+ 38b4aed:	31 d2                	xor    edx,edx
+ 38b4aef:	ff 15 ab a9 c2 02    	call   QWORD PTR [rip+0x2c2a9ab]        # 64df4a0 <__register_atfork@plt+0xed9
+ 38b4af5:	eb 2c                	jmp    38b4b23 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x249390d>
+ 38b4af7:	4d 01 ee             	add    r14,r13
+ 38b4afa:	4c 89 e6             	mov    rsi,r12
+ 38b4afd:	4c 89 fa             	mov    rdx,r15
+ 38b4b00:	49 89 96 48 04 00 00 	mov    QWORD PTR [r14+0x448],rdx
+ 38b4b07:	41 c6 86 69 04 00 00 	mov    BYTE PTR [r14+0x469],0x1
+ 38b4b0e:	01 
+ 38b4b0f:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+ 38b4b13:	48 89 43 18          	mov    QWORD PTR [rbx+0x18],rax
+ 38b4b17:	0f 10 06             	movups xmm0,XMMWORD PTR [rsi]
+ 38b4b1a:	0f 11 43 08          	movups XMMWORD PTR [rbx+0x8],xmm0
+ 38b4b1e:	66 c7 03 a2 01       	mov    WORD PTR [rbx],0x1a2
+ 38b4b23:	48 89 d8             	mov    rax,rbx
+ 38b4b26:	48 83 c4 78          	add    rsp,0x78
+ 38b4b2a:	5b                   	pop    rbx
+ 38b4b2b:	41 5c                	pop    r12
+ 38b4b2d:	41 5d                	pop    r13
+ 38b4b2f:	41 5e                	pop    r14
+ 38b4b31:	41 5f                	pop    r15
+ 38b4b33:	5d                   	pop    rbp
+ 38b4b34:	c3                   	ret
+
+$ python3 - < twin_scan.py
+0x38b4a40 calls ['0x44e0810', '0x42320d0', '0x38f9d40', '0x38fb820', 'GOT:635de30', 'GOT:1680c30', 'GOT:1680c30', '0x38fb820', 'GOT:635de30', '0x63f0a50', 'GOT:1680cab', '0x42320d0', 'GOT:1680cab', '0x44e0810', '0x63f0a50', 'GOT:1680cab']
+FDEs of 421 B: 184 with > 250 equal bytes vs 0x38b4a40: [('0x38b4a40', 421)]
+

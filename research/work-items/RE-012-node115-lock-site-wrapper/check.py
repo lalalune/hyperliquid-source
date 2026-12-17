@@ -53,25 +53,6 @@ def bindings(im, slots, start, body, obj, sec):
     return out
 
 
-def swapped(code, body, comparison):
-    """The residual: the profile LEA and the site-pointer load are exchanged
-    at both call sites. Exchanging those two 4-byte instructions back must
-    leave a relocation-qualified body; this is a stated residual, not credit."""
-    lea = bytes.fromhex("488d7270")
-    load = bytes.fromhex("498b4610")
-    fixed, sites = bytearray(code), []
-    at = 0
-    while True:
-        at = code.find(load + lea, at)
-        if at < 0:
-            break
-        fixed[at:at + 8] = lea + load
-        sites.append(at)
-        at += 8
-    require(len(sites) == 2, "expected two exchanged pairs, saw %d" % len(sites))
-    return sites, bytes(fixed)
-
-
 def check(directory):
     im = base.load_image()
     slots = base.dynamic(im)
@@ -89,12 +70,7 @@ def check(directory):
                relocations=masks, bindings=binds, comparison=None)
     require(len(code) == len(body), "extent %d != %d" % (len(code), len(body)))
     row["comparison"] = compare(code, body, masks)
-    sites, fixed = swapped(code, body, row["comparison"])
-    after = compare(fixed, body, masks)
-    require(after["relocation_qualified"], "exchange does not explain the residual")
-    row["residual"] = dict(exchanged_instruction_pairs=sites, instructions=["lea rsi,[rdx+0x70]", "mov rax,[r14+0x10]"],
-                          differing_bytes=len(row["comparison"]["non_relocation_difference_offsets"]),
-                          relocation_qualified_after_exchange=True)
+    require(row["comparison"]["relocation_qualified"], "wrapper is not relocation-qualified")
     calls = {}
     for b in binds:
         if b["kind"] == 22:
@@ -128,8 +104,9 @@ def main():
     r = report["records"][0]
     c = r["comparison"]
     state = "raw equal" if c.get("raw_equal") else "relocation-qualified" if c.get("relocation_qualified") else "unmatched"
-    print("%#x %s: %d/%d %s; residual pairs at %s" % (r["start"], r["purpose"], r["source_size"], r["target_size"],
-                                                  state, r["residual"]["exchanged_instruction_pairs"]))
+    print("%#x %s: %d/%d %s; raw equal %d, relocation bytes %d" % (
+        r["start"], r["purpose"], r["source_size"], r["target_size"], state,
+        c["raw_equal_bytes"], c["relocation_bytes"]))
     print("caller %#x binds the instance at %s" % (report["caller"]["start"], report["caller"]["track_call_offsets"]))
     if args.write:
         (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")

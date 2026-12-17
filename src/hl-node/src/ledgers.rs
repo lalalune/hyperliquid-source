@@ -112,6 +112,8 @@ pub(crate) struct Ledgers {
     pub epochs: EpochTracker,
     /// Who signs for the L1, and who votes on bridge deposits.
     pub l1_validators: L1Validators,
+    /// `bridge2_withdraw_fee` of the main DEX, at +0x4c0, in 10^-6 USD.
+    pub withdraw_fee: Option<u64>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -368,6 +370,7 @@ impl Ledgers {
             validators: ValidatorLifecycleState::default(),
             epochs: EpochTracker::default(),
             l1_validators: L1Validators::default(),
+            withdraw_fee: None,
         }
     }
 
@@ -458,6 +461,8 @@ impl Ledgers {
         let mut settings = Vec::new();
         put(&mut settings, self.settings.big_block_users.iter().copied().collect::<Vec<_>>());
         put(&mut settings, self.settings.names.iter().map(|(u, n)| (*u, n.clone())).collect::<Vec<_>>());
+        let mut withdraw_fee = Vec::new();
+        put(&mut withdraw_fee, self.withdraw_fee);
         let mut sections = vec![
             out,
             markets,
@@ -478,6 +483,7 @@ impl Ledgers {
             schedule_cancel::encode(&self.scheduled_cancels),
             Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
             self.l1_validators.encode(),
+            withdraw_fee,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -614,6 +620,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.l1_validators = L1Validators::decode(input)?;
         }
+        if !input.is_empty() {
+            out.withdraw_fee = take(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -625,8 +634,9 @@ impl Ledgers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bridge::finalize_vote::FinalizationAction;
     use bridge::{
-        BridgeRequestKey, BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
+        BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
         Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     };
 
@@ -752,6 +762,7 @@ mod tests {
         l.epochs = EpochTracker::sample();
         l.scheduled_cancels = schedule_cancel::sample();
         l.l1_validators = L1Validators::sample();
+        l.withdraw_fee = Some(1_000_000);
         l
     }
 
@@ -783,11 +794,20 @@ mod tests {
         for nonce in [1, 2, 3] {
             b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
         }
-        let key = |word| BridgeRequestKey { address: [58; 20], word };
+        let action = |nonce, hash| FinalizationAction {
+            hash: [hash; 32],
+            nonce,
+            amount: 10 + nonce,
+            user: [58; 20],
+            destination: [62; 20],
+        };
         let signer = |_: &_, _: &_| Some([52; 20]);
         b.sign_withdrawal([52; 20], [58; 20], [62; 20], 11, 1, [63; 65], &two, signer).unwrap();
-        b.vote_withdrawal_finalized([52; 20], key(1), at, &two).unwrap();
-        b.vote_withdrawal_finalized([52; 20], key(3), at, &one).unwrap();
+        for hash in [67, 68] {
+            b.vote_withdrawal_finalized([52; 20], &action(1, hash), at, &two).unwrap();
+        }
+        b.vote_withdrawal_finalized([52; 20], &action(3, 67), at, &one).unwrap();
+        b.sign_withdrawal([52; 20], [58; 20], [62; 20], 12, 2, [64; 65], &one, signer).unwrap();
         let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() };
         b.sign_validator_set_update([52; 20], &next, &next, [65; 65], &two, signer).unwrap();
         b.vote_validator_set_finalized([52; 20], &next, &next, &two).unwrap();
@@ -831,7 +851,12 @@ mod tests {
 
     /// The state before the validators of the L1 were stored.
     fn without_l1_validators() -> Ledgers {
-        Ledgers { l1_validators: L1Validators::default(), ..full() }
+        Ledgers { l1_validators: L1Validators::default(), ..without_withdraw_fee() }
+    }
+
+    /// The state before the fee of withdrawals was stored.
+    fn without_withdraw_fee() -> Ledgers {
+        Ledgers { withdraw_fee: None, ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -929,6 +954,7 @@ mod tests {
         assert_eq!(after.epochs.encode(), before.epochs.encode());
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
+        assert_eq!(after.withdraw_fee, before.withdraw_fee);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -971,6 +997,7 @@ mod tests {
             without_schedules(),
             without_funding(),
             without_l1_validators(),
+            without_withdraw_fee(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

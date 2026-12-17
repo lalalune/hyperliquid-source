@@ -174,7 +174,7 @@ impl IpSemaphore {
 /// lock identity and the compute-observer closure; 0x47710e0 stores no copy.
 #[derive(Debug)]
 #[repr(C)]
-struct PerIp {
+pub(crate) struct PerIp {
     state: Mutex<Registry>,
     lock: LockSite,
     profile: Profile,
@@ -320,11 +320,9 @@ impl PerIp {
         let location = Location::caller();
         let site = code_location(location);
         self.lock.run(
-            Request {
-                registry: self,
-                ip,
-                site: &site,
-            },
+            self,
+            ip,
+            &site,
             false,
         )
     }
@@ -499,15 +497,23 @@ impl LockSite {
     #[track_caller]
     pub(crate) fn run(
         &self,
-        request: Request<'_>,
+        registry: &PerIp,
+        ip: &IpAddr,
+        site: &CodeLocation,
         skip_worker_check: bool,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        self.0.worker_scope(
+        // #115 computes the lock identity (RSI, pool +0x50 at 0x4770fcb) before it
+        // stores the request, and the closure reaches the request through one
+        // pointer: 0x4774c50 loads registry and address, forms the profile
+        // (registry +0x70) and only then loads the call site.
+        let lock = &self.0;
+        let request = Request { registry, ip, site };
+        lock.worker_scope(
             || {
-                request
-                    .registry
+                let r = &request;
+                r.registry
                     .profile
-                    .timed_acquire(request.registry, request.ip, *request.site, true)
+                    .timed_acquire(r.registry, r.ip, *r.site, true)
                     .0
             },
             skip_worker_check,

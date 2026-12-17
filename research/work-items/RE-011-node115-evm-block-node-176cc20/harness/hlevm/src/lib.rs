@@ -59,7 +59,7 @@ pub enum EvmBlockWire {
 /// 0x176b890: the node block as the Reth115 wire block (hash filled on demand).
 impl From<EvmBlock> for SealedBlockWire {
     fn from(b: EvmBlock) -> Self {
-        let hash = *b.header.hash.get_or_init(|| b.header.header.hash_slow());
+        let hash = b.header.hash();
         let b = b;
         let EvmBlock { header, body: BlockBody { transactions, ommers, withdrawals } } = b;
         SealedBlockWire {

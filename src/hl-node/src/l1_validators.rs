@@ -17,6 +17,7 @@ use bridge::{
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::orchestrator::PerpDexClearinghouse;
 use global_constants::ChainName;
+use node115_staking::{EpochSnapshot, ValidatorEntry};
 use node115_staking::snapshot_publication::{Member, Members, Moment, Snapshot, Store};
 
 use crate::ledgers::{put, take};
@@ -118,8 +119,22 @@ impl L1Validators {
         }
     }
 
+    /// The validators of the selected epoch, if there is one, for the fees.
+    pub(crate) fn epoch(&self) -> Option<EpochSnapshot> {
+        let store = self.store.as_ref()?;
+        let epoch = store.selected_epoch;
+        let members = &store.history.get(&epoch)?.members;
+        let entry = |(&key, member): (_, &Member<u64>)| ValidatorEntry {
+            key,
+            signer: member.signer,
+            hot_address: member.signer,
+            stake: member.other,
+        };
+        Some(EpochSnapshot { epoch, entries: members.iter().map(entry).collect() })
+    }
+
     /// The validators of the selected epoch.
-    fn electorate(&self) -> Result<ValidatorSetSnapshot, u16> {
+    pub(crate) fn electorate(&self) -> Result<ValidatorSetSnapshot, u16> {
         let store = self.store.as_ref().ok_or(TAG_MISSING_EPOCH)?;
         let epoch = store.selected_epoch;
         let snapshot = store.history.get(&epoch).ok_or(TAG_MISSING_EPOCH)?;

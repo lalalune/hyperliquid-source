@@ -74,7 +74,11 @@ class TestActionWireI3912MultisigRmpSerializers115(unittest.TestCase):
             bw["evidence_sha256"][bin_rel],
             hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
         )
+        withdrawn = (0x46E1500, 0x53D7120)
         for r in doc["records"]:
+            if r["start"] in withdrawn:
+                self.assertNotIn(r["id"], by_id)
+                continue
             w = by_id[r["id"]]
             self.assertEqual(w["component"], "action-wire")
             self.assertNotIn("dependency", w)

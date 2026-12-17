@@ -1,9 +1,11 @@
-RE-008 node #115 consensus: further QcError drop glue copies 0x5a4da30 and 0x2dfa490 (relocation-qualified, 2 x 101 B)
+RE-008 node #115 consensus: further QcError drop glue copies 0x5a4da30, 0x2dfa490 and 0x56365d0 (relocation-qualified, 3 x 101 B)
 =====================================================================================================================
 
-Lane: consensus approach B (issue 3926). Two complete .text FDEs, newly registered as
+Lane: consensus approach B (issue 3926). Three complete .text FDEs, newly registered as
 `node115-fp-re008-qc-error-drop-5a4da30` (79b079294) and `node115-fp-re008-qc-error-drop-2dfa490`
-(this addendum) in research/byte-windows.json; no existing window overlapped either. No other window
+(first addendum) and `node115-fp-re008-qc-error-drop-56365d0` (second addendum) in research/byte-windows.json;
+no existing window overlapped any of them. 0x56365d0 is the copy that RE-012-node115-node-error-release
+reports as matching outside its relocation fields and leaves to the consensus lane. No other window
 is claimed. 0x2dfa490 was found by scanning unregistered same-length FDEs against the registered
 consensus sources (relocation-masked); the scan is not part of this packet, the rebuild below is.
 
@@ -30,6 +32,11 @@ Observations (static reads of artifacts/node/115/hl-node only)
   0x2e098e0 (mempool.rs 358/909, signature_tracker.rs 58), 0x2e19920 (timer.rs 23),
   0x2e1a120 (mempool.rs 338), 0x2e1b6b0 (state.rs 123), 0x2e1da10 (mempool.rs 809); 0x2e07a00 and
   0x2e1f9b0 have no consensus Location of their own.
+* 0x56365d0..0x5636635 (second addendum): 93/93 non-relocation bytes equal, 95 raw-equal; the same two
+  GOTPCREL fields (+57, +89) to slot 0x64df4a0. Its disassembly differs from 0x5a4da30 only in branch
+  targets and GOT displacements. 6 direct calls from 5 FDEs: 0x544b280, 0x54517c0, 0x54532c0 (twice), 0x564c120
+  and 0x564c4b0; none of these five references a Location string of its
+  own (print_caller_locations.py, output in offline.log), so the consensus attribution rests on the drop-glue layout, not on callers.
 * 0x5a4da30: 11 direct calls from 7 FDEs: 0x59f73d0 (Locations network.rs 206/207/215, rpc.rs 244/263),
   0x5a79730 (rpc.rs 197/218/230, server.rs 481), and 0x59defb0, 0x59e4d50, 0x59e6a90, 0x5a81650,
   0x5a82670 (no consensus Location of their own in RE-008-node115-consensus-closure).
@@ -37,8 +44,8 @@ Observations (static reads of artifacts/node/115/hl-node only)
 Inferences
 ----------
 
-* #115 contains at least three non-merged copies of this drop glue (0x59539d0, 0x5a4da30,
-  0x2dfa490) from different codegen units. With this source, codegen-units=1 reproduces one partition and codegen-units=16 the other;
+* #115 contains at least four non-merged copies of this drop glue (0x59539d0, 0x5a4da30,
+  0x2dfa490, 0x56365d0) from different codegen units. With this source, codegen-units=1 reproduces one partition and codegen-units=16 the other;
   this does not show which setting the node used.
 * The same tags and payload offsets are dropped from mempool.rs, timer.rs, state.rs,
   signature_tracker.rs, network.rs and rpc.rs/server.rs paths as well as the QC check of types.rs.
@@ -49,7 +56,7 @@ Unknowns
 --------
 
 * The real variant names and non-owning payloads (as in the first packet).
-* The names and sources of the caller FDEs without a consensus Location.
+* The names and sources of the caller FDEs without a consensus Location, including all five callers of 0x56365d0.
 
 Reproduce
 ---------

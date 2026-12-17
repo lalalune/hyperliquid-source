@@ -4,14 +4,14 @@
 //! target's expectation string. No string names the others, which keep their letters.
 use crate::outcome::OutcomeDeployOperation;
 use crate::types::Hash;
-use crate::types::{Address, DecimalString, Index, L1Map, Text};
+use crate::types::{Address, DecimalString, Index, L1Map, Text, TokenNumber, Units};
 use crate::unvalidated::{
     Unvalidated, UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
 };
 use crate::validator::{CSigner, CValidator, CValidatorAction, NodeIp};
 use serde::Deserialize;
 use std::collections::BTreeSet;
-use std::num::NonZeroU64;
+use std::num::{NonZeroU32, NonZeroU64, NonZeroU8};
 
 #[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct User(pub Address);
@@ -22,15 +22,17 @@ pub struct AssetWire(pub u32);
 #[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct PerpCoin(pub String);
 #[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Token(pub u64);
+pub struct Token(pub usize);
 #[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TokenName(pub String);
 #[derive(Deserialize)]
 pub struct DurationString(pub DecimalString);
 #[derive(Deserialize)]
-pub struct MaxLeverage(pub u8);
+pub struct MaxLeverage(pub NonZeroU8);
 #[derive(Deserialize)]
-pub struct MarginTableId(pub u32);
+pub struct MarginTableId(pub RawMarginTableId);
+#[derive(Deserialize)]
+pub struct RawMarginTableId(pub NonZeroU32);
 #[derive(Deserialize)]
 pub struct Title(pub String);
 /// Whole number that the target keeps apart from plain `u64`; what it counts is unknown.
@@ -49,11 +51,12 @@ pub enum GasAuctionName {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct GasAuctionChangeParams {
-    pub d: Option<Unvalidated<u32>>,
-    pub s: Option<Unvalidated<u64>>,
-    pub i: Option<Unvalidated<u32>>,
-    pub m: Unvalidated<u64>,
+    pub d: Option<NonZeroU64>,
+    pub s: Option<Units>,
+    pub i: Option<NonZeroU64>,
+    pub m: Units,
 }
 
 #[derive(Deserialize)]
@@ -95,9 +98,10 @@ pub enum ReferenceOracleMode {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct UnvalidatedReferenceOracleConfigChange {
     pub m: Option<ReferenceOracleMode>,
-    pub n: Count,
+    pub n: Option<TokenNumber>,
     pub r: Option<Decimal>,
     pub k: Option<bool>,
     pub c: Option<bool>,
@@ -124,6 +128,7 @@ pub enum Side {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct VoteGlobalVaultModification {
     pub v: Address,
     pub n: Option<DecimalString>,
@@ -155,6 +160,7 @@ pub struct RegisterAssetRequest2 {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum SetUsdcEvmContract {
     #[serde(rename = "l")]
     Link { a: Address },
@@ -179,6 +185,7 @@ pub enum Hip3CrossMarginTradingMode {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum GossipPriorityGasAuctionChange {
     D,
     #[serde(rename = "E")]
@@ -189,6 +196,7 @@ pub enum GossipPriorityGasAuctionChange {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum SetGossipPriority {
     G(GossipPriorityGasAuctionChange),
     #[serde(rename = "P")]
@@ -198,7 +206,7 @@ pub enum SetGossipPriority {
 }
 
 #[derive(Deserialize)]
-#[serde(rename = "GasAuctionChangeParams")]
+#[serde(rename = "GasAuctionChangeParams", deny_unknown_fields)]
 pub struct GasAuctionParams {
     pub d: Option<NonZeroU64>,
     pub s: Option<u64>,
@@ -208,6 +216,7 @@ pub struct GasAuctionParams {
 
 #[allow(non_snake_case)]
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct NewPriorityRateDelayParams {
     pub d: Option<Text>,
     pub D: Option<Text>,
@@ -268,8 +277,9 @@ pub enum Mode {
 pub struct OtherMode(pub Mode);
 
 #[derive(Deserialize)]
-pub struct Window {
-    pub n: crate::types::Plain<u64>,
+#[serde(deny_unknown_fields)]
+pub struct EvmEscrowLimits {
+    pub n: TokenNumber,
     pub m: NonZeroU64,
 }
 
@@ -283,12 +293,13 @@ pub struct RawRateCurve {
 
 #[allow(non_snake_case)]
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum SetBole {
     #[serde(rename = "e")]
     E(bool),
     #[serde(rename = "r")]
     Reserve {
-        t: Index,
+        t: Unvalidated<Token>,
         l: Option<DecimalString>,
         y: Option<RawRateCurve>,
         b: Option<u64>,
@@ -302,7 +313,7 @@ pub enum SetBole {
     B(Option<u64>),
     #[serde(rename = "btp")]
     BackstopLiquidatorTokenParams {
-        t: Index,
+        t: Unvalidated<Token>,
         p: Option<DecimalString>,
         P: Option<DecimalString>,
         c: Option<u64>,
@@ -342,12 +353,12 @@ pub enum SetBole {
     Mbs(u64),
     #[serde(rename = "adl")]
     Adl {
-        t: Index,
+        t: Unvalidated<Token>,
         w: u64,
     },
     #[serde(rename = "ri")]
     ResetIndex {
-        t: Index,
+        t: Unvalidated<Token>,
         s: bool,
     },
 }
@@ -356,7 +367,7 @@ pub enum SetBole {
 #[serde(rename = "BoleAction")]
 pub struct BoleAmount {
     pub operation: crate::types::BoleOperation,
-    pub token: Index,
+    pub token: Unvalidated<Token>,
     pub amount: Option<DecimalString>,
 }
 
@@ -642,7 +653,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "ppp")]
     Ppp_(L1Map<PerpCoin, Option<Text>>),
     #[serde(rename = "qqq")]
-    Qqq_(Option<Window>),
+    Qqq_(Option<EvmEscrowLimits>),
     #[serde(rename = "rrr")]
     Rrr_(bool),
     #[serde(rename = "sss")]

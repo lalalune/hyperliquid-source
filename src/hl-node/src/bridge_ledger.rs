@@ -20,6 +20,8 @@ type EventRow = ((u64, (u64, u8)), (u64, [u8; 32]));
 type Key = (Address, u64);
 type Signatures = Vec<(Address, [u8; 65])>;
 type Voters = Vec<Address>;
+/// A withdrawal and its voters per transaction hash.
+type FinalizedRow = (Key, Vec<([u8; 32], Voters)>);
 /// Event, the decided report if any, and the validators and members per report.
 type EntryRow = (EventRow, (Vec<Key>, Vec<(Key, (Voters, Voters))>));
 
@@ -109,7 +111,7 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
         state
             .pending_withdrawals
             .iter()
-            .map(|(k, w)| (key(k), (w.destination, w.usd)))
+            .map(|(k, w)| (key(k), ((w.destination, w.usd), w.signed)))
             .collect::<Vec<_>>(),
     );
     put(
@@ -125,8 +127,8 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
         state
             .withdrawal_finalized_votes
             .iter()
-            .map(|(k, by)| (key(k), voters(by)))
-            .collect::<Vec<_>>(),
+            .map(|(k, by)| (key(k), by.iter().map(|(hash, by)| (*hash, voters(by))).collect()))
+            .collect::<Vec<FinalizedRow>>(),
     );
     put(
         &mut out,
@@ -173,21 +175,24 @@ pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State
         let deposit = FinishedDeposit { payload: payload(paid), finalized_time: bridge_time(at) };
         state.finished_deposits_data.insert(deposit_event(event)?, deposit);
     }
-    for ((user, nonce), (destination, usd)) in take::<Vec<(Key, Key)>>(input)? {
+    for ((user, nonce), ((destination, usd), signed)) in take::<Vec<(Key, (Key, bool))>>(input)? {
         let request = BridgeRequest::RequestWithdrawal { user, destination, usd, nonce };
         let agent_payload = request.to_agent_payload(chain, &state.bridge_contract);
         state.pending_withdrawals.insert(
             request_key((user, nonce)),
-            PendingWithdrawal { user, destination, usd, nonce, agent_payload },
+            PendingWithdrawal { user, destination, usd, nonce, agent_payload, signed },
         );
     }
     state.withdrawal_signatures = take::<Vec<(Key, Signatures)>>(input)?
         .into_iter()
         .map(|(k, sigs)| (request_key(k), sigs.into_iter().collect()))
         .collect();
-    state.withdrawal_finalized_votes = take::<Vec<(Key, Voters)>>(input)?
+    state.withdrawal_finalized_votes = take::<Vec<FinalizedRow>>(input)?
         .into_iter()
-        .map(|(k, by)| (request_key(k), by.into_iter().collect()))
+        .map(|(k, by)| {
+            let by = by.into_iter().map(|(hash, by)| (hash, by.into_iter().collect()));
+            (request_key(k), by.collect())
+        })
         .collect();
     state.finished_withdrawal_to_time = take::<Vec<(Key, Time)>>(input)?
         .into_iter()

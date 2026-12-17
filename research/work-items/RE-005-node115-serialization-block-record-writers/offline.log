@@ -1,0 +1,21 @@
+$ rebuild.py --rebuild
+REBUILT RowsPair 0x2702610 278 B: +97 -> 0x2455520 (node115-re005-tree-encode-2455520), +122 -> 0x24e84c0 (node115-re005-signed-deque-24e84c0), +165 -> 0x2455520 (node115-re005-tree-encode-2455520), +211 -> 0x24e8690 (node115-re005-signed-deque-24e8690), +265 -> 0x231e050 (node115-coll-w12-231e050)
+REBUILT Vec Record Bytes32 0x5b56e10 352 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +132 -> 0x5963a10 (node115-coll-w12-5963a10), +159 -> 0x64df508 (GOT slot of memcpy), +193 -> 0x5822260 (node115-fp-w6-serialization-5822260), +228 -> 0x5822910 (node115-fp-w6-serialization-5822910)
+REBUILT Record CommittedBlock 0x4fb65f0 317 B: +106 -> 0x59681d0 (node115-fp-consensus-signing-59681d0), +135 -> 0x5967060 (node115-fp-w8-consensus-5967060), +169 -> 0x4e055d0 (node115-fp-w8-consensus-4e055d0), +201 -> 0x5b56e10 (window of this packet)
+REBUILT Slice HashedBlock 0x4fb5fb0 384 B: +39 -> 0x5822910 (node115-fp-w6-serialization-5822910), +106 -> 0x5822260 (node115-fp-w6-serialization-5822260), +186 -> 0x59681d0 (node115-fp-consensus-signing-59681d0), +215 -> 0x5967060 (node115-fp-w8-consensus-5967060), +241 -> 0x5b56e10 (window of this packet)
+REBUILT Vec FullBlock 0x5b571f0 638 B: +43 -> 0x5822910 (node115-fp-w6-serialization-5822910), +251 -> 0x59681d0 (node115-fp-consensus-signing-59681d0), +280 -> 0x5967060 (node115-fp-w8-consensus-5967060), +324 -> 0x5822910 (node115-fp-w6-serialization-5822910), +385 -> 0x5963a10 (node115-coll-w12-5963a10), +415 -> 0x64df508 (GOT slot of memcpy), +465 -> 0x5822910 (node115-fp-w6-serialization-5822910)
+REBUILD OK: 5 windows, 1969 B relocation-qualified
+$ rebuild.py --check
+OK 0x2702610..0x2702726 258/258 non-relocation B, 258/278 raw, 5 relocations
+OK 0x5b56e10..0x5b56f70 332/332 non-relocation B, 333/352 raw, 5 relocations
+OK 0x4fb65f0..0x4fb672d 301/301 non-relocation B, 304/317 raw, 4 relocations
+OK 0x4fb5fb0..0x4fb6130 364/364 non-relocation B, 369/384 raw, 5 relocations
+OK 0x5b571f0..0x5b5746e 610/610 non-relocation B, 611/638 raw, 7 relocations
+CHECK OK: 5 windows, 1969 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE Vec Record Bytes32 (1 units) vs 0x5b56e10: 354 B (target 352 B), 289 bytes differ in the common prefix
+NEGATIVE Slice NewResultBlock (4 units) vs 0x4fb5fb0: 420 B (target 384 B), 272 bytes differ in the common prefix
+NEGATIVE Vec FlatBlock (4 units) vs 0x5b571f0: 501 B (target 638 B), 420 bytes differ in the common prefix
+NEGATIVE RowsPair (1 units) vs 0x2702610: 267 B (target 278 B), 10 bytes differ in the common prefix
+NEGATIVE Record CommittedBlock (1 units) vs 0x4fb65f0: 317 B (target 317 B), 159 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x2702610 relocation-qualified

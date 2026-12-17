@@ -846,3 +846,72 @@ fn unicode_escape(input: &[u8], cursor: &mut usize) -> Result<char, usize> {
     }
     char::from_u32(0x10000 + ((first - 0xd800) << 10) + (second - 0xdc00)).ok_or(20)
 }
+
+
+/// Serde-compatible unknown-variant error payload matching node #115 `0x14be079 -> 0x14a1970`
+/// (`serde::de::Error::unknown_variant` with `.data.rel.ro` slice `0x63f8748` of length 4).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnknownVariantError {
+    received: alloc::string::String,
+}
+
+impl UnknownVariantError {
+    pub fn new(received: &str) -> Self {
+        Self {
+            received: alloc::string::String::from(received),
+        }
+    }
+
+    pub fn received(&self) -> &str {
+        &self.received
+    }
+
+    pub const fn expected() -> &'static [&'static str] {
+        ChainName::EXPECTED_VARIANTS
+    }
+}
+
+impl core::fmt::Display for UnknownVariantError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "unknown variant `{}`, expected one of `Local`, `Sandbox`, `Testnet`, `Mainnet`",
+            self.received.escape_debug()
+        )
+    }
+}
+
+impl ChainName {
+    /// Exact variant slice table pinned at node #115 `.data.rel.ro` `0x63f8748` (len = 4).
+    pub const EXPECTED_VARIANTS: &'static [&'static str] =
+        &["Local", "Sandbox", "Testnet", "Mainnet"];
+
+    /// Exact visitor matching node #115 `0x14be010`: returns `Ok(variant)` on the four
+    /// canonical spellings and `Err(UnknownVariantError)` matching `serde::de::Error::unknown_variant`
+    /// otherwise.
+    pub fn visit_str_result(input: &str) -> Result<Self, UnknownVariantError> {
+        match input {
+            "Local" => Ok(Self::Local),
+            "Sandbox" => Ok(Self::Sandbox),
+            "Testnet" => Ok(Self::Testnet),
+            "Mainnet" => Ok(Self::Mainnet),
+            other => Err(UnknownVariantError::new(other)),
+        }
+    }
+
+    /// Encode MessagePack fixstr into `out` performing the exact two-step reserve sequence
+    /// (1-byte fixstr marker then UTF-8 payload bytes) matching `#115` `rmp_serde` growth sites.
+    pub fn encode_fixstr_into(self, out: &mut alloc::vec::Vec<u8>) {
+        let name = match self {
+            Self::Local => "Local",
+            Self::Sandbox => "Sandbox",
+            Self::Testnet => "Testnet",
+            Self::Mainnet => "Mainnet",
+        };
+        let bytes = name.as_bytes();
+        out.reserve(1);
+        out.push(0xa0 | (bytes.len() as u8));
+        out.reserve(bytes.len());
+        out.extend_from_slice(bytes);
+    }
+}

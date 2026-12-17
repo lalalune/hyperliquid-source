@@ -1,12 +1,13 @@
 //! Votes on a bridge deposit in signed blocks credit the user, as `0x283cc50`,
-//! `0x285eb90` and `0x2c00e90` do in #115.
+//! `0x285eb90` and `0x2c00e90` do in #115. Votes on a withdrawal finish it, as
+//! `0x44d7b10` does.
 
 use std::num::NonZeroU64;
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
-use action_wire::user::nested::{DepositVote, EthEvent, EthId, NestedAction};
-use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+use action_wire::user::nested::{DepositVote, EthEvent, EthId, NestedAction, Signature};
+use action_wire::user::{ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction};
 use clearinghouse::margin_user_state::MarginTier;
 use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use exchange::perp_trade_limits::TradeTier;
@@ -211,8 +212,8 @@ fn members_vote_with_their_accounts() {
     assert_eq!(balance(&mut engine, USER), Some(5_000_000));
 }
 
-/// The first send of an account that a deposit made has a fee, which is not
-/// implemented, also if the other account exists.
+/// The first send of an account that a deposit made has a fee, also if the
+/// other account exists. `activation_fee.rs` has where it goes.
 #[test]
 fn a_deposited_account_owes_the_fee() {
     let dir = Dir::new("fee");
@@ -224,11 +225,11 @@ fn a_deposited_account_owes_the_fee() {
     engine.l1_validators_mut().store = Some(store(&[(signer(&deposit, NOW), 1), ([1; 20], 0), ([2; 20], 0)]));
     assert_eq!(run(&mut engine, &[(&deposit, NOW)], NOW).unwrap(), [APPLIED]);
     let mut engine = dir.restart(engine);
-    let refused = run(&mut engine, &[(&body, NOW)], NOW).unwrap_err();
-    assert!(refused.contains("the fee for a new account is not implemented"), "{refused}");
-    engine.l1_validators_mut().unpaid.clear();
     assert_eq!(run(&mut engine, &[(&body, NOW)], NOW).unwrap(), [APPLIED]);
-    assert_eq!(balance(&mut engine, KNOWN), Some(1_500_000));
+    assert_eq!((balance(&mut engine, from), balance(&mut engine, KNOWN)), (Some(4_500_000), Some(500_000)));
+    // The only validator with stake gets all of it, so nothing is left for the fee routes.
+    assert_eq!(balance(&mut engine, signer(&deposit, NOW)), Some(1_000_000));
+    assert!(engine.l1_validators().unpaid.is_empty());
 }
 
 #[test]
@@ -269,4 +270,69 @@ fn a_later_snapshot_does_not_vote() {
     let validators = engine.l1_validators().store.as_ref().unwrap();
     assert_eq!((validators.history.len(), validators.selected_epoch, validators.next_epoch), (2, 1, 3));
     assert_eq!(balance(&mut engine, USER), Some(5_000_000));
+}
+
+fn finalized(usd: u64, hash: u8) -> Vec<u8> {
+    L1Action::VoteEthFinalizedWithdrawal { user: USER, destination: KNOWN, nonce: 7, usd, eth_tx_hash: [hash; 32] }
+        .encode(ContainerMode::Map)
+        .unwrap()
+}
+
+fn contract_signature(usd: u64) -> Vec<u8> {
+    let signature = Signature(signed(&[], 0).signature);
+    NestedAction::ValidatorSignWithdrawal { user: USER, destination: KNOWN, usd, nonce: 7, signature }
+        .encode(ContainerMode::Map)
+        .unwrap()
+}
+
+#[test]
+fn a_quorum_of_validators_finishes_a_withdrawal() {
+    let dir = Dir::new("finalized");
+    let mut engine = dir.start();
+    let (body, other) = (finalized(900, 1), finalized(900, 2));
+    let refused = run(&mut engine, &[(&body, NOW)], NOW).unwrap_err();
+    assert_eq!(refused, "block refused: action 0: VoteEthFinalizedWithdrawalAction is not implemented");
+
+    // The first validator votes for the one transaction, the next two for the
+    // other, and the last for the first again.
+    let casts = [(&body, 0), (&other, 1), (&other, 2), (&body, 3)].map(|(body, n)| (&body[..], NOW + n));
+    let signers: Vec<_> = casts.iter().map(|&(body, nonce)| (signer(body, nonce), 100)).collect();
+    engine.l1_validators_mut().store = Some(store(&signers));
+    assert_eq!(run(&mut engine, &casts[..1], NOW).unwrap(), [rejected(0x94)]);
+    engine.bridge2_state_mut().bal = 1_000;
+    engine.bridge2_state_mut().request_withdrawal(USER, KNOWN, 900, 7).unwrap();
+    assert_eq!(run(&mut engine, &casts[1..], NOW).unwrap(), [APPLIED, APPLIED, APPLIED]);
+    // Three of four voted, but not for the same transaction.
+    assert_eq!(engine.bridge2_state().pending_withdrawals.len(), 1);
+
+    // The first validator gets a new signer, who votes for the other one too.
+    let mut engine = dir.restart(engine);
+    let by = signer(&other, NOW + 4);
+    let mut validators = engine.l1_validators_mut();
+    let epoch = validators.store.as_mut().unwrap().history.get_mut(&1).unwrap();
+    epoch.members.get_mut(&[1; 32]).unwrap().signer = by;
+    drop(validators);
+    assert_eq!(run(&mut engine, &[(&other, NOW + 4)], NOW).unwrap(), [APPLIED]);
+    let bridge = engine.bridge2_state();
+    assert!(bridge.pending_withdrawals.is_empty() && bridge.withdrawal_finalized_votes.is_empty());
+    assert_eq!((bridge.finished_withdrawal_to_time.len(), bridge.bal), (1, 100));
+    let engine = dir.restart(engine);
+    assert_eq!(engine.bridge2_state().finished_withdrawal_to_time.len(), 1);
+}
+
+/// A signature for the contract that belongs to somebody else is refused.
+/// `withdrawal_votes.rs` has accepted ones.
+#[test]
+fn contract_signatures_are_checked_in_blocks() {
+    let dir = Dir::new("contract");
+    let mut engine = dir.start();
+    let bodies = [contract_signature(900), contract_signature(0x0ccc_cccc_cccc_cccc)];
+    let signers: Vec<_> = bodies.iter().map(|body| (signer(body, NOW), 1)).collect();
+    engine.l1_validators_mut().store = Some(store(&signers));
+    engine.bridge2_state_mut().bal = 1_000;
+    engine.bridge2_state_mut().request_withdrawal(USER, KNOWN, 900, 7).unwrap();
+    let before = engine.bridge2_state().clone();
+    let actions = [(&bodies[0][..], NOW), (&bodies[1][..], NOW)];
+    assert_eq!(run(&mut engine, &actions, NOW).unwrap(), [rejected(0x12e), rejected(0x154)]);
+    assert_eq!(engine.bridge2_state(), &before);
 }

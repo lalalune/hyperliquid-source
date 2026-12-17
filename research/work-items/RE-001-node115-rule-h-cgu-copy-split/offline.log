@@ -1,76 +1,77 @@
 $ git rev-parse HEAD
-b67e5e7da9036cc961eeb167615fb6c39d47762f
+3fc0419b402a5b3dccc11a1ac8fd467be7751dda
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.py --out research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
 {
- "bytes_outside_largest_class": 7439937,
+ "bytes_outside_largest_class": 7752064,
  "first_party_verdict": {
   "ambiguous": [
-   403,
-   187984
+   579,
+   509358
   ],
   "copy-equivalent": [
-   177,
-   76361
+   379,
+   354747
   ],
   "different": [
-   1208,
-   1547942
+   843,
+   954174
   ]
  },
  "site_kinds": {
-  "code-copy": 48223,
-  "code-different": 9616,
+  "code-copy": 51556,
+  "code-different": 9632,
   "code-not-fde-start": 1,
-  "data-different": 9359,
-  "data-differs-after-byte0": 11353,
-  "data-equal64": 6659,
-  "data-pointer-copy": 1343,
-  "data-unreadable": 25
+  "data-different": 793,
+  "data-differs-after-byte0": 11488,
+  "data-equal64": 6930,
+  "data-pointer-copy": 7390,
+  "data-unreadable": 25,
+  "jump-table-equal": 3787
  },
  "verdict": {
   "ambiguous": [
-   1382,
-   692395
+   2289,
+   3078390
   ],
   "copy-equivalent": [
-   2398,
-   777643
+   3216,
+   1448639
   ],
   "different": [
-   6712,
-   5969899
+   5091,
+   3225035
   ]
  },
- "windows_outside_largest_class": 10492
+ "windows_outside_largest_class": 10596
 }
-abci {"ambiguous": [104, 13175], "copy-equivalent": [6, 1172], "different": [88, 21246]}
+abci {"ambiguous": [104, 13175], "copy-equivalent": [6, 1172], "different": [89, 21598]}
 abci/rust-alloc {"copy-equivalent": [2, 636], "different": [3, 892]}
 abci/rust-core {"ambiguous": [1, 19], "copy-equivalent": [1, 541], "different": [6, 1284]}
 abci/rust-std {"ambiguous": [3, 4233], "copy-equivalent": [2, 939], "different": [2, 2438]}
 abci/vendored-crates {"ambiguous": [1, 216], "copy-equivalent": [4, 1410]}
 action-dispatch {"copy-equivalent": [1, 186], "different": [3, 546]}
-action-wire {"ambiguous": [23, 16341], "copy-equivalent": [33, 10728], "different": [346, 240005]}
+action-wire {"ambiguous": [83, 49881], "copy-equivalent": [126, 90808], "different": [193, 126385]}
 action-wire/rust-core {"ambiguous": [1, 25], "copy-equivalent": [2, 140], "different": [25, 772]}
-action-wire/vendored-crates {"ambiguous": [102, 53709], "copy-equivalent": [125, 51790], "different": [427, 358944]}
-assets {"ambiguous": [4, 1666], "copy-equivalent": [7, 3378], "different": [33, 27141]}
+action-wire/vendored-crates {"ambiguous": [148, 230772], "copy-equivalent": [128, 52828], "different": [378, 180843]}
+assets {"ambiguous": [15, 5978], "copy-equivalent": [12, 5338], "different": [19, 21435]}
 assets/rust-alloc {"different": [2, 872]}
 consensus {"ambiguous": [2, 274], "copy-equivalent": [12, 3559], "different": [32, 8051]}
-dex-registry {"ambiguous": [6, 1550], "copy-equivalent": [1, 527], "different": [16, 78017]}
+dex-registry {"ambiguous": [10, 27445], "copy-equivalent": [8, 19834], "different": [5, 32815]}
 dex-registry/vendored-crates {"copy-equivalent": [1, 254], "different": [5, 1276]}
-evm {"different": [3, 1246]}
+evm {"copy-equivalent": [3, 1246]}
 evm/rust-core {"copy-equivalent": [5, 810]}
 evm/vendored-crates {"ambiguous": [1, 316], "copy-equivalent": [1, 85], "different": [7, 846]}
-exchange {"ambiguous": [5, 1073], "different": [2, 14918]}
-fees {"different": [8, 2982]}
-foundation {"ambiguous": [246, 150682], "copy-equivalent": [109, 53780], "different": [660, 1143543]}
-foundation/rust-alloc {"ambiguous": [59, 40998], "copy-equivalent": [283, 151911], "different": [384, 169511]}
-foundation/rust-core {"ambiguous": [56, 63670], "copy-equivalent": [622, 147157], "different": [1112, 222565]}
-foundation/rust-std {"ambiguous": [35, 6089], "copy-equivalent": [10, 3467], "different": [37, 6636]}
-foundation/vendored-crates {"ambiguous": [720, 335136], "copy-equivalent": [1160, 341534], "different": [3487, 3654384]}
+exchange {"ambiguous": [6, 8532], "different": [1, 7459]}
+fees {"ambiguous": [3, 723], "copy-equivalent": [2, 650], "different": [8, 3051]}
+foundation {"ambiguous": [342, 399836], "copy-equivalent": [201, 228923], "different": [472, 719246]}
+foundation/rust-alloc {"ambiguous": [58, 40818], "copy-equivalent": [290, 156473], "different": [367, 166031]}
+foundation/rust-core {"ambiguous": [62, 65139], "copy-equivalent": [806, 195027], "different": [921, 173423]}
+foundation/rust-std {"ambiguous": [33, 6001], "copy-equivalent": [12, 3555], "different": [37, 6636]}
+foundation/vendored-crates {"ambiguous": [1402, 2221493], "copy-equivalent": [1580, 680586], "different": [2488, 1734011]}
 node-runtime/vendored-crates {"copy-equivalent": [1, 382], "different": [2, 810]}
-orderbook {"ambiguous": [10, 739], "copy-equivalent": [2, 449], "different": [5, 2502]}
+orderbook {"ambiguous": [11, 1030], "copy-equivalent": [2, 449], "different": [9, 5843]}
 orderbook/rust-core {"different": [1, 380]}
 risk {"different": [2, 1694]}
 storage/rust-core {"copy-equivalent": [1, 124], "different": [2, 156]}
@@ -80,7 +81,7 @@ vaults {"ambiguous": [3, 2484], "copy-equivalent": [6, 2582], "different": [10, 
 exit=0
 
 $ sha256sum research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
-441a0b98e0252a4f530a41e5910ecd85d624aa48fcfa385d7cb286892b1902e6  research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
+089ddd1c4a3a5ccb16138e494e3d2ee225fef0dd9e1b2db385083e84b7f09a18  research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.py --pairs
@@ -88,6 +89,7 @@ $ python3 -B research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.py -
 0x25e8750 0x41c6110 code-different fde_len 1184 1270
 0x60c982 0x7d0ea0 data-differs-after-byte0 fde_len None None
 0x5fe7b3 0x7d07c9 data-equal64 fde_len None None
+0x5d8c04 0x92cc70 jump-table-equal (jump table of windows 0x1fb1f90 / 0x568e750, bytes differ: True)
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-rule-h-cgu-copy-split/spot.py research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json 2

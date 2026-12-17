@@ -1,0 +1,20 @@
+source 06368b8ab6c67685852aff46c44d0a2e6da371e8, image built with --network none
+image sha256:d91beec6972b8ef06ee648eac22cf1d5521cf6c4f08f664492d80572cc0d5c7c linux/amd64 user=hluser
+interfaces: lo
+== the follower has an offer and no position
+port 3002: height 1 root 0x82e9b468eda354e4f6c728a191ff522cdf5906cb6d7c609716b97b0edd6cc306
+port 3002: clearinghouseState of height 1: accountValue:10.0 withdrawable:10.0
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower executes a trade, and an hour later funding
+port 3002: height 4 root 0x6396b5857dc5563e385c8344a450a4e95dee2ccf839da19aed6ac8419fb39d83
+port 3002: clearinghouseState of height 4: accountValue:9.741213 allTime:0.048787 liquidationPx:0.5294098421 szi:20.0 withdrawable:6.585213
+== both killed; the follower restarts alone
+port 3002: height 4 root 0x6396b5857dc5563e385c8344a450a4e95dee2ccf839da19aed6ac8419fb39d83
+port 3002: clearinghouseState of height 4: accountValue:9.741213 allTime:0.048787 liquidationPx:0.5294098421 szi:20.0 withdrawable:6.585213
+== HEALTHCHECK of the image, which asks port 3001
+seed: healthy
+the probe passes with a server on port 3001 and fails without
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: checkpoint load error: /home/hluser/hl/data/checkpoint/4/ledgers.bin: UnexpectedVariant { type_name: "Option", allowed: Range { min: 0, max: 1 }, found: 7 }
+exit 4
+PASS

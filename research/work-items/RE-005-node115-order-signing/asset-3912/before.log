@@ -1,0 +1,43 @@
+RE-005 #3912 Linux x86-64 #115
+347aadbdbf2c9ba414426418d0f72989f0eaf642
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+88e015c7e47ad7d5f31791dbcfb72543f7afbdccbfd8e5e7e4e36e13ba93eda5  src/action-wire/src/user/orders.rs
+9dbe5297cd2db5430976a0844c7bcceca9006528bbe1680dd9767f48387b1c77  src/action-wire/src/user/named.rs
+80fc39074b66c640f592521803f314f8d72c9bc6d9f750eee52cb19308ebb557  src/action-wire/tests/order_signing.rs
+21f8670c05875b2fbca5236953f0897ecacf9828628839adfb7c8d401ed6ce9b  research/work-items/RE-005-node115-order-signing/orders.tsv
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
++ cargo +stable test --locked --offline --manifest-path src/action-wire/Cargo.toml --test order_signing order_aliases -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/order_signing.rs (work/asset3912/target/debug/deps/order_signing-89572fed1af6e0f6)
+
+running 6 tests
+test order_aliases_asset ... FAILED
+test order_aliases_asset_stays_in_nested_order ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_sz ... ok
+test order_aliases_together ... FAILED
+
+failures:
+
+---- order_aliases_asset stdout ----
+
+thread 'order_aliases_asset' (55080) panicked at tests/order_signing.rs:372:62:
+index 12 case 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- order_aliases_together stdout ----
+
+thread 'order_aliases_together' (55085) panicked at tests/order_signing.rs:372:62:
+index 12 case 4
+
+
+failures:
+    order_aliases_asset
+    order_aliases_together
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test order_signing`

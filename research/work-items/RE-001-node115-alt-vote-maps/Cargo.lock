@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "base-types"
+version = "0.1.0"
+
+[[package]]
 name = "cc"
 version = "1.14.0"
 dependencies = [
@@ -42,5 +46,6 @@ dependencies = [
 name = "vote-maps-probe"
 version = "0.1.0"
 dependencies = [
+ "base-types",
  "tikv-jemallocator",
 ]

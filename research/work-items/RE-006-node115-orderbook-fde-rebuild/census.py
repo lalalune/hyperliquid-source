@@ -140,11 +140,29 @@ def twin_verify(data, text, s, named, rec, bodies, w, rels):
         raise ValueError('%s twin check failed: %s' % (w['id'], why))
 
 
+# Body order in bodies.bin: the 22 windows of the packet before the scope extension keep their
+# bodies (and offsets) first, in address order, so that offsets frozen by other packets (for
+# example RE-006-i3915-orderbook-relocations-wave1/previous.json) stay valid; later windows are
+# appended in address order.
+LEGACY_BODY_ORDER = (
+    0x22eea60, 0x22eef90, 0x25da200, 0x25da3e0, 0x2c2de60, 0x2c3f390, 0x2c53550, 0x2c55040,
+    0x2c68a80, 0x3c11290, 0x3c11570, 0x3c11b90, 0x3d987f0, 0x46deb90, 0x5593ec0, 0x559cb10,
+    0x55c46c0, 0x55c49c0, 0x55c7b00, 0x55c7e10, 0x55e9dd0, 0x55e9f00,
+)
+
+
+def body_order(start):
+    if start in LEGACY_BODY_ORDER:
+        return (0, LEGACY_BODY_ORDER.index(start))
+    return (1, start)
+
+
 def candidates():
     doc = json.loads((HERE / CANDIDATES).read_text())
     if doc['target_sha256'] != TARGET_SHA256:
         raise SystemExit('candidate list digest mismatch')
-    return {int(x['start'], 16): (int(x['end'], 16), x['attribution']) for x in doc['fdes']}
+    return {int(x['start'], 16): (int(x['end'], 16), x['attribution'])
+            for x in doc['fdes'] + doc.get('extension_fdes', [])}
 
 
 def object_functions(obj):
@@ -308,6 +326,11 @@ def generate():
         twins[t] = c
     unmatched = [u for u in unmatched if int(u['target_start'], 16) not in matched]
     bodies, index = bytearray(), {}
+    for s in sorted(matched, key=body_order):
+        body = matched[s][3]
+        if sha(body) not in index:
+            index[sha(body)] = len(bodies)
+            bodies += body
     windows, relocs, records = [], [], []
     for i, s in enumerate(sorted(matched)):
         pool, sym, dep, body, rels, res = matched[s]

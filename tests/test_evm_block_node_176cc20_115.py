@@ -19,6 +19,7 @@ UNITS = {
     "txnode": dict(start=0x176EF00, size=427, relocs=11, raw=385,
                    calls=["0x1769c30", "0x1769c30", "0x176feb0", "0x1769c30", "0x63f0a50"]),
     "blockdrop": dict(start=0x176BF90, size=80, relocs=4, raw=64, calls=["0x176bde0", "0x63f0a50"]),
+    "hashinit": dict(start=0x176ECF0, size=65, relocs=1, raw=61, calls=[]),
 }
 
 

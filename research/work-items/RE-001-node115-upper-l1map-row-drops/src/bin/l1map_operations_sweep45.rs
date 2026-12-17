@@ -11,4 +11,6 @@ operations! {
     um23: u64 => (L1Map<u64, u64>, [u64; 23]);
     uv24: u64 => (Vec<String>, [u64; 24]);
     um24: u64 => (L1Map<u64, u64>, [u64; 24]);
+    b16dm0: Bytes<16> => (L1Map<u64, u64>, L1Map<u64, u64>, [u64; 0]);
+    b16tm0: Bytes<16> => (L1Map<u64, u64>, L1Map<u64, u64>, L1Map<u64, u64>, [u64; 0]);
 }

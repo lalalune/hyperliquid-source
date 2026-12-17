@@ -125,7 +125,7 @@
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858"
+     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696"
     },
     {
      "offset": 496,
@@ -153,7 +153,7 @@
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "object_symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.2194620797394504858"
+     "object_symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.16081916764744440696"
     },
     {
      "offset": 595,
@@ -179,14 +179,14 @@
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858"
+     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696"
     },
     {
      "offset": 62,
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858"
+     "object_symbol": "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696"
     },
     {
      "offset": 70,
@@ -201,6 +201,18 @@
      "kind": 9,
      "addend": -4,
      "object_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  "hashinit": {
+   "hex": "534883ec204889fb488b07488b3048c700000000004889e7ff1500000000488b4308488b00c600010f1004240f104c24100f1140010f114811b0014883c4205bc3",
+   "relocations": [
+    {
+     "offset": 26,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "object_symbol": "_ZN5rethp6Header9hash_slow17hd4d6f33f96dee040E"
     }
    ]
   }
@@ -230,10 +242,10 @@
     "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hbb2c740f63985a47E": [
      "0x176ef00"
     ],
-    "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+    "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696": [
      "0x176bde0"
     ],
-    "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.2194620797394504858": [
+    "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.16081916764744440696": [
      "0x176c350"
     ],
     "_ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17h4a7a63e7a30bf084E": [
@@ -313,8 +325,30 @@
     "_Unwind_Resume": [
      "0x63f0a50"
     ],
-    "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+    "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696": [
      "0x176bde0"
+    ]
+   },
+   "each_symbol_one_destination": true,
+   "distinct_symbols_distinct_destinations": true
+  },
+  "hashinit": {
+   "target": {
+    "start": "0x176ecf0",
+    "size": 65,
+    "sha256": "28567f62f762da0ea15993f84930124910af0c9891272adfc0f59863832deffb"
+   },
+   "built_sha256": "cb44f05dedeee2c3223a7ff3aff1e0849b57d666dcced8a9f4b9988730de64cf",
+   "raw_equal_bytes": 61,
+   "masked_bytes": 4,
+   "unmasked_unequal_offsets": [],
+   "relocations": 1,
+   "data_literals_checked": 0,
+   "data_literals_unequal": 0,
+   "data_literals": [],
+   "symbol_to_target": {
+    "_ZN5rethp6Header9hash_slow17hd4d6f33f96dee040E": [
+     "0x64df880"
     ]
    },
    "each_symbol_one_destination": true,

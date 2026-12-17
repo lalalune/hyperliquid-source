@@ -27,48 +27,23 @@ Ambiguous rule (h) windows are shown in the table but do not block on their own.
 
 | component | identity | total_function_windows | rule (h) different | rule (h) ambiguous | no-fallback placed B | blockers | ready |
 |---|---|---|---:|---:|---:|---:|---|
-| abci | False | None | 88 / 21246 B | 104 / 13175 B | 32358 | 5 | no |
+| abci | False | None | 89 / 21598 B | 104 / 13175 B | 32358 | 5 | no |
 | action-dispatch | False | None | 3 / 546 B | 0 / 0 B | 708 | 5 | no |
-| action-wire | False | None | 346 / 240005 B | 23 / 16341 B | 0 | 4 | no |
-| assets | False | None | 33 / 27141 B | 4 / 1666 B | 0 | 4 | no |
+| action-wire | False | None | 193 / 126385 B | 83 / 49881 B | 0 | 4 | no |
+| assets | False | None | 19 / 21435 B | 15 / 5978 B | 0 | 4 | no |
 | bridge | False | None | 0 / 0 B | 0 / 0 B | 33757 | 4 | no |
 | consensus | False | None | 32 / 8051 B | 2 / 274 B | 0 | 4 | no |
 | constants | False | None | 0 / 0 B | 0 / 0 B | 11304 | 4 | no |
-| dex-registry | False | None | 16 / 78017 B | 6 / 1550 B | 0 | 4 | no |
-| evm | False | None | 3 / 1246 B | 0 / 0 B | 17993 | 5 | no |
+| dex-registry | False | None | 5 / 32815 B | 10 / 27445 B | 0 | 4 | no |
+| evm | False | None | 0 / 0 B | 0 / 0 B | 17993 | 4 | no |
 | evm-rpc | False | None | 0 / 0 B | 0 / 0 B | 2754 | 4 | no |
-| exchange | False | None | 2 / 14918 B | 5 / 1073 B | 6678 | 5 | no |
-| fees | False | None | 8 / 2982 B | 0 / 0 B | 0 | 4 | no |
-| foundation | False | None | 660 / 1143543 B | 246 / 150682 B | 969441 | 5 | no |
+| exchange | False | None | 1 / 7459 B | 6 / 8532 B | 6678 | 5 | no |
+| fees | False | None | 8 / 3051 B | 3 / 723 B | 0 | 4 | no |
+| foundation | False | None | 472 / 719246 B | 342 / 399836 B | 969441 | 5 | no |
 | info-api | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | l1-shared | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | node-runtime | False | None | 0 / 0 B | 0 / 0 B | 67548 | 4 | no |
-| orderbook | False | None | 5 / 2502 B | 10 / 739 B | 5063 | 5 | no |
-| risk | False | None | 2 / 1694 B | 0 / 0 B | 3085 | 5 | no |
-| serialization | False | None | 0 / 0 B | 0 / 0 B | 13196 | 4 | no |
-| staking | False | None | 0 / 0 B | 0 / 0 B | 804 | 4 | no |
-| storage | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
-| transport | False | None | 0 / 0 B | 0 / 0 B | 29526 | 4 | no |
-| vaults | False | None | 10 / 6051 B | 3 / 2484 B | 0 | 4 | no |
-| component | identity | total_function_windows | rule (h) different | rule (h) ambiguous | no-fallback placed B | blockers | ready |
-|---|---|---|---:|---:|---:|---:|---|
-| abci | False | None | 88 / 21246 B | 104 / 13175 B | 32358 | 5 | no |
-| action-dispatch | False | None | 3 / 546 B | 0 / 0 B | 708 | 5 | no |
-| action-wire | False | None | 346 / 240005 B | 23 / 16341 B | 0 | 4 | no |
-| assets | False | None | 33 / 27141 B | 4 / 1666 B | 0 | 4 | no |
-| bridge | False | None | 0 / 0 B | 0 / 0 B | 33757 | 4 | no |
-| consensus | False | None | 32 / 8051 B | 2 / 274 B | 0 | 4 | no |
-| constants | False | None | 0 / 0 B | 0 / 0 B | 11304 | 4 | no |
-| dex-registry | False | None | 16 / 78017 B | 6 / 1550 B | 0 | 4 | no |
-| evm | False | None | 3 / 1246 B | 0 / 0 B | 17993 | 5 | no |
-| evm-rpc | False | None | 0 / 0 B | 0 / 0 B | 2754 | 4 | no |
-| exchange | False | None | 2 / 14918 B | 5 / 1073 B | 6678 | 5 | no |
-| fees | False | None | 8 / 2982 B | 0 / 0 B | 0 | 4 | no |
-| foundation | False | None | 660 / 1143543 B | 246 / 150682 B | 969441 | 5 | no |
-| info-api | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
-| l1-shared | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
-| node-runtime | False | None | 0 / 0 B | 0 / 0 B | 67548 | 4 | no |
-| orderbook | False | None | 5 / 2502 B | 10 / 739 B | 5063 | 5 | no |
+| orderbook | False | None | 9 / 5843 B | 11 / 1030 B | 5063 | 5 | no |
 | risk | False | None | 2 / 1694 B | 0 / 0 B | 3085 | 5 | no |
 | serialization | False | None | 0 / 0 B | 0 / 0 B | 13196 | 4 | no |
 | staking | False | None | 0 / 0 B | 0 / 0 B | 804 | 4 | no |
@@ -76,7 +51,7 @@ Ambiguous rule (h) windows are shown in the table but do not block on their own.
 | transport | False | None | 0 / 0 B | 0 / 0 B | 29526 | 4 | no |
 | vaults | False | None | 10 / 6051 B | 3 / 2484 B | 0 | 4 | no |
 
-**Ready for an identity decision: 0 of 23.** Every component is blocked by `total_function_windows` being null, because no component declares a function inventory, and by the readiness-ledger blockers. These components also carry first-party rule (h) failures: abci, action-dispatch, action-wire, assets, consensus, dex-registry, evm, exchange, fees, foundation, orderbook, risk and vaults. The largest are foundation (660 windows / 1.14 MB), action-wire (346 / 240 KB) and dex-registry (16 / 78 KB).
+**Ready for an identity decision: 0 of 23.** Every component is blocked by `total_function_windows` being null, because no component declares a function inventory, and by the readiness-ledger blockers. Twelve components also carry first-party rule (h) failures: abci, action-dispatch, action-wire, assets, consensus, dex-registry, exchange, fees, foundation, orderbook, risk and vaults. The largest are foundation (472 windows / 719 KB), action-wire (193 / 126 KB) and dex-registry (5 / 33 KB). Rule (h) figures come from the jump-table and pointer-following rerun of the split (see that README).
 
 ## What each component needs before a decision
 
