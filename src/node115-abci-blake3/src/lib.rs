@@ -127,26 +127,42 @@ impl Output {
             self.flags,
         ))
     }
+}
 
-    fn root_hash_32(&self) -> [u8; 32] {
-        let mut out = [0u8; 32];
-        self.root_output_bytes(&mut out);
-        out
-    }
+/// A snapshot of the root output stream. The cursor survives successive fills
+/// as in #115 0x1609f60 and its partial-block helper at 0x1609e70.
+pub struct OutputReader {
+    root: Output,
+    offset: usize,
+}
 
-    /// Standard BLAKE3 extendable-output function (XOF) matching node #115 `0x160ab60`/`0x1609e70`
-    /// (`ROOT` flag `0x08`, incrementing 64-byte `output_block_counter`).
-    fn root_output_bytes(&self, out_slice: &mut [u8]) {
-        for (output_block_counter, out_block) in (0_u64..).zip(out_slice.chunks_mut(BLOCK_LEN)) {
+impl OutputReader {
+    /// Continue at the next unread byte. Empty slices leave the cursor alone.
+    /// Panics when completing block u64::MAX would overflow the block counter.
+    pub fn fill(&mut self, mut out: &mut [u8]) {
+        while !out.is_empty() {
             let words = compress(
-                &self.input_cv,
-                &self.block_words,
-                output_block_counter,
-                self.block_len,
-                self.flags | ROOT,
+                &self.root.input_cv,
+                &self.root.block_words,
+                self.root.counter,
+                self.root.block_len,
+                self.root.flags | ROOT,
             );
-            for (word, out_word) in words.iter().zip(out_block.chunks_mut(4)) {
-                out_word.copy_from_slice(&word.to_le_bytes()[..out_word.len()]);
+            let mut block = [0u8; BLOCK_LEN];
+            for (dst, word) in block.chunks_exact_mut(4).zip(words) {
+                dst.copy_from_slice(&word.to_le_bytes());
+            }
+            let take = out.len().min(BLOCK_LEN - self.offset);
+            out[..take].copy_from_slice(&block[self.offset..self.offset + take]);
+            out = &mut out[take..];
+            self.offset += take;
+            if self.offset == BLOCK_LEN {
+                self.root.counter = self
+                    .root
+                    .counter
+                    .checked_add(1)
+                    .expect("XOF counter overflow");
+                self.offset = 0;
             }
         }
     }
@@ -326,12 +342,21 @@ impl Blake3Hasher {
     }
 
     pub fn finalize(&self) -> [u8; 32] {
-        self.final_output().root_hash_32()
+        let mut digest = [0; 32];
+        self.finalize_xof_into(&mut digest);
+        digest
+    }
+
+    /// Start an independent output stream at byte zero.
+    pub fn finalize_xof(&self) -> OutputReader {
+        let mut root = self.final_output();
+        root.counter = 0;
+        OutputReader { root, offset: 0 }
     }
 
     /// Fill `out` with standard BLAKE3 XOF output bytes (used by node #115 `LtHash` at `0x36c6100` for `0x800` B).
     pub fn finalize_xof_into(&self, out: &mut [u8]) {
-        self.final_output().root_output_bytes(out);
+        self.finalize_xof().fill(out);
     }
 }
 
@@ -426,5 +451,21 @@ mod layout {
         assert_eq!(offset_of!(Blake3Hasher, cv_stack_len), 0x90);
         assert_eq!(offset_of!(Blake3Hasher, cv_stack), 0x94);
         assert_eq!(size_of::<Blake3Hasher>(), 0x778);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "XOF counter overflow")]
+    fn last_block_checks_carry() {
+        let mut reader = Blake3Hasher::new().finalize_xof();
+        reader.root.counter = u64::MAX;
+        reader.fill(&mut [0; 63]);
+        assert_eq!(reader.offset, 63);
+        reader.fill(&mut []);
+        reader.fill(&mut [0]);
     }
 }

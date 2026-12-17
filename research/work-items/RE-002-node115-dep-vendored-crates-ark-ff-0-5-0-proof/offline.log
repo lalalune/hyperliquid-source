@@ -1,0 +1,118 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc version 1.95.0 (59807616e 2026-04-14)
+Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)
+vendor {'file_offset': '0x430422', 'occurrences': 5, 'section': '.rodata'}
+archive a177aba0ed1e0fbb62aa9f6d0502e9b46dad8c2eab04c14258a1212d2557ea70 {'git': {'sha1': '7ad88c46e859a94ab8e0b19fd8a217c3dc472f1c'}, 'path_in_vcs': 'ff'}
+src/bits.rs 32 18 Some(self.s.as_ref()[part] & (1 << bit) > 0)
+src/fields/cyclotomic.rs 100 32 f.cyclotomic_inverse().unwrap() // The inverse must exist because self is not zero.
+src/fields/models/cubic_extension.rs 307 54 let t6 = (self.c0 * &s0 + &a3).inverse().unwrap();
+src/fields/models/fp/mod.rs 442 52 Self::from_bigint(BigInt::from(other)).unwrap()
+src/fields/models/fp/mod.rs 505 52 Self::from_bigint(BigInt::from(other)).unwrap()
+src/fields/prime.rs 83 75 let mut res = Self::from_random_bytes(&bytes_to_directly_convert).unwrap();
+FDE cab218 145df00..145e594 b330065b787a4307b01ac8e8459dd5a61e64edd2534b826e38924db3abad5d9f
+FDE 13c9814 5be9a10..5bea5fd bb9fbecb5f39ea89206179e3b792baf35080f1318ec6cb32c4c28797d4b343c1
+FDE fdac4c 5beb600..5bebab1 41ae8e80035ab959f602cc4a0664fa29fecc68e7fd65b4abcdb68673cc981b8f
+FDE fdc804 5c22040..5c25e59 984ec6c863375bea315966cc623ca81399b6bfe52dd17ac01826d3529ecf57f1
+FDE 13ca164 5c34250..5c3447c 6458e5913fce9e350a572c573ec2060ce034dff008facfe8d9ccf54a5404e380
+edge 0x145df9a 0f87e2050000 ja 0x145e582
+edge 0x145dfb7 0f87bb050000 ja 0x145e578
+edge 0x5be9ea1 0f8515070000 jne 0x5bea5bc
+edge 0x5be9ef0 0f8487060000 je 0x5bea57d
+edge 0x5bea4a2 0f85c1000000 jne 0x5bea569
+edge 0x5c255c2 0f8484080000 je 0x5c25e4c
+edge 0x5c3428b 0f84a8010000 je 0x5c34439
+63f7360 src/bits.rs 32 18 145e582:488d15d78df904 145e589:be02000000 145e58e:ff158c100805 GOT 64df620->1680cbf
+64bfe40 src/fields/models/fp/mod.rs 505 52 5bea569:488d3dd0588d00 5bea570:4c8b742408 5bea575:ff15b5528f00 GOT 64df830->1680c10
+64bfe58 src/fields/models/fp/mod.rs 442 52 5bea57d:488d3dd4588d00 5bea584:ebef 5bea575:ff15b5528f00 GOT 64df830->1680c10
+64bfe28 src/fields/prime.rs 83 75 5bea5bc:488d3d65588d00 5bea5c3:ebb0 5bea575:ff15b5528f00 GOT 64df830->1680c10
+64c0b50 src/bits.rs 32 18 5beb9c1:488d1588518d00 5beb9c8:be04000000 5beb9cd:4c89f7 5beb9d0:ff154a3c8f00 GOT 64df620->1680cbf
+64c0ac0 src/fields/models/cubic_extension.rs 307 54 5c25e4c:488d3d6dac8900 5c25e53:ff15d7998b00 GOT 64df830->1680c10
+64c0b38 src/fields/cyclotomic.rs 100 32 5c34439:488d3df8c68800 5c34440:ff15eab38a00 GOT 64df830->1680c10
+control: bounds GOT redirected to unwrap rejected
+145df6c bb80000000 mov ebx, 0x80
+145df71 31ed xor ebp, ebp
+145df73 4c8d25a65ffffe lea r12, [rip - 0x100a05a]
+145df7a 4989e7 mov r15, rsp
+145df7d 40f6c501 test bpl, 1
+145df81 742d je 0x145dfb0
+145df83 4885db test rbx, rbx
+145df86 747a je 0x145e002
+145df88 488d4bff lea rcx, [rbx - 1]
+145df8c 4889cf mov rdi, rcx
+145df8f 48c1ef06 shr rdi, 6
+145df93 4881fb80000000 cmp rbx, 0x80
+145df9a 0f87e2050000 ja 0x145e582
+145dfa0 4d8b2cfc mov r13, qword ptr [r12 + rdi*8]
+145dfa4 49d3ed shr r13, cl
+145dfa7 4889cb mov rbx, rcx
+145dfaa eb35 jmp 0x145dfe1
+145dfac 0f1f4000 nop dword ptr [rax]
+145dfb0 4881fb80000000 cmp rbx, 0x80
+145dfb7 0f87bb050000 ja 0x145e578
+145dfbd 0f1f00 nop dword ptr [rax]
+145dfc0 4885db test rbx, rbx
+145dfc3 743d je 0x145e002
+145dfc5 48ffcb dec rbx
+145dfc8 4889d8 mov rax, rbx
+145dfcb 48c1e806 shr rax, 6
+145dfcf 498b04c4 mov rax, qword ptr [r12 + rax*8]
+145dfd3 4989c5 mov r13, rax
+145dfd6 89d9 mov ecx, ebx
+145dfd8 49d3ed shr r13, cl
+145dfdb 480fa3d8 bt rax, rbx
+145dfdf 73df jae 0x145dfc0
+145dfe1 4c89ff mov rdi, r15
+145dfe4 e887a4ffff call 0x1458470
+145dfe9 40b501 mov bpl, 1
+145dfec 41f6c501 test r13b, 1
+145dff0 748b je 0x145df7d
+145dff2 4c89ff mov rdi, r15
+145dff5 4c89f6 mov rsi, r14
+145dff8 e8c3bcffff call 0x1459cc0
+145dffd e97bffffff jmp 0x145df7d
+5beb95c 41be00010000 mov r14d, 0x100
+5beb962 31c0 xor eax, eax
+5beb964 4989e7 mov r15, rsp
+5beb967 4c8da42410010000 lea r12, [rsp + 0x110]
+5beb96f 90 nop
+5beb970 4d85f6 test r14, r14
+5beb973 7461 je 0x5beb9d6
+5beb975 49ffce dec r14
+5beb978 4c89f1 mov rcx, r14
+5beb97b 48c1e906 shr rcx, 6
+5beb97f 488b5ccc70 mov rbx, qword ptr [rsp + rcx*8 + 0x70]
+5beb984 4489f1 mov ecx, r14d
+5beb987 48d3eb shr rbx, cl
+5beb98a 89d9 mov ecx, ebx
+5beb98c 80e101 and cl, 1
+5beb98f 08c1 or cl, al
+5beb991 74dd je 0x5beb970
+5beb993 4c89ff mov rdi, r15
+5beb996 e8658a0100 call 0x5c04400
+5beb99b f6c301 test bl, 1
+5beb99e 740b je 0x5beb9ab
+5beb9a0 4c89ff mov rdi, r15
+5beb9a3 4c89e6 mov rsi, r12
+5beb9a6 e825940100 call 0x5c04dd0
+5beb9ab 498d4e01 lea rcx, [r14 + 1]
+5beb9af b001 mov al, 1
+5beb9b1 4881f902010000 cmp rcx, 0x102
+5beb9b8 72b6 jb 0x5beb970
+5beb9ba 49ffce dec r14
+5beb9bd 49c1ee06 shr r14, 6
+5beb9c1 488d1588518d00 lea rdx, [rip + 0x8d5188]
+5beb9c8 be04000000 mov esi, 4
+5beb9cd 4c89f7 mov rdi, r14
+5beb9d0 ff154a3c8f00 call qword ptr [rip + 0x8f3c4a]
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+source string offset 0x44 /home/ubuntu/hl/code_Mainnet/z_vendor/ark-ff-0.5.0/src/bits.rs
+advance 488b4f104885c9742648ffc948894f104889c848c1e806488b77084839f07312488b17488b04c2480fa3c80f92c0c3b002c350488d15000000004889c7ff1500000000 54 63 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 00000000000000003e000000000000002000000012000000
+constant LE 46fd7ce882963ef8fb59b8ee48824d6f trace 1101111010011011000001001001000111011101011100001011001111110111111100000111110100101101000001011101000011111001111110101000110 calls 127 70
+traces matched 389
+control: shr rcx,7 48c1e907 mismatches 256 / 258

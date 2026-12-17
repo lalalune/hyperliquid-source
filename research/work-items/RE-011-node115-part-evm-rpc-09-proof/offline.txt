@@ -1,0 +1,84 @@
+0950eb3690130d187e3066a11819e5fa925b8080
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -u research/work-items/RE-011-node115-part-evm-rpc-09-proof/verify.py
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x16e5ba0..0x16e5e20 640
+FDE 0x175d250..0x175d4f2 674
+FDE 0x150b310..0x150baaf 1951
+FDE 0x1740070..0x17403c9 857
+FDE 0x154ce40..0x154cfe0 416
+FDE 0x15027d0..0x15028e1 273
+175d26a e83189f8ff call 0x16e5ba0
+175d26f 84c0 test al, al
+175d271 0f8467010000 je 0x175d3de
+16e5bc6 call [0x64e0990] RELATIVE -> 0x1629690
+16e5bd2 call [0x64e0008] RELATIVE -> 0x154ce40
+16e5bf3 call [0x64e0a10] RELATIVE -> 0x15027d0
+16e5d06 call [0x64e0b18] RELATIVE -> 0x150b310
+175d2f6 call [0x64e0b18] RELATIVE -> 0x150b310
+175d479 call [0x64e0b18] RELATIVE -> 0x150b310
+16e5bb7 4c8d7f38 lea r15, [rdi + 0x38]
+16e5bd8 84c0 test al, al
+16e5bda 0f8443010000 je 0x16e5d23
+16e5bf9 8b6c2410 mov ebp, dword ptr [rsp + 0x10]
+16e5bfd 83fd01 cmp ebp, 1
+16e5c00 7513 jne 0x16e5c15
+16e5c02 4080f501 xor bpl, 1
+16e5c10 e910010000 jmp 0x16e5d25
+16e5c15 448b6c2414 mov r13d, dword ptr [rsp + 0x14]
+16e5c1a 8b442418 mov eax, dword ptr [rsp + 0x18]
+16e5c1e 8944240c mov dword ptr [rsp + 0xc], eax
+16e5c22 8b44241c mov eax, dword ptr [rsp + 0x1c]
+16e5c26 89442408 mov dword ptr [rsp + 8], eax
+16e5c2a 443b6b58 cmp r13d, dword ptr [rbx + 0x58]
+16e5c2e 0f9fc0 setg al
+16e5c31 751b jne 0x16e5c4e
+16e5c33 8b44240c mov eax, dword ptr [rsp + 0xc]
+16e5c37 3b435c cmp eax, dword ptr [rbx + 0x5c]
+16e5c3a 0f97c0 seta al
+16e5c3d 750f jne 0x16e5c4e
+16e5c3f 8b442408 mov eax, dword ptr [rsp + 8]
+16e5c43 3b4360 cmp eax, dword ptr [rbx + 0x60]
+16e5c46 0f86d7000000 jbe 0x16e5d23
+16e5c4c eb08 jmp 0x16e5c56
+16e5c4e 84c0 test al, al
+16e5c50 0f84cd000000 je 0x16e5d23
+16e5c67 e804a40500 call 0x1740070
+16e5c6c 80bc248000000000 cmp byte ptr [rsp + 0x80], 0
+16e5c74 0f84bf000000 je 0x16e5d39
+16e5d1f 4c897b50 mov qword ptr [rbx + 0x50], r15
+16e5d23 31ed xor ebp, ebp
+16e5d25 89e8 mov eax, ebp
+16e5d38 c3 ret
+16e5d49 0f114b28 movups xmmword ptr [rbx + 0x28], xmm1
+16e5d4d 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+16e5d51 44896b58 mov dword ptr [rbx + 0x58], r13d
+16e5d59 89435c mov dword ptr [rbx + 0x5c], eax
+16e5d60 894360 mov dword ptr [rbx + 0x60], eax
+16e5d71 48c7435000000000 mov qword ptr [rbx + 0x50], 0
+16e5d8e 40b501 mov bpl, 1
+16e5d91 eb92 jmp 0x16e5d25
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/limiter.rs (work/09target/debug/deps/node115_evm_rpc_expensive_call_limiter-586f16716ba04b82)
+
+running 6 tests
+test selector::tests::layout_matches_observed_offsets ... ok
+test selector::tests::selects_class_and_time_limit ... ok
+test selector::tests::reload_replaces_only_changed_limits_and_clamps ... ok
+test tests::retry_same_stamp_after_failed_load ... ok
+test tests::gate_and_metadata_failures_preserve_prior_error ... ok
+test tests::strict_order_across_signed_and_unsigned_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_evm_rpc_expensive_call_limiter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+Rust / decoded CFG 4096 pairs 2016 loads, 0 differences
+Rejected setg -> seta mutation at 0x16e5c2e: 2048 differences
+python3 research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/verify.py --no-build --self-test
+PASS RE-011-node115-evm-rpc-expensive-call-limiter-identity {"windows": 1, "target_bytes": 674, "raw_equal_windows": 0, "relocation_qualified_windows": 1, "unmatched_windows": 0, "raw_equal_bytes": 578, "relocation_bytes": 96} live-rebuild=no negative-controls=5/5

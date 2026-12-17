@@ -1,0 +1,5 @@
+error[E0599]: no method named `range` found for struct `Ring<'a>` in the current scope
+  --> src/node115-margin-range/tests/flat_bounds.rs:27:43
+   |
+27 |                         let result = ring.range(lo, hi);
+   |                                           ^^^^^ method not found in `Ring<'_>`

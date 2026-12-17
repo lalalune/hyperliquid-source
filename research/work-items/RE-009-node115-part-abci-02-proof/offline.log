@@ -1,0 +1,43 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32 blake3 1.0.12
+FDE 11efe74 VA 36c6100 file 36c5100 bytes 398 branches 4 aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2
+FDE cbd2a4 VA 1609f60 file 1608f60 bytes 402 branches 11 3c64baab95fc632a390bac97134f73b57aa736574b31700acbfef2da8e9e7b7b
+FDE cbd25c VA 1609e70 file 1608e70 bytes 231 branches 4 9cab11f8baa0b6b62c060c654de66756b0929fcbf4a2583f2cf9085993ce4740
+36c61d5 ff153593e102 call [rip+0x2e19335] via 64df510 -> 160b3a0
+36c6219 ff1559b7e102 call [rip+0x2e1b759] via 64e1978 -> 1609f60
+1609ea7 ff15c37aed04 call [rip+0x4ed7ac3] via 64e1970 -> 160bdc0
+160a051 ff151979ed04 call [rip+0x4ed7919] via 64e1970 -> 160bdc0
+36c61fd e85e49f4fd call 0x160ab60
+36c6202 c644247800 mov byte ptr [rsp + 0x78], 0
+36c6214 ba00080000 mov edx, 0x800
+1609f78 4885d2 test rdx, rdx
+1609f7b 0f8448010000 je 0x160a0c9
+1609f87 807f7000 cmp byte ptr [rdi + 0x70], 0
+1609f8b 7412 je 0x1609f9f
+1609f95 e8d6feffff call 0x1609e70
+1609fa2 48c1e806 shr rax, 6
+160a09a 48034360 add rax, qword ptr [rbx + 0x60]
+160a09e 7245 jb 0x160a0e5
+160a0a0 48894360 mov qword ptr [rbx + 0x60], rax
+160a0a4 4183e63f and r14d, 0x3f
+160a0c4 e8a7fdffff call 0x1609e70
+1609e8b 4c8b4f60 mov r9, qword ptr [rdi + 0x60]
+1609e93 0c08 or al, 8
+1609ead 410fb67e70 movzx edi, byte ptr [r14 + 0x70]
+1609eb8 41bf40000000 mov r15d, 0x40
+1609ebe 4929ff sub r15, rdi
+1609ed0 4d39ef cmp r15, r13
+1609ed3 4d0f43fd cmovae r15, r13
+1609ee8 4400f8 add al, r15b
+1609eed 41884670 mov byte ptr [r14 + 0x70], al
+1609ef1 3c40 cmp al, 0x40
+1609ef3 7516 jne 0x1609f0b
+1609ef9 4883f8ff cmp rax, -1
+1609efd 744b je 0x1609f4a
+1609eff 48ffc0 inc rax
+1609f02 49894660 mov qword ptr [r14 + 0x60], rax
+1609f06 41c6467000 mov byte ptr [r14 + 0x70], 0
+rejected corrupt instruction 1609ef1 3c3f cmp al, 0x3f expected cmp al, 0x40
+rustc 1.95.0 (59807616e 2026-04-14)
+8 streams x 2048 bytes equal 52d5b75eb213f2eb5463aeea9040db6917b13f2af624c0ede229330488612020
+restart control differing bytes 16309 first offset 1

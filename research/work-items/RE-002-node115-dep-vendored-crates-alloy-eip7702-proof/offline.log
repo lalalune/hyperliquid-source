@@ -1,0 +1,44 @@
+../0.6.3.crate: OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x63f5380 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-eip7702/src/auth_list.rs 212 24
+0x63f52a0 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-eip7702/src/auth_list.rs 155 23
+FDE 0x103e02c 0x1427e80 1493 339 instructions
+FDE 0x103e080 0x1429a90 904 204 instructions
+FDE 0xca910c 0x143c5e0 2457 602 instructions
+FDE 0xca9050 0x143c180 681 183 instructions
+FDE 0xcc3320 0x1681e40 25 6 instructions
+FDE 0x1080814 0x1769260 452 115 instructions
+0x17693ed lea r8, [rip + 0x4c8beac]
+0x142827f call 0x1429a90
+0x1429cd8 je 0x1429d8f
+0x1429cde lea rdi, [rsp + 0xa8]
+0x1429ce6 lea rsi, [rsp + 0x20]
+0x1429ceb call qword ptr [rip + 0x50b5bdf]
+0x1429d09 cmp byte ptr [rsp + 0xa8], 0
+0x1429d11 jne 0x1429d89
+0x1429d69 jne 0x1429c60
+0x1429c68 shl rcx, 7
+0x1429c6c lea rcx, [rcx + rbp*8]
+0x143ce6f sub r13, qword ptr [rax + 8]
+0x143ce73 jb 0x143cf6c
+0x143cf6c lea rdi, [rip + 0x4fb840d]
+0x143cf73 call qword ptr [rip + 0x50a28cf]
+ff15 -> 0x64df8d0 -> 0x143c5e0 sites 1
+ruint 1.21.1 0x143c180 raw equal 661 / 681 0f2d73fe8d4356cfbea8a5d38fb9f6e126bb093de32cdfff65c69929ad18f260
+alloy-eip7702 0.6.4 0x143c5e0 raw equal 2417 / 2457 129898d3427710480078fd17a83635072f18fe21b492804291af85cfbf76d607
+0.6.3 6e469eff444ae73b07dc7c93536db0948f480cfe auth_list.rs 6000263ef715898eb4da79a6c1882432a5a54a9b60db5aa0b464f3ab25413c2f [155, 212]
+0.6.4 f815f2088d7984dbddc00bfb3d3c5a5cbf23da9c auth_list.rs 33f5e5de55e189ab8710d1c8f8ac9d6b7a7ad73cd663162decdb8e753d7f893b [168, 225]
+fresh decoder 638ac969d1610ce45ce8675088813c7667afecc737f3874fae225aed33864d9a location 212:24
+fresh ruint 682 2649297bddba1c59b8408488bc82e2d5848ddca7730ed0f7e9ab96695bf3baed target 681 DIFFERENT
++00eb type=9 -> 0x64df508 392e0a05
++0163 type=4 -> 0x143c180 39faffff
++02d3 type=9 -> 0x64df508 512c0a05
++03a2 type=9 -> 0x64df508 822b0a05
++041c type=4 -> 0x143c180 80f7ffff
++06b3 type=9 -> 0x64df508 71280a05
++073d type=9 -> 0x64df508 e7270a05
++07b3 type=4 -> 0x143c180 e9f3ffff
++098f type=2 -> 0x63f5380 0d84fb04
++0995 type=9 -> 0x64df848 cf280a05
+linked exact 2457 129898d3427710480078fd17a83635072f18fe21b492804291af85cfbf76d607
+corrupt first direct-call displacement rejected, destination 0x143c17f
