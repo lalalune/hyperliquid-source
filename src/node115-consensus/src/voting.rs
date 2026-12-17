@@ -8,6 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
+use crate::nested_certificate::Certificate;
 use crate::round_progression::{
     Address, AdvanceRoundReport, ProposerProvider, RoundState, advance_round,
 };
@@ -74,6 +75,25 @@ pub struct QcSummary {
     pub block_hash: [u8; 32],
 }
 
+/// A summary-only caller cannot supply the signature collection or stake rounds.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StoredQc {
+    Summary(QcSummary),
+    Full(Certificate),
+}
+
+impl StoredQc {
+    pub fn summary(&self) -> QcSummary {
+        match self {
+            Self::Summary(summary) => *summary,
+            Self::Full(qc) => QcSummary {
+                round: qc.f30,
+                block_hash: qc.hash,
+            },
+        }
+    }
+}
+
 /// Equivocation safety record emitted by `0x2e1fe30` when two distinct block hashes
 /// carry QCs for the same round.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -136,7 +156,7 @@ pub struct HotStuffVoteState {
     pub last_voted_round: u64,
     pub min_vote_time_nanos: u64,
     pub vote_pacing_enabled: bool,
-    pub highest_qc: Option<QcSummary>,
+    pub highest_qc: Option<StoredQc>,
     pub certified_blocks: BTreeMap<u64, [u8; 32]>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
@@ -218,24 +238,50 @@ impl HotStuffVoteState {
         }
     }
 
-    /// Reconstructs `0x2e08750` (`process_qc`):
-    /// 1. Records `(qc.round, qc.block_hash)` and detects 32-byte equivocation (`0x2e1fe30`).
-    /// 2. Updates `highest_qc` when `qc.round > highest_qc.round`.
-    /// 3. Advances consensus round via `advance_round(round_state, qc.round, None)` (`0x2e19920`).
+    pub fn highest_certificate(&self) -> Option<&Certificate> {
+        match &self.highest_qc {
+            Some(StoredQc::Full(qc)) => Some(qc),
+            _ => None,
+        }
+    }
+
+    /// Process a previously admitted QC. The native replacement at
+    /// 0x2e088f6 moves the entire 0x68-byte record, including the signature map.
+    pub fn process_certificate<Q, P: ProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        proposers: &P,
+        qc: Certificate,
+    ) -> ProcessQcOutcome {
+        self.apply_qc(round_state, proposers, StoredQc::Full(qc))
+    }
+
+    /// Summary-only projection for callers without a decoded certificate.
     pub fn process_qc<P: ProposerProvider>(
         &mut self,
         round_state: &mut RoundState,
         proposers: &P,
         qc: QcSummary,
     ) -> ProcessQcOutcome {
+        self.apply_qc(round_state, proposers, StoredQc::Summary(qc))
+    }
+
+    fn apply_qc<Q, P: ProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        proposers: &P,
+        incoming: StoredQc,
+    ) -> ProcessQcOutcome {
+        let qc = incoming.summary();
         let equivocation_alert = self.record_qc_and_check_equivocation(qc);
-        let updated_highest_qc = match self.highest_qc {
-            Some(prev) if qc.round <= prev.round => false,
-            _ => {
-                self.highest_qc = Some(qc);
-                true
-            }
-        };
+        let updated_highest_qc = self
+            .highest_qc
+            .as_ref()
+            .is_none_or(|prev| qc.round > prev.summary().round);
+        if updated_highest_qc {
+            self.highest_qc = Some(incoming);
+        }
+        // Both branches call 0x2e19920, including equal or older QCs.
         let advance = advance_round(round_state, qc.round, None, proposers);
         ProcessQcOutcome {
             equivocation_alert,

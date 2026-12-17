@@ -1,0 +1,5 @@
+error[E0599]: no method named `process_certificate` found for struct `HotStuffVoteState` in the current scope
+  --> tests/highest_qc.rs:46:21
+   |
+46 |     let out = state.process_certificate(&mut rounds, &Leader, first.clone());
+   |                     ^^^^^^^^^^^^^^^^^^^
