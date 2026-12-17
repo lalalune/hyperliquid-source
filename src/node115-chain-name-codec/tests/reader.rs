@@ -117,3 +117,49 @@ fn chain_value_stops_before_suffix_and_distinguishes_empty_input() {
     assert!(read_chain_value(b"", 1).is_none());
     assert!(read_chain_value(b"\"\xff\"", 0).is_none());
 }
+
+#[test]
+fn unit_payload_commits_mismatch_but_leaves_bad_delimiter_unread() {
+    use node115_chain_name_codec::{read_chain_value, JsonKeyError};
+    for (tail, cursor, code, line, column) in [
+        ("n", 10, 5, 1, 10),
+        ("nu\n", 12, 9, 2, 0),
+        ("null\n,", 14, 10, 2, 0),
+        ("null", 13, 3, 1, 13),
+    ] {
+        let input = format!("{{\"Local\":{tail}");
+        let value = read_chain_value(input.as_bytes(), 0).unwrap();
+        assert_eq!(value.cursor, cursor);
+        assert_eq!(
+            value.result,
+            Err(JsonKeyError::Syntax { code, line, column })
+        );
+    }
+    assert!(read_chain_value(br#"{"Local":true}"#, 0).is_none());
+}
+
+#[test]
+fn depth_check_precedes_object_entry_only() {
+    use node115_chain_name_codec::{read_chain_value_with_depth as read, JsonKeyError};
+    let data = br#" {"Test\u006eet" : null }!"#;
+    assert!(read(data, 0, Some(0)).is_none());
+    let exhausted = read(data, 0, Some(1)).unwrap();
+    assert_eq!(exhausted.cursor, 1);
+    assert_eq!(
+        exhausted.result,
+        Err(JsonKeyError::Syntax {
+            code: 24,
+            line: 1,
+            column: 2
+        })
+    );
+    let value = read(data, 0, Some(2)).unwrap();
+    assert_eq!(
+        (value.cursor, value.result),
+        (data.len() - 1, Ok(ChainName::Testnet))
+    );
+    assert_eq!(
+        read(br#""Local""#, 0, Some(1)).unwrap().result,
+        Ok(ChainName::Local)
+    );
+}

@@ -243,17 +243,28 @@ pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
     read_name(input, offset, NameContext::Key)
 }
 
-/// Read a JSON chain value through its closing quote, leaving trailing
-/// input untouched. Object form and invalid UTF-8 spellings return None.
-/// The cursor and error representation are shared with chain keys.
+/// Read a quoted chain name or a single-entry object with a null payload.
+/// This entry point assumes unrestricted depth. Invalid offsets, invalid
+/// UTF-8 names and non-null payload types are outside the model.
 pub fn read_chain_value(input: &[u8], offset: usize) -> Option<JsonChainKey> {
-    read_name(input, offset, NameContext::Value)
+    read_chain_value_with_depth(input, offset, None)
+}
+
+/// Project the result and cursor with an optional remaining recursion
+/// budget. A zero budget on object entry would trap in the target.
+/// Changes to the reader's depth field are outside this projection.
+pub fn read_chain_value_with_depth(
+    input: &[u8],
+    offset: usize,
+    remaining: Option<u8>,
+) -> Option<JsonChainKey> {
+    read_name(input, offset, NameContext::Value(remaining))
 }
 
 enum NameContext {
     PlainKey,
     Key,
-    Value,
+    Value(Option<u8>),
 }
 
 fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonChainKey> {
@@ -279,10 +290,44 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
         return None;
     }
     let mut cursor = skip(input, offset);
-    let value = matches!(context, NameContext::Value);
+    let value = matches!(context, NameContext::Value(_));
+    if let (NameContext::Value(remaining), Some(b'{')) = (&context, input.get(cursor)) {
+        match remaining {
+            Some(0) => return None,
+            Some(1) => return syntax(cursor, 24, true),
+            _ => {}
+        }
+        let key = read_chain_key(input, cursor + 1)?;
+        if key.result.is_err() {
+            return Some(key);
+        }
+        cursor = skip(input, key.cursor);
+        match input.get(cursor) {
+            None => return syntax(cursor, 5, true),
+            Some(b'n') => cursor += 1,
+            _ => return None,
+        }
+        for expected in b"ull" {
+            let Some(actual) = input.get(cursor) else {
+                return syntax(cursor, 5, false);
+            };
+            cursor += 1;
+            if actual != expected {
+                return syntax(cursor, 9, false);
+            }
+        }
+        cursor = skip(input, cursor);
+        return match input.get(cursor) {
+            Some(b'}') => Some(JsonChainKey {
+                cursor: cursor + 1,
+                ..key
+            }),
+            None => syntax(cursor, 3, false),
+            _ => syntax(cursor, 10, false),
+        };
+    }
     match input.get(cursor) {
         None if value => return syntax(cursor, 5, true),
-        Some(b'{') if value => return None,
         Some(byte) if value && *byte != b'"' => return syntax(cursor, 10, true),
         None => return syntax(cursor, 3, true),
         Some(b'}') => return syntax(cursor, 10, true),
