@@ -7,6 +7,7 @@
 mod block_id;
 pub mod block_read;
 pub mod fee_history;
+pub mod fee_history_block;
 mod fee_history_result;
 pub mod forwarder;
 pub mod gas_price;
