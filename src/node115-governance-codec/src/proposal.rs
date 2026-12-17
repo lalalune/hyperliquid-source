@@ -103,32 +103,85 @@ impl Proposal<'_> {
         named: bool,
         end: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
         votes: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
-        mut write: impl FnMut(&mut Vec<u8>, ProposalField<'_>) -> Result<(), E>,
+        write: impl FnMut(&mut Vec<u8>, ProposalField<'_>) -> Result<(), E>,
     ) -> Result<(), E> {
+        self.fields(
+            out,
+            named,
+            write,
+            |_, buf| end(buf),
+            |_, buf| votes(buf),
+            |write, buf, field| write(buf, field),
+        )
+    }
+
+    /// Write all seven fields with one fallible string and integer sink.
+    /// Inline keys and choice/category names bypass the sink. The writer
+    /// can use ProposalValue::append to commit a value. An error leaves
+    /// the current prefix intact and consumes no further votes.
+    ///
+    /// # Panics
+    /// Text lengths and vote count must fit u32.
+    pub fn try_append_values<E>(
+        &self,
+        out: &mut Vec<u8>,
+        named: bool,
+        end: ProposalEnd,
+        votes: impl ExactSizeIterator<Item = Vote>,
+        write: impl FnMut(&mut Vec<u8>, ProposalValue<'_>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        self.fields(
+            out,
+            named,
+            write,
+            |write, buf| write(buf, ProposalValue::Text(&end.formatted())),
+            |write, buf| {
+                try_append_votes(buf, named, votes, |buf, field| match field {
+                    VoteField::Voter(bytes) => write(
+                        buf,
+                        ProposalValue::Text(std::str::from_utf8(&address_text(bytes)).unwrap()),
+                    ),
+                    VoteField::Weight(value) => write(buf, ProposalValue::Unsigned(value)),
+                })
+            },
+            |write, buf, field| field.try_append(buf, named, write),
+        )
+    }
+
+    fn fields<E, W>(
+        &self,
+        out: &mut Vec<u8>,
+        named: bool,
+        mut state: W,
+        end: impl FnOnce(&mut W, &mut Vec<u8>) -> Result<(), E>,
+        votes: impl FnOnce(&mut W, &mut Vec<u8>) -> Result<(), E>,
+        mut field: impl FnMut(&mut W, &mut Vec<u8>, ProposalField<'_>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        let writer = &mut state;
         use ProposalField::*;
         out.push(if named { 0x87 } else { 0x97 });
         if named {
             append_name(out, "title");
         }
-        write(out, Title(self.title))?;
+        field(writer, out, Title(self.title))?;
         if named {
             append_name(out, "description");
         }
-        write(out, Description(self.description))?;
+        field(writer, out, Description(self.description))?;
         if named {
             append_name(out, "end");
         }
-        end(out)?;
+        end(writer, out)?;
         if named {
-            write(out, VotesKey)?;
+            field(writer, out, VotesKey)?;
         }
-        votes(out)?;
+        votes(writer, out)?;
         if named {
-            write(out, ProposerKey)?;
+            field(writer, out, ProposerKey)?;
         }
-        write(out, Proposer(self.proposer))?;
-        write(out, Quorum(self.quorum))?;
-        write(out, Category(self.category))
+        field(writer, out, Proposer(self.proposer))?;
+        field(writer, out, Quorum(self.quorum))?;
+        field(writer, out, Category(self.category))
     }
 }
 
@@ -516,6 +569,10 @@ impl ProposalEnd {
 
     /// Append one MessagePack value for the end callback in Proposal::append.
     pub fn append(self, out: &mut Vec<u8>) {
+        text(out, &self.formatted());
+    }
+
+    fn formatted(self) -> String {
         use std::fmt::Write;
         let mut value = if (0..10000).contains(&self.year) {
             format!("{:04}", self.year)
@@ -543,7 +600,7 @@ impl ProposalEnd {
             };
             write!(value, ".{:0digits$}", fraction / divisor).unwrap();
         }
-        text(out, &value);
+        value
     }
 }
 
@@ -851,4 +908,81 @@ fn proposal_inner_stops_retain_inline_keys() {
         }
     }
     assert_eq!((cases, stops), (20, 100));
+}
+
+#[test]
+fn proposal_value_stream_matches_wrapped_votes_and_leap_second() {
+    let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/proposal-value-stream/target.log");
+    let proposal = Proposal {
+        title: &"T".repeat(32),
+        description: "proposal",
+        proposer: std::array::from_fn(|i| i as u8),
+        quorum: 1 << 32,
+        category: ProposalCategory::Ecosystem,
+    };
+    let end =
+        ProposalEnd::from_words(((-10000i32 << 13) + 24) as u32, 86399, 1_000_000_001).unwrap();
+    let mut totals = [0; 2];
+    for block in log.split("\nwire ").skip(1) {
+        let mut lines = block.lines();
+        let header: Vec<_> = lines.next().unwrap().split_whitespace().collect();
+        let named = header[0] == "1";
+        let count = header[1].parse::<usize>().unwrap();
+        let trace: Vec<Vec<_>> = lines
+            .take_while(|line| line.starts_with("stop "))
+            .map(|line| line.split_whitespace().collect())
+            .collect();
+        assert_eq!(trace.len(), 5 + 2 * usize::from(named) + 2 * count);
+        for stop in 0..=trace.len() {
+            let mut out = b"abc".to_vec();
+            let mut calls = 0;
+            let mut visited = 0;
+            let votes = (0..count).map(|j| {
+                visited += 1;
+                let i = ((15 + j) % 17) as u8;
+                Vote {
+                    voter: [255 - i; 20],
+                    choice: super::VoteChoice::from_tag(i % 3),
+                    weight: 127 + u64::from(i),
+                }
+            });
+            let result = proposal.try_append_values(&mut out, named, end, votes, |buf, value| {
+                let row = &trace[calls];
+                calls += 1;
+                assert_eq!(calls, row[1].parse::<usize>().unwrap());
+                assert_eq!(buf.len() - 3, row[3].parse::<usize>().unwrap());
+                let arg = match value {
+                    ProposalValue::Text(s) => format!(
+                        "s{}",
+                        s.bytes().map(|b| format!("{b:02x}")).collect::<String>()
+                    ),
+                    ProposalValue::Unsigned(n) => format!("u{n}"),
+                };
+                assert_eq!(arg, row[2]);
+                if calls == stop {
+                    return Err(row[4]);
+                }
+                value.append(buf);
+                Ok(())
+            });
+            let length = if stop == 0 {
+                result.unwrap();
+                assert_eq!((calls, visited), (trace.len(), count));
+                header[2].len()
+            } else {
+                assert_eq!(
+                    result,
+                    Err("000000000000008001000000000000003412000000000000")
+                );
+                let pair_calls = stop.saturating_sub(3 + usize::from(named)).min(2 * count);
+                assert_eq!((calls, visited), (stop, pair_calls.div_ceil(2)));
+                2 * trace[stop - 1][3].parse::<usize>().unwrap()
+            };
+            assert_eq!(&out[..3], b"abc");
+            let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(hex, &header[2][..length]);
+            totals[usize::from(stop != 0)] += 1;
+        }
+    }
+    assert_eq!(totals, [8, 184]);
 }

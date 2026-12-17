@@ -1,5 +1,5 @@
 //! Pending tree threshold construction and decisions (0x51520f0).
-use crate::{ReferenceRow, Registry, TrackerProjection};
+use crate::{Digest, ReferenceRow, Registry, ReplayHandoff, TrackerProjection, replay_handoff};
 use alloc::{collections::BTreeMap, vec::Vec};
 
 /// Native comparison order. The first word alone compares as signed.
@@ -55,9 +55,42 @@ impl TrackerProjection {
         registry: &Registry,
         context: u64,
     ) -> Vec<ReferenceRow> {
+        self.scan(pending, now, registry, context, |t| t)
+    }
+
+    /// Finalization through the replay comparison prefix for the pending tree.
+    /// Each pass samples one delay and one registry context. Kept entries
+    /// retain their insertion clock so a later pass can use different settings.
+    /// Reject malformed packed clocks before changing either collection.
+    pub fn replay_pending_tree(
+        &mut self,
+        pending: &mut BTreeMap<u64, Clock>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        now.validate()?;
+        pending.values().try_for_each(|clock| clock.validate())?;
+        let delay = delay_nanos(delay_seconds);
+        let rows = self.scan(pending, now, registry, context, |clock| {
+            clock.deadlines(delay)
+        });
+        Some(replay_handoff(&rows, local_history))
+    }
+
+    fn scan<T: Copy>(
+        &mut self,
+        pending: &mut BTreeMap<u64, T>,
+        now: Clock,
+        registry: &Registry,
+        context: u64,
+        deadlines: impl Fn(T) -> Thresholds,
+    ) -> Vec<ReferenceRow> {
         let mut budget = Budget::new(pending.len());
         pending.retain(
-            |&height, thresholds| match budget.decide(now, *thresholds) {
+            |&height, thresholds| match budget.decide(now, deadlines(*thresholds)) {
                 Action::Extract => {
                     self.extract_selected(height, registry, context);
                     false
@@ -128,30 +161,42 @@ impl Thresholds {
     /// Construct the configured and fixed 60-second deadlines for the same
     /// insertion. The outer None rejects noncanonical clocks. Inner None selects FALLBACK.
     pub fn from_insertion(inserted: Clock, delay_seconds: f64) -> Option<Self> {
-        inserted.shift_days(0)?;
-        if inserted.1 >= 86_400
-            || inserted.2 >= 2_000_000_000
-            || (inserted.2 >= 1_000_000_000 && inserted.1 % 60 != 59)
-        {
-            return None;
-        }
-        // 0x15ed96e retries in rounded microseconds. On this edge the
-        // only positive finite inputs are >= 2^64 seconds, so every
-        // finite positive product saturates after the caller's ns cap.
-        // A nonfinite product resets to zero before that cap.
-        let delay = match core::time::Duration::try_from_secs_f64(delay_seconds) {
-            Ok(duration) => duration.as_nanos().min(i64::MAX as u128) as u64,
-            Err(_) if delay_seconds > 0.0 && (delay_seconds * 1e6).is_finite() => i64::MAX as u64,
-            Err(_) => 0,
-        };
-        Some(Self {
-            primary: inserted.after_nanos(delay),
-            secondary: inserted.after_nanos(60_000_000_000),
-        })
+        inserted.validate()?;
+        Some(inserted.deadlines(delay_nanos(delay_seconds)))
+    }
+}
+
+fn delay_nanos(delay_seconds: f64) -> u64 {
+    // 0x15ed96e retries in rounded microseconds. On this edge the
+    // only positive finite inputs are >= 2^64 seconds, so every
+    // finite positive product saturates after the caller's ns cap.
+    // A nonfinite product resets to zero before that cap.
+    match core::time::Duration::try_from_secs_f64(delay_seconds) {
+        Ok(duration) => duration.as_nanos().min(i64::MAX as u128) as u64,
+        Err(_) if delay_seconds > 0.0 && (delay_seconds * 1e6).is_finite() => i64::MAX as u64,
+        Err(_) => 0,
     }
 }
 
 impl Clock {
+    fn validate(self) -> Option<()> {
+        self.shift_days(0)?;
+        if self.1 >= 86_400
+            || self.2 >= 2_000_000_000
+            || (self.2 >= 1_000_000_000 && self.1 % 60 != 59)
+        {
+            return None;
+        }
+        Some(())
+    }
+
+    fn deadlines(self, delay: u64) -> Thresholds {
+        Thresholds {
+            primary: self.after_nanos(delay),
+            secondary: self.after_nanos(60_000_000_000),
+        }
+    }
+
     // Validated inputs only. At most i64::MAX ns plus one day fits u64.
     fn after_nanos(self, delay: u64) -> Option<Self> {
         const SECOND: u64 = 1_000_000_000;

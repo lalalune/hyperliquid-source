@@ -327,6 +327,36 @@ impl DecoderError {
         self.checkpoint_detail(render)
     }
 
+    /// Format a checkpoint diagnostic against immutable, relocated snapshots.
+    /// For a custom I/O error the caller models Display(function, receiver).
+    /// No captured function is called. Missing records or failed formatting
+    /// propagate as None.
+    pub fn checkpoint_detail_from_snapshot<'a>(
+        &self,
+        lookup: impl Fn(u64) -> Option<&'a [u8]>,
+        strerror: impl FnOnce(i32, &mut [u8; 128]) -> i32,
+        display: impl FnOnce(u64, u64) -> Option<String>,
+    ) -> Option<String> {
+        let Self::Rmp([header, word, handle, len]) = *self else {
+            return None;
+        };
+        let message = match header as u8 {
+            0 | 1 if word & 3 == 1 => {
+                let object = lookup(word - 1)?;
+                let receiver = snapshot_word(object, 0)?;
+                let table = lookup(snapshot_word(object, 8)?)?;
+                let function = snapshot_word(table, 32)?;
+                display(function, receiver)?
+            }
+            0 | 1 if word & 3 == 0 => RmpArgument::Io(word).borrowed_text(lookup)?.into(),
+            5 | 6 => RmpArgument::Text { handle, len }
+                .borrowed_text(lookup)?
+                .into(),
+            _ => return self.checkpoint_detail_with_os(strerror, |_| unreachable!()),
+        };
+        self.rmp_detail(|_| message)
+    }
+
     /// Detail hook for the nine table entries at 0x944260. Do not index
     /// beyond the table on success records or unrecognized fixture tags.
     pub fn rmp_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {

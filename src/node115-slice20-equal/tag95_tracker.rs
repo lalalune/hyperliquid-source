@@ -67,6 +67,37 @@ pub fn decide(
     }
 }
 
+/// Follow the tag 95 decision through the right-side cleanup loop.
+/// True reaches the local match continuation. On mismatch report every
+/// release in order, with implicit third argument zero. Never free memory.
+pub fn compare_and_cleanup(
+    image: &[u8],
+    left: &[u8; 32],
+    right: &[u8; 32],
+    release: &mut dyn FnMut(u64, u64),
+) -> Result<bool, tag95_records::Fault> {
+    match decide(image, left, right)? {
+        Action::Continue => return Ok(true),
+        Action::Skip => {}
+        Action::Release { base, bytes } => release(base, bytes),
+        Action::Drain(words) => {
+            // For an absent root the kind and count are both zero, so
+            // the uninitialized slots cannot influence any release.
+            let mut state = words.map(Option::unwrap_or_default);
+            let mut output = [0; 3];
+            // Stop inconsistent cyclic images even across step boundaries.
+            for _ in 0..=image.len() {
+                super::tag95_drain::step(image, &mut state, &mut output, release)?;
+                if output[0] == 0 {
+                    return Ok(false);
+                }
+            }
+            return Err(tag95_records::Fault::Bounds);
+        }
+    }
+    Ok(false)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -333,3 +333,44 @@ impl SideTwoStore {
         true
     }
 }
+
+/// Numeric effects only. Formatting and downstream calls are omitted.
+#[derive(Debug, PartialEq)]
+pub enum QuantityEffect {
+    Missing,
+    Accumulated,
+    Bypassed,
+    Converted(SideTwoScalars),
+}
+
+impl SideTwoStore {
+    /// Event dispatch in 0x2d301b0 assuming successful formatting.
+    /// For tag 200, word is event +8. For tag 418, rows are the slice
+    /// at +16/+24. Other tags use neither in this projection.
+    pub fn event_quantities(
+        &mut self,
+        key: u64,
+        tag: u16,
+        word: u64,
+        rows: &[[u8; 648]],
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+    ) -> Result<QuantityEffect, Stop> {
+        let Some(value) = self.selected(key) else {
+            return Ok(QuantityEffect::Missing);
+        };
+        match tag {
+            418 => {
+                accumulate_side_two(value, rows);
+                Ok(QuantityEffect::Accumulated)
+            }
+            // A register BT uses the low six bits. The nonnegative
+            // fallback index 2 is clear in the same mask.
+            200 if word >> 63 == 0 || (0x07fc_02f9u64 >> (word & 63)) & 1 == 0 => {
+                Ok(QuantityEffect::Bypassed)
+            }
+            _ => side_two_scalars(value[..64].try_into().unwrap(), pairs, tokens)
+                .map(QuantityEffect::Converted),
+        }
+    }
+}

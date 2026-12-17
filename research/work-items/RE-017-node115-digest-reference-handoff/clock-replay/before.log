@@ -1,0 +1,61 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (<repo>/src/node115-digest-reference-handoff)
+error[E0599]: no method named `replay_pending_tree` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/scan.rs:22:10
+   |
+21 |       let first = tracker
+   |  _________________-
+22 | |         .replay_pending_tree(&mut pending, now, 60., &old, 2, &history)
+   | |_________-^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `drain_pending_tree` with a similar name, but with different arguments
+  --> timer.rs:51:5
+   |
+51 | /     pub fn drain_pending_tree(
+52 | |         &mut self,
+53 | |         pending: &mut BTreeMap<u64, Thresholds>,
+54 | |         now: Clock,
+55 | |         registry: &Registry,
+56 | |         context: u64,
+57 | |     ) -> Vec<ReferenceRow> {
+   | |__________________________^
+
+error[E0599]: no method named `replay_pending_tree` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/scan.rs:28:10
+   |
+27 |       let next = tracker
+   |  ________________-
+28 | |         .replay_pending_tree(&mut pending, now, f64::NAN, &new, 4, &history)
+   | |_________-^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `drain_pending_tree` with a similar name, but with different arguments
+  --> timer.rs:51:5
+   |
+51 | /     pub fn drain_pending_tree(
+52 | |         &mut self,
+53 | |         pending: &mut BTreeMap<u64, Thresholds>,
+54 | |         now: Clock,
+55 | |         registry: &Registry,
+56 | |         context: u64,
+57 | |     ) -> Vec<ReferenceRow> {
+   | |__________________________^
+
+error[E0599]: no method named `replay_pending_tree` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/scan.rs:47:17
+   |
+47 |         tracker.replay_pending_tree(
+   |         --------^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `drain_pending_tree` with a similar name, but with different arguments
+  --> timer.rs:51:5
+   |
+51 | /     pub fn drain_pending_tree(
+52 | |         &mut self,
+53 | |         pending: &mut BTreeMap<u64, Thresholds>,
+54 | |         now: Clock,
+55 | |         registry: &Registry,
+56 | |         context: u64,
+57 | |     ) -> Vec<ReferenceRow> {
+   | |__________________________^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-digest-reference-handoff` (test "scan") due to 3 previous errors

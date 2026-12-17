@@ -60,17 +60,19 @@ impl SpotState {
     /// 0x2c202b0. An invalid internal index is a state invariant failure.
     /// This check runs to completion before any approval or user class check.
     pub fn check_frozen(&self, user: &Address, keys: &Selection) -> Result<(), u16> {
-        for key in keys {
-            let frozen = match *key {
-                AdmissionKey::Market(Market::Spot(index)) => self.pair_frozen(user, index),
-                AdmissionKey::Token(index) => self.frozen_for(index, user),
-                _ => false,
-            };
-            if frozen {
-                return Err(FROZEN_TOKEN);
-            }
-        }
-        Ok(())
+        freeze::check(self, user, keys, FROZEN_TOKEN)
+    }
+}
+
+mod freeze;
+
+impl freeze::FreezeLookup for SpotState {
+    fn token(&self, user: &Address, index: usize) -> bool {
+        self.frozen_for(index, user)
+    }
+
+    fn pair(&self, user: Address, index: usize) -> bool {
+        self.pair_frozen(&user, index)
     }
 }
 

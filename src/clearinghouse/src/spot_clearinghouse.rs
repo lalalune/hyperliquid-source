@@ -405,9 +405,56 @@ pub struct SpotClearinghouse {
     pub spot_dusting_opted_out_users: BTreeSet<Address>,
 }
 
+/// Exact node #115 error byte returned by `0x3bf4950` (`spot_available_covering`) on insufficient available wei.
+pub const SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE: u8 = 0x14;
+
 impl SpotClearinghouse {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Lookup `(total, hold, entry_ntl)` for `(user, token)`, defaulting to zero when absent
+    /// (matches node #115 `0x3bf4fa0` and `0x3bf4950`).
+    pub fn user_balance(&self, user: &Address, token: usize) -> SpotBalance {
+        self.user_states
+            .get(user)
+            .and_then(|m| m.get(&token))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    /// Deterministic snapshot of all recorded `(token, SpotBalance)` entries for `user`
+    /// in ascending token-index order.
+    pub fn user_balances(&self, user: &Address) -> Vec<(usize, SpotBalance)> {
+        self.user_states
+            .get(user)
+            .map(|m| m.iter().map(|(&tok, &bal)| (tok, bal)).collect())
+            .unwrap_or_default()
+    }
+
+    /// Reconstructs node #115 `0x3bf4fa0..0x3bf511a`: checks whether `hold + wei <= total`
+    /// for `(user, token)`, returning `false` on `u64` overflow. Missing user/token reads as zero.
+    pub fn spot_hold_fits_total(&self, user: &Address, token: usize, wei: u64) -> bool {
+        let bal = self.user_balance(user, token);
+        bal.hold.checked_add(wei).is_some_and(|sum| sum <= bal.total)
+    }
+
+    /// Reconstructs node #115 `0x3bf4950..0x3bf4af8`: returns available wei (`total - hold`,
+    /// floored to zero on `hold > total` underflow) when it covers `wei`, else
+    /// `Err(SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE)` (`0x14`).
+    pub fn spot_available_covering(
+        &self,
+        user: &Address,
+        token: usize,
+        wei: u64,
+    ) -> Result<u64, u8> {
+        let bal = self.user_balance(user, token);
+        let available = bal.total.checked_sub(bal.hold).unwrap_or(0);
+        if wei > available {
+            Err(SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE)
+        } else {
+            Ok(available)
+        }
     }
 
     /// Reconstructs `#66500` (`0x3bfa810..0x3bfa90d`): verifies token exists, is not USDC (`0`),

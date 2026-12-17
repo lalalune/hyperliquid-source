@@ -222,3 +222,43 @@ fn direct_tree_hit_skips_maps_but_requires_local_book() {
     put(&mut image, 0xd10, 1);
     assert_eq!(native(&image, 1, 3111), None);
 }
+
+#[test]
+fn direct_map_miss_does_not_need_memberships() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let mut bytes = vec![0; 32];
+    bytes[31] = 50;
+    let local = Some(ReadPrecompileOutput::Ok {
+        gas_used: 3112,
+        bytes,
+    });
+    let mut image = context_image(&books);
+    put(&mut image, 0x38, u64::MAX);
+    put(&mut image, 0x68, 1);
+    put(&mut image, 0xf8, 1);
+    // Key 9 differs from the selected pair 3.
+    assert_eq!(native(&image, 0, 3112), local);
+    assert_eq!(run(&image, &books, 0), local);
+    put(&mut image, 0xa98, 3);
+    assert_eq!(native(&image, 0, 3112), None);
+    assert_eq!(run(&image, &books, 0), None);
+    put(&mut image, 0xf0, 0);
+    assert_eq!(native(&image, 0, 3112), None);
+    // Token 2 misses the reverse map before the unavailable pair key.
+    assert_eq!(native(&image, 1, 3112), local);
+    assert_eq!(
+        native(&image, 1, 3111),
+        Some(ReadPrecompileOutput::OutOfGas)
+    );
+    assert_eq!(native(&image, 100_000_031, 3112), None);
+    put(&mut image, 0x60, BASE + 0x23f0);
+    put(&mut image, 0x23f8, 2);
+    put(&mut image, 0xf8, 0);
+    assert_eq!(native(&image, 1, 3112), None);
+    assert_eq!(native(&image, 0, 3112), local);
+    put(&mut image, 0xd10, 0);
+    assert_eq!(native(&image, 0, 3111), None);
+}

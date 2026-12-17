@@ -492,3 +492,92 @@ fn address_hash_uses_both_index_seeds() {
         assert_eq!(address_hash(seeds, &key), expected);
     }
 }
+
+/// Four words returned by 0x3beb980, also written before a bounds trap.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BaseTotals {
+    pub total: i64,
+    pub reserve: u64,
+    pub magnitude: u64,
+    pub adjusted_start: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BaseStop {
+    Bounds { index: usize, partial: BaseTotals },
+    InvalidProduct,
+    ZeroDivisor,
+}
+
+/// Distinct diagnostic locations. Both signed lanes share one location,
+/// and both unsigned lanes share another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BaseOverflow {
+    Row,
+    Signed,
+    Unsigned,
+}
+
+impl BaseFallback {
+    /// The 0x44a949d call includes every tag and selects mode 1 (uncapped).
+    /// Each parameter is a 96-byte row. Stops model nonreturning edges.
+    pub fn convert_rows(
+        &self,
+        parameters: &[[u64; 12]],
+        mut report: impl FnMut(BaseOverflow),
+    ) -> Result<BaseTotals, BaseStop> {
+        let mut sums = BaseTotals {
+            total: self.start,
+            reserve: 0,
+            magnitude: 0,
+            adjusted_start: self.start,
+        };
+        let mut visit = |key: u64, row: &[u64; 8]| {
+            let index = (key % 10_000) as usize;
+            let value = parameters.get(index).ok_or(BaseStop::Bounds {
+                index,
+                partial: sums,
+            })?[4];
+            let product = i64::try_from(value)
+                .ok()
+                .and_then(|n| n.checked_mul(row[2] as i64))
+                .ok_or(BaseStop::InvalidProduct)?;
+            let magnitude = product.unsigned_abs();
+            let quotient = magnitude
+                .checked_div(row[0] >> 32)
+                .ok_or(BaseStop::ZeroDivisor)?;
+            let (total, reserve, offset) = if row[0] as u32 == 1 {
+                let offset = row[1] as i64;
+                let adjusted = product.checked_add(offset).unwrap_or_else(|| {
+                    report(BaseOverflow::Row);
+                    product.saturating_add(offset)
+                });
+                (adjusted, adjusted.max(0) as u64, offset)
+            } else {
+                (product, quotient, 0)
+            };
+            sums.total = sums.total.checked_add(total).unwrap_or_else(|| {
+                report(BaseOverflow::Signed);
+                sums.total.saturating_add(total)
+            });
+            sums.reserve = sums.reserve.checked_add(reserve).unwrap_or_else(|| {
+                report(BaseOverflow::Unsigned);
+                u64::MAX
+            });
+            sums.magnitude = sums.magnitude.checked_add(magnitude).unwrap_or_else(|| {
+                report(BaseOverflow::Unsigned);
+                u64::MAX
+            });
+            sums.adjusted_start = sums.adjusted_start.checked_add(offset).unwrap_or_else(|| {
+                report(BaseOverflow::Signed);
+                sums.adjusted_start.saturating_add(offset)
+            });
+            Ok(())
+        };
+        match &self.entries.rows {
+            AmountStore::Ring(rows) => rows.iter().try_for_each(|(k, r)| visit(*k, r))?,
+            AmountStore::Tree(rows) => rows.iter().try_for_each(|(k, r)| visit(*k, r))?,
+        }
+        Ok(sums)
+    }
+}

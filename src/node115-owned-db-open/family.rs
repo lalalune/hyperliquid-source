@@ -2,7 +2,7 @@
 //! owner is opaque. Only the retained handles are copied into the DB.
 extern crate alloc;
 use crate::resources::RetainedOptions;
-use alloc::{ffi::CString, string::String, vec::Vec};
+use alloc::{collections::BTreeMap, ffi::CString, string::String, vec::Vec};
 
 #[repr(C)]
 pub struct FamilyDescriptor<E, C, N> {
@@ -71,17 +71,14 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
     }
 }
 
-/// Outcome at the boundary before the handle map and DB pointer checks.
+/// Outcome at the boundary before the DB pointer check, with raw or mapped handles.
 /// Values are opaque address words. No native resource is released here.
 #[derive(Debug, PartialEq, Eq)]
-pub enum FamilyCall<T> {
+pub enum FamilyCall<T, H = Vec<usize>> {
     Plain,
     NativeError(T),
     MissingHandle(String),
-    Collected {
-        database: usize,
-        handles: Vec<usize>,
-    },
+    Collected { database: usize, handles: H },
 }
 
 impl<E, C> PreparedFamilies<E, C, usize> {
@@ -92,6 +89,29 @@ impl<E, C> PreparedFamilies<E, C, usize> {
         &self,
         open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
     ) -> FamilyCall<T> {
+        self.collect_handles(open, |handles| handles)
+    }
+
+    /// Build the intermediate family tree before the database word is
+    /// checked. Equal names retain the first key and the last handle.
+    pub fn map_families<T>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+    ) -> FamilyCall<T, BTreeMap<String, usize>> {
+        self.collect_handles(open, |handles| {
+            let mut tree = BTreeMap::new();
+            for (descriptor, handle) in self.descriptors.iter().zip(handles) {
+                tree.insert(descriptor.name.clone(), handle);
+            }
+            tree
+        })
+    }
+
+    fn collect_handles<T, H>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        collect: impl FnOnce(Vec<usize>) -> H,
+    ) -> FamilyCall<T, H> {
         if self.descriptors.is_empty() {
             return FamilyCall::Plain;
         }
@@ -104,7 +124,10 @@ impl<E, C> PreparedFamilies<E, C, usize> {
             Ok(_) if handles.contains(&0) => FamilyCall::MissingHandle(String::from(
                 "Received null column family handle from DB.",
             )),
-            Ok(database) => FamilyCall::Collected { database, handles },
+            Ok(database) => FamilyCall::Collected {
+                database,
+                handles: collect(handles),
+            },
         }
     }
 }

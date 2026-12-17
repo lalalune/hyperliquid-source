@@ -698,3 +698,93 @@ impl FillMarket<'_> {
         Ok((amount, route))
     }
 }
+
+/// Fill suffix at +0x250, following the two 296-byte sides.
+pub struct FillHeader {
+    pub price: u64,
+    pub index: u64,
+    pub multiplier: u64,
+}
+
+/// Logical views of valid, unsigned-sorted sets and the value map.
+/// Each decimal pair projects bytes +0x48 and +0x49 of a 344-byte row.
+pub struct FillPricing<'a> {
+    pub quote_keys: &'a [u64],
+    pub base_keys: &'a [u64],
+    pub values: &'a [(u64, u64)],
+    pub decimals: &'a [[u8; 2]],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum PricingStop {
+    Row(FillBounds),
+    MissingToken,
+    FallbackUnderflow,
+    FallbackPower,
+    ScalePower,
+}
+
+fn fill_product(value: u64, multiplier: u64) -> u64 {
+    value
+        .checked_mul(multiplier)
+        .filter(|&n| n < i64::MAX as u64)
+        .unwrap_or(0)
+}
+
+impl FillPricing<'_> {
+    fn token(&self, key: u64) -> Result<[u8; 2], PricingStop> {
+        self.decimals
+            .get(key as usize)
+            .copied()
+            .ok_or(PricingStop::MissingToken)
+    }
+
+    fn value(&self, key: u64) -> Result<u64, PricingStop> {
+        if let Ok(i) = self.values.binary_search_by_key(&key, |entry| entry.0) {
+            return Ok(self.values[i].1);
+        }
+        // 0x3c49360 uses row zero's upper decimal, even for a nonzero key.
+        let size = self.token(key)?[0];
+        let delta = self.decimals[0][1]
+            .checked_sub(size)
+            .ok_or(PricingStop::FallbackUnderflow)?;
+        10u64
+            .checked_pow(delta.into())
+            .ok_or(PricingStop::FallbackPower)
+    }
+
+    /// Entry at 0x3c10000 through the join at 0x3c102ba.
+    pub fn price_fill(&self, header: &FillHeader, table: &[[u64; 4]]) -> Result<u64, PricingStop> {
+        let &[base, quote, _, _] =
+            table
+                .get(header.index as usize)
+                .ok_or(PricingStop::Row(FillBounds {
+                    index: header.index,
+                    count: table.len() as u64,
+                }))?;
+        if quote != 0 && self.quote_keys.binary_search(&quote).is_err() {
+            return if self.base_keys.binary_search(&base).is_ok() {
+                Ok(fill_product(self.value(base)?, header.multiplier))
+            } else {
+                Ok(0)
+            };
+        }
+
+        let original = fill_product(header.price, header.multiplier);
+        let value = self.value(quote)?;
+        let divisor = if quote == 0 {
+            1
+        } else {
+            let [size, wei] = self.token(quote)?;
+            wei.checked_sub(size)
+                .and_then(|n| 10u64.checked_pow(n.into()))
+                .ok_or(PricingStop::ScalePower)?
+        };
+        // 0x434f74f divides the original before retrying a failed product.
+        let candidate = original
+            .checked_mul(value)
+            .map(|n| n / divisor)
+            .or_else(|| (original / divisor).checked_mul(value));
+        Ok(fill_base(original, candidate.map(|n| (1, n))))
+    }
+}

@@ -1,0 +1,2430 @@
+{
+  "packet": "RE-001-i3925-vaults-action-and-subaccount-serialize",
+  "issue": 3925,
+  "component": "vaults",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "flags": [
+      "-C opt-level=3",
+      "-C overflow-checks=yes",
+      "-C lto=thin"
+    ],
+    "deps": {
+      "tikv-jemallocator": "=0.6.0",
+      "serde": "=1.0.229",
+      "serde_json": "=1.0.140",
+      "rmp-serde": "=1.3.0",
+      "impl-serde": "=0.4.0"
+    }
+  },
+  "summary": {
+    "matched_fdes": 22,
+    "total_bytes": 8330,
+    "raw_equal_bytes": 7372,
+    "equal_non_relocation_bytes": 7314,
+    "relocation_count": 254,
+    "relocation_bytes": 1016,
+    "non_relocation_diffs": 0,
+    "bodies_sha256": "309344197a573bd767f556cd9a2645604eebd0f1d10bc64d53501f09b30a0060"
+  },
+  "negative_controls": {
+    "bit_flips_rejected": 22,
+    "truncations_rejected": 22,
+    "reloc_shifts_rejected": 22,
+    "decoys_rejected": 2
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3925-vaults-ser-240d010",
+      "label": "vaults struct serialize SubAccountTransferAction (json_compact_tagged, copy 1, 0x240d010)",
+      "component": "vaults",
+      "struct": "SubAccountTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 37802000,
+      "end": 37802295,
+      "start_va": "0x240d010",
+      "end_va": "0x240d137",
+      "size": 295,
+      "target_body_sha256": "a795b407b7b35362804408773116ce8c6312f1d0864e2f7f1388d005700b8ad0",
+      "body_offset": 0,
+      "body_sha256": "9fddfafa80a15c607d82e2d476676483fcb4fe2037193d7b2055b5b2668aaae0",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_111_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountTransferAction$GT$9serialize17hb2c4b93a83b9bb22E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 256,
+      "equal_non_relocation_bytes": 251,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountTransferAction",
+        "subAccountUser",
+        "isDeposit",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountTransferActionUserDexAbstractionAction",
+        "subAccountUserisDepositusdenabledabstractiondest",
+        "isDepositusdenabledabstractiondestinationRecipie",
+        "usdenabledabstractiondestinationRecipientaddress",
+        "}AddressnanormalTpslpositionTpslpvariant index 0"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 0,
+      "source_body_sha256": "9fddfafa80a15c607d82e2d476676483fcb4fe2037193d7b2055b5b2668aaae0"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-28fb360",
+      "label": "vaults struct serialize CreateVaultAction (json_compact_tagged, copy 1, 0x28fb360)",
+      "component": "vaults",
+      "struct": "CreateVaultAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 42972000,
+      "end": 42972395,
+      "start_va": "0x28fb360",
+      "end_va": "0x28fb4eb",
+      "size": 395,
+      "target_body_sha256": "7daec1a15820cb1e59ea8d278b133eb2c83206907ec19d3140943b9ff4c012c8",
+      "body_offset": 295,
+      "body_sha256": "148f69b12509d570363ab7827390cd36ef039f3fb5feef7155c75bf3bc189a2c",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateVaultAction$GT$9serialize17hf0151b8dbed11ef1E",
+      "relocations": [
+        {
+          "offset": 30,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 15,
+      "relocation_bytes": 60,
+      "raw_equal_bytes": 335,
+      "equal_non_relocation_bytes": 335,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateVaultAction",
+        "name",
+        "description",
+        "initialUsd",
+        "nonce",
+        "maxUsdcFee"
+      ],
+      "observed_rodata_strings": [
+        "CreateVaultActionUserOutcomeActionVaultModifyAct",
+        "namelmpetwapSpotBookEnum",
+        "descriptioncreate_timevault_userleaderuser_state",
+        "initialUsdmaxUsdcFeefield index 0 <= i < 5splitO",
+        "noncesignature}falseTopUpStrictIsolatedMarginAct",
+        "maxUsdcFeefield index 0 <= i < 5splitOutcomemerg",
+        "}falseTopUpStrictIsolatedMarginActionassetL1Vali"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 295,
+      "source_body_sha256": "148f69b12509d570363ab7827390cd36ef039f3fb5feef7155c75bf3bc189a2c"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-28fba30",
+      "label": "vaults struct serialize CreateVaultAction (json_pretty_tagged, copy 1, 0x28fba30)",
+      "component": "vaults",
+      "struct": "CreateVaultAction",
+      "format": "json_pretty_tagged",
+      "copy": 1,
+      "start": 42973744,
+      "end": 42974095,
+      "start_va": "0x28fba30",
+      "end_va": "0x28fbb8f",
+      "size": 351,
+      "target_body_sha256": "0d42d7d52460860771f69c0fa7dd2fb1d2de64af5ca2e24ca65a9b6202e8d989",
+      "body_offset": 690,
+      "body_sha256": "6f25b36273580c52df8ef37bb06ba9eaace84c221f09dcbe2a58c7d680818eea",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateVaultAction$GT$9serialize17h57fe857dd1c89ec3E",
+      "relocations": [
+        {
+          "offset": 30,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "relocation_bytes": 56,
+      "raw_equal_bytes": 296,
+      "equal_non_relocation_bytes": 295,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateVaultAction",
+        "name",
+        "description",
+        "initialUsd",
+        "nonce",
+        "maxUsdcFee"
+      ],
+      "observed_rodata_strings": [
+        "CreateVaultActionUserOutcomeActionVaultModifyAct",
+        "namelmpetwapSpotBookEnum",
+        "descriptioncreate_timevault_userleaderuser_state",
+        "initialUsdmaxUsdcFeefield index 0 <= i < 5splitO",
+        "noncesignature}falseTopUpStrictIsolatedMarginAct",
+        "maxUsdcFeefield index 0 <= i < 5splitOutcomemerg"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 690,
+      "source_body_sha256": "6f25b36273580c52df8ef37bb06ba9eaace84c221f09dcbe2a58c7d680818eea"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-28fe1c0",
+      "label": "vaults struct serialize VaultModifyAction (json_compact_tagged, copy 1, 0x28fe1c0)",
+      "component": "vaults",
+      "struct": "VaultModifyAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 42983872,
+      "end": 42984169,
+      "start_va": "0x28fe1c0",
+      "end_va": "0x28fe2e9",
+      "size": 297,
+      "target_body_sha256": "b57fcee827d7d5ed5f9883d0a4c6fbd697fbd9fb44577022c9d65438c67b28ac",
+      "body_offset": 1041,
+      "body_sha256": "5097d607d91b4f9268714cc0d4b8710e776b1af85e5d70f482c5349a5c0d582f",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultModifyAction$GT$9serialize17hf4c109e949559836E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 253,
+      "equal_non_relocation_bytes": 253,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultModifyAction",
+        "vaultAddress",
+        "allowDeposits",
+        "alwaysCloseOnWithdraw"
+      ],
+      "observed_rodata_strings": [
+        "VaultModifyActionSettleOutcomeArgssettleFraction",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "allowDepositsalwaysCloseOnWithdrawszDecimalsmarg",
+        "alwaysCloseOnWithdrawszDecimalsmarginTableIdonly",
+        "}falseTopUpStrictIsolatedMarginActionassetL1Vali"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 1041,
+      "source_body_sha256": "5097d607d91b4f9268714cc0d4b8710e776b1af85e5d70f482c5349a5c0d582f"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-290a170",
+      "label": "vaults struct serialize VaultTransferAction (json_compact_tagged, copy 1, 0x290a170)",
+      "component": "vaults",
+      "struct": "VaultTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 43032944,
+      "end": 43033239,
+      "start_va": "0x290a170",
+      "end_va": "0x290a297",
+      "size": 295,
+      "target_body_sha256": "03811c3eab3c4245b5f242e5f5d468ab6660b07bebe9931f0ff2bdec25fe82bb",
+      "body_offset": 1338,
+      "body_sha256": "abe49bbf00e78688b19bae860b43e4c014ec83b37b27e75a2ea42bcd4ea8a444",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultTransferAction$GT$9serialize17h7ccd69d36174afa3E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 251,
+      "equal_non_relocation_bytes": 251,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultTransferAction",
+        "vaultAddress",
+        "isDeposit",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "VaultTransferActionEvmUserModifyActionScheduleCa",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "isDepositusingBigBlocksfield index 0 <= i < 1reg",
+        "usdnoncesignature}falseTopUpStrictIsolatedMargin",
+        "}falseTopUpStrictIsolatedMarginActionassetL1Vali"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 1338,
+      "source_body_sha256": "abe49bbf00e78688b19bae860b43e4c014ec83b37b27e75a2ea42bcd4ea8a444"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-290bf80",
+      "label": "vaults struct serialize VaultDistributeAction (json_compact_tagged, copy 1, 0x290bf80)",
+      "component": "vaults",
+      "struct": "VaultDistributeAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 43040640,
+      "end": 43040914,
+      "start_va": "0x290bf80",
+      "end_va": "0x290c092",
+      "size": 274,
+      "target_body_sha256": "e6770109523a73e14edf3021fa4be4953b773a68c25b0e7505b6fc122bf08d58",
+      "body_offset": 1633,
+      "body_sha256": "e7fe1fc5ee0686ef9f5a2f3a067d22c94ba8f7b21dd2bada05865ba0efd026d7",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultDistributeAction$GT$9serialize17hc8c6c5fd7f0fa489E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "raw_equal_bytes": 242,
+      "equal_non_relocation_bytes": 242,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultDistributeAction",
+        "vaultAddress",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "VaultDistributeActionVoteEthDepositActionRegiste",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "usdnoncesignature}falseTopUpStrictIsolatedMargin"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 1633,
+      "source_body_sha256": "e7fe1fc5ee0686ef9f5a2f3a067d22c94ba8f7b21dd2bada05865ba0efd026d7"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-2914500",
+      "label": "vaults struct serialize CreateSubAccountAction (json_pretty_tagged, copy 1, 0x2914500)",
+      "component": "vaults",
+      "struct": "CreateSubAccountAction",
+      "format": "json_pretty_tagged",
+      "copy": 1,
+      "start": 43074816,
+      "end": 43075318,
+      "start_va": "0x2914500",
+      "end_va": "0x29146f6",
+      "size": 502,
+      "target_body_sha256": "85d4f88fd2dc9164def65cf50716baa286bcf8a766505e07d685d8a21b8485ae",
+      "body_offset": 1907,
+      "body_sha256": "19ea89d93f4114367778176c6e38cd62d885db8578e9b5943028ae388eb51423",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateSubAccountAction$GT$9serialize17hd8452bf1269383ffE",
+      "relocations": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 492,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 459,
+      "equal_non_relocation_bytes": 458,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateSubAccountAction",
+        "name"
+      ],
+      "observed_rodata_strings": [
+        "CreateSubAccountActionSubAccountModifyActionGoss",
+        "namelmpetwapSpotBookEnum"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 1907,
+      "source_body_sha256": "19ea89d93f4114367778176c6e38cd62d885db8578e9b5943028ae388eb51423"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-2914700",
+      "label": "vaults struct serialize SubAccountModifyAction (json_compact_tagged, copy 1, 0x2914700)",
+      "component": "vaults",
+      "struct": "SubAccountModifyAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 43075328,
+      "end": 43075602,
+      "start_va": "0x2914700",
+      "end_va": "0x2914812",
+      "size": 274,
+      "target_body_sha256": "9c2e980190974c650b97a14f4b14e19adf460515b0261f603fa1edd41071d75b",
+      "body_offset": 2409,
+      "body_sha256": "92c751c532bcb761824968910bb9341076199a010dfd6755af76cc4d9142478b",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountModifyAction$GT$9serialize17h85855e7d977c39d4E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "raw_equal_bytes": 242,
+      "equal_non_relocation_bytes": 242,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountModifyAction",
+        "subAccountUser",
+        "name"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountModifyActionGossipPriorityBidActionRet",
+        "subAccountUserslotIdipretracementactivationPxris",
+        "namelmpetwapSpotBookEnum"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 2409,
+      "source_body_sha256": "92c751c532bcb761824968910bb9341076199a010dfd6755af76cc4d9142478b"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-29193e0",
+      "label": "vaults struct serialize SubAccountSpotTransferAction (json_compact_tagged, copy 1, 0x29193e0)",
+      "component": "vaults",
+      "struct": "SubAccountSpotTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 1,
+      "start": 43095008,
+      "end": 43095352,
+      "start_va": "0x29193e0",
+      "end_va": "0x2919538",
+      "size": 344,
+      "target_body_sha256": "e757032b8724ff41b9e65c73b8fe9e7bbfeae99a0e4f714ad2bf7819e7cbade9",
+      "body_offset": 2683,
+      "body_sha256": "1b710e5889645ab5f6b471b2f5f77cc094449fa159a342faa1595e6b841d4035",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountSpotTransferAction$GT$9serialize17ha168680b55d53bb5E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "relocation_bytes": 52,
+      "raw_equal_bytes": 292,
+      "equal_non_relocation_bytes": 292,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountSpotTransferAction",
+        "subAccountUser",
+        "isDeposit",
+        "token",
+        "amount"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountSpotTransferActiontokenamountValidator",
+        "subAccountUserslotIdipretracementactivationPxris",
+        "isDepositusingBigBlocksfield index 0 <= i < 1reg",
+        "tokenamountValidatorSignWithdrawalActiondestinat",
+        "amountValidatorSignWithdrawalActiondestinationus",
+        "}falseTopUpStrictIsolatedMarginActionassetL1Vali"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 2683,
+      "source_body_sha256": "1b710e5889645ab5f6b471b2f5f77cc094449fa159a342faa1595e6b841d4035"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-366b850",
+      "label": "vaults struct serialize SubAccount (rmp_named, copy 2, 0x366b850)",
+      "component": "vaults",
+      "struct": "SubAccount",
+      "format": "rmp_named",
+      "copy": 2,
+      "start": 57063504,
+      "end": 57063916,
+      "start_va": "0x366b850",
+      "end_va": "0x366b9ec",
+      "size": 412,
+      "target_body_sha256": "0965573d49e71be3a3b719980c3beea0db815d108298b4ec7b7c69c8edcb3688",
+      "body_offset": 3027,
+      "body_sha256": "9d7d592f6835470d96dc52fadb875d093b1089db4f5f68542f3837ad6a9d9468",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccount$GT$9serialize17hde7368fa57919766E",
+      "relocations": [
+        {
+          "offset": 51,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "relocation_bytes": 52,
+      "raw_equal_bytes": 368,
+      "equal_non_relocation_bytes": 360,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "n",
+        "s",
+        "m"
+      ],
+      "observed_rodata_strings": [
+        "nbbogpmlbwombsustruct Reservestruct StakeDiscoun",
+        "sfield index 0 <= i < 2struct ReserveLegStateord",
+        "mlyvtuple struct ReserveIndexstruct StakeDiscoun"
+      ],
+      "cgu_neighbors": [
+        "0x366bd60",
+        "0x366bfa0"
+      ],
+      "source_offset": 3027,
+      "source_body_sha256": "9d7d592f6835470d96dc52fadb875d093b1089db4f5f68542f3837ad6a9d9468"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-366b9f0",
+      "label": "vaults struct serialize SubAccount (rmp_compact, copy 2, 0x366b9f0)",
+      "component": "vaults",
+      "struct": "SubAccount",
+      "format": "rmp_compact",
+      "copy": 2,
+      "start": 57063920,
+      "end": 57064646,
+      "start_va": "0x366b9f0",
+      "end_va": "0x366bcc6",
+      "size": 726,
+      "target_body_sha256": "cb9a47090379400ebbc7c09036bd624d0200499505dd4967ffab1731f0e8a868",
+      "body_offset": 3439,
+      "body_sha256": "4fce4187c1d62f4e0510251a65166ec2e3e969a8d6642f35960de841e249096c",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccount$GT$9serialize17hc78dd4f4894bc27aE",
+      "relocations": [
+        {
+          "offset": 142,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 457,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 542,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 585,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 630,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 670,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 709,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 12,
+      "relocation_bytes": 48,
+      "raw_equal_bytes": 688,
+      "equal_non_relocation_bytes": 678,
+      "relocation_qualified": true,
+      "rodata_anchors": [],
+      "observed_rodata_strings": [],
+      "cgu_neighbors": [
+        "0x366b850",
+        "0x366bd60",
+        "0x366bfa0"
+      ],
+      "source_offset": 3439,
+      "source_body_sha256": "4fce4187c1d62f4e0510251a65166ec2e3e969a8d6642f35960de841e249096c"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-4d6df50",
+      "label": "vaults struct serialize SubAccount (rmp_named, copy 3, 0x4d6df50)",
+      "component": "vaults",
+      "struct": "SubAccount",
+      "format": "rmp_named",
+      "copy": 3,
+      "start": 81190736,
+      "end": 81191148,
+      "start_va": "0x4d6df50",
+      "end_va": "0x4d6e0ec",
+      "size": 412,
+      "target_body_sha256": "56e78a2697db4670aab645f1f4729e69987f3d1a91feb8d1819c1cf56a047177",
+      "body_offset": 4165,
+      "body_sha256": "9d7d592f6835470d96dc52fadb875d093b1089db4f5f68542f3837ad6a9d9468",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccount$GT$9serialize17hde7368fa57919766E",
+      "relocations": [
+        {
+          "offset": 51,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "relocation_bytes": 52,
+      "raw_equal_bytes": 369,
+      "equal_non_relocation_bytes": 360,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "n",
+        "s",
+        "m"
+      ],
+      "observed_rodata_strings": [
+        "nvlNoncehardfork_heightheightroundprev_timenext_",
+        "sonvlNoncehardfork_heightheightroundprev_timenex",
+        "mLMbtsubAccountUserfield index 0 <= i < 2nounquf"
+      ],
+      "cgu_neighbors": [
+        "0x4d6e720",
+        "0x4d6e850"
+      ],
+      "source_offset": 4165,
+      "source_body_sha256": "9d7d592f6835470d96dc52fadb875d093b1089db4f5f68542f3837ad6a9d9468"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-4d6e440",
+      "label": "vaults struct serialize SubAccount (rmp_compact, copy 3, 0x4d6e440)",
+      "component": "vaults",
+      "struct": "SubAccount",
+      "format": "rmp_compact",
+      "copy": 3,
+      "start": 81192000,
+      "end": 81192726,
+      "start_va": "0x4d6e440",
+      "end_va": "0x4d6e716",
+      "size": 726,
+      "target_body_sha256": "7f67ad98a7f0515268a3b25f02bf1a8215ee4784b34b4a4a37e1a959d607f1d8",
+      "body_offset": 4577,
+      "body_sha256": "4fce4187c1d62f4e0510251a65166ec2e3e969a8d6642f35960de841e249096c",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccount$GT$9serialize17hc78dd4f4894bc27aE",
+      "relocations": [
+        {
+          "offset": 142,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 457,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 542,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 585,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 630,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 670,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 709,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 12,
+      "relocation_bytes": 48,
+      "raw_equal_bytes": 688,
+      "equal_non_relocation_bytes": 678,
+      "relocation_qualified": true,
+      "rodata_anchors": [],
+      "observed_rodata_strings": [],
+      "cgu_neighbors": [
+        "0x4d6df50",
+        "0x4d6e720",
+        "0x4d6e850"
+      ],
+      "source_offset": 4577,
+      "source_body_sha256": "4fce4187c1d62f4e0510251a65166ec2e3e969a8d6642f35960de841e249096c"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-4d81800",
+      "label": "vaults struct serialize SubAccountModifyAction (json_compact_tagged, copy 2, 0x4d81800)",
+      "component": "vaults",
+      "struct": "SubAccountModifyAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 81270784,
+      "end": 81271058,
+      "start_va": "0x4d81800",
+      "end_va": "0x4d81912",
+      "size": 274,
+      "target_body_sha256": "9c6ffced57d9b07185e30dd0b01ad95dcbfef4c73d01d6fbeed8a6ed9ecf74c9",
+      "body_offset": 5303,
+      "body_sha256": "92c751c532bcb761824968910bb9341076199a010dfd6755af76cc4d9142478b",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountModifyAction$GT$9serialize17h85855e7d977c39d4E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "raw_equal_bytes": 246,
+      "equal_non_relocation_bytes": 242,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountModifyAction",
+        "subAccountUser",
+        "name"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountModifyActionActionApproveAgent3BatchMo",
+        "subAccountUserfield index 0 <= i < 2nounqufsndom",
+        "namelmpetwapSpotBookEnum"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 5303,
+      "source_body_sha256": "92c751c532bcb761824968910bb9341076199a010dfd6755af76cc4d9142478b"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c4320",
+      "label": "vaults struct serialize CreateVaultAction (json_pretty_tagged, copy 2, 0x53c4320)",
+      "component": "vaults",
+      "struct": "CreateVaultAction",
+      "format": "json_pretty_tagged",
+      "copy": 2,
+      "start": 87835424,
+      "end": 87835775,
+      "start_va": "0x53c4320",
+      "end_va": "0x53c447f",
+      "size": 351,
+      "target_body_sha256": "a2bba1a226f9c68dfddf3d8f1dd5f91606cd7dd4ab6cd11f8d7abb357ab005ed",
+      "body_offset": 5577,
+      "body_sha256": "6f25b36273580c52df8ef37bb06ba9eaace84c221f09dcbe2a58c7d680818eea",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateVaultAction$GT$9serialize17h57fe857dd1c89ec3E",
+      "relocations": [
+        {
+          "offset": 30,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "relocation_bytes": 56,
+      "raw_equal_bytes": 296,
+      "equal_non_relocation_bytes": 295,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateVaultAction",
+        "name",
+        "description",
+        "initialUsd",
+        "nonce",
+        "maxUsdcFee"
+      ],
+      "observed_rodata_strings": [
+        "CreateVaultActionSetReferrerActionVaultModifyAct",
+        "namelmpetwapSpotBookEnum",
+        "descriptiondisable_delegationscommission_bpssign",
+        "initialUsdmaxUsdcFeefield index 0 <= i < 5vaultA",
+        "nonceusdallTimesinceOpensinceChangecrossvalueraw",
+        "maxUsdcFeefield index 0 <= i < 5vaultAddressallo"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 5577,
+      "source_body_sha256": "6f25b36273580c52df8ef37bb06ba9eaace84c221f09dcbe2a58c7d680818eea"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c4670",
+      "label": "vaults struct serialize CreateVaultAction (json_compact_tagged, copy 2, 0x53c4670)",
+      "component": "vaults",
+      "struct": "CreateVaultAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87836272,
+      "end": 87836667,
+      "start_va": "0x53c4670",
+      "end_va": "0x53c47fb",
+      "size": 395,
+      "target_body_sha256": "2146dc24892ab0ea5bbe53a9f89f3daa747b606e681b3098f31f6517fbe74a44",
+      "body_offset": 5928,
+      "body_sha256": "148f69b12509d570363ab7827390cd36ef039f3fb5feef7155c75bf3bc189a2c",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateVaultAction$GT$9serialize17hf0151b8dbed11ef1E",
+      "relocations": [
+        {
+          "offset": 30,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 15,
+      "relocation_bytes": 60,
+      "raw_equal_bytes": 336,
+      "equal_non_relocation_bytes": 335,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateVaultAction",
+        "name",
+        "description",
+        "initialUsd",
+        "nonce",
+        "maxUsdcFee"
+      ],
+      "observed_rodata_strings": [
+        "CreateVaultActionSetReferrerActionVaultModifyAct",
+        "namelmpetwapSpotBookEnum",
+        "descriptiondisable_delegationscommission_bpssign",
+        "initialUsdmaxUsdcFeefield index 0 <= i < 5vaultA",
+        "nonceusdallTimesinceOpensinceChangecrossvalueraw",
+        "maxUsdcFeefield index 0 <= i < 5vaultAddressallo",
+        "}destinationnonceusdallTimesinceOpensinceChangec"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 5928,
+      "source_body_sha256": "148f69b12509d570363ab7827390cd36ef039f3fb5feef7155c75bf3bc189a2c"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c4d90",
+      "label": "vaults struct serialize VaultModifyAction (json_compact_tagged, copy 2, 0x53c4d90)",
+      "component": "vaults",
+      "struct": "VaultModifyAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87838096,
+      "end": 87838393,
+      "start_va": "0x53c4d90",
+      "end_va": "0x53c4eb9",
+      "size": 297,
+      "target_body_sha256": "bb5500ea9c4519f3d87d4bb2b142c24be029a2c95d423dc7104b02f7e973907b",
+      "body_offset": 6323,
+      "body_sha256": "5097d607d91b4f9268714cc0d4b8710e776b1af85e5d70f482c5349a5c0d582f",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultModifyAction$GT$9serialize17hf4c109e949559836E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 254,
+      "equal_non_relocation_bytes": 253,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultModifyAction",
+        "vaultAddress",
+        "allowDeposits",
+        "alwaysCloseOnWithdraw"
+      ],
+      "observed_rodata_strings": [
+        "VaultModifyActionApproveAgentAction3TokenDelegat",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "allowDepositsalwaysCloseOnWithdrawszDecimalsmarg",
+        "alwaysCloseOnWithdrawszDecimalsmarginTableIdonly",
+        "}destinationnonceusdallTimesinceOpensinceChangec"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 6323,
+      "source_body_sha256": "5097d607d91b4f9268714cc0d4b8710e776b1af85e5d70f482c5349a5c0d582f"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c7670",
+      "label": "vaults struct serialize VaultTransferAction (json_compact_tagged, copy 2, 0x53c7670)",
+      "component": "vaults",
+      "struct": "VaultTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87848560,
+      "end": 87848855,
+      "start_va": "0x53c7670",
+      "end_va": "0x53c7797",
+      "size": 295,
+      "target_body_sha256": "d9e419877a7abab38be8ba72729d51f704edcdd35ef5fa5c8f3e9e97e269c1fc",
+      "body_offset": 6620,
+      "body_sha256": "abe49bbf00e78688b19bae860b43e4c014ec83b37b27e75a2ea42bcd4ea8a444",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultTransferAction$GT$9serialize17h7ccd69d36174afa3E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 252,
+      "equal_non_relocation_bytes": 251,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultTransferAction",
+        "vaultAddress",
+        "isDeposit",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "VaultTransferActionEvmUserModifyActionScheduleCa",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "isDepositfield index 0 <= i < 9usingBigBlocksenu",
+        "usdallTimesinceOpensinceChangecrossvaluerawUsdDe",
+        "}destinationnonceusdallTimesinceOpensinceChangec"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 6620,
+      "source_body_sha256": "abe49bbf00e78688b19bae860b43e4c014ec83b37b27e75a2ea42bcd4ea8a444"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c8df0",
+      "label": "vaults struct serialize VaultDistributeAction (json_compact_tagged, copy 2, 0x53c8df0)",
+      "component": "vaults",
+      "struct": "VaultDistributeAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87854576,
+      "end": 87854850,
+      "start_va": "0x53c8df0",
+      "end_va": "0x53c8f02",
+      "size": 274,
+      "target_body_sha256": "fd01378f828e98bfdce022f5bc6ce62bf8d256bb45fc177f4b6da7834b7d0b3d",
+      "body_offset": 6915,
+      "body_sha256": "e7fe1fc5ee0686ef9f5a2f3a067d22c94ba8f7b21dd2bada05865ba0efd026d7",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..VaultDistributeAction$GT$9serialize17hc8c6c5fd7f0fa489E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "raw_equal_bytes": 243,
+      "equal_non_relocation_bytes": 242,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "VaultDistributeAction",
+        "vaultAddress",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "VaultDistributeActionRegisterReferrerActionCreat",
+        "vaultAddressallowDepositsalwaysCloseOnWithdrawsz",
+        "usdallTimesinceOpensinceChangecrossvaluerawUsdDe"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 6915,
+      "source_body_sha256": "e7fe1fc5ee0686ef9f5a2f3a067d22c94ba8f7b21dd2bada05865ba0efd026d7"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53c9970",
+      "label": "vaults struct serialize CreateSubAccountAction (json_pretty_tagged, copy 2, 0x53c9970)",
+      "component": "vaults",
+      "struct": "CreateSubAccountAction",
+      "format": "json_pretty_tagged",
+      "copy": 2,
+      "start": 87857520,
+      "end": 87858022,
+      "start_va": "0x53c9970",
+      "end_va": "0x53c9b66",
+      "size": 502,
+      "target_body_sha256": "e7b0b11b93c54646a77813d8519b9792d00287db81132e9af40332bd9aaee17b",
+      "body_offset": 7189,
+      "body_sha256": "19ea89d93f4114367778176c6e38cd62d885db8578e9b5943028ae388eb51423",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..CreateSubAccountAction$GT$9serialize17hd8452bf1269383ffE",
+      "relocations": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 492,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 461,
+      "equal_non_relocation_bytes": 458,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "CreateSubAccountAction",
+        "name"
+      ],
+      "observed_rodata_strings": [
+        "CreateSubAccountActionGossipPriorityBidActionFor",
+        "namelmpetwapSpotBookEnum"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 7189,
+      "source_body_sha256": "19ea89d93f4114367778176c6e38cd62d885db8578e9b5943028ae388eb51423"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53cbc20",
+      "label": "vaults struct serialize SubAccountTransferAction (json_compact_tagged, copy 2, 0x53cbc20)",
+      "component": "vaults",
+      "struct": "SubAccountTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87866400,
+      "end": 87866695,
+      "start_va": "0x53cbc20",
+      "end_va": "0x53cbd47",
+      "size": 295,
+      "target_body_sha256": "9d66a0acfccef8d11e57f7c8d9486a9445e613d11e92f25628c0ca1ccb2378a3",
+      "body_offset": 7691,
+      "body_sha256": "9fddfafa80a15c607d82e2d476676483fcb4fe2037193d7b2055b5b2668aaae0",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_111_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountTransferAction$GT$9serialize17hb2c4b93a83b9bb22E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 252,
+      "equal_non_relocation_bytes": 251,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountTransferAction",
+        "subAccountUser",
+        "isDeposit",
+        "usd"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountTransferActionUserSetAbstractionAction",
+        "subAccountUserabstractionfield index 0 <= i < 0O",
+        "isDepositfield index 0 <= i < 9usingBigBlocksenu",
+        "usdallTimesinceOpensinceChangecrossvaluerawUsdDe",
+        "}destinationnonceusdallTimesinceOpensinceChangec"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 7691,
+      "source_body_sha256": "9fddfafa80a15c607d82e2d476676483fcb4fe2037193d7b2055b5b2668aaae0"
+    },
+    {
+      "id": "node115-fp-i3925-vaults-ser-53ce2e0",
+      "label": "vaults struct serialize SubAccountSpotTransferAction (json_compact_tagged, copy 2, 0x53ce2e0)",
+      "component": "vaults",
+      "struct": "SubAccountSpotTransferAction",
+      "format": "json_compact_tagged",
+      "copy": 2,
+      "start": 87876320,
+      "end": 87876664,
+      "start_va": "0x53ce2e0",
+      "end_va": "0x53ce438",
+      "size": 344,
+      "target_body_sha256": "ece5d198f2cb53d30e29af1c3e57671aae5d908ae29970cf0577a6de753a0a3d",
+      "body_offset": 7986,
+      "body_sha256": "1b710e5889645ab5f6b471b2f5f77cc094449fa159a342faa1595e6b841d4035",
+      "symbol": "_ZN28hl_node115_vaults_action_ser1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_action_ser..SubAccountSpotTransferAction$GT$9serialize17ha168680b55d53bb5E",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 13,
+      "relocation_bytes": 52,
+      "raw_equal_bytes": 293,
+      "equal_non_relocation_bytes": 292,
+      "relocation_qualified": true,
+      "rodata_anchors": [
+        "SubAccountSpotTransferAction",
+        "subAccountUser",
+        "isDeposit",
+        "token",
+        "amount"
+      ],
+      "observed_rodata_strings": [
+        "SubAccountSpotTransferActiontokenamountSystemUsd",
+        "subAccountUserabstractionfield index 0 <= i < 0O",
+        "isDepositfield index 0 <= i < 9usingBigBlocksenu",
+        "tokenamountSystemUsdClassTransferActionSystemApp",
+        "amountSystemUsdClassTransferActionSystemApproveB",
+        "}destinationnonceusdallTimesinceOpensinceChangec"
+      ],
+      "cgu_neighbors": [],
+      "source_offset": 7986,
+      "source_body_sha256": "1b710e5889645ab5f6b471b2f5f77cc094449fa159a342faa1595e6b841d4035"
+    }
+  ]
+}
