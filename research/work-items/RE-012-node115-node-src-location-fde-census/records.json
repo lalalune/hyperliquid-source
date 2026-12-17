@@ -1,0 +1,6405 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-012-node115-node-src-location-fde-census",
+ "component": "node-runtime",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "method": {
+  "location_records": "R_X86_64_RELATIVE in .data.rel.ro -> .rodata file str, 24-byte Location",
+  "xref": "REX.W/REX.WR lea reg,[rip+disp32] in .text, confirmed by capstone sweep of the innermost FDE",
+  "capstone": "5.0.7"
+ },
+ "totals": {
+  "node_src_locations": 457,
+  "node_src_files": 38,
+  "runtime_files": 21,
+  "referenced_locations": 457,
+  "lea_sites": 612,
+  "rejected_sites": 0,
+  "all_fdes": {
+   "fdes": 151,
+   "bytes": 692148
+  },
+  "runtime_or_mixed_fdes": {
+   "fdes": 99,
+   "bytes": 511574
+  },
+  "runtime_fdes": {
+   "fdes": 97,
+   "bytes": 478838
+  },
+  "mixed_fdes": {
+   "fdes": 2,
+   "bytes": 32736
+  },
+  "consensus_fdes": {
+   "fdes": 52,
+   "bytes": 180574
+  }
+ },
+ "per_file": {
+  "node/src/abci_latency_sampler.rs": {
+   "locations": 3,
+   "referenced_locations": 3,
+   "fdes": 3,
+   "max_line": 73
+  },
+  "node/src/abci_stream.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 2,
+   "max_line": 53
+  },
+  "node/src/artifact.rs": {
+   "locations": 6,
+   "referenced_locations": 6,
+   "fdes": 2,
+   "max_line": 77
+  },
+  "node/src/aux.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 262
+  },
+  "node/src/channel.rs": {
+   "locations": 3,
+   "referenced_locations": 3,
+   "fdes": 3,
+   "max_line": 20
+  },
+  "node/src/connections.rs": {
+   "locations": 17,
+   "referenced_locations": 17,
+   "fdes": 9,
+   "max_line": 571
+  },
+  "node/src/consensus/config.rs": {
+   "locations": 5,
+   "referenced_locations": 5,
+   "fdes": 1,
+   "max_line": 68
+  },
+  "node/src/consensus/execution_state.rs": {
+   "locations": 11,
+   "referenced_locations": 11,
+   "fdes": 2,
+   "max_line": 155
+  },
+  "node/src/consensus/heartbeat_tracker.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 2,
+   "max_line": 208
+  },
+  "node/src/consensus/latency_samplers.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 38
+  },
+  "node/src/consensus/liner.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 1,
+   "max_line": 269
+  },
+  "node/src/consensus/mempool.rs": {
+   "locations": 8,
+   "referenced_locations": 8,
+   "fdes": 5,
+   "max_line": 909
+  },
+  "node/src/consensus/network.rs": {
+   "locations": 5,
+   "referenced_locations": 5,
+   "fdes": 3,
+   "max_line": 242
+  },
+  "node/src/consensus/node_ips.rs": {
+   "locations": 3,
+   "referenced_locations": 3,
+   "fdes": 2,
+   "max_line": 79
+  },
+  "node/src/consensus/rpc.rs": {
+   "locations": 17,
+   "referenced_locations": 17,
+   "fdes": 8,
+   "max_line": 263
+  },
+  "node/src/consensus/server.rs": {
+   "locations": 43,
+   "referenced_locations": 43,
+   "fdes": 19,
+   "max_line": 737
+  },
+  "node/src/consensus/signature_tracker.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 58
+  },
+  "node/src/consensus/signed.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 194
+  },
+  "node/src/consensus/state.rs": {
+   "locations": 9,
+   "referenced_locations": 9,
+   "fdes": 6,
+   "max_line": 1193
+  },
+  "node/src/consensus/timer.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 4,
+   "max_line": 23
+  },
+  "node/src/consensus/types.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 119
+  },
+  "node/src/consensus/validator_set.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 3,
+   "max_line": 263
+  },
+  "node/src/consensus/validator_stakes.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 2,
+   "max_line": 30
+  },
+  "node/src/evm_kvs.rs": {
+   "locations": 19,
+   "referenced_locations": 19,
+   "fdes": 6,
+   "max_line": 170
+  },
+  "node/src/firewall_ips.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 63
+  },
+  "node/src/gossip_config.rs": {
+   "locations": 31,
+   "referenced_locations": 31,
+   "fdes": 10,
+   "max_line": 439
+  },
+  "node/src/gossip_rpc.rs": {
+   "locations": 7,
+   "referenced_locations": 7,
+   "fdes": 4,
+   "max_line": 245
+  },
+  "node/src/gossip_rpc_client.rs": {
+   "locations": 13,
+   "referenced_locations": 13,
+   "fdes": 8,
+   "max_line": 75
+  },
+  "node/src/group_and_seq_sampler.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 2,
+   "max_line": 169
+  },
+  "node/src/hl_node.rs": {
+   "locations": 81,
+   "referenced_locations": 81,
+   "fdes": 18,
+   "max_line": 494
+  },
+  "node/src/local_abci_state.rs": {
+   "locations": 8,
+   "referenced_locations": 8,
+   "fdes": 2,
+   "max_line": 125
+  },
+  "node/src/node.rs": {
+   "locations": 57,
+   "referenced_locations": 57,
+   "fdes": 19,
+   "max_line": 1030
+  },
+  "node/src/node_port.rs": {
+   "locations": 6,
+   "referenced_locations": 6,
+   "fdes": 5,
+   "max_line": 45
+  },
+  "node/src/nv_stream.rs": {
+   "locations": 27,
+   "referenced_locations": 27,
+   "fdes": 7,
+   "max_line": 500
+  },
+  "node/src/startup.rs": {
+   "locations": 39,
+   "referenced_locations": 39,
+   "fdes": 10,
+   "max_line": 384
+  },
+  "node/src/stream_msg.rs": {
+   "locations": 1,
+   "referenced_locations": 1,
+   "fdes": 1,
+   "max_line": 43
+  },
+  "node/src/utils.rs": {
+   "locations": 2,
+   "referenced_locations": 2,
+   "fdes": 1,
+   "max_line": 66
+  },
+  "node/src/visor_time_lock.rs": {
+   "locations": 17,
+   "referenced_locations": 17,
+   "fdes": 4,
+   "max_line": 233
+  }
+ },
+ "fdes": [
+  {
+   "start": "0x24b7920",
+   "end": "0x24b8a7f",
+   "bytes": 4447,
+   "body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/config.rs"
+   ],
+   "sites": [
+    [
+     "0x24b7fae",
+     "0x64314f8",
+     "node/src/consensus/config.rs",
+     45,
+     25
+    ],
+    [
+     "0x24b80af",
+     "0x6431510",
+     "node/src/consensus/config.rs",
+     52,
+     21
+    ],
+    [
+     "0x24b82dc",
+     "0x6431540",
+     "node/src/consensus/config.rs",
+     68,
+     66
+    ],
+    [
+     "0x24b87e5",
+     "0x64314e0",
+     "node/src/consensus/config.rs",
+     29,
+     17
+    ],
+    [
+     "0x24b88f3",
+     "0x6431528",
+     "node/src/consensus/config.rs",
+     61,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x29f7280",
+   "end": "0x29f7780",
+   "bytes": 1280,
+   "body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x29f7667",
+     "0x6443ff0",
+     "node/src/consensus/server.rs",
+     605,
+     5
+    ]
+   ]
+  },
+  {
+   "start": "0x29f7780",
+   "end": "0x29f7c0e",
+   "bytes": 1166,
+   "body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x29f7b0d",
+     "0x6443ff0",
+     "node/src/consensus/server.rs",
+     605,
+     5
+    ]
+   ]
+  },
+  {
+   "start": "0x2a45950",
+   "end": "0x2a4677c",
+   "bytes": 3628,
+   "body_sha256": "2ad778146d2faa7ee6bc881862373378ed48474ae8103e280ede3e55f00f7e27",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2a464b2",
+     "0x6443fd8",
+     "node/src/startup.rs",
+     111,
+     34
+    ],
+    [
+     "0x2a464f1",
+     "0x6443fd8",
+     "node/src/startup.rs",
+     111,
+     34
+    ]
+   ]
+  },
+  {
+   "start": "0x2a4fc50",
+   "end": "0x2a5031f",
+   "bytes": 1743,
+   "body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x2a5029f",
+     "0x6444008",
+     "node/src/consensus/server.rs",
+     221,
+     30
+    ]
+   ]
+  },
+  {
+   "start": "0x2a64130",
+   "end": "0x2a64bd7",
+   "bytes": 2727,
+   "body_sha256": "47d0de50cc7f08adfa5cbdefe717183ed09312286acf00abe1a037d25cdfa161",
+   "class": "runtime",
+   "files": [
+    "node/src/node_port.rs"
+   ],
+   "sites": [
+    [
+     "0x2a644aa",
+     "0x6446240",
+     "node/src/node_port.rs",
+     32,
+     63
+    ],
+    [
+     "0x2a644b7",
+     "0x6446240",
+     "node/src/node_port.rs",
+     32,
+     63
+    ]
+   ]
+  },
+  {
+   "start": "0x2ac9c40",
+   "end": "0x2ac9ca9",
+   "bytes": 105,
+   "body_sha256": "467621aec5de9e20b6289168098902583c1aba5f8b4569f3a35ab0376f376f47",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ac9c75",
+     "0x6447da0",
+     "node/src/hl_node.rs",
+     322,
+     63
+    ]
+   ]
+  },
+  {
+   "start": "0x2ac9cb0",
+   "end": "0x2ac9d18",
+   "bytes": 104,
+   "body_sha256": "73c424dc12180321b89fc3b988fb34f265bda2c3f1fc66138acbbfac05e57499",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ac9ce4",
+     "0x6447d28",
+     "node/src/hl_node.rs",
+     214,
+     56
+    ]
+   ]
+  },
+  {
+   "start": "0x2accee0",
+   "end": "0x2ad0db0",
+   "bytes": 16080,
+   "body_sha256": "73de7d70235eee244bbfc1b605d48e680c3753eda7399dbe284ae2a2420a8847",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x2acf6c5",
+     "0x6447870",
+     "node/src/connections.rs",
+     224,
+     22
+    ],
+    [
+     "0x2acf6d2",
+     "0x6447870",
+     "node/src/connections.rs",
+     224,
+     22
+    ],
+    [
+     "0x2acf6df",
+     "0x6447840",
+     "node/src/connections.rs",
+     355,
+     38
+    ],
+    [
+     "0x2acf6f1",
+     "0x6447840",
+     "node/src/connections.rs",
+     355,
+     38
+    ],
+    [
+     "0x2acf708",
+     "0x6447828",
+     "node/src/connections.rs",
+     338,
+     5
+    ],
+    [
+     "0x2acf731",
+     "0x6447828",
+     "node/src/connections.rs",
+     338,
+     5
+    ],
+    [
+     "0x2acf79d",
+     "0x6447888",
+     "node/src/connections.rs",
+     246,
+     47
+    ],
+    [
+     "0x2acf7af",
+     "0x6447888",
+     "node/src/connections.rs",
+     246,
+     47
+    ],
+    [
+     "0x2ad09fe",
+     "0x64478a0",
+     "node/src/connections.rs",
+     292,
+     25
+    ],
+    [
+     "0x2ad0a19",
+     "0x64478a0",
+     "node/src/connections.rs",
+     292,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2ad0db0",
+   "end": "0x2ad4db7",
+   "bytes": 16391,
+   "body_sha256": "efa7a22d973e50959dd1c0eb347fb907e9e488aa73801c5b6ec965504c5bb45f",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x2ad36b5",
+     "0x6447870",
+     "node/src/connections.rs",
+     224,
+     22
+    ],
+    [
+     "0x2ad36c2",
+     "0x6447870",
+     "node/src/connections.rs",
+     224,
+     22
+    ],
+    [
+     "0x2ad36cf",
+     "0x6447840",
+     "node/src/connections.rs",
+     355,
+     38
+    ],
+    [
+     "0x2ad36e1",
+     "0x6447840",
+     "node/src/connections.rs",
+     355,
+     38
+    ],
+    [
+     "0x2ad36f8",
+     "0x6447828",
+     "node/src/connections.rs",
+     338,
+     5
+    ],
+    [
+     "0x2ad3721",
+     "0x6447828",
+     "node/src/connections.rs",
+     338,
+     5
+    ],
+    [
+     "0x2ad378d",
+     "0x6447888",
+     "node/src/connections.rs",
+     246,
+     47
+    ],
+    [
+     "0x2ad379f",
+     "0x6447888",
+     "node/src/connections.rs",
+     246,
+     47
+    ],
+    [
+     "0x2ad4a0b",
+     "0x64478a0",
+     "node/src/connections.rs",
+     292,
+     25
+    ],
+    [
+     "0x2ad4a26",
+     "0x64478a0",
+     "node/src/connections.rs",
+     292,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2ad5980",
+   "end": "0x2ad655e",
+   "bytes": 3038,
+   "body_sha256": "42d1acf80b7d6f20612d69b1df61149a8e669996649b6044f97a4859fac764a4",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x2ad59cb",
+     "0x64478f8",
+     "node/src/connections.rs",
+     192,
+     84
+    ],
+    [
+     "0x2ad6218",
+     "0x6447858",
+     "node/src/connections.rs",
+     224,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x2ad6560",
+   "end": "0x2ad713e",
+   "bytes": 3038,
+   "body_sha256": "c8863fdfc321585b0cd46a5bdb0bcd1bd4c1a820ba53f9e56b6082037df03a79",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x2ad65ab",
+     "0x64478f8",
+     "node/src/connections.rs",
+     192,
+     84
+    ],
+    [
+     "0x2ad6df8",
+     "0x6447858",
+     "node/src/connections.rs",
+     224,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x2ad7140",
+   "end": "0x2adce3a",
+   "bytes": 23802,
+   "body_sha256": "eab07e49a79bfe3de2f5e51d312ef9163f4a5f78f04240982b6a3e5b9c922e7e",
+   "class": "runtime",
+   "files": [
+    "node/src/evm_kvs.rs",
+    "node/src/gossip_config.rs",
+    "node/src/gossip_rpc_client.rs"
+   ],
+   "sites": [
+    [
+     "0x2ad74d4",
+     "0x6447928",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x2ad74e1",
+     "0x6447928",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x2ad74f3",
+     "0x6447a40",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x2ad750a",
+     "0x6447a40",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x2ad751c",
+     "0x6447910",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x2ad752e",
+     "0x6447910",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x2ad7552",
+     "0x6447988",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x2ad7576",
+     "0x6447988",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x2ad759f",
+     "0x64479b8",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x2ad75c8",
+     "0x64479b8",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x2ad75da",
+     "0x6447cb0",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x2ad75ec",
+     "0x6447cb0",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x2ad7603",
+     "0x6447cc8",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x2ad761a",
+     "0x6447cc8",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x2ad7631",
+     "0x6447c80",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x2ad7648",
+     "0x6447c80",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x2ad8b8e",
+     "0x64479a0",
+     "node/src/gossip_config.rs",
+     387,
+     27
+    ],
+    [
+     "0x2ad907b",
+     "0x6447c98",
+     "node/src/evm_kvs.rs",
+     117,
+     9
+    ],
+    [
+     "0x2adabb4",
+     "0x6447940",
+     "node/src/gossip_config.rs",
+     228,
+     21
+    ],
+    [
+     "0x2adb1a2",
+     "0x6447ce0",
+     "node/src/evm_kvs.rs",
+     154,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2adce40",
+   "end": "0x2ae00f8",
+   "bytes": 12984,
+   "body_sha256": "6804363ad4a709ada550b882a2a82c2dfff253f11864c9e2a75962fd95581072",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc_client.rs",
+    "node/src/local_abci_state.rs"
+   ],
+   "sites": [
+    [
+     "0x2adcee2",
+     "0x64479e0",
+     "node/src/local_abci_state.rs",
+     32,
+     30
+    ],
+    [
+     "0x2ade634",
+     "0x64479f8",
+     "node/src/local_abci_state.rs",
+     21,
+     96
+    ],
+    [
+     "0x2ade641",
+     "0x64479f8",
+     "node/src/local_abci_state.rs",
+     21,
+     96
+    ],
+    [
+     "0x2ade64e",
+     "0x6447a10",
+     "node/src/local_abci_state.rs",
+     123,
+     84
+    ],
+    [
+     "0x2ade660",
+     "0x6447a10",
+     "node/src/local_abci_state.rs",
+     123,
+     84
+    ],
+    [
+     "0x2ade6d5",
+     "0x6447a28",
+     "node/src/local_abci_state.rs",
+     125,
+     18
+    ],
+    [
+     "0x2ade6ef",
+     "0x6447a28",
+     "node/src/local_abci_state.rs",
+     125,
+     18
+    ],
+    [
+     "0x2ade709",
+     "0x6447a58",
+     "node/src/gossip_rpc_client.rs",
+     29,
+     64
+    ],
+    [
+     "0x2ade723",
+     "0x6447a58",
+     "node/src/gossip_rpc_client.rs",
+     29,
+     64
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae0100",
+   "end": "0x2ae0917",
+   "bytes": 2071,
+   "body_sha256": "17ba33c03bd1b37e26619290295566665c7d760d7de93ebb1929f4fb7311a5f9",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc_client.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae07d4",
+     "0x6447a70",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ],
+    [
+     "0x2ae07e1",
+     "0x6447a70",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae0920",
+   "end": "0x2ae135b",
+   "bytes": 2619,
+   "body_sha256": "c842a6d6b0c05a9b3978bcf786d556c62d71c4b055da335bf4b5617bbeb859be",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae11ae",
+     "0x6447aa0",
+     "node/src/node.rs",
+     921,
+     72
+    ],
+    [
+     "0x2ae11bb",
+     "0x6447aa0",
+     "node/src/node.rs",
+     921,
+     72
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae1360",
+   "end": "0x2ae1681",
+   "bytes": 801,
+   "body_sha256": "af2994733a57a92baa9cb8b85330f78ea960099445cdf81d666fdd0da9acec2e",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae15c4",
+     "0x6447b18",
+     "node/src/node.rs",
+     239,
+     112
+    ],
+    [
+     "0x2ae15e0",
+     "0x6447b00",
+     "node/src/node.rs",
+     236,
+     65
+    ],
+    [
+     "0x2ae15ed",
+     "0x6447b00",
+     "node/src/node.rs",
+     236,
+     65
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae1690",
+   "end": "0x2ae27b2",
+   "bytes": 4386,
+   "body_sha256": "6ca0595c13836bca0cb0173bd591a09d6da6791532e23a5a71c63715380727d9",
+   "class": "runtime",
+   "files": [
+    "node/src/utils.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae17f1",
+     "0x6447bf0",
+     "node/src/utils.rs",
+     66,
+     70
+    ],
+    [
+     "0x2ae21db",
+     "0x6447c08",
+     "node/src/utils.rs",
+     66,
+     79
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae27c0",
+   "end": "0x2ae3cbf",
+   "bytes": 5375,
+   "body_sha256": "0f5083bd060048ac22b8dc3584e2c37bffc6ae89f823870ef29a6bf649e4f29e",
+   "class": "runtime",
+   "files": [
+    "node/src/evm_kvs.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae2b0a",
+     "0x6447c20",
+     "node/src/evm_kvs.rs",
+     17,
+     17
+    ],
+    [
+     "0x2ae2b17",
+     "0x6447c20",
+     "node/src/evm_kvs.rs",
+     17,
+     17
+    ],
+    [
+     "0x2ae375b",
+     "0x6447c38",
+     "node/src/evm_kvs.rs",
+     95,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae3cc0",
+   "end": "0x2ae41df",
+   "bytes": 1311,
+   "body_sha256": "843b2dc144ca12088d9a3a5ee589b0ab1b58504f88436ee9fffe66649388262c",
+   "class": "runtime",
+   "files": [
+    "node/src/evm_kvs.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae40e6",
+     "0x6447c68",
+     "node/src/evm_kvs.rs",
+     101,
+     89
+    ],
+    [
+     "0x2ae40f3",
+     "0x6447c68",
+     "node/src/evm_kvs.rs",
+     101,
+     89
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae41e0",
+   "end": "0x2ae6d66",
+   "bytes": 11142,
+   "body_sha256": "90ae09003ca680bd4b5f32fec22ee1f7146cc1f67b758f8e2f2ac880545b730b",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae5d4a",
+     "0x6447d40",
+     "node/src/hl_node.rs",
+     242,
+     13
+    ],
+    [
+     "0x2ae5f52",
+     "0x6447cf8",
+     "node/src/hl_node.rs",
+     205,
+     88
+    ],
+    [
+     "0x2ae5f87",
+     "0x6447d10",
+     "node/src/hl_node.rs",
+     206,
+     71
+    ],
+    [
+     "0x2ae5fa6",
+     "0x6447d58",
+     "node/src/hl_node.rs",
+     282,
+     107
+    ],
+    [
+     "0x2ae5fcd",
+     "0x6447d70",
+     "node/src/hl_node.rs",
+     286,
+     55
+    ],
+    [
+     "0x2ae5fec",
+     "0x6447dd0",
+     "node/src/hl_node.rs",
+     165,
+     47
+    ],
+    [
+     "0x2ae5ff9",
+     "0x6447dd0",
+     "node/src/hl_node.rs",
+     165,
+     47
+    ],
+    [
+     "0x2ae62ea",
+     "0x6447db8",
+     "node/src/hl_node.rs",
+     179,
+     21
+    ],
+    [
+     "0x2ae6327",
+     "0x6447d88",
+     "node/src/hl_node.rs",
+     289,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae6d70",
+   "end": "0x2ae7fc4",
+   "bytes": 4692,
+   "body_sha256": "6414f27c6173740c6bdbd7d7b79bb0a41b9429e0d325f74c3da1e7058b78f237",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2ae6f42",
+     "0x6447de8",
+     "node/src/hl_node.rs",
+     367,
+     9
+    ],
+    [
+     "0x2ae6f8f",
+     "0x6447e00",
+     "node/src/hl_node.rs",
+     376,
+     9
+    ],
+    [
+     "0x2ae7019",
+     "0x6447e30",
+     "node/src/hl_node.rs",
+     375,
+     24
+    ],
+    [
+     "0x2ae7549",
+     "0x6447e18",
+     "node/src/hl_node.rs",
+     376,
+     35
+    ],
+    [
+     "0x2ae75f3",
+     "0x6447e48",
+     "node/src/hl_node.rs",
+     359,
+     85
+    ],
+    [
+     "0x2ae7600",
+     "0x6447e48",
+     "node/src/hl_node.rs",
+     359,
+     85
+    ],
+    [
+     "0x2ae7ad6",
+     "0x6447e60",
+     "node/src/hl_node.rs",
+     398,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2ae7fd0",
+   "end": "0x2aeaef0",
+   "bytes": 12064,
+   "body_sha256": "fe75653c364c5b255ccc296f0b33eefbca4e877d1a20518f7adb39597bd64429",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2aea5b7",
+     "0x6447ea8",
+     "node/src/hl_node.rs",
+     355,
+     85
+    ],
+    [
+     "0x2aea69a",
+     "0x6447e90",
+     "node/src/hl_node.rs",
+     350,
+     72
+    ],
+    [
+     "0x2aea6a7",
+     "0x6447e90",
+     "node/src/hl_node.rs",
+     350,
+     72
+    ],
+    [
+     "0x2aea6f6",
+     "0x6447e78",
+     "node/src/hl_node.rs",
+     352,
+     54
+    ]
+   ]
+  },
+  {
+   "start": "0x2aeaef0",
+   "end": "0x2af0654",
+   "bytes": 22372,
+   "body_sha256": "d1b4e3ecb40fb4027b69240f48eacf2de2cf5f7e8c3ae5c0e6910a784fdcce29",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs",
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x2aeb5f3",
+     "0x6447ef0",
+     "node/src/hl_node.rs",
+     444,
+     17
+    ],
+    [
+     "0x2aec548",
+     "0x6447b60",
+     "node/src/node.rs",
+     303,
+     96
+    ],
+    [
+     "0x2aec56e",
+     "0x6447b78",
+     "node/src/node.rs",
+     302,
+     52
+    ],
+    [
+     "0x2aecfe9",
+     "0x6447bd8",
+     "node/src/node.rs",
+     150,
+     22
+    ],
+    [
+     "0x2aed678",
+     "0x6447ab8",
+     "node/src/node.rs",
+     208,
+     48
+    ],
+    [
+     "0x2aedea8",
+     "0x6447ae8",
+     "node/src/node.rs",
+     225,
+     48
+    ],
+    [
+     "0x2aee5e0",
+     "0x6447f38",
+     "node/src/hl_node.rs",
+     453,
+     17
+    ],
+    [
+     "0x2aee5f7",
+     "0x6447b30",
+     "node/src/node.rs",
+     251,
+     13
+    ],
+    [
+     "0x2aee635",
+     "0x6447f08",
+     "node/src/hl_node.rs",
+     444,
+     43
+    ],
+    [
+     "0x2aee81b",
+     "0x6447b90",
+     "node/src/node.rs",
+     299,
+     18
+    ],
+    [
+     "0x2aee9d1",
+     "0x6447ed8",
+     "node/src/hl_node.rs",
+     405,
+     97
+    ],
+    [
+     "0x2aee9de",
+     "0x6447ed8",
+     "node/src/hl_node.rs",
+     405,
+     97
+    ],
+    [
+     "0x2aee9f2",
+     "0x6447ec0",
+     "node/src/hl_node.rs",
+     411,
+     17
+    ],
+    [
+     "0x2aeea31",
+     "0x6447f20",
+     "node/src/hl_node.rs",
+     446,
+     56
+    ],
+    [
+     "0x2aeea55",
+     "0x6447ba8",
+     "node/src/node.rs",
+     102,
+     45
+    ],
+    [
+     "0x2aeea6c",
+     "0x6447ba8",
+     "node/src/node.rs",
+     102,
+     45
+    ],
+    [
+     "0x2aeeaf8",
+     "0x6447bc0",
+     "node/src/node.rs",
+     107,
+     109
+    ],
+    [
+     "0x2aeeb14",
+     "0x6447bc0",
+     "node/src/node.rs",
+     107,
+     109
+    ],
+    [
+     "0x2aeeb35",
+     "0x6447ad0",
+     "node/src/node.rs",
+     195,
+     7
+    ],
+    [
+     "0x2aeeb47",
+     "0x6447b48",
+     "node/src/node.rs",
+     247,
+     49
+    ],
+    [
+     "0x2aeeb68",
+     "0x6447ad0",
+     "node/src/node.rs",
+     195,
+     7
+    ],
+    [
+     "0x2aeeb7a",
+     "0x6447b48",
+     "node/src/node.rs",
+     247,
+     49
+    ]
+   ]
+  },
+  {
+   "start": "0x2af0660",
+   "end": "0x2af45e1",
+   "bytes": 16257,
+   "body_sha256": "8e90b7b9af8aba89a03905047677e56f0729ecda03fc1a48615c35d2636d6ab6",
+   "class": "mixed",
+   "files": [
+    "node/src/consensus/server.rs",
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2af0898",
+     "0x6447f50",
+     "node/src/startup.rs",
+     77,
+     13
+    ],
+    [
+     "0x2af0935",
+     "0x6447f80",
+     "node/src/startup.rs",
+     76,
+     37
+    ],
+    [
+     "0x2af0c53",
+     "0x6447fc8",
+     "node/src/startup.rs",
+     101,
+     17
+    ],
+    [
+     "0x2af0cfe",
+     "0x6447ff8",
+     "node/src/startup.rs",
+     98,
+     41
+    ],
+    [
+     "0x2af0db8",
+     "0x6448010",
+     "node/src/startup.rs",
+     107,
+     50
+    ],
+    [
+     "0x2af1045",
+     "0x6448028",
+     "node/src/startup.rs",
+     122,
+     40
+    ],
+    [
+     "0x2af1d6e",
+     "0x6448268",
+     "node/src/consensus/server.rs",
+     83,
+     40
+    ],
+    [
+     "0x2af1e91",
+     "0x6448280",
+     "node/src/consensus/server.rs",
+     90,
+     42
+    ],
+    [
+     "0x2af22b9",
+     "0x64482c8",
+     "node/src/consensus/server.rs",
+     217,
+     45
+    ],
+    [
+     "0x2af356e",
+     "0x6447f68",
+     "node/src/startup.rs",
+     77,
+     39
+    ],
+    [
+     "0x2af360b",
+     "0x6447fb0",
+     "node/src/startup.rs",
+     92,
+     13
+    ],
+    [
+     "0x2af3693",
+     "0x6447fe0",
+     "node/src/startup.rs",
+     101,
+     43
+    ],
+    [
+     "0x2af37fb",
+     "0x64480e8",
+     "node/src/startup.rs",
+     43,
+     15
+    ],
+    [
+     "0x2af3808",
+     "0x64480e8",
+     "node/src/startup.rs",
+     43,
+     15
+    ],
+    [
+     "0x2af38d2",
+     "0x6448100",
+     "node/src/startup.rs",
+     60,
+     21
+    ],
+    [
+     "0x2af38ec",
+     "0x6447f98",
+     "node/src/startup.rs",
+     74,
+     15
+    ],
+    [
+     "0x2af38fe",
+     "0x6447f98",
+     "node/src/startup.rs",
+     74,
+     15
+    ],
+    [
+     "0x2af3922",
+     "0x64482b0",
+     "node/src/consensus/server.rs",
+     46,
+     76
+    ],
+    [
+     "0x2af3936",
+     "0x64482b0",
+     "node/src/consensus/server.rs",
+     46,
+     76
+    ],
+    [
+     "0x2af3945",
+     "0x6448298",
+     "node/src/consensus/server.rs",
+     50,
+     107
+    ],
+    [
+     "0x2af3954",
+     "0x6448298",
+     "node/src/consensus/server.rs",
+     50,
+     107
+    ],
+    [
+     "0x2af3963",
+     "0x64482e0",
+     "node/src/consensus/server.rs",
+     207,
+     65
+    ],
+    [
+     "0x2af3972",
+     "0x64482e0",
+     "node/src/consensus/server.rs",
+     207,
+     65
+    ]
+   ]
+  },
+  {
+   "start": "0x2af45f0",
+   "end": "0x2af652a",
+   "bytes": 7994,
+   "body_sha256": "9d48398c3974744138abbcaae7ecd71147af2f1a55d1322dfdf03594728da781",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs",
+    "node/src/nv_stream.rs",
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2af55f2",
+     "0x6448370",
+     "node/src/nv_stream.rs",
+     143,
+     22
+    ],
+    [
+     "0x2af5da2",
+     "0x6448358",
+     "node/src/nv_stream.rs",
+     137,
+     13
+    ],
+    [
+     "0x2af5e45",
+     "0x6448118",
+     "node/src/startup.rs",
+     349,
+     15
+    ],
+    [
+     "0x2af5e52",
+     "0x6448118",
+     "node/src/startup.rs",
+     349,
+     15
+    ],
+    [
+     "0x2af5ee2",
+     "0x6447970",
+     "node/src/gossip_config.rs",
+     146,
+     17
+    ],
+    [
+     "0x2af5ef6",
+     "0x6448340",
+     "node/src/nv_stream.rs",
+     97,
+     22
+    ],
+    [
+     "0x2af5f05",
+     "0x6448340",
+     "node/src/nv_stream.rs",
+     97,
+     22
+    ],
+    [
+     "0x2af5f34",
+     "0x6447958",
+     "node/src/gossip_config.rs",
+     135,
+     55
+    ],
+    [
+     "0x2af5f43",
+     "0x6447958",
+     "node/src/gossip_config.rs",
+     135,
+     55
+    ]
+   ]
+  },
+  {
+   "start": "0x2af6530",
+   "end": "0x2af6579",
+   "bytes": 73,
+   "body_sha256": "87b1df0cb9934a3df19293299d41f04ed955d04b78e0b15badbcb77b73a22ab7",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2af6552",
+     "0x6448130",
+     "node/src/startup.rs",
+     355,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x2af7150",
+   "end": "0x2af77ee",
+   "bytes": 1694,
+   "body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/execution_state.rs"
+   ],
+   "sites": [
+    [
+     "0x2af720e",
+     "0x6448148",
+     "node/src/consensus/execution_state.rs",
+     128,
+     34
+    ],
+    [
+     "0x2af72e0",
+     "0x6448160",
+     "node/src/consensus/execution_state.rs",
+     138,
+     29
+    ],
+    [
+     "0x2af73a5",
+     "0x6448178",
+     "node/src/consensus/execution_state.rs",
+     139,
+     30
+    ],
+    [
+     "0x2af76a0",
+     "0x6448190",
+     "node/src/consensus/execution_state.rs",
+     153,
+     30
+    ],
+    [
+     "0x2af76d9",
+     "0x64481a8",
+     "node/src/consensus/execution_state.rs",
+     154,
+     21
+    ],
+    [
+     "0x2af7783",
+     "0x64481c0",
+     "node/src/consensus/execution_state.rs",
+     155,
+     30
+    ]
+   ]
+  },
+  {
+   "start": "0x2af77f0",
+   "end": "0x2af8bd3",
+   "bytes": 5091,
+   "body_sha256": "427127960a40d09aaf71aa648cfdece33894eb95f6eca673582da4997ff0d2d0",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/state.rs",
+    "node/src/consensus/timer.rs"
+   ],
+   "sites": [
+    [
+     "0x2af7b78",
+     "0x649dd10",
+     "node/src/consensus/timer.rs",
+     23,
+     90
+    ],
+    [
+     "0x2af7b94",
+     "0x649dd10",
+     "node/src/consensus/timer.rs",
+     23,
+     90
+    ],
+    [
+     "0x2af7ba6",
+     "0x64481d8",
+     "node/src/consensus/state.rs",
+     210,
+     7
+    ],
+    [
+     "0x2af89e3",
+     "0x64481f0",
+     "node/src/consensus/state.rs",
+     232,
+     21
+    ],
+    [
+     "0x2af89fe",
+     "0x64481f0",
+     "node/src/consensus/state.rs",
+     232,
+     21
+    ]
+   ]
+  },
+  {
+   "start": "0x2af8be0",
+   "end": "0x2af9c09",
+   "bytes": 4137,
+   "body_sha256": "f934e72e86a9044763bded66ebe7cbc9bc3adc3a1a53830f4c5bab0d805a5ceb",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x2af8c13",
+     "0x6448238",
+     "node/src/consensus/server.rs",
+     605,
+     18
+    ],
+    [
+     "0x2af8c20",
+     "0x6448238",
+     "node/src/consensus/server.rs",
+     605,
+     18
+    ],
+    [
+     "0x2af8e9a",
+     "0x6448208",
+     "node/src/consensus/server.rs",
+     530,
+     26
+    ],
+    [
+     "0x2af9206",
+     "0x6448220",
+     "node/src/consensus/server.rs",
+     547,
+     34
+    ],
+    [
+     "0x2af93a7",
+     "0x6448250",
+     "node/src/consensus/server.rs",
+     613,
+     50
+    ]
+   ]
+  },
+  {
+   "start": "0x2af9c10",
+   "end": "0x2afa13f",
+   "bytes": 1327,
+   "body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x2af9c3b",
+     "0x6448238",
+     "node/src/consensus/server.rs",
+     605,
+     18
+    ],
+    [
+     "0x2af9c48",
+     "0x6448238",
+     "node/src/consensus/server.rs",
+     605,
+     18
+    ],
+    [
+     "0x2af9d65",
+     "0x6448250",
+     "node/src/consensus/server.rs",
+     613,
+     50
+    ]
+   ]
+  },
+  {
+   "start": "0x2afa140",
+   "end": "0x2afae1e",
+   "bytes": 3294,
+   "body_sha256": "99352c3d52f948cabd423d931d466256d7919e3f9d6d55950c83b0a3b5863b90",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x2afa170",
+     "0x64482f8",
+     "node/src/consensus/server.rs",
+     238,
+     48
+    ],
+    [
+     "0x2afa7c0",
+     "0x64b8d98",
+     "node/src/consensus/server.rs",
+     515,
+     14
+    ],
+    [
+     "0x2afad1e",
+     "0x6448310",
+     "node/src/consensus/server.rs",
+     242,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2afae20",
+   "end": "0x2afbc22",
+   "bytes": 3586,
+   "body_sha256": "92908861d63235792ddd6bcbb3d3b6ce395a05acef307cf5a09585bd2feb263a",
+   "class": "runtime",
+   "files": [
+    "node/src/node_port.rs"
+   ],
+   "sites": [
+    [
+     "0x2afafa9",
+     "0x6448328",
+     "node/src/node_port.rs",
+     45,
+     117
+    ],
+    [
+     "0x2afafb6",
+     "0x6448328",
+     "node/src/node_port.rs",
+     45,
+     117
+    ]
+   ]
+  },
+  {
+   "start": "0x2b1df60",
+   "end": "0x2b1f5f2",
+   "bytes": 5778,
+   "body_sha256": "1b9e5a28031290c5cb7d945700aee0a275eff48293204eaf7dc0791eebda4e3b",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2b1efc6",
+     "0x64480d0",
+     "node/src/startup.rs",
+     335,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x2b20040",
+   "end": "0x2b21056",
+   "bytes": 4118,
+   "body_sha256": "05de292c864c1e958aa9b9a41575fdb4646d2bc10b4f40b0f9864ff95cc04c88",
+   "class": "runtime",
+   "files": [
+    "node/src/evm_kvs.rs"
+   ],
+   "sites": [
+    [
+     "0x2b2078e",
+     "0x6447c50",
+     "node/src/evm_kvs.rs",
+     61,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2b41b70",
+   "end": "0x2b43283",
+   "bytes": 5907,
+   "body_sha256": "4deba244201c82d2810633699ca22d693931b3e243ae75b0fa1742923376eff7",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2b42aaf",
+     "0x6448058",
+     "node/src/startup.rs",
+     238,
+     79
+    ],
+    [
+     "0x2b42b11",
+     "0x6448070",
+     "node/src/startup.rs",
+     187,
+     63
+    ],
+    [
+     "0x2b42b1e",
+     "0x6448070",
+     "node/src/startup.rs",
+     187,
+     63
+    ],
+    [
+     "0x2b42bbc",
+     "0x6448088",
+     "node/src/startup.rs",
+     240,
+     64
+    ],
+    [
+     "0x2b42c1f",
+     "0x64480b8",
+     "node/src/startup.rs",
+     337,
+     49
+    ],
+    [
+     "0x2b42c3b",
+     "0x64480a0",
+     "node/src/startup.rs",
+     270,
+     63
+    ],
+    [
+     "0x2b42c4d",
+     "0x64480a0",
+     "node/src/startup.rs",
+     270,
+     63
+    ],
+    [
+     "0x2b42d34",
+     "0x6448040",
+     "node/src/startup.rs",
+     206,
+     37
+    ]
+   ]
+  },
+  {
+   "start": "0x2b67e50",
+   "end": "0x2b69279",
+   "bytes": 5161,
+   "body_sha256": "3584f0ac010d68cbcb1583dc2d6761695f0f22a45d44fe659a2b3403ef1ac9b8",
+   "class": "runtime",
+   "files": [
+    "node/src/abci_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x2b67fcc",
+     "0x6447810",
+     "node/src/abci_stream.rs",
+     53,
+     38
+    ],
+    [
+     "0x2b67fd9",
+     "0x6447810",
+     "node/src/abci_stream.rs",
+     53,
+     38
+    ]
+   ]
+  },
+  {
+   "start": "0x2b69d20",
+   "end": "0x2b6ae9f",
+   "bytes": 4479,
+   "body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc_client.rs"
+   ],
+   "sites": [
+    [
+     "0x2b6a147",
+     "0x6447a88",
+     "node/src/gossip_rpc_client.rs",
+     75,
+     13
+    ],
+    [
+     "0x2b6a154",
+     "0x6447a88",
+     "node/src/gossip_rpc_client.rs",
+     75,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2b905a0",
+   "end": "0x2b91042",
+   "bytes": 2722,
+   "body_sha256": "1211adcc8256be7e443381a98b92f2078c58730332bcd2efc1837eddfe29939f",
+   "class": "runtime",
+   "files": [
+    "node/src/node_port.rs"
+   ],
+   "sites": [
+    [
+     "0x2b9091a",
+     "0x644c8f0",
+     "node/src/node_port.rs",
+     32,
+     63
+    ],
+    [
+     "0x2b90927",
+     "0x644c8f0",
+     "node/src/node_port.rs",
+     32,
+     63
+    ]
+   ]
+  },
+  {
+   "start": "0x2cac980",
+   "end": "0x2cac9e9",
+   "bytes": 105,
+   "body_sha256": "a61d0d86be7ed744427dfc4873c06e7779b0de2473a7050303048fb5d45548aa",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2cac9b5",
+     "0x644e140",
+     "node/src/hl_node.rs",
+     322,
+     63
+    ]
+   ]
+  },
+  {
+   "start": "0x2cac9f0",
+   "end": "0x2caca58",
+   "bytes": 104,
+   "body_sha256": "bf6b9f5eef5aac5c40f1a20065c5652d6fdc9bfc3724e93c348f3c6ab03471a1",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2caca24",
+     "0x644e0c8",
+     "node/src/hl_node.rs",
+     214,
+     56
+    ]
+   ]
+  },
+  {
+   "start": "0x2cad9b0",
+   "end": "0x2cb1dff",
+   "bytes": 17487,
+   "body_sha256": "c3132467966efabfb651b48160702f40f5c299a456987c3041ecf7a9119a85b3",
+   "class": "runtime",
+   "files": [
+    "node/src/evm_kvs.rs",
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x2cadcb1",
+     "0x644e038",
+     "node/src/evm_kvs.rs",
+     117,
+     9
+    ],
+    [
+     "0x2cae3bc",
+     "0x644de40",
+     "node/src/gossip_config.rs",
+     387,
+     27
+    ],
+    [
+     "0x2cae9e2",
+     "0x644de58",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x2cae9ef",
+     "0x644de58",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x2cae9fc",
+     "0x644e050",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x2caea0e",
+     "0x644e050",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x2caea20",
+     "0x644e068",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x2caea32",
+     "0x644e068",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x2caea44",
+     "0x644e020",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x2caea56",
+     "0x644e020",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x2cb14b4",
+     "0x644e080",
+     "node/src/evm_kvs.rs",
+     154,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2cb1eb0",
+   "end": "0x2cb2563",
+   "bytes": 1715,
+   "body_sha256": "4606344649429fe2625ca1780a562e7049d7ec4281aac77199715c2a0ecfb7d0",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc_client.rs"
+   ],
+   "sites": [
+    [
+     "0x2cb244e",
+     "0x644df00",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ],
+    [
+     "0x2cb245b",
+     "0x644df00",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ]
+   ]
+  },
+  {
+   "start": "0x2cb2570",
+   "end": "0x2cb37c4",
+   "bytes": 4692,
+   "body_sha256": "c0692c808fb1561c67abb027fc053ef756b41c31f56d609f7a8e9d04dcdab368",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2cb2742",
+     "0x644e188",
+     "node/src/hl_node.rs",
+     367,
+     9
+    ],
+    [
+     "0x2cb278f",
+     "0x644e1a0",
+     "node/src/hl_node.rs",
+     376,
+     9
+    ],
+    [
+     "0x2cb2819",
+     "0x644e1d0",
+     "node/src/hl_node.rs",
+     375,
+     24
+    ],
+    [
+     "0x2cb2d49",
+     "0x644e1b8",
+     "node/src/hl_node.rs",
+     376,
+     35
+    ],
+    [
+     "0x2cb2df3",
+     "0x644e1e8",
+     "node/src/hl_node.rs",
+     359,
+     85
+    ],
+    [
+     "0x2cb2e00",
+     "0x644e1e8",
+     "node/src/hl_node.rs",
+     359,
+     85
+    ],
+    [
+     "0x2cb32d6",
+     "0x644e200",
+     "node/src/hl_node.rs",
+     398,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2cb37d0",
+   "end": "0x2cb64f1",
+   "bytes": 11553,
+   "body_sha256": "9a41b3c89a87006e83f3085ce64a30a63048c47c71cd5d11c64be0a2d43ed85e",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2cb5bbf",
+     "0x644e248",
+     "node/src/hl_node.rs",
+     355,
+     85
+    ],
+    [
+     "0x2cb5c66",
+     "0x644e230",
+     "node/src/hl_node.rs",
+     350,
+     72
+    ],
+    [
+     "0x2cb5c73",
+     "0x644e230",
+     "node/src/hl_node.rs",
+     350,
+     72
+    ],
+    [
+     "0x2cb5cc2",
+     "0x644e218",
+     "node/src/hl_node.rs",
+     352,
+     54
+    ]
+   ]
+  },
+  {
+   "start": "0x2cb6500",
+   "end": "0x2cbbbdf",
+   "bytes": 22239,
+   "body_sha256": "62835f8a447ea034c30a4fa0663abad74226444817882c469f883d7d92e4a8d0",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs",
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x2cb6c13",
+     "0x644e290",
+     "node/src/hl_node.rs",
+     444,
+     17
+    ],
+    [
+     "0x2cb7b68",
+     "0x644df90",
+     "node/src/node.rs",
+     303,
+     96
+    ],
+    [
+     "0x2cb7b8e",
+     "0x644dfa8",
+     "node/src/node.rs",
+     302,
+     52
+    ],
+    [
+     "0x2cb8609",
+     "0x644e008",
+     "node/src/node.rs",
+     150,
+     22
+    ],
+    [
+     "0x2cb8c98",
+     "0x644df18",
+     "node/src/node.rs",
+     208,
+     48
+    ],
+    [
+     "0x2cb9436",
+     "0x644df48",
+     "node/src/node.rs",
+     225,
+     48
+    ],
+    [
+     "0x2cb9b45",
+     "0x644e2d8",
+     "node/src/hl_node.rs",
+     453,
+     17
+    ],
+    [
+     "0x2cb9b5c",
+     "0x644df60",
+     "node/src/node.rs",
+     251,
+     13
+    ],
+    [
+     "0x2cb9baf",
+     "0x644e2a8",
+     "node/src/hl_node.rs",
+     444,
+     43
+    ],
+    [
+     "0x2cb9d95",
+     "0x644dfc0",
+     "node/src/node.rs",
+     299,
+     18
+    ],
+    [
+     "0x2cb9f10",
+     "0x644e278",
+     "node/src/hl_node.rs",
+     405,
+     97
+    ],
+    [
+     "0x2cb9f1d",
+     "0x644e278",
+     "node/src/hl_node.rs",
+     405,
+     97
+    ],
+    [
+     "0x2cb9f31",
+     "0x644e260",
+     "node/src/hl_node.rs",
+     411,
+     17
+    ],
+    [
+     "0x2cb9f6d",
+     "0x644e2c0",
+     "node/src/hl_node.rs",
+     446,
+     56
+    ],
+    [
+     "0x2cb9f91",
+     "0x644dfd8",
+     "node/src/node.rs",
+     102,
+     45
+    ],
+    [
+     "0x2cb9fa8",
+     "0x644dfd8",
+     "node/src/node.rs",
+     102,
+     45
+    ],
+    [
+     "0x2cba034",
+     "0x644dff0",
+     "node/src/node.rs",
+     107,
+     109
+    ],
+    [
+     "0x2cba050",
+     "0x644dff0",
+     "node/src/node.rs",
+     107,
+     109
+    ],
+    [
+     "0x2cba071",
+     "0x644df30",
+     "node/src/node.rs",
+     195,
+     7
+    ],
+    [
+     "0x2cba083",
+     "0x644df78",
+     "node/src/node.rs",
+     247,
+     49
+    ],
+    [
+     "0x2cba0a4",
+     "0x644df30",
+     "node/src/node.rs",
+     195,
+     7
+    ],
+    [
+     "0x2cba0b6",
+     "0x644df78",
+     "node/src/node.rs",
+     247,
+     49
+    ]
+   ]
+  },
+  {
+   "start": "0x2cbbbe0",
+   "end": "0x2cbfc3f",
+   "bytes": 16479,
+   "body_sha256": "cc89ac6ccf53deef7112e7f1d98580da53b137c02f40d69b126fef7392d61d40",
+   "class": "mixed",
+   "files": [
+    "node/src/consensus/server.rs",
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2cbbea4",
+     "0x644e2f0",
+     "node/src/startup.rs",
+     77,
+     13
+    ],
+    [
+     "0x2cbbf41",
+     "0x644e320",
+     "node/src/startup.rs",
+     76,
+     37
+    ],
+    [
+     "0x2cbc258",
+     "0x644e368",
+     "node/src/startup.rs",
+     101,
+     17
+    ],
+    [
+     "0x2cbc303",
+     "0x644e398",
+     "node/src/startup.rs",
+     98,
+     41
+    ],
+    [
+     "0x2cbc3bd",
+     "0x644e3b0",
+     "node/src/startup.rs",
+     107,
+     50
+    ],
+    [
+     "0x2cbc71d",
+     "0x644e3c8",
+     "node/src/startup.rs",
+     122,
+     40
+    ],
+    [
+     "0x2cbd441",
+     "0x644e470",
+     "node/src/consensus/server.rs",
+     83,
+     40
+    ],
+    [
+     "0x2cbd564",
+     "0x644e488",
+     "node/src/consensus/server.rs",
+     90,
+     42
+    ],
+    [
+     "0x2cbd98c",
+     "0x644e4d0",
+     "node/src/consensus/server.rs",
+     217,
+     45
+    ],
+    [
+     "0x2cbecc7",
+     "0x644e308",
+     "node/src/startup.rs",
+     77,
+     39
+    ],
+    [
+     "0x2cbece6",
+     "0x644e350",
+     "node/src/startup.rs",
+     92,
+     13
+    ],
+    [
+     "0x2cbed6e",
+     "0x644e380",
+     "node/src/startup.rs",
+     101,
+     43
+    ],
+    [
+     "0x2cbedf5",
+     "0x644e3e0",
+     "node/src/startup.rs",
+     43,
+     15
+    ],
+    [
+     "0x2cbee02",
+     "0x644e3e0",
+     "node/src/startup.rs",
+     43,
+     15
+    ],
+    [
+     "0x2cbef30",
+     "0x644e3f8",
+     "node/src/startup.rs",
+     60,
+     21
+    ],
+    [
+     "0x2cbef4a",
+     "0x644e410",
+     "node/src/startup.rs",
+     349,
+     15
+    ],
+    [
+     "0x2cbef5c",
+     "0x644e410",
+     "node/src/startup.rs",
+     349,
+     15
+    ],
+    [
+     "0x2cbef6e",
+     "0x644e338",
+     "node/src/startup.rs",
+     74,
+     15
+    ],
+    [
+     "0x2cbef80",
+     "0x644e338",
+     "node/src/startup.rs",
+     74,
+     15
+    ],
+    [
+     "0x2cbefa4",
+     "0x644e4b8",
+     "node/src/consensus/server.rs",
+     46,
+     76
+    ],
+    [
+     "0x2cbefb8",
+     "0x644e4b8",
+     "node/src/consensus/server.rs",
+     46,
+     76
+    ],
+    [
+     "0x2cbefc7",
+     "0x644e4a0",
+     "node/src/consensus/server.rs",
+     50,
+     107
+    ],
+    [
+     "0x2cbefd6",
+     "0x644e4a0",
+     "node/src/consensus/server.rs",
+     50,
+     107
+    ],
+    [
+     "0x2cbefe5",
+     "0x644e4e8",
+     "node/src/consensus/server.rs",
+     207,
+     65
+    ],
+    [
+     "0x2cbeff4",
+     "0x644e4e8",
+     "node/src/consensus/server.rs",
+     207,
+     65
+    ]
+   ]
+  },
+  {
+   "start": "0x2cbfc40",
+   "end": "0x2cbfd05",
+   "bytes": 197,
+   "body_sha256": "7636055d24544f7ae47ae4052cc56c79604b2db23ac3e595dad54091f7be5494",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x2cbfc62",
+     "0x644e428",
+     "node/src/startup.rs",
+     355,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x2cc02d0",
+   "end": "0x2cc111b",
+   "bytes": 3659,
+   "body_sha256": "d1ec5f7dcbdd2d86aa75c88a47170efdab7c542907a58e45627e7c39ce027e95",
+   "class": "runtime",
+   "files": [
+    "node/src/node_port.rs"
+   ],
+   "sites": [
+    [
+     "0x2cc0450",
+     "0x644e518",
+     "node/src/node_port.rs",
+     45,
+     117
+    ],
+    [
+     "0x2cc045d",
+     "0x644e518",
+     "node/src/node_port.rs",
+     45,
+     117
+    ]
+   ]
+  },
+  {
+   "start": "0x2cc1120",
+   "end": "0x2cc971b",
+   "bytes": 34299,
+   "body_sha256": "3efcb009eaf0ab2e2a477d73edbf7834894109e9fdcd943460d2bce59b9a0c57",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs",
+    "node/src/gossip_rpc_client.rs",
+    "node/src/local_abci_state.rs",
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x2cc123c",
+     "0x644de70",
+     "node/src/local_abci_state.rs",
+     32,
+     30
+    ],
+    [
+     "0x2cc230d",
+     "0x644e560",
+     "node/src/nv_stream.rs",
+     143,
+     22
+    ],
+    [
+     "0x2cc3cc4",
+     "0x644e548",
+     "node/src/nv_stream.rs",
+     137,
+     13
+    ],
+    [
+     "0x2cc3eb1",
+     "0x644e530",
+     "node/src/nv_stream.rs",
+     97,
+     22
+    ],
+    [
+     "0x2cc3ebe",
+     "0x644e530",
+     "node/src/nv_stream.rs",
+     97,
+     22
+    ],
+    [
+     "0x2cc3ed0",
+     "0x644de88",
+     "node/src/local_abci_state.rs",
+     21,
+     96
+    ],
+    [
+     "0x2cc3ee2",
+     "0x644ddf8",
+     "node/src/gossip_config.rs",
+     135,
+     55
+    ],
+    [
+     "0x2cc3ef9",
+     "0x644de88",
+     "node/src/local_abci_state.rs",
+     21,
+     96
+    ],
+    [
+     "0x2cc3f0b",
+     "0x644ddf8",
+     "node/src/gossip_config.rs",
+     135,
+     55
+    ],
+    [
+     "0x2cc3f35",
+     "0x644dea0",
+     "node/src/local_abci_state.rs",
+     123,
+     84
+    ],
+    [
+     "0x2cc3f4c",
+     "0x644dea0",
+     "node/src/local_abci_state.rs",
+     123,
+     84
+    ],
+    [
+     "0x2cc3f71",
+     "0x644ddc8",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x2cc3f83",
+     "0x644ddc8",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x2cc3fdb",
+     "0x644ded0",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x2cc3ff2",
+     "0x644ded0",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x2cc4020",
+     "0x644ddb0",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x2cc4037",
+     "0x644ddb0",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x2cc4091",
+     "0x644de28",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x2cc40b0",
+     "0x644de28",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x2cc40cc",
+     "0x644deb8",
+     "node/src/local_abci_state.rs",
+     125,
+     18
+    ],
+    [
+     "0x2cc40e8",
+     "0x644deb8",
+     "node/src/local_abci_state.rs",
+     125,
+     18
+    ],
+    [
+     "0x2cc412d",
+     "0x644dee8",
+     "node/src/gossip_rpc_client.rs",
+     29,
+     64
+    ],
+    [
+     "0x2cc4144",
+     "0x644dee8",
+     "node/src/gossip_rpc_client.rs",
+     29,
+     64
+    ],
+    [
+     "0x2cc623c",
+     "0x644dde0",
+     "node/src/gossip_config.rs",
+     228,
+     21
+    ],
+    [
+     "0x2cc78d5",
+     "0x644de10",
+     "node/src/gossip_config.rs",
+     146,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x2cdca20",
+   "end": "0x2cddea5",
+   "bytes": 5253,
+   "body_sha256": "35e85ab6ca6b1b638f04e503dfe13746a04e408585bd4b7aaadd06bc8c21a62d",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/state.rs"
+   ],
+   "sites": [
+    [
+     "0x2cddc6e",
+     "0x644e458",
+     "node/src/consensus/state.rs",
+     232,
+     21
+    ]
+   ]
+  },
+  {
+   "start": "0x2cde180",
+   "end": "0x2cde425",
+   "bytes": 677,
+   "body_sha256": "18b7d068bdbfce6f7f43155df2f2565af06b39fb384f2692de56800e5fb08e3c",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x2cde418",
+     "0x644e500",
+     "node/src/consensus/server.rs",
+     242,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2cde430",
+   "end": "0x2ce0dd1",
+   "bytes": 10657,
+   "body_sha256": "99c49a3e20f63cf199f2a160ba9560e439acb2b49a66968623aa9607acfa417b",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x2cdfe0f",
+     "0x644e0e0",
+     "node/src/hl_node.rs",
+     242,
+     13
+    ],
+    [
+     "0x2ce000e",
+     "0x644e098",
+     "node/src/hl_node.rs",
+     205,
+     88
+    ],
+    [
+     "0x2ce0043",
+     "0x644e0b0",
+     "node/src/hl_node.rs",
+     206,
+     71
+    ],
+    [
+     "0x2ce0062",
+     "0x644e0f8",
+     "node/src/hl_node.rs",
+     282,
+     107
+    ],
+    [
+     "0x2ce0089",
+     "0x644e110",
+     "node/src/hl_node.rs",
+     286,
+     55
+    ],
+    [
+     "0x2ce00a8",
+     "0x644e170",
+     "node/src/hl_node.rs",
+     165,
+     47
+    ],
+    [
+     "0x2ce00b5",
+     "0x644e170",
+     "node/src/hl_node.rs",
+     165,
+     47
+    ],
+    [
+     "0x2ce0382",
+     "0x644e158",
+     "node/src/hl_node.rs",
+     179,
+     21
+    ],
+    [
+     "0x2ce03bc",
+     "0x644e128",
+     "node/src/hl_node.rs",
+     289,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x2e071c0",
+   "end": "0x2e075e8",
+   "bytes": 1064,
+   "body_sha256": "8c0c5ad618ba0fc18b44c1e4caab19b95d87dffbfeabef47c6d2cf4dc3e79204",
+   "class": "runtime",
+   "files": [
+    "node/src/channel.rs"
+   ],
+   "sites": [
+    [
+     "0x2e07242",
+     "0x6451af8",
+     "node/src/channel.rs",
+     16,
+     9
+    ],
+    [
+     "0x2e0724f",
+     "0x6451af8",
+     "node/src/channel.rs",
+     16,
+     9
+    ],
+    [
+     "0x2e07337",
+     "0x6451b10",
+     "node/src/channel.rs",
+     20,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x2e075f0",
+   "end": "0x2e079f6",
+   "bytes": 1030,
+   "body_sha256": "51a310cbde6b88f50813a743e9708c622ecb91aadfb0cfa43e436cc7b533e4cb",
+   "class": "runtime",
+   "files": [
+    "node/src/channel.rs"
+   ],
+   "sites": [
+    [
+     "0x2e0766c",
+     "0x6451af8",
+     "node/src/channel.rs",
+     16,
+     9
+    ],
+    [
+     "0x2e07679",
+     "0x6451af8",
+     "node/src/channel.rs",
+     16,
+     9
+    ],
+    [
+     "0x2e07757",
+     "0x6451b10",
+     "node/src/channel.rs",
+     20,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x2e098e0",
+   "end": "0x2e11140",
+   "bytes": 30816,
+   "body_sha256": "3605ca6d67167d3359733cfee3b66ca0a8ca675731b909e97f331fb90d252dc6",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/mempool.rs",
+    "node/src/consensus/signature_tracker.rs",
+    "node/src/consensus/state.rs",
+    "node/src/consensus/timer.rs"
+   ],
+   "sites": [
+    [
+     "0x2e0ab42",
+     "0x6451b88",
+     "node/src/consensus/state.rs",
+     550,
+     17
+    ],
+    [
+     "0x2e0c62a",
+     "0x6451c30",
+     "node/src/consensus/mempool.rs",
+     909,
+     13
+    ],
+    [
+     "0x2e0dbf3",
+     "0x6451c18",
+     "node/src/consensus/mempool.rs",
+     358,
+     32
+    ],
+    [
+     "0x2e0ffd0",
+     "0x644e440",
+     "node/src/consensus/signature_tracker.rs",
+     58,
+     20
+    ],
+    [
+     "0x2e10159",
+     "0x6451b28",
+     "node/src/consensus/state.rs",
+     669,
+     25
+    ],
+    [
+     "0x2e10226",
+     "0x6451b40",
+     "node/src/consensus/state.rs",
+     682,
+     39
+    ],
+    [
+     "0x2e10722",
+     "0x649dd10",
+     "node/src/consensus/timer.rs",
+     23,
+     90
+    ]
+   ]
+  },
+  {
+   "start": "0x2e112f0",
+   "end": "0x2e11afb",
+   "bytes": 2059,
+   "body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/state.rs",
+    "node/src/consensus/validator_stakes.rs"
+   ],
+   "sites": [
+    [
+     "0x2e117b6",
+     "0x649cd70",
+     "node/src/consensus/validator_stakes.rs",
+     30,
+     15
+    ],
+    [
+     "0x2e11884",
+     "0x649cd58",
+     "node/src/consensus/validator_stakes.rs",
+     26,
+     15
+    ],
+    [
+     "0x2e1189d",
+     "0x6451b58",
+     "node/src/consensus/state.rs",
+     1193,
+     32
+    ]
+   ]
+  },
+  {
+   "start": "0x2e11b00",
+   "end": "0x2e13c3a",
+   "bytes": 8506,
+   "body_sha256": "ed25b4b0b57da866c59f66b9a9217f9f3cbc48642a1ded5d7912c31ef8fb5bbd",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/state.rs"
+   ],
+   "sites": [
+    [
+     "0x2e12d53",
+     "0x6451b70",
+     "node/src/consensus/state.rs",
+     495,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x2e157c0",
+   "end": "0x2e197f5",
+   "bytes": 16437,
+   "body_sha256": "26757d38d8d0319a9610b9e1e62127e46ef3dfc526e2f582981db05275626c90",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/mempool.rs"
+   ],
+   "sites": [
+    [
+     "0x2e179b0",
+     "0x6451bb8",
+     "node/src/consensus/mempool.rs",
+     516,
+     38
+    ],
+    [
+     "0x2e179f9",
+     "0x6451bd0",
+     "node/src/consensus/mempool.rs",
+     517,
+     47
+    ]
+   ]
+  },
+  {
+   "start": "0x2e19920",
+   "end": "0x2e1a118",
+   "bytes": 2040,
+   "body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/timer.rs"
+   ],
+   "sites": [
+    [
+     "0x2e1a045",
+     "0x649dd10",
+     "node/src/consensus/timer.rs",
+     23,
+     90
+    ]
+   ]
+  },
+  {
+   "start": "0x2e1a120",
+   "end": "0x2e1b59f",
+   "bytes": 5247,
+   "body_sha256": "40282b49798c2fd0485e4bd4b0ff9a4603bb0efc433733e94c510f3974d8bcdf",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/mempool.rs"
+   ],
+   "sites": [
+    [
+     "0x2e1b3ce",
+     "0x6451c00",
+     "node/src/consensus/mempool.rs",
+     338,
+     32
+    ]
+   ]
+  },
+  {
+   "start": "0x2e1b6b0",
+   "end": "0x2e1da0e",
+   "bytes": 9054,
+   "body_sha256": "53102a5861adaaef5b17e6b0846f7a0031bd22a3b8de61a9d0442cc6a80d9cfb",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/state.rs"
+   ],
+   "sites": [
+    [
+     "0x2e1d1cf",
+     "0x6451ba0",
+     "node/src/consensus/state.rs",
+     123,
+     106
+    ]
+   ]
+  },
+  {
+   "start": "0x2e1da10",
+   "end": "0x2e1f73c",
+   "bytes": 7468,
+   "body_sha256": "9bae1efbe9ea35f6dffcecc47e7a34295dc729a029442fa4cfcd88d31b811b67",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/mempool.rs"
+   ],
+   "sites": [
+    [
+     "0x2e1e901",
+     "0x6451be8",
+     "node/src/consensus/mempool.rs",
+     809,
+     14
+    ]
+   ]
+  },
+  {
+   "start": "0x2e1fe30",
+   "end": "0x2e20047",
+   "bytes": 535,
+   "body_sha256": "26f23e74643c5b58aa074b9a5caaaf16e074751be9582f16ef35b164e7eb9f96",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/mempool.rs"
+   ],
+   "sites": [
+    [
+     "0x2e20007",
+     "0x6451c58",
+     "node/src/consensus/mempool.rs",
+     818,
+     17
+    ],
+    [
+     "0x2e2002e",
+     "0x6451c70",
+     "node/src/consensus/mempool.rs",
+     826,
+     44
+    ]
+   ]
+  },
+  {
+   "start": "0x4d3e1a0",
+   "end": "0x4d3e30d",
+   "bytes": 365,
+   "body_sha256": "974e193d7cdb06afb981beb3ef46a1db7b65bf1515b052fa4461a19904953bce",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/validator_stakes.rs"
+   ],
+   "sites": [
+    [
+     "0x4d3e20b",
+     "0x649cd70",
+     "node/src/consensus/validator_stakes.rs",
+     30,
+     15
+    ],
+    [
+     "0x4d3e2d3",
+     "0x649cd58",
+     "node/src/consensus/validator_stakes.rs",
+     26,
+     15
+    ]
+   ]
+  },
+  {
+   "start": "0x4d56d10",
+   "end": "0x4d571fe",
+   "bytes": 1262,
+   "body_sha256": "c2192920b487e3baee7e03c19c5e66291aa21db784f336b605b682f5524bb925",
+   "class": "runtime",
+   "files": [
+    "node/src/firewall_ips.rs"
+   ],
+   "sites": [
+    [
+     "0x4d57153",
+     "0x649ba00",
+     "node/src/firewall_ips.rs",
+     63,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x4d98f80",
+   "end": "0x4d99158",
+   "bytes": 472,
+   "body_sha256": "efb63b3a769754b4bfd520e4e374e5dd2cfdaca394f50e36b6971fa321a0b0d7",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x4d99063",
+     "0x649ccc8",
+     "node/src/node.rs",
+     596,
+     43
+    ],
+    [
+     "0x4d990de",
+     "0x649ccb0",
+     "node/src/node.rs",
+     595,
+     14
+    ]
+   ]
+  },
+  {
+   "start": "0x4dfe6d0",
+   "end": "0x4dff979",
+   "bytes": 4777,
+   "body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/execution_state.rs"
+   ],
+   "sites": [
+    [
+     "0x4dfe79f",
+     "0x649cce0",
+     "node/src/consensus/execution_state.rs",
+     128,
+     34
+    ],
+    [
+     "0x4dfe87d",
+     "0x649ccf8",
+     "node/src/consensus/execution_state.rs",
+     138,
+     29
+    ],
+    [
+     "0x4dfe936",
+     "0x649cd10",
+     "node/src/consensus/execution_state.rs",
+     139,
+     30
+    ],
+    [
+     "0x4dff601",
+     "0x649cd28",
+     "node/src/consensus/execution_state.rs",
+     153,
+     30
+    ],
+    [
+     "0x4dff801",
+     "0x649cd40",
+     "node/src/consensus/execution_state.rs",
+     155,
+     30
+    ]
+   ]
+  },
+  {
+   "start": "0x4e09ab0",
+   "end": "0x4e09bff",
+   "bytes": 335,
+   "body_sha256": "40dc093b83857712c6fb54b8fa15cb762a3be1fbe115693277670fa933466e70",
+   "class": "runtime",
+   "files": [
+    "node/src/stream_msg.rs"
+   ],
+   "sites": [
+    [
+     "0x4e09ba0",
+     "0x649cee0",
+     "node/src/stream_msg.rs",
+     43,
+     48
+    ]
+   ]
+  },
+  {
+   "start": "0x4e4cbb0",
+   "end": "0x4e4d69b",
+   "bytes": 2795,
+   "body_sha256": "b0674d48bee6290330425b41664bf1844e90aa3f43be5a595d430e3bb5b84399",
+   "class": "runtime",
+   "files": [
+    "node/src/artifact.rs"
+   ],
+   "sites": [
+    [
+     "0x4e4cca3",
+     "0x649dc88",
+     "node/src/artifact.rs",
+     56,
+     33
+    ],
+    [
+     "0x4e4cdfb",
+     "0x649dc70",
+     "node/src/artifact.rs",
+     50,
+     45
+    ],
+    [
+     "0x4e4cebf",
+     "0x649dcb0",
+     "node/src/artifact.rs",
+     77,
+     31
+    ],
+    [
+     "0x4e4d2c8",
+     "0x649dc58",
+     "node/src/artifact.rs",
+     42,
+     54
+    ],
+    [
+     "0x4e4d3f4",
+     "0x649dcb0",
+     "node/src/artifact.rs",
+     77,
+     31
+    ]
+   ]
+  },
+  {
+   "start": "0x4ec71b0",
+   "end": "0x4ec79f7",
+   "bytes": 2119,
+   "body_sha256": "6834b58c26cb93063b2479b9de38156700f7ae266cb8efab0e244a956812324f",
+   "class": "runtime",
+   "files": [
+    "node/src/artifact.rs"
+   ],
+   "sites": [
+    [
+     "0x4ec758f",
+     "0x649dc08",
+     "node/src/artifact.rs",
+     26,
+     29
+    ],
+    [
+     "0x4ec764b",
+     "0x649dc20",
+     "node/src/artifact.rs",
+     30,
+     42
+    ],
+    [
+     "0x4ec77cd",
+     "0x649dcb0",
+     "node/src/artifact.rs",
+     77,
+     31
+    ]
+   ]
+  },
+  {
+   "start": "0x4ec7ff0",
+   "end": "0x4ec8167",
+   "bytes": 375,
+   "body_sha256": "8a6fe8f7736c3f04b5c0248f092bde36203b59eaf69339f324760229e282cf5a",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/liner.rs"
+   ],
+   "sites": [
+    [
+     "0x4ec80c7",
+     "0x649dce0",
+     "node/src/consensus/liner.rs",
+     269,
+     50
+    ],
+    [
+     "0x4ec8135",
+     "0x649dcc8",
+     "node/src/consensus/liner.rs",
+     269,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x4eca5d0",
+   "end": "0x4eca82c",
+   "bytes": 604,
+   "body_sha256": "8ed46d0d802b46b9527c8352615507f1b0285aaa2e8ba43848d7cdfe1d4d3305",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/timer.rs"
+   ],
+   "sites": [
+    [
+     "0x4eca743",
+     "0x649dcf8",
+     "node/src/consensus/timer.rs",
+     17,
+     30
+    ]
+   ]
+  },
+  {
+   "start": "0x4faca70",
+   "end": "0x4facd09",
+   "bytes": 665,
+   "body_sha256": "a4334b5c017d5ed20c5b94ef3c14d3f7433064e301c62b61c758e82cf73e2448",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x4facc91",
+     "0x649f990",
+     "node/src/node.rs",
+     991,
+     37
+    ],
+    [
+     "0x4faccf4",
+     "0x649f978",
+     "node/src/node.rs",
+     971,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x4faef80",
+   "end": "0x4faf555",
+   "bytes": 1493,
+   "body_sha256": "c6d397c93cb19a3b34a1c83822e02daaadace9d7e28d45d42349da1079982ebe",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x4faf026",
+     "0x649f9a8",
+     "node/src/consensus/rpc.rs",
+     129,
+     14
+    ],
+    [
+     "0x4faf284",
+     "0x649f9c0",
+     "node/src/consensus/rpc.rs",
+     155,
+     18
+    ]
+   ]
+  },
+  {
+   "start": "0x4faf560",
+   "end": "0x4faf9c0",
+   "bytes": 1120,
+   "body_sha256": "dbacfcdce6b190972cfb88e163e434b64a97330d2c9fd3f95481ad876af4438c",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x4faf5c2",
+     "0x649fa38",
+     "node/src/consensus/rpc.rs",
+     101,
+     37
+    ],
+    [
+     "0x4faf697",
+     "0x649fa50",
+     "node/src/consensus/rpc.rs",
+     102,
+     50
+    ]
+   ]
+  },
+  {
+   "start": "0x4faf9c0",
+   "end": "0x4faffc1",
+   "bytes": 1537,
+   "body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x4fafa2d",
+     "0x649fa88",
+     "node/src/consensus/rpc.rs",
+     108,
+     60
+    ],
+    [
+     "0x4fafa3a",
+     "0x649fa88",
+     "node/src/consensus/rpc.rs",
+     108,
+     60
+    ],
+    [
+     "0x4fafbce",
+     "0x649faa0",
+     "node/src/consensus/rpc.rs",
+     112,
+     71
+    ],
+    [
+     "0x4fafbeb",
+     "0x649fab8",
+     "node/src/consensus/rpc.rs",
+     113,
+     97
+    ],
+    [
+     "0x4fafd12",
+     "0x649f9f0",
+     "node/src/consensus/rpc.rs",
+     175,
+     36
+    ],
+    [
+     "0x4fafd8b",
+     "0x649f9d8",
+     "node/src/consensus/rpc.rs",
+     172,
+     22
+    ]
+   ]
+  },
+  {
+   "start": "0x4fbb300",
+   "end": "0x4fbb4b5",
+   "bytes": 437,
+   "body_sha256": "692c1352b7a8da90133252e23a7ddb54a17e50b2e374fe036a144d8bc32e775e",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x4fbb3a3",
+     "0x649fa08",
+     "node/src/consensus/rpc.rs",
+     172,
+     83
+    ]
+   ]
+  },
+  {
+   "start": "0x4fbb630",
+   "end": "0x4fbba00",
+   "bytes": 976,
+   "body_sha256": "c87793569bde69cc16050876c419cf1fdd237eab1b9f532c805464eb1c6bbd49",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x4fbb6ff",
+     "0x649f950",
+     "node/src/connections.rs",
+     169,
+     45
+    ]
+   ]
+  },
+  {
+   "start": "0x4fbbdc0",
+   "end": "0x4fbbf49",
+   "bytes": 393,
+   "body_sha256": "51caf0c2c513f1d6adb1e91f5262796d7b536717b21b5e14fed04944d49e829e",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x4fbbe53",
+     "0x649fa20",
+     "node/src/consensus/rpc.rs",
+     175,
+     71
+    ]
+   ]
+  },
+  {
+   "start": "0x51c9a70",
+   "end": "0x51c9cad",
+   "bytes": 573,
+   "body_sha256": "a426a545391855818dae5d702ed7e0001862df9cd4e40da48f4591fe53607e58",
+   "class": "runtime",
+   "files": [
+    "node/src/abci_latency_sampler.rs"
+   ],
+   "sites": [
+    [
+     "0x51c9b75",
+     "0x64a3618",
+     "node/src/abci_latency_sampler.rs",
+     70,
+     38
+    ],
+    [
+     "0x51c9c06",
+     "0x64a3630",
+     "node/src/abci_latency_sampler.rs",
+     73,
+     48
+    ]
+   ]
+  },
+  {
+   "start": "0x51cf360",
+   "end": "0x51d0f70",
+   "bytes": 7184,
+   "body_sha256": "df61191b135be90414b94836bce7d4474eef92cd6e95913d99b8a3ab265c83be",
+   "class": "runtime",
+   "files": [
+    "node/src/aux.rs"
+   ],
+   "sites": [
+    [
+     "0x51d0ac1",
+     "0x64a3660",
+     "node/src/aux.rs",
+     262,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5443930",
+   "end": "0x5444cb0",
+   "bytes": 4992,
+   "body_sha256": "2f16a52b69cc48047789fb18669ecf16429fe5207357c6d86f694b6e62b0a149",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5443a78",
+     "0x64aaf80",
+     "node/src/node.rs",
+     659,
+     50
+    ],
+    [
+     "0x5443bd8",
+     "0x64aaf98",
+     "node/src/node.rs",
+     664,
+     21
+    ],
+    [
+     "0x5444929",
+     "0x64aafb0",
+     "node/src/node.rs",
+     664,
+     90
+    ]
+   ]
+  },
+  {
+   "start": "0x5444cb0",
+   "end": "0x5444f9a",
+   "bytes": 746,
+   "body_sha256": "6009b35176418baad49c347ca3f9994b980965b2bf53a0b2412d2c7175cb7c99",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5444ec7",
+     "0x64aafe0",
+     "node/src/node.rs",
+     1023,
+     21
+    ],
+    [
+     "0x5444f30",
+     "0x64aafc8",
+     "node/src/node.rs",
+     1030,
+     22
+    ]
+   ]
+  },
+  {
+   "start": "0x5644c40",
+   "end": "0x5644fc7",
+   "bytes": 903,
+   "body_sha256": "74617304e46b79ca7d1db91802b8e2bb6d763767be3f3af24828ae4bff1c3e57",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x5644e5a",
+     "0x64aaef8",
+     "node/src/gossip_config.rs",
+     113,
+     93
+    ]
+   ]
+  },
+  {
+   "start": "0x5644fd0",
+   "end": "0x5645ffb",
+   "bytes": 4139,
+   "body_sha256": "c8a22ed17a94be779ea9b78f34dd23d5734780d055047d2c6fa7a3ec878b007e",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x56450a9",
+     "0x64aaf10",
+     "node/src/gossip_config.rs",
+     60,
+     50
+    ],
+    [
+     "0x5645d64",
+     "0x64aaf28",
+     "node/src/gossip_config.rs",
+     86,
+     13
+    ],
+    [
+     "0x5645dd5",
+     "0x64aaf40",
+     "node/src/gossip_config.rs",
+     87,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x56467d0",
+   "end": "0x56471a8",
+   "bytes": 2520,
+   "body_sha256": "2373b558d88eaa2c36015fb268764e192574a9e097c18583416d8c356fef01eb",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x5646f73",
+     "0x64aaf58",
+     "node/src/gossip_config.rs",
+     439,
+     81
+    ]
+   ]
+  },
+  {
+   "start": "0x564a410",
+   "end": "0x564a676",
+   "bytes": 614,
+   "body_sha256": "6265a630ce3e404e26ea2d437f000f31d0877860ad42179f96bd208a9b86ead2",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x564a595",
+     "0x64aaff8",
+     "node/src/hl_node.rs",
+     493,
+     21
+    ],
+    [
+     "0x564a5c2",
+     "0x64ab010",
+     "node/src/hl_node.rs",
+     493,
+     62
+    ],
+    [
+     "0x564a5fe",
+     "0x64ab028",
+     "node/src/hl_node.rs",
+     494,
+     10
+    ]
+   ]
+  },
+  {
+   "start": "0x564a680",
+   "end": "0x564a6e5",
+   "bytes": 101,
+   "body_sha256": "770e0a15a881fa120ffe90315b85e4c8651e1af9c138710ff4543f632a8098b9",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x564a6b1",
+     "0x64ab040",
+     "node/src/hl_node.rs",
+     346,
+     66
+    ]
+   ]
+  },
+  {
+   "start": "0x564cce0",
+   "end": "0x564cf36",
+   "bytes": 598,
+   "body_sha256": "e69561afd60a4ae323867f1eb25f2a6997c85c488524e15bf0ca9f9fed100e92",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x564cd80",
+     "0x64ab288",
+     "node/src/hl_node.rs",
+     21,
+     5
+    ],
+    [
+     "0x564cee3",
+     "0x64ab258",
+     "node/src/hl_node.rs",
+     22,
+     12
+    ],
+    [
+     "0x564cef0",
+     "0x64ab270",
+     "node/src/hl_node.rs",
+     26,
+     14
+    ]
+   ]
+  },
+  {
+   "start": "0x564d390",
+   "end": "0x564d6d8",
+   "bytes": 840,
+   "body_sha256": "67c2f23fbee5aae4002666e123be679dda3551d15f7a7d2f53c06a4a898d8557",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x564d677",
+     "0x64ab2f8",
+     "node/src/hl_node.rs",
+     57,
+     5
+    ],
+    [
+     "0x564d690",
+     "0x64ab2e0",
+     "node/src/hl_node.rs",
+     58,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5654bf0",
+   "end": "0x5655d5c",
+   "bytes": 4460,
+   "body_sha256": "5bbea908a8728b798041c362137dd30f5153f8e4310598b835ee5e13a0ed07e3",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x56557e7",
+     "0x64ab4d8",
+     "node/src/hl_node.rs",
+     139,
+     9
+    ],
+    [
+     "0x5655a38",
+     "0x64ab490",
+     "node/src/hl_node.rs",
+     98,
+     9
+    ],
+    [
+     "0x5655a6b",
+     "0x64ab4a8",
+     "node/src/hl_node.rs",
+     92,
+     9
+    ],
+    [
+     "0x5655a91",
+     "0x64ab4c0",
+     "node/src/hl_node.rs",
+     141,
+     9
+    ],
+    [
+     "0x5655abb",
+     "0x64ab3e8",
+     "node/src/hl_node.rs",
+     98,
+     14
+    ],
+    [
+     "0x5655ac8",
+     "0x64ab430",
+     "node/src/hl_node.rs",
+     87,
+     17
+    ],
+    [
+     "0x5655ad5",
+     "0x64ab400",
+     "node/src/hl_node.rs",
+     91,
+     20
+    ],
+    [
+     "0x5655ae2",
+     "0x64ab448",
+     "node/src/hl_node.rs",
+     82,
+     17
+    ],
+    [
+     "0x5655aef",
+     "0x64ab370",
+     "node/src/hl_node.rs",
+     116,
+     25
+    ],
+    [
+     "0x5655afc",
+     "0x64ab3b8",
+     "node/src/hl_node.rs",
+     108,
+     14
+    ],
+    [
+     "0x5655b09",
+     "0x64ab328",
+     "node/src/hl_node.rs",
+     130,
+     25
+    ],
+    [
+     "0x5655b16",
+     "0x64ab418",
+     "node/src/hl_node.rs",
+     92,
+     14
+    ],
+    [
+     "0x5655b23",
+     "0x64ab3d0",
+     "node/src/hl_node.rs",
+     102,
+     14
+    ],
+    [
+     "0x5655b30",
+     "0x64ab340",
+     "node/src/hl_node.rs",
+     121,
+     25
+    ],
+    [
+     "0x5655b3d",
+     "0x64ab358",
+     "node/src/hl_node.rs",
+     122,
+     18
+    ],
+    [
+     "0x5655b4f",
+     "0x64ab460",
+     "node/src/hl_node.rs",
+     83,
+     18
+    ],
+    [
+     "0x5655b61",
+     "0x64ab388",
+     "node/src/hl_node.rs",
+     117,
+     18
+    ],
+    [
+     "0x5655b73",
+     "0x64ab3a0",
+     "node/src/hl_node.rs",
+     112,
+     25
+    ],
+    [
+     "0x5655b8e",
+     "0x64ab520",
+     "node/src/hl_node.rs",
+     131,
+     9
+    ],
+    [
+     "0x5655bc2",
+     "0x64ab478",
+     "node/src/hl_node.rs",
+     143,
+     9
+    ],
+    [
+     "0x5655c1d",
+     "0x64ab508",
+     "node/src/hl_node.rs",
+     91,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5655de0",
+   "end": "0x5655ee7",
+   "bytes": 263,
+   "body_sha256": "75de97550d2a03b761934f5b8836881534a33935e43ab5cfb64c4096f0f237ce",
+   "class": "runtime",
+   "files": [
+    "node/src/hl_node.rs"
+   ],
+   "sites": [
+    [
+     "0x5655ec8",
+     "0x64ab4f0",
+     "node/src/hl_node.rs",
+     102,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x57e73d0",
+   "end": "0x57e7715",
+   "bytes": 837,
+   "body_sha256": "536f1fb01352077a0a90af57077d3655c6ed94e59b12f891be555e90d304e346",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/latency_samplers.rs"
+   ],
+   "sites": [
+    [
+     "0x57e7642",
+     "0x64b0c90",
+     "node/src/consensus/latency_samplers.rs",
+     38,
+     21
+    ]
+   ]
+  },
+  {
+   "start": "0x595b1a0",
+   "end": "0x595b512",
+   "bytes": 882,
+   "body_sha256": "3ef0feca819ea148bef5ec5bbd563d78c83d24c31c583714f954529e9edf1eba",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x595b210",
+     "0x64b6838",
+     "node/src/startup.rs",
+     364,
+     19
+    ]
+   ]
+  },
+  {
+   "start": "0x595b520",
+   "end": "0x595bc3a",
+   "bytes": 1818,
+   "body_sha256": "d298bb67edfe512bd9ae945244d879f4f9e3315c5987d7bf574e80461bd10be1",
+   "class": "runtime",
+   "files": [
+    "node/src/startup.rs"
+   ],
+   "sites": [
+    [
+     "0x595b547",
+     "0x64b6850",
+     "node/src/startup.rs",
+     376,
+     21
+    ],
+    [
+     "0x595bb8f",
+     "0x64b6868",
+     "node/src/startup.rs",
+     384,
+     19
+    ]
+   ]
+  },
+  {
+   "start": "0x595c3a0",
+   "end": "0x595c5f3",
+   "bytes": 595,
+   "body_sha256": "f197bcee3418b39b4e6ddf7d42a4e9c72a4355d2a4834cb21436c9b729c6c391",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/validator_set.rs"
+   ],
+   "sites": [
+    [
+     "0x595c517",
+     "0x64b6898",
+     "node/src/consensus/validator_set.rs",
+     164,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x595cb30",
+   "end": "0x595e5b8",
+   "bytes": 6792,
+   "body_sha256": "72269f5da4f7512f491c648182c6f537e11aba34bf230b911f7b55a4348bfea5",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/validator_set.rs"
+   ],
+   "sites": [
+    [
+     "0x595dbf8",
+     "0x64b6880",
+     "node/src/consensus/validator_set.rs",
+     263,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x595e5c0",
+   "end": "0x595e80a",
+   "bytes": 586,
+   "body_sha256": "b3711f7b633febce6735ccc24a7e1a77d8506000227babead9ac53e89fdba0c9",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/validator_set.rs"
+   ],
+   "sites": [
+    [
+     "0x595e734",
+     "0x64b6898",
+     "node/src/consensus/validator_set.rs",
+     164,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x595fd20",
+   "end": "0x596000d",
+   "bytes": 749,
+   "body_sha256": "5bde584cbd4f4e7e0fa328d7438aa86ecaa592aeb063bc410a163be408477fcc",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/types.rs"
+   ],
+   "sites": [
+    [
+     "0x595ffc9",
+     "0x64b68b0",
+     "node/src/consensus/types.rs",
+     119,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x5961a30",
+   "end": "0x5961e32",
+   "bytes": 1026,
+   "body_sha256": "42ff587f2c29bff9899971686f1ecdab721a59337ba680453d771dc19d0ec8e3",
+   "class": "runtime",
+   "files": [
+    "node/src/visor_time_lock.rs"
+   ],
+   "sites": [
+    [
+     "0x5961cfb",
+     "0x64b6800",
+     "node/src/visor_time_lock.rs",
+     233,
+     36
+    ]
+   ]
+  },
+  {
+   "start": "0x59d6b80",
+   "end": "0x59d70ab",
+   "bytes": 1323,
+   "body_sha256": "c412d8c466ff931132cec849e02bf87d35f91d932fcd34ccf924ce1f0b9af744",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/signed.rs"
+   ],
+   "sites": [
+    [
+     "0x59d6e65",
+     "0x64b6f38",
+     "node/src/consensus/signed.rs",
+     194,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x59ec200",
+   "end": "0x59ed8e5",
+   "bytes": 5861,
+   "body_sha256": "30932ab6aae608c974f3a1e6be0658c79655ce7e9e2a4dcaf25109574880ef6e",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x59ec374",
+     "0x64b8a50",
+     "node/src/node.rs",
+     659,
+     50
+    ],
+    [
+     "0x59ec4dc",
+     "0x64b8a68",
+     "node/src/node.rs",
+     664,
+     21
+    ],
+    [
+     "0x59ed53c",
+     "0x64b8a80",
+     "node/src/node.rs",
+     664,
+     90
+    ]
+   ]
+  },
+  {
+   "start": "0x59ed8f0",
+   "end": "0x59edc46",
+   "bytes": 854,
+   "body_sha256": "dd2a2e707655f07a1a07f09992a257e3e52e95721b91485a13b782b265fae2be",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x59edb6a",
+     "0x64b8b98",
+     "node/src/node.rs",
+     1023,
+     21
+    ],
+    [
+     "0x59edbd9",
+     "0x64b8b80",
+     "node/src/node.rs",
+     1030,
+     22
+    ]
+   ]
+  },
+  {
+   "start": "0x59f73d0",
+   "end": "0x59f988b",
+   "bytes": 9403,
+   "body_sha256": "b37d8f3c98e6443cf053a9dd4940f23b767644d84eae219b72a2d8e0d0f905a4",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/network.rs",
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x59f7aa3",
+     "0x64b9080",
+     "node/src/consensus/network.rs",
+     207,
+     38
+    ],
+    [
+     "0x59f9188",
+     "0x64b8d20",
+     "node/src/consensus/rpc.rs",
+     244,
+     115
+    ],
+    [
+     "0x59f9195",
+     "0x64b8d20",
+     "node/src/consensus/rpc.rs",
+     244,
+     115
+    ],
+    [
+     "0x59f91a2",
+     "0x64b8d80",
+     "node/src/consensus/rpc.rs",
+     263,
+     102
+    ],
+    [
+     "0x59f91b4",
+     "0x64b8d80",
+     "node/src/consensus/rpc.rs",
+     263,
+     102
+    ],
+    [
+     "0x59f91ea",
+     "0x64b9098",
+     "node/src/consensus/network.rs",
+     206,
+     38
+    ],
+    [
+     "0x59f91fc",
+     "0x64b9098",
+     "node/src/consensus/network.rs",
+     206,
+     38
+    ],
+    [
+     "0x59f9237",
+     "0x64b90b0",
+     "node/src/consensus/network.rs",
+     215,
+     32
+    ],
+    [
+     "0x59f924e",
+     "0x64b90b0",
+     "node/src/consensus/network.rs",
+     215,
+     32
+    ]
+   ]
+  },
+  {
+   "start": "0x5a34440",
+   "end": "0x5a3539f",
+   "bytes": 3935,
+   "body_sha256": "952651cce89c2baa3b942d15e05a0a044a67370ab9db4d940b874ea8c074b4b7",
+   "class": "runtime",
+   "files": [
+    "node/src/abci_latency_sampler.rs",
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a34da8",
+     "0x64a3648",
+     "node/src/abci_latency_sampler.rs",
+     60,
+     41
+    ],
+    [
+     "0x5a34e11",
+     "0x64b8a20",
+     "node/src/node.rs",
+     652,
+     42
+    ],
+    [
+     "0x5a34fac",
+     "0x64b8a38",
+     "node/src/node.rs",
+     732,
+     40
+    ]
+   ]
+  },
+  {
+   "start": "0x5a35f50",
+   "end": "0x5a39623",
+   "bytes": 14035,
+   "body_sha256": "9f434f9107494c07a95c2138bb33151fe487d13f7889f87916f70a34a7b06293",
+   "class": "runtime",
+   "files": [
+    "node/src/visor_time_lock.rs"
+   ],
+   "sites": [
+    [
+     "0x5a3609d",
+     "0x64b8848",
+     "node/src/visor_time_lock.rs",
+     115,
+     21
+    ],
+    [
+     "0x5a36401",
+     "0x64b8800",
+     "node/src/visor_time_lock.rs",
+     101,
+     51
+    ],
+    [
+     "0x5a36616",
+     "0x64b8830",
+     "node/src/visor_time_lock.rs",
+     108,
+     33
+    ],
+    [
+     "0x5a36a83",
+     "0x64b8890",
+     "node/src/visor_time_lock.rs",
+     130,
+     21
+    ],
+    [
+     "0x5a36d8a",
+     "0x64b8908",
+     "node/src/visor_time_lock.rs",
+     163,
+     15
+    ],
+    [
+     "0x5a37827",
+     "0x64b88a8",
+     "node/src/visor_time_lock.rs",
+     135,
+     17
+    ],
+    [
+     "0x5a37b2f",
+     "0x64b8798",
+     "node/src/visor_time_lock.rs",
+     191,
+     15
+    ],
+    [
+     "0x5a37c2c",
+     "0x64b87b0",
+     "node/src/visor_time_lock.rs",
+     207,
+     17
+    ],
+    [
+     "0x5a37f4b",
+     "0x64b8818",
+     "node/src/visor_time_lock.rs",
+     102,
+     37
+    ],
+    [
+     "0x5a387de",
+     "0x64b8860",
+     "node/src/visor_time_lock.rs",
+     122,
+     39
+    ],
+    [
+     "0x5a38910",
+     "0x64b8878",
+     "node/src/visor_time_lock.rs",
+     124,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5a39630",
+   "end": "0x5a3983c",
+   "bytes": 524,
+   "body_sha256": "586022b12004bfc96d1b9eb459d39b9d0d65f1c4f9a1374bdbabe87c71adfc3c",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a396e8",
+     "0x64b8b38",
+     "node/src/node.rs",
+     914,
+     42
+    ],
+    [
+     "0x5a397b7",
+     "0x64b8b38",
+     "node/src/node.rs",
+     914,
+     42
+    ]
+   ]
+  },
+  {
+   "start": "0x5a5d5a0",
+   "end": "0x5a5d950",
+   "bytes": 944,
+   "body_sha256": "6c875979df1c9d8fa13ebe3038048e85d1a9014b6fb6ed3f84b6ede69c0f296c",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x5a5d8a8",
+     "0x64b84d0",
+     "node/src/gossip_rpc.rs",
+     245,
+     43
+    ]
+   ]
+  },
+  {
+   "start": "0x5a5e290",
+   "end": "0x5a60a43",
+   "bytes": 10163,
+   "body_sha256": "756cc162667af4c15d359cd796c15cf85d5d609c866d1311113e8cc467754c1e",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc.rs",
+    "node/src/node_port.rs"
+   ],
+   "sites": [
+    [
+     "0x5a5e9c3",
+     "0x64b8520",
+     "node/src/gossip_rpc.rs",
+     77,
+     63
+    ],
+    [
+     "0x5a5e9e5",
+     "0x64b7ac8",
+     "node/src/node_port.rs",
+     32,
+     63
+    ],
+    [
+     "0x5a5e9f7",
+     "0x64b7ac8",
+     "node/src/node_port.rs",
+     32,
+     63
+    ],
+    [
+     "0x5a5ea09",
+     "0x64b90c8",
+     "node/src/node_port.rs",
+     45,
+     117
+    ],
+    [
+     "0x5a5ea1b",
+     "0x64b90c8",
+     "node/src/node_port.rs",
+     45,
+     117
+    ],
+    [
+     "0x5a5fe92",
+     "0x64b8550",
+     "node/src/gossip_rpc.rs",
+     89,
+     21
+    ],
+    [
+     "0x5a6029b",
+     "0x64b8538",
+     "node/src/gossip_rpc.rs",
+     107,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5a60a50",
+   "end": "0x5a61e38",
+   "bytes": 5096,
+   "body_sha256": "540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x5a61a0c",
+     "0x64b8568",
+     "node/src/gossip_rpc.rs",
+     107,
+     38
+    ],
+    [
+     "0x5a61a19",
+     "0x64b8568",
+     "node/src/gossip_rpc.rs",
+     107,
+     38
+    ],
+    [
+     "0x5a61a26",
+     "0x64b84e8",
+     "node/src/gossip_rpc.rs",
+     130,
+     80
+    ],
+    [
+     "0x5a61a38",
+     "0x64b84e8",
+     "node/src/gossip_rpc.rs",
+     130,
+     80
+    ]
+   ]
+  },
+  {
+   "start": "0x5a61e40",
+   "end": "0x5a6221b",
+   "bytes": 987,
+   "body_sha256": "c7e99c1ab29fb346664830097d9934a9db013ff7cc84e012fdc1340f67ff0ce6",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x5a61e76",
+     "0x64b85a0",
+     "node/src/gossip_rpc.rs",
+     62,
+     54
+    ]
+   ]
+  },
+  {
+   "start": "0x5a628d0",
+   "end": "0x5a630f2",
+   "bytes": 2082,
+   "body_sha256": "7ee3fff5e3a94a4e82d5d2da9234ad2592ed6435c73cbd0b2d56450eec6d5b90",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs",
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6291e",
+     "0x64aaee0",
+     "node/src/gossip_config.rs",
+     103,
+     32
+    ],
+    [
+     "0x5a629be",
+     "0x64b85d0",
+     "node/src/connections.rs",
+     451,
+     30
+    ],
+    [
+     "0x5a62a11",
+     "0x64b85e8",
+     "node/src/connections.rs",
+     454,
+     58
+    ],
+    [
+     "0x5a62a62",
+     "0x64b8600",
+     "node/src/connections.rs",
+     462,
+     26
+    ],
+    [
+     "0x5a62aa8",
+     "0x64b8618",
+     "node/src/connections.rs",
+     463,
+     54
+    ],
+    [
+     "0x5a62bff",
+     "0x64b8630",
+     "node/src/connections.rs",
+     500,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5a63100",
+   "end": "0x5a6434f",
+   "bytes": 4687,
+   "body_sha256": "cf9526f3f0b966510f28cdd350dc381f2710f764ff2bc48ac46ea74fa2cff84e",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x5a631e8",
+     "0x64b8648",
+     "node/src/connections.rs",
+     164,
+     52
+    ],
+    [
+     "0x5a632a4",
+     "0x64b8660",
+     "node/src/connections.rs",
+     167,
+     58
+    ]
+   ]
+  },
+  {
+   "start": "0x5a64350",
+   "end": "0x5a645dd",
+   "bytes": 653,
+   "body_sha256": "e8639c8d10721a151b0ef2e91773b6daa4942a964b7f9055c631cf3885658406",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6446a",
+     "0x64b8678",
+     "node/src/connections.rs",
+     571,
+     5
+    ]
+   ]
+  },
+  {
+   "start": "0x5a645e0",
+   "end": "0x5a64a92",
+   "bytes": 1202,
+   "body_sha256": "f38b0ad50c114fdfb01558c7469c08e30d15df63ec38574965c98f0f488cec69",
+   "class": "runtime",
+   "files": [
+    "node/src/connections.rs"
+   ],
+   "sites": [
+    [
+     "0x5a64902",
+     "0x64b8690",
+     "node/src/connections.rs",
+     571,
+     18
+    ],
+    [
+     "0x5a6490f",
+     "0x64b8690",
+     "node/src/connections.rs",
+     571,
+     18
+    ]
+   ]
+  },
+  {
+   "start": "0x5a64aa0",
+   "end": "0x5a69c05",
+   "bytes": 20837,
+   "body_sha256": "7ef4223a0df3ad1e2489d38b717dfc79df37e94c6f92b32d5c651445fb257d6c",
+   "class": "runtime",
+   "files": [
+    "node/src/abci_stream.rs",
+    "node/src/evm_kvs.rs",
+    "node/src/gossip_config.rs"
+   ],
+   "sites": [
+    [
+     "0x5a65231",
+     "0x64b8c90",
+     "node/src/evm_kvs.rs",
+     117,
+     9
+    ],
+    [
+     "0x5a65658",
+     "0x64b86a8",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x5a65665",
+     "0x64b86a8",
+     "node/src/gossip_config.rs",
+     285,
+     35
+    ],
+    [
+     "0x5a65689",
+     "0x64b8720",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x5a656b2",
+     "0x64b8720",
+     "node/src/gossip_config.rs",
+     326,
+     35
+    ],
+    [
+     "0x5a656c4",
+     "0x64b85b8",
+     "node/src/abci_stream.rs",
+     53,
+     38
+    ],
+    [
+     "0x5a656d6",
+     "0x64b85b8",
+     "node/src/abci_stream.rs",
+     53,
+     38
+    ],
+    [
+     "0x5a656ed",
+     "0x64b8750",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x5a65716",
+     "0x64b8750",
+     "node/src/gossip_config.rs",
+     370,
+     59
+    ],
+    [
+     "0x5a6578d",
+     "0x64b8ca8",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x5a657a4",
+     "0x64b8ca8",
+     "node/src/evm_kvs.rs",
+     114,
+     17
+    ],
+    [
+     "0x5a657b6",
+     "0x64b8cc0",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x5a657c8",
+     "0x64b8cc0",
+     "node/src/evm_kvs.rs",
+     133,
+     17
+    ],
+    [
+     "0x5a657da",
+     "0x64b8c78",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x5a657ec",
+     "0x64b8c78",
+     "node/src/evm_kvs.rs",
+     170,
+     88
+    ],
+    [
+     "0x5a6611a",
+     "0x64b8768",
+     "node/src/gossip_config.rs",
+     419,
+     9
+    ],
+    [
+     "0x5a67efa",
+     "0x64b8738",
+     "node/src/gossip_config.rs",
+     387,
+     27
+    ],
+    [
+     "0x5a69980",
+     "0x64b8cd8",
+     "node/src/evm_kvs.rs",
+     154,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5a69c10",
+   "end": "0x5a69e57",
+   "bytes": 583,
+   "body_sha256": "c421c1650f4183da8747d98d7f33957a6ff102b6b26c9aaab6aa6e07446872e9",
+   "class": "runtime",
+   "files": [
+    "node/src/visor_time_lock.rs"
+   ],
+   "sites": [
+    [
+     "0x5a69da3",
+     "0x64b8780",
+     "node/src/visor_time_lock.rs",
+     146,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5a69e60",
+   "end": "0x5a6a635",
+   "bytes": 2005,
+   "body_sha256": "b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d",
+   "class": "runtime",
+   "files": [
+    "node/src/visor_time_lock.rs"
+   ],
+   "sites": [
+    [
+     "0x5a69eca",
+     "0x64b88f0",
+     "node/src/visor_time_lock.rs",
+     46,
+     53
+    ],
+    [
+     "0x5a6a166",
+     "0x64b88c0",
+     "node/src/visor_time_lock.rs",
+     73,
+     9
+    ],
+    [
+     "0x5a6a1ea",
+     "0x64b87c8",
+     "node/src/visor_time_lock.rs",
+     215,
+     8
+    ],
+    [
+     "0x5a6a3cb",
+     "0x64b88d8",
+     "node/src/visor_time_lock.rs",
+     78,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6a640",
+   "end": "0x5a6bfaa",
+   "bytes": 6506,
+   "body_sha256": "24b644822cfac0aad7bea4dfb9f819f70101780c0e9bd563122908f6e13d894a",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_rpc_client.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6ae36",
+     "0x64b8980",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ],
+    [
+     "0x5a6ae43",
+     "0x64b8980",
+     "node/src/gossip_rpc_client.rs",
+     73,
+     96
+    ],
+    [
+     "0x5a6ae74",
+     "0x64b8998",
+     "node/src/gossip_rpc_client.rs",
+     75,
+     13
+    ],
+    [
+     "0x5a6ae86",
+     "0x64b8998",
+     "node/src/gossip_rpc_client.rs",
+     75,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6bfb0",
+   "end": "0x5a6c8ec",
+   "bytes": 2364,
+   "body_sha256": "023e1a2c64449434aaf19da227a9edb4c2c054e86804e096af4dc9bdec2ecf57",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6c1ea",
+     "0x64b89d0",
+     "node/src/node.rs",
+     608,
+     9
+    ],
+    [
+     "0x5a6c353",
+     "0x64b89e8",
+     "node/src/node.rs",
+     623,
+     40
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6cfb0",
+   "end": "0x5a6d1f1",
+   "bytes": 577,
+   "body_sha256": "b91fdbccf8efcdf26c09f4903a63c1a094e709d26d98320cde30d4bd170fe55b",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6d025",
+     "0x64b8a98",
+     "node/src/node.rs",
+     950,
+     51
+    ],
+    [
+     "0x5a6d137",
+     "0x64b8ab0",
+     "node/src/node.rs",
+     962,
+     37
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6d200",
+   "end": "0x5a6d385",
+   "bytes": 389,
+   "body_sha256": "57cf1fbc9ee35c0157bc42a2bb659049cd96d5f7dc1631592457087194495209",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6d223",
+     "0x64b8ae8",
+     "node/src/node.rs",
+     964,
+     46
+    ],
+    [
+     "0x5a6d2f5",
+     "0x64b8b00",
+     "node/src/node.rs",
+     966,
+     30
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6d760",
+   "end": "0x5a6db2a",
+   "bytes": 970,
+   "body_sha256": "063347d2884183bee4e270a999fad472070b3758aee88724b143de10d7e15997",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6d7ef",
+     "0x64b8b50",
+     "node/src/node.rs",
+     1012,
+     9
+    ],
+    [
+     "0x5a6da79",
+     "0x64b8b68",
+     "node/src/node.rs",
+     1013,
+     14
+    ]
+   ]
+  },
+  {
+   "start": "0x5a6e1e0",
+   "end": "0x5a70656",
+   "bytes": 9334,
+   "body_sha256": "6607dd0ca52fd0a9423ab9d85cd2d0fd98b7cce3dcfdce534dc547bd1263ac87",
+   "class": "runtime",
+   "files": [
+    "node/src/abci_latency_sampler.rs",
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a6e8f1",
+     "0x64a3648",
+     "node/src/abci_latency_sampler.rs",
+     60,
+     41
+    ],
+    [
+     "0x5a6ea06",
+     "0x64b8be0",
+     "node/src/node.rs",
+     410,
+     80
+    ],
+    [
+     "0x5a6eacf",
+     "0x64b8bf8",
+     "node/src/node.rs",
+     425,
+     14
+    ],
+    [
+     "0x5a6edb7",
+     "0x64b8c10",
+     "node/src/node.rs",
+     434,
+     45
+    ],
+    [
+     "0x5a700f8",
+     "0x64b8bc8",
+     "node/src/node.rs",
+     367,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5a70660",
+   "end": "0x5a70c12",
+   "bytes": 1458,
+   "body_sha256": "30b3d45cbdedd96aac2f2fe0ad850b10f3a01aa15efd72758c34dab3b85c624b",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a70719",
+     "0x64b8c28",
+     "node/src/node.rs",
+     863,
+     26
+    ],
+    [
+     "0x5a70b20",
+     "0x64b8bb0",
+     "node/src/node.rs",
+     902,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5a71040",
+   "end": "0x5a7172a",
+   "bytes": 1770,
+   "body_sha256": "45944fd48c4be9274b0e6670e76a1727305dd05c6fd37a5309880b91357b2e62",
+   "class": "runtime",
+   "files": [
+    "node/src/channel.rs"
+   ],
+   "sites": [
+    [
+     "0x5a710d1",
+     "0x64b8c60",
+     "node/src/channel.rs",
+     16,
+     9
+    ],
+    [
+     "0x5a710de",
+     "0x64b8c60",
+     "node/src/channel.rs",
+     16,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5a71e20",
+   "end": "0x5a71ed9",
+   "bytes": 185,
+   "body_sha256": "471452c267ec5af9467426df462fe20158e3148277851a788dcf03522e64a77a",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/heartbeat_tracker.rs"
+   ],
+   "sites": [
+    [
+     "0x5a71e3d",
+     "0x64b8cf0",
+     "node/src/consensus/heartbeat_tracker.rs",
+     208,
+     39
+    ]
+   ]
+  },
+  {
+   "start": "0x5a71ee0",
+   "end": "0x5a722ec",
+   "bytes": 1036,
+   "body_sha256": "655e2da79ae35712aeda26367d1f53677fef82b8317f06f53b5700f8cfbc4d02",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/heartbeat_tracker.rs"
+   ],
+   "sites": [
+    [
+     "0x5a720fe",
+     "0x64b8d08",
+     "node/src/consensus/heartbeat_tracker.rs",
+     59,
+     39
+    ]
+   ]
+  },
+  {
+   "start": "0x5a77000",
+   "end": "0x5a7734b",
+   "bytes": 843,
+   "body_sha256": "e4dc2b37355ea1eb95ab183d65f4acd70de8a31ef996a4d80cb6f3cc206ab139",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a771d5",
+     "0x64b8db0",
+     "node/src/consensus/server.rs",
+     690,
+     5
+    ]
+   ]
+  },
+  {
+   "start": "0x5a77350",
+   "end": "0x5a7903b",
+   "bytes": 7403,
+   "body_sha256": "a892ce7f0c375b40280cd97648386b6bbe680cf71cae2f4e78a793ecaf7ed281",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a789ed",
+     "0x64b8de0",
+     "node/src/consensus/server.rs",
+     690,
+     18
+    ],
+    [
+     "0x5a789fa",
+     "0x64b8de0",
+     "node/src/consensus/server.rs",
+     690,
+     18
+    ],
+    [
+     "0x5a78a07",
+     "0x64b8dc8",
+     "node/src/consensus/server.rs",
+     653,
+     26
+    ],
+    [
+     "0x5a78a19",
+     "0x64b8dc8",
+     "node/src/consensus/server.rs",
+     653,
+     26
+    ]
+   ]
+  },
+  {
+   "start": "0x5a794a0",
+   "end": "0x5a79722",
+   "bytes": 642,
+   "body_sha256": "b3c861eedeea89eeebd31d7c56ba2af07abe7214e2f48816fb31e165b00d7ad2",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a794bf",
+     "0x64b8e38",
+     "node/src/consensus/server.rs",
+     732,
+     58
+    ],
+    [
+     "0x5a79574",
+     "0x64b8e50",
+     "node/src/consensus/server.rs",
+     737,
+     26
+    ]
+   ]
+  },
+  {
+   "start": "0x5a79730",
+   "end": "0x5a7b155",
+   "bytes": 6693,
+   "body_sha256": "aae3a54b346b8e4dea39a0e991cfd7576a75c7798fb07311c9d3cd04acd50805",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs",
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a799eb",
+     "0x64b8d38",
+     "node/src/consensus/rpc.rs",
+     218,
+     31
+    ],
+    [
+     "0x5a7a1a0",
+     "0x64b8d68",
+     "node/src/consensus/rpc.rs",
+     230,
+     27
+    ],
+    [
+     "0x5a7ac45",
+     "0x64b8e98",
+     "node/src/consensus/server.rs",
+     481,
+     22
+    ],
+    [
+     "0x5a7ac52",
+     "0x64b8e98",
+     "node/src/consensus/server.rs",
+     481,
+     22
+    ],
+    [
+     "0x5a7ac5f",
+     "0x64b8d50",
+     "node/src/consensus/rpc.rs",
+     197,
+     93
+    ],
+    [
+     "0x5a7ac71",
+     "0x64b8d50",
+     "node/src/consensus/rpc.rs",
+     197,
+     93
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7b2c0",
+   "end": "0x5a7c4cc",
+   "bytes": 4620,
+   "body_sha256": "df737005eaaa3102a8d3785fd779cfec3b351295deebdf3b7429e7cf51a2a014",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7b360",
+     "0x64b8ed0",
+     "node/src/consensus/server.rs",
+     142,
+     57
+    ],
+    [
+     "0x5a7b36d",
+     "0x64b8ed0",
+     "node/src/consensus/server.rs",
+     142,
+     57
+    ],
+    [
+     "0x5a7baed",
+     "0x64b8e68",
+     "node/src/consensus/server.rs",
+     405,
+     41
+    ],
+    [
+     "0x5a7bfc5",
+     "0x64b8e80",
+     "node/src/consensus/server.rs",
+     481,
+     9
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7c4d0",
+   "end": "0x5a7c7cd",
+   "bytes": 765,
+   "body_sha256": "8c8950c0d5b0557f4b7792c8671103a840621b0f4d3f3176520dadeef0162a71",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7c61f",
+     "0x64b8ee8",
+     "node/src/consensus/server.rs",
+     459,
+     35
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7d380",
+   "end": "0x5a7dcdb",
+   "bytes": 2395,
+   "body_sha256": "4887f46b2f8782b1e05bc73738c2ad4ca04f23409abf8151eef16689306abd66",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7d41d",
+     "0x64b8f40",
+     "node/src/consensus/server.rs",
+     167,
+     55
+    ],
+    [
+     "0x5a7d42a",
+     "0x64b8f40",
+     "node/src/consensus/server.rs",
+     167,
+     55
+    ],
+    [
+     "0x5a7d7ad",
+     "0x64b8f58",
+     "node/src/consensus/server.rs",
+     172,
+     36
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7dce0",
+   "end": "0x5a7e357",
+   "bytes": 1655,
+   "body_sha256": "83d1b3f0a41b861b33d2a663042e1410b9cd71ef9edf7f6b346a8a037dd5faa0",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7dd6a",
+     "0x64b8f70",
+     "node/src/consensus/server.rs",
+     193,
+     58
+    ],
+    [
+     "0x5a7dd77",
+     "0x64b8f70",
+     "node/src/consensus/server.rs",
+     193,
+     58
+    ],
+    [
+     "0x5a7e051",
+     "0x64b8f88",
+     "node/src/consensus/server.rs",
+     200,
+     34
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7e540",
+   "end": "0x5a7f395",
+   "bytes": 3669,
+   "body_sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/network.rs",
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7e57c",
+     "0x64b8fc0",
+     "node/src/consensus/server.rs",
+     318,
+     52
+    ],
+    [
+     "0x5a7e857",
+     "0x64b8fd8",
+     "node/src/consensus/server.rs",
+     322,
+     38
+    ],
+    [
+     "0x5a7e8b6",
+     "0x64b8ff0",
+     "node/src/consensus/server.rs",
+     324,
+     67
+    ],
+    [
+     "0x5a7eb7d",
+     "0x64b9038",
+     "node/src/consensus/server.rs",
+     340,
+     38
+    ],
+    [
+     "0x5a7ee19",
+     "0x64b0ca8",
+     "node/src/consensus/network.rs",
+     191,
+     17
+    ],
+    [
+     "0x5a7f1d3",
+     "0x64b9008",
+     "node/src/consensus/server.rs",
+     367,
+     38
+    ],
+    [
+     "0x5a7f1fb",
+     "0x64b9020",
+     "node/src/consensus/server.rs",
+     376,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7f3a0",
+   "end": "0x5a7f6e8",
+   "bytes": 840,
+   "body_sha256": "768ad2c00b18cbc4ebfe7a4f45ae66e5d862bfaf3ff9a88a634624fb2d770156",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/server.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7f5f5",
+     "0x64b9050",
+     "node/src/consensus/server.rs",
+     472,
+     31
+    ]
+   ]
+  },
+  {
+   "start": "0x5a7f6f0",
+   "end": "0x5a8024b",
+   "bytes": 2907,
+   "body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/network.rs"
+   ],
+   "sites": [
+    [
+     "0x5a7f805",
+     "0x64b9068",
+     "node/src/consensus/network.rs",
+     242,
+     3
+    ],
+    [
+     "0x5a7f812",
+     "0x64b9068",
+     "node/src/consensus/network.rs",
+     242,
+     3
+    ]
+   ]
+  },
+  {
+   "start": "0x5a806f0",
+   "end": "0x5a81584",
+   "bytes": 3732,
+   "body_sha256": "381cad9f237a284663beb7f06290fd543c5877d1a91730c31a64b91a48a0d97c",
+   "class": "runtime",
+   "files": [
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x5a8080b",
+     "0x64b9110",
+     "node/src/nv_stream.rs",
+     487,
+     18
+    ],
+    [
+     "0x5a80818",
+     "0x64b9110",
+     "node/src/nv_stream.rs",
+     487,
+     18
+    ],
+    [
+     "0x5a80825",
+     "0x64b9128",
+     "node/src/nv_stream.rs",
+     500,
+     21
+    ],
+    [
+     "0x5a80837",
+     "0x64b9128",
+     "node/src/nv_stream.rs",
+     500,
+     21
+    ]
+   ]
+  },
+  {
+   "start": "0x5a81650",
+   "end": "0x5a81ec8",
+   "bytes": 2168,
+   "body_sha256": "469c04e09bb3b3dda000707457092910caf225bf8e0365c2d21a5c1953b64214",
+   "class": "runtime",
+   "files": [
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x5a8172f",
+     "0x64b9158",
+     "node/src/nv_stream.rs",
+     338,
+     13
+    ],
+    [
+     "0x5a817a8",
+     "0x64b9140",
+     "node/src/nv_stream.rs",
+     342,
+     27
+    ],
+    [
+     "0x5a81b8e",
+     "0x64b9170",
+     "node/src/nv_stream.rs",
+     357,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5a820d0",
+   "end": "0x5a82666",
+   "bytes": 1430,
+   "body_sha256": "7fe69da950d181a63cdac96da8ae5f71a55c3504ac2ce155b4a239e28ef04387",
+   "class": "runtime",
+   "files": [
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x5a8214e",
+     "0x64b91c8",
+     "node/src/nv_stream.rs",
+     183,
+     93
+    ],
+    [
+     "0x5a8215b",
+     "0x64b91c8",
+     "node/src/nv_stream.rs",
+     183,
+     93
+    ]
+   ]
+  },
+  {
+   "start": "0x5a82670",
+   "end": "0x5a89535",
+   "bytes": 28357,
+   "body_sha256": "993bd9a168f2e37e4cdc80092c5ea5e68a3bc0225098621c57e89fccb7bf57fc",
+   "class": "runtime",
+   "files": [
+    "node/src/gossip_config.rs",
+    "node/src/gossip_rpc_client.rs",
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x5a82a89",
+     "0x64b91e0",
+     "node/src/nv_stream.rs",
+     189,
+     93
+    ],
+    [
+     "0x5a82a96",
+     "0x64b91e0",
+     "node/src/nv_stream.rs",
+     189,
+     93
+    ],
+    [
+     "0x5a82ab5",
+     "0x64b90e0",
+     "node/src/nv_stream.rs",
+     474,
+     34
+    ],
+    [
+     "0x5a82acc",
+     "0x64b86f0",
+     "node/src/gossip_config.rs",
+     158,
+     30
+    ],
+    [
+     "0x5a82af0",
+     "0x64b90e0",
+     "node/src/nv_stream.rs",
+     474,
+     34
+    ],
+    [
+     "0x5a82b07",
+     "0x64b86f0",
+     "node/src/gossip_config.rs",
+     158,
+     30
+    ],
+    [
+     "0x5a82b19",
+     "0x64b9288",
+     "node/src/nv_stream.rs",
+     277,
+     21
+    ],
+    [
+     "0x5a82b2b",
+     "0x64b9288",
+     "node/src/nv_stream.rs",
+     277,
+     21
+    ],
+    [
+     "0x5a82b6b",
+     "0x64b86c0",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x5a82b7d",
+     "0x64b86c0",
+     "node/src/gossip_config.rs",
+     188,
+     41
+    ],
+    [
+     "0x5a82b94",
+     "0x64b9300",
+     "node/src/nv_stream.rs",
+     404,
+     21
+    ],
+    [
+     "0x5a82bab",
+     "0x64b9300",
+     "node/src/nv_stream.rs",
+     404,
+     21
+    ],
+    [
+     "0x5a82bbd",
+     "0x64b8968",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x5a82be1",
+     "0x64b8968",
+     "node/src/gossip_rpc_client.rs",
+     19,
+     60
+    ],
+    [
+     "0x5a83b05",
+     "0x64b8950",
+     "node/src/gossip_rpc_client.rs",
+     67,
+     17
+    ],
+    [
+     "0x5a846bf",
+     "0x64b8920",
+     "node/src/gossip_rpc_client.rs",
+     51,
+     13
+    ],
+    [
+     "0x5a846d9",
+     "0x64b9258",
+     "node/src/nv_stream.rs",
+     240,
+     96
+    ],
+    [
+     "0x5a846eb",
+     "0x64b9258",
+     "node/src/nv_stream.rs",
+     240,
+     96
+    ],
+    [
+     "0x5a846fd",
+     "0x64b8938",
+     "node/src/gossip_rpc_client.rs",
+     43,
+     47
+    ],
+    [
+     "0x5a8470f",
+     "0x64b8938",
+     "node/src/gossip_rpc_client.rs",
+     43,
+     47
+    ],
+    [
+     "0x5a84adf",
+     "0x64aaee0",
+     "node/src/gossip_config.rs",
+     103,
+     32
+    ],
+    [
+     "0x5a85cce",
+     "0x64b86d8",
+     "node/src/gossip_config.rs",
+     228,
+     21
+    ],
+    [
+     "0x5a8619f",
+     "0x64b91f8",
+     "node/src/nv_stream.rs",
+     199,
+     44
+    ],
+    [
+     "0x5a862b3",
+     "0x64b90f8",
+     "node/src/nv_stream.rs",
+     487,
+     5
+    ],
+    [
+     "0x5a8772f",
+     "0x64b9270",
+     "node/src/nv_stream.rs",
+     282,
+     13
+    ],
+    [
+     "0x5a879cb",
+     "0x64b9228",
+     "node/src/nv_stream.rs",
+     254,
+     37
+    ],
+    [
+     "0x5a88965",
+     "0x64b9240",
+     "node/src/nv_stream.rs",
+     225,
+     47
+    ],
+    [
+     "0x5a88b06",
+     "0x64b9210",
+     "node/src/nv_stream.rs",
+     237,
+     37
+    ],
+    [
+     "0x5a88d23",
+     "0x64b92e8",
+     "node/src/nv_stream.rs",
+     412,
+     17
+    ],
+    [
+     "0x5a88d63",
+     "0x64b8708",
+     "node/src/gossip_config.rs",
+     177,
+     17
+    ]
+   ]
+  },
+  {
+   "start": "0x5a897e0",
+   "end": "0x5a8a1cc",
+   "bytes": 2540,
+   "body_sha256": "99646f05de23478a72a44701b2bf5ea62dc5176cff29626205b74fc2fc250f67",
+   "class": "runtime",
+   "files": [
+    "node/src/nv_stream.rs"
+   ],
+   "sites": [
+    [
+     "0x5a89a11",
+     "0x64b92d0",
+     "node/src/nv_stream.rs",
+     305,
+     21
+    ],
+    [
+     "0x5a89a1e",
+     "0x64b92d0",
+     "node/src/nv_stream.rs",
+     305,
+     21
+    ],
+    [
+     "0x5a89a2b",
+     "0x64b92a0",
+     "node/src/nv_stream.rs",
+     371,
+     106
+    ],
+    [
+     "0x5a89a3a",
+     "0x64b92a0",
+     "node/src/nv_stream.rs",
+     371,
+     106
+    ],
+    [
+     "0x5a89d40",
+     "0x64b92b8",
+     "node/src/nv_stream.rs",
+     386,
+     25
+    ]
+   ]
+  },
+  {
+   "start": "0x5a8b130",
+   "end": "0x5a8b3d9",
+   "bytes": 681,
+   "body_sha256": "f0c3a53f9ede74215f7d342f227c75a1c4edb924142e1061fb6b5846178c2fb7",
+   "class": "runtime",
+   "files": [
+    "node/src/node.rs"
+   ],
+   "sites": [
+    [
+     "0x5a8b1e1",
+     "0x64b9468",
+     "node/src/node.rs",
+     488,
+     48
+    ]
+   ]
+  },
+  {
+   "start": "0x5b298d0",
+   "end": "0x5b2a121",
+   "bytes": 2129,
+   "body_sha256": "7e6c3dd06f3d404eabe8db3e91c5cba649c56e4bd4bcee52b35435704dba1d3a",
+   "class": "runtime",
+   "files": [
+    "node/src/group_and_seq_sampler.rs"
+   ],
+   "sites": [
+    [
+     "0x5b299d7",
+     "0x64bca88",
+     "node/src/group_and_seq_sampler.rs",
+     169,
+     10
+    ]
+   ]
+  },
+  {
+   "start": "0x5b2a130",
+   "end": "0x5b2aa61",
+   "bytes": 2353,
+   "body_sha256": "c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6",
+   "class": "runtime",
+   "files": [
+    "node/src/group_and_seq_sampler.rs"
+   ],
+   "sites": [
+    [
+     "0x5b2a237",
+     "0x64bca88",
+     "node/src/group_and_seq_sampler.rs",
+     169,
+     10
+    ]
+   ]
+  },
+  {
+   "start": "0x5b2b150",
+   "end": "0x5b2b45b",
+   "bytes": 779,
+   "body_sha256": "247751c0f90f35006e880eb6c51cbdfe4a7c13a06e8459e0c9545cf7505acd7f",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/node_ips.rs"
+   ],
+   "sites": [
+    [
+     "0x5b2b2b7",
+     "0x64bcaa0",
+     "node/src/consensus/node_ips.rs",
+     79,
+     30
+    ],
+    [
+     "0x5b2b33d",
+     "0x64bcab8",
+     "node/src/consensus/node_ips.rs",
+     77,
+     13
+    ]
+   ]
+  },
+  {
+   "start": "0x5b7bc60",
+   "end": "0x5b7c3de",
+   "bytes": 1918,
+   "body_sha256": "41cc56671533c18b6cf8087f67075677ba1348d8e09f983d0b39d0f29e45c99d",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/node_ips.rs"
+   ],
+   "sites": [
+    [
+     "0x5b7bdd6",
+     "0x64bcad0",
+     "node/src/consensus/node_ips.rs",
+     58,
+     52
+    ],
+    [
+     "0x5b7bfe4",
+     "0x64bcad0",
+     "node/src/consensus/node_ips.rs",
+     58,
+     52
+    ],
+    [
+     "0x5b7c183",
+     "0x64bcad0",
+     "node/src/consensus/node_ips.rs",
+     58,
+     52
+    ]
+   ]
+  },
+  {
+   "start": "0x5b9cab0",
+   "end": "0x5b9cce7",
+   "bytes": 567,
+   "body_sha256": "5b1606f562f6fadf992cabd298b215380d4b697fa9d43c67710bae4cb77a92ba",
+   "class": "consensus",
+   "files": [
+    "node/src/consensus/rpc.rs"
+   ],
+   "sites": [
+    [
+     "0x5b9cb1b",
+     "0x64ab058",
+     "node/src/consensus/rpc.rs",
+     139,
+     51
+    ],
+    [
+     "0x5b9cbe9",
+     "0x64ab058",
+     "node/src/consensus/rpc.rs",
+     139,
+     51
+    ]
+   ]
+  }
+ ],
+ "limits": "Lower bound only: FDEs of node crate code with no panic/track_caller site, and node code fully inlined without a Location reference, are not found. A referencing FDE may be a caller in another crate that inlined node code; FDE extents are unwind ranges, not validated function boundaries. No byte identity is claimed by this census.",
+ "matched_window_overlap": {
+  "matched_windows": 40,
+  "inside_anchored_runtime_fdes": 0
+ }
+}
