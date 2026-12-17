@@ -8,7 +8,7 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 
 ## Result
 
-126 complete functions, 501,015 bytes, 469,023 raw-equal, from 36 compiled bodies.
+139 complete functions, 557,475 bytes, 520,578 raw-equal, from 43 compiled bodies.
 
 | Component | Record | Functions | Bytes |
 |---|---|---:|---:|
@@ -16,18 +16,18 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 | action-wire | ModifyAction | 4 of 5 | 18,566 |
 | evm | ReadPrecompileInput | 2 of 2 | 6,594 |
 | evm | ReadPrecompileResult | 2 of 2 | 5,730 |
-| orderbook | BookOrder | 14 of 16 | 79,188 |
+| orderbook | BookOrder | 16 of 16 | 96,284 |
 | orderbook | OrderCore | 12 of 16 | 64,452 |
-| orderbook | WaitingTwap | 14 of 16 | 49,862 |
-| orderbook | TrailingStopOrder | 14 of 16 | 49,774 |
-| orderbook | TriggerOrder | 14 of 16 | 42,990 |
+| orderbook | TrailingStopOrder | 16 of 16 | 57,620 |
+| orderbook | WaitingTwap | 16 of 16 | 56,556 |
+| orderbook | TriggerOrder | 16 of 16 | 49,398 |
+| orderbook | TwapSchedule | 15 of 16 | 49,119 |
 | orderbook | OrderWireSerde | 5 of 5 | 42,432 |
-| orderbook | TwapSchedule | 13 of 16 | 41,861 |
 | orderbook | TwapWireSerde | 5 of 5 | 32,117 |
-| orderbook | PerpData | 6 of 8 | 20,711 |
+| orderbook | PerpData | 7 of 8 | 23,449 |
 | orderbook | ModifyWire | 4 of 5 | 14,883 |
+| orderbook | Slab | 8 of 16 | 12,614 |
 | orderbook | TwapState | 6 of 16 | 7,104 |
-| orderbook | Slab | 6 of 16 | 4,194 |
 
 ## What the target shows
 
@@ -61,9 +61,10 @@ visitor inlined; they are attributed to the record's owner. Type names not
 found in the target, and the error type's payload, are stand-ins. The converters and
 the text parser in `wires/` only fix call shapes and are not credited.
 
-Not matched: the rest of the 210 functions, counted in `census.json`.
-`Locus` and `Exchange` are not attempted. The 0x3f..0x41 JSON copies need the
-second build profile described in RE-010. OrderCore JSON is two
+The 0x3f..0x41 JSON copies come from `build.sh second`: as in RE-010, two extra
+functions that drop `io::Error` change how the `serde_json` error-code drop is inlined.
+
+Not matched: the rest of the 210 functions, counted in `census.json`. OrderCore JSON is two
 bytes off (0x1da8, target 0x1da6).
 The JSON-RPC `Request` (0x1f1ce50) belongs to a dependency and is not in the plan;
 the draft in `state/l/src/family.rs` is 28 bytes short.
@@ -72,8 +73,8 @@ the draft in `state/l/src/family.rs` is 28 bytes short.
 
 ```sh
 p=research/work-items/RE-008-fam-a-order-decoders
-s=$("$p/build.sh" state); w=$("$p/build.sh" wires)
-python3 "$p/census.py" --verify --rebuild "$s" "$w"
+s=$("$p/build.sh" state); t=$("$p/build.sh" second); w=$("$p/build.sh" wires)
+python3 "$p/census.py" --verify --rebuild "$s" "$t" "$w"
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
 ```
 

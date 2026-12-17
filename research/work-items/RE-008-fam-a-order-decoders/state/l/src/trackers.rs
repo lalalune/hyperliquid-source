@@ -290,9 +290,9 @@ pub struct UserStates {
     pub users_with_positions: BTreeSet<User>,
     pub check_all_users_for_liquidatables: bool,
     #[serde(default)]
-    pub open_order_tracker: book::OpenOrderTracker,
-    #[serde(default)]
     pub asset_to_oi_szi: L1Map<exch::Perp, Szi>,
+    #[serde(default)]
+    pub open_order_tracker: book::OpenOrderTracker,
     #[serde(default)]
     pub ar: AbstractionReturns,
 }

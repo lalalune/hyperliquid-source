@@ -485,8 +485,21 @@ fn walk<K, V>(m: std::collections::BTreeMap<K, V>) {
 fn walk_set<K>(m: std::collections::BTreeSet<K>) {
     for key in m { std::hint::black_box(key); }
 }
+/// The second copies of the JSON readers inline the drop of a `serde_json` error code and call the drop of its
+/// `io::Error` out of line. Extra users of that drop in the reader's own codegen unit have the same effect here.
+#[cfg(feature = "second")]
+mod second {
+    type Reader = serde_json::Deserializer<serde_json::de::StrRead<'static>>;
+    pub trait KeepIoDrop { fn one<T>(&mut self, e: std::io::Error); fn two<T>(&mut self, e: [std::io::Error; 2]); }
+    impl KeepIoDrop for Reader {
+        #[inline(never)] fn one<T>(&mut self, e: std::io::Error) { std::hint::black_box(core::mem::size_of::<T>()); drop(e) }
+        #[inline(never)] fn two<T>(&mut self, e: [std::io::Error; 2]) { std::hint::black_box(core::mem::size_of::<T>()); drop(e) }
+    }
+    pub fn keep() { std::hint::black_box([<Reader as KeepIoDrop>::one::<u8> as *const (), <Reader as KeepIoDrop>::two::<u8> as *const ()]); }
+}
 #[inline(never)]
 pub fn exercise_all(b: &[u8]) {
+    #[cfg(feature = "second")] second::keep();
     #[cfg(feature = "book")] book::run(b);
     #[cfg(feature = "book")] family::run(b);
 }
