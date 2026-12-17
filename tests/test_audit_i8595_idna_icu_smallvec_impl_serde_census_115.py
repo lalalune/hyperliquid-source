@@ -206,6 +206,59 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
                 self.assertEqual(prior["source_kind"], "first-party clean-room rebuild")
         self.assertEqual(superseded, SUPERSEDED)
 
+    def test_nv_uint_requires_the_pinned_comparison_and_census_owner(self):
+        from unittest import mock
+
+        delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
+        owner, = [w for w in delta["windows"] if w["start"] == 0x4E1C600]
+        nv = self.mod.NV_PACKET
+        records = f"{nv}/records.json"
+        rebuilt = f"{nv}/rebuilt.hex"
+        pins = dict(delta["evidence_sha256"])
+        (ROOT / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp, mock.patch.object(self.mod, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            for rel in [*pins, records, rebuilt]:
+                data = (ROOT / rel).read_bytes()
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes(data)
+                pins[rel] = _sha(data)
+
+            def occupied(windows, hashes=pins):
+                registry = dict(windows=windows, evidence_sha256=hashes)
+                intervals = self.mod.load_occupied_intervals(registry)
+                return self.mod.overlaps_any(intervals, owner["start"], owner["end"])
+
+            self.assertFalse(occupied([owner]))
+            self.assertTrue(occupied([]))
+            self.assertTrue(occupied([owner, dict(owner, id="other")]))
+            self.assertTrue(occupied([owner, dict(owner, id=owner["id"] + "-copy")]))
+            for key, value in (("target", "other"), ("end", owner["end"] + 1),
+                               ("target_body_sha256", "0" * 64), ("evidence", records),
+                               ("source", dict(owner["source"], body_sha256="0" * 64))):
+                with self.subTest(key=key):
+                    self.assertTrue(occupied([dict(owner, **{key: value})]))
+            for rel in pins:
+                with self.subTest(unpinned=rel):
+                    self.assertTrue(occupied([owner], {k: v for k, v in pins.items() if k != rel}))
+            duplicate = root / "research/work-items/other/records.json"
+            duplicate.parent.mkdir()
+            duplicate.write_bytes((root / records).read_bytes())
+            self.assertTrue(occupied([owner]))
+            duplicate.unlink()
+            doc = json.loads((root / records).read_bytes())
+            archive = bytearray.fromhex((root / rebuilt).read_text())
+            archive[doc["records"][5]["source_offset"]] ^= 1
+            (root / rebuilt).write_text(archive.hex())
+            self.assertTrue(occupied([owner], {**pins, rebuilt: _sha((root / rebuilt).read_bytes())}))
+            (root / rebuilt).write_bytes((ROOT / rebuilt).read_bytes())
+            self.assertFalse(occupied([owner]))
+            doc["records"][5]["bindings"][0]["target"] = "0x0"
+            (root / records).write_text(json.dumps(doc))
+            self.assertTrue(occupied([owner]))
+            pins[records] = _sha((root / records).read_bytes())
+            self.assertTrue(occupied([owner]))
+
     def test_only_the_superseded_placement_is_exempt(self):
         from unittest import mock
 
