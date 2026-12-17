@@ -62,3 +62,23 @@ fn arm_once_and_expire_after_suspension() {
     assert_eq!(poll.deadline, (70, 0));
     assert_eq!(greeting.socket.fd, 45);
 }
+
+#[test]
+fn sender_refuses_a_nonzero_greeting_marker() {
+    let poll = Attempt::new([192, 0, 2, 12], [1, 0])
+        .first_poll(10, 0)
+        .unwrap();
+    let ready = poll.complete(
+        Socket {
+            words: [1, 3, 7],
+            fd: 45,
+        }
+        .poll(|_, _| (0, 0)),
+        |_| 0,
+    );
+    let mut greeting = poll.greeting(ready).unwrap();
+    assert_eq!(greeting.payload, [1, 0, 0]);
+    greeting.payload[2] = 1;
+    let result = greeting.sender(|| Duration::ZERO, |_, _| || task::Poll::Pending);
+    assert!(matches!(result, Err(e) if e.kind() == io::ErrorKind::InvalidInput));
+}
