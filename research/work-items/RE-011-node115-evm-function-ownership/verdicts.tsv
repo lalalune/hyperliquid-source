@@ -31,7 +31,7 @@ start	end	status	owner	claim	anchors	note
 0x183e710	0x183eecf	evm	evm	intrinsic	ty:struct EvmArchiveBlock with 5 elements	
 0x1841970	0x1841c50	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x1844c50	0x1845513	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
-0x184d5c0	0x184db5e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x184d5c0	0x184db5e	other	exchange	inferred	caller:0x1921060	sequence visitor registered by exchange as AbstractionCounters; its decoder 0x1921060 has two byte-identical copies 0x333eef0 and 0x4b813b0
 0x184df80	0x184e17b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x18726e0	0x187280d	evm	evm	intrinsic	ty:struct variant ReadPrecompileResult::Ok with 2 elements	
 0x18d0d90	0x18d4f3b	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
@@ -95,14 +95,14 @@ start	end	status	owner	claim	anchors	note
 0x2fc0e20	0x2fc1cfc	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
 0x2fc83f0	0x2fc86d0	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x2fcb690	0x2fcbf53	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
-0x2fd3df0	0x2fd438e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x2fd3df0	0x2fd438e	other	exchange	inferred	caller:0x333eef0	sequence visitor registered by exchange as AbstractionCounters; copy of 0x184d5c0 under the decoder copy 0x333eef0
 0x2fd4940	0x2fd4b3b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x311c3b0	0x311f05f	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
 0x3197450	0x3198989	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
 0x335d760	0x335e987	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
 0x33b8530	0x33bc7a7	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
 0x366c3a0	0x366c501	other	risk	intrinsic	str:OracleKindMap	
-0x389a4c0	0x389a832	open	-	unknown	loc:z_vendor/serde/src/private/de.rs	buffered content sequence visitor; element type not named
+0x389a4c0	0x389a832	dependency	serde	inferred	loc:z_vendor/serde/src/private/de.rs | caller:0x396a450	buffered content sequence visitor; only caller is a serde ContentDeserializer instance
 0x38a1870	0x38a1aad	evm	evm	intrinsic	str:TransactionSignedWire	signed wire transaction reader
 0x38bee80	0x38bf114	evm	evm	inferred	sole:0x38bf120	CoreWriter action head check
 0x38bf120	0x38c044c	evm	evm	intrinsic	str:RawAction(address,bytes)	CoreWriter action parser
@@ -216,7 +216,7 @@ start	end	status	owner	claim	anchors	note
 0x48195f0	0x4819943	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x481cbd0	0x481d50d	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
 0x4820aa0	0x4820c0c	open	-	unknown		map visitor reached from the Clearinghouse decoder; no type named
-0x4824bc0	0x4825006	open	-	unknown		sequence visitor; the calling decoder names no type
+0x4824bc0	0x4825006	other	exchange	inferred	caller:0x4b813b0	sequence visitor under 0x4b813b0, the third byte-identical copy (instructions outside rip-relative and branch operands) of decoder 0x1921060; differs in size from 0x184d5c0
 0x48255c0	0x48257bb	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x4a038d0	0x4a04af7	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
 0x4a81810	0x4a844bf	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	

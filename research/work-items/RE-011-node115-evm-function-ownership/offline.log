@@ -1,22 +1,25 @@
 $ python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
-rows 271 anchors 332 failed 0
-dependency/inferred      13 functions    27563 bytes
+rows 271 anchors 336 failed 0
+dependency/inferred      14 functions    28445 bytes
 dependency/intrinsic      8 functions     9479 bytes
 evm/inferred             44 functions    88441 bytes
 evm/intrinsic           159 functions   540616 bytes
-open/unknown             20 functions    16452 bytes
-other/inferred            6 functions     8884 bytes
+open/unknown             16 functions    11600 bytes
+other/inferred            9 functions    12854 bytes
 other/intrinsic          21 functions    31720 bytes
 census: functions naming an evm type or source file 158 neither listed nor compared []
-registry: first-party evm windows 353 bytes 634259
-registry: rows already compared 73
+registry: first-party evm windows 388 bytes 660851
+registry: rows already compared 96
    0x17fe3e0 evm -> evm 
    0x1828400 evm -> evm 
    0x18350f0 orderbook -> foundation 
    0x1835280 orderbook -> foundation 
+   0x1835520 dex-registry -> exchange 
+   0x1835af0 - -> exchange 
    0x1839130 evm -> evm 
    0x183af40 evm -> evm 
    0x1841970 evm -> evm 
+   0x184d5c0 exchange -> exchange 
    0x184df80 evm -> evm 
    0x18726e0 evm -> evm 
    0x1968f20 evm -> storage 
@@ -33,6 +36,7 @@ registry: rows already compared 73
    0x22dc0f0 evm -> evm 
    0x22dc350 evm -> evm 
    0x22eb9a0 evm -> evm 
+   0x22f2c20 evm -> evm 
    0x2f82500 evm -> evm 
    0x2f83e10 evm -> evm 
    0x2f86900 evm -> evm 
@@ -40,46 +44,65 @@ registry: rows already compared 73
    0x2f8df80 evm -> evm 
    0x2fbb320 orderbook -> foundation 
    0x2fbb4b0 orderbook -> foundation 
+   0x2fbb750 dex-registry -> exchange 
+   0x2fbbd20 - -> exchange 
    0x2fc0cd0 evm -> evm 
    0x2fc83f0 evm -> evm 
+   0x2fd3df0 exchange -> exchange 
    0x2fd4940 evm -> evm 
    0x311c3b0 evm -> evm 
    0x366c3a0 risk -> abci 
-   0x389a4c0 - -> foundation vendored-crates
-   0x38d3880 evm -> evm 
-   0x38d3990 evm -> evm 
-   0x38d3eb0 evm -> evm 
-   0x38d47b0 evm -> evm 
-   0x38d4f10 evm -> evm 
-   0x38d5490 evm -> evm 
-   0x38d5860 evm -> evm 
-   0x38d5f60 evm -> evm 
-   0x38d6550 evm -> evm 
-   0x38d6b30 evm -> evm 
-   0x38d6ed0 evm -> evm 
-   0x38d7280 evm -> evm 
-   0x38d7830 evm -> evm 
-   0x38d7ba0 evm -> evm 
-   0x4038740 evm -> foundation 
-   0x4210800 evm -> abci 
+   0x389a4c0 serde -> foundation vendored-crates
+   0x38d3880 evm -> l1-shared 
+   0x38d3990 evm -> l1-shared 
+   0x38d3eb0 evm -> l1-shared 
+   0x38d47b0 evm -> l1-shared 
+   0x38d4f10 evm -> l1-shared 
+   0x38d5490 evm -> l1-shared 
+   0x38d5860 evm -> l1-shared 
+   0x38d5f60 evm -> l1-shared 
+   0x38d6550 evm -> l1-shared 
+   0x38d6b30 evm -> l1-shared 
+   0x38d6ed0 evm -> l1-shared 
+   0x38d7280 evm -> l1-shared 
+   0x38d7830 evm -> l1-shared 
+   0x38d7ba0 evm -> l1-shared 
+   0x401bb80 evm -> evm 
+   0x4038740 evm -> evm 
+   0x4065df0 evm -> evm 
+   0x4070c00 evm -> evm 
+   0x40c7460 evm -> evm 
+   0x4210800 evm -> evm 
    0x4212c50 evm -> evm 
-   0x43cbbf0 evm -> abci 
-   0x43cc390 evm -> abci 
-   0x43cc910 evm -> abci 
+   0x43cbbf0 evm -> evm 
+   0x43cc390 evm -> evm 
+   0x43cc910 evm -> evm 
+   0x44da780 evm -> evm 
    0x46a02f0 staking -> abci 
    0x47d53f0 evm -> evm 
    0x47d6d00 evm -> evm 
    0x47d9740 evm -> evm 
    0x47d9a70 evm -> evm 
+   0x47daad0 l1-shared -> foundation 
    0x47e0cc0 evm -> evm 
    0x48017b0 evm -> evm 
    0x480d4f0 orderbook -> foundation 
    0x480d680 orderbook -> foundation 
+   0x480d920 dex-registry -> exchange 
+   0x480def0 - -> exchange 
    0x4813180 evm -> evm 
    0x481cbd0 evm -> evm 
    0x48255c0 evm -> evm 
    0x4a81810 evm -> evm 
+   0x5af51a0 evm -> evm 
+   0x5af52c0 evm -> evm 
+   0x5af53e0 evm -> evm 
+   0x5af5570 evm -> evm 
+   0x5af5ee0 evm -> evm 
+   0x5af62f0 evm -> evm 
+   0x5af6710 evm -> evm 
    0x5af82c0 evm -> evm 
+   0x5b051f0 evm -> evm 
    0x5be29d0 revm-context-interface -> foundation rust-std
    0x5be2ce0 revm-context-interface -> foundation rust-std
    0x5be3ec0 rust-alloc -> foundation rust-alloc
@@ -92,6 +115,6 @@ test_counts (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_
 test_every_anchor_holds (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_every_anchor_holds) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 15.564s
+Ran 6 tests in 22.221s
 
 OK
