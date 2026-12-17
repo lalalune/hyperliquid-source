@@ -97,7 +97,7 @@ impl HandlerContext {
 
     /// Decimal stage at 0x43099f0, also used before the independent
     /// five-decimal precision guard in UserOutcome.
-    pub(crate) fn decimal(text: &str) -> Result<Decimal96, DispatchError> {
+    pub fn decimal(text: &str) -> Result<Decimal96, DispatchError> {
         Ok(match Decimal::from_str_exact(text) {
             Ok(value) => Decimal96 {
                 negative: value.is_sign_negative(),
