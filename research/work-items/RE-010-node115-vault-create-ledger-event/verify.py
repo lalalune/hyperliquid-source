@@ -10,12 +10,18 @@ Review correction 2: the flag test compares the whole byte with zero. `static.fe
 instruction and its `je`, and `flag_test_runs` runs those two real instructions for all 256 byte values: only 0
 reaches the flag-0 side (2 and 0x80 included in the non-zero side).
 
+Review correction 3: the flag byte's domain on #115 is {0}. `static.flag_domain` records the reference census
+(each body has one caller, a wrapper, and each wrapper one caller) and, for every chain, the static reaching
+definition from the outer function's `mov byte [rsp+7],0` through closure +0x88, the wrapper's pass-through and the
+body's entry read to the byte its flag test reads. The non-zero (fee 0.0) tail is unreachable in #115.
+
 Static reads plus interpretation of the real #115 bytes with tools/x86_115.py. The target is never executed.
 `--write` regenerates records.json; the default mode recomputes everything and requires equality.
 """
 import argparse
 import hashlib
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -319,6 +325,376 @@ def mode_word(image):
 def check_flag_runs(name, row):
     require(row["values_run"] == 0x100 and row["zero_side_values"] == [0] and row["nonzero_side_count"] == 0xFF,
             name + ": only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not")
+
+
+# ---------------------------------------------------------------- review correction 3: the flag's domain
+# Each body's only caller is a wrapper, and each wrapper's only caller is an outer function. The three outer
+# functions are 1794-byte clones: each stores the constant 0 at [rsp+7] (`store`), puts that byte's address at
+# closure +0x88 (`lea`, `slot`; closure = rsp+0x80, `args`, passed in r8) and calls the wrapper (`call`). The wrapper
+# keeps r8 (`keep`) and reloads it as the body's rsi before each body call (`calls`: reload, call). The body reads
+# the byte through rsi+0x88 at entry (`entry`: mov reg,rsi; mov rdi,[reg+0x88]; movzx ...,byte [rdi]) and spills it
+# to the frame byte its flag test reads (`spill`).
+CHAINS = {
+    "inner_a": dict(wrapper=0x5591200, calls=((0x5591392, 0x559139A), (0x55913F4, 0x55913FC)), keep=0x5591211,
+                    outer=0x54A45A0, call=0x54A4B9C, store=0x54A493D, lea=0x54A4B5B, slot=0x54A4B60, args=0x54A4B8C,
+                    entry=(0x559AC24, 0x559AC55, 0x559AC8F), spill=0x559AD2D),
+    "inner_b": dict(wrapper=0x558F9E0, calls=((0x558FB72, 0x558FB7A), (0x558FBD4, 0x558FBDC)), keep=0x558F9F1,
+                    outer=0x54A4CB0, call=0x54A52AC, store=0x54A504D, lea=0x54A526B, slot=0x54A5270, args=0x54A529C,
+                    entry=(0x559E914, 0x559E945, 0x559E97F), spill=0x559EA1D),
+    "arm": dict(wrapper=0x2C3C800, calls=((0x2C3C8F4, 0x2C3C8FA), (0x2C3C955, 0x2C3C95B)), keep=0x2C3C811,
+                outer=0x2BDD3B0, call=0x2BDD9AC, store=0x2BDD74D, lea=0x2BDD96B, slot=0x2BDD970, args=0x2BDD99C,
+                entry=(0x2C3D6B4, 0x2C3D6E5, 0x2C3D71F), spill=0x2C3D722),
+}
+# Recorded only: who calls the outer functions does not change the constant they store.
+OUTER_CALLERS = {0x54A45A0: [["0x532e9fa", "call"]], 0x54A4CB0: [["0x532e84a", "call"]],
+                 0x2BDD3B0: [["0x283b3ba", "call"]]}
+FLAG_AT, ARGS_AT, FLAG_FIELD, ARGS_SLOT = 0x7, 0x80, 0x88, 0x20
+REGS = {name: {name, *alias} for name, alias in (
+    ("rsi", ("esi", "si", "sil")), ("rdi", ("edi", "di", "dil")), ("rbp", ("ebp", "bp", "bpl")),
+    ("r8", ("r8d", "r8w", "r8b")), ("r13", ("r13d", "r13w", "r13b")), ("r14", ("r14d", "r14w", "r14b")),
+    ("r15", ("r15d", "r15w", "r15b")), ("rdx", ("edx", "dx", "dl", "dh")))}
+RIP_MODRM = re.compile(rb"[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]")   # mod 00, r/m 101: [rip+disp32]
+
+
+def census_targets():
+    out = {VAULT_NEW, SLOT_NEW}
+    for name, c in CHAINS.items():
+        out |= {BODIES[name]["start"], c["wrapper"], c["outer"]}
+    return out
+
+
+def text_references(image):
+    """One pass over .text, cached: rel32 call/jmp (e8/e9), rel32 jcc (0f 80..8f) and [rip+disp32] operands with
+    0, 1, 2 or 4 immediate bytes after the displacement that resolve to a census target. A byte scan can alias
+    operand bytes as opcodes; every expectation below fixes the complete list, so an alias would surface as a
+    failure."""
+    cached = getattr(image, "flag_census_cache", None)
+    if cached is not None:
+        return cached
+    targets = census_targets()
+    base, text = image.text_bytes()
+    out = {}
+    for match in re.finditer(rb"[\xe8\xe9]", text):
+        at = match.start()
+        if at + 5 <= len(text):
+            target = base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
+            if target in targets:
+                out.setdefault(target, []).append(["rel32", h(base + at), "call" if text[at] == 0xE8 else "jmp"])
+    for match in re.finditer(rb"\x0f[\x80-\x8f]", text):
+        at = match.start()
+        if at + 6 <= len(text):
+            target = base + at + 6 + struct.unpack_from("<i", text, at + 2)[0]
+            if target in targets:
+                out.setdefault(target, []).append(["jcc", h(base + at)])
+    for match in RIP_MODRM.finditer(text):
+        at = match.start()
+        for imm in (0, 1, 2, 4):
+            if at + 5 + imm <= len(text):
+                target = base + at + 5 + imm + struct.unpack_from("<i", text, at + 1)[0]
+                if target in targets:
+                    out.setdefault(target, []).append(["rip", h(base + at), imm, text[max(at - 2, 0):at + 1].hex()])
+    image.flag_census_cache = out
+    return out
+
+
+def references(image, target, extra_rela=()):
+    """Every reference to `target`: the .text forms above, .rela.dyn addends of any relocation type, and `target` as
+    an 8-byte value anywhere in the file outside .rela.dyn (whose own addend fields hold it for RELATIVE slots)."""
+    require(target in census_targets(), "%#x is a census target" % target)
+    rows = {"rel32": [], "jcc": [], "rip": [], "rela": [], "abs64": []}
+    for row in text_references(image).get(target, []):
+        rows[row[0]].append(row[1:] if row[0] != "jcc" else row[1])
+    for slot, kind, addend, _sym in list(image.relocations()) + list(extra_rela):
+        if addend == target:
+            rows["rela"].append([h(slot), kind])
+    rela = image.named[".rela.dyn"]
+    word = struct.pack("<Q", target)
+    at = image.blob.find(word)
+    while at != -1:
+        if not rela["offset"] <= at < rela["offset"] + rela["size"]:
+            rows["abs64"].append(h(at))
+        at = image.blob.find(word, at + 1)
+    return rows
+
+
+def flag_census(image, extra_rela=()):
+    """Each body is called only by its wrapper (two direct calls) and each wrapper only by its outer function (one
+    direct call); nothing else names them. Vault::new is reached only through slot 0x64e7b90, and that slot only by
+    the three bodies' ff15 calls."""
+    out = {}
+    for name, c in CHAINS.items():
+        body, wrapper, outer = BODIES[name]["start"], c["wrapper"], c["outer"]
+        rb, rw, ro = (references(image, t, extra_rela) for t in (body, wrapper, outer))
+        none = {"jcc": [], "rip": [], "rela": [], "abs64": []}
+        require(rb == dict(rel32=[[h(at), "call"] for _, at in c["calls"]], **none)
+                and all(image.fde(at) == image.exact_fde(wrapper) for _, at in c["calls"]),
+                name + ": the body's only references are the two calls in its wrapper %#x" % wrapper)
+        require(rw == dict(rel32=[[h(c["call"]), "call"]], **none) and image.fde(c["call"]) == image.exact_fde(outer),
+                name + ": the wrapper's only reference is the call in %#x" % outer)
+        require(ro == dict(rel32=OUTER_CALLERS[outer], **none), name + ": callers of the outer function %#x" % outer)
+        out[name] = {"body": h(body), "callers": rb["rel32"], "wrapper": h(wrapper), "wrapper_callers": rw["rel32"],
+                     "outer": h(outer), "outer_callers": ro["rel32"]}
+    rn, rs = references(image, VAULT_NEW, extra_rela), references(image, SLOT_NEW, extra_rela)
+    require(rn == {"rel32": [], "jcc": [], "rip": [], "rela": [[h(SLOT_NEW), 8]], "abs64": []},
+            "Vault::new 0x44ae320 is named only by the RELATIVE slot 0x64e7b90")
+    sites = sorted(int(at, 16) - 1 for at, imm, raw in rs["rip"] if imm == 0 and raw.endswith("ff15"))
+    require(sites == sorted(b["new_call"] for b in BODIES.values()) and len(rs["rip"]) == 3
+            and not rs["rel32"] and not rs["jcc"] and not rs["rela"] and not rs["abs64"],
+            "slot 0x64e7b90 is named only by the three bodies' call [rip] instructions")
+    out["vault_new"] = {"references": rn["rela"], "slot_calls": [h(at) for at in sites]}
+    return out
+
+
+def flow_graph(body):
+    succ, _ = successors(body)
+    pred = {}
+    for at, targets in succ.items():
+        for t in targets:
+            pred.setdefault(t, []).append(at)
+    return succ, pred
+
+
+def dominates(succ, start, d, u):
+    """Every intra-FDE path from the FDE start to `u` passes through `d` (calls assumed to return)."""
+    return u in succ and u not in reach(succ, [start], {d})
+
+
+def between(succ, pred, d, u):
+    """Instructions on some path from `d` to `u` that meets neither again (both excluded)."""
+    return reach(succ, succ[d], {d, u}) & reach(pred, pred.get(u, []), {d, u})
+
+
+def leading_to(succ, pred, start, u):
+    """Instructions on some path from the FDE start to `u` (`u` excluded)."""
+    return reach(succ, [start], {u}) & reach(pred, pred.get(u, []), {u})
+
+
+def mem_writes(ins):
+    import capstone
+    import capstone.x86 as x86
+    return [(ins.reg_name(op.mem.base) if op.mem.base else None, ins.reg_name(op.mem.index) if op.mem.index else None,
+             op.mem.disp, op.size) for op in ins.operands
+            if op.type == x86.X86_OP_MEM and op.access & capstone.CS_AC_WRITE]
+
+
+def rsp_store(ins, lo, hi):
+    """`ins` writes memory [rsp+d, rsp+d+size) overlapping [rsp+lo, rsp+hi)."""
+    return any(base == "rsp" and index is None and d < hi and lo < d + size for base, index, d, size in mem_writes(ins))
+
+
+def rsp_load(ins, lo, hi):
+    """`ins` reads memory [rsp+d, rsp+d+size) overlapping [rsp+lo, rsp+hi)."""
+    import capstone
+    import capstone.x86 as x86
+    return any(op.type == x86.X86_OP_MEM and op.access & capstone.CS_AC_READ and op.mem.base
+               and ins.reg_name(op.mem.base) == "rsp" and not op.mem.index and op.mem.disp < hi and lo < op.mem.disp + op.size
+               for op in ins.operands)
+
+
+def reads_reg(ins, family):
+    read, _ = ins.regs_access()
+    return any(ins.reg_name(r) in family for r in read)
+
+
+def rsp_escapes(body):
+    """Every way an rsp-derived address leaves the stack pointer: `lea r,[rsp+d]` as (address, d), any other rsp
+    register operand (outside push/pop/call/ret and add/sub rsp,imm) as (address, None)."""
+    import capstone.x86 as x86
+    out = []
+    for ins in body:
+        if ins.mnemonic == "lea":
+            mem = ins.operands[1].mem
+            if ins.reg_name(mem.base) == "rsp" or (mem.index and ins.reg_name(mem.index) == "rsp"):
+                out.append((ins.address, mem.disp))
+            continue
+        if ins.mnemonic in ("push", "pop", "call", "ret"):
+            continue
+        ops = ins.operands
+        if (ins.mnemonic in ("add", "sub") and ops[0].type == x86.X86_OP_REG and ins.reg_name(ops[0].reg) == "rsp"
+                and ops[1].type == x86.X86_OP_IMM):
+            continue
+        if any(op.type == x86.X86_OP_REG and ins.reg_name(op.reg) == "rsp" for op in ops):
+            out.append((ins.address, None))
+    return out
+
+
+def frame(body):
+    """The prologue (pushes, then `sub rsp,N`), N, and every other rsp write that is not a call, ret, or an epilogue
+    (`add rsp,N`, pops, ret)."""
+    n = 0
+    while body[n].mnemonic == "push":
+        n += 1
+    sub = body[n]
+    require(sub.mnemonic == "sub" and sub.op_str.startswith("rsp, 0x"), "%#x: prologue pushes then sub rsp" % body[0].address)
+    alloc = int(sub.op_str.split(", ")[1], 16)
+    epilogue = set()
+    for k, ins in enumerate(body):
+        if ins.mnemonic == "ret":
+            j = k - 1
+            while body[j].mnemonic == "pop":
+                epilogue.add(body[j].address)
+                j -= 1
+            require(body[j].mnemonic == "add" and body[j].op_str == "rsp, %#x" % alloc, "%#x: epilogue" % ins.address)
+            epilogue.add(body[j].address)
+    other = [(i.address, i.mnemonic, i.op_str) for i in body[n + 1:] if i.mnemonic not in ("call", "ret")
+             and i.address not in epilogue and writes(i, {"rsp"})]
+    return alloc, other
+
+
+def outer_constant(image, name, patches=None):
+    """The outer function stores the constant 0 at [rsp+7], the only write to that byte, before every path to the
+    wrapper call; closure +0x88 ([rsp+0x108], the only write to it) holds its address; r8 = the closure."""
+    c = CHAINS[name]
+    s, e, body = insns(image, c["outer"], patches, detail=True)
+    by = {i.address: i for i in body}
+    succ, pred = flow_graph(body)
+    alloc, other = frame(body)
+    require(not other, name + ": the outer function moves rsp only in its prologue and epilogue")
+    store, lea, slot, args, call = (by[c[k]] for k in ("store", "lea", "slot", "args", "call"))
+    require((store.mnemonic, store.op_str, store.bytes.hex()) == ("mov", "byte ptr [rsp + 7], 0", "c644240700"),
+            name + ": %#x stores the constant 0 at [rsp+7]" % store.address)
+    require((lea.mnemonic, lea.op_str) == ("lea", "rax, [rsp + %d]" % FLAG_AT) and slot.address == lea.address + lea.size
+            and (slot.mnemonic, slot.op_str) == ("mov", "qword ptr [rsp + %#x], rax" % (ARGS_AT + FLAG_FIELD)),
+            name + ": lea rax,[rsp+7] then mov [rsp+0x108],rax")
+    require((args.mnemonic, args.op_str) == ("lea", "r8, [rsp + %#x]" % ARGS_AT)
+            and call.mnemonic == "call" and int(call.op_str, 16) == c["wrapper"],
+            name + ": r8 = rsp+0x80 (the closure, so [rsp+0x108] is closure +0x88) at the wrapper call")
+    flag_writes = [h(i.address) for i in body if rsp_store(i, FLAG_AT, FLAG_AT + 1)]
+    slot_writes = [h(i.address) for i in body if rsp_store(i, ARGS_AT + FLAG_FIELD, ARGS_AT + FLAG_FIELD + 8)]
+    require(flag_writes == [h(store.address)] and slot_writes == [h(slot.address)],
+            name + ": the only writes to [rsp+7] and to [rsp+0x108] in the FDE are the store and the pointer")
+    low = [[h(at), d] for at, d in rsp_escapes(body) if d is None or d <= FLAG_AT]
+    require(low == [[h(lea.address), FLAG_AT]], name + ": no other rsp-derived address at or below [rsp+7]")
+    dom = [h(i.address) for i in (store, slot, args) if dominates(succ, s, i.address, call.address)]
+    require(len(dom) == 3, name + ": the store, the pointer and the closure lea lie on every path to the call")
+    mid = [by[at] for at in between(succ, pred, args.address, call.address)]
+    require(not [i for i in mid if i.mnemonic == "call" or writes(i, REGS["r8"])],
+            name + ": r8 is not written between the closure lea and the call")
+    return {"fde": [h(s), h(e)], "frame": h(alloc), "store": [h(store.address), store.op_str, store.bytes.hex()],
+            "pointer": [h(lea.address), h(slot.address), "closure +%#x" % FLAG_FIELD],
+            "closure": [h(args.address), args.op_str], "call": [h(call.address), h(c["wrapper"])],
+            "writes_to_flag_byte": flag_writes, "writes_to_closure_slot": slot_writes,
+            "rsp_addresses_at_or_below_flag": low, "dominate_call": dom}
+
+
+def wrapper_pass(image, name, patches=None):
+    """The wrapper keeps its r8 (the closure) in [rsp+0x20] (inner bodies) or r14 (arm) and passes it unchanged as
+    the body's rsi at both body calls; its own stack stores stay inside its frame."""
+    c = CHAINS[name]
+    s, e, body = insns(image, c["wrapper"], patches, detail=True)
+    by = {i.address: i for i in body}
+    succ, pred = flow_graph(body)
+    alloc, other = frame(body)
+    require(not other, name + ": the wrapper moves rsp only in its prologue and epilogue")
+    top = max(d + size for i in body for base, index, d, size in mem_writes(i) if base == "rsp")
+    require(top <= alloc, name + ": every rsp store of the wrapper lies inside its own %#x-byte frame" % alloc)
+    keep = by[c["keep"]]
+    head = [i for i in body if i.address < keep.address]
+    require(all(not i.mnemonic.startswith("j") and i.mnemonic not in ("call", "ret") and not writes(i, REGS["r8"])
+                for i in head), name + ": r8 is still the incoming argument at %#x" % keep.address)
+    if name == "arm":
+        require((keep.mnemonic, keep.op_str) == ("mov", "r14, r8"), name + ": mov r14,r8")
+        want, family = ("mov", "rsi, r14"), REGS["r14"]
+        writes_keep = lambda i: writes(i, family)                                  # noqa: E731
+        reads_keep = lambda i: reads_reg(i, family)                                # noqa: E731
+    else:
+        require((keep.mnemonic, keep.op_str) == ("mov", "qword ptr [rsp + %#x], r8" % ARGS_SLOT),
+                name + ": mov [rsp+0x20],r8")
+        want = ("mov", "rsi, qword ptr [rsp + %#x]" % ARGS_SLOT)
+        writes_keep = lambda i: rsp_store(i, ARGS_SLOT, ARGS_SLOT + 8)             # noqa: E731
+        reads_keep = lambda i: rsp_load(i, ARGS_SLOT, ARGS_SLOT + 8)               # noqa: E731
+        low = [[h(at), d] for at, d in rsp_escapes(body) if d is None or d <= ARGS_SLOT]
+        require(not low, name + ": no rsp-derived address at or below the closure slot [rsp+0x20]")
+    rows = []
+    for load_at, call_at in c["calls"]:
+        load, call = by[load_at], by[call_at]
+        require((load.mnemonic, load.op_str) == want and call.mnemonic == "call"
+                and int(call.op_str, 16) == BODIES[name]["start"], name + ": %#x reloads the closure as rsi" % load_at)
+        require(dominates(succ, s, keep.address, load.address), name + ": the keep lies on every path to %#x" % load_at)
+        path = [by[at] for at in between(succ, pred, keep.address, load.address)]
+        clobber = [h(i.address) for i in path if writes_keep(i)]
+        uses = [h(i.address) for i in path if reads_keep(i)]
+        require(not clobber and not uses, name + ": the closure is neither overwritten nor used before %#x" % load_at)
+        mid = [by[at] for at in between(succ, pred, load.address, call.address)]
+        require(not [i for i in mid if i.mnemonic == "call" or writes(i, REGS["rsi"])],
+                name + ": rsi is not written between %#x and the call" % load_at)
+        rows.append([h(load.address), h(call.address), len(path)])
+    return {"fde": [h(s), h(e)], "frame": h(alloc), "highest_rsp_store_end": h(top),
+            "keep": [h(keep.address), keep.op_str], "calls": rows}
+
+
+def body_flag(image, name, patches=None):
+    """The body reads byte [[rsi+0x88]] at entry, before any call or branch, and that byte is what its flag test,
+    Vault::new's r8 and the fee choice read: the spill lies on every path to the flag reload (inner bodies) or to the
+    test (arm), and nothing on the way writes the register or the frame byte."""
+    c, b = CHAINS[name], BODIES[name]
+    s, e, body = insns(image, b["start"], patches, detail=True)
+    by = {i.address: i for i in body}
+    succ, pred = flow_graph(body)
+    alloc, other = frame(body)
+    e0, e1, e2 = (by[at] for at in c["entry"])
+    reg, dst = ("r13", "edx") if name == "arm" else ("rbp", "r15d")
+    require([(i.mnemonic, i.op_str) for i in (e0, e1, e2)] == [
+        ("mov", reg + ", rsi"), ("mov", "rdi, qword ptr [%s + %#x]" % (reg, FLAG_FIELD)),
+        ("movzx", dst + ", byte ptr [rdi]")], name + ": mov %s,rsi; mov rdi,[%s+0x88]; movzx %s,byte [rdi]" % (reg, reg, dst))
+    head = [i for i in body if i.address <= e2.address]
+    require(all(not i.mnemonic.startswith("j") and i.mnemonic not in ("call", "ret") for i in head),
+            name + ": straight line from the entry to the flag read")
+    require(not [i for i in head if i.address < e0.address and writes(i, REGS["rsi"])]
+            and not [i for i in head if e0.address < i.address < e1.address and writes(i, REGS[reg])]
+            and not [i for i in head if e1.address < i.address < e2.address and writes(i, REGS["rdi"])],
+            name + ": rsi, then %s, then rdi carry the closure to the read" % reg)
+    foreign = [[h(i.address), i.op_str] for i in head for base, index, d, size in mem_writes(i)
+               if not (base == "rsp" and index is None and d + size <= alloc)]
+    require(len(foreign) == 1 and foreign[0][1] == "qword ptr [rdx + 0x58], rcx"
+            and not [i for i in head if i.address < int(foreign[0][0], 16) and writes(i, REGS["rdx"])],
+            name + ": before the read only [rdx+0x58] (rdx = the incoming third argument) is written outside the frame")
+    spill = by[c["spill"]]
+    if name == "arm":
+        # The frame byte itself is what Vault::new's r8 load and the test read; fee_branch shows no store covers
+        # it and rsp moves only by Vault::new's argument pushes between the spill and the test.
+        require(spill.address == e2.address + e2.size
+                and (spill.mnemonic, spill.op_str) == ("mov", "byte ptr [rsp + 0x18], dl"),
+                name + ": the byte goes straight to [rsp+0x18]")
+        frame_uses, slot = [b["flag_arg"], b["test"]], 0x18
+        dom = [h(at) for at in frame_uses if dominates(succ, s, spill.address, at)]
+        reg_uses = []
+    else:
+        require((spill.mnemonic, spill.op_str) == ("mov", "byte ptr [rsp + 0xb0], r15b"),
+                name + ": spill r15b to [rsp+0xb0]")
+        path = [by[at] for at in between(succ, pred, e2.address, spill.address)]
+        require(dominates(succ, s, e2.address, spill.address) and not [i for i in path if writes(i, REGS["r15"])],
+                name + ": r15 (callee-saved) is not written between the read and the spill")
+        reload = by[b["flag_set"]]
+        path = [by[at] for at in between(succ, pred, spill.address, reload.address)]
+        require(not [i for i in path if rsp_store(i, 0xB0, 0xB1)]
+                and not [i for i in path if writes(i, {"rsp"}) and i.mnemonic != "call"],
+                name + ": [rsp+0xb0] is not written and rsp does not move between the spill and the reload")
+        frame_uses, slot = [reload.address], 0xB0
+        dom = [h(at) for at in frame_uses if dominates(succ, s, spill.address, at)]
+        # After the reload the flag lives in r12 (fee_branch: no r12 write up to the test).
+        reg_uses = [b["flag_arg"], b["test"]]
+        dom += [h(at) for at in reg_uses if dominates(succ, s, reload.address, at)]
+    require(len(dom) == len(frame_uses) + len(reg_uses),
+            name + ": the spill lies on every path to the frame byte's reads, the reload on every path to its uses")
+    upto = set().union(*(leading_to(succ, pred, s, at) for at in frame_uses))
+    low = [[h(at), d] for at, d in rsp_escapes(body) if at in upto and (d is None or d <= slot)]
+    require(not low, name + ": no rsp-derived address at or below [rsp+%#x] on any path to its reads" % slot)
+    return {"fde": [h(s), h(e)], "frame": h(alloc), "entry": [[h(i.address), i.op_str] for i in (e0, e1, e2)],
+            "writes_outside_frame_before_read": foreign, "spill": [h(spill.address), spill.op_str],
+            "frame_byte_reads": [h(at) for at in frame_uses], "register_uses": [h(at) for at in reg_uses],
+            "dominated": dom, "other_rsp_writes": [h(o[0]) for o in other]}
+
+
+def flag_domain(image):
+    out = {"census": flag_census(image), "chains": {}}
+    for name in CHAINS:
+        out["chains"][name] = {"outer": outer_constant(image, name), "wrapper": wrapper_pass(image, name),
+                               "body": body_flag(image, name)}
+    out["domain"] = {name: [0] for name in CHAINS}
+    out["fee_tail"] = {name: [h(BODIES[name]["fee_load"]), FEE] for name in CHAINS}
+    out["unreachable_tail"] = {name: h(BODIES[name]["entry"]) for name in CHAINS}
+    return out
 
 
 def calls_of(body, slots, direct):
@@ -660,6 +1036,43 @@ def controls(image):
     return out
 
 
+def flag_controls(image):
+    """Review correction 3: each control changes one to two bytes of the real code, or adds one relocation, and
+    must fail the check it targets. The original byte at each site is asserted first."""
+    originals = {0x54A4941: 0x00, 0x54A5051: 0x00, 0x2BDD751: 0x00, 0x54A4ABD: 0x20, 0x559121A: 0x30,
+                 0x2C3C816: 0xCD, 0x559AEB5: 0x28, 0x559AEB6: 0x02, 0x559AD18: 0x4C, 0x559E948: 0x88}
+    for va, byte in originals.items():
+        require(image.blob[image.offset(va)] == byte, "flag control site %#x holds %#x" % (va, byte))
+
+    def detected(fn):
+        try:
+            fn()
+        except (SystemExit, KeyError, IndexError) as err:
+            return str(err)[:160] or type(err).__name__
+        return None
+    out = []
+    for label, check, name, patch in (
+            ("inner_a outer stores 1, not 0, at [rsp+7] (0x54a4941 0 -> 1)", outer_constant, "inner_a", {0x54A4941: 1}),
+            ("inner_b outer stores 1, not 0, at [rsp+7] (0x54a5051 0 -> 1)", outer_constant, "inner_b", {0x54A5051: 1}),
+            ("arm outer stores 1, not 0, at [rsp+7] (0x2bdd751 0 -> 1)", outer_constant, "arm", {0x2BDD751: 1}),
+            ("inner_a outer: mov qword [rsp+0x20],0 -> [rsp+4], a second write over the flag byte (0x54a4abd)",
+             outer_constant, "inner_a", {0x54A4ABD: 0x04}),
+            ("inner_a wrapper: mov [rsp+0x30],rcx -> [rsp+0x20], overwriting the kept closure (0x559121a)",
+             wrapper_pass, "inner_a", {0x559121A: 0x20}),
+            ("arm wrapper: mov r13,rcx -> mov r14,rcx, overwriting the kept closure (0x2c3c816)",
+             wrapper_pass, "arm", {0x2C3C816: 0xCE}),
+            ("inner_a body: mov [rsp+0x228],r9 -> [rsp+0xb0] between the spill and the reload (0x559aeb5)",
+             body_flag, "inner_a", {0x559AEB5: 0xB0, 0x559AEB6: 0x00}),
+            ("inner_a body: mov r9,[rsp+8] -> mov r15,[rsp+8] between the read and the spill (0x559ad18)",
+             body_flag, "inner_a", {0x559AD18: 0x7C}),
+            ("inner_b body reads closure +0x80, not +0x88 (0x559e948)", body_flag, "inner_b", {0x559E948: 0x80})):
+        out.append([label, detected(lambda check=check, name=name, patch=patch: check(image, name, patch))])
+    out.append(["a RELATIVE relocation naming inner_a 0x559ac10 (address-taken body)",
+                detected(lambda: flag_census(image, [(0x64EF000, 8, BODIES["inner_a"]["start"], 0)]))])
+    require(all(r[1] for r in out), "every flag-domain control is detected: %r" % out)
+    return out
+
+
 def run(write):
     image = load_image()
     require(hashlib.sha256(image.blob).hexdigest() == SHA, "digest")
@@ -667,6 +1080,7 @@ def run(write):
     static["fee_branch"] = {name: fee_branch(image, name) for name in BODIES}
     static["vault_new_result"] = {name: new_result_branch(image, name) for name in BODIES}
     static["mode_word"] = mode_word(image)
+    static["flag_domain"] = flag_domain(image)
     flag_runs = {name: flag_test_runs(image, name) for name in BODIES}
     for name, row in flag_runs.items():
         check_flag_runs(name, row)
@@ -693,7 +1107,7 @@ def run(write):
     ok, err = vault_new_tail(image, NICHE + 4), vault_new_tail(image, EMPTY)
     check_vault_new(ok, err)
     doc = {"target_sha256": SHA, "static": static, "bodies": bodies, "vault_new": {"ok": ok, "err": err},
-           "flag_test_runs": flag_runs, "controls": controls(image)}
+           "flag_test_runs": flag_runs, "controls": controls(image), "flag_domain_controls": flag_controls(image)}
     text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if write:
@@ -701,9 +1115,11 @@ def run(write):
     else:
         require(path.read_text() == text, "records.json reproduces byte for byte")
     print("ok: %d create-vault runs (fee 10000.0 on the flag-0 tail, 0.0 on the other), %d flag-test runs (only 0 "
-          "takes the flag-0 side), Vault::new Ok/Err tails, %d/%d controls detected"
+          "takes the flag-0 side), Vault::new Ok/Err tails, %d/%d controls detected; flag domain {0} on all %d "
+          "chains (non-zero tail unreachable), %d/%d flag-domain controls detected"
           % (len(bodies), sum(r["values_run"] for r in flag_runs.values()),
-             sum(1 for r in doc["controls"] if r[1]), len(doc["controls"])))
+             sum(1 for r in doc["controls"] if r[1]), len(doc["controls"]), len(static["flag_domain"]["chains"]),
+             sum(1 for r in doc["flag_domain_controls"] if r[1]), len(doc["flag_domain_controls"])))
 
 
 if __name__ == "__main__":

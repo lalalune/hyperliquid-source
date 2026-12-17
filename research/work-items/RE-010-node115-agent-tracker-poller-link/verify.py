@@ -11,13 +11,14 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
 1. checks the digest, eight exact FDE extents, the materializer, selector and memcpy slots;
 2. walks three explicit paths (every conditional branch has a stated outcome): the loader from the
    materializer argument setup 0x2cc19d4 through its Ready epilogue store 0x2cc9332 (23 branches); the parent's
-   Ready path 0x2cbc4a2 through its epilogue store 0x2cbdb10; the poller 0x2cb775a..0x2cb7a0f;
+   Ready path 0x2cbc4a2 through its epilogue store 0x2cbdb10; the poller 0x2cb775a..0x2cb7a0f (5 branches,
+   three of them derived from the state byte the parent walk leaves at the poller's rbx+0x1749);
 3. evaluates the loader's enum dispatch (0x2cc1457..0x2cc151d) on the tag the walk stores, and checks that it
    selects the stated outcomes; decodes the four variant names the loader logs;
 4. derives the census: writers of the loader's self+0x18/+0x20/+0xe0 and of [rsp+0x20], the tag/payload
    definitions at the join 0x2cc1295, the output-pointer slots of the loader and the parent, and the
    reaching definitions of the selector rdi and the parent-call rdi in both pollers;
-5. compares everything with the claims below and with facts.json, and checks that each of seventeen one-byte
+5. compares everything with the claims below and with facts.json, and checks that each of twenty one-byte
    patches breaks a claim.
 
     python3 verify.py            derive, compare and run the patch controls
@@ -69,8 +70,13 @@ PATHS = {
         0x2CC25AF: "fall", 0x2CC25D1: "fall", 0x2CC27F9: "fall", 0x2CC2828: "taken", 0x2CC28D8: "taken",
         0x2CC29D1: "taken", 0x2CC2B9F: "taken", 0x2CC2BE3: "taken"}, 0x2CC9336),
     "parent ready": (PARENT, 0x2CBC4A2, {0x2CBC4C1: "taken", 0x2CBC53E: "fall"}, 0x2CBDB13),
-    "poller": (POLLER, 0x2CB775A, {0x2CB777E: "taken", 0x2CB77E8: "taken", 0x2CB7953: "fall"}, 0x2CB7A0F),
+    # 0x2cb77e8/0x2cb77ed/0x2cb77f1 test the state byte rbx+0x1749 that the parent's Ready path sets to 1
+    # (its rsi+0x21 at 0x2cbdb10); the walk derives their outcomes from that byte (review of 9fcbf4d04a).
+    "poller": (POLLER, 0x2CB775A, {0x2CB777E: "taken", 0x2CB77E8: "fall", 0x2CB77ED: "fall", 0x2CB77F1: "taken",
+                                   0x2CB7953: "fall"}, 0x2CB7A0F),
 }
+POLLER_STATE = (0x2CB77E8, 0x2CB77ED, 0x2CB77F1)         # branches on the parent state byte
+PARENT_STATE_STORE = 0x2CBDB10                           # mov byte [rbx+0x21], al
 # The loader's enum dispatch: tag word self+0x18; variant names come from the logging tables it indexes.
 DISPATCH = (0x2CC1457, 0x2CC1489)
 DISPATCH_TAIL = (0x2CC151A, 0x2CC1523)
@@ -93,36 +99,167 @@ PATCHES = [
     (0x2AEC141 + 4, 0xE0, 0xE8, "twin parent result rsp+0x3e0 -> rsp+0x3e8"),
     (0x2CC1363 + 3, 0x36, 0x3E, "name-length table base 0x4588a0 -> 0x4588a8"),
     (0x2CA5A1D + 2, 0x04, 0x01, "child drop compares state 1 instead of 4"),
+    # review of 9fcbf4d04a, poller state branches
+    (0x2CBC563 + 1, 0x01, 0x04, "parent Ready path stores state 4 instead of 1"),
+    (0x2CB77DE + 3, 0x49, 0x4A, "poller state read rbx+0x1749 -> rbx+0x174a"),
+    (0x2CB77E5 + 2, 0x04, 0x01, "poller compares the state with 1 instead of 4"),
 ]
 
 
-def run(code, name, seed=None):
+def run(code, name, seed=None, effects=None):
     function, start, decisions, stop = PATHS[name]
-    flow = Flow()
+    flow = Flow(effects)
     if seed:
         seed(flow)
     branches = rl.walk(code, start, decisions, stop, flow)
     return flow, dict(function="%#x" % function, start="%#x" % start, stop="%#x" % stop, branches=len(branches),
                       indexed=[["%#x" % va, text(base)] for va, base in flow.indexed],
                       indexed_stores=["%#x" % va for va in flow.unplaced],
-                      watch={"%#x" % va: text(value) for va, value in sorted(flow.seen.items())})
+                      watch={"%#x" % va: text(value) for va, value in sorted(flow.seen.items())},
+                      derived={"%#x" % va: d for va, d in sorted(flow.derived.items())},
+                      contradicted=["%#x" % va for va, d in sorted(flow.derived.items()) if decisions[va] != d],
+                      byte_reads={"%#x" % va: [text(p), v] for va, (p, v) in sorted(flow.byte_reads.items())})
+
+
+MASK = {1: 0xFF, 2: 0xFFFF, 4: 0xFFFFFFFF, 8: (1 << 64) - 1}
+KEEPS_FLAGS = ("mov", "movzx", "movsx", "movsxd", "lea", "push", "pop", "jmp", "jcc", "movx", "movsd", "movq",
+               "movss", "nop", "cmov", "set", "xorps", "movd", "movdout", "pushi", "pushm")
+
+
+def condition(cc, f):
+    """x86 condition code `cc` on known flags; None for the parity conditions."""
+    base = {0: f["of"], 2: f["cf"], 4: f["zf"], 6: f["cf"] or f["zf"], 8: f["sf"], 12: f["sf"] != f["of"],
+            14: f["zf"] or f["sf"] != f["of"]}.get(cc & ~1)
+    return None if base is None else base != bool(cc & 1)
 
 
 class Flow(rl.Flow):
-    """The restore-link Flow plus indexed memory operands (`[base + index*scale + disp]`): a load gives an
-    unknown value, an indirect call through one is an opaque call, and a store is recorded as unplaced.
-    The base register value of each indexed operand is recorded, and WATCH snapshots one register before
-    the instruction at a VA."""
+    """The restore-link Flow plus:
+    - indexed memory operands (`[base + index*scale + disp]`): a load gives an unknown value, an indirect call
+      through one is an opaque call, and a store is recorded as unplaced (and forgets every known byte);
+    - WATCH snapshots one register before the instruction at a VA;
+    - concrete tracking: bytes stored from immediates or from registers with a known low byte, registers set
+      from immediates, from known bytes (movzx) or by `xor r, r`, and the flags of `cmp`/`test` on known
+      operands. A jcc met with known flags records its derived outcome. Any other write forgets what it
+      overwrites; a call forgets the volatile registers, the flags and every byte of each region one of its
+      argument registers points into (callees write only inside the objects their arguments designate);
+    - `effects`: va -> function(flow, arguments), run after the call at that VA."""
 
     WATCH = {0x2CC1354: 3, 0x2CC9332: 15, 0x2CBDB10: 3}       # rbx, r15, rbx
+    READS = (0x2CB77DE,)                                       # byte reads to record
 
-    def __init__(self):
+    def __init__(self, effects=None):
         super().__init__()
         self.indexed, self.unplaced, self.seen = [], [], {}
+        self.bytes, self.known, self.low, self.flags = {}, {}, {}, None
+        self.derived, self.byte_reads, self.effects = {}, {}, effects or {}
+
+    def write(self, place, width, values, va):
+        region, lo = place
+        for k in range(lo, lo + width):
+            self.bytes.pop((region, k), None)
+        super().write(place, width, values, va)
+
+    def call(self, r, label):
+        arguments = {rl.NAMES[g]: self.reg(g) for g in rl.ARGS}
+        super().call(r, label)
+        regions = {rl.Flow.pointer(v)[0] for v in arguments.values()}
+        self.bytes = {k: v for k, v in self.bytes.items() if k[0] not in regions}
+        if r.va in self.effects:
+            self.effects[r.va](self, arguments)
+
+    def value(self, op, width):
+        if op[0] == "i":
+            return op[1] & MASK[width]
+        if op[0] == "r":
+            if op[1] in self.known:
+                return self.known[op[1]] & MASK[width]
+            return self.low.get(op[1]) if width == 1 else None
+        if op[0] == "m" and op[2] is None and width == 1:
+            return self.bytes.get(self.where(op))
+        return None
+
+    def concrete(self, r):
+        """Effects of `r` on the concrete state, computed before the symbolic step: (register update, store)."""
+        if r.op == "jcc" and self.flags is not None:
+            taken = condition(r.cc, self.flags)
+            if taken is not None:
+                self.derived[r.va] = "taken" if taken else "fall"
+        if r.op in ("cmp", "test"):
+            w = r.width
+            x_, y_ = self.value(r.a, w), self.value(r.b, w)
+            self.flags = None
+            if x_ is not None and y_ is not None:
+                top = 8 * w - 1
+                res = ((x_ - y_) if r.op == "cmp" else (x_ & y_)) & MASK[w]
+                self.flags = dict(zf=res == 0, sf=bool(res >> top & 1), cf=r.op == "cmp" and x_ < y_,
+                                  of=r.op == "cmp" and bool(((x_ ^ y_) & (x_ ^ res)) >> top & 1))
+            return None, None
+        if r.op not in KEEPS_FLAGS:
+            self.flags = None
+        a, b = r.a, r.b
+        if r.op in ("call", "calli", "jcc", "jmp", "push", "pushi", "pushm") or a is None:
+            return None, None
+        if a[0] == "m":
+            if r.op != "mov" or a[2] is not None:
+                return None, None
+            v = self.value(b, r.width)
+            return None, (self.where(a), None if v is None else list(v.to_bytes(r.width, "little")))
+        if a[0] != "r":
+            return None, None
+        full, low = None, None
+        if r.op == "mov" and b[0] in ("i", "r"):
+            v = self.value(b, r.width)
+            if r.width in (4, 8):
+                full = v
+            elif r.width == 1:
+                low = v
+        elif r.op == "movzx" and b[0] == "m" and r.cc == 1:
+            full = self.value(b, 1)
+            if r.va in self.READS:
+                self.byte_reads[r.va] = (self.where(b), full)
+        elif r.op == "xor" and a == b and r.width in (4, 8):
+            full = 0
+        return (a[1], full, low), None
+
+    IMPLICIT = {"mul": (0, 2), "div": (0, 2), "imul1": (0, 2), "cdqe": (0,), "cwde": (0,), "cmpxchg": (0,)}
+
+    def clobbered(self, r):
+        """Registers `r` writes besides a register first operand."""
+        regs = list(self.IMPLICIT.get(r.op, ()))
+        if r.op in ("xchg", "cmpxchg") and r.b and r.b[0] == "r":
+            regs.append(r.b[1])
+        if r.a and r.a[0] == "h":
+            regs.append(r.a[1])
+        return regs
 
     def step(self, r):
         if r.va in self.WATCH:
             self.seen[r.va] = self.reg(self.WATCH[r.va])
+        update, store = self.concrete(r)
+        self.symbolic(r)
+        if r.op in ("call", "calli"):
+            for g in rl.VOLATILE:
+                self.known.pop(g, None)
+                self.low.pop(g, None)
+            self.flags = None
+        for reg in self.clobbered(r):
+            self.known.pop(reg, None)
+            if r.a and r.a[0] != "h":
+                self.low.pop(reg, None)
+        if update:
+            reg, full, low = update
+            self.known.pop(reg, None)
+            self.low.pop(reg, None)
+            if full is not None:
+                self.known[reg] = full
+            elif low is not None:
+                self.low[reg] = low
+        if store and store[1] is not None:
+            for k, byte in enumerate(store[1]):
+                self.bytes[(store[0][0], store[0][1] + k)] = byte
+
+    def symbolic(self, r):
         indexed = [o for o in (r.a, r.b) if o and o[0] == "m" and o[2] is not None]
         if not indexed:
             return super().step(r)
@@ -139,6 +276,7 @@ class Flow(rl.Flow):
             self.xmm[a[1]] = (unknown, unknown)
         else:
             self.unplaced.append(r.va)
+            self.bytes = {}
 
 
 def pointers_into(flow, ranges, skip=()):
@@ -176,6 +314,9 @@ def hops(code):
     out["loader fresh arm"] = info
 
     flow, info = run(code, "parent ready")
+    # bytes the walk leaves known in the parent's self (in:rbx, its entry rsi per the census)
+    parent_end = {off: v for (region, off), v in flow.bytes.items() if region == "*in:rbx"}
+    info["self bytes at the end"] = {"%#x" % off: v for off, v in sorted(parent_end.items())}
     child = [[label, {k: text(p[k]) for k in ("rdi", "rsi", "rdx")}] for va, label, p in flow.calls if va == 0x2CBC4B4]
     drops = [["%#x" % va, label, text(p["rdi"])] for va, label, p in flow.calls if label == "%#x" % CHILD_DROP]
     result = [flow.load(("*" + OUT, 8 * k)) for k in range(RESULT_WORDS)]
@@ -187,7 +328,11 @@ def hops(code):
                 into_box=pointers_into(flow, [("*at:rsp+0xa20", 0, 0x42C8)]))
     out["parent ready"] = info
 
-    flow, info = run(code, "poller")
+    def parent_returns(f, arguments):       # the parent's Ready path leaves these bytes at its rsi
+        region, base = rl.Flow.pointer(arguments["rsi"])
+        for off, v in parent_end.items():
+            f.bytes[(region, base + off)] = v
+    flow, info = run(code, "poller", effects={0x2CB7771: parent_returns})
     parent = [[label, {k: text(p[k]) for k in ("rdi", "rsi")}] for va, label, p in flow.calls if va == 0x2CB7771]
     info.update(parent=parent, rdi=text(flow.reg(7)), rsi=text(flow.reg(6)), rdx=text(flow.reg(2)),
                 setter_copy=[["%#x" % va, text(p["rdi"]), text(p["rsi"])] for va, label, p in flow.calls
@@ -408,7 +553,10 @@ def child_drop(code):
 def parent_census(code):
     g = Cfg(code, PARENT, FDES[PARENT])
     reach = g.forward(0x2CBEE73)
+    rbx, rbx_entry = g.reaching(PATHS["parent ready"][1], writes_reg("rbx"))
     return {"jump tables": len(g.tables), "pending stores": [row(g, va) for va in (0x2CBC4D0, 0x2CBDB07)],
+            "rbx at the walk start": dict(defs=[row(g, d) for d in rbx], entry=rbx_entry),
+            "ready state store": [row(g, va) for va in (0x2CBC563, 0x2CBC565, PARENT_STATE_STORE)],
             "output pointer": dict(
                 writers=[row(g, i.address) for i in g.rows if stores_to(i, rsp_base, 0x98, 0xA0)],
                 loads=[row(g, i.address) for i in g.rows if i.mnemonic == "mov" and i.op_str.endswith("[rsp + 0x98]")],
@@ -518,9 +666,15 @@ def expectations(facts):
                          and [r[1] for r in k["state_1_arm"]] == ["add", "pop", "pop", "pop", "ret"])
     q = h["poller"]
     yield "poller", (q["parent"] == [["%#x" % PARENT, {"rdi": "rsp+0x730", "rsi": "*in:rbx+0x1728"}]]
-                     and q["rdi"] == "at:rsp+0xab0" and q["rsi"] == "rsp+0x730" and not q["into_calls"] and q["branches"] == 3
+                     and q["rdi"] == "at:rsp+0xab0" and q["rsi"] == "rsp+0x730" and not q["into_calls"] and q["branches"] == 5
                      and not q["into_box"]
                      and q["setter_copy"][-1] == ["0x2cb79fa", "rsp+0x730", "*in:rbx+0xb30"])
+    # the poller's state branches follow from the byte the parent's Ready path stores at its rsi+0x21
+    yield "poller state", (p["self bytes at the end"].get("0x21") == 1
+                           and q["byte_reads"] == {"0x2cb77de": ["*in:rbx+0x1749", 1]}
+                           and q["derived"] == {"%#x" % va: PATHS["poller"][2][va] for va in POLLER_STATE}
+                           and [PATHS["poller"][2][va] for va in POLLER_STATE] == ["fall", "fall", "taken"]
+                           and not any(h[name]["contradicted"] for name in PATHS))
     c = facts["loader"]
     pair = lambda k: [r[0] for r in c[k]["defs"]]                                    # noqa: E731
     yield "loader census", (
@@ -551,7 +705,10 @@ def expectations(facts):
                             and [r[0] for r in e["output pointer"]["loads"]] == ["0x2cbc4c8", "0x2cbc551", "0x2cbdaff"]
                             and [r[0] for r in e["output pointer"]["rdi_from_entry"]] == ["0x2cbbc24"]
                             and e["0x2cbee73 reaches"] == []
-                            and [r[1:] for r in e["pending stores"]] == [["mov", "qword ptr [rax], 2"]] * 2)
+                            and [r[1:] for r in e["pending stores"]] == [["mov", "qword ptr [rax], 2"]] * 2
+                            and e["rbx at the walk start"] == dict(defs=[["0x2cbbc21", "mov", "rbx, rsi"]], entry=False)
+                            and e["ready state store"] == [["0x2cbc563", "mov", "al, 1"], ["0x2cbc565", "jmp", "0x2cbdb10"],
+                                                           ["0x2cbdb10", "mov", "byte ptr [rbx + 0x21], al"]])
     w = facts["pollers"]
     yield "pollers", (w["0x2cb6500 rbp at 0x2cb7a09"] == dict(
         defs=[["0x2cb77a4", "mov", "rbp, qword ptr [rsp + 0xab0]"]], entry=False,
@@ -588,9 +745,11 @@ def main():
     if "--write" in sys.argv:
         (HERE / "facts.json").write_text(out)
     require((HERE / "facts.json").read_text() == out, "facts.json differs from the derived facts")
-    print("verified: %d paths (%d stated branches), the fresh-arm tag selects variant %d (%s), box reaches the "
-          "selector rdi through 0x2cbbbe0 and 0x2cb6500, %d patch controls detected"
+    print("verified: %d paths (%d stated branches, %d of them also derived from tracked bytes), the fresh-arm "
+          "tag selects variant %d (%s), box reaches the selector rdi through 0x2cbbbe0 and 0x2cb6500, "
+          "%d patch controls detected"
           % (len(facts["hops"]), sum(len(p[2]) for p in PATHS.values()),
+             sum(len(facts["hops"][name]["derived"]) for name in PATHS),
              facts["dispatch"]["outcomes"]["0x8000000000000001"][0], facts["dispatch"]["names"][1], len(controls)))
 
 
