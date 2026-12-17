@@ -360,6 +360,26 @@ def main():
     check(raised and h.alloc_count == 0,
           "bool first endpoint refused before any allocation")
 
+    # Source chain that cycles before last: the documented
+    # model-side guard raises instead of allocating forever,
+    # freeing the temp copies built so far and leaving the
+    # destination untouched.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    src, shead, snodes = h.make_list([0xA, 0xB])
+    store_qword(h.mem, snodes[1] + 0x00, snodes[0])  # B -> A cycle
+    raised = False
+    try:
+        h.run(dest, dhead, snodes[0], shead)
+    except Exception:
+        raised = True
+    check(raised, "cycling source chain raises")
+    check(len(h.frees) == 2 and all(s == 0x18 for _, s in h.frees),
+          "cycle guard frees both built temp nodes")
+    check(h.transfers == [], "cycle guard: no transfer ran")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "cycle guard: destination size untouched")
+
     print("%d checks pass" % CHECKS[0])
 
 
