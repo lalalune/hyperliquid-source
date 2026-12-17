@@ -35,8 +35,11 @@ binary here (same routines as open PR #3613).
   block's use count is bumped (`lock addl` iff the global byte at
   `0x64ed290` is 0, else plain `addl`). When the slot object's ready
   flag byte (+0x30) is set, the iterator is built via ctor B from
-  the stack copy and the claim-time reference is released. When it
-  is clear, the slot object's mutex (+0x0) is locked: a non-null
+  the stack copy and a non-null control block's claim-time reference
+  is released. The control qword test at `0x5f0ab0a`/`0x5f0ab0f`
+  branches directly to return on null at `0x5f0ab12`, without a
+  release. When the ready flag is clear, the slot object's mutex
+  (+0x0) is locked: a non-null
   cache at +0x28 takes the same ctor-B path, a null cache triggers
   the lazy build.
 - **Lazy build**: a 0x80-byte list is built (vtable `0x64cc638+0x10`,
@@ -48,7 +51,8 @@ binary here (same routines as open PR #3613).
   flag is set to 1, the mutex is unlocked, and the iterator is built
   via ctor B. The old-cache teardown runs the +0xc0 array fixup
   (memmove/memcpy + insertion-sort dedup, entry dtors, the +0x98
-  cleanup chain), frees the array, runs `DoCleanup(+0x98)`, walks
+  cleanup chain, then caller-owned zeroing of +0x98/+0xb0 at
+  `0x5f0af18`/`0x5f0af23`), frees the array, runs `DoCleanup(+0x98)`, walks
   the +0x80 list (0x30-byte nodes) and the +0x60 list (0x28-byte
   nodes via `0x5f059b0`), frees the +0x30/+0x18/+0x0 buffers and
   deletes the 0xe8 cache. The teardown branch is defensive in this
@@ -93,7 +97,9 @@ binary here (same routines as open PR #3613).
 - **Cleanable** (`0x61bd0c0` ctor, `0x61bd0e0` `DoCleanup`, catalogue
   78/81): the ctor zeroes the head (+0x0) and the chain link
   (+0x18); the dtor runs the head's fn, then walks the +0x18 chain
-  running each node's fn and freeing the 0x20-byte nodes.
+  running each node's fn and freeing the 0x20-byte nodes. `DoCleanup`
+  itself has no stores to the embedded head or chain link on either
+  the null-head early return or the non-null walk.
 - **Release** (`0x5d350c0`, catalogue
   `_Sp_counted_base::_M_release`, 126/133): the +0x8 qword holds
   (use, weak); 0x100000001 disposes at once (vtable slot 0x10,
@@ -140,7 +146,7 @@ binary here (same routines as open PR #3613).
   seed + Mersenne step, counted base, Cleanable, node-tree release,
   the 0x80 list and 0xe8 cache builds, the two iterator ctors, the
   host state machine, the 0x40-stride shard helper).
-- `tests/test_range_tombstone_cache_115.py`: 112 checks, all passing.
+- `tests/test_range_tombstone_cache_115.py`: 141 checks, all passing.
 
 ## Bound to
 
