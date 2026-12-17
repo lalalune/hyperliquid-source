@@ -457,3 +457,61 @@ impl WithdrawalTracker {
         prepared.apply_active_snapshot(&mut group.selection, store, Some(&weights), output)
     }
 }
+
+impl WithdrawalTracker {
+    /// Bridge call at 0x44d73c1 through the recovery result and roster update.
+    /// Supply Keccak-256, compact secp256k1 recovery (uncompressed X || Y
+    /// without the prefix, None on parse or recovery failure), and the
+    /// opaque error constructor at 0x14cca30. The latter returns a handle,
+    /// distinct from the error kind. The registry and scratch preconditions
+    /// are those of process_roster_withdrawal.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_signed_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+        keccak: impl Fn(&[u8]) -> [u8; 32],
+        curve: impl FnOnce(&[u8; 64], u8, &[u8; 32]) -> Option<[u8; 64]>,
+        error: impl FnOnce(u8) -> u64,
+        active: (&crate::WithdrawalRoster, u64),
+        scratch: [u8; 112],
+        output: &mut [u8; 112],
+    ) -> Option<SelectionUpdate> {
+        self.process_roster_withdrawal(
+            input,
+            expected,
+            mode,
+            registry,
+            &keccak,
+            |aux, digest| {
+                let id = match aux[64] {
+                    0 | 27 => Some(0),
+                    1 | 28 => Some(1),
+                    v @ 35.. => Some(1 ^ (v & 1)),
+                    _ => None,
+                };
+                let mut reply = [0; 21];
+                let kind = if let Some(id) = id {
+                    let mut compact: [u8; 64] = aux[..64].try_into().unwrap();
+                    compact[..32].reverse();
+                    compact[32..].reverse();
+                    if let Some(point) = curve(&compact, id, digest) {
+                        reply[1..].copy_from_slice(&keccak(&point)[12..]);
+                        return reply;
+                    }
+                    3
+                } else {
+                    6
+                };
+                reply[0] = 1;
+                reply[8..16].copy_from_slice(&error(kind).to_le_bytes());
+                reply
+            },
+            active,
+            scratch,
+            output,
+        )
+    }
+}
