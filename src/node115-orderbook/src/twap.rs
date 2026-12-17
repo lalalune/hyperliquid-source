@@ -87,11 +87,12 @@ impl TwapEngine {
 
     /// Cancel an active TWAP order for `(user, twap_id)`.
     pub fn cancel_twap(&mut self, user: UserAddress, twap_id: u64) -> Option<ActiveTwap> {
-        if let Some(user_orders) = self.tracker.users.get_mut(&user) {
-            user_orders.remove(&twap_id);
-            if user_orders.is_empty() {
-                self.tracker.users.remove(&user);
-            }
+        // The #115 take path checks the missing-order sentinel before
+        // testing emptiness. Advance can leave an empty user on a miss.
+        let user_orders = self.tracker.users.get_mut(&user)?;
+        user_orders.remove(&twap_id)?;
+        if user_orders.is_empty() {
+            self.tracker.users.remove(&user);
         }
         self.meta.remove(&(user, twap_id))
     }

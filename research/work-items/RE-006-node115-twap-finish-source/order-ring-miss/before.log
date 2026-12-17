@@ -1,0 +1,27 @@
+   Compiling node115-spot-scalar-conversions v0.1.0 (<repo>/src/node115-spot-scalar-conversions)
+   Compiling node115-order-group-admission v0.1.0 (<repo>/src/node115-order-group-admission)
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+   Compiling node115-fees v0.1.0 (<repo>/src/node115-fees)
+   Compiling node115-orderbook v0.1.0 (<repo>/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running tests/twap_take.rs (src/node115-orderbook/target/debug/deps/twap_take-9e2491c864e4796c)
+
+running 2 tests
+test only_a_successful_last_take_removes_the_user ... ok
+test missing_take_preserves_the_user_created_by_advance ... FAILED
+
+failures:
+
+---- missing_take_preserves_the_user_created_by_advance stdout ----
+
+thread 'missing_take_preserves_the_user_created_by_advance' (27973) panicked at tests/twap_take.rs:18:9:
+assertion failed: engine.tracker.users.get(&user).is_some_and(|m| m.is_empty())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    missing_take_preserves_the_user_created_by_advance
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test twap_take`
