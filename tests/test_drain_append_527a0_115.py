@@ -166,3 +166,28 @@ def test_base_elements_and_map_size_at_qword_width():
     assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
     assert not any(s[0] == "zero_base" for s in trace)
     assert src.base == 1 << 64 and src.heap == []
+
+
+def test_malformed_finish_slot_refused_before_any_store():
+    # A negative finish slot used to wrap through Python indexing
+    # and store into the chunk tail (slot 63), reporting finish
+    # (node, 0); a slot past the chunk crashed mid-drain instead.
+    for finish in ((1, -1), (1, 64), (-1, 0)):
+        dq = _deque(4, (1, 0), finish)
+        src = Source([5, 0, 0, 0, 0, 0, 0, 0], [], 1)
+        try:
+            drain(GUARD, dq, src)
+            raise AssertionError("malformed finish %r accepted" % (finish,))
+        except ValueError:
+            pass
+        assert all(v is None for slot in dq.slots for v in slot)
+        assert src.base == 1
+    # Finish before start is refused the same way.
+    dq = _deque(4, (2, 0), (1, 63))
+    src = Source([5, 0, 0, 0, 0, 0, 0, 0], [], 1)
+    try:
+        drain(GUARD, dq, src)
+        raise AssertionError("finish before start accepted")
+    except ValueError:
+        pass
+    assert src.base == 1
