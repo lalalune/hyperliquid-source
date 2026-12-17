@@ -1,0 +1,330 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+da6e5b9b9690eb6f0fb08e7c3204e604daeb203cdfa7cc14e157b63d821abc27  src/dex-registry/src/registry.rs
+baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928  src/dex-registry/src/registry/asset.rs
+a9379444414daf6be902bd562d1b77747208ad1620298d29022e87629d1c1717  src/dex-registry/src/registry/tables.rs
+594cd6fec4b8c253eca674393bcb04c341bf5b233e61dce40a249ebf44ae36b8  src/dex-registry/src/registry/decimal.rs
+7afba52f9625c76b8fd0935000eb0adcad4b73190acc233e07fcb56a4fcde385  src/dex-registry/src/registry/oracle.rs
+2ff116033d324a785bdc896cfd09dcdd9811ea0b1f6bcf736baf7203939dbdf1  src/dex-registry/src/registry/admission.rs
+dfb93981fb07fe0c709a2d890a334034047aac74f1116ec10ccfa27c37f87a19  src/dex-registry/tests/registration_pair.rs
+47d59458dce1048b23ba7b21c7cb93904290dc7c81b38f868759ddb05c184917  research/work-items/RE-010-node115-dex-disable-precedence/creation-exchange/cases.rs
+45b28e83a29436be95ef852397af0d8b047eb171f4f4abf3e2b8e2db878070cf  research/work-items/RE-010-node115-dex-disable-precedence/creation-exchange/compare.py
+Python 3.12.3
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+004e544c 0000000000000050 0014ed24 FDE cie=0039672c pc=0000000002c46270..0000000002c472b3
+005fded8 0000000000000050 002677b0 FDE cie=0039672c pc=0000000004469de0..000000000446a859
+00000000064e7c28  0000000000000008 R_X86_64_RELATIVE                         4469de0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002c462b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x310217e>:
+ 2c462b2:	4c 89 cd             	mov    rbp,r9
+ 2c462b5:	4c 89 c3             	mov    rbx,r8
+ 2c462b8:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002c46bb4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x310187c>:
+ 2c46bb4:	48 8b 54 24 10       	mov    rdx,QWORD PTR [rsp+0x10]
+ 2c46bb9:	48 8d 82 c0 3a 00 00 	lea    rax,[rdx+0x3ac0]
+ 2c46bc0:	4c 8d b2 c0 07 00 00 	lea    r14,[rdx+0x7c0]
+ 2c46bc7:	8b 4a 68             	mov    ecx,DWORD PTR [rdx+0x68]
+ 2c46bca:	89 8c 24 48 01 00 00 	mov    DWORD PTR [rsp+0x148],ecx
+ 2c46bd1:	48 8b 4a 60          	mov    rcx,QWORD PTR [rdx+0x60]
+ 2c46bd5:	48 89 8c 24 40 01 00 00 	mov    QWORD PTR [rsp+0x140],rcx
+ 2c46bdd:	44 0f b6 aa 9a 0b 00 00 	movzx  r13d,BYTE PTR [rdx+0xb9a]
+ 2c46be5:	0f b6 8a ae 42 00 00 	movzx  ecx,BYTE PTR [rdx+0x42ae]
+ 2c46bec:	88 4c 24 1e          	mov    BYTE PTR [rsp+0x1e],cl
+ 2c46bf0:	44 88 6c 24 1f       	mov    BYTE PTR [rsp+0x1f],r13b
+ 2c46bf5:	48 89 84 24 00 02 00 00 	mov    QWORD PTR [rsp+0x200],rax
+ 2c46bfd:	4c 89 b4 24 08 02 00 00 	mov    QWORD PTR [rsp+0x208],r14
+ 2c46c05:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 2c46c0f:	49 39 c7             	cmp    r15,rax
+ 2c46c12:	75 31                	jne    2c46c45 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31017eb>
+ 2c46c14:	48 8d 84 24 00 02 00 00 	lea    rax,[rsp+0x200]
+ 2c46c1c:	48 89 84 24 f0 01 00 00 	mov    QWORD PTR [rsp+0x1f0],rax
+ 2c46c24:	48 c7 84 24 e0 01 00 00 01 00 00 00 	mov    QWORD PTR [rsp+0x1e0],0x1
+ 2c46c30:	48 89 9c 24 e8 01 00 00 	mov    QWORD PTR [rsp+0x1e8],rbx
+ 2c46c38:	4c 8b ac 24 78 02 00 00 	mov    r13,QWORD PTR [rsp+0x278]
+ 2c46c40:	e9 20 01 00 00       	jmp    2c46d65 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31016cb>
+ 2c46c45:	48 8d bc 24 c0 01 00 00 	lea    rdi,[rsp+0x1c0]
+ 2c46c4d:	48 8b b4 24 78 02 00 00 	mov    rsi,QWORD PTR [rsp+0x278]
+ 2c46c55:	ff 15 b5 8a 89 03    	call   QWORD PTR [rip+0x3898ab5]        # 64df710 <__register_atfork@plt+0xedb80>
+ 2c46c5b:	4c 89 7c 24 48       	mov    QWORD PTR [rsp+0x48],r15
+ 2c46c60:	48 89 5c 24 50       	mov    QWORD PTR [rsp+0x50],rbx
+ 2c46c65:	0f 28 84 24 90 01 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x190]
+ 2c46c6d:	66 0f 6f 8c 24 a0 01 00 00 	movdqa xmm1,XMMWORD PTR [rsp+0x1a0]
+ 2c46c76:	0f 11 44 24 58       	movups XMMWORD PTR [rsp+0x58],xmm0
+ 2c46c7b:	f3 0f 7f 4c 24 68    	movdqu XMMWORD PTR [rsp+0x68],xmm1
+ 2c46c81:	48 8b 84 24 b0 01 00 00 	mov    rax,QWORD PTR [rsp+0x1b0]
+ 2c46c89:	48 89 44 24 78       	mov    QWORD PTR [rsp+0x78],rax
+ 2c46c8e:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 2c46c93:	48 8d 81 a8 41 00 00 	lea    rax,[rcx+0x41a8]
+ 2c46c9a:	48 81 c1 90 00 00 00 	add    rcx,0x90
+ 2c46ca1:	8b 94 24 48 01 00 00 	mov    edx,DWORD PTR [rsp+0x148]
+ 2c46ca8:	89 94 24 98 00 00 00 	mov    DWORD PTR [rsp+0x98],edx
+ 2c46caf:	48 8b 94 24 40 01 00 00 	mov    rdx,QWORD PTR [rsp+0x140]
+ 2c46cb7:	48 89 94 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],rdx
+ 2c46cbf:	44 88 ac 24 b0 00 00 00 	mov    BYTE PTR [rsp+0xb0],r13b
+ 2c46cc7:	48 8b 54 24 28       	mov    rdx,QWORD PTR [rsp+0x28]
+ 2c46ccc:	0f 10 02             	movups xmm0,XMMWORD PTR [rdx]
+ 2c46ccf:	0f 11 84 24 9c 00 00 00 	movups XMMWORD PTR [rsp+0x9c],xmm0
+ 2c46cd7:	8b 52 10             	mov    edx,DWORD PTR [rdx+0x10]
+ 2c46cda:	89 94 24 ac 00 00 00 	mov    DWORD PTR [rsp+0xac],edx
+ 2c46ce1:	f3 0f 6f 84 24 c0 01 00 00 	movdqu xmm0,XMMWORD PTR [rsp+0x1c0]
+ 2c46cea:	66 0f 7f 44 24 30    	movdqa XMMWORD PTR [rsp+0x30],xmm0
+ 2c46cf0:	48 8b 94 24 d0 01 00 00 	mov    rdx,QWORD PTR [rsp+0x1d0]
+ 2c46cf8:	48 89 54 24 40       	mov    QWORD PTR [rsp+0x40],rdx
+ 2c46cfd:	48 89 84 24 80 00 00 00 	mov    QWORD PTR [rsp+0x80],rax
+ 2c46d05:	48 89 8c 24 88 00 00 00 	mov    QWORD PTR [rsp+0x88],rcx
+ 2c46d0d:	48 8d bc 24 c0 00 00 00 	lea    rdi,[rsp+0xc0]
+ 2c46d15:	48 8d b4 24 00 02 00 00 	lea    rsi,[rsp+0x200]
+ 2c46d1d:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+ 2c46d22:	ff 15 00 0f 8a 03    	call   QWORD PTR [rip+0x38a0f00]        # 64e7c28 <__register_atfork@plt+0xf6098>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004469de0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de650>:
+ 4469de0:	55                   	push   rbp
+ 4469de1:	41 57                	push   r15
+ 4469de3:	41 56                	push   r14
+ 4469de5:	41 55                	push   r13
+ 4469de7:	41 54                	push   r12
+ 4469de9:	53                   	push   rbx
+ 4469dea:	48 81 ec c8 09 00 00 	sub    rsp,0x9c8
+ 4469df1:	48 89 fb             	mov    rbx,rdi
+ 4469df4:	8b 42 68             	mov    eax,DWORD PTR [rdx+0x68]
+ 4469df7:	89 84 24 c0 00 00 00 	mov    DWORD PTR [rsp+0xc0],eax
+ 4469dfe:	48 8b 42 60          	mov    rax,QWORD PTR [rdx+0x60]
+ 4469e02:	48 89 84 24 b8 00 00 00 	mov    QWORD PTR [rsp+0xb8],rax
+ 4469e0a:	44 0f b6 b2 80 00 00 00 	movzx  r14d,BYTE PTR [rdx+0x80]
+ 4469e12:	0f 10 42 6c          	movups xmm0,XMMWORD PTR [rdx+0x6c]
+ 4469e16:	0f 29 84 24 30 01 00 00 	movaps XMMWORD PTR [rsp+0x130],xmm0
+ 4469e1e:	48 8b 02             	mov    rax,QWORD PTR [rdx]
+ 4469e21:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 4469e26:	48 8b 42 08          	mov    rax,QWORD PTR [rdx+0x8]
+ 4469e2a:	48 89 44 24 38       	mov    QWORD PTR [rsp+0x38],rax
+ 4469e2f:	48 8b 42 18          	mov    rax,QWORD PTR [rdx+0x18]
+ 4469e33:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 4469e38:	48 8b 42 20          	mov    rax,QWORD PTR [rdx+0x20]
+ 4469e3c:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 4469e41:	4c 8b 26             	mov    r12,QWORD PTR [rsi]
+ 4469e44:	49 81 7c 24 10 cf 07 00 00 	cmp    QWORD PTR [r12+0x10],0x7cf
+ 4469e4d:	76 41                	jbe    4469e90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de5a0>
+ 4469e4f:	41 bc 12 00 00 00    	mov    r12d,0x12
+ 4469e55:	bf 12 00 00 00       	mov    edi,0x12
+ 4469e5a:	ff 15 20 56 07 02    	call   QWORD PTR [rip+0x2075620]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 4469e60:	48 85 c0             	test   rax,rax
+ 4469e63:	0f 84 5d 09 00 00    	je     446a7c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18ddc6a>
+ 4469e69:	49 89 c7             	mov    r15,rax
+ 4469e6c:	0f 10 05 85 84 36 fc 	movups xmm0,XMMWORD PTR [rip+0xfffffffffc368485]        # 7d22f8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5576138>
+ 4469e73:	0f 11 00             	movups XMMWORD PTR [rax],xmm0
+ 4469e76:	66 c7 40 10 58 73    	mov    WORD PTR [rax+0x10],0x7358
+ 4469e7c:	66 49 0f 6e c4       	movq   xmm0,r12
+ 4469e81:	66 0f 7f 44 24 20    	movdqa XMMWORD PTR [rsp+0x20],xmm0
+ 4469e87:	66 bd f0 00          	mov    bp,0xf0
+ 4469e8b:	e9 70 01 00 00       	jmp    446a000 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de430>
+ 4469e90:	49 89 d5             	mov    r13,rdx
+ 4469e93:	49 89 f7             	mov    r15,rsi
+ 4469e96:	48 83 c2 6c          	add    rdx,0x6c
+ 4469e9a:	41 8b 45 7c          	mov    eax,DWORD PTR [r13+0x7c]
+ 4469e9e:	89 44 24 5c          	mov    DWORD PTR [rsp+0x5c],eax
+ 4469ea2:	49 8b 6d 10          	mov    rbp,QWORD PTR [r13+0x10]
+ 4469ea6:	49 8b 45 28          	mov    rax,QWORD PTR [r13+0x28]
+ 4469eaa:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 4469eaf:	49 8b 45 30          	mov    rax,QWORD PTR [r13+0x30]
+ 4469eb3:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 4469eb8:	41 0f b6 45 38       	movzx  eax,BYTE PTR [r13+0x38]
+ 4469ebd:	88 44 24 06          	mov    BYTE PTR [rsp+0x6],al
+ 4469ec1:	41 0f b6 45 4d       	movzx  eax,BYTE PTR [r13+0x4d]
+ 4469ec6:	88 44 24 07          	mov    BYTE PTR [rsp+0x7],al
+ 4469eca:	49 8b 45 58          	mov    rax,QWORD PTR [r13+0x58]
+ 4469ece:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 4469ed3:	49 8b 45 50          	mov    rax,QWORD PTR [r13+0x50]
+ 4469ed7:	48 89 84 24 a8 00 00 00 	mov    QWORD PTR [rsp+0xa8],rax
+ 4469edf:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+ 4469ee3:	48 8d bc 24 b0 02 00 00 	lea    rdi,[rsp+0x2b0]
+ 4469eeb:	48 89 74 24 40       	mov    QWORD PTR [rsp+0x40],rsi
+ 4469ef0:	48 89 94 24 b0 00 00 00 	mov    QWORD PTR [rsp+0xb0],rdx
+ 4469ef8:	ff 15 5a dd 07 02    	call   QWORD PTR [rip+0x207dd5a]        # 64e7c58 <__register_atfork@plt+0xf60c8>
+ 4469efe:	0f b7 84 24 b0 02 00 00 	movzx  eax,WORD PTR [rsp+0x2b0]
+ 4469f06:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 4469f0b:	75 48                	jne    4469f55 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de4db>
+ 4469f0d:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 4469f12:	48 83 f8 65          	cmp    rax,0x65
+ 4469f16:	0f 82 b5 00 00 00    	jb     4469fd1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de45f>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004469fd1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de45f>:
+ 4469fd1:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 4469fd6:	4c 8b 44 24 50       	mov    r8,QWORD PTR [rsp+0x50]
+ 4469fdb:	49 3b 40 28          	cmp    rax,QWORD PTR [r8+0x28]
+ 4469fdf:	73 1b                	jae    4469ffc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de434>
+ 4469fe1:	f6 44 24 07 01       	test   BYTE PTR [rsp+0x7],0x1
+ 4469fe6:	0f 84 d9 00 00 00    	je     446a0c5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de36b>
+ 4469fec:	41 80 fe 03          	cmp    r14b,0x3
+ 4469ff0:	0f 85 be 00 00 00    	jne    446a0b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de37c>
+ 4469ff6:	66 bd 91 00          	mov    bp,0x91
+ 4469ffa:	eb 04                	jmp    446a000 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de430>
+ 4469ffc:	66 bd fa 00          	mov    bp,0xfa
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446a0b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de37c>:
+ 446a0b4:	48 83 7c 24 10 00    	cmp    QWORD PTR [rsp+0x10],0x0
+ 446a0ba:	74 09                	je     446a0c5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de36b>
+ 446a0bc:	66 bd 01 01          	mov    bp,0x101
+ 446a0c0:	e9 3b ff ff ff       	jmp    446a000 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18de430>
+error[E0599]: no function or associated item named `from_exchange` found for struct `CreationInputs<'a>` in the current scope
+warning: unused import: `BTreeMap`
+ --> tests/oi_caps_apply_emulated.rs:8:24
+  |
+8 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+capstone 5.0.7
+15056 184 2970 1999 240 250 1 3 145 257
+target mismatches 0 of 1024 017c0cfb57974cd97e751f5bf39fc10aeda31a47f30e127e9b4213c33cc1806d
+kind mismatches 48 of 1024 2faecf7d3066f1a102ed970290a3c48b93f7f548876bcf7c9274aacfce5706c9
+count_high mismatches 96 of 1024 9745603a53c83aeafa15c58b7f6619cb5b3d02e20c3cff9e6035c26f4ff741e5
+warning: unused import: `BTreeMap`
+ --> tests/oi_caps_apply_emulated.rs:8:24
+  |
+8 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+capstone 5.0.7
+15056 184 2970 1999 240 250 1 3 145 257
+target mismatches 0 of 1024 017c0cfb57974cd97e751f5bf39fc10aeda31a47f30e127e9b4213c33cc1806d
+kind mismatches 48 of 1024 2faecf7d3066f1a102ed970290a3c48b93f7f548876bcf7c9274aacfce5706c9
+count_high mismatches 96 of 1024 9745603a53c83aeafa15c58b7f6619cb5b3d02e20c3cff9e6035c26f4ff741e5

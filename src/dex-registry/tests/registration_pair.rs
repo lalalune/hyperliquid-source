@@ -525,6 +525,15 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 );
                 let request =
                     AssetRequest::from_exchange(&exchange, "bad", &record, "0.42").unwrap();
+                exchange[0x3ad0] = 1;
+                exchange[0xb8] = 1;
+                assert!(
+                    CreationInputs::from_exchange(&exchange[..0x3ad7], "Example", 0, 1, &[0])
+                        .is_none()
+                );
+                let creation =
+                    CreationInputs::from_exchange(&exchange, "Example", 0, 1, &[0]).unwrap();
+                assert_eq!(creation.exchange_b9a, request.rules.kind);
                 exchange.fill(0);
                 let mut step = request.indexed_step(
                     |_| {
@@ -536,7 +545,10 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 let actual = reg.register_after_stake(
                     &route,
                     "xyz",
-                    inputs,
+                    || {
+                        assert_eq!(i, 0);
+                        (creation, inputs().1, inputs().2)
+                    },
                     |p, _, _| (p, pair(ts, state(p, vec![], tables(51)))),
                     &mut step,
                 );

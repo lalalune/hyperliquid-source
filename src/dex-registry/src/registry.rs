@@ -145,6 +145,29 @@ pub struct CreationInputs<'a> {
     pub supported_collateral: &'a [u64],
 }
 
+impl<'a> CreationInputs<'a> {
+    /// Snapshot both vector lengths and the same kind used by asset admission.
+    /// #115 0x4469de0 receives exchange+0x3ac0 through the vector pair and
+    /// exchange+0x90 through the creation argument. Short views return None.
+    pub fn from_exchange(
+        exchange: &[u8],
+        full_name: &'a str,
+        collateral: u64,
+        flag_4d: u8,
+        supported_collateral: &'a [u64],
+    ) -> Option<Self> {
+        Some(Self {
+            perp_count: usize::from_le_bytes(exchange.get(0x3ad0..0x3ad8)?.try_into().ok()?),
+            full_name,
+            collateral,
+            asset_count: u64::from_le_bytes(exchange.get(0xb8..0xc0)?.try_into().ok()?),
+            flag_4d,
+            exchange_b9a: *exchange.get(0xb9a)?,
+            supported_collateral,
+        })
+    }
+}
+
 /// Return byte of the name validator shared with venue registration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
