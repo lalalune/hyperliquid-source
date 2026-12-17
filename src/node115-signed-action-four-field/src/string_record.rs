@@ -45,6 +45,31 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xde {
+        // 0x269fc21 tests overflow of 0 - capacity. Only i64::MIN
+        // skips the descriptor. The outer tagged map is unconditional.
+        let mut out = prefix.to_vec();
+        out.push(0x82);
+        field_str(
+            &mut out,
+            ContainerMode::Map,
+            "type",
+            b"activateOutcomeDeployer",
+        );
+        if word(8)? == 1 << 63 {
+            write_str(&mut out, b"deactivate");
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, b"activate");
+            out.push(if mode == ContainerMode::Map {
+                0x81
+            } else {
+                0x91
+            });
+            field_str(&mut out, mode, "venueName", span(8)?);
+        }
+        return Some(out);
+    }
     if action == 0xd6 {
         // 0x29156b9 compares only the low dword. Ignore padding and
         // leave the payload unread for None, which still emits a field.
@@ -688,6 +713,25 @@ mod tests {
     }
 
     use super::*;
+    #[test]
+    fn outcome_deployer_empty_venue_is_still_active() {
+        let mut r = [0; 32];
+        r[0] = 0xde;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x82\xa4type\xb7activateOutcomeDeployer\xa8activate\x91\xa0"
+        );
+        assert!(encode(&r[..31]).is_none());
+        r[15] = 0x80;
+        assert_eq!(
+            encode(&r[..16]).unwrap(),
+            b"\x82\xa4type\xb7activateOutcomeDeployer\xaadeactivate\xc0"
+        );
+        assert!(encode(&r[..15]).is_none());
+        r[8] = 1;
+        assert!(encode(&r[..16]).is_none());
+    }
 
     #[test]
     fn aqav2_role_follows_the_full_token() {
