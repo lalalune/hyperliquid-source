@@ -139,3 +139,78 @@ impl<'a> Book<'a> {
         })
     }
 }
+
+/// Spot price scaling at 0x517c112 consumes the resolver slot, while
+/// local errors still target the preparation frame's priority result.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FirstAsset {
+    Outer(Handoff),
+    End,
+    Scale {
+        row: InputRow,
+        identity: [u8; 20],
+        market: u64,
+        slot: Image,
+        destination: Image,
+    },
+}
+
+impl<'a> Book<'a> {
+    /// Continue only the first spot row. A subsequent row can be in a
+    /// different namespace and must be classified again.
+    pub fn first_asset(
+        &self,
+        input: &[u8; 88],
+        rows: &[InputRow],
+        caller: Caller,
+        snapshot: &mut impl Snapshot<'a>,
+        heap: &mut impl Heap,
+    ) -> Result<FirstAsset, Error> {
+        use super::spot::Lookup;
+        let (row, identity, mut destination) =
+            match self.start_group(input, rows, caller, snapshot, heap)? {
+                Stage::Outer(other) => return Ok(FirstAsset::Outer(other)),
+                Stage::End => return Ok(FirstAsset::End),
+                Stage::Convert {
+                    row,
+                    identity,
+                    destination,
+                } => (row, identity, destination),
+            };
+        let external = u32::from_le_bytes(row[32..36].try_into().unwrap());
+        let key = if external < 110_000 {
+            external - 10_000
+        } else {
+            external
+        };
+        let (mut slot, _) = snapshot.scratch(0);
+        let market = self.spot.resolve(key.into()).map_err(|bounds| Error::Row {
+            index: 0,
+            cause: super::AdmissionError::Spot(bounds),
+        })?;
+        let item = if let Some(market) = market {
+            if row[54] & 1 != 0 || !self.registry.restricted.contains(&identity) {
+                slot[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+                slot[8..16].copy_from_slice(&1u64.to_le_bytes());
+                slot[16..24].copy_from_slice(&market.to_le_bytes());
+                return Ok(FirstAsset::Scale {
+                    row,
+                    identity,
+                    market,
+                    slot,
+                    destination,
+                });
+            }
+            destination[..2].copy_from_slice(&0x19cu16.to_le_bytes());
+            destination
+        } else {
+            slot[..2].copy_from_slice(&0x195u16.to_le_bytes());
+            slot
+        };
+        // No prepared rows have been allocated on first-row failure.
+        let mut buffers = Buffers::new(Storage::Track(heap));
+        buffers.release_input(input);
+        buffers.reject(input);
+        reject(heap, item).map(FirstAsset::Outer)
+    }
+}
