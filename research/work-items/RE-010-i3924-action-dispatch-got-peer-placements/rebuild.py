@@ -414,8 +414,7 @@ def main() -> None:
     text_off = elf["text"]["offset"]
 
     # Read HEAD byte-windows.json atomically via git show HEAD so concurrent syncs never cause partial reads
-    bw_raw = subprocess.check_output(["git", "show", "HEAD:research/byte-windows.json"], cwd=REPO_ROOT, text=True)
-    bw_doc = json.loads(bw_raw, object_pairs_hook=bp.unique_object)
+    bw_doc = bp.load_registry(REPO_ROOT)
     windows = bw_doc["windows"]
 
     # Step 1: Deterministic double clean-room rebuild of the 3 .rodata-bearing sources

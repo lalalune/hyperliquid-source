@@ -21,6 +21,17 @@ import re
 import struct
 import sys
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -110,7 +121,7 @@ def run_reconstruction(registry_path: Path):
     ro_bytes = node[ro_sec["offset"] : ro_sec["offset"] + ro_sec["size"]]
 
     frames = load_fde_index()
-    registry_doc = json.loads(registry_path.read_bytes())
+    registry_doc = _load_sharded_registry(ROOT, registry_path)
     pins = registry_doc["evidence_sha256"]
 
     batch2_ids: set[str] = set()

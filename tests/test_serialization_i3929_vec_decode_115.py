@@ -10,6 +10,17 @@ import sys
 import tempfile
 import unittest
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-005-i3929-serialization-vec-decode"
 REL_BODIES = "research/work-items/RE-005-i3929-serialization-vec-decode/bodies.bin"
@@ -61,7 +72,7 @@ class SerializationVecDecode115Test(unittest.TestCase):
         doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["target"]["sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual(len(doc["records"]), 13)
-        bw = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw = _load_sharded_registry(ROOT)
         comps = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
         new_ids = {r["id"] for r in doc["records"]}
         existing_ids = {w["id"] for w in bw["windows"]}
