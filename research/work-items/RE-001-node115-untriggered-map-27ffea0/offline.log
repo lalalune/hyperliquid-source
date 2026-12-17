@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+excluded 0x280e570 different destinations 0x1dc5ef0 0x64e6890 0x2d9e0c0
+0x27d4000 0x27d4288 serde_json::de::SeqAccess 648 raw 598 non-reloc 596 fields 13 LSDA 32
+0x27ffea0 0x2800241 rmp_serde::decode::SeqAccess 929 raw 870 non-reloc 869 fields 15 LSDA 36
+excluded 0x27f5810 different destinations 0x264f170 0x64e6890 0x2d9e0c0
+0x28010b0 0x280146c serde_core::de::value::SeqDeserializer 956 raw 889 non-reloc 888 fields 17 LSDA 44
+helper 0x19f7790 2675 raw 2496 sha256 18ad7be8edcd01521f4eb00e60b8629c6dba66f8d00c77f3b038d90a8d98b6f2
+helper 0x2650050 126 raw 107 sha256 2762396bd9d9f0f8eab42ea7d44db48ba80e48a5bbac0d6da03df3b76f3d284b
+helper 0x1dd1840 969 raw 846 sha256 6c95903ce65c9882c6c15f7424dd817b0f65bb20eee899fd74b8cf569035dd39
+helper 0x2778ed0 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+unmatched builder 0x2d9de90 source 389 target 557 aa67c785867be86542a4dbbdddd868a02b914f0a4a7af8d77cbdf6320e451dcc
+total 2533 raw 2357 pool sha256 b7f4ed788d909f72e06243591890cdd9a5fd27884c8c82baf45e4f11c092a1c4
+CFI, LSDA, opcode changes and redirected memcpy controls passed
+verified 3 windows 2533 bytes 2357 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+excluded 0x280e570 different destinations 0x1dc5ef0 0x64e6890 0x2d9e0c0
+0x27d4000 0x27d4288 serde_json::de::SeqAccess 648 raw 598 non-reloc 596 fields 13 LSDA 32
+0x27ffea0 0x2800241 rmp_serde::decode::SeqAccess 929 raw 870 non-reloc 869 fields 15 LSDA 36
+excluded 0x27f5810 different destinations 0x264f170 0x64e6890 0x2d9e0c0
+0x28010b0 0x280146c serde_core::de::value::SeqDeserializer 956 raw 889 non-reloc 888 fields 17 LSDA 44
+helper 0x19f7790 2675 raw 2496 sha256 18ad7be8edcd01521f4eb00e60b8629c6dba66f8d00c77f3b038d90a8d98b6f2
+helper 0x2650050 126 raw 107 sha256 2762396bd9d9f0f8eab42ea7d44db48ba80e48a5bbac0d6da03df3b76f3d284b
+helper 0x1dd1840 969 raw 846 sha256 6c95903ce65c9882c6c15f7424dd817b0f65bb20eee899fd74b8cf569035dd39
+helper 0x2778ed0 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+unmatched builder 0x2d9de90 source 389 target 557 aa67c785867be86542a4dbbdddd868a02b914f0a4a7af8d77cbdf6320e451dcc
+total 2533 raw 2357 pool sha256 b7f4ed788d909f72e06243591890cdd9a5fd27884c8c82baf45e4f11c092a1c4
+CFI, LSDA, opcode changes and redirected memcpy controls passed
+verified 3 windows 2533 bytes 2357 raw-equal

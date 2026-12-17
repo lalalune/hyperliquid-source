@@ -1,0 +1,303 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+direct calls 0x1850600 0x1851a47 0x17bd5f0 0x17bd878 0x267f4e0 0x267f5a6 0x1b68ce0 0x1b6938c 0x1ba3070 0x1ba3253 0x27fcbc0 0x27fccf9 0x1925700 0x1925c14 0x23fade0 0x23fadf2 0x194c500 0x194c8f8 0x197ea70
+direct calls 0x1d7f620 0x1d81c9b 0x1e38090 0x1e38152 0x267d380 0x267d449 0x1f18c40 0x1f194c4 0x2d63b70 0x2d63c61 0x280bf20 0x280c001 0x1dd3330 0x1dd362e 0x1f3ff10 0x1f40441 0x22a8540 0x22a862f 0x2d8d6c0
+direct calls 0x19fd1b0 0x19fd487 0x17f8210 0x17f8498 0x2683890 0x2683956 0x1adb670 0x1adbd1c 0x1b01c70 0x1b01e53 0x2801cf0 0x2801e29 0x191f8e0 0x191fdf4 0x23faf80 0x23faf92 0x1a31200 0x1a315f8 0x18ed510 0x18eda08 0x28010b0
+direct calls 0x1ee7330 0x1ee79a8 0x1e326f0 0x1e327b2 0x2677580 0x2677649 0x1f71600 0x1f71e84 0x2d85190 0x2d85281 0x2820ab0 0x2820b91 0x1dc08c0 0x1dc0bbe 0x1ea4410 0x1ea4941 0x22a2b50 0x22a2c3f 0x2d59440 0x2d59531 0x27d4000
+excluded 0x28010b0 different destinations 0x2650050 0x64e67c0 0x2d9de90
+0x27f5810 0x27f5bcc serde_core::de::value::SeqDeserializer 956 raw 889 non-reloc 888 fields 17 LSDA 44
+excluded 0x27d4000 different destinations 0x1dd1840 0x64e67c0 0x2d9de90
+0x280e570 0x280e7f8 serde_json::de::SeqAccess 648 raw 598 non-reloc 596 fields 13 LSDA 32
+helper 0x264f170 126 raw 107 sha256 2762396bd9d9f0f8eab42ea7d44db48ba80e48a5bbac0d6da03df3b76f3d284b
+helper 0x1dc5ef0 969 raw 845 sha256 6c95903ce65c9882c6c15f7424dd817b0f65bb20eee899fd74b8cf569035dd39
+helper 0x2778ed0 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+unmatched builder 0x2d9e0c0 source 389 target 557 aa67c785867be86542a4dbbdddd868a02b914f0a4a7af8d77cbdf6320e451dcc
+total 1604 raw 1487 pool sha256 41986cee44765ce1c02ce05aaf9569f7101c69e7bd2a613b7163980614cb9837
+CFI, LSDA, opcode changes and redirected memcpy controls passed
+OrderCore drop 0x27838c0 62 raw 54 sha256 2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0
+verified 2 windows 1604 bytes 1487 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+direct calls 0x1850600 0x1851a47 0x17bd5f0 0x17bd878 0x267f4e0 0x267f5a6 0x1b68ce0 0x1b6938c 0x1ba3070 0x1ba3253 0x27fcbc0 0x27fccf9 0x1925700 0x1925c14 0x23fade0 0x23fadf2 0x194c500 0x194c8f8 0x197ea70
+direct calls 0x1d7f620 0x1d81c9b 0x1e38090 0x1e38152 0x267d380 0x267d449 0x1f18c40 0x1f194c4 0x2d63b70 0x2d63c61 0x280bf20 0x280c001 0x1dd3330 0x1dd362e 0x1f3ff10 0x1f40441 0x22a8540 0x22a862f 0x2d8d6c0
+direct calls 0x19fd1b0 0x19fd487 0x17f8210 0x17f8498 0x2683890 0x2683956 0x1adb670 0x1adbd1c 0x1b01c70 0x1b01e53 0x2801cf0 0x2801e29 0x191f8e0 0x191fdf4 0x23faf80 0x23faf92 0x1a31200 0x1a315f8 0x18ed510 0x18eda08 0x28010b0
+direct calls 0x1ee7330 0x1ee79a8 0x1e326f0 0x1e327b2 0x2677580 0x2677649 0x1f71600 0x1f71e84 0x2d85190 0x2d85281 0x2820ab0 0x2820b91 0x1dc08c0 0x1dc0bbe 0x1ea4410 0x1ea4941 0x22a2b50 0x22a2c3f 0x2d59440 0x2d59531 0x27d4000
+excluded 0x28010b0 different destinations 0x2650050 0x64e67c0 0x2d9de90
+0x27f5810 0x27f5bcc serde_core::de::value::SeqDeserializer 956 raw 889 non-reloc 888 fields 17 LSDA 44
+excluded 0x27d4000 different destinations 0x1dd1840 0x64e67c0 0x2d9de90
+0x280e570 0x280e7f8 serde_json::de::SeqAccess 648 raw 598 non-reloc 596 fields 13 LSDA 32
+helper 0x264f170 126 raw 107 sha256 2762396bd9d9f0f8eab42ea7d44db48ba80e48a5bbac0d6da03df3b76f3d284b
+helper 0x1dc5ef0 969 raw 845 sha256 6c95903ce65c9882c6c15f7424dd817b0f65bb20eee899fd74b8cf569035dd39
+helper 0x2778ed0 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+unmatched builder 0x2d9e0c0 source 389 target 557 aa67c785867be86542a4dbbdddd868a02b914f0a4a7af8d77cbdf6320e451dcc
+total 1604 raw 1487 pool sha256 41986cee44765ce1c02ce05aaf9569f7101c69e7bd2a613b7163980614cb9837
+CFI, LSDA, opcode changes and redirected memcpy controls passed
+OrderCore drop 0x27838c0 62 raw 54 sha256 2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0
+verified 2 windows 1604 bytes 1487 raw-equal
+Builder build 1
+builder check node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> object b1dbdbead025cb699204a74b2dc18df71d6aa047bc8086d2b05fc13542e73336 target 55d479ae402a5ed6b57506565dc9d09558815623a887dd65cdc241f579946e13
+{"bytes": 557, "equal_non_relocation_bytes": 513, "non_relocation_bytes": 513, "non_relocation_difference_offsets": [], "raw_difference_offsets": [128, 129, 130, 131, 308, 309, 310, 311, 351, 352, 353, 354, 389, 390, 391, 392, 480, 481, 482, 483, 502, 503, 504, 505, 518, 519, 520, 526, 527, 528, 529, 539, 540, 541, 547, 548, 549, 550, 553, 554, 555, 556], "raw_equal": false, "raw_equal_bytes": 515, "relocation_bytes": 44, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203b0010e38410e30420e28420e20420e18420e10410e08410e90010000", "cie": 17028612, "end": 47833837, "extra_source_nops": 0, "fde": 18485028, "lsda": 2620544, "lsda_hex": "ff9b25012100fd020000fd020c920400e90311ff0300fa031b000095040aa704019f040e00007f0000000000", "start": 47833280}
+128 9 -4 0x64df4a0 _rjem_sdallocx control 0x64df4a0
+308 4 -4 0x23ac770 FromIterator control 0x23a26f0
+351 9 -4 0x64df4a0 _rjem_sdallocx control 0x64df4a0
+389 4 -4 0x24d0c60 shrink_to control 0x24d0c60
+480 4 -4 0x26c8a00 insertion_sort_shift_left control 0x26c8a00
+502 9 -4 0x64e81a8 driftsort_main control 0x64e81a0
+518 4 -4 0x2de0120 Vec< control 0x2de0120
+526 4 -4 0x63f0a50 _Unwind_Resume control 0x63f0a50
+539 4 -4 0x2de5730 VecDeque< control 0x2de56d0
+547 4 -4 0x63f0a50 _Unwind_Resume control 0x63f0a50
+553 9 -4 0x64df4c0 panic_in_cleanup control 0x64df4c0
+helper 0x24d0c60 354 raw 328 sha256 add4b75ad7a686a99ba029e893ee2b794bafb17f86064db5aedf68ead128902d
+helper 0x26c8a00 256 raw 252 sha256 9a4b44d0bd45aa2a773afab4ef5a5905f2f41be5f334dbdaa3e549e30c52cc25
+helper 0x2de0120 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+cleanup 0x2de5730 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> source 9a525e3e8b28812747ef2ef7e5c8d70264f8b5f32ac2803b6b6af7c7e466749d target e3af3699072772dbe809041e1ef428b1f94b374bf15ab452114ccead65ed5728
+{"bytes": 92, "equal_non_relocation_bytes": 76, "non_relocation_bytes": 76, "non_relocation_difference_offsets": [], "raw_difference_offsets": [8, 9, 10, 11, 42, 43, 44, 45, 80, 81, 82, 83, 88, 89, 90, 91], "raw_equal": false, "raw_equal_bytes": 76, "relocation_bytes": 16, "relocation_qualified": true}
+8 4 -4 0x24fc7a0 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop
+42 9 -4 0x64df4a0 _rjem_sdallocx
+80 9 -4 0x64df4a0 _rjem_sdallocx
+88 4 -4 0x63f0a50 _Unwind_Resume
+unwind {"cfi_hex": "420e10410e18410e2083038e02610e18410e10420e08460e20440e18410e10420e08410e200000", "cie": 17028612, "end": 48125836, "extra_source_nops": 0, "fde": 18522972, "lsda": 2638452, "lsda_hex": "ffff0108070536000c500000", "start": 48125744}
+cleanup 0x24fc7a0 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop source b71b774b37c31ef99d845a7497be45cce677ea957318cd684bad1f1dea5d899b target 48f5e246042bc919236df4dc61e2088be33e41f0e7ef3569d45899081b745eb8
+{"bytes": 333, "equal_non_relocation_bytes": 321, "non_relocation_bytes": 321, "non_relocation_difference_offsets": [], "raw_difference_offsets": [118, 119, 120, 121, 295, 296, 297, 298, 327, 328, 329, 330], "raw_equal": false, "raw_equal_bytes": 321, "relocation_bytes": 12, "relocation_qualified": true}
+118 9 -4 0x64df4a0 _rjem_sdallocx
+295 9 -4 0x64df4a0 _rjem_sdallocx
+327 9 -4 0x64df4a0 _rjem_sdallocx
+no LSDA 0xd1bb7c CFI 410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08410e5000
+rejected stride change 0x24fc820
+rejected stride change 0x24fc890
+Builder build 2
+builder check node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> object b1dbdbead025cb699204a74b2dc18df71d6aa047bc8086d2b05fc13542e73336 target 55d479ae402a5ed6b57506565dc9d09558815623a887dd65cdc241f579946e13
+{"bytes": 557, "equal_non_relocation_bytes": 513, "non_relocation_bytes": 513, "non_relocation_difference_offsets": [], "raw_difference_offsets": [128, 129, 130, 131, 308, 309, 310, 311, 351, 352, 353, 354, 389, 390, 391, 392, 480, 481, 482, 483, 502, 503, 504, 505, 518, 519, 520, 526, 527, 528, 529, 539, 540, 541, 547, 548, 549, 550, 553, 554, 555, 556], "raw_equal": false, "raw_equal_bytes": 515, "relocation_bytes": 44, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203b0010e38410e30420e28420e20420e18420e10410e08410e90010000", "cie": 17028612, "end": 47833837, "extra_source_nops": 0, "fde": 18485028, "lsda": 2620544, "lsda_hex": "ff9b25012100fd020000fd020c920400e90311ff0300fa031b000095040aa704019f040e00007f0000000000", "start": 47833280}
+128 9 -4 0x64df4a0 _rjem_sdallocx control 0x64df4a0
+308 4 -4 0x23ac770 FromIterator control 0x23a26f0
+351 9 -4 0x64df4a0 _rjem_sdallocx control 0x64df4a0
+389 4 -4 0x24d0c60 shrink_to control 0x24d0c60
+480 4 -4 0x26c8a00 insertion_sort_shift_left control 0x26c8a00
+502 9 -4 0x64e81a8 driftsort_main control 0x64e81a0
+518 4 -4 0x2de0120 Vec< control 0x2de0120
+526 4 -4 0x63f0a50 _Unwind_Resume control 0x63f0a50
+539 4 -4 0x2de5730 VecDeque< control 0x2de56d0
+547 4 -4 0x63f0a50 _Unwind_Resume control 0x63f0a50
+553 9 -4 0x64df4c0 panic_in_cleanup control 0x64df4c0
+helper 0x24d0c60 354 raw 328 sha256 add4b75ad7a686a99ba029e893ee2b794bafb17f86064db5aedf68ead128902d
+helper 0x26c8a00 256 raw 252 sha256 9a4b44d0bd45aa2a773afab4ef5a5905f2f41be5f334dbdaa3e549e30c52cc25
+helper 0x2de0120 211 raw 203 sha256 0f7363a01975e4c46c0655ed0f7460c0db00f0d46a27e9b322412d6e74ea5943
+cleanup 0x2de5730 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> source 9a525e3e8b28812747ef2ef7e5c8d70264f8b5f32ac2803b6b6af7c7e466749d target e3af3699072772dbe809041e1ef428b1f94b374bf15ab452114ccead65ed5728
+{"bytes": 92, "equal_non_relocation_bytes": 76, "non_relocation_bytes": 76, "non_relocation_difference_offsets": [], "raw_difference_offsets": [8, 9, 10, 11, 42, 43, 44, 45, 80, 81, 82, 83, 88, 89, 90, 91], "raw_equal": false, "raw_equal_bytes": 76, "relocation_bytes": 16, "relocation_qualified": true}
+8 4 -4 0x24fc7a0 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop
+42 9 -4 0x64df4a0 _rjem_sdallocx
+80 9 -4 0x64df4a0 _rjem_sdallocx
+88 4 -4 0x63f0a50 _Unwind_Resume
+unwind {"cfi_hex": "420e10410e18410e2083038e02610e18410e10420e08460e20440e18410e10420e08410e200000", "cie": 17028612, "end": 48125836, "extra_source_nops": 0, "fde": 18522972, "lsda": 2638452, "lsda_hex": "ffff0108070536000c500000", "start": 48125744}
+cleanup 0x24fc7a0 <alloc::collections::vec_deque::VecDeque<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop source b71b774b37c31ef99d845a7497be45cce677ea957318cd684bad1f1dea5d899b target 48f5e246042bc919236df4dc61e2088be33e41f0e7ef3569d45899081b745eb8
+{"bytes": 333, "equal_non_relocation_bytes": 321, "non_relocation_bytes": 321, "non_relocation_difference_offsets": [], "raw_difference_offsets": [118, 119, 120, 121, 295, 296, 297, 298, 327, 328, 329, 330], "raw_equal": false, "raw_equal_bytes": 321, "relocation_bytes": 12, "relocation_qualified": true}
+118 9 -4 0x64df4a0 _rjem_sdallocx
+295 9 -4 0x64df4a0 _rjem_sdallocx
+327 9 -4 0x64df4a0 _rjem_sdallocx
+no LSDA 0xd1bb7c CFI 410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08410e5000
+rejected stride change 0x24fc820
+rejected stride change 0x24fc890
+Sort build 1
+sort check node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36f2d20 core::slice::sort::stable::driftsort_main::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> copies 1 source 136d36f2443027af8ad29f19ac729c4adbeed3541f28c9eecc92177cee53d0ee target b85c392de198d55d412b0f52e5ab74f668381106cd4c2a0378fd60e02c603860
+{"bytes": 258, "equal_non_relocation_bytes": 226, "non_relocation_bytes": 226, "non_relocation_difference_offsets": [], "raw_difference_offsets": [92, 93, 94, 95, 115, 116, 117, 118, 183, 184, 185, 215, 216, 217, 218, 229, 230, 231, 232, 240, 241, 242, 243, 248, 249, 250, 251, 254, 255, 256, 257], "raw_equal": false, "raw_equal_bytes": 227, "relocation_bytes": 32, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202bd0e38410e30420e28420e20420e18420e10410e08460e5000", "cie": 17028612, "end": 57617954, "extra_source_nops": 0, "fde": 18849032, "lsda": 2876496, "lsda_hex": "ff9b21011b00ad010000ad010ee90100bb01310000ec0108fc0101f4010e00007f00000000000000", "start": 57617696}
+92 9 -4 0x64df498 0x141e264 handle_error
+115 9 -4 0x64df480 0x6355830 _rjem_malloc
+183 4 -4 0x3e9b5a0 0x0 stable::drift::sort
+215 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+229 9 -4 0x64df498 0x141e264 handle_error
+240 4 -4 0x36d1500 0x0 drop_in_place::<alloc::vec::Vec
+248 4 -4 0x63f0a50 0x0 _Unwind_Resume
+254 9 -4 0x64df4c0 0x1680cab panic_in_cleanup
+rejected 0x36eefe0 [(183, '0x3e85c10')]
+0x3e9b5a0 core::slice::sort::stable::drift::sort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> copies 1 source 0fef94b41b5f13ec4562cdfd25d91bcdf54b9c2a071ed7cdd07bce572e9fe7d0 target 12d16cc7ab5aaebfc0818f54b1bae327c0fb9cbb07a376f8a9d50a925e21b88c
+{"bytes": 2077, "equal_non_relocation_bytes": 2045, "non_relocation_bytes": 2045, "non_relocation_difference_offsets": [], "raw_difference_offsets": [408, 409, 410, 411, 1194, 1195, 1196, 1197, 1408, 1409, 1410, 1411, 1536, 1537, 1538, 1539, 1648, 1649, 1650, 1651, 1738, 1739, 1740, 1741, 1877, 1878, 1879, 1880, 2055, 2056, 2057, 2058], "raw_equal": false, "raw_equal_bytes": 2045, "relocation_bytes": 32, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020301080e38410e30420e28420e20420e18420e10410e080000", "cie": 13266648, "end": 65650109, "fde": 15120396, "lsda": null, "start": 65648032}
+408 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1194 9 -4 0x64df508 0x0 memcpy
+1408 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1536 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1648 9 -4 0x64df508 0x0 memcpy
+1738 9 -4 0x64df508 0x0 memcpy
+1877 9 -4 0x64df508 0x0 memcpy
+2055 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+rejected 0x3e85c10 [(408, '0x64ea280'), (1408, '0x64ea280'), (1536, '0x64ea280'), (2055, '0x64ea280')]
+rejected 4097 to 4096 threshold change
+0x36d1500 core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> copies 2 source 9a525e3e8b28812747ef2ef7e5c8d70264f8b5f32ac2803b6b6af7c7e466749d target e2f34e9231f397c3315d806a452ddcc3a66bf2e67c06fcfe98a93f306ed2ab36
+{"bytes": 92, "equal_non_relocation_bytes": 76, "non_relocation_bytes": 76, "non_relocation_difference_offsets": [], "raw_difference_offsets": [8, 9, 10, 42, 43, 44, 45, 80, 81, 82, 83, 88, 89, 90, 91], "raw_equal": false, "raw_equal_bytes": 77, "relocation_bytes": 16, "relocation_qualified": true}
+unwind {"cfi_hex": "420e10410e18410e2083038e02610e18410e10420e08460e20440e18410e10420e08410e200000", "cie": 17028612, "end": 57480540, "extra_source_nops": 0, "fde": 18813192, "lsda": 2864736, "lsda_hex": "ffff0108070536000c500000", "start": 57480448}
+8 4 -4 0x3da58d0 0x0 as core::ops::drop::Drop
+42 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+80 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+88 4 -4 0x63f0a50 0x0 _Unwind_Resume
+rejected 0x2de5730 [(8, '0x24fc7a0')]
+0x3da58d0 <alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop copies 1 source 5de9c9f9417f5652d15f000a235f11c00245bc282a80dbb4e7d9eabdc856bd7f target e48b0cabf043c021dcf76f9a6fac37fa091f4db11f69728d297c8b049c9637e7
+{"bytes": 180, "equal_non_relocation_bytes": 176, "non_relocation_bytes": 176, "non_relocation_difference_offsets": [], "raw_difference_offsets": [42, 43, 44, 45], "raw_equal": false, "raw_equal_bytes": 176, "relocation_bytes": 4, "relocation_qualified": true}
+unwind {"cfi_hex": "420e10420e18420e20410e28410e3083058c048e038f0202a40e28410e20420e18420e10420e08", "cie": 13266648, "end": 64641412, "fde": 15086740, "lsda": null, "start": 64641232}
+42 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+unmatched 0x23ac770 object 401 target 376 <alloc::collections::btree::map::BTreeMap<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> as core::iter::traits::collect::FromIterator<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>>::from_iter::<alloc::vec::into_iter::IntoIter<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>>
+unmatched 0x42e9070 object 3190 target 1541 core::slice::sort::stable::quicksort::quicksort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}>
+Sort build 2
+sort check node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36f2d20 core::slice::sort::stable::driftsort_main::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> copies 1 source 136d36f2443027af8ad29f19ac729c4adbeed3541f28c9eecc92177cee53d0ee target b85c392de198d55d412b0f52e5ab74f668381106cd4c2a0378fd60e02c603860
+{"bytes": 258, "equal_non_relocation_bytes": 226, "non_relocation_bytes": 226, "non_relocation_difference_offsets": [], "raw_difference_offsets": [92, 93, 94, 95, 115, 116, 117, 118, 183, 184, 185, 215, 216, 217, 218, 229, 230, 231, 232, 240, 241, 242, 243, 248, 249, 250, 251, 254, 255, 256, 257], "raw_equal": false, "raw_equal_bytes": 227, "relocation_bytes": 32, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202bd0e38410e30420e28420e20420e18420e10410e08460e5000", "cie": 17028612, "end": 57617954, "extra_source_nops": 0, "fde": 18849032, "lsda": 2876496, "lsda_hex": "ff9b21011b00ad010000ad010ee90100bb01310000ec0108fc0101f4010e00007f00000000000000", "start": 57617696}
+92 9 -4 0x64df498 0x141e264 handle_error
+115 9 -4 0x64df480 0x6355830 _rjem_malloc
+183 4 -4 0x3e9b5a0 0x0 stable::drift::sort
+215 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+229 9 -4 0x64df498 0x141e264 handle_error
+240 4 -4 0x36d1500 0x0 drop_in_place::<alloc::vec::Vec
+248 4 -4 0x63f0a50 0x0 _Unwind_Resume
+254 9 -4 0x64df4c0 0x1680cab panic_in_cleanup
+rejected 0x36eefe0 [(183, '0x3e85c10')]
+0x3e9b5a0 core::slice::sort::stable::drift::sort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> copies 1 source 0fef94b41b5f13ec4562cdfd25d91bcdf54b9c2a071ed7cdd07bce572e9fe7d0 target 12d16cc7ab5aaebfc0818f54b1bae327c0fb9cbb07a376f8a9d50a925e21b88c
+{"bytes": 2077, "equal_non_relocation_bytes": 2045, "non_relocation_bytes": 2045, "non_relocation_difference_offsets": [], "raw_difference_offsets": [408, 409, 410, 411, 1194, 1195, 1196, 1197, 1408, 1409, 1410, 1411, 1536, 1537, 1538, 1539, 1648, 1649, 1650, 1651, 1738, 1739, 1740, 1741, 1877, 1878, 1879, 1880, 2055, 2056, 2057, 2058], "raw_equal": false, "raw_equal_bytes": 2045, "relocation_bytes": 32, "relocation_qualified": true}
+unwind {"cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020301080e38410e30420e28420e20420e18420e10410e080000", "cie": 13266648, "end": 65650109, "fde": 15120396, "lsda": null, "start": 65648032}
+408 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1194 9 -4 0x64df508 0x0 memcpy
+1408 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1536 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+1648 9 -4 0x64df508 0x0 memcpy
+1738 9 -4 0x64df508 0x0 memcpy
+1877 9 -4 0x64df508 0x0 memcpy
+2055 9 -4 0x64ea400 0x42e9070 quicksort::quicksort
+rejected 0x3e85c10 [(408, '0x64ea280'), (1408, '0x64ea280'), (1536, '0x64ea280'), (2055, '0x64ea280')]
+rejected 4097 to 4096 threshold change
+0x36d1500 core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>> copies 2 source 9a525e3e8b28812747ef2ef7e5c8d70264f8b5f32ac2803b6b6af7c7e466749d target e2f34e9231f397c3315d806a452ddcc3a66bf2e67c06fcfe98a93f306ed2ab36
+{"bytes": 92, "equal_non_relocation_bytes": 76, "non_relocation_bytes": 76, "non_relocation_difference_offsets": [], "raw_difference_offsets": [8, 9, 10, 42, 43, 44, 45, 80, 81, 82, 83, 88, 89, 90, 91], "raw_equal": false, "raw_equal_bytes": 77, "relocation_bytes": 16, "relocation_qualified": true}
+unwind {"cfi_hex": "420e10410e18410e2083038e02610e18410e10420e08460e20440e18410e10420e08410e200000", "cie": 17028612, "end": 57480540, "extra_source_nops": 0, "fde": 18813192, "lsda": 2864736, "lsda_hex": "ffff0108070536000c500000", "start": 57480448}
+8 4 -4 0x3da58d0 0x0 as core::ops::drop::Drop
+42 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+80 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+88 4 -4 0x63f0a50 0x0 _Unwind_Resume
+rejected 0x2de5730 [(8, '0x24fc7a0')]
+0x3da58d0 <alloc::vec::Vec<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop copies 1 source 5de9c9f9417f5652d15f000a235f11c00245bc282a80dbb4e7d9eabdc856bd7f target e48b0cabf043c021dcf76f9a6fac37fa091f4db11f69728d297c8b049c9637e7
+{"bytes": 180, "equal_non_relocation_bytes": 176, "non_relocation_bytes": 176, "non_relocation_difference_offsets": [], "raw_difference_offsets": [42, 43, 44, 45], "raw_equal": false, "raw_equal_bytes": 176, "relocation_bytes": 4, "relocation_qualified": true}
+unwind {"cfi_hex": "420e10420e18420e20410e28410e3083058c048e038f0202a40e28410e20420e18420e10420e08", "cie": 13266648, "end": 64641412, "fde": 15086740, "lsda": null, "start": 64641232}
+42 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+unmatched 0x23ac770 object 401 target 376 <alloc::collections::btree::map::BTreeMap<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> as core::iter::traits::collect::FromIterator<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>>::from_iter::<alloc::vec::into_iter::IntoIter<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)>>
+unmatched 0x42e9070 object 3190 target 1541 core::slice::sort::stable::quicksort::quicksort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}>
+Quicksort build 1
+seven units a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3e9b5a0 core::slice::sort::stable::drift::sort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> 0fef94b41b5f13ec4562cdfd25d91bcdf54b9c2a071ed7cdd07bce572e9fe7d0 12d16cc7ab5aaebfc0818f54b1bae327c0fb9cbb07a376f8a9d50a925e21b88c
+{"bytes": 2077, "equal_non_relocation_bytes": 2045, "non_relocation_bytes": 2045, "non_relocation_difference_offsets": [], "raw_difference_offsets": [408, 409, 410, 411, 1194, 1195, 1196, 1197, 1408, 1409, 1410, 1411, 1536, 1537, 1538, 1539, 1648, 1649, 1650, 1651, 1738, 1739, 1740, 1741, 1877, 1878, 1879, 1880, 2055, 2056, 2057, 2058], "raw_equal": false, "raw_equal_bytes": 2045, "relocation_bytes": 32, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020301080e38410e30420e28420e20420e18420e10410e080000", "cie": 13266648, "end": 65650109, "fde": 15120396, "lsda": null, "start": 65648032}
+408 9 0x64ea400 0x42e9070
+1194 9 0x64df508 0x64df508
+1408 9 0x64ea400 0x42e9070
+1536 9 0x64ea400 0x42e9070
+1648 9 0x64df508 0x64df508
+1738 9 0x64df508 0x64df508
+1877 9 0x64df508 0x64df508
+2055 9 0x64ea400 0x42e9070
+0x42e9070 core::slice::sort::stable::quicksort::quicksort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> c53a15c214dd829f7e7cec2d04a3bd1c3ca511c04f480004277bed0d7a1233ab 52a6c4c521594dae3279f44a0be5a0f1a5e511e2315093d64cf4aff0d3a8e252
+{"bytes": 1541, "equal_non_relocation_bytes": 1461, "non_relocation_bytes": 1461, "non_relocation_difference_offsets": [], "raw_difference_offsets": [61, 62, 63, 223, 224, 225, 280, 281, 282, 283, 445, 446, 447, 448, 508, 509, 510, 511, 558, 559, 560, 561, 673, 674, 675, 676, 812, 813, 814, 815, 879, 880, 881, 882, 1037, 1038, 1039, 1040, 1094, 1095, 1096, 1097, 1151, 1152, 1153, 1154, 1252, 1253, 1254, 1255, 1385, 1386, 1387, 1388, 1452, 1453, 1454, 1455, 1497, 1498, 1499, 1500, 1504, 1505, 1506, 1507, 1515, 1516, 1517, 1518, 1522, 1523, 1524, 1525, 1537, 1538, 1539, 1540], "raw_equal": false, "raw_equal_bytes": 1463, "relocation_bytes": 80, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203a6050e38410e30420e28420e20420e18420e10410e08410e90030000", "cie": 13266648, "end": 70162037, "fde": 15295364, "lsda": null, "start": 70160496}
+61 4 0x4382690 0x4382690
+223 4 0x435b990 0x435b990
+280 9 0x64df508 0x64df508
+445 9 0x64df508 0x64df508
+508 9 0x64df508 0x64df508
+558 9 0x64df508 0x64df508
+673 9 0x64df508 0x64df508
+812 9 0x64df508 0x64df508
+879 9 0x64ea400 0x42e9070
+1037 9 0x64df508 0x64df508
+1094 9 0x64df508 0x64df508
+1151 9 0x64df508 0x64df508
+1252 9 0x64df508 0x64df508
+1385 9 0x64df508 0x64df508
+1452 4 0x3e9b5a0 0x3e9b5a0
+1497 2 0x7c95f1 0x7c95f1
+1504 2 0x64840d0 0x64840d0
+1515 9 0x64df6b8 0x1680e80
+1522 2 0x64840e8 0x64840e8
+1537 9 0x64df570 0x16817e0
+Location 0x64840d0 5f000000000000004d0000001f000000
+Location 0x64840e8 5f000000000000004700000017000000
+reject 33 to 32
+0x435b990 core::slice::sort::shared::pivot::median3_rec::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> acba0b62163793c780690da3f044bee1c9e425da6bba9b6d3ab9ef85bd595dbc 10736e06b7c13bd5c46268d687c8b1afd5e17a26f8ce4d5f2594bbf1293c8d84
+{"bytes": 194, "equal_non_relocation_bytes": 182, "non_relocation_bytes": 182, "non_relocation_difference_offsets": [], "raw_difference_offsets": [72, 73, 74, 75, 98, 99, 100, 101, 128, 129, 130, 131], "raw_equal": false, "raw_equal_bytes": 182, "relocation_bytes": 12, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ac0e38410e30420e28420e20420e18420e10410e08", "cie": 13266648, "end": 70629970, "fde": 15334076, "lsda": null, "start": 70629776}
+72 4 0x435b990 0x435b990
+98 4 0x435b990 0x435b990
+128 4 0x435b990 0x435b990
+0x4382690 core::slice::sort::shared::smallsort::small_sort_general_with_scratch::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> e9b6adf17018ece49494b52b32abb68f57584c27e2e9ae0aa42bb2b3bda9dcce 8e500e78bdcf4b898a5f8337aaf920c576079bee0f2ed133665da12739e01669
+{"bytes": 1646, "equal_non_relocation_bytes": 1610, "non_relocation_bytes": 1610, "non_relocation_difference_offsets": [], "raw_difference_offsets": [244, 245, 246, 247, 616, 617, 618, 619, 701, 702, 703, 704, 987, 988, 989, 990, 1318, 1319, 1320, 1321, 1562, 1563, 1564, 1565, 1610, 1611, 1612, 1613, 1634, 1635, 1636, 1637, 1642, 1643, 1644, 1645], "raw_equal": false, "raw_equal_bytes": 1610, "relocation_bytes": 36, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f03860203e0050e38410e30420e28420e20420e18420e10410e08410ee0020000", "cie": 17028612, "end": 70790398, "extra_source_nops": 0, "fde": 19514492, "lsda": 3367056, "lsda_hex": "ffff011000c80c0000c80c06d00c00ce0c200000", "start": 70788752}
+244 9 0x64df508 0x64df508
+616 9 0x64df508 0x64df508
+701 9 0x64df508 0x64df508
+987 9 0x64df508 0x64df508
+1318 9 0x64df508 0x64df508
+1562 9 0x64df508 0x64df508
+1610 9 0x64dfb58 0x1686060
+1634 9 0x64df508 0x64df508
+1642 4 0x63f0a50 0x63f0a50
+Quicksort build 2
+seven units a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3e9b5a0 core::slice::sort::stable::drift::sort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> 0fef94b41b5f13ec4562cdfd25d91bcdf54b9c2a071ed7cdd07bce572e9fe7d0 12d16cc7ab5aaebfc0818f54b1bae327c0fb9cbb07a376f8a9d50a925e21b88c
+{"bytes": 2077, "equal_non_relocation_bytes": 2045, "non_relocation_bytes": 2045, "non_relocation_difference_offsets": [], "raw_difference_offsets": [408, 409, 410, 411, 1194, 1195, 1196, 1197, 1408, 1409, 1410, 1411, 1536, 1537, 1538, 1539, 1648, 1649, 1650, 1651, 1738, 1739, 1740, 1741, 1877, 1878, 1879, 1880, 2055, 2056, 2057, 2058], "raw_equal": false, "raw_equal_bytes": 2045, "relocation_bytes": 32, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020301080e38410e30420e28420e20420e18420e10410e080000", "cie": 13266648, "end": 65650109, "fde": 15120396, "lsda": null, "start": 65648032}
+408 9 0x64ea400 0x42e9070
+1194 9 0x64df508 0x64df508
+1408 9 0x64ea400 0x42e9070
+1536 9 0x64ea400 0x42e9070
+1648 9 0x64df508 0x64df508
+1738 9 0x64df508 0x64df508
+1877 9 0x64df508 0x64df508
+2055 9 0x64ea400 0x42e9070
+0x42e9070 core::slice::sort::stable::quicksort::quicksort::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> c53a15c214dd829f7e7cec2d04a3bd1c3ca511c04f480004277bed0d7a1233ab 52a6c4c521594dae3279f44a0be5a0f1a5e511e2315093d64cf4aff0d3a8e252
+{"bytes": 1541, "equal_non_relocation_bytes": 1461, "non_relocation_bytes": 1461, "non_relocation_difference_offsets": [], "raw_difference_offsets": [61, 62, 63, 223, 224, 225, 280, 281, 282, 283, 445, 446, 447, 448, 508, 509, 510, 511, 558, 559, 560, 561, 673, 674, 675, 676, 812, 813, 814, 815, 879, 880, 881, 882, 1037, 1038, 1039, 1040, 1094, 1095, 1096, 1097, 1151, 1152, 1153, 1154, 1252, 1253, 1254, 1255, 1385, 1386, 1387, 1388, 1452, 1453, 1454, 1455, 1497, 1498, 1499, 1500, 1504, 1505, 1506, 1507, 1515, 1516, 1517, 1518, 1522, 1523, 1524, 1525, 1537, 1538, 1539, 1540], "raw_equal": false, "raw_equal_bytes": 1463, "relocation_bytes": 80, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203a6050e38410e30420e28420e20420e18420e10410e08410e90030000", "cie": 13266648, "end": 70162037, "fde": 15295364, "lsda": null, "start": 70160496}
+61 4 0x4382690 0x4382690
+223 4 0x435b990 0x435b990
+280 9 0x64df508 0x64df508
+445 9 0x64df508 0x64df508
+508 9 0x64df508 0x64df508
+558 9 0x64df508 0x64df508
+673 9 0x64df508 0x64df508
+812 9 0x64df508 0x64df508
+879 9 0x64ea400 0x42e9070
+1037 9 0x64df508 0x64df508
+1094 9 0x64df508 0x64df508
+1151 9 0x64df508 0x64df508
+1252 9 0x64df508 0x64df508
+1385 9 0x64df508 0x64df508
+1452 4 0x3e9b5a0 0x3e9b5a0
+1497 2 0x7c95f1 0x7c95f1
+1504 2 0x64840d0 0x64840d0
+1515 9 0x64df6b8 0x1680e80
+1522 2 0x64840e8 0x64840e8
+1537 9 0x64df570 0x16817e0
+Location 0x64840d0 5f000000000000004d0000001f000000
+Location 0x64840e8 5f000000000000004700000017000000
+reject 33 to 32
+0x435b990 core::slice::sort::shared::pivot::median3_rec::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> acba0b62163793c780690da3f044bee1c9e425da6bba9b6d3ab9ef85bd595dbc 10736e06b7c13bd5c46268d687c8b1afd5e17a26f8ce4d5f2594bbf1293c8d84
+{"bytes": 194, "equal_non_relocation_bytes": 182, "non_relocation_bytes": 182, "non_relocation_difference_offsets": [], "raw_difference_offsets": [72, 73, 74, 75, 98, 99, 100, 101, 128, 129, 130, 131], "raw_equal": false, "raw_equal_bytes": 182, "relocation_bytes": 12, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ac0e38410e30420e28420e20420e18420e10410e08", "cie": 13266648, "end": 70629970, "fde": 15334076, "lsda": null, "start": 70629776}
+72 4 0x435b990 0x435b990
+98 4 0x435b990 0x435b990
+128 4 0x435b990 0x435b990
+0x4382690 core::slice::sort::shared::smallsort::small_sort_general_with_scratch::<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>), <[(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>)]>::sort_by<small_map::build::build<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>>::{closure#0}>::{closure#0}> e9b6adf17018ece49494b52b32abb68f57584c27e2e9ae0aa42bb2b3bda9dcce 8e500e78bdcf4b898a5f8337aaf920c576079bee0f2ed133665da12739e01669
+{"bytes": 1646, "equal_non_relocation_bytes": 1610, "non_relocation_bytes": 1610, "non_relocation_difference_offsets": [], "raw_difference_offsets": [244, 245, 246, 247, 616, 617, 618, 619, 701, 702, 703, 704, 987, 988, 989, 990, 1318, 1319, 1320, 1321, 1562, 1563, 1564, 1565, 1610, 1611, 1612, 1613, 1634, 1635, 1636, 1637, 1642, 1643, 1644, 1645], "raw_equal": false, "raw_equal_bytes": 1610, "relocation_bytes": 36, "relocation_qualified": true}
+{"cfi_hex": "410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f03860203e0050e38410e30420e28420e20420e18420e10410e08410ee0020000", "cie": 17028612, "end": 70790398, "extra_source_nops": 0, "fde": 19514492, "lsda": 3367056, "lsda_hex": "ffff011000c80c0000c80c06d00c00ce0c200000", "start": 70788752}
+244 9 0x64df508 0x64df508
+616 9 0x64df508 0x64df508
+701 9 0x64df508 0x64df508
+987 9 0x64df508 0x64df508
+1318 9 0x64df508 0x64df508
+1562 9 0x64df508 0x64df508
+1610 9 0x64dfb58 0x1686060
+1634 9 0x64df508 0x64df508
+1642 4 0x63f0a50 0x63f0a50
