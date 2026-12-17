@@ -397,3 +397,74 @@ fn physical_batch_lookup_drives_both_vote_passes() {
         }
     }
 }
+
+#[test]
+fn request_uses_current_cursor_payload_and_preserves_existing_actions() {
+    use node115_consensus::voting::{
+        batch_lookup::{BatchMap, BatchStore, BatchValue},
+        request::{RequestAction, VoteRequests},
+    };
+    for depth in 1..=4 {
+        for accepted in [false, true] {
+            let mut state = chain();
+            let missing = [0xaf; 32];
+            state
+                .pending_blocks
+                .get_mut(&[depth; 32])
+                .unwrap()
+                .tx_hashes
+                .extend([missing, [0xbf; 32]]);
+            let store = BatchStore {
+                prefix: [0; 57],
+                primary: BatchMap::Ring(Default::default()),
+                fallback: BatchMap::Tree([(BATCH, BatchValue::default())].into()),
+            };
+            let old = RequestAction {
+                tag: 0,
+                hash: [0; 32],
+                word: 10,
+            };
+            let mut actions = vec![old];
+            let mut calls = Vec::new();
+            let result = state.try_vote_with_requests(
+                &RoundState::new([1; 20], 4),
+                4,
+                &BTreeSet::from([[1; 20]]),
+                &Leader,
+                &store,
+                |_| {
+                    assert_eq!(depth, 1);
+                    1
+                },
+                VoteRequests {
+                    actions: &mut actions,
+                    decide: |key, reason| {
+                        calls.push((key, reason));
+                        accepted.then_some(u64::MAX)
+                    },
+                },
+            );
+            assert_eq!(actions[0], old);
+            if depth == 1 {
+                assert!(calls.is_empty());
+                assert_eq!(state.last_voted_round, 4);
+            } else {
+                assert_eq!(calls, [([depth; 32], 3)]);
+                assert_eq!(result, TryVoteOutcome::MissingTxBatch(missing));
+                assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+            }
+            if accepted && depth != 1 {
+                assert_eq!(
+                    actions[1..],
+                    [RequestAction {
+                        tag: (1 << 63) + 7,
+                        hash: [depth; 32],
+                        word: u64::MAX
+                    }]
+                );
+            } else {
+                assert_eq!(actions.len(), 1);
+            }
+        }
+    }
+}
