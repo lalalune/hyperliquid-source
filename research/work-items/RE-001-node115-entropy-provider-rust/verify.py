@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RE-001: replay the #115 entropy-provider rows through src/node115-entropy-provider.
 
-1. Re-derive the 47 target rows from the pinned ELF by running the emulation
+1. Re-derive the 61 target rows from the pinned ELF by running the emulation
    packet's verify.py (it interprets 0x17718f0..0x1771bdc with hooked imports
    and fails on any drift from its vectors.tsv).
    It also runs RE-001-node115-rng-reseed-emulation/verify.py, which
@@ -80,6 +80,28 @@ MUTANTS = {
         '(errno != EAGAIN && errno != EINTR as i32) {\n            os.close(random);',
         '(errno != EAGAIN && errno != EINTR as i32) {',
         'a failed poll does not close the /dev/random descriptor'),
+    'fill-result-i32': (
+        '        if result > 0 {\n            // `sub rbx,rax; jb`',
+        '        let result = result as i32 as isize;\n        if result > 0 {\n            // `sub rbx,rax; jb`',
+        'both fill loops test only the low 32 bits of the result'),
+    'probe-result-i32': (
+        'if os.getrandom(&mut []) >= 0 {', 'if os.getrandom(&mut []) as i32 >= 0 {',
+        'the probe tests only the low 32 bits of the result'),
+    'probe-eagain-unavailable': (
+        '(errno != ENOSYS && errno != EPERM)', '(errno != ENOSYS && errno != EPERM && errno != EAGAIN)',
+        'probe caches 0 after errno 11'),
+    'probe-retries-eintr': (
+        '    if os.getrandom(&mut []) >= 0 {\n        return 1;\n    }\n    let errno = os.errno();',
+        '    let mut errno = EINTR as i32;\n    while errno == EINTR as i32 {\n'
+        '        if os.getrandom(&mut []) >= 0 {\n            return 1;\n        }\n        errno = os.errno();\n    }',
+        'the probe retries errno 4 like the fill loops'),
+    'cached-fd-overrides-getrandom': (
+        'if caches.has_getrandom != 0 {', 'if caches.has_getrandom != 0 && caches.fd == UNINIT {',
+        'a cached descriptor selects the device path although getrandom is available'),
+    'open-retries-eagain': (
+        'if status != EINTR {\n            return Err(status);',
+        'if status != EINTR && status != 11 {\n            return Err(status);',
+        'both open loops retry errno 11 as well as 4'),
     'adapter-nonzero-status-seed': (
         '_ => EntropyOutcome::Unavailable,', '_ => EntropyOutcome::Seed(seed),',
         'the adapter returns the buffer whatever the status'),
@@ -136,13 +158,16 @@ def mutants():
     for name, (old, new, meaning) in MUTANTS.items():
         need(original.count(old) == 1, 'mutant anchor %s occurs %d times' % (name, original.count(old)))
         (SCRATCH / 'src/lib.rs').write_text(original.replace(old, new))
+        # One test thread: with parallel tests, libtest's `test X ... FAILED`
+        # and another test's println! can share a line, which dropped rows.
         out = run(['cargo', TOOLCHAIN, 'test', '--offline', '--locked', '--no-fail-fast',
                    '--test', 'target_vectors', '--test', 'reseed_composition', '--',
-                   '--exact', '--nocapture', *REPLAYS], SCRATCH, check=False)
+                   '--exact', '--nocapture', '--test-threads=1', *REPLAYS], SCRATCH, check=False)
         text = out.stdout + out.stderr
         need('running 2 tests' in text and 'running 1 test\n' in text,
              'mutant %s did not build and run:\n%s' % (name, text[-3000:]))
-        rows = sorted(set(re.findall(r'^MISMATCH (\S+) ', text, re.M)))
+        # Unanchored: each test's first MISMATCH follows `test X ... ` on its line.
+        rows = sorted(set(re.findall(r'MISMATCH (\S+) ', text)))
         need(out.returncode != 0 and rows, 'mutant %s was not detected' % name)
         results[name] = {'models': meaning, 'failing_rows': rows}
     shutil.rmtree(SCRATCH)
@@ -160,7 +185,7 @@ def main():
     reseed_rows = [line for line in RESEED_ROWS.read_text().splitlines() if not line.startswith('#')]
     need(len(reseed_rows) == 127, 'reseed row count')
     rows = VECTORS.read_text().splitlines()[1:]
-    need(len(rows) == emulated['cases'] == 47, 'row count')
+    need(len(rows) == emulated['cases'] == 61, 'row count')
     rustc = run(['rustc', TOOLCHAIN, '-vV'], ROOT).stdout
     result = {
         'target_sha256': SHA256,

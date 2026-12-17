@@ -23,7 +23,8 @@ FDE body.
 | 0x59d11c0 | 188 | 164 / 164 | 6 |
 
 The body is relocation-qualified, 188 bytes, newly registered as
-`node115-fp-abci-tree-intoiter-drop-59d11c0`. Bound destinations: the element
+`node115-fp-abci-tree-intoiter-drop-59d11c0` with `dependency: rust-alloc`: it is
+alloc's generic, not first-party code. Bound destinations: the element
 drop 0x59508a0 (twice: the loop and the unwind loop), `_rjem_sdallocx` through
 GOT 0x64df4a0 (twice), `_Unwind_Resume` 0x63f0a50 and `panic_in_cleanup` through
 GOT 0x64df4c0. An opcode mutation is rejected and a destination mutation is

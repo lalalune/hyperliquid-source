@@ -45,7 +45,7 @@ is in `.bss`. The path strings are `/dev/random` at `0x44d736` and
 
 ## Observations
 
-47 cases cover the probe, the getrandom loop, the cached-descriptor read loop
+61 cases cover the probe, the getrandom loop, the cached-descriptor read loop
 and descriptor initialization. 196 of 202 instructions execute. The other six
 (`0x1771938`, `0x177196e`, `0x1771a3d`, `0x1771a64`, `0x1771aab`,
 `0x1771b15`) are alignment NOPs after unconditional jumps.
@@ -53,8 +53,10 @@ and descriptor initialization. 196 of 202 instructions execute. The other six
 - **Probe.** With the availability cache at UNINIT, the first call issues
   `syscall(318, 1, 0, 0)` with `al = 0`. A result of 0 or more stores 1. On
   -1, errno 38 or 1 stores 0. Any other errno, including 0 and negative
-  values, stores 1. Only cached 0 selects the device path; any other non-UNINIT
-  value, for example 2, selects getrandom.
+  values, stores 1 (rows for errno 4, 11, 13, 22, 0 and -1). The probe is a
+  single call: errno 4 is not retried (`p-eintr`). Only cached 0 selects the
+  device path; any other non-UNINIT value, for example 2, selects getrandom,
+  even with a cached descriptor (`g-fd-cached`, `p-ok-fd-cached`).
 - **Fill loops.** Both loops call `syscall(318, dest, len, 0)` or
   `read(fd, dest, len)` until `len` reaches 0. Each positive return advances
   `dest` and reduces `len`. A return larger than `len` yields `0x80000002`.
@@ -62,11 +64,23 @@ and descriptor initialization. 196 of 202 instructions execute. The other six
   Errno 4 retries. Errno 0 or below yields `0x80000001`. Any other errno is
   returned unchanged: for example 11, 14 and 38 from getrandom (38 is not
   retried once availability is cached), and 11 and 5 from read.
+- **64-bit results.** The loops' `test rax,rax; jle`, `sub rbx,rax; jb`
+  and `cmp rax,-1`, and the probe's `test rax,rax; jns`, all use the whole
+  register. A return of `2^32 + 32` for a 32-byte request writes 32 bytes
+  and still yields `0x80000002` (`g-above-u32`, `f-above-u32`). A return of
+  `-2^32 - 1` yields `0x80000002` without reading errno (`g-below-i32`,
+  `f-below-i32`). A probe result of `2^31` caches 1 without reading errno
+  (`p-above-i32`), and `-2^32` with errno 38 caches 0 and takes the device
+  path (`p-below-i32-enosys`). These six rows were added after review
+  finding 1 of the Rust packet, and the eight rows for probe errnos 4, 11,
+  13 and -1, a cached descriptor beside a nonzero availability word and
+  open errno 11 after review finding 3. The original 47 rows are unchanged.
 - **Descriptor initialization.** A cached descriptor other than UNINIT is used
   without the mutex. Only its low 32 bits reach `read`: cache `0x100000007`
   reads fd 7. Otherwise the provider locks `0x64ffec8` and checks the cache
   again. Another thread's value found there is used after unlock. Initialization
-  opens `/dev/random` with flags `0x80000`, retrying errno 4. It polls
+  opens `/dev/random` with flags `0x80000`, retrying errno 4 only (errno 11
+  is returned from either open: `i-random-eagain`, `i-urandom-eagain`). It polls
   `{fd, events=1, revents=0}` with `nfds=1, timeout=-1`, retrying errno 4 and
   11. Any result of 0 or more is accepted. It closes that descriptor, then
   opens `/dev/urandom` with the same flags and retries. The zero-extended
@@ -101,20 +115,20 @@ an inference and is not used as evidence here.
 
 ## Controls
 
-`verify.py` reruns all 47 cases on single-byte patches of the target body:
+`verify.py` reruns all 61 cases on single-byte patches of the target body:
 
 | Patch | Byte | Rows changed |
 | --- | --- | ---: |
-| UNINIT sentinel compare `-1 -> -2` at `0x177190e` | `ff->fe` | 8 |
+| UNINIT sentinel compare `-1 -> -2` at `0x177190e` | `ff->fe` | 15 |
 | getrandom EINTR compare `4 -> 5` at `0x1771986` | `04->05` | 2 |
 | read EINTR compare `4 -> 5` at `0x1771a82` | `04->05` | 2 |
-| probe ENOSYS compare `38 -> 39` at `0x17719bd` | `26->27` | 2 |
+| probe ENOSYS compare `38 -> 39` at `0x17719bd` | `26->27` | 3 |
 | probe EPERM compare `1 -> 2` at `0x17719c3` | `01->02` | 1 |
-| unexpected status `0x80000002 -> 0x80000003` at `0x1771a8b` | `02->03` | 6 |
+| unexpected status `0x80000002 -> 0x80000003` at `0x1771a8b` | `02->03` | 10 |
 | getrandom errno floor `0x80000001 -> 0x80000009` at `0x1771932` | `01->09` | 2 |
 | poll EAGAIN compare `11 -> 12` at `0x1771bac` | `0b->0c` | 2 |
-| `/dev/random` open flags `0x80000 -> 0x90000` at `0x1771abf` | `08->09` | 15 |
-| poll events `1 -> 2` at `0x1771ae5` | `01->02` | 13 |
+| `/dev/random` open flags `0x80000 -> 0x90000` at `0x1771abf` | `08->09` | 17 |
+| poll events `1 -> 2` at `0x1771ae5` | `01->02` | 14 |
 | `int3` over the padding NOP at `0x1771938` | `0f->cc` | 0 (expected) |
 
 ## Results and limitations

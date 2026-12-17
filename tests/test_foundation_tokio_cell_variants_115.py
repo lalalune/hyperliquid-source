@@ -34,7 +34,7 @@ class TokioCellVariants(unittest.TestCase):
     def dest(self, va, r):
         p = va + r['offset']
         v, = struct.unpack('<i', self.rd(p, 4))
-        return p + v - r['addend']
+        return v if r['kind'] in (10, 11, 23) else p + v - r['addend']
 
     @staticmethod
     def free(r):

@@ -340,7 +340,7 @@ quote_off!(ExL, ob_quote_off_t55c49c0);
 quote_off!(ExM, ob_quote_off_t55c46c0);
 quote_off!(ExM, ob_quote_off_t2c53550);
 
-/// Price context read by 0x3c11b90 (and siblings 0x3c11290 / 0x3c11570, not matched yet). Layouts are
+/// Price context read by 0x3c11b90 (and siblings 0x3c11290 / 0x3c11570). Layouts are
 /// inferred from field offsets: a 0x20-B record vector at +0x10 (first word = key), two IndexMaps
 /// (indexmap 2 shape: entries Vec, raw table, two-word hasher; len-1 fast path; non-inlined hash
 /// 0x47172c0 and probes 0x3ed2180 / 0x3ed2280) at +0x58 and +0xe8, and a BTreeSet<u64> at +0x210.
@@ -543,6 +543,54 @@ pub mod pxctx {
             None => unsafe { fallback(&books[idx]) },
         }
     }
+    #[inline(never)]
+    pub fn best3(b: &[u64; (0x120 - 0xa8) / 8]) -> [u64; 3] {
+        black_box(b);
+        black_box([0; 3])
+    }
+
+    #[inline]
+    pub fn mid2(a: u64, b: u64) -> u64 {
+        if a == 0 || b == 0 { 0 } else { a.midpoint(b) }
+    }
+
+    /// 0x3c11290: book mid price. Same key / halted / IndexMap chain as 0x3c11b90, but the three
+    /// outcomes stay apart: key unknown to the first map -> midpoint of the two words 0x46dfb90
+    /// returns for books[idx] (side +0xa8, by sret), 0 when either is 0; halted, or mapped value
+    /// absent from the second map -> 0x46dfb90 is still called and 0 is returned; otherwise the
+    /// GOT validator (slot 0x64e9620) Ok px midpoint (0 on Err or a zero side). The one shared
+    /// books[idx] panic site and the slot sharing of the mapped value with the call buffers fix
+    /// the closure and the scoped match; best3's third word is an inferred placeholder that only
+    /// forces the sret return.
+    #[inline(never)]
+    pub fn ob_ctx_mid_t3c11290(ex: &Cx, idx: usize, books: &Vec<Bk>) -> u64 {
+        let bk = || &books[idx];
+        let key = ex.metas[idx].0;
+        if !ex.halted.contains(&key) {
+            let oracle = match ex.m1.get(&key) {
+                None => None,
+                Some(&v) => Some(ex.m2.get(&v).is_some()),
+            };
+            match oracle {
+                None => {
+                    let o = best3(&bk().b);
+                    return mid2(o[0], o[1]);
+                }
+                Some(true) => {
+                    return (|| -> Option<u64> {
+                        let (_, px) = unsafe { validate(&ex.metas, idx, books) }.ok()?;
+                        let a = core::num::NonZeroU64::new(px.0[0])?;
+                        let b = core::num::NonZeroU64::new(px.0[1])?;
+                        Some(a.get().midpoint(b.get()))
+                    })()
+                    .unwrap_or(0);
+                }
+                Some(false) => {}
+            }
+        }
+        best3(&bk().b);
+        0
+    }
 }
 
 /// `l1/src/books.rs:14:16` (0x2360700): a list of book indices collected into
@@ -574,6 +622,7 @@ pub static KEEP: (
     fn(&mut ExM, u64) -> Result<(), L1Err>,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> pxctx::Out,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
+    fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
@@ -584,5 +633,6 @@ pub static KEEP: (
     ExM::ob_quote_off_t2c53550,
     pxctx::ob_ctx_px_t3c11b90,
     pxctx::ob_ctx_lv_t3c11570,
+    pxctx::ob_ctx_mid_t3c11290,
     bookrefs::book_refs,
 );

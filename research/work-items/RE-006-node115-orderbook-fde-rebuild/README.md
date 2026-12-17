@@ -155,7 +155,7 @@ still in `rdx`/`rcx` at the call, and only that signature reproduces the target 
 (without them 17 bytes differ, see offline.log). The map value must go out of scope before the
 validator call for the shared stack slot. Unknown: names, and what the validator and `0x46df360`
 compute (the latter returns the absolute values of the first keys of two book sides).
-Sibling `0x3c11290` (731 B) shares the prefix and is not matched (best scratch form: 2 bytes differ).
+Sibling `0x3c11290` (731 B) shares the prefix; it is matched below.
 
 Price-context levels (`0x3c11570`, pool `jem`, module `pxctx`). Observations: same prefix as
 `0x3c11b90`; on the live path the GOT validator (`0x64e9620`) Ok payload's first word is passed with
@@ -169,6 +169,22 @@ GOT `0x64e9558` result over `books[idx]`. Inference: the iterator is
 the layout dump and the 0-byte comparison support it, but only up to equivalent spellings. Unknowns: names,
 what `0x64e9600` and `0x452aec0` compute, and why `from_iter` is out of line in the target (the
 model keeps it out of line with an `inline(never)` `col` wrapper).
+
+Price-context mid (`0x3c11290`, pool `jem`, module `pxctx`, 731 B, 0 non-relocation
+differences). Observations: the halted-set / first-IndexMap / second-IndexMap prefix of `0x3c11b90`,
+but with three exits: key absent from the first map -> `0x46dfb90` (sret, given only
+`&books[idx]+0xa8`) and the midpoint `(a & b) + ((a ^ b) >> 1)` of its two result words, 0 when
+either is 0 (cmov form); halted, or the mapped value absent from the second map -> the same call
+with its result unused and 0 returned; otherwise the GOT validator (`0x64e9620`), 0 on `Err`
+(`cmp byte, 1`), else a branchy zero test of each px word and the same midpoint. One
+`books[idx]` panic `Location` serves both calls, and the mapped value shares the stack slot of
+the call buffers while the key has its own. Inference: `0x46dfb90` iterates the two level maps at
+`+0xa8` / `+0xc8` and returns the absolute best price of each (read from its disassembly, not
+matched); the model spells the outcomes as a scoped `Option<bool>` match, a shared `books[idx]`
+closure and an `.ok()?` / `NonZeroU64::new(..)?` closure because only these spellings give the
+target slot sharing, single panic site and Err test (negative results in `offline.log`). Unknowns:
+names, why the halted path still calls `0x46dfb90`, and the true return type of `0x46dfb90`
+(modelled as `[u64; 3]` to force sret).
 
 ## Reproduce
 
@@ -219,7 +235,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 18 / 18 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+- 19 / 19 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
   `windows.json` for this revision (below).
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user

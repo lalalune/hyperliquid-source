@@ -51,14 +51,30 @@ class FreezeAndTransfers(unittest.TestCase):
                 self.assertEqual(registered["end"], row["end"])
                 target = self.target(row)
                 src = registered["source"]
-                blob = bytes.fromhex((ROOT / src["path"]).read_text())
-                self.assertEqual(blob[src["offset"]:src["offset"] + len(target)], body)
-                self.assertEqual(proof.d.digest(body), src["body_sha256"])
+                blob = (ROOT / src["path"]).read_bytes()
+                if src.get("encoding", "hex") == "hex":
+                    blob = bytes.fromhex(blob.decode("ascii"))
+                excerpt = blob[src["offset"]:src["offset"] + len(target)]
                 reloc = registered["relocations"]
                 fields = json.loads((ROOT / reloc["path"]).read_bytes())
                 for part in reloc["pointer"]:
                     fields = fields[part]
-                for left, right in zip(fields, row["relocations"], strict=True):
+                if src["path"].startswith(str(packet.relative_to(ROOT))):
+                    self.assertEqual(excerpt, body)
+                    self.assertEqual(proof.d.digest(body), src["body_sha256"])
+                    pairs = list(zip(fields, row["relocations"], strict=True))
+                else:
+                    # A later packet placed relocation operands into the registered
+                    # source and lists a subset of our fields; outside our fields the
+                    # registered bytes are ours.
+                    own = {r["offset"]: r for r in row["relocations"]}
+                    pairs = [(f, own[f["offset"]]) for f in fields]
+                    masked = {r["offset"] + i for r in row["relocations"] for i in range(r["width"])}
+                    self.assertEqual(len(excerpt), len(body))
+                    self.assertEqual([i for i, (a, b) in enumerate(zip(excerpt, body))
+                                      if a != b and i not in masked], [])
+                    fields = row["relocations"]
+                for left, right in pairs:
                     for key in ("offset", "width", "addend"):
                         self.assertEqual(left[key], right[key])
                     # Only the freeze gate differs in GOT relaxation eligibility.

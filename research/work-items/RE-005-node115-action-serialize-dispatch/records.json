@@ -9827,7 +9827,48 @@
       "compiled_symbol": "_ZN22re005_action_serialize8payloads1_109_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$re005_action_serialize..payloads..ReassessFeesAction$GT$9serialize17h2bbea66fe42948b7E",
       "compiled_bytes": 198,
       "compiled_body_sha256": "4fbcf05d03bebaaf31e8904bbe4f00b5e636a3128e5082f7409e2a80289d0645",
-      "note": "ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it"
+      "note": "ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it, but its body (outside relocation fields) equals the index-64 payload serializers of two other node #115 Action serializer copies",
+      "compiled_hex": "554157415641554154534883ec184989d74889fb48bd00000000000000804c8b724041807e0b007424488d7c24084c89f6ba01000000e800000000488b4424084883f8027424488b542410eb5c488d7c24084c89f6ba01000000e800000000488b4424084883f80275dc4d8b67304d8b6f3841807e0b017516498b7720498b57284c89f7e8000000004883f802751a4c89f74c89e64c89eae8000000004883f80275064883c504eb08488943084889531048892b4889d84883c4185b415c415d415e415f5dc3",
+      "compiled_call_offsets": [
+        55,
+        91,
+        133,
+        153
+      ],
+      "same_shape_fdes": [
+        {
+          "start_va": "0x2917f90",
+          "end_va": "0x2918056",
+          "callees": [
+            "0x25e7670",
+            "0x25e7940",
+            "0x25e8750",
+            "0x25e8750"
+          ],
+          "caller_sites": [
+            {
+              "site_va": "0x2bcf696",
+              "fde_start": "0x2bce570"
+            }
+          ]
+        },
+        {
+          "start_va": "0x53cd190",
+          "end_va": "0x53cd256",
+          "callees": [
+            "0x57ce100",
+            "0x57ceba0",
+            "0x57cf860",
+            "0x57cf860"
+          ],
+          "caller_sites": [
+            {
+              "site_va": "0x4d85526",
+              "fde_start": "0x4d84400"
+            }
+          ]
+        }
+      ]
     },
     {
       "start_va": "0x41b1ac0",

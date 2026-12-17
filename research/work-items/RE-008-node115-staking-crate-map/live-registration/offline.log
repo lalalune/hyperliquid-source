@@ -1,12 +1,12 @@
 artifacts/node/115/hl-node: OK
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-aaa41c87d03ed5b0e1994b3119b8a8c42bc69d29703d2cb0bf3fe407e49350e5  src/node115-staking/src/snapshot.rs
+b0b29f7db94d6389da1859030ec6acf236d447d27a6c368b5805ec3b990faf77  src/node115-staking/src/snapshot.rs
 26d27d52b288248f4356acffb4f0d0bcc66fb53fb93f2cc98729387f929dc2df  src/node115-staking/src/snapshot/history.rs
 3b77c133e73209df582225ec3a9abad0229e6e987b29aad8b265321771a201e0  src/node115-staking/src/snapshot/membership.rs
-06f60c5c036bd708db99d29096ececd278eca19d4fd4f004fdb188e145021d7d  src/node115-staking/src/validator_lifecycle.rs
+ee02c7d556f548bdcfb8a55294cdab19be356bb3fa7b4e2e5e61276885be14d5  src/node115-staking/src/validator_lifecycle.rs
 5d97784c507a6816feaa88e461a015586160de374f873bbfde397961000895fb  src/node115-staking/src/jailing.rs
-6ced4a4d2d4fd49f1e009b64eb646a9ebc6ba0b1f5fbe10fb189c5e64aec752a  src/node115-staking/src/delegation.rs
-f5f96f7837fc9774f25ddef0b8fb99ec5f721dd4fa2ac171b9000f33216c79df  src/node115-staking/tests/live_membership.rs
+43e07d0af962397ddd4443db1dbdb7e3528985f4691c70a3128940d0136e0620  src/node115-staking/src/delegation.rs
+550c27f776fc03bb950ca43ed9d3d147aa68ca4b7755100f285bbd78ba2c076f  src/node115-staking/tests/live_membership.rs
 7ff3b0b7e7deae55fb3bb27b6fbe6132281f7cef8eb5be693a2edea455c57f7d  src/node115-staking/Cargo.lock
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
@@ -837,20 +837,21 @@ nm: lib.rmeta: no symbols
 nm: lib.rmeta: no symbols
 work/reg3/first.o:     file format elf64-x86-64
 
-RELOCATION RECORDS FOR [.text._ZN15node115_staking19validator_lifecycle62_$LT$impl$u20$node115_staking..delegation..DelegationState$GT$19insert_active_stake17h3e1a84c2d65010c6E]:
+RELOCATION RECORDS FOR [.text._ZN15node115_staking19validator_lifecycle62_$LT$impl$u20$node115_staking..delegation..DelegationState$GT$19insert_active_stake17h0044d55962b35168E]:
 OFFSET           TYPE              VALUE
 0000000000000032 R_X86_64_GOTPCREL  memcmp-0x0000000000000004
-000000000000012e R_X86_64_PLT32    _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h37d7e96b58f574d5E-0x0000000000000004
+000000000000012e R_X86_64_PLT32    _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17he79c50b31429403fE-0x0000000000000004
 work/reg3/repeat.o:     file format elf64-x86-64
 
-RELOCATION RECORDS FOR [.text._ZN15node115_staking19validator_lifecycle62_$LT$impl$u20$node115_staking..delegation..DelegationState$GT$19insert_active_stake17h3e1a84c2d65010c6E]:
+RELOCATION RECORDS FOR [.text._ZN15node115_staking19validator_lifecycle62_$LT$impl$u20$node115_staking..delegation..DelegationState$GT$19insert_active_stake17h0044d55962b35168E]:
 OFFSET           TYPE              VALUE
 0000000000000032 R_X86_64_GOTPCREL  memcmp-0x0000000000000004
-000000000000012e R_X86_64_PLT32    _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h37d7e96b58f574d5E-0x0000000000000004
-{'bodies': [{'label': 'DelegationState::insert_active_stake', 'address': '0x4225b80', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'file': 'first.hex', 'offset': 0, 'size': 336, 'source_sha256': '8819b615cd2822b5540c9ba43d4431372b97eab1972ef8a2158d6c59ab2daa5f', 'dependency': None, 'target_size': 244, 'target_body_sha256': '34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7', 'raw_equal': False, 'comparison_mode': 'extent-mismatch'}, {'label': 'DelegationState::insert_active_stake', 'address': '0x4225b80', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'file': 'repeat.hex', 'offset': 0, 'size': 336, 'source_sha256': '8819b615cd2822b5540c9ba43d4431372b97eab1972ef8a2158d6c59ab2daa5f', 'dependency': None, 'target_size': 244, 'target_body_sha256': '34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7', 'raw_equal': False, 'comparison_mode': 'extent-mismatch'}], 'cases': 4096, 'counts': {418: 216, 266: 704, 340: 1024, 155: 88, 267: 160, 325: 192, 268: 1408, 151: 304}, 'output_sha256': 'b138e43442605d431598ab468a9c119c986e76ea67c328fa5261296909616500', 'controls': 29}
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+000000000000012e R_X86_64_PLT32    _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17he79c50b31429403fE-0x0000000000000004
+{'bodies': [{'label': 'DelegationState::insert_active_stake', 'address': '0x4225b80', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'file': 'first.hex', 'offset': 0, 'size': 336, 'source_sha256': '8819b615cd2822b5540c9ba43d4431372b97eab1972ef8a2158d6c59ab2daa5f', 'dependency': None, 'target_size': 244, 'target_body_sha256': '34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7', 'raw_equal': False, 'comparison_mode': 'extent-mismatch'}, {'label': 'DelegationState::insert_active_stake', 'address': '0x4225b80', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'file': 'repeat.hex', 'offset': 0, 'size': 336, 'source_sha256': '8819b615cd2822b5540c9ba43d4431372b97eab1972ef8a2158d6c59ab2daa5f', 'dependency': None, 'target_size': 244, 'target_body_sha256': '34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7', 'raw_equal': False, 'comparison_mode': 'extent-mismatch'}], 'cases': 4096, 'counts': {418: 304, 266: 704, 340: 1024, 267: 160, 325: 192, 268: 1408, 151: 304}, 'dropped_delegations': 88, 'output_sha256': 'd99f489a8fd62593fdf025cdc383819235aad9ed172b4283f8595f00f725b733', 'controls': 32}
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test allowlist_names_owners_and_resolves_current_signer_before_manual_errors ... ok
@@ -858,16 +859,19 @@ test captured_minima_and_limit_drive_admission_until_replacement_or_eviction ...
 test fallback_admits_self_but_cannot_manufacture_a_peer_vote ... ok
 test historical_limit_overrides_live_and_zero_weight_is_a_member ... ok
 test rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test live_total_precedes_profile_and_removal_precedes_next_capture ... ok
 test registration_publishes_before_delegation_and_uses_live_balance ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -879,8 +883,8 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ..........5 FDEs, 67 instructions, 3 relative slots, memcmp import, 10 rejected controls
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running tests/protected_signer.rs (src/node115-staking/target/debug/deps/protected_signer-c0c9f52b018c7f74)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/protected_signer.rs (src/node115-staking/target/debug/deps/protected_signer-7ff9a3d2b9b55e96)
 
 running 4 tests
 test unchanged_signer_bypasses_protection_and_other_failures_keep_their_order ... ok
@@ -892,6 +896,6 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ..
 ----------------------------------------------------------------------
-Ran 12 tests in 4.418s
+Ran 12 tests in 7.758s
 
 OK
