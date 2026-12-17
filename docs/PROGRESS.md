@@ -15,12 +15,12 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,570 | 682 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,921 | 683 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 56,885 | 289 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 112,472 | 424 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 116,091 | 523 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 54,034 | 250 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 56,334 | 259 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,814,801/4,875,491 (98.76%) | 4,154/7,179 (57.86%) | 7,179/7,179 (100.00%) |
+| node115 | rust-alloc | 4,815,425/4,876,115 (98.76%) | 4,155/7,180 (57.87%) | 7,180/7,180 (100.00%) |
 | node115 | rust-core | 4,834,399/4,878,296 (99.10%) | 7,690/10,755 (71.50%) | 10,755/10,755 (100.00%) |
 | node115 | rust-std | 441,389/454,046 (97.21%) | 557/1,027 (54.24%) | 1,027/1,027 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,719,103/83,719,936 bytes (36.69270%). Raw-equal positions: 30,244,681/83,719,936 (36.12602%). Whole ELF reproduced: no.
+Compared .text: 30,722,378/83,719,936 bytes (36.69661%). Raw-equal positions: 30,247,668/83,719,936 (36.12959%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,687 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,698 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79791,5 +79791,16 @@ Of 135,313 node #115 unwind-index entries, 79,687 start at the address of a comp
 | [SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei) (0x3bf4b00)](../research/work-items/RE-007-node115-risk-spot-hold-reserve/records.json) | `0x3bf4b00..0x3bf4c25` | first-party clean-room rebuild | 270/293 (92.15%) |
 | [SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states) (0x3bfa110)](../research/work-items/RE-007-node115-risk-spot-keyed-refresh/records.json) | `0x3bfa110..0x3bfa26e` | first-party clean-room rebuild | 332/350 (94.86%) |
 | [spot order hold: spot token/wei then hold raise, niche status 0x8000000000000012/0x800000000000001b (0x3c0de20)](../research/work-items/RE-007-node115-risk-spot-try-hold/records.json) | `0x3c0de20..0x3c0de96` | first-party clean-room rebuild | 110/118 (93.22%) |
+| [action-wire tagged Action::Order OrderAction MessagePack Serialize::serialize (0x36adf90)](../research/work-items/RE-005-i3912-tagged-arm-order/records.json) | `0x36adf90..0x36ae0ef` | first-party clean-room rebuild | 314/351 (89.46%) |
+| [spot_meta::next_other_quote (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b2-asset-lookups/README.md) | `0x37c18f0..0x37c19f1` | first-party clean-room rebuild | 233/257 (90.66%) |
+| [spot_meta::quote_token_flag (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b2-asset-lookups/README.md) | `0x3c11a70..0x3c11b86` | first-party clean-room rebuild | 267/278 (96.04%) |
+| [perp_meta::asset_by_name (RE-004 i3908-b2 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b2-asset-lookups/README.md) | `0x421a8b0..0x421a9cc` | first-party clean-room rebuild | 248/284 (87.32%) |
+| [spot_meta::wei_to_sz (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b2-asset-lookups/README.md) | `0x434f580..0x434f65c` | first-party clean-room rebuild | 204/220 (92.73%) |
+| [alloc VecDeque::binary_search_by over ([u8; 16], usize) instantiated by reconstructed l1 code (RE-004 i3908-b2; callee of 0x3c49540)](../research/work-items/RE-004-i3908-b2-asset-lookups/README.md) | `0x4553d60..0x4553fd0` | sysroot-crate rebuild | 624/624 (100.00%) |
+| [account::base_balance_within (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x3c0f570..0x3c0f662` | first-party clean-room rebuild | 196/242 (80.99%) |
+| [spot_meta::spent_token_and_wei (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x3c479c0..0x3c47ad5` | first-party clean-room rebuild | 253/277 (91.34%) |
+| [spot_meta::scaled_div_ceil (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x3f10820..0x3f1093e` | first-party clean-room rebuild | 266/286 (93.01%) |
+| [account::net_account_value (RE-004 i3908-b3 reconstruction; lead l1/src/qtys/impl_ntl.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x4479470..0x4479585` | first-party clean-room rebuild | 218/277 (78.70%) |
+| [outcome::spot_name (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md) | `0x45274c0..0x4527573` | first-party clean-room rebuild | 164/179 (91.62%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
