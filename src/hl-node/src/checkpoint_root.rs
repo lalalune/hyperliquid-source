@@ -7,6 +7,7 @@
 mod bucket_guards;
 mod clocks;
 mod funding_error;
+mod hil;
 mod initial_balance;
 mod pmi;
 mod risk_settings;
@@ -136,6 +137,7 @@ impl Node115RootReport {
             .chain(initial_balance::rows(image))
             .chain(pmi::rows(image))
             .chain(risk_settings::rows(image))
+            .chain(hil::rows(image))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.

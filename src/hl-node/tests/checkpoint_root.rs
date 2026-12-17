@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 33);
+        assert_eq!(report.missing_slots().count(), 32);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 37, 38, 42, 43, 45,
-                46, 47, 50, 54, 55
+                46, 47, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 33/59 slots"));
+        assert!(text.contains("missing 32/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -559,4 +559,41 @@ fn default_hip3_limits_order_is_not_memory_order() {
         assert_eq!(changed, [[4, 0, 1, 2, 3, 5][bit / 64]]);
         assert_eq!(captured(&before, 43), captured(&after, 43));
     }
+}
+
+#[test]
+fn hil_modes_keep_a_single_nested_child_before_the_optional_half_life() {
+    let mut image = compact_image();
+    image[0x3834..0x3838].fill(0xff);
+    image[0x3840..0x3848].copy_from_slice(&0.125f64.to_le_bytes());
+    image[0x3848..0x3850].copy_from_slice(&u64::MAX.to_le_bytes());
+    for tag in [0u32, 1, 0x101] {
+        image[0x3830..0x3834].copy_from_slice(&tag.to_le_bytes());
+        image[0x3838..0x3840].copy_from_slice(&(-0.0f64).to_le_bytes());
+        for mode in 0..=u8::MAX {
+            image[0x3850] = mode;
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            let value = u64::from(mode.min(2));
+            let mode_branch = branch([(0, ReductionNode::Leaf(blake3_hash(&value.to_le_bytes())))]);
+            let half_life = if tag == 1 {
+                branch([(0, reference_word(1 << 63)), (1, reference_word(1))])
+            } else {
+                branch([(1, reference_word(0))])
+            };
+            let expected = branch([
+                (0, mode_branch),
+                (1, half_life),
+                (2, reference_word(0.125f64.to_bits())),
+                (3, reference_word(u64::MAX)),
+            ]);
+            assert_eq!(captured(&report, 51), &expected);
+        }
+    }
+    let absent = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    image[0x3838..0x3840].fill(0xff);
+    image[0x3851..0x3858].fill(0xff);
+    assert_eq!(
+        absent,
+        Node115RootReport::from_compact_exchange(&image, 41).unwrap()
+    );
 }
