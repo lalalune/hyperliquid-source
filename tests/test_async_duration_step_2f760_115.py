@@ -340,6 +340,30 @@ def test_live_bytes_and_landing_pads():
                           "double panic before poison store")
 
 
+def test_step_refuses_non_callable_on_call_before_effects():
+    # on_call is documented as a callback; a non-callable must be
+    # refused at entry like the model's other shape guards, not
+    # fault mid-step: on tag 0 the construct call already ran and
+    # the unwind poisons the tag to 2, and on tag 3 the cleanup
+    # retry masks the TypeError as a CleanupPanic.
+    for tag in (0, 3):
+        for bad in (123, "callback", True):
+            obj = StepObject(tag, value_flag=1)
+            expect_raises(ValueError,
+                          lambda: step(obj, False, on_call=bad),
+                          "non-callable on_call refused")
+            check(obj.tag == tag and obj.value_flag == 1,
+                  "refusal precedes effects and tag stores")
+    # None (no callback) and a real callable are unchanged.
+    obj = StepObject(3)
+    returned, events = step(obj, True, on_call=None)
+    check(returned and obj.tag == 3, "on_call=None unchanged")
+    seen = []
+    obj = StepObject(3)
+    returned, events = step(obj, True, on_call=seen.append)
+    check(returned and seen == events, "callable on_call unchanged")
+
+
 def main():
     test_conversion_against_oracle()
     test_conversion_panics()
@@ -352,6 +376,7 @@ def main():
     test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
     test_live_bytes_and_landing_pads()
+    test_step_refuses_non_callable_on_call_before_effects()
     print("%d checks pass" % CHECKS[0])
 
 

@@ -205,6 +205,11 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     calls and atomic decrement. The optional on_call callback receives
     each call tuple and may raise to exercise its landing pad.
     """
+    # Refuse a non-callable callback before any call runs: faulting
+    # on it mid-step would poison the tag on the construct arm and
+    # mask the error as a CleanupPanic on the cleanup arms.
+    if on_call is not None and not callable(on_call):
+        raise ValueError("on_call must be callable")
     tag = _tag(obj.tag)
     if tag in (1, 2):
         raise GuardPanic(tag)
