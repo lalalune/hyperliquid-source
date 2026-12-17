@@ -1,6 +1,7 @@
 //! Selected Peers response and borrowed ring/tree collector.
 //! Scheduling and queue sharing remain caller responsibilities.
 pub mod attempt;
+pub mod connect;
 pub mod current;
 pub mod draw;
 pub mod initial;
