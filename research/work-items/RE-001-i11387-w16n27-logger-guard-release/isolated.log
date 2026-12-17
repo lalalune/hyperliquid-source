@@ -1,0 +1,9 @@
+Unlinked SHA256 d242e53338e9635c0fa199f23732eec311dad8603a81d672ba646792fced33f1 raw difference offsets [47, 48, 49, 50]
+One R_X86_64_GOTPCREL at +47 -> 0x64eaf50 linked SHA256 9c919f28daefad5a8c04d7fc1668676f4a59feb62f8645053b846e4306d8f26a no masks
+PASS: every body byte corrupted in candidate and target; both extent controls; redirected GOT
+PASS: source mutation rejected: data, 3, -> data, 4,
+PASS: source mutation rejected: byte_add(16) -> byte_add(8)
+PASS: source mutation rejected: fetch_sub(1, -> fetch_sub(2,
+PASS: 24 branch/boundary fixtures; no captured executable run
+PASS two distinct absolute roots: work/w27-release-isolated/final-a and work/w27-release-isolated/different/depth/final-b
+PASS independent Python input hashes and compiled raw/linked body hashes equal. Only new packet plus target supplied.
