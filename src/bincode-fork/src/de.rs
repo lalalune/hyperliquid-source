@@ -1755,3 +1755,35 @@ impl GossipResponseWire {
         }
     }
 }
+
+/// Caller result after the address wrapper at #115 0x5aac901.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GossipResponse {
+    ClientBlocks(Result<Vec<ClientWire>, ClientBlocksErrorWire>),
+    Addresses(crate::peers::PeerSet),
+    Status(Option<GossipStatusWire>),
+}
+
+impl GossipResponse {
+    /// Decode one response with the same budget and calendar as the wire view.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match GossipResponseWire::decode_with_calendar(decoder, date_from_ce_days)? {
+            GossipResponseWire::ClientBlocks(result) => Ok(Self::ClientBlocks(result)),
+            GossipResponseWire::Status(status) => Ok(Self::Status(status)),
+            GossipResponseWire::Addresses(rows) => {
+                let peers = rows
+                    .into_iter()
+                    .map(|row| crate::peers::Peer {
+                        key: (row.fixed as u32).to_le_bytes(),
+                        value: row.value,
+                        flag: row.flag,
+                    })
+                    .collect();
+                Ok(Self::Addresses(crate::peers::PeerSet::from_wire(peers)))
+            }
+        }
+    }
+}
