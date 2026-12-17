@@ -88,8 +88,17 @@ pub fn fold_account_positions(
 ) -> Result<FoldResult, PositionRiskError> {
     let mut acc = initial_acc;
     let mut saturations = 0usize;
+    // An account holds one position per asset key. A repeated key is the
+    // same position listed again, not a second position: fold it once
+    // (first record wins) so a duplicate cannot double the product and
+    // margin quotient, inflate required equity for a short, or mask a
+    // deficit behind a duplicated long.
+    let mut seen = std::collections::BTreeSet::new();
 
     for &(asset_key, rec) in positions {
+        if !seen.insert(asset_key) {
+            continue;
+        }
         let idx = (asset_key % 10_000) as usize;
         let &oracle_px = oracle_rows
             .get(idx)
