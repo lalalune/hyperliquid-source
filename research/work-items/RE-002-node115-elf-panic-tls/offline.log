@@ -1,0 +1,47 @@
++ p=research/work-items/RE-002-node115-elf-panic-tls
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -c 'import elftools;print(elftools.__version__)'
+0.33
++ objcopy --version
++ head -1
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+++ rustc +1.95.0 --print target-libdir
++ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/../bin/rust-lld -flavor gnu --version
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
++ cat work/buildtls.log
+b85729273661f0009c45a5234d9f59dbf6a970d8c77d53acbc47caf617926939  work/elf-panic-first/probe.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o
+b85729273661f0009c45a5234d9f59dbf6a970d8c77d53acbc47caf617926939  work/elf-panic-second/probe.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o
++ python3 -B research/work-items/RE-002-node115-elf-panic-tls/replay.py work/elf-panic-first/probe.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o work/elf-panic-second/probe.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o
+two matching builds b85729273661f0009c45a5234d9f59dbf6a970d8c77d53acbc47caf617926939 {'tls_plus_8': [5, 33, 45, 54], 'got_plus_8': [17]}
+RE-002-node115-elf-panic-tls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5c9f140 raw before 10 raw after 14
+0x5c9f150 raw before 35 raw after 50
++ PYTHONDONTWRITEBYTECODE=1
++ python3 -m unittest -v tests/test_elf_panic_tls_115.py tests/test_elf_poll_unwind_115.py tests/test_elf_serde_identifiers_115.py tests/test_elf_relro_lsda_115.py
+test_all_linked_bytes_matter (tests.test_elf_panic_tls_115.PanicTls.test_all_linked_bytes_matter) ... ok
+test_caller_redirect (tests.test_elf_panic_tls_115.PanicTls.test_caller_redirect) ... ok
+test_complete_replay (tests.test_elf_panic_tls_115.PanicTls.test_complete_replay) ... ok
+test_offset_symbol_and_addend (tests.test_elf_panic_tls_115.PanicTls.test_offset_symbol_and_addend) ... ok
+test_branch_bypassing_got_load (tests.test_elf_poll_unwind_115.PollUnwind.test_branch_bypassing_got_load) ... ok
+test_complete_replay (tests.test_elf_poll_unwind_115.PollUnwind.test_complete_replay) ... ok
+test_corrupt_poll_and_relocation (tests.test_elf_poll_unwind_115.PollUnwind.test_corrupt_poll_and_relocation) ... ok
+test_loop_and_bad_jump (tests.test_elf_poll_unwind_115.PollUnwind.test_loop_and_bad_jump) ... ok
+test_site_boundaries (tests.test_elf_poll_unwind_115.PollUnwind.test_site_boundaries) ... ok
+test_complete_replay (tests.test_elf_serde_identifiers_115.Identifiers.test_complete_replay) ... ok
+test_corruption (tests.test_elf_serde_identifiers_115.Identifiers.test_corruption) ... ok
+test_bad_table (tests.test_elf_relro_lsda_115.Layout.test_bad_table) ... ok
+test_neighbor_drop_not_method (tests.test_elf_relro_lsda_115.Layout.test_neighbor_drop_not_method) ... ok
+test_signed_links (tests.test_elf_relro_lsda_115.Layout.test_signed_links) ... ok
+test_static_replay (tests.test_elf_relro_lsda_115.Layout.test_static_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.762s
+
+OK
