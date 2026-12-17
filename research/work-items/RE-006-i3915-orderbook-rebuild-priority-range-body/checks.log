@@ -1,0 +1,20 @@
+{"classification": "extent-mismatch", "target_size": 554, "source_size": 551, "two_builds_equal": true, "call_corruptions_rejected": 5, "source_mutants_rejected": ["excluded_equal", "included_equal", "lower_included", "lower_excluded", "upper_included", "upper_excluded", "unbounded_end", "valid_empty_variant"], "rust_cases_per_profile": 116640}
+
+DEBUG
+
+running 2 tests
+test empty_variant_distinguishes_invalid_bounds ... ok
+116640 ring/tree range cases
+test all_bounds_wraps_and_tree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+RELEASE
+
+running 2 tests
+test empty_variant_distinguishes_invalid_bounds ... ok
+116640 ring/tree range cases
+test all_bounds_wraps_and_tree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
