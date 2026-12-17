@@ -1,0 +1,54 @@
+{
+  "label": "staking packed cooldown deadline",
+  "component": "staking",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "va": "0x3d66200",
+  "size": 286,
+  "source_sha256": "19db33bc83f54ae8ead1d5d09077d21744d1f67c08fbdbbf67f96058974d3eab",
+  "compiler_body_sha256": "a856d76449aa249bf5bfe9ed90c8452e38a32570982667698a1431ff09ba4e31",
+  "target_body_sha256": "b49ca4e290c30b07d31cdf8beaff20aa12a184950700a381b527a88e96676fed",
+  "compiler_hex": "4156534883ec384889fb8b460889442418488b064889442410ff150000000089d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d7424144989e64c89f7ff1500000000488b44240848b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1765d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d17241f20f1004240f294424208b7c241048b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff150000000085c0740f8904240f284424200f13442404eb0ec70424000000004c8d3500000000418b4608894308498b064889034889d84883c4385b415ec3",
+  "raw_equal": false,
+  "raw_equal_bytes": 270,
+  "resolved_equal_bytes": 286,
+  "relocations": [
+    {
+      "offset": 27,
+      "label": "profile_duration",
+      "kind": "R_X86_64_GOTPCREL",
+      "destination": "0x64e0f70",
+      "addend": -4,
+      "callee": "0x15ed960",
+      "registered_dependency": "node115-fp-foundation-cadence-15ed960",
+      "compiler_body_sha256": "b80077ab85958fcd1a5b68681e4480e152c5307d9fb48ec373b65d9a028f562f"
+    },
+    {
+      "offset": 118,
+      "label": "overflowing_add_signed",
+      "kind": "R_X86_64_GOTPCREL",
+      "destination": "0x64e0f78",
+      "addend": -4,
+      "callee": "0x162a9a0",
+      "registered_dependency": "node115-ovf-vendor-162a9a0",
+      "compiler_body_sha256": "57bc67818bfac9957447d65a8df999214121a76a6f58da2a711b5413b3ce1bcb"
+    },
+    {
+      "offset": 225,
+      "label": "add_days",
+      "kind": "R_X86_64_GOTPCREL",
+      "destination": "0x64e0aa0",
+      "addend": -4,
+      "callee": "0x16290d0",
+      "registered_dependency": "node115-ovf-vendor-16290d0",
+      "compiler_body_sha256": "d7459c5e36211423f1f6326bd9a9543ec081a88e8170b528588dd8f8a55eb859"
+    },
+    {
+      "offset": 258,
+      "label": ".rodata.",
+      "kind": "R_X86_64_PC32",
+      "destination": "0x4679d0",
+      "addend": -4,
+      "compiler_data_hex": "ded6ff7f7f510100ffc99a3b"
+    }
+  ]
+}
