@@ -45,8 +45,14 @@ Of the 10 others:
   `0x646e4e0` holds them for addresses `0x0802` and `0x080f`.
 - `0x4527670` fits a registry operation. It takes the clearinghouse vector, a DEX
   index and a user, and looks the user up in a map of that clearinghouse.
-- Not decided: `0x2bc0050`, `0x22b40c0` with copies `0x5ace710` and `0x5acf840`,
-  `0x2c44900` with copy `0x55a6f90`, and `0x2c425d0`.
+- The other six go to their callers. Two levels of callers, printed by
+  `verify.py`: the `0x22b40c0` group steps iterators collected inside
+  `0x2bdf8f0`, `0x54a9c70` and `0x54b66b0`, which cite `asset/pdi.rs` and
+  `books.rs`. `0x2c425d0`, `0x2c44900` and `0x55a6f90` are called only by
+  23 KB functions that cite `asset/pdi.rs`. `0x2bc0050` is called from
+  `orderbook` code and from a function whose own caller cites `book/book/impl_insert_order.rs`.
+
+So `0x4527670` is the only one of the 128 left as a registry operation.
 
 ## Limits
 
