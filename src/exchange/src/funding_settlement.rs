@@ -128,10 +128,60 @@ impl CompactFundingLedger {
                     time,
                 )
             },
-            |positions, asset| {
-                let i = positions.binary_search_by_key(&asset, |row| row.0).ok()?;
-                Some(&mut positions[i].1)
+            compact_position,
+        )
+    }
+}
+
+/// Per-account representation at entry to 0x4205370. Compact keys must be
+/// strictly increasing in logical order.
+#[derive(Clone, Debug)]
+pub enum FundingPositions {
+    Compact(VecDeque<(u64, Position)>),
+    Tree(BTreeMap<u64, Position>),
+}
+
+impl Default for FundingPositions {
+    fn default() -> Self {
+        Self::Compact(VecDeque::new())
+    }
+}
+
+pub type MixedFundingLedger = Ledger<FundingPositions>;
+
+impl FundingPositions {
+    fn residual(&mut self, asset: u64) -> Option<&mut Position> {
+        match self {
+            Self::Compact(rows) => compact_position(rows, asset),
+            Self::Tree(rows) => rows.get_mut(&asset),
+        }
+    }
+}
+
+fn compact_position(rows: &mut VecDeque<(u64, Position)>, asset: u64) -> Option<&mut Position> {
+    let index = rows.binary_search_by_key(&asset, |row| row.0).ok()?;
+    Some(&mut rows[index].1)
+}
+
+impl MixedFundingLedger {
+    /// Reduce in address order across both representations. A tie can
+    /// cross storage kinds, so the stores cannot be settled in two batches.
+    pub fn distribute(
+        &mut self,
+        rates: &BTreeMap<u64, f64>,
+        prices: &[u64],
+        time: Option<Timestamp>,
+    ) -> Result<Distribution, DistributionFault> {
+        self.reduce(
+            |user, account| match &mut account.positions {
+                FundingPositions::Compact(rows) => {
+                    settle_compact(rows, rates, prices, &mut account.cross_balance, user, time)
+                }
+                FundingPositions::Tree(rows) => {
+                    settle(rows, rates, prices, &mut account.cross_balance, user, time)
+                }
             },
+            FundingPositions::residual,
         )
     }
 }
