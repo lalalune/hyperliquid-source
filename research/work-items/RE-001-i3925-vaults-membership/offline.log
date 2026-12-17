@@ -1,0 +1,74 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-001-i3925-vaults-membership/verify.py
+RE-001-i3925-vaults-membership a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+238 calls from 13 upper .text FDEs. Six credits and four debits.
+direct 32 17898 bytes. Absent 3 4227 bytes 0x42320d0 0x4472ea0 0x44ad9e0
+got 13 11388 bytes. Absent 2 3789 bytes 0x447db40 0x44ae810
+callees 45 29286 bytes. Absent 5 8016 bytes 0x42320d0 0x4472ea0 0x447db40 0x44ad9e0 0x44ae810
+with callers 53 48402 bytes. Absent 9 23385 bytes 0x42320d0 0x4472ea0 0x447db40 0x44a97b0 0x44ab4a0 0x44ad030 0x44ad9e0 0x44ae810 0x44af2f0
+19-byte comparator changed 124 of 130 last-byte zero cases
+credit ADD to SUB changed 195 of 195 max-delta credits
+clean build cargo +1.95.0 build --locked --offline --release
+clean build cargo +1.95.0 build --locked --offline --release
+probe 3c00949781519c05e1d367f5e3a0321fe0f779be9f408f8ec9b3f854158b5ee4 equal across builds
+1170 rows matched, 612 vacant edges, 390 overflows, 6138 comparisons
+Pinned sites and comparison results verified.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-vault-weight-update/Cargo.toml
+
+running 18 tests
+test admitted_record_effects_require_nonnegative_delta ... ok
+test amount::address_row_offsets_and_shortcuts ... ok
+test amount::base_fallback_starts_at_zero_without_rows ... ok
+test amount::held_fallback_is_empty ... ok
+test amount::third_tests::first_hit_initializes_shared_fallback ... ok
+test amount::address_hash_uses_both_index_seeds ... ok
+test amount::third_tests::initial_value_layout_and_absent_zero_key ... ok
+test prepass_effects_precede_snapshot_but_aggregate_is_discarded ... ok
+test amount::reserve_entry_layout ... ok
+test returning_diagnostic_preserves_original_operands ... ok
+test prepass_skips_nonpositive_delta_and_gates_children ... ok
+test same_base_row_saturates_before_credit ... ok
+test tests::minimum_numerator_is_inclusive_and_infinite_quotient_is_zeroed ... ok
+test tests::exceptional_numerators_and_zero_denominator_become_positive_zero ... ok
+test tests::stop_paths_do_not_mutate ... ok
+test tests::snapshot_seed_and_writeback_preserve_old_metadata ... ok
+test tests::vacancy_has_repeated_seed_and_snapshot_uses_prior_values ... ok
+test transfer_reports_unsigned_before_signed_and_keeps_first_stamp ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test source_rows_match_node115_0x3beb980_mode_four_from_0x446be39 ... ok
+test capacity_matches_node115_0x446bdd0_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 2 tests
+test finish_matches_node115_0x44a9430 ... ok
+test convert_matches_node115_0x3694920 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test amount_matches_node115_0x44a9430_end_to_end ... ok
+test amount_with_parameters_matches_node115_0x44a9430_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0

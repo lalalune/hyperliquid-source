@@ -1,0 +1,50 @@
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x115499c [0x28aa050,0x28aa36e) 798 bytes 215 instructions 21 internal jumps
+FDE 0x10eb954 [0x22bdfa0,0x22be439) 1177 bytes 259 instructions 36 internal jumps
+28aa06a 488b07 mov rax, qword ptr [rdi]
+28aa070 48f7d9 neg rcx
+28aa073 7124 jno 0x28aa099
+28aa136 e8653ea1ff call 0x22bdfa0
+28aa1c6 7437 je 0x28aa1ff
+28aa1c8 498b4720 mov rax, qword ptr [r15 + 0x20]
+28aa1d9 752b jne 0x28aa206
+28aa2a3 e8f83ca1ff call 0x22bdfa0
+28aa099 498b4f18 mov rcx, qword ptr [r15 + 0x18]
+28aa0a0 7428 je 0x28aa0ca
+28aa0a2 498b5710 mov rdx, qword ptr [r15 + 0x10]
+28aa0ab 480f43f0 cmovae rsi, rax
+28aa0af 4829f2 sub rdx, rsi
+28aa0b5 4829d6 sub rsi, rdx
+28aa0bb 4829f7 sub rdi, rsi
+28aa0be 7710 ja 0x28aa0d0
+28aa0d0 498b4f08 mov rcx, qword ptr [r15 + 8]
+28aa0d4 488d3452 lea rsi, [rdx + rdx*2]
+28aa0d8 48c1e605 shl rsi, 5
+28aa0f5 41b802000000 mov r8d, 2
+28aa206 498b4f38 mov rcx, qword ptr [r15 + 0x38]
+28aa20d 7428 je 0x28aa237
+28aa20f 498b5730 mov rdx, qword ptr [r15 + 0x30]
+28aa218 480f43f0 cmovae rsi, rax
+28aa21c 4829f2 sub rdx, rsi
+28aa222 4829d6 sub rsi, rdx
+28aa228 4829f7 sub rdi, rsi
+28aa22b 7710 ja 0x28aa23d
+28aa23d 498b4f28 mov rcx, qword ptr [r15 + 0x28]
+28aa241 488d3452 lea rsi, [rdx + rdx*2]
+28aa245 48c1e605 shl rsi, 5
+28aa262 41b802000000 mov r8d, 2
+22bdfec 48837c247002 cmp qword ptr [rsp + 0x70], 2
+22be00b 0f104618 movups xmm0, xmmword ptr [rsi + 0x18]
+22be035 488d4860 lea rcx, [rax + 0x60]
+22be05b 8b4810 mov ecx, dword ptr [rax + 0x10]
+22be062 0f1000 movups xmm0, xmmword ptr [rax]
+22be1fb 7526 jne 0x22be223
+22be202 0f104210 movups xmm0, xmmword ptr [rdx + 0x10]
+22be206 0f1102 movups xmmword ptr [rdx], xmm0
+22be21d 0f84c1000000 je 0x22be2e4
+22be223 488d4860 lea rcx, [rax + 0x60]
+22be251 8b4810 mov ecx, dword ptr [rax + 0x10]
+22be25b 0f1000 movups xmm0, xmmword ptr [rax]
+rejected JA -> JB: split edge 28aa0be
+rustc 1.95.0 (59807616e 2026-04-14)
+10401 Rust sequences x 2 fields, wrapped=4600, exact_end=600, mismatches=0

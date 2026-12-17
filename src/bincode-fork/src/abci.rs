@@ -177,3 +177,28 @@ impl Encode for AbciStreamGreeting {
         }
     }
 }
+
+impl GreetingHash {
+    /// Apply the map ordering and duplicate selection of #115 0x27392f0.
+    /// Call after decoding when the original wire order is no longer needed.
+    pub fn normalize_maps(&mut self) {
+        if let Self::Maps { left, right, .. } = self {
+            for rows in [left, right] {
+                rows.sort_by_key(|row| row.0);
+                compact_signatures(rows);
+            }
+        }
+    }
+}
+
+// Both 0x2dafd5e and 0x2dd265a call 0x2318520 before the storage decision.
+#[inline(never)]
+fn compact_signatures(rows: &mut Vec<Row>) {
+    rows.dedup_by(|later, kept| {
+        if later.0 != kept.0 {
+            return false;
+        }
+        std::mem::swap(later, kept);
+        true
+    });
+}
