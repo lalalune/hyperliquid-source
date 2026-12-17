@@ -12,10 +12,10 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,699 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 59,639 | 130 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 183,309 | 559 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,690 | 572 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 88,936 | 374 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,294 | 1,632 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 879,091 | 1,586 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 889,712 | 1,587 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 246,038 | 353 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,353 | 390 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 144,563 | 476 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,205,241/83,719,936 bytes (51.60687%). Raw-equal positions: 41,965,660/83,719,936 (50.12624%). Whole ELF reproduced: no.
+Compared .text: 43,217,243/83,719,936 bytes (51.62121%). Raw-equal positions: 41,975,592/83,719,936 (50.13811%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,229 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,243 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5463,6 +5463,19 @@ Of 135,313 node #115 unwind-index entries, 99,229 start at the address of a comp
 | [Consensus signing and votes: sign a block (0x27863b0)](../research/work-items/RE-008-node115-consensus-identity-batch-22/records.json) | `0x27863b0..0x278646b` | first-party clean-room rebuild | 163/187 (87.17%) |
 | [Consensus signing and votes: sign a status (0x2786470)](../research/work-items/RE-008-node115-consensus-identity-batch-22/records.json) | `0x2786470..0x278652b` | first-party clean-room rebuild | 163/187 (87.17%) |
 | [Consensus signing and votes: sign a vote (0x2786530)](../research/work-items/RE-008-node115-consensus-identity-batch-22/records.json) | `0x2786530..0x27865c1` | first-party clean-room rebuild | 137/145 (94.48%) |
+| [Consensus channels: drop Option<L1Map<Digest, ()>> (0x2a9eec0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2a9eec0..0x2a9eef9` | first-party clean-room rebuild | 49/57 (85.96%) |
+| [Consensus channels: drop Option<L1Map<Digest, ()>> (0x2c8be50)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2c8be50..0x2c8be89` | first-party clean-room rebuild | 49/57 (85.96%) |
+| [Consensus channels: drop Option<L1Map<Digest, ()>> (0x2ddf590)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2ddf590..0x2ddf5c9` | first-party clean-room rebuild | 49/57 (85.96%) |
+| [Consensus channels: drop Option<L1Map<Digest, ()>> (0x57d9890)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x57d9890..0x57d98c9` | first-party clean-room rebuild | 50/57 (87.72%) |
+| [Consensus channels: drop Option<L1Map<Digest, ()>> (0x5a42a50)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x5a42a50..0x5a42a89` | first-party clean-room rebuild | 50/57 (87.72%) |
+| [Consensus channels: drop Counted<UnboundedSender<Words>> (0x2a96ba0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2a96ba0..0x2a96c29` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedSender<Words>> (0x2c84b50)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2c84b50..0x2c84bd9` | first-party clean-room rebuild | 107/137 (78.10%) |
+| [Consensus channels: drop Counted<UnboundedSender<u64>> (0x2ab96c0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2ab96c0..0x2ab9749` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedSender<u64>> (0x2c9d1f0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2c9d1f0..0x2c9d279` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedSender<Words, second copy>> (0x2ac62f0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2ac62f0..0x2ac6379` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedSender<Words, second copy>> (0x2ca8d30)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2ca8d30..0x2ca8db9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Numbered<Frame>>> (0x2dddbb0)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2dddbb0..0x2dddc39` | first-party clean-room rebuild | 105/137 (76.64%) |
+| [Consensus channels: drop Counted<UnboundedSender<Numbered<Frame>>> (0x2dddc40)](../research/work-items/RE-008-node115-consensus-identity-batch-17/records.json) | `0x2dddc40..0x2dddcc9` | first-party clean-room rebuild | 105/137 (76.64%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
@@ -99330,5 +99343,6 @@ Of 135,313 node #115 unwind-index entries, 99,229 start at the address of a comp
 | [action-wire vaultTransfer arm serializer (rmp, 0x44c3970)](../research/work-items/RE-005-i3912-tagged-arm-vault-transfer/records.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 619/682 (90.76%) |
 | [UserState::available_margin (0x3beb700), unmatched same-extent candidate](../research/work-items/RE-007-node115-risk-available-margin/records.json) | `0x3beb700..0x3beb972` | first-party clean-room rebuild | 569/626 (90.89%) |
 | [action-wire evmUserModify arm serializer (rmp, 0x46ca4a0)](../research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/records.json) | `0x46ca4a0..0x46ca716` | first-party clean-room rebuild | 586/630 (93.02%) |
+| [action-wire Action MessagePack Serialize::serialize, 92-arm internally tagged dispatcher (0x36b1600)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x36b1600..0x36b3f7d` | first-party clean-room rebuild | 8,838/10,621 (83.21%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

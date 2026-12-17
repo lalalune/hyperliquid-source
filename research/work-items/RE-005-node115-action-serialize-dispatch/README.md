@@ -398,21 +398,18 @@ sharing per copy.
 
 - 4/4 FDEs are relocation-qualified: 11,407 B, with 9,483/9,483
   non-relocation bytes equal and 481/481 relocations bound.
-- Registry: this packet registers two `vendored-crates` `foundation`
-  windows inline in `research/byte-windows.json`, `0x471c040` (283 B) and
-  `0x41b1ac0` (219 B), 502 B in all, and pins `records.json` and
-  `rebuilt.bin`. They were held back earlier because the unsharded registry
-  exceeded the relay's 8 MB file limit. `byte_progress.load_coverage`
-  accepts both on a scratch registry, and neither overlaps a registered
-  window. The verifier requires each registry entry to equal its
-  `windows.json` row and checks both pins. The other two FDEs were
-  registered meanwhile by other packets and are listed under
-  `already_registered`, with the same extent and target digest (checked):
-  - `0x36b1600` is `node115-fde-comptwin-36b1600` (07da3260d3), registered
-    as an FDE twin of `0x36b3f80` with its relocation destinations marked
-    unverified. Its source body equals this packet's compiled body, which
-    the verifier checks, and this packet binds all 462 of its relocations
-    to node #115 addresses.
+- Registry: this packet registers three windows inline in
+  `research/byte-windows.json`, 11,123 B in all, and pins `records.json` and
+  `rebuilt.bin`: `0x36b1600` (10,621 B, `action-wire`) and the two
+  `vendored-crates` `foundation` windows `0x471c040` (283 B) and `0x41b1ac0`
+  (219 B). None overlaps another registered window. The verifier requires each
+  registry entry to equal its `windows.json` row and checks both pins.
+  Until December 17 `0x36b1600` was registered as a masked twin of `0x36b3f80`
+  (`node115-fde-comptwin-36b1600`), which did not identify its callees. That
+  row is retired, and the window now rests on this packet, which binds all 462
+  of its relocations to node #115 addresses. The fourth FDE was registered
+  meanwhile by another packet and is listed under `already_registered`, with
+  the same extent and target digest (checked):
   - `0x36ab7f0` is `node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0`.
 - Raw linked identity is not claimed: relocation fields are masked and
   bound instead.
