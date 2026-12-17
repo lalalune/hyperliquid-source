@@ -1,0 +1,61 @@
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+d02f38217e037d85bb0d446e3e1878d8c9baaf5eca512ba8f851b1b211ae6d3d src/bincode-fork/src/abci.rs
+c1967138344cb6792e85532288f084098b416531bd1f0b9b33439979cbe482a5 src/bincode-fork/tests/abci_map_normalization.rs
+FDE 11987e4 [2ce1dc0,2ce2a32) 3186
+FDE 1136548 [27392f0,273956a) 634
+FDE 11a39e8 [2dafd30,2dafe59) 297
+FDE 11a6320 [2dd25f0,2dd27b5) 453
+FDE d4207c [26c75f0,26c7787) 407
+FDE cff2b8 [2318520,2318713) 499
+leaf reachable instructions 109 returns 2
+2318540 f30f6f8640ffffff movdqu xmm0, xmmword ptr [rsi - 0xc0]
+2318548 f30f6f4ea0 movdqu xmm1, xmmword ptr [rsi - 0x60]
+2318551 660f6e46b0 movd xmm0, dword ptr [rsi - 0x50]
+2318556 660f6e9650ffffff movd xmm2, dword ptr [rsi - 0xb0]
+231856b 4181f9ffff0000 cmp r9d, 0xffff
+2318572 740e je 0x2318582
+23185a3 0f114ea0 movups xmmword ptr [rsi - 0x60], xmm1
+23185a7 0f118640ffffff movups xmmword ptr [rsi - 0xc0], xmm0
+2318646 48ffc0 inc rax
+2318691 0f8579ffffff jne 0x2318610
+23186a2 410f1140a0 movups xmmword ptr [r8 - 0x60], xmm0
+231870e 48894710 mov qword ptr [rdi + 0x10], rax
+26c76a9 ba14000000 mov edx, 0x14
+26c76b1 ffd5 call rbp
+26c76b5 79dd jns 0x26c7694
+273935b e89032bfff call 0x232c5f0
+27393a7 e884696700 call 0x2dafd30
+27393d7 e814926900 call 0x2dd25f0
+2ce1e0c e8af5bffff call 0x2cd79c0
+2ce1e30 83f801 cmp eax, 1
+2ce1e33 0f84dc000000 je 0x2ce1f15
+2ce1f2a e8c173a5ff call 0x27392f0
+2dafd5e e8bd8756ff call 0x2318520
+2dafd6e 4883fa40 cmp rdx, 0x40
+2dafd72 763c jbe 0x2dafdb0
+2dafdef 4883fe15 cmp rsi, 0x15
+2dafe02 e8e97791ff call 0x26c75f0
+2dafe14 ff1526887303 call qword ptr [rip + 0x3738826]
+2dd2609 e8829855ff call 0x232be90
+2dd265a e8c15e54ff call 0x2318520
+2dd266e 4883fa40 cmp rdx, 0x40
+2dd2672 766f jbe 0x2dd26e3
+2dd2749 4883fe15 cmp rsi, 0x15
+2dd275c e88f4e8fff call 0x26c75f0
+2dd276e ff15f45e7103 call qword ptr [rip + 0x3715ef4]
+00000000064e8640  0000000000000008 R_X86_64_RELATIVE                         4f3b0f0
+00000000064e8668  0000000000000008 R_X86_64_RELATIVE                         4f3b530
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+rustc 1.95.0 (59807616e 2026-04-14)
+_ZN12bincode_fork4abci18compact_signatures17ha68e1dd7f07e233bE relocations=0
+target 499 7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15
+rust 499 7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15
+raw equal 499 mask=none
+JE to JNE at 2318572 rejected
+
+running 2 tests
+test repeated_runs_and_bad_late_duplicate ... ok
+test both_maps_keep_the_last_complete_signature ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
