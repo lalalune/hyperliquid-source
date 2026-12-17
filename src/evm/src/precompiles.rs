@@ -404,8 +404,18 @@ impl SpotReadState<'_> {
         local_only: &std::collections::BTreeSet<u64>,
     ) -> Option<u64> {
         let token = self.spot_tokens.get(spot)?;
+        self.price_for_route(spot, books, token, local_only.contains(token))
+    }
+
+    fn price_for_route(
+        &self,
+        spot: usize,
+        books: &[SpotBook],
+        token: &u64,
+        excluded: bool,
+    ) -> Option<u64> {
         let local = *books.get(spot)?;
-        if !local_only.contains(token) {
+        if !excluded {
             if let Some(price) = self.paired_price(spot, token, books) {
                 return Some(price);
             }
@@ -460,5 +470,83 @@ impl SpotReadState<'_> {
         let mid = count / 2;
         let price = values[mid - 1].midpoint(values[mid]);
         (price != 0).then_some(price)
+    }
+}
+
+/// A contiguous offline image with the state pointer passed to 0x3c11570.
+/// Addresses inside the image are original virtual addresses.
+#[derive(Clone, Copy)]
+pub struct SpotSnapshot<'a> {
+    pub image: &'a [u8],
+    pub base: u64,
+    pub state: u64,
+}
+
+impl SpotSnapshot<'_> {
+    fn read<const N: usize>(&self, address: u64, field: usize) -> Option<[u8; N]> {
+        if address == 0 {
+            return None;
+        }
+        let offset = usize::try_from(address.checked_sub(self.base)?)
+            .ok()?
+            .checked_add(field)?;
+        self.image.get(offset..)?.get(..N)?.try_into().ok()
+    }
+
+    fn word(&self, address: u64, field: usize) -> Option<u64> {
+        Some(u64::from_le_bytes(self.read(address, field)?))
+    }
+
+    /// Return the token and whether it bypasses paired pricing. Read only
+    /// the selected path. Invalid metadata or unavailable bytes yield None.
+    pub fn pricing_route(&self, spot: usize) -> Option<(u64, bool)> {
+        if spot as u64 >= self.word(self.state, 0x20)? {
+            return None;
+        }
+        let token = self.word(self.word(self.state, 0x18)?, spot.checked_mul(32)?)?;
+        let mut node = self.word(self.state, 0x210)?;
+        if node == 0 {
+            return Some((token, false));
+        }
+        let mut height = self.word(self.state, 0x218)?;
+        // Even binary branching exhausts the address space at height 64.
+        if height >= 64 {
+            return None;
+        }
+        loop {
+            let count = u16::from_le_bytes(self.read(node, 0x62)?) as usize;
+            if count > 11 {
+                return None;
+            }
+            let mut edge = 0;
+            while edge < count {
+                match token.cmp(&self.word(node, 8 + edge * 8)?) {
+                    std::cmp::Ordering::Equal => return Some((token, true)),
+                    std::cmp::Ordering::Less => break,
+                    std::cmp::Ordering::Greater => edge += 1,
+                }
+            }
+            if height == 0 {
+                return Some((token, false));
+            }
+            node = self.word(node, 0x68 + edge * 8)?;
+            height -= 1;
+        }
+    }
+}
+
+impl SpotReadState<'_> {
+    /// Use the captured exclusion tree with already decoded books and maps.
+    pub fn snapshot_price(
+        &self,
+        spot: usize,
+        books: &[SpotBook],
+        snapshot: SpotSnapshot<'_>,
+    ) -> Option<u64> {
+        let (token, excluded) = snapshot.pricing_route(spot)?;
+        if self.spot_tokens.get(spot)? != &token {
+            return None;
+        }
+        self.price_for_route(spot, books, &token, excluded)
     }
 }
