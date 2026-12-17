@@ -130,3 +130,33 @@ fn a_small_tree_turns_flat_before_the_lookup() {
         Entry::Vacant(VacantEntry::Tree(_))
     ));
 }
+
+#[test]
+fn retain_filters_flat_and_tree_and_flattens_small_tree() {
+    let mut flat = full_flat();
+    flat.retain(|k, v| {
+        if *k <= 8 && *k % 4 == 0 {
+            *v += 1;
+            true
+        } else {
+            false
+        }
+    });
+    assert!(matches!(flat, SmallMap::Flat(_)));
+    let kept_flat: Vec<_> = flat.iter().map(|(&k, &v)| (k, v)).collect();
+    assert_eq!(kept_flat, vec![(0, 1), (4, 41), (8, 81)]);
+
+    let mut stay_tree = tree(TREE_MIN_ROWS + 4);
+    stay_tree.retain(|k, _| *k >= 4);
+    assert!(matches!(stay_tree, SmallMap::Tree(_)));
+    assert_eq!(stay_tree.len(), TREE_MIN_ROWS);
+
+    let mut shrunk = tree(TREE_MIN_ROWS);
+    shrunk.retain(|k, v| {
+        *v += 5;
+        *k < 3
+    });
+    assert!(matches!(shrunk, SmallMap::Flat(_)));
+    let kept_shrunk: Vec<_> = shrunk.iter().map(|(&k, &v)| (k, v)).collect();
+    assert_eq!(kept_shrunk, vec![(0, 5), (1, 15), (2, 25)]);
+}
