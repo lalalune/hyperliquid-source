@@ -2,6 +2,7 @@
 //! account that approved it.
 
 use std::fs;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -9,7 +10,8 @@ use action_wire::user::orders::{Cancel, OrderAction};
 use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
-use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_consensus::verification_primitives;
@@ -88,5 +90,20 @@ fn an_agent_cancels_the_order_of_its_owner_after_a_restart() {
     assert_eq!((engine.abci_state_root(), engine.agent_owner(&agent)), (root, Some(owner)));
     assert_eq!(run(&mut engine, &[&cancel]).unwrap(), [ActionResult::Cancelled(vec![Ok(1)])]);
     assert_eq!(engine.agent_owner(&owner), None);
+
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let ask = |user| {
+        let body = format!(r#"{{"type":"extraAgents","user":"{}"}}"#, format_hex_20(user));
+        http_post(server.local_addr(), "/info", &body).unwrap().body
+    };
+    let (address, until) = (format_hex_20(&agent), NOW + 90 * 86_400_000);
+    assert_eq!(ask(&owner), format!(r#"[{{"name":"bot","address":"{address}","validUntil":{until}}}]"#));
+    assert_eq!(ask(&agent), "[]");
+    server.stop();
     let _ = fs::remove_dir_all(&dir);
 }

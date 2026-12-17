@@ -477,6 +477,9 @@ fn handle_info_request(
             let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
             serde_json::json!(rows).to_string()
         }
+        InfoRequest::ExtraAgents { user: User(user) } => {
+            serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
+        }
         InfoRequest::WebData2 { user: Some(User(user)) } => {
             let mut mids = serde_json::Map::new();
             let tokens = eng.spot_tokens();
