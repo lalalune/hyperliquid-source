@@ -44,3 +44,24 @@ fn map_key_cursor_distinguishes_peek_from_consumption() {
     assert!(read_plain_chain_key(b"\"\xff\":", 0).is_none());
     assert!(read_plain_chain_key(b"", 1).is_none());
 }
+
+#[test]
+fn escaped_key_reports_decoded_bytes_at_raw_position() {
+    use node115_chain_name_codec::{read_chain_key, JsonKeyError};
+    let key = read_chain_key(br#""L\n\t\"x":0"#, 0).unwrap();
+    let Err(JsonKeyError::Unknown(e)) = key.result else {
+        panic!()
+    };
+    assert!(e.message.starts_with("unknown variant `L\n\t\"x`"));
+    assert_eq!((key.cursor, e.line, e.column), (10, 1, 10));
+    let bad = read_chain_key(b"\"x\\\n", 0).unwrap();
+    assert_eq!(bad.cursor, 4);
+    assert_eq!(
+        bad.result,
+        Err(JsonKeyError::Syntax {
+            code: 12,
+            line: 2,
+            column: 0
+        })
+    );
+}

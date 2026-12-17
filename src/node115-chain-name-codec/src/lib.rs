@@ -234,6 +234,16 @@ pub enum JsonKeyError {
 /// Returns None outside the model (invalid offset, escape or non-UTF-8 name).
 /// A syntax error can point one byte beyond the last consumed byte.
 pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
+    read_key(input, offset, false)
+}
+
+/// Read a UTF-8 chain key, decoding JSON byte escapes in the spelling.
+/// Unicode escapes and invalid UTF-8 spellings are currently outside scope.
+pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
+    read_key(input, offset, true)
+}
+
+fn read_key(input: &[u8], offset: usize, escapes: bool) -> Option<JsonChainKey> {
     fn skip(input: &[u8], mut at: usize) -> usize {
         while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
             at += 1;
@@ -262,17 +272,46 @@ pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey>
         Some(b'"') => cursor += 1,
         _ => return syntax(cursor, 17, true),
     }
-    let start = cursor;
+    let mut start = cursor;
+    let mut scratch = alloc::vec::Vec::new();
     loop {
         match input.get(cursor) {
             None => return syntax(cursor, 4, false),
-            Some(b'\\') => return None,
+            Some(b'\\') => {
+                if !escapes {
+                    return None;
+                }
+                scratch.extend_from_slice(&input[start..cursor]);
+                cursor += 1;
+                let Some(&byte) = input.get(cursor) else {
+                    return syntax(cursor, 4, false);
+                };
+                cursor += 1;
+                scratch.push(match byte {
+                    b'"' | b'/' | b'\\' => byte,
+                    b'b' => 8,
+                    b'f' => 12,
+                    b'n' => b'\n',
+                    b'r' => b'\r',
+                    b't' => b'\t',
+                    b'u' => return None,
+                    _ => return syntax(cursor, 12, false),
+                });
+                start = cursor;
+            }
             Some(b'"') => break,
             Some(0..=31) => return syntax(cursor + 1, 16, false),
             _ => cursor += 1,
         }
     }
-    let spelling = core::str::from_utf8(&input[start..cursor]).ok()?;
+    let tail = &input[start..cursor];
+    let spelling = core::str::from_utf8(if scratch.is_empty() {
+        tail
+    } else {
+        scratch.extend_from_slice(tail);
+        &scratch
+    })
+    .ok()?;
     cursor += 1;
     let name = match JsonChain::from(spelling).with_reader_position(&input[..cursor]) {
         JsonChain::Name(name) => name,
