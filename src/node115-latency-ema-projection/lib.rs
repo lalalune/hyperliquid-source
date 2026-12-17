@@ -6,12 +6,14 @@
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 //! Evidence: `research/work-items/RE-008-node115-latency-ema-projection`.
 //!
-//! The adapters below cover both searches. Allocation failures, the later
-//! ordering step and the consumer of the built collection are outside it.
+//! The line adapter models the ordered set path and normal consumer returns.
+//! Allocation failures and the external writer implementations remain outside it.
 #![no_std]
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+
+pub mod line;
 
 use alloc::vec::Vec;
 
