@@ -60,6 +60,14 @@ class _Embedded:
 EMBEDDED = _Embedded()
 
 
+def _is_null_ptr(ptr):
+    # A string field's buffer pointer is a qword: a plain
+    # integer 0 (or 2**64 wrapping to it) is the null buffer
+    # the dispose skips, exactly like None. Opaque heap tokens
+    # stay live.
+    return ptr is None or (type(ptr) is int and ptr & MASK64 == 0)
+
+
 def string_field(ptr, other):
     """One string-like field: ptr is EMBEDDED, None, or a token."""
     return {"ptr": ptr, "other": other}
@@ -72,7 +80,7 @@ def _dispose(field, deletes):
     embedded/null fields leave it unread.
     """
     ptr = field["ptr"]
-    if ptr is EMBEDDED or ptr is None:
+    if ptr is EMBEDDED or _is_null_ptr(ptr):
         return
     deletes.append((ptr, (_qword("other", field["other"]) + 1) & MASK64))
 
@@ -85,7 +93,7 @@ def _live(array, keys, what):
     for element in array["elements"][:live]:
         for key in keys:
             field = element[key] if key else element["field"]
-            if field["ptr"] is not EMBEDDED and field["ptr"] is not None:
+            if field["ptr"] is not EMBEDDED and not _is_null_ptr(field["ptr"]):
                 _qword("other", field["other"])
     return live
 
