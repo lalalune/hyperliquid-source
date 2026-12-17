@@ -4,7 +4,7 @@
 //!
 //! This models exact names, declaration tags, tagged visitor success words,
 //! and MessagePack fixstr output and capacity requests. Allocator results
-//! and serde error construction are outside this model.
+//! and errors outside the selected visitor paths are outside this model.
 
 extern crate alloc;
 
@@ -125,5 +125,23 @@ impl core::fmt::Display for UnknownChainName<'_> {
             write!(f, "`{}`", chain.name())?;
         }
         Ok(())
+    }
+}
+
+/// The two observed outcomes of the MessagePack string visitor.
+/// Other decoder errors and the outer deserializer are outside this type.
+#[repr(u8)]
+#[derive(Debug, Eq, PartialEq)]
+pub enum TaggedChain {
+    Message(alloc::string::String) = 6,
+    Name(ChainName) = 9,
+}
+
+impl From<&str> for TaggedChain {
+    fn from(input: &str) -> Self {
+        match ChainName::try_from(input) {
+            Ok(name) => Self::Name(name),
+            Err(error) => Self::Message(alloc::string::ToString::to_string(&error)),
+        }
     }
 }
