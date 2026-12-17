@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 27);
+        assert_eq!(report.missing_slots().count(), 26);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30, 33, 37,
-                38, 42, 43, 44, 45, 46, 47, 50, 51, 54, 55
+                38, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 27/59 slots"));
+        assert!(text.contains("missing 26/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -695,7 +695,9 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
         assert!(report.slots().nth(slot).unwrap().capture.is_none());
     }
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
-    assert_eq!(report.missing_slots().count(), 29);
+    assert!(report.slots().nth(7).unwrap().capture.is_none());
+    assert!(report.slots().nth(44).unwrap().capture.is_none());
+    assert_eq!(report.missing_slots().count(), 28);
 }
 
 #[test]
@@ -756,4 +758,101 @@ fn partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest()
             assert_eq!(captured(&report, 44), &branch([(1, reference_word(0))]));
         }
     }
+}
+
+fn map_descriptor(image: &mut [u8], base: usize, capacity: u64, id: u64, head: u64, len: u64) {
+    image[base..base + 8].copy_from_slice(&capacity.to_le_bytes());
+    set_descriptor(image, base + 8, id, head, len);
+}
+
+fn with_buffers(image: &[u8], buffers: &[(u64, &[u8])]) -> Node115RootReport {
+    Node115RootReport::from_compact_exchange_with_allocations(
+        image,
+        41,
+        &buffers.iter().copied().collect(),
+    )
+    .unwrap()
+}
+
+fn digest(stream: &[u8]) -> ReductionNode {
+    ReductionNode::Leaf(blake3_hash(stream))
+}
+
+#[test]
+fn remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary() {
+    let mut image = compact_image();
+    let mut buffer = vec![0xff; 32 * 5];
+    let amounts = [0u64, 0xfedcba9876543210, u64::MAX, 0x0555555555555555, 42];
+    for (i, b) in buffer.chunks_exact_mut(32).enumerate() {
+        b[..20].fill(0xa8 - i as u8);
+        b[24..].copy_from_slice(&amounts[i].to_le_bytes());
+    }
+    for head in 0..10 {
+        for count in 1..=5 {
+            map_descriptor(&mut image, 0x4138, 5, 9, head, count);
+            let logical = (head..head + count).map(|i| (i % 5) as usize);
+            let address_stream: Vec<_> =
+                logical.clone().flat_map(|i| [0xa8 - i as u8; 20]).collect();
+            let amount_stream: Vec<_> = logical.flat_map(|i| amounts[i].to_le_bytes()).collect();
+            let expected = branch([
+                (0, digest(&address_stream)),
+                (1, branch([(0, digest(&amount_stream)), (1, digest(&[]))])),
+                (2, digest(&count.to_le_bytes())),
+            ]);
+            let report = with_buffers(&image, &[(9, &buffer)]);
+            assert_eq!(captured(&report, 49), &expected);
+        }
+    }
+}
+
+#[test]
+fn remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers() {
+    let mut image = compact_image();
+    let base = 0x4138;
+    for capacity in [0, 2, 1 << 63] {
+        map_descriptor(&mut image, base, capacity, 9, 0, 0);
+        let report = with_buffers(&image, &[]);
+        assert_eq!(captured(&report, 49), &branch([(2, reference_word(0))]));
+    }
+    let buffer = [0xa7u8; 64];
+    for (capacity, id, head, len) in [
+        (1 << 63, 9, 0, 1),
+        (0, 9, 0, 1),
+        (2, 9, 4, 1),
+        (2, 9, 0, 3),
+        (2, 0, 0, 2),
+        (2, 8, 0, 2),
+        (1 << 60, 9, 0, 1),
+        (u64::MAX, 9, 0, 1),
+    ] {
+        map_descriptor(&mut image, base, capacity, id, head, len);
+        assert!(
+            with_buffers(&image, &[(9, &buffer), (0, &buffer)])
+                .slots()
+                .nth(49)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+    map_descriptor(&mut image, base, 2, 9, 1, 2);
+    for end in 0..buffer.len() {
+        assert!(
+            with_buffers(&image, &[(9, &buffer[..end])])
+                .slots()
+                .nth(49)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+    assert!(
+        Node115RootReport::from_compact_exchange(&image, 41)
+            .unwrap()
+            .slots()
+            .nth(49)
+            .unwrap()
+            .capture
+            .is_none()
+    );
 }

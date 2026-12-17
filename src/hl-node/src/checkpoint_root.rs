@@ -12,6 +12,7 @@ mod funding_error;
 mod hil;
 mod initial_balance;
 mod pmi;
+mod ring_maps;
 mod risk_settings;
 
 use std::{collections::BTreeMap, fmt};
@@ -139,6 +140,27 @@ impl Node115RootReport {
         height: u64,
         nodes: &BTreeMap<u64, &[u8]>,
     ) -> Result<Self, FragmentError> {
+        Self::inspect(image, height, nodes, &BTreeMap::new())
+    }
+
+    /// Inspect Address sets and ordered maps with borrowed allocation images.
+    /// Stored pointer words are opaque keys in this table. This never reads
+    /// process memory. Missing bytes or unsupported nonempty map layouts
+    /// leave only the affected capture unavailable.
+    pub fn from_compact_exchange_with_allocations(
+        image: &[u8],
+        height: u64,
+        allocations: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
+        Self::inspect(image, height, allocations, allocations)
+    }
+
+    fn inspect(
+        image: &[u8],
+        height: u64,
+        nodes: &BTreeMap<u64, &[u8]>,
+        allocations: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
         let mut slots = std::array::from_fn(|_| None);
         // The checked compact decoder validates extent, height and tags
         // before any additional offset is read from this image.
@@ -154,6 +176,7 @@ impl Node115RootReport {
             .chain(hil::rows(image))
             .chain(auctions::rows(image))
             .chain(address_sets::rows(image, nodes))
+            .chain(ring_maps::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
