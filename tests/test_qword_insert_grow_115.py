@@ -186,6 +186,22 @@ def test_native_width_exactness():
     except QwordInsertGrowError:
         pass
     check("inplace bool element group unchanged", groups == [[True]])
+    # A malformed refcount entry refuses before the append
+    # half-applies, on the inplace and the grow arm alike; a
+    # counter at the qword maximum wraps to 0.
+    for caps in ([5], [1]):
+        groups = [[10]]
+        capacities = list(caps)
+        try:
+            append_group_element(groups, capacities, 0, 7, {7: "x"})
+            raise AssertionError("bad refcount accepted")
+        except QwordInsertGrowError:
+            pass
+        check("bad refcount group unchanged", groups == [[10]])
+        check("bad refcount capacity unchanged", capacities == caps)
+    groups, refcounts = [[10]], {7: (1 << 64) - 1}
+    append_group_element(groups, [5], 0, 7, refcounts)
+    check("refcount increment wraps at qword width", refcounts == {7: 0})
 
 if __name__ == "__main__":
     main()
