@@ -1,0 +1,404 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+raw_position.rs 2e7d0ffa94e279cadd105b3aff9d909723accf9f8984b81cc7deac42db4d441d
+raw_type.rs 0eebacef7754c4249b76e7e37bf5c3722b5ef578bbbe65d0155349d8bc4915b5
+raw_custom.rs ead9039a1c5c91de464da23d541faa93a08acffef579685c1bcc702a8c755eec
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+003d6ed8 000000000000002c 000407b0 FDE cie=0039672c pc=000000000173ed60..000000000173edb5 275dc54bb792aceb3e8cfcbbaf47dc420c2174e3e27844391668c18ebb928958
+0x173ed60 4156 push r14
+0x173ed62 53 push rbx
+0x173ed63 50 push rax
+0x173ed64 4889fb mov rbx, rdi
+0x173ed67 48837f1800 cmp qword ptr [rdi + 0x18], 0
+0x173ed6c 7521 jne 0x173ed8f
+0x173ed6e 4889f7 mov rdi, rsi
+0x173ed71 4889de mov rsi, rbx
+0x173ed74 e8471cfcff call 0x17009c0
+0x173ed79 4989c6 mov r14, rax
+0x173ed7c be28000000 mov esi, 0x28
+0x173ed81 4889df mov rdi, rbx
+0x173ed84 31d2 xor edx, edx
+0x173ed86 ff151407da04 call qword ptr [rip + 0x4da0714]
+0x173ed8c 4c89f3 mov rbx, r14
+0x173ed8f 4889d8 mov rax, rbx
+0x173ed92 4883c408 add rsp, 8
+0x173ed96 5b pop rbx
+0x173ed97 415e pop r14
+0x173ed99 c3 ret
+0x173ed9a 4989c6 mov r14, rax
+0x173ed9d be28000000 mov esi, 0x28
+0x173eda2 4889df mov rdi, rbx
+0x173eda5 31d2 xor edx, edx
+0x173eda7 ff15f306da04 call qword ptr [rip + 0x4da06f3]
+0x173edad 4c89f7 mov rdi, r14
+0x173edb0 e89b1ccb04 call 0x63f0a50
+00723f14 0000000000000024 0038d7ec FDE cie=0039672c pc=0000000005c54800..0000000005c54879 2bc50bcae9da6c3c66381e2a0ae9db4df213bf8b14f35956340107da51e342a5
+0x5c54800 53 push rbx
+0x5c54801 4883ec30 sub rsp, 0x30
+0x5c54805 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x5c54809 4889442410 mov qword ptr [rsp + 0x10], rax
+0x5c5480e 0f1007 movups xmm0, xmmword ptr [rdi]
+0x5c54811 0f290424 movaps xmmword ptr [rsp], xmm0
+0x5c54815 4889742418 mov qword ptr [rsp + 0x18], rsi
+0x5c5481a 4889542420 mov qword ptr [rsp + 0x20], rdx
+0x5c5481f bf28000000 mov edi, 0x28
+0x5c54824 ff1556ac8800 call qword ptr [rip + 0x88ac56]
+0x5c5482a 4885c0 test rax, rax
+0x5c5482d 741f je 0x5c5484e
+0x5c5482f 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+0x5c54834 48894820 mov qword ptr [rax + 0x20], rcx
+0x5c54838 0f280424 movaps xmm0, xmmword ptr [rsp]
+0x5c5483c 0f284c2410 movaps xmm1, xmmword ptr [rsp + 0x10]
+0x5c54841 0f114810 movups xmmword ptr [rax + 0x10], xmm1
+0x5c54845 0f1100 movups xmmword ptr [rax], xmm0
+0x5c54848 4883c430 add rsp, 0x30
+0x5c5484c 5b pop rbx
+0x5c5484d c3 ret
+0x5c5484e bf08000000 mov edi, 8
+0x5c54853 be28000000 mov esi, 0x28
+0x5c54858 ff1532ac8800 call qword ptr [rip + 0x88ac32]
+0x5c5485e 0f0b ud2
+0x5c54860 4889c3 mov rbx, rax
+0x5c54863 4889e7 mov rdi, rsp
+0x5c54866 e875000000 call 0x5c548e0
+0x5c5486b 4889df mov rdi, rbx
+0x5c5486e e8ddc17900 call 0x63f0a50
+0x5c54873 ff1547ac8800 call qword ptr [rip + 0x88ac47]
+003d0b30 000000000000002c 0003a408 FDE cie=0039672c pc=00000000017009c0..0000000001700a07 0494e261f29d136410a8a26dca8fd8c32563e0b117b8d3d5397414492a54037a
+0x17009c0 4156 push r14
+0x17009c2 53 push rbx
+0x17009c3 50 push rax
+0x17009c4 4889f3 mov rbx, rsi
+0x17009c7 488b5728 mov rdx, qword ptr [rdi + 0x28]
+0x17009cb 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x17009cf 488b7720 mov rsi, qword ptr [rdi + 0x20]
+0x17009d3 4889c7 mov rdi, rax
+0x17009d6 e8455f5504 call 0x5c56920
+0x17009db 4889df mov rdi, rbx
+0x17009de 4889c6 mov rsi, rax
+0x17009e1 4883c408 add rsp, 8
+0x17009e5 5b pop rbx
+0x17009e6 415e pop r14
+0x17009e8 ff251a01de04 jmp qword ptr [rip + 0x4de011a]
+0x17009ee 4989c6 mov r14, rax
+0x17009f1 4889df mov rdi, rbx
+0x17009f4 e8873c0000 call 0x1704680
+0x17009f9 4c89f7 mov rdi, r14
+0x17009fc e84f00cf04 call 0x63f0a50
+0x1700a01 ff15b9eadd04 call qword ptr [rip + 0x4ddeab9]
+000221fc 0000000000000038 00022200 FDE cie=00000000 pc=00000000017077c0..0000000001707920 f47306aaef859aaf90b149a84a2a47e72f6288b0bde34180f6b4d681e56450c2
+0x17078e1 488d15a843d004 lea rdx, [rip + 0x4d043a8]
+0x17078e8 488d74240f lea rsi, [rsp + 0xf]
+0x17078ed 4c89f7 mov rdi, r14
+0x17078f0 e8bb8dffff call 0x17006b0
+0x17078f5 4889c7 mov rdi, rax
+0x17078f8 4c89f6 mov rsi, r14
+0x17078fb e860740300 call 0x173ed60
+0x1707900 e931ffffff jmp 0x1707836
+0x1707905 488d3d6447d004 lea rdi, [rip + 0x4d04764]
+0x170790c ff150e7cdd04 call qword ptr [rip + 0x4dd7c0e]
+0x1707912 bf01000000 mov edi, 1
+0x1707917 4c89f6 mov rsi, r14
+0x170791a ff15787bdd04 call qword ptr [rip + 0x4dd7b78]
+00021ce4 0000000000000030 00021ce8 FDE cie=00000000 pc=00000000017006b0..00000000017009b7 f2720ba0e76fe67f12325e49fc53c335bb2049ea61da3815e06b5c7852b83d0c
+0x17008ca ff153000de04 call qword ptr [rip + 0x4de0030]
+0x17008d0 e9c6000000 jmp 0x170099b
+0x17008d5 48c7042405000000 mov qword ptr [rsp], 5
+0x17008dd 4889e6 mov rsi, rsp
+0x17008e0 e8db000000 call 0x17009c0
+0x17008e5 e9bc000000 jmp 0x17009a6
+0x17008ea 4183fb2d cmp r11d, 0x2d
+0x17008ee 7562 jne 0x1700952
+0x17008f0 4989f7 mov r15, rsi
+0x17008f3 4989d6 mov r14, rdx
+0x17008f6 48ffc1 inc rcx
+0x17008f9 48894f28 mov qword ptr [rdi + 0x28], rcx
+0x17008fd 488d442418 lea rax, [rsp + 0x18]
+0x1700902 4889fe mov rsi, rdi
+0x1700905 4889c7 mov rdi, rax
+0x1700908 4889f3 mov rbx, rsi
+0x170090b 31d2 xor edx, edx
+0x170090d e82ef7ffff call 0x1700040
+0x1700912 837c241803 cmp dword ptr [rsp + 0x18], 3
+0x1700917 7526 jne 0x170093f
+0x1700919 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x170091e e983000000 jmp 0x17009a6
+0x1700923 48c7042409000000 mov qword ptr [rsp], 9
+0x170092b ebb0 jmp 0x17008dd
+0x170092d 4889fb mov rbx, rdi
+0x1700930 c604240b mov byte ptr [rsp], 0xb
+0x1700934 eb91 jmp 0x17008c7
+0x1700936 4889fb mov rbx, rdi
+0x1700939 c604240a mov byte ptr [rsp], 0xa
+0x170093d eb88 jmp 0x17008c7
+0x170093f 488d7c2418 lea rdi, [rsp + 0x18]
+0x1700944 4c89fe mov rsi, r15
+0x1700947 4c89f2 mov rdx, r14
+0x170094a ff15000ade04 call qword ptr [rip + 0x4de0a00]
+0x1700950 eb49 jmp 0x170099b
+0x1700952 4180c2d0 add r10b, 0xd0
+0x1700956 4180fa0a cmp r10b, 0xa
+0x170095a 732c jae 0x1700988
+0x170095c 4989f7 mov r15, rsi
+0x170095f 4989d6 mov r14, rdx
+0x1700962 488d442428 lea rax, [rsp + 0x28]
+0x1700967 4889fe mov rsi, rdi
+0x170096a 4889c7 mov rdi, rax
+0x170096d 4889f3 mov rbx, rsi
+0x1700970 ba01000000 mov edx, 1
+0x1700975 e8c6f6ffff call 0x1700040
+0x170097a 837c242803 cmp dword ptr [rsp + 0x28], 3
+0x170097f 752f jne 0x17009b0
+0x1700981 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x1700986 eb1e jmp 0x17009a6
+0x1700988 48c704240a000000 mov qword ptr [rsp], 0xa
+0x1700990 4889e6 mov rsi, rsp
+0x1700993 4889fb mov rbx, rdi
+0x1700996 e8e5f2ffff call 0x16ffc80
+0x170099b 4889c7 mov rdi, rax
+0x170099e 4889de mov rsi, rbx
+0x17009a1 e8bae30300 call 0x173ed60
+0x17009a6 4883c450 add rsp, 0x50
+0x17009aa 5b pop rbx
+0x17009ab 415e pop r14
+0x17009ad 415f pop r15
+0x17009af c3 ret
+0x17009b0 488d7c2428 lea rdi, [rsp + 0x28]
+0x17009b5 eb8d jmp 0x1700944
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+0x635de30 f30f1efa endbr64
+0x635de34 4881fe00100000 cmp rsi, 0x1000
+0x635de3b 0f878f000000 ja 0x635ded0
+0x635de41 85d2 test edx, edx
+0x635de43 0f8587000000 jne 0x635ded0
+0x635de49 f7c7ff0f0000 test edi, 0xfff
+rejected 48837f20007521
+rejected 48837f18017521
+rejected 48837f18007421
+rejected 48837f18007520
+00000000064e0900  0000000000000008 R_X86_64_RELATIVE                         5c54bd0
+00000000064e1350  0000000000000008 R_X86_64_RELATIVE                         5c50d80
+00000000064e0b08  0000000000000008 R_X86_64_RELATIVE                         5c54800
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df490  0000000000000008 R_X86_64_RELATIVE                         141e251
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+0 preserved 648 replaced 324 prior replacements 0
+"null" invalid type: null, expected raw value at line 1 column 38
+"[" invalid type: sequence, expected raw value at line 1 column 34
+"{" invalid type: map, expected raw value at line 1 column 34
+"0" invalid type: integer `0`, expected raw value at line 1 column 35
+"-0" invalid type: floating point `-0.0`, expected raw value at line 1 column 36
+"-1" invalid type: integer `-1`, expected raw value at line 1 column 36
+"18446744073709551615" invalid type: integer `18446744073709551615`, expected raw value at line 1 column 54
+"18446744073709551616" invalid type: floating point `1.8446744073709552e+19`, expected raw value at line 1 column 54
+"-9223372036854775808" invalid type: integer `-9223372036854775808`, expected raw value at line 1 column 54
+"-9223372036854775809" invalid type: floating point `-9.223372036854776e+18`, expected raw value at line 1 column 54
+"1e" invalid number at line 1 column 37
+"nul" expected ident at line 1 column 38
+"truE" expected ident at line 1 column 38
+"-" invalid number at line 1 column 36
+"01" invalid number at line 1 column 36
+"" expected value at line 1 column 35
+"1e0" invalid type: floating point `1.0`, expected raw value at line 1 column 37
+"1e1" invalid type: floating point `10.0`, expected raw value at line 1 column 37
+"1e2" invalid type: floating point `100.0`, expected raw value at line 1 column 37
+"1e3" invalid type: floating point `1000.0`, expected raw value at line 1 column 37
+"1e4" invalid type: floating point `10000.0`, expected raw value at line 1 column 37
+"1e5" invalid type: floating point `100000.0`, expected raw value at line 1 column 37
+"1e6" invalid type: floating point `1000000.0`, expected raw value at line 1 column 37
+"1e7" invalid type: floating point `10000000.0`, expected raw value at line 1 column 37
+"1e8" invalid type: floating point `100000000.0`, expected raw value at line 1 column 37
+"1e9" invalid type: floating point `1000000000.0`, expected raw value at line 1 column 37
+syntax 96 data 77394
+
+_ZN9typed39228position6repair17h3720a337ca397095E
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	48 83 ec 18          	sub    $0x18,%rsp
+   7:	48 83 7f 18 00       	cmpq   $0x0,0x18(%rdi)
+   c:	75 36                	jne    44 <_ZN9typed39228position6repair17h3720a337ca397095E+0x44>
+   e:	0f 10 07             	movups (%rdi),%xmm0
+  11:	48 89 fb             	mov    %rdi,%rbx
+  14:	48 8b 47 10          	mov    0x10(%rdi),%rax
+  18:	0f 11 04 24          	movups %xmm0,(%rsp)
+  1c:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+  21:	48 8b 46 18          	mov    0x18(%rsi),%rax
+  25:	48 8b 56 20          	mov    0x20(%rsi),%rdx
+  29:	48 89 e7             	mov    %rsp,%rdi
+  2c:	48 89 c6             	mov    %rax,%rsi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN9typed39228position6repair17h3720a337ca397095E+0x35>
+			31: R_X86_64_GOTPCREL	_ZN9typed39228position7located17hbccc218ba825db71E-0x4
+  35:	49 89 c6             	mov    %rax,%r14
+  38:	48 89 df             	mov    %rbx,%rdi
+  3b:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 41 <_ZN9typed39228position6repair17h3720a337ca397095E+0x41>
+			3d: R_X86_64_GOTPCREL	free-0x4
+  41:	4c 89 f7             	mov    %r14,%rdi
+  44:	48 89 f8             	mov    %rdi,%rax
+  47:	48 83 c4 18          	add    $0x18,%rsp
+  4b:	5b                   	pop    %rbx
+  4c:	41 5e                	pop    %r14
+  4e:	c3                   	ret
+  4f:	49 89 c6             	mov    %rax,%r14
+  52:	48 89 df             	mov    %rbx,%rdi
+  55:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 5b <_ZN9typed39228position6repair17h3720a337ca397095E+0x5b>
+			57: R_X86_64_GOTPCREL	free-0x4
+  5b:	4c 89 f7             	mov    %r14,%rdi
+  5e:	e8 00 00 00 00       	call   63 <.LCPI14_1+0x23>
+			5f: R_X86_64_PLT32	_Unwind_Resume-0x4
+_ZN9typed39228position7located17hbccc218ba825db71E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	41 55                	push   %r13
+   6:	41 54                	push   %r12
+   8:	53                   	push   %rbx
+   9:	49 89 d6             	mov    %rdx,%r14
+   c:	49 89 f7             	mov    %rsi,%r15
+   f:	4c 8b 2f             	mov    (%rdi),%r13
+  12:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+  16:	4c 8b 67 10          	mov    0x10(%rdi),%r12
+  1a:	bf 28 00 00 00       	mov    $0x28,%edi
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN9typed39228position7located17hbccc218ba825db71E+0x25>
+			21: R_X86_64_GOTPCREL	malloc-0x4
+  25:	48 85 c0             	test   %rax,%rax
+  28:	74 1d                	je     47 <_ZN9typed39228position7located17hbccc218ba825db71E+0x47>
+  2a:	4c 89 28             	mov    %r13,(%rax)
+  2d:	48 89 58 08          	mov    %rbx,0x8(%rax)
+  31:	4c 89 60 10          	mov    %r12,0x10(%rax)
+  35:	4c 89 78 18          	mov    %r15,0x18(%rax)
+  39:	4c 89 70 20          	mov    %r14,0x20(%rax)
+  3d:	5b                   	pop    %rbx
+  3e:	41 5c                	pop    %r12
+  40:	41 5d                	pop    %r13
+  42:	41 5e                	pop    %r14
+  44:	41 5f                	pop    %r15
+  46:	c3                   	ret
+  47:	bf 08 00 00 00       	mov    $0x8,%edi
+  4c:	be 28 00 00 00       	mov    $0x28,%esi
+  51:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 57 <_ZN9typed39228position7located17hbccc218ba825db71E+0x57>
+			53: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x4
+  57:	0f 0b                	ud2
+  59:	49 89 c6             	mov    %rax,%r14
+  5c:	4d 85 e4             	test   %r12,%r12
+  5f:	74 09                	je     6a <_ZN9typed39228position7located17hbccc218ba825db71E+0x6a>
+  61:	48 89 df             	mov    %rbx,%rdi
+  64:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6a <_ZN9typed39228position7located17hbccc218ba825db71E+0x6a>
+			66: R_X86_64_GOTPCREL	free-0x4
+  6a:	4c 89 f7             	mov    %r14,%rdi
+  6d:	e8 00 00 00 00       	call   72 <.LCPI14_1+0x32>
+			6e: R_X86_64_PLT32	_Unwind_Resume-0x4
+
+3 preserved 648 replaced 324 prior replacements 0
+"null" invalid type: null, expected raw value at line 1 column 38
+"[" invalid type: sequence, expected raw value at line 1 column 34
+"{" invalid type: map, expected raw value at line 1 column 34
+"0" invalid type: integer `0`, expected raw value at line 1 column 35
+"-0" invalid type: floating point `-0.0`, expected raw value at line 1 column 36
+"-1" invalid type: integer `-1`, expected raw value at line 1 column 36
+"18446744073709551615" invalid type: integer `18446744073709551615`, expected raw value at line 1 column 54
+"18446744073709551616" invalid type: floating point `1.8446744073709552e+19`, expected raw value at line 1 column 54
+"-9223372036854775808" invalid type: integer `-9223372036854775808`, expected raw value at line 1 column 54
+"-9223372036854775809" invalid type: floating point `-9.223372036854776e+18`, expected raw value at line 1 column 54
+"1e" invalid number at line 1 column 37
+"nul" expected ident at line 1 column 38
+"truE" expected ident at line 1 column 38
+"-" invalid number at line 1 column 36
+"01" invalid number at line 1 column 36
+"" expected value at line 1 column 35
+"1e0" invalid type: floating point `1.0`, expected raw value at line 1 column 37
+"1e1" invalid type: floating point `10.0`, expected raw value at line 1 column 37
+"1e2" invalid type: floating point `100.0`, expected raw value at line 1 column 37
+"1e3" invalid type: floating point `1000.0`, expected raw value at line 1 column 37
+"1e4" invalid type: floating point `10000.0`, expected raw value at line 1 column 37
+"1e5" invalid type: floating point `100000.0`, expected raw value at line 1 column 37
+"1e6" invalid type: floating point `1000000.0`, expected raw value at line 1 column 37
+"1e7" invalid type: floating point `10000000.0`, expected raw value at line 1 column 37
+"1e8" invalid type: floating point `100000000.0`, expected raw value at line 1 column 37
+"1e9" invalid type: floating point `1000000000.0`, expected raw value at line 1 column 37
+syntax 96 data 77394
+
+_ZN9typed39228position6repair17h3720a337ca397095E
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	48 83 ec 18          	sub    $0x18,%rsp
+   7:	48 83 7f 18 00       	cmpq   $0x0,0x18(%rdi)
+   c:	75 36                	jne    44 <_ZN9typed39228position6repair17h3720a337ca397095E+0x44>
+   e:	0f 10 07             	movups (%rdi),%xmm0
+  11:	48 89 fb             	mov    %rdi,%rbx
+  14:	48 8b 47 10          	mov    0x10(%rdi),%rax
+  18:	0f 11 04 24          	movups %xmm0,(%rsp)
+  1c:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+  21:	48 8b 46 18          	mov    0x18(%rsi),%rax
+  25:	48 8b 56 20          	mov    0x20(%rsi),%rdx
+  29:	48 89 e7             	mov    %rsp,%rdi
+  2c:	48 89 c6             	mov    %rax,%rsi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN9typed39228position6repair17h3720a337ca397095E+0x35>
+			31: R_X86_64_GOTPCREL	_ZN9typed39228position7located17hbccc218ba825db71E-0x4
+  35:	49 89 c6             	mov    %rax,%r14
+  38:	48 89 df             	mov    %rbx,%rdi
+  3b:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 41 <_ZN9typed39228position6repair17h3720a337ca397095E+0x41>
+			3d: R_X86_64_GOTPCREL	free-0x4
+  41:	4c 89 f7             	mov    %r14,%rdi
+  44:	48 89 f8             	mov    %rdi,%rax
+  47:	48 83 c4 18          	add    $0x18,%rsp
+  4b:	5b                   	pop    %rbx
+  4c:	41 5e                	pop    %r14
+  4e:	c3                   	ret
+  4f:	49 89 c6             	mov    %rax,%r14
+  52:	48 89 df             	mov    %rbx,%rdi
+  55:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 5b <_ZN9typed39228position6repair17h3720a337ca397095E+0x5b>
+			57: R_X86_64_GOTPCREL	free-0x4
+  5b:	4c 89 f7             	mov    %r14,%rdi
+  5e:	e8 00 00 00 00       	call   63 <.LCPI14_1+0x23>
+			5f: R_X86_64_PLT32	_Unwind_Resume-0x4
+_ZN9typed39228position7located17hbccc218ba825db71E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	41 55                	push   %r13
+   6:	41 54                	push   %r12
+   8:	53                   	push   %rbx
+   9:	49 89 d6             	mov    %rdx,%r14
+   c:	49 89 f7             	mov    %rsi,%r15
+   f:	4c 8b 2f             	mov    (%rdi),%r13
+  12:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+  16:	4c 8b 67 10          	mov    0x10(%rdi),%r12
+  1a:	bf 28 00 00 00       	mov    $0x28,%edi
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN9typed39228position7located17hbccc218ba825db71E+0x25>
+			21: R_X86_64_GOTPCREL	malloc-0x4
+  25:	48 85 c0             	test   %rax,%rax
+  28:	74 1d                	je     47 <_ZN9typed39228position7located17hbccc218ba825db71E+0x47>
+  2a:	4c 89 28             	mov    %r13,(%rax)
+  2d:	48 89 58 08          	mov    %rbx,0x8(%rax)
+  31:	4c 89 60 10          	mov    %r12,0x10(%rax)
+  35:	4c 89 78 18          	mov    %r15,0x18(%rax)
+  39:	4c 89 70 20          	mov    %r14,0x20(%rax)
+  3d:	5b                   	pop    %rbx
+  3e:	41 5c                	pop    %r12
+  40:	41 5d                	pop    %r13
+  42:	41 5e                	pop    %r14
+  44:	41 5f                	pop    %r15
+  46:	c3                   	ret
+  47:	bf 08 00 00 00       	mov    $0x8,%edi
+  4c:	be 28 00 00 00       	mov    $0x28,%esi
+  51:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 57 <_ZN9typed39228position7located17hbccc218ba825db71E+0x57>
+			53: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x4
+  57:	0f 0b                	ud2
+  59:	49 89 c6             	mov    %rax,%r14
+  5c:	4d 85 e4             	test   %r12,%r12
+  5f:	74 09                	je     6a <_ZN9typed39228position7located17hbccc218ba825db71E+0x6a>
+  61:	48 89 df             	mov    %rbx,%rdi
+  64:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6a <_ZN9typed39228position7located17hbccc218ba825db71E+0x6a>
+			66: R_X86_64_GOTPCREL	free-0x4
+  6a:	4c 89 f7             	mov    %r14,%rdi
+  6d:	e8 00 00 00 00       	call   72 <.LCPI14_1+0x32>
+			6e: R_X86_64_PLT32	_Unwind_Resume-0x4
+
+{"address": "0x173ed60", "label": "_ZN9typed39228position6repair17h3720a337ca397095E", "size": 85, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "275dc54bb792aceb3e8cfcbbaf47dc420c2174e3e27844391668c18ebb928958", "source_sha256": "2e7d0ffa94e279cadd105b3aff9d909723accf9f8984b81cc7deac42db4d441d", "compiler_size": 99, "compiler_hex": "4156534883ec1848837f180075360f10074889fb488b47100f1104244889442410488b4618488b56204889e74889c6ff15000000004989c64889dfff15000000004c89f74889f84883c4185b415ec34989c64889dfff15000000004c89f7e800000000", "offset": 0, "raw_equal": false, "dependency": "shared serialization reconstruction", "comparison_mode": "extent-mismatch"}
+{"address": "0x5c54800", "label": "_ZN9typed39228position7located17hbccc218ba825db71E", "size": 121, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "2bc50bcae9da6c3c66381e2a0ae9db4df213bf8b14f35956340107da51e342a5", "source_sha256": "2e7d0ffa94e279cadd105b3aff9d909723accf9f8984b81cc7deac42db4d441d", "compiler_size": 114, "compiler_hex": "4157415641554154534989d64989f74c8b2f488b5f084c8b6710bf28000000ff15000000004885c0741d4c8928488958084c8960104c8978184c8970205b415c415d415e415fc3bf08000000be28000000ff15000000000f0b4989c64d85e474094889dfff15000000004c89f7e800000000", "offset": 0, "raw_equal": false, "dependency": "shared serialization reconstruction", "comparison_mode": "extent-mismatch"}

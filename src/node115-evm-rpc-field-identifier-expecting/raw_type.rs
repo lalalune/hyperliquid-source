@@ -2,6 +2,8 @@
 #![forbid(unsafe_code)]
 #[path = "raw_custom.rs"]
 pub mod custom;
+#[path = "raw_position.rs"]
+pub mod position;
 use custom::{
     syntax::{
         objects::{
@@ -66,12 +68,10 @@ fn convert(diagnostic: Diagnostic) -> Rendered {
     }
     let mut cause = &diagnostic.fault;
     let mut record = if let Fault::ExpectedRaw(value, _) = &leaf.fault {
-        let mut m = invalid_type(token(value), &RawVisitor);
-        if m.line == 0 {
-            m.line = leaf.line;
-            m.column = leaf.column;
-        }
-        m
+        let record = invalid_type(token(value), &RawVisitor);
+        // Both the unexpected-token path and the marker reader repair the error.
+        let located = position::repair(record, leaf);
+        position::repair(located, leaf)
     } else if let Some(message) = leaf.syntax_message() {
         let Fault::Inner(inner, _) = cause else {
             return Rendered::Syntax(message);
