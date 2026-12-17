@@ -6,20 +6,30 @@ use crate::clock::ExchangeTime;
 use crate::orchestrator::{Exchange, PerpDexClearinghouse};
 use crate::Address;
 use clearinghouse::leverage_aggregate;
-use node115_funding_settlement_user::{settle, Fault, Largest, Position, Record, Timestamp};
-use std::collections::{BTreeMap, BTreeSet};
+use node115_funding_settlement_user::{
+    settle, settle_compact, Fault, Largest, Position, Record, Settlement, Timestamp,
+};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+pub type FundingAccount = Account<BTreeMap<u64, Position>>;
+pub type FundingLedger = Ledger<BTreeMap<u64, Position>>;
+
+/// Compact accounts carry unique assets in ascending logical order, including
+/// when the physical storage wraps. Settlement never sorts or promotes them.
+pub type CompactFundingAccount = Account<VecDeque<(u64, Position)>>;
+pub type CompactFundingLedger = Ledger<VecDeque<(u64, Position)>>;
 
 #[derive(Clone, Debug, Default)]
-pub struct FundingAccount {
+pub struct Account<P> {
     pub cross_balance: i64,
     /// Live entries. The selected native position tags are 0 (cross) and 1 (isolated).
-    pub positions: BTreeMap<u64, Position>,
+    pub positions: P,
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct FundingLedger {
+pub struct Ledger<P> {
     /// The order at 0x3d73430 follows an ascending address sort.
-    pub accounts: BTreeMap<Address, FundingAccount>,
+    pub accounts: BTreeMap<Address, Account<P>>,
     /// None selects every account (+0x140 nonzero). Otherwise the mapper
     /// visits only members of the tree at +0x110, including the empty case.
     pub active_users: Option<BTreeSet<Address>>,
@@ -83,6 +93,55 @@ impl FundingLedger {
         prices: &[u64],
         time: Option<Timestamp>,
     ) -> Result<Distribution, DistributionFault> {
+        self.reduce(
+            |user, account| {
+                settle(
+                    &mut account.positions,
+                    rates,
+                    prices,
+                    &mut account.cross_balance,
+                    user,
+                    time,
+                )
+            },
+            |positions, asset| positions.get_mut(&asset),
+        )
+    }
+}
+
+impl CompactFundingLedger {
+    /// Apply the serial user pass and residual to the same compact stores.
+    pub fn distribute(
+        &mut self,
+        rates: &BTreeMap<u64, f64>,
+        prices: &[u64],
+        time: Option<Timestamp>,
+    ) -> Result<Distribution, DistributionFault> {
+        self.reduce(
+            |user, account| {
+                settle_compact(
+                    &mut account.positions,
+                    rates,
+                    prices,
+                    &mut account.cross_balance,
+                    user,
+                    time,
+                )
+            },
+            |positions, asset| {
+                let i = positions.binary_search_by_key(&asset, |row| row.0).ok()?;
+                Some(&mut positions[i].1)
+            },
+        )
+    }
+}
+
+impl<P> Ledger<P> {
+    fn reduce(
+        &mut self,
+        settle_user: impl Fn(Address, &mut Account<P>) -> Result<Settlement, Fault>,
+        lookup: impl Fn(&mut P, u64) -> Option<&mut Position>,
+    ) -> Result<Distribution, DistributionFault> {
         let mut batch = Distribution::default();
         let mut selected: Option<Largest> = None;
         for (&user, account) in &mut self.accounts {
@@ -93,15 +152,8 @@ impl FundingLedger {
             {
                 continue;
             }
-            let result = settle(
-                &mut account.positions,
-                rates,
-                prices,
-                &mut account.cross_balance,
-                user,
-                time,
-            )
-            .map_err(|cause| DistributionFault::User { user, cause })?;
+            let result = settle_user(user, account)
+                .map_err(|cause| DistributionFault::User { user, cause })?;
             add(
                 &mut batch.total_payment,
                 result.total_payment,
@@ -130,7 +182,7 @@ impl FundingLedger {
             self.touched.insert(user);
             // The candidate was emitted for this live position in this call.
             // Neither the scan nor settle removes keys.
-            let pos = account.positions.get_mut(&asset).unwrap();
+            let pos = lookup(&mut account.positions, asset).unwrap();
             let balance = if pos.margin_mode == 1 {
                 &mut pos.isolated_balance
             } else {

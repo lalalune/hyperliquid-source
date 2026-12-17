@@ -374,6 +374,14 @@ name = "node115-chain-name-codec"
 version = "0.1.0"
 
 [[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
 name = "node115-claim-rewards"
 version = "0.1.0"
 
@@ -597,6 +605,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-latency-ema-projection"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "zmij 1.0.23",
+]
 
 [[package]]
 name = "node115-level-change-record"
@@ -1160,7 +1172,7 @@ dependencies = [
  "memchr",
  "serde",
  "serde_core",
- "zmij",
+ "zmij 1.0.23 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -1196,6 +1208,10 @@ dependencies = [
  "node115-vault-redistribution",
  "node115-vault-weight-update",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
 
 [[package]]
 name = "zmij"
