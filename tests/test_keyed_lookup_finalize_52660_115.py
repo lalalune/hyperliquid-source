@@ -255,6 +255,50 @@ def test_native_width_exactness():
           and hooks.events == [])
 
 
+def test_payload_exception_still_releases():
+    class BoomHooks(RecordingHooks):
+        def payload(self, node, candidate):
+            self.events.append(("payload", node, OUT2_OFFSET, candidate,
+                                PAYLOAD_OFFSET))
+            raise RuntimeError("payload failed")
+
+    node = Node(Key(TreeNode(10)))
+    hooks = BoomHooks()
+    try:
+        lookup_52660(node.key, 5, 20, node, hooks)
+    except RuntimeError:
+        pass
+    else:
+        check("payload exception propagates", False)
+    check("payload exception still releases",
+          [event[0] for event in hooks.events]
+          == ["aux_lookup", "payload", "aux_release"]
+          and node.fields[OUT1_OFFSET] == 10)
+
+
+def test_null_qword_key_spelling():
+    # The +0x68 key slot is a qword pointer, so a plain integer
+    # null spelling (0, or 2**64 wrapping to it) stores 0 and
+    # calls nothing, exactly like None; the lookup raises.
+    for null_key in (0, 2 ** 64):
+        hooks = RecordingHooks()
+        node = Node(null_key)
+        result = finalize_6c680(node, 10, 20, hooks)
+        check("null qword key returns 0: %r" % null_key,
+              result == 0)
+        check("null qword key stores 0: %r" % null_key,
+              node.fields[FLAG_OFFSET] == 0)
+        check("null qword key calls nothing: %r" % null_key,
+              hooks.events == [])
+        try:
+            lookup_52660(null_key, 10, 20, node, hooks)
+        except ValueError:
+            check("null qword lookup raises: %r" % null_key,
+                  hooks.events == [])
+        else:
+            check("null qword lookup raises: %r" % null_key, False)
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -271,6 +315,8 @@ def main():
     test_unsigned_max_boundaries()
     test_comparisons_at_qword_width()
     test_native_width_exactness()
+    test_payload_exception_still_releases()
+    test_null_qword_key_spelling()
     print("%d checks pass" % len(CHECKS))
 
 
