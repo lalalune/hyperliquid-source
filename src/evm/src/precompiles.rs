@@ -177,3 +177,28 @@ pub fn run_scaled_precompile<T>(
     let scaled_cost = inner_cost.saturating_mul(divisor);
     Ok((scaled_cost, output))
 }
+
+/// Route a HyperEVM read (node #115, 0x38be030). A miss leaves the caller
+/// free to try another provider. A disabled read consumes the dispatch and
+/// returns OutOfGas without consulting state. The other state-backed reads
+/// are supplied by the caller and receive the original input and gas limit.
+pub fn dispatch_read_precompile(
+    address: &[u8; 20],
+    disabled: &std::collections::BTreeSet<[u8; 20]>,
+    input: &[u8],
+    gas_limit: u64,
+    l1_block_number: u64,
+    state_read: impl FnOnce(u16, &[u8], u64) -> ReadPrecompileOutput,
+) -> Option<ReadPrecompileOutput> {
+    let suffix = u16::from_be_bytes([address[18], address[19]]);
+    if address[..18] != [0; 18] || !READ_PRECOMPILE_SUFFIXES.contains(&suffix) {
+        return None;
+    }
+    Some(if disabled.contains(address) {
+        ReadPrecompileOutput::OutOfGas
+    } else if suffix == 0x0809 {
+        execute_l1_block_number_precompile(input, gas_limit, l1_block_number)
+    } else {
+        state_read(suffix, input, gas_limit)
+    })
+}
