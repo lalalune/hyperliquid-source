@@ -152,7 +152,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**361 active Rust implementation areas · 361 top-level Cargo manifests · 8475 #115 research work items.**
+**361 active Rust implementation areas · 361 top-level Cargo manifests · 8485 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -166,16 +166,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 52,984,544/83,719,936 | 63.28785% |
-| Target .text bytes raw-equal | 51,123,238/83,719,936 | 61.06459% |
-| Target .text bytes relocation-qualified | 52,733,589/83,719,936 | 62.98809% |
-| Whole-ELF bytes compared | 52,984,544/105,896,032 | 50.03449% |
-| Whole-ELF bytes raw-equal | 51,123,238/105,896,032 | 48.27682% |
+| Target .text bytes compared | 52,992,125/83,719,936 | 63.29690% |
+| Target .text bytes raw-equal | 51,130,833/83,719,936 | 61.07366% |
+| Target .text bytes relocation-qualified | 52,766,696/83,719,936 | 63.02764% |
+| Whole-ELF bytes compared | 52,992,125/105,896,032 | 50.04165% |
+| Whole-ELF bytes raw-equal | 51,130,833/105,896,032 | 48.28399% |
 | First-party .text bytes compared | 12,226,281/83,719,936 | 14.60379% |
-| Indexed unwind starts with a comparison window at the same address | 108,659/135,313 | 80.30197% |
+| Indexed unwind starts with a comparison window at the same address | 108,697/135,313 | 80.33005% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 361/361 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,362/8,475 | 98.67% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,372/8,485 | 98.67% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -231,17 +231,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 63.28785% | 51,123,238/52,984,544 (96.49%) | 68,454/108,672 (62.99%) | 107,785/108,672 (99.18%) |
+| **Node #115 total** | 63.29690% | 51,130,833/52,992,125 (96.49%) | 68,457/108,710 (62.97%) | 107,945/108,710 (99.30%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| rust-alloc | 6.92305% | 5,694,006/5,795,977 (98.24%) | 5,515/9,113 (60.52%) | 8,960/9,113 (98.32%) |
-| rust-core | 7.18361% | 5,895,710/6,014,113 (98.03%) | 9,555/15,841 (60.32%) | 15,576/15,841 (98.33%) |
+| rust-alloc | 6.92989% | 5,699,773/5,801,702 (98.24%) | 5,515/9,132 (60.39%) | 9,047/9,132 (99.07%) |
+| rust-core | 7.18583% | 5,897,497/6,015,969 (98.03%) | 9,558/15,860 (60.26%) | 15,622/15,860 (98.50%) |
 | rust-std | 0.59158% | 478,209/495,272 (96.55%) | 595/1,173 (50.72%) | 1,164/1,173 (99.23%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 25.45926% | 20,353,666/21,314,472 (95.49%) | 36,273/54,043 (67.12%) | 53,584/54,043 (99.15%) |
+| vendored-crates | 25.45926% | 20,353,707/21,314,472 (95.49%) | 36,273/54,043 (67.12%) | 53,611/54,043 (99.20%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **52,984,544/83,719,936 .text bytes (63.28785%)**.
+Compared code: **52,992,125/83,719,936 .text bytes (63.29690%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
