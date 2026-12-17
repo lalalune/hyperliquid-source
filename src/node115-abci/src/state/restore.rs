@@ -113,7 +113,6 @@ pub enum RootDispatch<'a> {
     MapExchange { remaining: u32 },
     ArrayExchange { remaining: u32 },
     DeferredKey { pairs: u32 },
-    DeferredIgnoredValue { remaining: u32 },
     Other(CheckpointPrefix<'a>),
 }
 
@@ -187,8 +186,7 @@ impl<'a> DecoderInput<'a> {
     }
 
     /// Follow the root loop at 0x326670d up to the first Exchange value.
-    /// Skip unknown scalar, byte and extension values using the cursor rules
-    /// of 0x31d5e50. Leave nested containers at their marker.
+    /// Consume each unknown field with the ignored-value rules at 0x31d5e50.
     pub fn seek_exchange(
         &mut self,
         mut store: impl FnMut(String) -> u64,
@@ -210,15 +208,32 @@ impl<'a> DecoderInput<'a> {
                         pairs: remaining + 1,
                     });
                 }
-                RootKey::Unknown => {}
+                RootKey::Unknown => self.skip_ignored()?,
             }
-            if let Self::Rmp {
-                span_10: [0x80..=0x9f | 0xdc..=0xdf, ..],
-                ..
-            } = self
-            {
-                return Ok(DeferredIgnoredValue { remaining });
+        }
+        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
+    }
+
+    // Simulate the recursive calls with one counter per open container.
+    // A map reads two arbitrary values per pair, including the key.
+    fn skip_ignored(&mut self) -> Result<(), DecoderError> {
+        use CheckpointPrefix::*;
+        let mut parents = Vec::new();
+        let mut pending = 1u64;
+        loop {
+            if pending == 0 {
+                let Some(outer) = parents.pop() else {
+                    return Ok(());
+                };
+                // Only a completed loop restores depth (0x31d6031).
+                let Self::Rmp { word_22, .. } = self else {
+                    unreachable!()
+                };
+                *word_22 += 1;
+                pending = outer;
+                continue;
             }
+            pending -= 1;
             if let Self::Rmp {
                 span_10: [0xc7..=0xc9 | 0xd4..=0xd8, ..],
                 ..
@@ -236,9 +251,17 @@ impl<'a> DecoderInput<'a> {
                     ..
                 }
             );
-            self.read_prefix_with_eof(if numeric { 0x63f8470 } else { 0x64622f0 })?;
+            let eof = if numeric { 0x63f8470 } else { 0x64622f0 };
+            let children = match self.read_prefix_with_eof(eof)? {
+                Map(n) => 2 * u64::from(n),
+                Array(n) => u64::from(n),
+                Str(_) | Binary(_) | Scalar(_) => continue,
+                Deferred => unreachable!("uncached RMP marker after extension dispatch"),
+            };
+            self.enter_container()?;
+            parents.push(pending);
+            pending = children;
         }
-        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
     }
 
     fn enter_container(&mut self) -> Result<(), DecoderError> {
