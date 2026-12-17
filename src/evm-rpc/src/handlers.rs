@@ -13,6 +13,9 @@
 //! - `0x2a05f60` (26 core methods), `0x2e375a0` (`net_version`, `web3_clientVersion`),
 //!   `0x17512f3` (`eth_sendRawTransaction`): all 29 registered JSON-RPC methods.
 
+#[path = "storage_slot_text.rs"]
+pub mod storage_slot_text;
+
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 
@@ -1415,19 +1418,7 @@ fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
     let Some(s) = val.and_then(JsonVal::as_str) else {
         return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
     };
-    let rest = s
-        .strip_prefix("0x")
-        .or_else(|| s.strip_prefix("0X"))
-        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-    if rest.is_empty() || rest.len() > 64 {
-        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-    }
-    let padded = format!("{rest:0>64}");
-    let full = format!("0x{padded}");
-    let bytes = decode_raw_tx_hex(full.as_bytes())
-        .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-    bytes
-        .try_into()
+    storage_slot_text::decode_storage_slot_text(s)
         .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 

@@ -17,6 +17,7 @@ pub mod forward;
 pub mod octet_flag_frame;
 pub mod peers;
 pub mod selector;
+pub mod state_record;
 
 /// Re-exports of verified node #115 serialization micro-crates for cross-validation
 /// and downstream integration.
