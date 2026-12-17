@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4e0101c8f60b1fd8b6c69470acfdfd6e65fdaf37cf4983cca9271f25d9aff294  research/work-items/RE-002-node115-hashbrown-hyper-pool-body-errors-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-hyper-pool-body-errors-raw/rebuild.py env-scout-w17 --prior work/map45/research/work-items --output-dir work/map45/sbproof1
+CheckoutIsClosedError ['0x63f92b8', '0x640e7b0', '0x644e870'] rejected 22 constants [24, 32, 56, 64]
+IncompleteBody ['0x63f9330', '0x649cdc0'] rejected 23 constants [24, 32, 56, 64]
+FDEs 11 raw bytes 27 prior controls 8
+8fec159e2399689979ab6784d5f7f78d08476e9034d7e5771bd24f3611d96311 bodies.bin
+3720052709903404c3f49c963e70b86e52c99488267656c587fc4ec81579efae records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-hyper-pool-body-errors-raw/rebuild.py w20-unattributed-a-verify/hl_w17_conc --prior work/map45/research/work-items --output-dir work/map45/sbproof2
+CheckoutIsClosedError ['0x63f92b8', '0x640e7b0', '0x644e870'] rejected 22 constants [24, 32, 56, 64]
+IncompleteBody ['0x63f9330', '0x649cdc0'] rejected 23 constants [24, 32, 56, 64]
+FDEs 11 raw bytes 27 prior controls 8
+8fec159e2399689979ab6784d5f7f78d08476e9034d7e5771bd24f3611d96311 bodies.bin
+3720052709903404c3f49c963e70b86e52c99488267656c587fc4ec81579efae records.json
+cmp work/map45/sbproof{1,2}/records.json && cmp work/map45/sbproof{1,2}/bodies.bin
+exit 0
