@@ -11,6 +11,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         engine: Arc::new(RwLock::new(engine)),
         serve_info: false,
         serve_evm_rpc: true,
+        shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
     };

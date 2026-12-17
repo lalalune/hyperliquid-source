@@ -21,11 +21,12 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::{InfoRequestKind, parse_info_request_kind};
-use info_api::response::spot_meta::SpotMetadata;
+use info_api::response::spot_meta::{SpotMetadata, SpotToken};
+use node115_base::address_text::parse_address20;
 use info_api::router::{INFO_HTTP_PATH, RequestAccess, check_request_access};
 use node115_abci::abci_hash::blake3_hash;
 
-use crate::engine::{NodeEngine, format_hex_32};
+use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
 
 const MAX_HTTP_BODY_BYTES: usize = 256 * 1024;
 
@@ -48,6 +49,7 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
+    shutdown: Arc<AtomicBool>,
 }
 
 /// Running pure-std localhost HTTP server with clean cooperative shutdown.
@@ -75,14 +77,15 @@ impl LocalHttpServer {
         }
         let _ = evm_router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
 
+        let shutdown = Arc::new(AtomicBool::new(false));
         let state = Arc::new(ServerState {
             engine,
             serve_info: cfg.serve_info,
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
+            shutdown: Arc::clone(&shutdown),
         });
-        let shutdown = Arc::new(AtomicBool::new(false));
         let stop_flag = Arc::clone(&shutdown);
 
         let handle = thread::spawn(move || {
@@ -115,6 +118,12 @@ impl LocalHttpServer {
 
     pub fn stop(mut self) {
         self.shutdown.store(true, Ordering::Relaxed);
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
+    }
+
+    pub fn wait_until_shutdown(mut self) {
         if let Some(h) = self.handle.take() {
             let _ = h.join();
         }
@@ -228,6 +237,18 @@ fn dispatch_request(
         return (200, "OK", json);
     }
 
+    if method == "POST" && path == "/shutdown" {
+        if !peer_ip.is_loopback() {
+            return (
+                403,
+                "Forbidden",
+                format!("{{\"error\":\"shutdown requires loopback peer: {peer_ip}\"}}"),
+            );
+        }
+        state.shutdown.store(true, Ordering::Relaxed);
+        return (200, "OK", "{\"status\":\"shutting_down\"}".to_string());
+    }
+
     if method == "POST" && path == INFO_HTTP_PATH {
         if !state.serve_info {
             return (
@@ -302,30 +323,125 @@ fn handle_info_request(
             eng.latest_height(),
         ),
         InfoRequestKind::SpotMeta => {
-            // Market metadata is absent from the locally reconstructed engine.
-            let mut body = Vec::new();
-            SpotMetadata::default()
-                .write_json(&mut body)
-                .expect("writing spot metadata to memory");
-            String::from_utf8(body).expect("spot metadata writer emits UTF-8")
+            let tokens: Vec<SpotToken<'_>> = eng
+                .spot_tokens()
+                .iter()
+                .enumerate()
+                .map(|(idx, spec)| SpotToken {
+                    name: spec.name.as_str(),
+                    sz_decimals: spec.sz_decimals,
+                    wei_decimals: spec.wei_decimals,
+                    index: idx as u64,
+                    token_id: [0u8; 16],
+                    is_canonical: idx == 0,
+                    evm_contract: None,
+                    full_name: None,
+                    deployer_trading_fee_share: 0.0,
+                    deployer_label: None,
+                })
+                .collect();
+            let mut out = Vec::new();
+            SpotMetadata {
+                universe: &[],
+                tokens: &tokens,
+            }
+            .write_json(&mut out)
+            .expect("writing spot metadata to memory");
+            String::from_utf8(out).expect("spot metadata writer emits UTF-8")
         }
-        InfoRequestKind::ClearinghouseState | InfoRequestKind::SpotClearinghouseState => format!(
+        InfoRequestKind::ClearinghouseState => format!(
             "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"marginSummary\":{{\"accountValue\":\"0.0\",\"totalMarginUsed\":\"0.0\"}},\"assetPositions\":[]}}",
             eng.chain_display(),
             eng.latest_height(),
             eng.abci_state_root_hex(),
         ),
+        InfoRequestKind::SpotClearinghouseState => {
+            if let Some(user_str) = extract_json_string_field(body, b"user")
+                && let Ok(user) = parse_address20(&user_str)
+            {
+                let tokens = eng.spot_tokens();
+                let balances: Vec<serde_json::Value> = eng
+                    .spot_user_balances(&user)
+                    .into_iter()
+                    .map(|(tok_idx, bal)| {
+                        let coin = tokens
+                            .get(tok_idx)
+                            .map(|t| t.name.clone())
+                            .unwrap_or_else(|| format!("@{tok_idx}"));
+                        serde_json::json!({
+                            "coin": coin,
+                            "token": tok_idx,
+                            "total": bal.total.to_string(),
+                            "hold": bal.hold.to_string(),
+                            "entryNtl": bal.entry_ntl.to_string(),
+                        })
+                    })
+                    .collect();
+                serde_json::json!({
+                    "type": wire_name,
+                    "chain": eng.chain_display(),
+                    "height": eng.latest_height(),
+                    "abciStateRoot": eng.abci_state_root_hex(),
+                    "user": format_hex_20(&user),
+                    "balances": balances,
+                })
+                .to_string()
+            } else {
+                format!(
+                    "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"marginSummary\":{{\"accountValue\":\"0.0\",\"totalMarginUsed\":\"0.0\"}},\"assetPositions\":[]}}",
+                    eng.chain_display(),
+                    eng.latest_height(),
+                    eng.abci_state_root_hex(),
+                )
+            }
+        }
         InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => format!(
             "{{\"type\":\"{wire_name}\",\"height\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"orders\":[]}}",
             eng.latest_height(),
             eng.active_trigger_count(),
             eng.active_twap_count(),
         ),
-        InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations => format!(
-            "{{\"type\":\"{wire_name}\",\"height\":{},\"pendingWithdrawalUsers\":{}}}",
-            eng.latest_height(),
-            eng.pending_staking_withdrawals_count(),
-        ),
+        InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations => {
+            if let Some(user_str) = extract_json_string_field(body, b"user")
+                && let Ok(user) = parse_address20(&user_str)
+            {
+                format!(
+                    "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
+                    eng.latest_height(),
+                    format_hex_20(&user),
+                    eng.staking_user_balance(&user),
+                    eng.staking_pending_for_user(&user),
+                    eng.pending_staking_withdrawals_count(),
+                )
+            } else {
+                format!(
+                    "{{\"type\":\"{wire_name}\",\"height\":{},\"pendingWithdrawalUsers\":{}}}",
+                    eng.latest_height(),
+                    eng.pending_staking_withdrawals_count(),
+                )
+            }
+        }
+        InfoRequestKind::MaxBuilderFee => {
+            if let Some(user_str) = extract_json_string_field(body, b"user")
+                && let Some(builder_str) = extract_json_string_field(body, b"builder")
+                && let (Ok(user), Ok(builder)) = (parse_address20(&user_str), parse_address20(&builder_str))
+            {
+                let approved = eng.approved_builder_fee(&user, &builder).unwrap_or(0.0);
+                serde_json::json!({
+                    "type": "maxBuilderFee",
+                    "height": eng.latest_height(),
+                    "user": format_hex_20(&user),
+                    "builder": format_hex_20(&builder),
+                    "maxFeeRate": approved,
+                })
+                .to_string()
+            } else {
+                format!(
+                    "{{\"type\":\"maxBuilderFee\",\"height\":{},\"maxFeeRate\":0.0}}",
+                    eng.latest_height(),
+                )
+            }
+        }
         InfoRequestKind::UserFees => format!(
             "{{\"type\":\"userFees\",\"height\":{},\"protocolFeeScalesCount\":{}}}",
             eng.latest_height(),
@@ -441,12 +557,107 @@ fn dispatch_evm_call(
             }
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
-        "eth_getBlockByNumber" => format!(
-            "{{\"number\":\"0x{:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-            eng.evm_block_gas_limit(),
-        ),
+        "eth_getBlockByNumber" => {
+            let requested = match extract_nth_param_string(body, 0) {
+                Some(raw) => match parse_number_text(&raw) {
+                    Ok(sel) => sel.number.unwrap_or_else(|| eng.latest_height()),
+                    Err(_) => {
+                        return (
+                            200,
+                            "OK",
+                            format!(
+                                "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"invalid block number\"}}}}"
+                            ),
+                        );
+                    }
+                },
+                None => eng.latest_height(),
+            };
+            if requested > eng.latest_height() {
+                "null".to_string()
+            } else {
+                let hash_hex = if requested == eng.latest_height() {
+                    eng.abci_state_root_hex()
+                } else {
+                    eng.block_digest_at_height(requested)
+                        .map(|d| format_hex_32(&d))
+                        .unwrap_or_else(|| eng.abci_state_root_hex())
+                };
+                format!(
+                    "{{\"number\":\"0x{requested:x}\",\"hash\":\"{hash_hex}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
+                    eng.evm_block_gas_limit(),
+                )
+            }
+        }
+        "eth_getTransactionCount" => {
+            let Some(addr_str) = extract_nth_param_string(body, 0) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"missing address param\"}}}}"
+                    ),
+                );
+            };
+            let Ok(addr) = parse_address20(&addr_str) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"invalid address param\"}}}}"
+                    ),
+                );
+            };
+            let nonce = eng.user_nonce(&addr).unwrap_or(0);
+            format!("\"0x{nonce:x}\"")
+        }
+        "eth_getStorageAt" => {
+            let (Some(addr_str), Some(slot_str)) = (
+                extract_nth_param_string(body, 0),
+                extract_nth_param_string(body, 1),
+            ) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"missing address or slot param\"}}}}"
+                    ),
+                );
+            };
+            let (Ok(addr), Some(slot)) = (parse_address20(&addr_str), parse_padded_hex_32(&slot_str)) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"invalid address or slot param\"}}}}"
+                    ),
+                );
+            };
+            let word = eng.evm_storage_slot(addr, slot).unwrap_or([0u8; 32]);
+            format!("\"{}\"", format_hex_32(&word))
+        }
+        "eth_getCode" => {
+            let Some(addr_str) = extract_nth_param_string(body, 0) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"missing address param\"}}}}"
+                    ),
+                );
+            };
+            let Ok(addr) = parse_address20(&addr_str) else {
+                return (
+                    200,
+                    "OK",
+                    format!(
+                        "{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"error\":{{\"code\":{JSONRPC_INVALID_PARAMS},\"message\":\"invalid address param\"}}}}"
+                    ),
+                );
+            };
+            let code = eng.evm_code(addr).unwrap_or(&[]);
+            format!("\"{}\"", format_hex_bytes(code))
+        }
         "eth_feeHistory" => match fee_history::admit(json_field(body, b"params"), || eng.latest_height()) {
             Err(error) => return (200, "OK", error.response(id_json)),
             Ok(fee_history::Admission::Empty) => FeeHistoryResult::default().to_string(),
@@ -629,6 +840,32 @@ fn extract_first_param_string(body: &[u8]) -> Option<String> {
     Some(rest[..end].to_string())
 }
 
+fn extract_nth_param_string(body: &[u8], index: usize) -> Option<String> {
+    let raw = json_field(body, b"params")?;
+    let arr: Vec<serde_json::Value> = serde_json::from_slice(raw).ok()?;
+    arr.get(index)?.as_str().map(ToOwned::to_owned)
+}
+
+fn parse_padded_hex_32(input: &str) -> Option<[u8; 32]> {
+    let stripped = input.strip_prefix("0x").or_else(|| input.strip_prefix("0X"))?;
+    if stripped.is_empty() || stripped.len() > 64 {
+        return None;
+    }
+    let padded = format!("{stripped:0>64}");
+    crate::engine::parse_hex_32(&padded)
+}
+
+fn format_hex_bytes(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(2 + bytes.len() * 2);
+    out.push_str("0x");
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
 fn skip_ws(input: &[u8], cursor: &mut usize) {
     while let Some(&b) = input.get(*cursor) {
         if matches!(b, b' ' | b'\t' | b'\r' | b'\n') {
@@ -701,6 +938,7 @@ mod tests {
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
             serve_info: false,
             serve_evm_rpc: true,
+            shutdown: Arc::new(AtomicBool::new(false)),
         };
         let replies = ["eth_gasPrice", "eth_bigBlockGasPrice"].map(|method| {
             let body = format!(r#"{{"jsonrpc":"2.0","id":7,"method":"{method}","params":[]}}"#);

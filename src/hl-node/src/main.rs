@@ -1,12 +1,16 @@
 #![forbid(unsafe_code)]
 
+use std::io::Write;
+use std::net::SocketAddr;
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::{Arc, RwLock};
 
 use hl_node::cli::{
     CliAction, CliError, Subcommand, command_help_text, help_text, parse_args, replica_style_label,
 };
 use hl_node::engine::NodeEngine;
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
 use hl_node::wiring::workspace_health;
 use node_runtime::cli::{NODE115_BUILD_STAMP, PROGRAM_NAME};
 #[cfg(unix)]
@@ -105,13 +109,146 @@ fn main() -> ExitCode {
             }
             match cmd.subcommand {
                 Subcommand::RunNonValidator | Subcommand::RunValidator => {
+                    if let Some(bind_raw) = cmd.values.get("http-bind") {
+                        let bind_addr: SocketAddr = match bind_raw.parse() {
+                            Ok(addr) => addr,
+                            Err(err) => {
+                                eprintln!("error: invalid --http-bind {bind_raw:?}: {err}");
+                                return ExitCode::from(2);
+                            }
+                        };
+                        let settings = cmd.output_settings.as_ref().expect("run output settings");
+                        #[cfg(unix)]
+                        let gossip = if cmd.subcommand == Subcommand::RunNonValidator {
+                            GossipStartup::resolve(Path::new("."), cmd.chain.into(), None).map(Some)
+                        } else {
+                            GossipConfigReloader::from_startup_override(Path::new("."), cmd.chain.into())
+                                .map(|file| file.map(GossipStartup::Override))
+                        };
+                        #[cfg(unix)]
+                        match gossip {
+                            Ok(None) | Ok(Some(_)) => {}
+                            Err(NodeError::MissingConfigFln(_))
+                                if cmd.subcommand == Subcommand::RunNonValidator => {}
+                            Err(err) => {
+                                eprintln!("error: gossip configuration failed: {err}");
+                                return ExitCode::from(4);
+                            }
+                        }
+                        let data_dir = cmd
+                            .values
+                            .get("data-dir")
+                            .map(String::as_str)
+                            .unwrap_or("hl/data");
+                        let engine = match NodeEngine::open_or_restore(cmd.chain, Path::new(data_dir)) {
+                            Ok(eng) => eng,
+                            Err(err) => {
+                                eprintln!("error: checkpoint restore failed: {err}");
+                                return ExitCode::from(4);
+                            }
+                        };
+                        let height = engine.latest_height();
+                        let root_hex = engine.abci_state_root_hex();
+                        let shared = Arc::new(RwLock::new(engine));
+                        let server = match LocalHttpServer::start(
+                            Arc::clone(&shared),
+                            HttpServerConfig {
+                                bind_addr,
+                                serve_info: settings.serve_info,
+                                serve_evm_rpc: settings.serve_evm_rpc,
+                            },
+                        ) {
+                            Ok(srv) => srv,
+                            Err(err) => {
+                                eprintln!("error: failed to bind HTTP server on {bind_addr}: {err}");
+                                return ExitCode::from(4);
+                            }
+                        };
+                        let actual_addr = server.local_addr();
+                        println!(
+                            "hl-node {} serving: bind={} chain={} subcommand={} height={} abci_root={} serve_info={} serve_evm_rpc={} subsystems={}",
+                            hl_node::cli::VERSION,
+                            actual_addr,
+                            health.chain,
+                            cmd.subcommand.as_str(),
+                            height,
+                            root_hex,
+                            settings.serve_info,
+                            settings.serve_evm_rpc,
+                            health.linked_subsystems.len(),
+                        );
+                        let _ = std::io::stdout().flush();
+                        server.wait_until_shutdown();
+                        let eng = shared.read().expect("engine read lock on shutdown");
+                        if let Err(err) = eng.persist_checkpoint() {
+                            eprintln!("error: failed to persist checkpoint on shutdown: {err}");
+                            return ExitCode::from(4);
+                        }
+                        println!(
+                            "hl-node {} shutdown complete: height={} abci_root={}",
+                            hl_node::cli::VERSION,
+                            eng.latest_height(),
+                            eng.abci_state_root_hex(),
+                        );
+                        return ExitCode::SUCCESS;
+                    }
                     eprintln!(
-                        "hl-node: parsed {} for chain={} ({} linked subsystems); live P2P/sync loop requires --dry-run offline mode until node-runtime/exchange/evm loops finish wiring",
+                        "hl-node: parsed {} for chain={} ({} linked subsystems); pass --dry-run or --http-bind <addr> for offline execution (live P2P/sync loop disabled)",
                         cmd.subcommand.as_str(),
                         health.chain,
                         health.linked_subsystems.len(),
                     );
                     ExitCode::from(3)
+                }
+                Subcommand::CheckReachability => {
+                    let path = cmd
+                        .values
+                        .get("abci-state-fln")
+                        .expect("required abci-state-fln");
+                    match NodeEngine::open_or_restore(cmd.chain, Path::new(path)) {
+                        Ok(eng) => {
+                            println!(
+                                "hl-node {} check-reachability ok: chain={} height={} round={} committed_round={} evm_kvs={} abci_root={}",
+                                hl_node::cli::VERSION,
+                                health.chain,
+                                eng.latest_height(),
+                                eng.latest_round(),
+                                eng.committed_round(),
+                                eng.evm_kv_count(),
+                                eng.abci_state_root_hex(),
+                            );
+                            ExitCode::SUCCESS
+                        }
+                        Err(err) => {
+                            eprintln!("error: check-reachability failed: {err}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
+                Subcommand::TranslateAbciState => {
+                    let in_fln = cmd.values.get("in-fln").expect("required in-fln");
+                    let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    match NodeEngine::open_or_restore(cmd.chain, Path::new(in_fln)) {
+                        Ok(eng) => {
+                            let summary = eng.state_summary_json();
+                            if let Err(err) = std::fs::write(out_fln, summary) {
+                                eprintln!("error: failed writing {out_fln}: {err}");
+                                return ExitCode::from(4);
+                            }
+                            println!(
+                                "hl-node {} translate-abci-state ok: chain={} height={} out={}",
+                                hl_node::cli::VERSION,
+                                health.chain,
+                                eng.latest_height(),
+                                out_fln,
+                            );
+                            ExitCode::SUCCESS
+                        }
+                        Err(err) => {
+                            eprintln!("error: translate-abci-state failed: {err}");
+                            ExitCode::from(4)
+                        }
+                    }
                 }
                 other => {
                     eprintln!(

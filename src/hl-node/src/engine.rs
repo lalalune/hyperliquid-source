@@ -330,6 +330,31 @@ pub fn format_hex_32(digest: &[u8; 32]) -> String {
     out
 }
 
+pub fn format_hex_20(addr: &[u8; 20]) -> String {
+    let mut out = String::with_capacity(42);
+    out.push_str("0x");
+    for &b in addr {
+        out.push(HEX_LOWER[(b >> 4) as usize] as char);
+        out.push(HEX_LOWER[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+pub fn parse_hex_20(hex: &str) -> Option<[u8; 20]> {
+    let stripped = hex.strip_prefix("0x").unwrap_or(hex);
+    if stripped.len() != 40 {
+        return None;
+    }
+    let bytes = stripped.as_bytes();
+    let mut out = [0u8; 20];
+    for (idx, slot) in out.iter_mut().enumerate() {
+        let hi = from_hex_nibble(bytes[idx * 2])?;
+        let lo = from_hex_nibble(bytes[idx * 2 + 1])?;
+        *slot = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
 pub fn parse_hex_32(hex: &str) -> Option<[u8; 32]> {
     let stripped = hex.strip_prefix("0x").unwrap_or(hex);
     if stripped.len() != 64 {
@@ -591,7 +616,7 @@ impl NodeEngine {
             chain,
             db_home,
             evm_kv_store,
-            abci_state: new_abci_state(cp_dir, rec.height, rec.round),
+            abci_state: new_abci_state(cp_dir.clone(), rec.height, rec.round),
             binary_hardfork_version: BINARY_HARDFORK_VERSION,
             state_time: (rec.height, 0),
             feature_version: REQUIRED_FEATURE_VERSION,
@@ -652,7 +677,73 @@ impl NodeEngine {
             }
         }
 
+        let domain_path = cp_dir.join("domain_state.json");
+        match fs::read(&domain_path) {
+            Ok(bytes) => {
+                let snap: DomainStateSnapshot = serde_json::from_slice(&bytes).map_err(|e| {
+                    EngineError::CheckpointLoad(format!("{}: {e}", domain_path.display()))
+                })?;
+                engine.restore_domain_state(snap, &domain_path)?;
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(err.into()),
+        }
+
         Ok(engine)
+    }
+
+    fn restore_domain_state(
+        &mut self,
+        snap: DomainStateSnapshot,
+        path: &Path,
+    ) -> Result<(), EngineError> {
+        self.using_big_blocks = snap.using_big_blocks;
+        for tok in snap.spot_tokens {
+            self.spot_clearinghouse.tokens.push(SpotTokenSpec {
+                name: tok.name,
+                sz_decimals: tok.sz_decimals,
+                wei_decimals: tok.wei_decimals,
+            });
+        }
+        for bal in snap.spot_balances {
+            let user = parse_hex_20(&bal.user).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid spot user address", path.display()))
+            })?;
+            self.spot_clearinghouse
+                .user_states
+                .entry(user)
+                .or_default()
+                .insert(
+                    bal.token,
+                    SpotBalance {
+                        total: bal.total,
+                        hold: bal.hold,
+                        entry_ntl: bal.entry_ntl,
+                    },
+                );
+        }
+        for (user_hex, nonce) in snap.user_nonces {
+            let user = parse_hex_20(&user_hex).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid nonce user address", path.display()))
+            })?;
+            self.user_nonces.insert(user, nonce);
+        }
+        for (user_hex, wei) in snap.staking_balances {
+            let user = parse_hex_20(&user_hex).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid staking user address", path.display()))
+            })?;
+            self.withdrawal_queue.user_balances.insert(user, wei);
+        }
+        for (user_hex, builder_hex, rate) in snap.builder_fees {
+            let user = parse_hex_20(&user_hex).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid builder-fee user address", path.display()))
+            })?;
+            let builder = parse_hex_20(&builder_hex).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid builder address", path.display()))
+            })?;
+            self.builder_fee_registry.approvals.insert((user, builder), rate);
+        }
+        Ok(())
     }
 
     pub fn chain(&self) -> ChainName {
@@ -1115,6 +1206,190 @@ impl NodeEngine {
         )
     }
 
+    pub fn spot_tokens(&self) -> &[SpotTokenSpec] {
+        &self.spot_clearinghouse.tokens
+    }
+
+    pub fn spot_user_balances(&self, user: &[u8; 20]) -> Vec<(usize, SpotBalance)> {
+        self.spot_clearinghouse
+            .user_states
+            .get(user)
+            .map(|m| m.iter().map(|(&tok, &bal)| (tok, bal)).collect())
+            .unwrap_or_default()
+    }
+
+    pub fn staking_user_balance(&self, user: &[u8; 20]) -> u64 {
+        self.withdrawal_queue
+            .user_balances
+            .get(user)
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub fn staking_pending_for_user(&self, user: &[u8; 20]) -> u64 {
+        self.withdrawal_queue
+            .pending_by_user
+            .get(user)
+            .map_or(0, |v| v.pending_count)
+    }
+
+    pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
+        self.builder_fee_registry
+            .approvals
+            .get(&(*user, *builder))
+            .copied()
+    }
+
+    pub fn block_digest_at_height(&self, height: u64) -> Option<[u8; 32]> {
+        if height > self.latest_height() {
+            return None;
+        }
+        if height == 0 {
+            return Some(blake3_hash(&[chain_to_u8(self.chain)]));
+        }
+        let key = evm_rpc::store::build_block_height_key(b"blk:", height);
+        let bytes = self.evm_kvs.get(&key)?;
+        if bytes.len() == 32 {
+            let mut out = [0u8; 32];
+            out.copy_from_slice(bytes);
+            Some(out)
+        } else {
+            None
+        }
+    }
+
+    pub fn set_evm_storage_slot(
+        &mut self,
+        addr: [u8; 20],
+        slot: [u8; 32],
+        value: [u8; 32],
+    ) -> Result<[u8; 32], EngineError> {
+        let limbs = [
+            u64::from_be_bytes(slot[24..32].try_into().unwrap()),
+            u64::from_be_bytes(slot[16..24].try_into().unwrap()),
+            u64::from_be_bytes(slot[8..16].try_into().unwrap()),
+            u64::from_be_bytes(slot[0..8].try_into().unwrap()),
+        ];
+        let key = evm_rpc::build_storage_key(b"stor:", &addr, limbs);
+        self.upsert_evm_kv(key, value.to_vec())?;
+        let root = self.compute_state_root()?;
+        self.abci_state_root = root;
+        Ok(root)
+    }
+
+    pub fn evm_storage_slot(&self, addr: [u8; 20], slot: [u8; 32]) -> Option<[u8; 32]> {
+        let limbs = [
+            u64::from_be_bytes(slot[24..32].try_into().unwrap()),
+            u64::from_be_bytes(slot[16..24].try_into().unwrap()),
+            u64::from_be_bytes(slot[8..16].try_into().unwrap()),
+            u64::from_be_bytes(slot[0..8].try_into().unwrap()),
+        ];
+        let key = evm_rpc::build_storage_key(b"stor:", &addr, limbs);
+        let bytes = self.evm_kvs.get(&key)?;
+        if bytes.len() == 32 {
+            let mut out = [0u8; 32];
+            out.copy_from_slice(bytes);
+            Some(out)
+        } else {
+            None
+        }
+    }
+
+    pub fn set_evm_code(&mut self, addr: [u8; 20], bytecode: Vec<u8>) -> Result<[u8; 32], EngineError> {
+        let mut key = Vec::with_capacity(5 + 20);
+        key.extend_from_slice(b"code:");
+        key.extend_from_slice(&addr);
+        self.upsert_evm_kv(key, bytecode)?;
+        let root = self.compute_state_root()?;
+        self.abci_state_root = root;
+        Ok(root)
+    }
+
+    pub fn evm_code(&self, addr: [u8; 20]) -> Option<&[u8]> {
+        let mut key = Vec::with_capacity(5 + 20);
+        key.extend_from_slice(b"code:");
+        key.extend_from_slice(&addr);
+        self.evm_kvs.get(&key).map(Vec::as_slice)
+    }
+
+    pub fn state_summary_json(&self) -> String {
+        let (acc_cs, ctr_cs, stg_cs) = self.lt_hashes.checksums();
+        let val = serde_json::json!({
+            "chain": self.chain_display(),
+            "height": self.latest_height(),
+            "round": self.latest_round(),
+            "committed_round": self.committed_round(),
+            "hardfork_version": self.binary_hardfork_version,
+            "abci_state_root": self.abci_state_root_hex(),
+            "evm_kv_count": self.evm_kv_count(),
+            "using_big_blocks": self.using_big_blocks(),
+            "evm_block_gas_limit": self.evm_block_gas_limit(),
+            "spot_token_count": self.spot_clearinghouse.tokens.len(),
+            "staking_users_count": self.withdrawal_queue.user_balances.len(),
+            "builder_approvals_count": self.builder_fee_registry.approvals.len(),
+            "user_nonces_count": self.user_nonces.len(),
+            "lt_hashes": {
+                "accounts": format_hex_32(&acc_cs),
+                "contracts": format_hex_32(&ctr_cs),
+                "storage": format_hex_32(&stg_cs),
+            }
+        });
+        serde_json::to_string_pretty(&val).expect("serialize state summary") + "
+"
+    }
+
+    fn build_domain_state_snapshot(&self) -> DomainStateSnapshot {
+        let spot_tokens = self
+            .spot_clearinghouse
+            .tokens
+            .iter()
+            .map(|t| PersistedSpotToken {
+                name: t.name.clone(),
+                sz_decimals: t.sz_decimals,
+                wei_decimals: t.wei_decimals,
+            })
+            .collect();
+        let mut spot_balances = Vec::new();
+        for (user, per_tok) in &self.spot_clearinghouse.user_states {
+            let user_hex = format_hex_20(user);
+            for (&token, bal) in per_tok {
+                spot_balances.push(PersistedSpotBalance {
+                    user: user_hex.clone(),
+                    token,
+                    total: bal.total,
+                    hold: bal.hold,
+                    entry_ntl: bal.entry_ntl,
+                });
+            }
+        }
+        let mut user_nonces: Vec<(String, u64)> = self
+            .user_nonces
+            .iter()
+            .map(|(u, &n)| (format_hex_20(u), n))
+            .collect();
+        user_nonces.sort_by(|a, b| a.0.cmp(&b.0));
+        let staking_balances = self
+            .withdrawal_queue
+            .user_balances
+            .iter()
+            .map(|(u, &w)| (format_hex_20(u), w))
+            .collect();
+        let builder_fees = self
+            .builder_fee_registry
+            .approvals
+            .iter()
+            .map(|((u, b), &rate)| (format_hex_20(u), format_hex_20(b), rate))
+            .collect();
+        DomainStateSnapshot {
+            using_big_blocks: self.using_big_blocks,
+            spot_tokens,
+            spot_balances,
+            user_nonces,
+            staking_balances,
+            builder_fees,
+        }
+    }
+
     fn upsert_evm_kv(&mut self, k: Vec<u8>, v: Vec<u8>) -> Result<(), EngineError> {
         let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
         let new_enc = encode_kv_entry(&k, &v);
@@ -1365,6 +1640,11 @@ impl NodeEngine {
             self.commit_store.committed_round,
         );
         fs::write(cp_dir.join("abci_state_meta.json"), meta_json)?;
+        let domain_snap = self.build_domain_state_snapshot();
+        let domain_json = serde_json::to_string(&domain_snap)
+            .map_err(|e| EngineError::Codec(format!("domain state encode failed: {e}")))?;
+        fs::write(cp_dir.join("domain_state.json"), format!("{domain_json}
+"))?;
         fs::write(cp_dir.join("CHECKPOINT_COMPLETE"), b"")?;
 
         Ok(cp_dir)
@@ -1385,6 +1665,38 @@ where
     // Missing fields on older checkpoints use the serde default. If a
     // watermark is present, it has to be a numeric round.
     serde::Deserialize::deserialize(deserializer).map(Some)
+}
+
+#[derive(serde::Serialize, serde::Deserialize, Default)]
+struct DomainStateSnapshot {
+    #[serde(default)]
+    using_big_blocks: bool,
+    #[serde(default)]
+    spot_tokens: Vec<PersistedSpotToken>,
+    #[serde(default)]
+    spot_balances: Vec<PersistedSpotBalance>,
+    #[serde(default)]
+    user_nonces: Vec<(String, u64)>,
+    #[serde(default)]
+    staking_balances: Vec<(String, u64)>,
+    #[serde(default)]
+    builder_fees: Vec<(String, String, f64)>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct PersistedSpotToken {
+    name: String,
+    sz_decimals: u8,
+    wei_decimals: u8,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct PersistedSpotBalance {
+    user: String,
+    token: usize,
+    total: u64,
+    hold: u64,
+    entry_ntl: u64,
 }
 
 #[derive(serde::Deserialize)]
