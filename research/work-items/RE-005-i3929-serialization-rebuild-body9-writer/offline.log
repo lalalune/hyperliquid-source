@@ -1,0 +1,16 @@
+PASS two identical compiler bodies: 2244 bytes, 31 relocations; 2120/2120 non-relocation bytes; all call/data destinations
+PASS complete FDE/CFG, 9-entry jump table, helper hashes, incoming xrefs, 2244 byte + 9 table corruptions
+running 1 test
+PASS 11 integer boundaries + 8 byte-vector lengths, each under 4 capacity states
+test tests::prefix_branches_and_layout ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS 3 compiled behavior mutations rejected
+
+$ make verify > work/body9-writer/final-verify.log 2>&1
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9669 evidence-packet manifests and 70662 entries (1 grandfathered rows reference no committed file).
