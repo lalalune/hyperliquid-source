@@ -28,3 +28,17 @@ overflow-checks = true
 lto = false
 debug = false
 codegen-units = 256
+
+[patch.crates-io]
+cc = { path = "../node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+crossbeam-deque = { path = "../net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+find-msvc-tools = { path = "../node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+rayon = { path = "../node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../net-utils/vendor/rayon-core-1.12.1" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
