@@ -1,0 +1,47 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-l1map-rmp-sequences/census.py --generate b2/x86_64-unknown-linux-gnu/release/deps b3/x86_64-unknown-linux-gnu/release/deps
+second build gives the same models and matches
+RE-002-i3929-l1map-rmp-sequences a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 83 bytes 146314 distinct bodies 61
+raw equal before placement 139100 after 145384
+operands {'ambiguous': 109, 'equal': 1691, 'unpredicted': 136, 'wrong': 38} fully equal functions 6
+locations {'/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17': 83}
+l1 1131 rmp-serde (1.3.0) collect_seq 5 2204860 2205cc0 2211720 2226580 225b820
+l1 1451 rmp-serde (1.3.0) collect_seq 11 21fd890 2204cd0 220f000 2239600 2241e30 2243fd0 2249950 224e8d0 225cf20 2262bd0 2265670
+l1 2104 rmp-serde (1.3.0) collect_seq 2 22120d0 2253d10
+l1 2120 rmp-serde (1.3.0) collect_seq 11 22019d0 2216e70 221e1c0 2227510 222ac10 222f910 2234950 223d050 224a8e0 2252540 2258ef0
+ring 1131 rmp-serde (1.3.0) collect_seq 5 4142fe0 4155df0 415dd70 416c190 4174410
+ring 1147 rmp-serde (1.3.0) collect_seq 3 4153060 417bc30 4181ae0
+ring 1435 rmp-serde (1.3.0) collect_seq 1 4191f60
+ring 1451 rmp-serde (1.3.0) collect_seq 13 4136810 4145d80 4151110 4158810 41616f0 4164dc0 416a080 41763b0 4177860 4183080 418aa50 418c390 4190f90
+ring 2104 rmp-serde (1.3.0) collect_seq 4 412a550 4130b40 413ab50 4166910
+ring 2120 rmp-serde (1.3.0) collect_seq 28 412c6c0 412eff0 4136dc0 413cce0 4155130 4159f90 415fbd0 4160910 41625c0 4163830 4167a50 41682a0 4168e30 416ec60 4172540 417ad70 417db60 4180260 4186fd0 41894b0 418a200 418c940 418fb70 4193a90 4194e50 41964c0 4197a90 4198940
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-l1map-rmp-sequences/census.py --rebuild b3/x86_64-unknown-linux-gnu/release/deps
+every body occurs in the fresh build
+RE-002-i3929-l1map-rmp-sequences a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 83 bytes 146314 distinct bodies 61
+raw equal before placement 139100 after 145384
+operands {'ambiguous': 109, 'equal': 1691, 'unpredicted': 136, 'wrong': 38} fully equal functions 6
+locations {'/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs:525:17': 83}
+l1 1131 rmp-serde (1.3.0) collect_seq 5 2204860 2205cc0 2211720 2226580 225b820
+l1 1451 rmp-serde (1.3.0) collect_seq 11 21fd890 2204cd0 220f000 2239600 2241e30 2243fd0 2249950 224e8d0 225cf20 2262bd0 2265670
+l1 2104 rmp-serde (1.3.0) collect_seq 2 22120d0 2253d10
+l1 2120 rmp-serde (1.3.0) collect_seq 11 22019d0 2216e70 221e1c0 2227510 222ac10 222f910 2234950 223d050 224a8e0 2252540 2258ef0
+ring 1131 rmp-serde (1.3.0) collect_seq 5 4142fe0 4155df0 415dd70 416c190 4174410
+ring 1147 rmp-serde (1.3.0) collect_seq 3 4153060 417bc30 4181ae0
+ring 1435 rmp-serde (1.3.0) collect_seq 1 4191f60
+ring 1451 rmp-serde (1.3.0) collect_seq 13 4136810 4145d80 4151110 4158810 41616f0 4164dc0 416a080 41763b0 4177860 4183080 418aa50 418c390 4190f90
+ring 2104 rmp-serde (1.3.0) collect_seq 4 412a550 4130b40 413ab50 4166910
+ring 2120 rmp-serde (1.3.0) collect_seq 28 412c6c0 412eff0 4136dc0 413cce0 4155130 4159f90 415fbd0 4160910 41625c0 4163830 4167a50 41682a0 4168e30 416ec60 4172540 417ad70 417db60 4180260 4186fd0 41894b0 418a200 418c940 418fb70 4193a90 4194e50 41964c0 4197a90 4198940
+exit 0
+$ python3 overlaps.py
+exit 0
