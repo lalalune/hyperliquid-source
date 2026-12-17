@@ -1,0 +1,35 @@
+Remote repository /home/user/jobs/1, authorized Boat bx_b7jsrxny.
+Base b659f4b9efc79b7f76fd80ae79360d08b696bdea; branch codex/next-ten-1.
+Target Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+make doctor verify > work/worker1-doctor-verify.log 2>&1
+  doctor completed successfully; verify authenticated captures and imports.
+  verify FAILED (make exit 2) at existing packet verification:
+  verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+  No existing file or prior manifest repaired, bypassed or modified.
+
+make reproduce > work/i3906-elapsed/reproduce.log 2>&1
+  PASS: Reproduced hl-node-115 inventory. Reproduced hl-visor inventory.
+
+python3 research/work-items/RE-001-i3906-foundation-ownership-elapsed-abi/replay.py
+  PASS. Original stdout retained in offline.log.
+(cd research/work-items/RE-001-i3906-foundation-ownership-elapsed-abi && python3 replay.py)
+  PASS; identical stdout saved under work/i3906-elapsed/packet-replay.log.
+  Each replay authenticates #115, checks complete FDE/CFG and GNU .text census,
+  compiles two objects sequentially, tests 392 native-boundary vectors,
+  layout/call-order/unwind assertions, and six compiled source mutants.
+  165 evidence-integrity byte controls and two extent controls pass.
+  Candidate 149 bytes versus target 165: extent mismatch retained.
+
+Current byte-window shard overlap query for [0x15642f0,0x1564395): []
+Seed catalogue: no inferred address seeds.
+Full suite/catalogue reserved for coordinator; not run by worker.
+No networking or captured target execution. No helper clock/syscall execution.
+
+(cd research/work-items/RE-001-i3906-foundation-ownership-elapsed-abi && sha256sum -c MANIFEST.sha256)
+  PASS for all 10 packet files.
+Initial git diff --cached --check rejected disassembler trailing whitespace.
+Exports and replay now strip line-end whitespace only; original instruction
+bytes in observations.json are unchanged.
+git diff --check; git diff --cached --check
+  PASS after that presentation correction.
