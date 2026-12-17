@@ -24280,6 +24280,31 @@
         ]
       },
       "boundary_basis": "Complete #115 .eh_frame FDE called at 0x3061ec0. Rust 1.95.0 read_table, visitor 0x3349dc0 and conversion GOT 0x64e4ce8 separately verified."
+    },
+    {
+      "id": "node115-risk-spot-user-snapshot-3bf5fc0",
+      "target": "node115",
+      "component": "risk",
+      "label": "Spot user lookup and nested map clone, empty on miss (0x3bf5fc0)",
+      "start": 62873536,
+      "end": 62874058,
+      "target_body_sha256": "fe636430a1ed6036fdc8f8fa8d055471591b1417810961f3155802d8c9ee091f",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/snapshot.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 522,
+        "body_sha256": "4680058722554c7bf9e53a6b1e446c59d89c290435c4d30794983185f1d2d9b2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called through GOT 0x64e6d18. Rust 1.95.0 ThinLTO snapshot with all six destinations verified."
     }
   ]
 }
