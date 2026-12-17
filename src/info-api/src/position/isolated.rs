@@ -72,21 +72,13 @@ impl PositionContext {
             |store, address, user, mark| {
                 let read = |addr| resolve(addr).ok_or(ContextSnapshot);
                 let context = read(address)?;
-                let hit = match word(context, 0x70)? {
-                    0 => None,
-                    1 => {
-                        let entry = read(word(context, 0x68)?)?;
-                        (entry.get(128..148).ok_or(ContextSnapshot)? == user).then_some(entry)
-                    }
-                    _ => super::account::indexed(&context[96..], user, &resolve)?,
-                };
-                if account_guard != 0 {
-                    return Err(AccountInitialization);
-                }
-                let account = match hit {
-                    Some(a) => a,
-                    None => read(default_account)?,
-                };
+                let account = super::account::select(
+                    context,
+                    user,
+                    &resolve,
+                    account_guard,
+                    default_account,
+                )?;
                 if position[..4] == [0; 4] {
                     return super::cross::available(account, context, store, &resolve);
                 }
