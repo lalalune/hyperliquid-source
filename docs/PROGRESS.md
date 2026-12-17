@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,374,491 | 5,508 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,355,540 | 5,504 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 69,617 | 223 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 93,148 | 176 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 93,455 | 204 |
@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 228,709 | 301 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 158,377 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 238,481 | 355 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 621,661 | 347 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 653,486 | 359 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 697,377 | 577 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 536,666 | 526 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 220,713 | 378 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**367 active Rust implementation areas · 367 top-level Cargo manifests · 9324 #115 research work items.**
+**367 active Rust implementation areas · 367 top-level Cargo manifests · 9325 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -53,11 +53,11 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes relocation-qualified | 58,409,181/83,719,936 | 69.76735% |
 | Whole-ELF bytes compared | 58,565,502/105,896,032 | 55.30472% |
 | Whole-ELF bytes raw-equal | 56,322,378/105,896,032 | 53.18649% |
-| First-party .text bytes compared | 15,298,418/83,719,936 | 18.27333% |
+| First-party .text bytes compared | 15,311,292/83,719,936 | 18.28870% |
 | Indexed unwind starts with a comparison window at the same address | 116,219/135,313 | 85.88901% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/367 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,208/9,324 | 98.76% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,209/9,325 | 98.76% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,260,267/6,405,019 (97.74%) | 9,713/17,355 (55.97%) | 17,201/17,355 (99.11%) |
 | node115 | rust-std | 492,988/512,243 (96.24%) | 607/1,475 (41.15%) | 1,466/1,475 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 22,183,004/23,297,853 (95.21%) | 36,487/56,370 (64.73%) | 56,114/56,370 (99.55%) |
+| node115 | vendored-crates | 22,170,958/23,284,979 (95.22%) | 36,487/56,362 (64.74%) | 56,106/56,362 (99.55%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -73512,7 +73512,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [revm-interpreter () _ZN16revm_interpreter12instructions10arithmetic3add17h0884e5bdb2449801E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d0e0..0x432d126` | published-crate rebuild | 70/70 (100.00%) |
 | [revm-interpreter () _ZN16revm_interpreter12instructions10arithmetic3sub17h1965d4e0510a00d4E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d4d0..0x432d52a` | published-crate rebuild | 90/90 (100.00%) |
 | [revm-interpreter () _ZN16revm_interpreter12instructions10arithmetic4sdiv17h713e5c959061c0f5E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d530..0x432d5b6` | published-crate rebuild | 132/134 (98.51%) |
-| [revm-interpreter () _ZN16revm_interpreter12instructions10arithmetic4sdiv17h713e5c959061c0f5E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d5c0..0x432d646` | published-crate rebuild | 132/134 (98.51%) |
+| [revm-interpreter 41.0.0 revm_interpreter::instructions::arithmetic::smod (0x432d5c0), compared with the byte-identical unlinked sdiv wrapper](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d5c0..0x432d646` | published-crate rebuild | 132/134 (98.51%) |
 | [revm-interpreter () _ZN16revm_interpreter12instructions10arithmetic6addmod17h3ebea89cc3fd0426E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d650..0x432d725` | published-crate rebuild | 210/213 (98.59%) |
 | [revm-interpreter () _ZN16revm_interpreter12instructions10block_info12blob_basefee17h97e93212ae915d51E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d8a0..0x432d90d` | published-crate rebuild | 109/109 (100.00%) |
 | [revm-interpreter () _ZN16revm_interpreter12instructions10block_info7basefee17h46acae49b5362382E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x432d950..0x432d99c` | published-crate rebuild | 76/76 (100.00%) |
@@ -83525,10 +83525,10 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [ruint 1.21.1 _ZN5ruint7support5serde82_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$11deserialize17h05633fbbd44357fdE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2a00100..0x2a0012e` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 38/46 (82.61%) |
 | [serde_core 1.0.229 _ZN10serde_core3ser10Serializer11collect_seq17hc2bf0e39e829f01bE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2eb17e0..0x2eb1913` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 292/307 (95.11%) |
 | [serde_core 1.0.229 _ZN10serde_core3ser10Serializer11collect_seq17h6a2d2c9a8110aaecE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2eb6900..0x2eb6a33` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 292/307 (95.11%) |
-| [alloy_consensus 2.1.1 _ZN212_$LT$alloy_consensus..transaction..legacy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..legacy..TxLegacy$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17ha4be02fb82169029E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82070..0x2f824f2` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,094/1,154 (94.80%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip1559.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip1559..TxEip1559$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h929199d227165ae2E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82960..0x2f82f8d` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,475/1,581 (93.30%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip2930.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip2930..TxEip2930$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hb6218c8c5eb6f383E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82f90..0x2f834df` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,268/1,359 (93.30%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip4844.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip4844..TxEip4844$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h37967d18a2522d57E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f834e0..0x2f83e07` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 2,188/2,343 (93.38%) |
+| [TxLegacyWire visit_seq (0x2f82070); body compiled from the same-shaped alloy_consensus 2.1.1 TxLegacy](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82070..0x2f824f2` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,094/1,154 (94.80%) |
+| [TxEip1559Wire visit_seq (0x2f82960); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip1559](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82960..0x2f82f8d` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,475/1,581 (93.30%) |
+| [TxEip2930Wire visit_seq (0x2f82f90); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip2930](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f82f90..0x2f834df` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,268/1,359 (93.30%) |
+| [TxEip4844Wire visit_seq (0x2f834e0); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip4844](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f834e0..0x2f83e07` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 2,188/2,343 (93.38%) |
 | [alloy_eip2930 0.2.4 _ZN172_$LT$alloy_eip2930.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h4861cd8d211d43baE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f8f3b0..0x2f8f684` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 690/724 (95.30%) |
 | [alloy_eips 2.1.1 _ZN180_$LT$alloy_eips..eip4895.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h05120954cd238ae9E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2f967f0..0x2f96b77` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 852/903 (94.35%) |
 | [serde_core 1.0.229 _ZN191_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LP$T0$C$T1$C$T2$RP$$GT$..deserialize..TupleVisitor$LT$T0$C$T1$C$T2$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h854817f5641e3821E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x2fbbfa0..0x2fbc0ce` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 278/302 (92.05%) |
@@ -83662,10 +83662,10 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [serde_core 1.0.229 _ZN10serde_core3ser12SerializeMap15serialize_entry17h94014570b2b10d1eE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x4666070..0x466615a` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 207/234 (88.46%) |
 | [alloy_consensus 2.1.1 _ZN4core3ptr92drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$$GT$17h6cf180cbcf44c236E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x46eb480..0x46eb4de` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 78/94 (82.98%) |
 | [rmp 0.8.14 _ZN3rmp6encode4uint10write_uint17h43f028364308e178E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47789c0..0x477916e` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,930/1,966 (98.17%) |
-| [alloy_consensus 2.1.1 _ZN212_$LT$alloy_consensus..transaction..legacy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..legacy..TxLegacy$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17ha4be02fb82169029E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d4f60..0x47d53e2` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,091/1,154 (94.54%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip1559.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip1559..TxEip1559$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h929199d227165ae2E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d5850..0x47d5e7d` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,474/1,581 (93.23%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip2930.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip2930..TxEip2930$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hb6218c8c5eb6f383E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d5e80..0x47d63cf` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,267/1,359 (93.23%) |
-| [alloy_consensus 2.1.1 _ZN215_$LT$alloy_consensus..transaction..eip4844.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_consensus..transaction..eip4844..TxEip4844$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h37967d18a2522d57E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d63d0..0x47d6cf7` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 2,189/2,343 (93.43%) |
+| [TxLegacyWire visit_seq (0x47d4f60); body compiled from the same-shaped alloy_consensus 2.1.1 TxLegacy](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d4f60..0x47d53e2` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,091/1,154 (94.54%) |
+| [TxEip1559Wire visit_seq (0x47d5850); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip1559](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d5850..0x47d5e7d` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,474/1,581 (93.23%) |
+| [TxEip2930Wire visit_seq (0x47d5e80); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip2930](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d5e80..0x47d63cf` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 1,267/1,359 (93.23%) |
+| [TxEip4844Wire visit_seq (0x47d63d0); body compiled from the same-shaped alloy_consensus 2.1.1 TxEip4844](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47d63d0..0x47d6cf7` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 2,189/2,343 (93.43%) |
 | [alloy_eip2930 0.2.4 _ZN172_$LT$alloy_eip2930.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h4861cd8d211d43baE](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47e1f10..0x47e21e4` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 689/724 (95.17%) |
 | [alloy_eips 2.1.1 _ZN180_$LT$alloy_eips..eip4895.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h05120954cd238ae9E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x47e9000..0x47e9387` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 852/903 (94.35%) |
 | [serde_core 1.0.229 _ZN191_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LP$T0$C$T1$C$T2$RP$$GT$..deserialize..TupleVisitor$LT$T0$C$T1$C$T2$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h854817f5641e3821E](../research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json) | `0x480e420..0x480e54e` | rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates | 278/302 (92.05%) |
@@ -105315,7 +105315,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [JSON struct reader (0x1f30730)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f30730..0x1f310f4` | Independent Rust 1.95.0 layout model | 2,269/2,500 (90.76%) |
 | [JSON struct reader (0x1f31100)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f31100..0x1f3184b` | Independent Rust 1.95.0 layout model | 1,658/1,867 (88.81%) |
 | [JSON struct reader (0x1f32740)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f32740..0x1f32ede` | Independent Rust 1.95.0 layout model | 1,726/1,950 (88.51%) |
-| [JSON struct reader (0x1f32ee0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f32ee0..0x1f33907` | Independent Rust 1.95.0 layout model | 2,393/2,599 (92.07%) |
+| [EvmContract JSON reader (0x1f32ee0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f32ee0..0x1f33907` | Independent Rust 1.95.0 layout model | 2,393/2,599 (92.07%) |
 | [JSON struct reader (0x1f37f20)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f37f20..0x1f38bc3` | Independent Rust 1.95.0 layout model | 2,933/3,235 (90.66%) |
 | [JSON struct reader (0x1f42360)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f42360..0x1f42c5d` | Independent Rust 1.95.0 layout model | 2,098/2,301 (91.18%) |
 | [JSON struct reader (0x1f451b0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f451b0..0x1f45972` | Independent Rust 1.95.0 layout model | 1,784/1,986 (89.83%) |
@@ -105377,7 +105377,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [JSON struct reader (0x40252f0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x40252f0..0x402595f` | Independent Rust 1.95.0 layout model | 1,458/1,647 (88.52%) |
 | [JSON struct reader (0x4027ad0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x4027ad0..0x40282f2` | Independent Rust 1.95.0 layout model | 1,853/2,082 (89.00%) |
 | [JSON struct reader (0x402c950)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x402c950..0x402d18c` | Independent Rust 1.95.0 layout model | 1,887/2,108 (89.52%) |
-| [JSON struct reader (0x403b210)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x403b210..0x403bcf0` | Independent Rust 1.95.0 layout model | 2,563/2,784 (92.06%) |
+| [EvmContract JSON reader (0x403b210)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x403b210..0x403bcf0` | Independent Rust 1.95.0 layout model | 2,563/2,784 (92.06%) |
 | [JSON struct reader (0x403bcf0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x403bcf0..0x403c5a6` | Independent Rust 1.95.0 layout model | 2,027/2,230 (90.90%) |
 | [JSON struct reader (0x403c5b0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x403c5b0..0x403cd16` | Independent Rust 1.95.0 layout model | 1,715/1,894 (90.55%) |
 | [JSON struct reader (0x403eab0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x403eab0..0x403f412` | Independent Rust 1.95.0 layout model | 2,190/2,402 (91.17%) |
@@ -105844,7 +105844,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [MessagePack struct reader family (0x1a02170)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a02170..0x1a03587` | Independent Rust 1.95.0 layout model | 4,773/5,143 (92.81%) |
 | [MessagePack struct reader family (0x1a0ea30)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a0ea30..0x1a10095` | Independent Rust 1.95.0 layout model | 5,424/5,733 (94.61%) |
 | [MessagePack struct reader family (0x1a153f0)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a153f0..0x1a16ca3` | Independent Rust 1.95.0 layout model | 5,909/6,323 (93.45%) |
-| [MessagePack struct reader family (0x1a17fb0)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a17fb0..0x1a194ec` | Independent Rust 1.95.0 layout model | 5,115/5,436 (94.09%) |
+| [EvmTxLookup MessagePack reader (0x1a17fb0)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a17fb0..0x1a194ec` | Independent Rust 1.95.0 layout model | 5,115/5,436 (94.09%) |
 | [MessagePack struct reader family (0x1a4f140)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1a4f140..0x1a4fdb9` | Independent Rust 1.95.0 layout model | 2,950/3,193 (92.39%) |
 | [MessagePack struct reader family (0x1af01b0)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1af01b0..0x1af18d5` | Independent Rust 1.95.0 layout model | 5,551/5,925 (93.69%) |
 | [MessagePack struct reader family (0x1b2ee70)](../research/work-items/RE-002-node115-elf-rmp-message-readers/records.json) | `0x1b2ee70..0x1b30109` | Independent Rust 1.95.0 layout model | 4,467/4,761 (93.82%) |
@@ -106417,7 +106417,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [MessagePack action reader family (0x1c132f0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c132f0..0x1c14a46` | Independent Rust 1.95.0 layout model | 5,573/5,974 (93.29%) |
 | [MessagePack action reader family (0x1c25cd0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c25cd0..0x1c272fc` | Independent Rust 1.95.0 layout model | 5,340/5,676 (94.08%) |
 | [MessagePack action reader family (0x1c484f0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c484f0..0x1c49f40` | Independent Rust 1.95.0 layout model | 6,395/6,736 (94.94%) |
-| [MessagePack action reader family (0x1c49f40)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c49f40..0x1c4bf04` | Independent Rust 1.95.0 layout model | 7,675/8,132 (94.38%) |
+| [ReceiptWire MessagePack reader (0x1c49f40)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c49f40..0x1c4bf04` | Independent Rust 1.95.0 layout model | 7,675/8,132 (94.38%) |
 | [MessagePack action reader family (0x1c4d220)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1c4d220..0x1c4ecc7` | Independent Rust 1.95.0 layout model | 6,405/6,823 (93.87%) |
 | [MessagePack action reader family (0x22a53e0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x22a53e0..0x22a54c2` | Independent Rust 1.95.0 layout model | 214/226 (94.69%) |
 | [MessagePack action reader family (0x22d9880)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x22d9880..0x22d9b25` | Independent Rust 1.95.0 layout model | 665/677 (98.23%) |
