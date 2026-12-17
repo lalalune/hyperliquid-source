@@ -3,8 +3,9 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use node115_abci::state::restore::{
-    ABCI_STATE_TAG, CheckpointFormat, DecoderError, DecoderInput, DecoderReturn,
-    POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime, restore_verified_state,
+    ABCI_STATE_TAG, CheckpointFormat, DecoderDiagnostics, DecoderError, DecoderInput,
+    DecoderReturn, POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime,
+    restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -76,12 +77,32 @@ struct TestConfig {
 
 struct MockRuntime;
 
+impl DecoderDiagnostics for MockRuntime {
+    type Error = &'static str;
+    fn detail(error: &DecoderError) -> String {
+        assert_eq!(*error, DecoderError::Rmp([8, 11, 22, 33]));
+        "loader_err".into()
+    }
+    fn wrap(message: String) -> Self::Error {
+        assert_eq!(message, "rmp_from_slice: resolved/abci_state: loader_err");
+        "loader_err"
+    }
+    fn other_header(_: u64) -> [u64; 3] {
+        unreachable!()
+    }
+    fn drop_nested(_: &DecoderError) {
+        unreachable!()
+    }
+    fn release(_: u64, _: u64) {
+        unreachable!()
+    }
+}
+
 impl RestoreRuntime for MockRuntime {
     type Found = TrackedFound;
     type LoadContext = TrackedCtx;
     type State = TrackedState;
     type Decoded = u64;
-    type Error = &'static str;
 
     fn ensure_config_initialized() {
         TEST_CFG.with(|c| c.borrow().trace.push("config:init"));
@@ -152,12 +173,6 @@ impl RestoreRuntime for MockRuntime {
             }
             DecoderReturn::Rmp([0xf009, c.state_height, 22, 33])
         })
-    }
-
-    fn decode_error(path: &str, error: DecoderError) -> Self::Error {
-        assert_eq!(path, "resolved/abci_state");
-        assert_eq!(error, DecoderError::Rmp([8, 11, 22, 33]));
-        "loader_err"
     }
 
     fn take_decoded(handle: u64) -> Box<Self::Decoded> {
@@ -583,4 +598,40 @@ fn decoder_status_width_and_payload_forwarding() {
     );
     words[0] = 0xff09;
     assert_eq!(DecoderReturn::Rmp(words).into_payload(), Ok(0));
+}
+
+#[test]
+fn decoder_cleanup_survives_formatter_and_nested_drop_panics() {
+    thread_local! { static RELEASES: RefCell<Vec<(u64,u64)>> = const { RefCell::new(Vec::new()) }; }
+    struct Hooks;
+    impl DecoderDiagnostics for Hooks {
+        type Error = String;
+        fn detail(error: &DecoderError) -> String {
+            if *error != DecoderError::Other(1) {
+                panic!("format");
+            }
+            "detail".into()
+        }
+        fn wrap(message: String) -> String {
+            message
+        }
+        fn other_header(handle: u64) -> [u64; 3] {
+            [handle, 77, 9]
+        }
+        fn drop_nested(_: &DecoderError) {
+            panic!("nested");
+        }
+        fn release(handle: u64, size: u64) {
+            RELEASES.with_borrow_mut(|events| events.push((handle, size)));
+        }
+    }
+    for (error, reason, expected) in [
+        (DecoderError::Rmp([5, 13, 99, 0]), "format", vec![(99, 13)]),
+        (DecoderError::Other(0), "format", vec![(77, 9), (0, 40)]),
+        (DecoderError::Other(1), "nested", vec![(1, 40)]),
+    ] {
+        let panic = catch_unwind(|| error.convert::<Hooks>("cp")).unwrap_err();
+        assert_eq!(panic.downcast_ref::<&str>(), Some(&reason));
+        assert_eq!(RELEASES.take(), expected);
+    }
 }

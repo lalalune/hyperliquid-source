@@ -80,6 +80,54 @@ pub enum DecoderError {
     Other(u64),
 }
 
+/// External formatter, storage and destructor boundaries. All handles are
+/// offline identifiers. Never interpret fixture words as process addresses.
+pub trait DecoderDiagnostics {
+    type Error: Debug;
+    fn detail(error: &DecoderError) -> String;
+    fn wrap(message: String) -> Self::Error;
+    /// First three words of the fallback's 40-byte allocation.
+    fn other_header(handle: u64) -> [u64; 3];
+    /// Helper 0x4232440 receives the field at offset eight.
+    fn drop_nested(error: &DecoderError);
+    fn release(handle: u64, size: u64);
+}
+
+impl DecoderError {
+    /// Build the two-argument diagnostic before releasing its source.
+    /// The separate outer guard also runs if the nested destructor unwinds.
+    pub fn convert<D: DecoderDiagnostics>(self, path: &str) -> D::Error {
+        struct Cleanup<F: Fn()>(F);
+        impl<F: Fn()> Drop for Cleanup<F> {
+            fn drop(&mut self) {
+                (self.0)()
+            }
+        }
+        let _outer = Cleanup(|| {
+            if let Self::Other(handle) = self {
+                D::release(handle, 40);
+            }
+        });
+        let _inner = Cleanup(|| match self {
+            Self::Rmp([tag, size, ptr, _]) => match tag as u8 {
+                0 | 1 => D::drop_nested(&self),
+                5 | 6 if size != 0 => D::release(ptr, size),
+                _ => {}
+            },
+            Self::Other(handle) => match D::other_header(handle) {
+                [1, ..] => D::drop_nested(&self),
+                [0, ptr, size] if size != 0 => D::release(ptr, size),
+                _ => {}
+            },
+        });
+        let prefix = match self {
+            Self::Rmp(_) => "rmp_from_slice",
+            Self::Other(_) => "serde_json::from_str",
+        };
+        D::wrap(format!("{prefix}: {path}: {}", D::detail(&self)))
+    }
+}
+
 impl DecoderReturn {
     /// The Rmp result at rsp+0x68 has a byte discriminator. In contrast
     /// 0x422e636 tests the entire fallback return register against one.
@@ -135,12 +183,11 @@ impl CheckpointFormat {
 }
 
 /// Boundary hooks executed by [`restore_verified_state`].
-pub trait RestoreRuntime {
+pub trait RestoreRuntime: DecoderDiagnostics {
     type Found;
     type LoadContext;
     type Decoded;
     type State;
-    type Error: Debug;
 
     fn ensure_config_initialized();
     fn find_checkpoint(dir: &String, height: u64) -> Option<Self::Found>;
@@ -152,7 +199,6 @@ pub trait RestoreRuntime {
     fn load_bytes(path: &str, format: CheckpointFormat) -> Result<Vec<u8>, Self::Error>;
     /// Return the record for the selected decoder.
     fn decode_checkpoint(input: DecoderInput<'_>) -> DecoderReturn;
-    fn decode_error(path: &str, error: DecoderError) -> Self::Error;
     fn take_decoded(handle: u64) -> Box<Self::Decoded>;
     /// Materializer at 0x3c2e860. Its result has no second error discriminant.
     fn materialize(
@@ -182,7 +228,7 @@ fn load_state<R: RestoreRuntime>(
     let handle = format.decode_loaded(R::load_bytes(tag, format), |input| {
         R::decode_checkpoint(input)
             .into_payload()
-            .map_err(|error| R::decode_error(tag, error))
+            .map_err(|error| error.convert::<R>(tag))
     })?;
     let decoded = R::take_decoded(handle);
     let state = R::materialize(*decoded, found, ctx);
