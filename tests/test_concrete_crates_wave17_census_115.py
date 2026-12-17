@@ -97,6 +97,40 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                 with self.subTest(change=change):
                     self.assertTrue(occupied(**change))
 
+    def test_sibling_rebuild_of_own_body_is_not_a_claim(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        # RE-010-alt-action-serializers lists 0x24a57d0 without registering it:
+        # its rebuild has this census's unlinked body for the same FDE.
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            path = 'research/work-items/RE-010-alt-action-serializers/comparison.json'
+            peer = root / path
+            peer.parent.mkdir(parents=True)
+            wid = self.mod.WINDOW_PREFIX + '24a57d0'
+            start, end, linked, unlinked = 0x24a57d0, 0x24a5842, 'a' * 64, 'b' * 64
+            prior = dict(id=wid, start=start, end=end, target_body_sha256=linked,
+                         source={'body_sha256': unlinked})
+            row = dict(id=wid, target='node115', start=start, end=end, target_body_sha256=linked,
+                       source={'body_sha256': linked}, evidence=path, prior_candidate=prior)
+            registry = dict(schema_version=1, windows=[row], evidence_sha256={path: '0' * 64})
+            (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+
+            def occupied(target=self.mod.TARGET_SHA256, **change):
+                record = dict(dict(start=start, end=end, source_body_sha256=unlinked), **change)
+                peer.write_text(json.dumps(dict(target_sha256=target, records=[record])))
+                return self.mod.load_occupied_intervals()
+
+            self.assertFalse(occupied())
+            self.assertFalse(occupied(source_body_sha256=linked))
+            self.assertFalse(occupied(id=wid))
+            for change in [dict(target='0' * 64), dict(source_body_sha256='0' * 64),
+                           dict(source_body_sha256=None), dict(id='other'),
+                           dict(start=start - 1), dict(end=end + 1)]:
+                with self.subTest(change=change):
+                    self.assertTrue(occupied(**change))
+
     def test_negative_controls_rejected(self):
         w = next((x for x in self.doc['windows'] if x['locations']), self.doc['windows'][0])
         s, e = w['start'], w['end']
