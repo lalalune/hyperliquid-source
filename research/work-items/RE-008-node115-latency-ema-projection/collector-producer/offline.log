@@ -1,0 +1,218 @@
+RE-001 #3906 node #115 Linux x86-64
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e8de0745a464a95217321db90a09d904926a53298b534c263b9fce46782c0c7b  src/node115-base/Cargo.lock
+b3bd3cbfb25228ccb48aa03e1b9730851660fef973b3ad645f666b5f6f1093d9  src/node115-base/src/daily_liner.rs
+6a6cedf7a1a18b91346438e121a239b8b71a0023496f7434bcb4e597b6131cf2  src/node115-base/tests/collector_producer.rs
+fd57efebe76b63b0007be03088c26b89814669a4546a0b51eb40d436510e6a11  src/node115-latency-ema-projection/lib.rs
+ba8f31da2431d8da10581e79b0967e16bb851d570cacf26a14913012412d2559  src/node115-latency-ema-projection/line.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+{
+  "anchors": 97,
+  "assertion_literal": "assertion failed: self.denom > 0.",
+  "authenticated_instruction_rows": 391,
+  "byte_scans": {
+    "location_lea_candidates": [
+      "0x5a305c8",
+      "0x5a329c6"
+    ],
+    "rel32_candidates": {
+      "0x4d55b50": [
+        "0x5a71e00"
+      ],
+      "0x5a327a0": [
+        "0x5b80ee9",
+        "0x5b80fea"
+      ],
+      "0x5a71d90": [],
+      "0x5b80ea0": [
+        "0x4d55b90"
+      ]
+    }
+  },
+  "captured_binary_executed": false,
+  "direct_calls": 14,
+  "import_slot": {
+    "slot": "0x64dfb50",
+    "symbol": "memcmp"
+  },
+  "location": "base/src/ema_tracker.rs:58:13",
+  "negative_controls": [
+    "denominator offset +0x18 changed to +0x20",
+    "numerator offset +0x10 changed to +0x08",
+    "divsd changed to mulsd",
+    "assertion branch jbe changed to jb",
+    "key length 0x14 changed to 0x20",
+    "value stride 0x68 changed to 0x60",
+    "ring stride shift 7 changed to 6",
+    "normal-exponent bound 0x3ff changed to 0x7ff",
+    "row element size 0x20 changed to 0x28",
+    "large-container threshold 0x40 changed to 0x20",
+    "container offset +0x148 changed to +0x140",
+    "final instruction row dropped",
+    "panic slot relocated elsewhere",
+    "memcmp slot turned into a RELATIVE slot",
+    "location path pointer moved",
+    "assertion literal byte changed",
+    "extra rel32 caller of the row closure planted",
+    "owner argument offset changed",
+    "owner call slot changed",
+    "closed form that keeps +infinity",
+    "closed form that clears negative zero",
+    "closed form that clears positive subnormals"
+  ],
+  "owner_call": {
+    "arg0": "r12 (owner + 0x538)",
+    "arg1": "rsp + 0x1d0",
+    "site": "0x2e0a7f5",
+    "slot": "0x64e8718",
+    "target": "0x5a71d90"
+  },
+  "plt_calls": {
+    "0x4d55cad": "_Unwind_Resume",
+    "0x5b810c9": "_Unwind_Resume"
+  },
+  "relative_relocations": 7,
+  "rip_references": 9,
+  "sanitize_samples": 12314,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows": {
+    "collector": {
+      "bytes": 558,
+      "end": "0x5b810ce",
+      "instructions": 126,
+      "sha256": "f0a310a1839d5c816c6a82f1266d4901eb1daf28c9e4c2ad781ea90db594dcbc",
+      "start": "0x5b80ea0"
+    },
+    "entry": {
+      "bytes": 141,
+      "end": "0x5a71e1d",
+      "instructions": 35,
+      "sha256": "9cbb57aae7bc74ecb4e00225028d1b3b3c4ca2129974a47feea3b608c47e1121",
+      "start": "0x5a71d90"
+    },
+    "row-closure": {
+      "bytes": 568,
+      "end": "0x5a329d8",
+      "instructions": 145,
+      "sha256": "5ac7705ebb0b56235f4a8c6e917008ba38561e6bbc253cbfaceb912f1ddccf56",
+      "start": "0x5a327a0"
+    },
+    "sort-build": {
+      "bytes": 354,
+      "end": "0x4d55cb2",
+      "instructions": 85,
+      "sha256": "9cd4e38f4730af80b023a772d417621036f7a495433e2ad4c41ee7685cabecd9",
+      "start": "0x4d55b50"
+    }
+  }
+}
+collector-key-input identical
+collector-line identical
+row-closure	0x5a327a0	0x5a329d8	0x5a328d4	660f57c0	xorpd xmm0, xmm0
+row-closure	0x5a327a0	0x5a329d8	0x5a328d8	660f2ec8	ucomisd xmm1, xmm0
+row-closure	0x5a327a0	0x5a329d8	0x5a328dc	7502	jne 0x5a328e0
+row-closure	0x5a327a0	0x5a329d8	0x5a328de	7b13	jnp 0x5a328f3
+row-closure	0x5a327a0	0x5a329d8	0x5a328e0	660f2ec8	ucomisd xmm1, xmm0
+row-closure	0x5a327a0	0x5a329d8	0x5a328e4	0f86d5000000	jbe 0x5a329bf
+row-closure	0x5a327a0	0x5a329d8	0x5a328ea	f20f104310	movsd xmm0, qword ptr [rbx + 0x10]
+row-closure	0x5a327a0	0x5a329d8	0x5a328ef	f20f5ec1	divsd xmm0, xmm1
+row-closure	0x5a327a0	0x5a329d8	0x5a329b0	4883c428	add rsp, 0x28
+row-closure	0x5a327a0	0x5a329d8	0x5a329b4	5b	pop rbx
+row-closure	0x5a327a0	0x5a329d8	0x5a329b5	415c	pop r12
+row-closure	0x5a327a0	0x5a329d8	0x5a329b7	415d	pop r13
+row-closure	0x5a327a0	0x5a329d8	0x5a329b9	415e	pop r14
+row-closure	0x5a327a0	0x5a329d8	0x5a329bb	415f	pop r15
+row-closure	0x5a327a0	0x5a329d8	0x5a329bd	5d	pop rbp
+row-closure	0x5a327a0	0x5a329d8	0x5a329be	c3	ret
+row-closure	0x5a327a0	0x5a329d8	0x5a329bf	488d3dfe43a3fa	lea rdi, [rip - 0x55cbc02]
+row-closure	0x5a327a0	0x5a329d8	0x5a329c6	488d156bb29c00	lea rdx, [rip + 0x9cb26b]
+row-closure	0x5a327a0	0x5a329d8	0x5a329cd	be21000000	mov esi, 0x21
+row-closure	0x5a327a0	0x5a329d8	0x5a329d2	ff1558cdaa00	call qword ptr [rip + 0xaacd58]
+collector	0x5b80ea0	0x5b810ce	0x5b80ee0	4c89f7	mov rdi, r14
+collector	0x5b80ea0	0x5b810ce	0x5b80ee3	4c89e6	mov rsi, r12
+collector	0x5b80ea0	0x5b810ce	0x5b80ee6	4889c2	mov rdx, rax
+collector	0x5b80ea0	0x5b810ce	0x5b80ee9	e8b218ebff	call 0x5a327a0
+collector	0x5b80ea0	0x5b810ce	0x5b80eee	807c242000	cmp byte ptr [rsp + 0x20], 0
+collector	0x5b80ea0	0x5b810ce	0x5b80ef3	7529	jne 0x5b80f1e
+collector	0x5b80ea0	0x5b810ce	0x5b80ef5	4c89ff	mov rdi, r15
+collector	0x5b80ea0	0x5b810ce	0x5b80ef8	e833785bff	call 0x5138730
+collector	0x5b80ea0	0x5b810ce	0x5b80efd	4885c0	test rax, rax
+collector	0x5b80ea0	0x5b810ce	0x5b80f00	75de	jne 0x5b80ee0
+collector	0x5b80ea0	0x5b810ce	0x5b80f02	48c70300000000	mov qword ptr [rbx], 0
+collector	0x5b80ea0	0x5b810ce	0x5b80f09	48c7430808000000	mov qword ptr [rbx + 8], 8
+collector	0x5b80ea0	0x5b810ce	0x5b80f11	48c7431000000000	mov qword ptr [rbx + 0x10], 0
+collector	0x5b80ea0	0x5b810ce	0x5b80f19	e964010000	jmp 0x5b81082
+collector	0x5b80ea0	0x5b810ce	0x5b80f1e	0f10442428	movups xmm0, xmmword ptr [rsp + 0x28]
+collector	0x5b80ea0	0x5b810ce	0x5b80fe1	4c89ef	mov rdi, r13
+collector	0x5b80ea0	0x5b810ce	0x5b80fe4	4889ee	mov rsi, rbp
+collector	0x5b80ea0	0x5b810ce	0x5b80fe7	4889c2	mov rdx, rax
+collector	0x5b80ea0	0x5b810ce	0x5b80fea	e8b117ebff	call 0x5a327a0
+collector	0x5b80ea0	0x5b810ce	0x5b80fef	80bc24b000000000	cmp byte ptr [rsp + 0xb0], 0
+collector	0x5b80ea0	0x5b810ce	0x5b80ff7	74d7	je 0x5b80fd0
+collector	0x5b80ea0	0x5b810ce	0x5b80ff9	488d8424b8000000	lea rax, [rsp + 0xb8]
+sort-build	0x4d55b50	0x4d55cb2	0x4d55b90	e80bb3e200	call 0x5b80ea0
+sort-build	0x4d55b50	0x4d55cb2	0x4d55b95	4c8b742410	mov r14, qword ptr [rsp + 0x10]
+sort-build	0x4d55b50	0x4d55cb2	0x4d55b9a	488b742418	mov rsi, qword ptr [rsp + 0x18]
+sort-build	0x4d55b50	0x4d55cb2	0x4d55b9f	488d442407	lea rax, [rsp + 7]
+entry	0x5a71d90	0x5a71e1d	0x5a71e00	e84b3d2eff	call 0x4d55b50
+entry	0x5a71d90	0x5a71e1d	0x5a71e05	488d7c2408	lea rdi, [rsp + 8]
+entry	0x5a71d90	0x5a71e1d	0x5a71e0a	4889de	mov rsi, rbx
+entry	0x5a71d90	0x5a71e1d	0x5a71e0d	4c89f2	mov rdx, r14
+entry	0x5a71d90	0x5a71e1d	0x5a71e10	e89bc13cff	call 0x4e3dfb0
+entry	0x5a71d90	0x5a71e1d	0x5a71e15	4883c478	add rsp, 0x78
+entry	0x5a71d90	0x5a71e1d	0x5a71e19	5b	pop rbx
+entry	0x5a71d90	0x5a71e1d	0x5a71e1a	415e	pop r14
+entry	0x5a71d90	0x5a71e1d	0x5a71e1c	c3	ret
+0x4e3dfb0 55 push rbp
+0x4e3dfb1 4157 push r15
+0x4e3dfb3 4156 push r14
+0x4e3dfb5 4155 push r13
+0x4e3dfb7 4154 push r12
+0x4e3dfb9 53 push rbx
+0x4e3dfba 4881ecc8000000 sub rsp, 0xc8
+0x4e3dfc1 4989d7 mov r15, rdx
+0x4e3dfc4 4989f6 mov r14, rsi
+0x4e3dfc7 4889fb mov rbx, rdi
+0x4e3dfca ff15c0296a01 call qword ptr [rip + 0x16a29c0]
+0x4e3dfd0 410f1007 movups xmm0, xmmword ptr [r15]
+0x4e3dfd4 410f104f10 movups xmm1, xmmword ptr [r15 + 0x10]
+0x4e3dfd9 0f118c24a0000000 movups xmmword ptr [rsp + 0xa0], xmm1
+dev
+running 1 test
+test filter_before_clock_and_publish_only_complete_batches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+test clock_failure_boundaries ... ok
+test one_sample_through_projection_rotation_and_write ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+test one_reading_controls_the_file_and_frame ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 5 tests
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test attempts_publish_time_and_the_two_flags_control_extra_flush ... ok
+test generated_suffix_hashes_the_quoted_name ... ok
+test registrations_release_only_the_key_they_own ... ok
+test rotates_in_both_directions_and_removes_only_empty_daily_files ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release
+running 1 test
+test filter_before_clock_and_publish_only_complete_batches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+test clock_failure_boundaries ... ok
+test one_sample_through_projection_rotation_and_write ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+test one_reading_controls_the_file_and_frame ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 5 tests
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test attempts_publish_time_and_the_two_flags_control_extra_flush ... ok
+test generated_suffix_hashes_the_quoted_name ... ok
+test registrations_release_only_the_key_they_own ... ok
+test rotates_in_both_directions_and_removes_only_empty_daily_files ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
