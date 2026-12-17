@@ -6,6 +6,8 @@ use crate::{
     PreparedRow, ProjectionError,
 };
 
+pub mod asset;
+
 pub type InputRow = [u8; 56];
 pub type Image = [u8; 112];
 
@@ -734,6 +736,7 @@ enum NumericFailure {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AdmissionError {
+    DexIdentity,
     InvalidDecimals,
     Route(RouteError),
 }
