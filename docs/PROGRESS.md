@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,752,218 | 3,938 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,752,578 | 3,941 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 43,777 | 150 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,690,157/83,719,936 bytes (56.96392%). Raw-equal positions: 46,164,676/83,719,936 (55.14180%). Whole ELF reproduced: no.
+Compared .text: 47,690,517/83,719,936 bytes (56.96435%). Raw-equal positions: 46,164,979/83,719,936 (55.14216%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 104,149 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 104,152 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -12940,6 +12940,9 @@ Of 135,313 node #115 unwind-index entries, 104,149 start at the address of a com
 | [foundation L1Map<[u64-sized key, unsigned compare], [128-byte value: 80 plain bytes, String at +0x50, 24 plain bytes]>::entry, global (non-internalized) instance [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as u64 and repr(C) S128 with a user in another module; original node types unknown] (0x2db7800)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x2db7800..0x2db7dad` | first-party clean-room rebuild | 1,397/1,453 (96.15%) |
 | [foundation 10,000-byte bounded LimitedDisplay<&usize> Debug formatter: write!(LimitedWriter, "{:?}", self.0), append [...] when exhausted (0x41ca780)](../research/work-items/RE-015-node115-par-filter-map-warning/records.json) | `0x41ca780..0x41ca7f8` | first-party clean-room rebuild | 102/120 (85.00%) |
 | [foundation L1Map<[u8; 16], u64>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, original node types unknown] (0x3cd39b0)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x3cd39b0..0x3cd3dcf` | first-party clean-room rebuild | 1,025/1,055 (97.16%) |
+| [foundation 10,000-byte bounded LimitedDisplay<&bool> Debug formatter: write!(LimitedWriter, "{:?}", self.0), append [...] when exhausted (0x41ca300)](../research/work-items/RE-015-node115-limited-display-primitives/records.json) | `0x41ca300..0x41ca378` | first-party clean-room rebuild | 101/120 (84.17%) |
+| [foundation 10,000-byte bounded LimitedDisplay<&f64> Debug formatter: write!(LimitedWriter, "{:?}", self.0), append [...] when exhausted (0x41ca580)](../research/work-items/RE-015-node115-limited-display-primitives/records.json) | `0x41ca580..0x41ca5f8` | first-party clean-room rebuild | 101/120 (84.17%) |
+| [foundation 10,000-byte bounded LimitedDisplay<&u64> Debug formatter: write!(LimitedWriter, "{:?}", self.0), append [...] when exhausted (0x41ca700)](../research/work-items/RE-015-node115-limited-display-primitives/records.json) | `0x41ca700..0x41ca778` | first-party clean-room rebuild | 101/120 (84.17%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
