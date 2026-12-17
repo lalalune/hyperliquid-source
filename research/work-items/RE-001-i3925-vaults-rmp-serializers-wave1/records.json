@@ -1,0 +1,1365 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3925-vaults-rmp-serializers-wave1",
+  "issue": "#3925",
+  "component": "vaults",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=fees_rmp_w1",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 7,
+  "window_count": 11,
+  "total_bytes": 5810,
+  "raw_equal_bytes": 5204,
+  "raw_equal_pct": 89.57,
+  "total_relocations": 165,
+  "total_masked_bytes": 660,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "a6d12f6c017fc39986dc2ba045ea0d6e1bd45186ca97ec2fa1a4471cd883d2fa",
+  "records": [
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-293e850",
+      "label": "Vault::user_states::serialize_field CGU1 (0x293e850)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 43247696,
+      "end": 43247985,
+      "size": 289,
+      "family": "VaultUserStates",
+      "symbol": "ser_vault_user_states_289",
+      "target_body_sha256": "1a8df499f8164e112dc47861b797acf682b1d7f9ce00a968067b7b51561cdcf7",
+      "source_offset": 0,
+      "source_body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-44f6ac0",
+      "label": "Vault::user_states::serialize_field CGU2 (0x44f6ac0)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 72313536,
+      "end": 72313825,
+      "size": 289,
+      "family": "VaultUserStates",
+      "symbol": "ser_vault_user_states_289",
+      "target_body_sha256": "1aafe1226f3dd9a066c2e072b227368f75c5da385a2e7126f1d77f74140f0584",
+      "source_offset": 0,
+      "source_body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-4e0de30",
+      "label": "Vault::user_states::serialize_field CGU3 (0x4e0de30)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 81845808,
+      "end": 81846097,
+      "size": 289,
+      "family": "VaultUserStates",
+      "symbol": "ser_vault_user_states_289",
+      "target_body_sha256": "19a08cd1d6e7f9dae5bf5d1924689e8800597f4abe71fc96e233b0089f632c1d",
+      "source_offset": 0,
+      "source_body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e0301df067912fcf7dec6a172ea22f2bc3189a4706290b4bbc17db584d2e9b00"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 279,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-27690d0",
+      "label": "ChildVaults::serialize CGU1 (0x27690d0)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 41324752,
+      "end": 41325178,
+      "size": 426,
+      "family": "ChildVaults",
+      "symbol": "ser_child_vaults_426",
+      "target_body_sha256": "ce8c823e093ad5741443effbf8dff484c8ac74ef7d052cc7afd0b3ad2fe483e6",
+      "source_offset": 289,
+      "source_body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 426,
+        "body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 62,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 382,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-46d80d0",
+      "label": "ChildVaults::serialize CGU2 (0x46d80d0)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 74285264,
+      "end": 74285690,
+      "size": 426,
+      "family": "ChildVaults",
+      "symbol": "ser_child_vaults_426",
+      "target_body_sha256": "47f98550bd0b66231f310d309338f7dbacb8bf1572c416ef3015726fad2d8237",
+      "source_offset": 289,
+      "source_body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 426,
+        "body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 62,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 382,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-53cde80",
+      "label": "ChildVaults::serialize CGU3 (0x53cde80)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 87875200,
+      "end": 87875626,
+      "size": 426,
+      "family": "ChildVaults",
+      "symbol": "ser_child_vaults_426",
+      "target_body_sha256": "e0daed1f8d651d7058d9c3ae594816f0fcd41c81dfd506266f163d189c2835f1",
+      "source_offset": 289,
+      "source_body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 426,
+        "body_sha256": "fffd7328b4c1daa70a3e5940a0e147537a19e9395cb33d52bb68d3c6e7170b8b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 62,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 388,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-28baef0",
+      "label": "VaultUserState::serialize CGU1 (0x28baef0)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 42708720,
+      "end": 42709363,
+      "size": 643,
+      "family": "VaultUserState",
+      "symbol": "ser_vault_user_state_643",
+      "target_body_sha256": "2ddac0d6657855d999e46f5757416225115ae3364bd2d0bfe038dc56408a6b85",
+      "source_offset": 715,
+      "source_body_sha256": "0be29f634a038fc6e4561c5631121d434c9a78ae974217c3b832451d7c9817a0",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 715,
+        "length": 643,
+        "body_sha256": "0be29f634a038fc6e4561c5631121d434c9a78ae974217c3b832451d7c9817a0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 464,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 518,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 554,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 23,
+      "masked_bytes": 92,
+      "raw_equal_bytes": 551,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-44a7470",
+      "label": "VaultUserState::serialize CGU2 (0x44a7470)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 71988336,
+      "end": 71989043,
+      "size": 707,
+      "family": "VaultUserState",
+      "symbol": "ser_vault_user_state_707",
+      "target_body_sha256": "600e73ee90c2d779187d017ef368906188178bf8ee6b7cd401928cb02e8847ee",
+      "source_offset": 1358,
+      "source_body_sha256": "38bf8a7a390feebd65ebedca7652e401e9df030624ff57d12140a06335438096",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 1358,
+        "length": 707,
+        "body_sha256": "38bf8a7a390feebd65ebedca7652e401e9df030624ff57d12140a06335438096"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 21,
+      "masked_bytes": 84,
+      "raw_equal_bytes": 623,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-4d7f3b0",
+      "label": "VaultUserState::serialize CGU3 (0x4d7f3b0)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 81261488,
+      "end": 81262167,
+      "size": 679,
+      "family": "VaultUserState",
+      "symbol": "ser_vault_user_state_679",
+      "target_body_sha256": "bae9d0a62bb7639463e3f9ae110810cbd2056691786829636e8dc5b1a0e76965",
+      "source_offset": 2065,
+      "source_body_sha256": "946d0f001018e86c7508f90c00aa491f464d8a2733012e07c8623b03c63a0998",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 2065,
+        "length": 679,
+        "body_sha256": "946d0f001018e86c7508f90c00aa491f464d8a2733012e07c8623b03c63a0998"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 21,
+      "masked_bytes": 84,
+      "raw_equal_bytes": 610,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-28b9e30",
+      "label": "Vault::serialize CGU1 (0x28b9e30)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 42704432,
+      "end": 42705240,
+      "size": 808,
+      "family": "Vault",
+      "symbol": "ser_vault_808",
+      "target_body_sha256": "26e7e9eaa986446b84b5103c7ed47290448bc8e93fd8448822cf23ba724f5690",
+      "source_offset": 2744,
+      "source_body_sha256": "6a3d8998473f16c63f31f138a93a65758d563897351116fbefca5bca8db16d24",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 2744,
+        "length": 808,
+        "body_sha256": "6a3d8998473f16c63f31f138a93a65758d563897351116fbefca5bca8db16d24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 472,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 591,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 607,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 631,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 656,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 672,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 697,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 29,
+      "masked_bytes": 116,
+      "raw_equal_bytes": 701,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-4d7ee30",
+      "label": "Vault::serialize CGU3 (0x4d7ee30)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 81260080,
+      "end": 81260908,
+      "size": 828,
+      "family": "Vault",
+      "symbol": "ser_vault_828",
+      "target_body_sha256": "0a1ced585b574b2167b36c392a0621e75b4b18f8f90288dc8adb6457e1351e07",
+      "source_offset": 3552,
+      "source_body_sha256": "6c278002f5ee72cfa35ec6ebc6dca01c6d2ed70dee66de20e9931a916c9696b6",
+      "source": {
+        "path": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 3552,
+        "length": 828,
+        "body_sha256": "6c278002f5ee72cfa35ec6ebc6dca01c6d2ed70dee66de20e9931a916c9696b6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 559,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 611,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 651,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 676,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 692,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 29,
+      "masked_bytes": 116,
+      "raw_equal_bytes": 734,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}
