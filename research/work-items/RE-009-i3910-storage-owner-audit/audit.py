@@ -15,12 +15,15 @@ Rules, in the order they are tried (every input is recomputed from the ELF):
                that body is called from a function citing l1/src/abci/abci_hash.rs
   base-type    a function equal, outside rel32 and rip-relative fields, to one
                in the base segment; README.md compares callees and data
+  wire-type    the window is a field identifier visitor of an alt_evm_decode
+               *Wire type, and every reference to it comes from registered
+               windows of one other component whose labels name the same type
   none         no rule applies; the registered component is left as it is
 
 Usage: audit.py --write | --check   (--check also requires the registry to
 agree with every decided owner)
 """
-import argparse, collections, csv, importlib.util, io, json, multiprocessing, sys
+import argparse, collections, csv, importlib.util, io, json, multiprocessing, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,6 +38,8 @@ LOW, HIGH = 0x14c2a40, 0x15ed290
 ABCI_HASH = "l1/src/abci/abci_hash.rs"
 BASE_TYPES = dict([(0x57c41a0, 0x1500470), (0x57d19b0, 0x1500a40), (0x5616b50, 0x15a0290),
                    (0x422f740, 0x15058c0), (0x1740910, 0x15058c0), (0x4773fc0, 0x15058c0)])
+WIRE = re.compile(r"^(\w+Wire) field identifier visit_(?:bytes|str) ")
+REGISTRY = dict()
 FIELDS = ["start", "end", "size", "state", "owner", "rule", "basis"]
 
 
@@ -117,7 +122,30 @@ def decide(graph, start, components):
         via = [c for c in sorted(graph.callers[callers[0]]) if ABCI_HASH in graph.files.get(c, [])]
         if via:
             return "abci", "abci-hash", hex(callers[0]) + " called from " + hex(via[0]) + " " + ABCI_HASH
+    wire = wire_type(graph, start)
+    if wire:
+        return wire
     return "", "none", "callers " + " ".join(hex(c) for c in callers[:4])
+
+
+def wire_type(graph, start):
+    label = REGISTRY.get(start, dict()).get("label", "")
+    twin = re.match(r"^masked twin of FDE (0x[0-9a-f]+) ", label)
+    if twin:
+        if graph.masked(start) != graph.masked(int(twin[1], 16)):
+            raise ValueError(hex(start) + " differs from its masked twin")
+        label = REGISTRY.get(int(twin[1], 16), dict()).get("label", "")
+    name = WIRE.match(label)
+    refs = sorted(set(graph.callers[start]) | set(graph.takers[start]))
+    if not name or not refs:
+        return None
+    users = [REGISTRY.get(r) for r in refs]
+    if any(u is None or u.get("dependency") or name[1] not in u["label"] for u in users):
+        return None
+    owners = set(u["component"] for u in users)
+    if len(owners) != 1 or owners == set(["storage"]):
+        return None
+    return owners.pop(), "wire-type", name[1] + " from " + " ".join(hex(r) for r in refs[:4])
 
 
 def build():
@@ -125,6 +153,7 @@ def build():
     cited = check_segment(graph)
     components = json.loads((ROOT / "research/components.json").read_text())["components"]
     registry = dict((w["start"], w) for w in own.load_registry(ROOT)["windows"] if w["target"] == "node115")
+    REGISTRY.update(registry)
     pinned = [int(x, 16) for x in (HERE / "registered.txt").read_text().split()]
     with (HERE / "allocated.tsv").open() as handle:
         allocated = [int(r["start"], 16) for r in csv.DictReader(handle, delimiter="\t")]

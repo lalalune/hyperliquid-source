@@ -26,21 +26,21 @@ start	end	size	state	owner	rule	basis
 0x1698c00	0x1698d08	264	registered		none	callers 0x1692ca0
 0x1740910	0x17409c9	185	registered	foundation	base-type	same function as 0x15058c0 in the base segment
 0x1802650	0x18027a5	341	registered		none	callers 0x1c49f40
-0x1803310	0x18034ab	411	registered		none	callers 0x19db850
-0x18034b0	0x18035af	255	registered		none	callers 0x1b356f0
-0x18035b0	0x18037b9	521	registered		none	callers 0x1939560
-0x180c7c0	0x180c859	153	registered		none	callers 0x1a2de80
+0x1803310	0x18034ab	411	registered	evm	wire-type	TxLegacyWire from 0x19db850
+0x18034b0	0x18035af	255	registered	evm	wire-type	BlockBodyWire from 0x1b356f0
+0x18035b0	0x18037b9	521	registered	evm	wire-type	TxEip2930Wire from 0x1939560
+0x180c7c0	0x180c859	153	registered	evm	wire-type	TransactionSignedWire from 0x1a2de80
 0x1843ad0	0x1843d78	680	registered		none	callers 0x1968f20
 0x1c539b0	0x1c53d68	952	registered		none	callers 0x1c54f60 0x1c56c70 0x1c5b250 0x1cad900
 0x1c53d70	0x1c54128	952	registered		none	callers 0x1c550f0 0x1c56eb0 0x1c5b3e0 0x1ca6180
-0x22dc460	0x22dc55a	250	registered		none	callers 0x19db850
-0x22dc660	0x22dc97e	798	registered		none	callers 0x1b80670
-0x22dc980	0x22dcae6	358	registered		none	callers 0x1b80670
-0x22dcd90	0x22dceb4	292	registered		none	callers 0x1939560
-0x22dcec0	0x22dd348	1160	registered		none	callers 0x1b11530
-0x22dd520	0x22dd6ed	461	registered		none	callers 0x1b11530
-0x22dd6f0	0x22ddabe	974	registered		none	callers 0x1bf4160
-0x22ddac0	0x22ddc6b	427	registered		none	callers 0x1bf4160
+0x22dc460	0x22dc55a	250	registered	evm	wire-type	TxLegacyWire from 0x19db850
+0x22dc660	0x22dc97e	798	registered	evm	wire-type	TxEip1559Wire from 0x1b80670
+0x22dc980	0x22dcae6	358	registered	evm	wire-type	TxEip1559Wire from 0x1b80670
+0x22dcd90	0x22dceb4	292	registered	evm	wire-type	TxEip2930Wire from 0x1939560
+0x22dcec0	0x22dd348	1160	registered	evm	wire-type	TxEip4844Wire from 0x1b11530
+0x22dd520	0x22dd6ed	461	registered	evm	wire-type	TxEip4844Wire from 0x1b11530
+0x22dd6f0	0x22ddabe	974	registered	evm	wire-type	TxEip7702Wire from 0x1bf4160
+0x22ddac0	0x22ddc6b	427	registered	evm	wire-type	TxEip7702Wire from 0x1bf4160
 0x22f9a90	0x22f9b4b	187	registered		none	callers 0x22b6490 0x22b7d50 0x2300fc0 0x23039b0
 0x22fa360	0x22fa41b	187	registered		none	callers 0x22b6cd0 0x22b7510 0x2301140 0x2303d40
 0x230af10	0x230b039	297	registered		none	callers 0x1c539b0 0x1c53d70 0x1c546d0 0x1c54880
@@ -96,11 +96,11 @@ start	end	size	state	owner	rule	basis
 0x422f320	0x422f662	834	registered		none	callers 0x44681e0
 0x422f670	0x422f735	197	registered		none	callers 0x422ed40 0x422f030 0x422f320
 0x422f740	0x422f7f9	185	registered	foundation	base-type	same function as 0x15058c0 in the base segment
-0x4440c80	0x4440d7a	250	registered		none	callers 0x30aad80
-0x4441640	0x444195e	798	registered		none	callers 0x30c2690
-0x4441c40	0x4441d64	292	registered		none	callers 0x30b3750
-0x4441ea0	0x4442328	1160	registered		none	callers 0x336b5d0
-0x44426d0	0x4442a9e	974	registered		none	callers 0x30acbc0
+0x4440c80	0x4440d7a	250	registered	evm	wire-type	TxLegacyWire from 0x30aad80
+0x4441640	0x444195e	798	registered	evm	wire-type	TxEip1559Wire from 0x30c2690
+0x4441c40	0x4441d64	292	registered	evm	wire-type	TxEip2930Wire from 0x30b3750
+0x4441ea0	0x4442328	1160	registered	evm	wire-type	TxEip4844Wire from 0x336b5d0
+0x44426d0	0x4442a9e	974	registered	evm	wire-type	TxEip7702Wire from 0x30acbc0
 0x44681e0	0x4468b62	2434	registered	storage	location	base/src/fu.rs db/src/db_home.rs
 0x4468c20	0x4468e26	518	registered		none	callers 0x3c12800
 0x44699c0	0x4469bd8	536	registered	storage	location	db/src/db_home.rs
@@ -133,11 +133,11 @@ start	end	size	state	owner	rule	basis
 0x5a2edc0	0x5a2edfd	61	registered		none	callers 
 0x5a2ee00	0x5a2ee3d	61	registered		none	callers 
 0x5aa7780	0x5aa77ac	44	registered		none	callers 
-0x5ae1eb0	0x5ae1faa	250	registered		none	callers 0x4c14dd0
-0x5ae20c0	0x5ae23de	798	registered		none	callers 0x49614a0
-0x5ae2550	0x5ae2674	292	registered		none	callers 0x48b4770
-0x5ae2680	0x5ae2b08	1160	registered		none	callers 0x4af5c80
-0x5ae2ce0	0x5ae30ae	974	registered		none	callers 0x4905bb0
+0x5ae1eb0	0x5ae1faa	250	registered	evm	wire-type	TxLegacyWire from 0x4c14dd0
+0x5ae20c0	0x5ae23de	798	registered	evm	wire-type	TxEip1559Wire from 0x49614a0
+0x5ae2550	0x5ae2674	292	registered	evm	wire-type	TxEip2930Wire from 0x48b4770
+0x5ae2680	0x5ae2b08	1160	registered	evm	wire-type	TxEip4844Wire from 0x4af5c80
+0x5ae2ce0	0x5ae30ae	974	registered	evm	wire-type	TxEip7702Wire from 0x4905bb0
 0x5b093f0	0x5b09409	25	registered		none	callers 
 0x5b0a170	0x5b0a22b	187	registered		none	callers 0x4f2fc90 0x5b11f30
 0x5b0a510	0x5b0a5a9	153	registered		none	callers 0x5b57a00

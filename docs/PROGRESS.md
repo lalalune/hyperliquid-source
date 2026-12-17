@@ -10,7 +10,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,636,169 | 5,971 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 65,886 | 187 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 78,535 | 122 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,527 | 100 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 98,816 | 210 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 226,317 | 632 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 275,432 | 647 |
@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 235,116 | 311 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 171,408 | 247 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 203,287 | 331 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 681,222 | 411 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 694,230 | 433 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 774,832 | 620 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 608,415 | 577 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 469,361 | 466 |
