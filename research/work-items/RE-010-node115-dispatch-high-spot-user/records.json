@@ -1,0 +1,223 @@
+{
+  "component": "action-dispatch",
+  "issue": 3924,
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "rustc": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Clink-arg=-Wl,--emit-relocs",
+    "-Clink-arg=-Wl,--no-relax",
+    "send.rs",
+    "-o",
+    "trial"
+  ],
+  "identical_builds": 2,
+  "copies": [
+    {
+      "copy": "timed",
+      "start": 94216272,
+      "end": 94216929,
+      "callers": [
+        90154522,
+        89391632
+      ],
+      "target_sha256": "d3507e9af5a800d2f564e1c732e96eff13849be0b43b5c3460e8ad26b75ffc57",
+      "source_body_sha256": "533421f1328135c44ed7269a50da33174cd13e2da8bf57d4f621e0ab084658dd",
+      "linked": {
+        "body": "554157415641554154534883ec684989cf4989d64989f44889fb8b4210894424400f10020f2944243031c0483b81180a00000f81c50000004c896424104c8974241848891c244c897c2408498b8f200a00004885c90f84dc000000488b4424084c8ba0280a00004c8d6c2430488b1d0d130300488db1f007000048894c24280fb781ce08000048894424208d0485000000004c8d3c8049c7c6ffffffff0f1f004d85ff743b488d6e14ba140000004c89efffd348984885c00f98c10f9fc028c849ffc64983c7ec4889ee3c0174d20fb6c085c07510eb51660f1f8400000000004c8b7424204983ec01488b4c242872474a8b8cf1d0080000e976ffffff498dbf180a0000488d742430e8920100004885c074194180bfac42000000743766c743100801e953010000488b1c2466c743101c00e944010000488b1c244c8b7424184c8b7c24084c8b6424104180bfac4200000075c948891c24410fb6042488442408418b4610894424604c89742418410f10060f29442450498d87480600004889442410498b87480600004885c00f84aa0000004d8ba7500600004c8d7c2450488b1dda110300488d700848894424280fb780e600000048894424208d048500000000488d2c8049c7c6ffffffff0f1f004885ed74324c8d6e14ba140000004c89ffffd348984885c00f98c10f9fc028c849ffc64883c5ec4c89ee3c0174d20fb6c085c07507eb1a4c8b7424204983ec01488b44242872264a8b84f0e8000000eb8566b84701807c2408007547488d742450488b7c2410e895000000eb2e66b84801807c240800742b488b4c24188b4110894424400f10010f29442430488d742430488b7c2410e865fdffff488b1c24b00eeb0a488b1c2466894310b00f88034889d84883c4685b415c415d415e415f5dc3",
+        "va": 131184,
+        "elf_sha256": "e75d811e54df206b21679be1d35e9a0bc49610615bc23393681de1e378ab5e84",
+        "fields": [
+          {
+            "offset": 111,
+            "kind": 9,
+            "width": 4,
+            "addend": -4,
+            "symbol_value": 0,
+            "symbol": "memcmp",
+            "role": "memcmp",
+            "rebuilt": 332784,
+            "destination": 105773904
+          },
+          {
+            "offset": 266,
+            "kind": 4,
+            "width": 4,
+            "addend": 62428,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send6lookup",
+            "rebuilt": 131856,
+            "destination": 92246000
+          },
+          {
+            "offset": 418,
+            "kind": 9,
+            "width": 4,
+            "addend": -4,
+            "symbol_value": 0,
+            "symbol": "memcmp",
+            "role": "memcmp",
+            "rebuilt": 332784,
+            "destination": 105773904
+          },
+          {
+            "offset": 567,
+            "kind": 4,
+            "width": 4,
+            "addend": 62476,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send6remove",
+            "rebuilt": 131904,
+            "destination": 85816832
+          },
+          {
+            "offset": 615,
+            "kind": 4,
+            "width": 4,
+            "addend": 61708,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send3add",
+            "rebuilt": 131136,
+            "destination": 85799424
+          }
+        ]
+      },
+      "differing_offsets": [
+        111,
+        112,
+        113,
+        267,
+        268,
+        269,
+        418,
+        419,
+        420,
+        567,
+        568,
+        569,
+        570,
+        615,
+        616,
+        617
+      ],
+      "raw_equal": 641,
+      "non_relocation_equal": 637,
+      "controls": {
+        "rejected_bit_flips": 657,
+        "rejected_insert_destination": "0x51d7600"
+      }
+    },
+    {
+      "copy": "recording",
+      "start": 94215600,
+      "end": 94216257,
+      "callers": [
+        90158826,
+        89139408
+      ],
+      "target_sha256": "ed82a5bd85d3949c3d72290bf03d2dfd58aee35b532c4f4a7e75453029aa42eb",
+      "source_body_sha256": "9f84946e920f8428dd58b1fa0bca9d776b745782d0450193d2335c920fbcee2b",
+      "linked": {
+        "body": "554157415641554154534883ec684989cf4989d64989f44889fb8b4210894424400f10020f2944243031c0483b81881500000f81c50000004c896424104c8974241848891c244c897c2408498b8f901500004885c90f84dc000000488b4424084c8ba0981500004c8d6c2430488b1d0d130300488db1f007000048894c24280fb781ce08000048894424208d0485000000004c8d3c8049c7c6ffffffff0f1f004d85ff743b488d6e14ba140000004c89efffd348984885c00f98c10f9fc028c849ffc64983c7ec4889ee3c0174d20fb6c085c07510eb51660f1f8400000000004c8b7424204983ec01488b4c242872474a8b8cf1d0080000e976ffffff498dbf88150000488d742430e8920100004885c074194180bf1c4e000000743766c743100801e953010000488b1c2466c743101c00e944010000488b1c244c8b7424184c8b7c24084c8b6424104180bf1c4e00000075c948891c24410fb6042488442408418b4610894424604c89742418410f10060f29442450498d87480600004889442410498b87480600004885c00f84aa0000004d8ba7500600004c8d7c2450488b1dda110300488d700848894424280fb780e600000048894424208d048500000000488d2c8049c7c6ffffffff0f1f004885ed74324c8d6e14ba140000004c89ffffd348984885c00f98c10f9fc028c849ffc64883c5ec4c89ee3c0174d20fb6c085c07507eb1a4c8b7424204983ec01488b44242872264a8b84f0e8000000eb8566b84701807c2408007547488d742450488b7c2410e895000000eb2e66b84801807c240800742b488b4c24188b4110894424400f10010f29442430488d742430488b7c2410e865fdffff488b1c24b00eeb0a488b1c2466894310b00f88034889d84883c4685b415c415d415e415f5dc3",
+        "va": 131184,
+        "elf_sha256": "6426e413bd5ca2e7055934ed7d44e5aad64b4b77774099facf93d64eb30c8991",
+        "fields": [
+          {
+            "offset": 111,
+            "kind": 9,
+            "width": 4,
+            "addend": -4,
+            "symbol_value": 0,
+            "symbol": "memcmp",
+            "role": "memcmp",
+            "rebuilt": 332784,
+            "destination": 105773904
+          },
+          {
+            "offset": 266,
+            "kind": 4,
+            "width": 4,
+            "addend": 62428,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send6lookup",
+            "rebuilt": 131856,
+            "destination": 92246000
+          },
+          {
+            "offset": 418,
+            "kind": 9,
+            "width": 4,
+            "addend": -4,
+            "symbol_value": 0,
+            "symbol": "memcmp",
+            "role": "memcmp",
+            "rebuilt": 332784,
+            "destination": 105773904
+          },
+          {
+            "offset": 567,
+            "kind": 4,
+            "width": 4,
+            "addend": 62476,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send6remove",
+            "rebuilt": 131904,
+            "destination": 85816832
+          },
+          {
+            "offset": 615,
+            "kind": 4,
+            "width": 4,
+            "addend": 61708,
+            "symbol_value": 69424,
+            "symbol": "",
+            "role": "4send3add",
+            "rebuilt": 131136,
+            "destination": 85799424
+          }
+        ]
+      },
+      "differing_offsets": [
+        111,
+        112,
+        113,
+        266,
+        267,
+        268,
+        269,
+        418,
+        419,
+        420,
+        567,
+        568,
+        569,
+        570,
+        615,
+        616,
+        617
+      ],
+      "raw_equal": 640,
+      "non_relocation_equal": 637,
+      "controls": {
+        "rejected_bit_flips": 657,
+        "rejected_insert_destination": "0x51d7600"
+      }
+    }
+  ],
+  "inverted_mode_body": "554157415641554154534883ec684989cf4989d64989f44889fb8b4210894424400f10020f2944243031c0483b81180a00000f81c50000004c896424104c8974241848891c244c897c2408498b8f200a00004885c90f84e0000000488b4424084c8ba0280a00004c8d6c2430488b1d1d130300488db1f007000048894c24280fb781ce08000048894424208d0485000000004c8d3c8049c7c6ffffffff0f1f004d85ff743b488d6e14ba140000004c89efffd348984885c00f98c10f9fc028c849ffc64983c7ec4889ee3c0174d20fb6c085c07455eb0e660f1f8400000000004c8b7424204983ec01488b4c2428724b4a8b8cf1d0080000e976ffffff498dbf180a0000488d742430e8a20100004885c0741b4180bfac42000000743b66c743100801b00fe966010000488b1c2466c743101c00b00fe955010000488b1c244c8b7424184c8b7c24084c8b6424104180bfac4200000075c548891c24410fb6042488442408418b4610894424604c89742418410f10060f29442450498d87480600004889442410498b87480600004885c00f84b90000004d8ba7500600004c8d7c2450488b1de6110300488d700848894424280fb780e600000048894424208d048500000000488d2c8049c7c6ffffffff6666666666662e0f1f8400000000004885ed74324c8d6e14ba140000004c89ffffd348984885c00f98c10f9fc028c849ffc64883c5ec4c89ee3c0174d20fb6c085c0741feb054c8b7424204983ec01488b44242872294a8b84f0e8000000e976ffffff66b84701807c240800741c488d742450488b7c2410e892000000eb3a66b84801807c240800740c488b1c2466894310b00feb29488b4c24188b4110894424400f10010f29442430488d742430488b7c2410e846fdffff488b1c24b00e88034889d84883c4685b415c415d415e415f5dc3",
+  "inputs": {
+    "send.rs": "0f3e2a620cacec7d9b15ce56a3931e38756becdff09289a52fe15a089cbcc149",
+    "verify.py": "fe25032d30ccc1c06f28a79b9077156bb5e2d55d30ff0cb2b269802ce04c3ff8"
+  }
+}

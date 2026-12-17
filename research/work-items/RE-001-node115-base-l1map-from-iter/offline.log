@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-001-node115-base-l1map-from-iter/verify.py
+rebuilt twice with identical bodies: 19 distinct functions
+packet: RE-001-node115-base-l1map-from-iter
+functions: 29
+bytes: 17942
+relocation_fields: 257
+compared_bytes: 16914
+fields_reaching_a_function: 199
+destinations_inside_packet: 2
+rebuilt_callee_equals_destination: 57
+rebuilt_callee_differs: 75
+rejected_byte_flips: 16914
+rejected_shifts: 29
+PASS
+$ python3 research/work-items/RE-001-node115-base-l1map-from-iter/verify.py --static
+packet: RE-001-node115-base-l1map-from-iter
+functions: 29
+bytes: 17942
+relocation_fields: 257
+compared_bytes: 16914
+fields_reaching_a_function: 199
+destinations_inside_packet: 2
+rebuilt_callee_equals_destination: 57
+rebuilt_callee_differs: 75
+rejected_byte_flips: 16914
+rejected_shifts: 29
+PASS

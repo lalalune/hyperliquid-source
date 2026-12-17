@@ -1,0 +1,169 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02b-event-writers",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "285f3a69f9e027eea05fd565c8a81b6a9732c4b7a8b9ed0ffa41833ac631eac1",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02b-51fb310",
+   "label": "log a ledger event with a user list, when the event log is open (0x51fb310)",
+   "component": "assets",
+   "target": "node115",
+   "start": 85963536,
+   "end": 85963930,
+   "target_body_sha256": "55890cf46e89434539c10139e059d23d2d21ecf651853a49b956de1f0e80baf7",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02b-event-writers/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "f2af915e1181b1397a8db9b45d593a03833c426aa4d5dba3a1bd9c95d62b0ba6"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02b-event-writers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02b-event-writers/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02b-51fc8f0",
+   "label": "pass begin-block rows to an optional consumer, then log them (0x51fc8f0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 85969136,
+   "end": 85969575,
+   "target_body_sha256": "32b0b65f53276cee8fb0e088014a880ab1087f26bee0315d004538bb8f40cdb4",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02b-event-writers/bodies.bin",
+    "encoding": "binary",
+    "offset": 394,
+    "body_sha256": "da098190606e0e6deec744c4b79b83b5a5b1278b330d35409ff460bd9bc3b126"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02b-event-writers/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02b-event-writers/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 83,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 125,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 133,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr57drop_in_place$LT$hl_i3908_p02b_l1..events..LedgerBody$GT$17had0c5f8d531d6d09E"
+   },
+   {
+    "offset": 160,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E"
+   },
+   {
+    "offset": 230,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 351,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02b_l16events4Sink4send17hbe90ec8a7bd74074E"
+   },
+   {
+    "offset": 382,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr90drop_in_place$LT$hl_i3908_p02b_l1..events..ledger_51fb310..$u7b$$u7b$closure$u7d$$u7d$$GT$17hf649e3f837ec3310E"
+   },
+   {
+    "offset": 390,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  [
+   {
+    "offset": 100,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02b_l16events6Market6update17h5152d2a63668eed9E"
+   },
+   {
+    "offset": 168,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 196,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E"
+   },
+   {
+    "offset": 285,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc3vec16in_place_collect18from_iter_in_place17h36718dd1122fd8c5E"
+   },
+   {
+    "offset": 366,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN16hl_i3908_p02b_l16events4Sink4send17h3998827971a59486E"
+   },
+   {
+    "offset": 427,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 435,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ]
+}

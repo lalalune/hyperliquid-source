@@ -6,7 +6,7 @@ use std::num::NonZeroU64;
 use votes::SideMap;
 
 /// The two kinds of market a book can trade.
-pub trait Market { type Asset: serde::de::DeserializeOwned; type Sz: serde::de::DeserializeOwned + Default; type Px: serde::de::DeserializeOwned + Ord; }
+pub trait Market { type Asset: serde::de::DeserializeOwned + Copy; type Sz: serde::de::DeserializeOwned + Copy + Default; type Px: serde::de::DeserializeOwned + Copy + Ord; }
 pub struct PerpMarket;
 impl Market for PerpMarket { type Asset = Perp; type Sz = Sz; type Px = Px; }
 pub struct SpotMarket;

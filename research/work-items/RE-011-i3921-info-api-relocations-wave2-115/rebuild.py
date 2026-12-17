@@ -838,6 +838,13 @@ def place_window_zero_peeking(
     return bytes(placed), placed_records, remaining_relocs
 
 
+# Matched windows that replaced an unmatched foundation candidate at the same extent -> the recorded name.
+SUCCESSORS = {
+    "node115-info-api-i3921-drop-29ebd90": "node115-i3929-hse-29ebd90",
+    "node115-info-api-i3921-drop-29ec020": "node115-i3929-hse2-29ec020",
+}
+
+
 def discover_prior_entries(
     registry_path: str = "research/byte-windows.json",
     windows_override: list[dict] | None = None,
@@ -856,6 +863,8 @@ def discover_prior_entries(
         if w.get("component") == "foundation":
             s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
             foundation_by_id[str(w["id"])] = s
+        elif w["id"] in SUCCESSORS:
+            foundation_by_id[SUCCESSORS[w["id"]]] = int(w["start"])
 
     for w in windows:
         if w.get("component") != COMPONENT or w.get("dependency"):

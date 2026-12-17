@@ -4,6 +4,7 @@
 
 use crate::{
     admission::TIMED_ROUTER_MAX_CWITHDRAW_WORD as LIMIT,
+    schedule_cancel::Volumes,
     selection::{load, ActionView, Admission, DispatchError, HandlerContext, HandlerResult},
     set_referrer::Moment,
 };
@@ -80,8 +81,8 @@ impl SubAccounts {
     }
 
     /// Both 0x285c965 and 0x2c75f4f use only the first aggregate lane.
-    pub(crate) fn scaled_volume(&self, owner: Address, ctx: &HandlerContext) -> u64 {
-        let volume = |key| ctx.cancel_volumes.aggregate(key).scaled;
+    pub fn scaled_volume(&self, owner: Address, volumes: &Volumes) -> u64 {
+        let volume = |key| volumes.aggregate(key).scaled;
         self.children
             .get(&owner)
             .into_iter()
@@ -167,7 +168,7 @@ impl Admission<'_> {
             return Err(collision);
         }
 
-        let total = self.accounts.sub_accounts.scaled_volume(owner, ctx);
+        let total = self.accounts.sub_accounts.scaled_volume(owner, &ctx.cancel_volumes);
         if total < MIN_VOLUME_RAW {
             return Err(DispatchError::SubAccountVolume {
                 reported_bits: (total as f64 / VOLUME_DISPLAY_DIVISOR).to_bits(),

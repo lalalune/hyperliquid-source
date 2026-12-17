@@ -167,6 +167,12 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         prefix = self.mod.WINDOW_PREFIX
         bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)] + delta["windows"]
         bw["evidence_sha256"].update(delta["evidence_sha256"])
+        # A later packet may match an extent that this census left unmatched; its row then replaces the candidate.
+        owned = {w["start"] for w in byte_progress.load_registry(ROOT)["windows"] if not w["id"].startswith(prefix)}
+        superseded = [r for r in self.doc["records"] if r["start"] in owned]
+        self.assertFalse([r["id"] for r in superseded if r["relocation_qualified"]])
+        starts = {r["start"] for r in superseded}
+        bw["windows"] = [w for w in bw["windows"] if not (w["id"].startswith(prefix) and w["start"] in starts)]
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
             tmp_path = Path(tmp.name)
@@ -176,9 +182,9 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         finally:
             tmp_path.unlink(missing_ok=True)
         rows = [r for r in cov["windows"] if r["id"].startswith(prefix)]
-        self.assertEqual(len(rows), 1482)
+        self.assertEqual(len(rows), 1482 - len(superseded))
         self.assertEqual(sum(r["relocation_qualified"] for r in rows), 1014)
-        self.assertEqual(sum(r["bytes"] for r in rows), 370491)
+        self.assertEqual(sum(r["bytes"] for r in rows), 370491 - sum(r["bytes"] for r in superseded))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
+rows 264 anchors 304 failed 0
+dependency/inferred      13 functions    27563 bytes
+dependency/intrinsic      8 functions     9479 bytes
+evm/inferred             33 functions    50949 bytes
+evm/intrinsic           159 functions   540616 bytes
+open/unknown             24 functions    29165 bytes
+other/inferred            6 functions     8884 bytes
+other/intrinsic          21 functions    31720 bytes
+census: functions naming an evm type or source file 158 neither listed nor compared []
+registry: first-party evm windows 276 bytes 472208
+registry: rows already compared 0
+$ python3 -m unittest tests.test_evm_function_ownership_115 -v
+test_census_is_listed_or_compared (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_census_is_listed_or_compared) ... ok
+test_control_a_shared_callee_is_not_sole (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_control_a_shared_callee_is_not_sole) ... ok
+test_control_dropped_row_is_reported (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_control_dropped_row_is_reported) ... ok
+test_controls_wrong_anchor_extent_and_status (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_controls_wrong_anchor_extent_and_status) ... ok
+test_counts (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_counts) ... ok
+test_every_anchor_holds (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_every_anchor_holds) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 35.682s
+
+OK
