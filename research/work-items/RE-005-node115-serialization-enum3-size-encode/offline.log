@@ -1,0 +1,17 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-enum3-size-encode/rebuild.py --rebuild
+compiled _RINvXs_CscnbMJttvEB5_5enum3NtB5_1RNtNtCs4j20JkY2wRI_12bincode_fork3enc6Encode6encodeINtBy_11EncoderImplNtNtBy_5write10SizeWriterNtBA_13ConfigurationEEB5_ 192 B
+relocation {'offset': 90, 'type': 4, 'target_destination': '0x29360e0', 'registry_window': 'node115-w2-thinlto-29360e0'}
+relocation {'offset': 117, 'type': 4, 'target_destination': '0x29360e0', 'registry_window': 'node115-w2-thinlto-29360e0'}
+relocation {'offset': 182, 'type': 2, 'target_destination': '0x6440bd8'}
+relocation {'offset': 188, 'type': 9, 'target_destination': '0x64df520'}
+REBUILT 0x2e374e0..0x2e375a0 192 B, 176 raw-equal, 4 relocation fields, 0 non-relocation diffs
+REBUILD OK
+exit 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-enum3-size-encode/rebuild.py --check
+OK 0x2e374e0..0x2e375a0 192 B, 176 raw-equal, 4 relocation fields, 0 non-relocation diffs
+CHECK OK
+exit 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-enum3-size-encode/rebuild.py --negatives
+NEGATIVE default_mir_inlining: 184 B (target 192 B), 50/192 B equal at the same offset, equal outside relocations: False
+NEGATIVE two_variants: 169 B (target 192 B), 12/192 B equal at the same offset, equal outside relocations: False
+exit 0

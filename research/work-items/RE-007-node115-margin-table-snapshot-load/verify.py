@@ -459,14 +459,33 @@ def vector_problems(rec):
     return p
 
 
+PINNED = {'path': 'artifacts/node/115/hl-node', 'sha256': SHA256, 'size': SIZE}
+
+
+def claim_problems(image):
+    """problems_in() on a corrupted image with the target identity pinned, so
+    only a claim check can reject it (review finding 3 on 2502d0975)."""
+    r = json.loads(json.dumps(derive(image, False)))
+    r['target'] = dict(PINNED)
+    return problems_in(r)
+
+
 def controls(data, rec):
-    """In-memory corruptions that must be rejected."""
+    """In-memory corruptions that must be rejected, each by the problem it targets."""
     results = []
 
-    def expect(name, probs):
-        results.append((name, bool(probs)))
+    def expect(name, probs, *needles):
+        results.append((name, all(any(n in q for q in probs) for n in needles)))
 
-    # 1. One flipped byte per anchor claim group.
+    s = next(s for s in elf_index.sections(data) if s['name'] == '.text')
+
+    def patched(at, raw):
+        bad = bytearray(data)
+        o = s['offset'] + at - s['address']
+        bad[o:o + len(raw)] = raw
+        return bytes(bad)
+
+    # 1. One flipped byte per anchor claim group: the anchor at that VA must fail.
     seen = set()
     for a in rec['anchors']:
         if a['claim'] in seen:
@@ -474,43 +493,46 @@ def controls(data, rec):
         seen.add(a['claim'])
         va = int(a['va'], 16)
         bad = bytearray(data)
-        s = next(s for s in elf_index.sections(data) if s['name'] == '.text')
         bad[s['offset'] + va - s['address']] ^= 0x01
-        expect(f"flip {a['va']} ({a['claim']})", problems_in(derive(bytes(bad), False)))
+        expect(f"flip {a['va']} ({a['claim']})", claim_problems(bytes(bad)), f"anchor {a['va']}:")
     # 2. A direct call to the validator planted in the conversion body.
-    bad = bytearray(data)
-    s = next(s for s in elf_index.sections(data) if s['name'] == '.text')
     at = 0x3896e57
-    o = s['offset'] + at - s['address']
-    bad[o:o + 5] = b'\xe8' + struct.pack('<i', VALIDATOR - (at + 5))
-    expect('planted validator call in 0x3896d80', problems_in(derive(bytes(bad), False)))
+    expect('planted validator call in 0x3896d80',
+           claim_problems(patched(at, b'\xe8' + struct.pack('<i', VALIDATOR - (at + 5)))),
+           'validator reached other than through its one slot')
     # 3. A validator-slot call planted in the ID-map builder.
-    bad = bytearray(data)
     at = 0x2da0dfa
-    o = s['offset'] + at - s['address']
-    bad[o:o + 6] = b'\xff\x15' + struct.pack('<i', VALIDATOR_SLOT - (at + 6))
-    expect('planted validator-slot call in 0x2da0cd0', problems_in(derive(bytes(bad), False)))
-    # 4-6. Emulation with the dedup branch (je -> jne at 0x3d9a148) or the
-    # duplicate-ID branch (jne -> je at 0x2da0d22) inverted, or the resolver
-    # bound moved from 50 to 51 (cmp edx, 0x33 at 0x3c4315d).
-    for name, patch in (('dedup branch inverted', {0x3d9a148: 0x75}),
-                        ('duplicate-ID branch inverted', {0x2da0d22: 0x74}),
-                        ('resolver bound moved to 51', {0x3c4315f: 0x33})):
+    expect('planted validator-slot call in 0x2da0cd0',
+           claim_problems(patched(at, b'\xff\x15' + struct.pack('<i', VALIDATOR_SLOT - (at + 6)))),
+           'a loader FDE calls the validator')
+    # 4-6. Emulation of one part each, compared with that part of the record:
+    # the dedup branch (je -> jne at 0x3d9a148) in the conversion, the
+    # duplicate-ID branch (jne -> je at 0x2da0d22) in the ID-map builder, and
+    # the resolver bound moved from 50 to 51 (cmp edx, 0x33 at 0x3c4315d). A
+    # halt does not count: the part's own results must differ.
+    for name, part, patch in (('dedup branch inverted', 'convert', {0x3d9a148: 0x75}),
+                              ('duplicate-ID branch inverted', 'id_map', {0x2da0d22: 0x74}),
+                              ('resolver bound moved to 51', 'resolve', {0x3c4315f: 0x33})):
         try:
-            got = json.loads(json.dumps(emulate.run(patch)))
-        except emulate.x.Halt:
+            got = json.loads(json.dumps(emulate.run(patch, (part,))))[part]
+        except (emulate.x.Halt, emulate.x.Panicked) as exc:
             got = None
-        expect(name, got != rec['vectors'])
-    # 7. A changed vector row and a changed Rust block.
+            results.append((name, False))
+            print(f'control {name}: halted: {exc}', file=sys.stderr)
+            continue
+        results.append((name, len(got) == len(rec['vectors'][part]) and got != rec['vectors'][part]))
+    # 7. A changed vector row, a changed threshold and a changed loaded ID 50 row.
     alt = json.loads(json.dumps(rec))
     alt['vectors']['convert'][1]['tiers_out']['rows'][0][4] = 51
-    expect('vector row changed', rust_problems(alt))
+    expect('vector row changed', rust_problems(alt), 'Rust vector block differs')
     alt = json.loads(json.dumps(rec))
     alt['constants']['flat_max_tiers'] = '0x41'
-    expect('threshold changed', rust_problems(alt) or problems_in(alt))
+    expect('threshold changed', rust_problems(alt) + problems_in(alt),
+           'SNAPSHOT_FLAT_MAX not bound', 'constants ')
     alt = json.loads(json.dumps(rec))
     alt['vectors']['resolve'][0]['queries'][3]['rows'][0][4] = 50
-    expect('loaded ID 50 row changed', rust_problems(alt) and vector_problems(alt))
+    expect('loaded ID 50 row changed', rust_problems(alt) + vector_problems(alt),
+           'Rust vector block differs', 'loaded ID 50 result')
     return results
 
 

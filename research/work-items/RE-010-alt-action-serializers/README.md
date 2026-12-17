@@ -17,7 +17,9 @@ types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2
 | generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,684 | 637,451 |
 
 Raw equality is 999,036 of 1,094,818 bytes. Other packets already hold some of these
-functions. This packet registers the 1,505 that no other packet holds, 713,621 bytes.
+functions. This packet registers the 1,500 that no other packet holds, 711,971 bytes. It had
+also registered five copies of impl-serde's `serialize_uint` (1,650 bytes) as payload code;
+they belong to that dependency (see `hex.rs` below).
 
 ### Correction of the first record
 
@@ -61,8 +63,8 @@ These choices were tested by compiling both ways. Only the stated one gives the 
 - Payload fields have newtypes such as `Nonce(u64)` and `Asset(u32)`. With plain integers
   and strings, the value is loaded before the key is written.
 - Flags that are left out when false use a generic `is_default` from another module.
-- The hexadecimal writers are outside the module of the fixed-size values, as they would
-  be in `primitive-types`.
+- The hexadecimal writers are outside the module of the fixed-size values, as they are in
+  impl-serde (below).
 - The library crate itself writes `Action` as compact JSON. `RawVec::grow_one` is then shared
   from that crate, and the helpers for buffered content call it through the GOT.
 - The program also writes a displayed value as JSON. This keeps the string writer of
@@ -96,8 +98,15 @@ No optimization setting other than the build below is needed.
   functions below them do, and only those are counted.
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
-- `hex.rs` is an independent stand-in for `primitive-types`, which is not in the offline
-  registry. Its own writer does not match the target.
+- `hex.rs` stands in for impl-serde 0.4.0. Its `serialize_uint` and `serialize_raw` compile to
+  that crate's bodies, and the target's copies are that crate's code. Each `serialize_uint`
+  copy (0x2631490, 0x26315e0, 0x3ee77f0, 0x4e1c360 and 0x4e1c600, 330 bytes each) passes the
+  Location `z_vendor/impl-serde/src/serialize.rs:170:20` (`let bytes = &bytes[non_zero..];`)
+  to the slice index panic. It calls impl-serde's `to_hex_raw` at 0x2eabb50 through the GOT
+  entry 0x64e4d08. These functions are compared here, but `rebuild.py` never registers them:
+  RE-002 (`RE-002-i3929-idna-icu-smallvec-impl-serde-census`) holds the five `serialize_uint`
+  copies and RE-008 the six `serialize_raw` copies, built from the published crate.
+  Its own writer does not match the target.
 - `SetGlobal` differs in every copy. `Liquidate`, `SystemSendAsset`, `NetChildVaultPositions`,
   `UpdateIsolatedMargin` and `EvmRawTx` differ in most. The first compact JSON copy has
   other sizes for payloads that contain a chain.

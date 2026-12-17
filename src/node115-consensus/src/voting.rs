@@ -18,13 +18,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::nested_certificate::Certificate;
 use crate::round_progression::{
-    Address, AdvanceRoundReport, ProposerProvider, RoundState, advance_round,
+    Address, AdvanceRoundReport, PackedDateTime, ProposerProvider, RoundState, advance_round,
+    packed_add_subsecond, unix_duration_since,
 };
 
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
 pub const MAX_BLOCK_TX_BYTES: u64 = 5_000_000;
 
-/// Absolute timestamp limit in both directions (legacy constant names) at `.rodata 0x459518`.
+/// Absolute drift limit in both directions (legacy constant names) at `.rodata 0x459518`,
+/// exceeded only by a larger drift (`ja` at `0x2e084a4`).
 pub const MAX_FUTURE_BLOCK_DRIFT_SECS_BITS: u64 = 0x400c_0000_0000_0000; // 3.5 s
 pub const MAX_FUTURE_BLOCK_DRIFT_NANOS: u64 = 3_500_000_000;
 
@@ -46,6 +48,9 @@ pub struct PendingBlockHeader {
     pub parent_round: u64,
     pub block_round: u64,
     pub validator_set_round: u64,
+    /// The block time (a packed `NaiveDateTime` at block `+0x110` in the target) in
+    /// nanoseconds after 1970-01-01 00:00:00. Times before 1970, inside a leap second or
+    /// after 2554 cannot be held.
     pub timestamp_nanos: u64,
     pub tx_hashes: Vec<[u8; 32]>,
 }
@@ -257,7 +262,8 @@ pub enum TryVoteOutcome<PE> {
         block_hash: [u8; 32],
         next_leader_round: u64,
         recipient: Address,
-        new_min_vote_time_nanos: u64,
+        /// The earliest vote time written to `state+0xb90`.
+        new_min_vote_time: PackedDateTime,
     },
     VotePacingNotElapsed,
     AlreadyVotedOrCommitted,
@@ -272,21 +278,20 @@ pub enum TryVoteOutcome<PE> {
     MissingStakeSet { round: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
+    /// The absolute drift, saturated at `u64::MAX` nanoseconds.
     BlockTooFarInFuture { drift_nanos: u64 },
     BlockTooFarInPast { drift_nanos: u64 },
     NextLeaderLookupFailed(PE),
 }
 
 /// Stateful HotStuff voting + QC safety tracker modeling `0x2e07a00`, `0x2e08750`,
-/// `0x2e1fe30`, and `0x2e20b00`.
+/// `0x2e1fe30`, and `0x2e20b00`. The vote reads and writes the last voted round, the clock,
+/// the earliest vote time and the pacing byte of [`RoundState`].
 #[derive(Clone, Debug, Default)]
 pub struct HotStuffVoteState {
     pub committed_round: u64,
     /// State+0x388, used for a zero hash at either depth in 0x2e20b00.
     pub zero_hash_round: u64,
-    pub last_voted_round: u64,
-    pub min_vote_time_nanos: u64,
-    pub vote_pacing_enabled: bool,
     pub highest_qc: Option<StoredQc>,
     /// Per-address rounds at state+0x988, independent of the timeout collection.
     pub signer_rounds: BTreeMap<Address, u64>,
@@ -609,17 +614,17 @@ impl HotStuffVoteState {
             .or_else(|| self.fallback_tx_sizes.get(hash))
     }
 
-    /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order.
+    /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order. The clock is
+    /// `round_state.clock` (`state+0xb9c`); a vote updates the last voted round and the
+    /// earliest vote time of `round_state`.
     pub fn try_vote<P: BlockProposerProvider>(
         &mut self,
-        round_state: &RoundState,
-        now_nanos: u64,
+        round_state: &mut RoundState,
         active_validators: &impl VoteMembership,
         proposers: &P,
     ) -> TryVoteOutcome<P::Error> {
         self.vote_with_lookup(
             round_state,
-            now_nanos,
             active_validators,
             proposers,
             |state, key| state.batch_size(key).copied(),
@@ -632,8 +637,7 @@ impl HotStuffVoteState {
     /// Availability alone never needs the backing object's size.
     pub fn try_vote_from_store<P: BlockProposerProvider>(
         &mut self,
-        round_state: &RoundState,
-        now_nanos: u64,
+        round_state: &mut RoundState,
         active_validators: &impl VoteMembership,
         proposers: &P,
         store: &batch_lookup::BatchStore,
@@ -641,7 +645,6 @@ impl HotStuffVoteState {
     ) -> TryVoteOutcome<P::Error> {
         self.vote_with_lookup(
             round_state,
-            now_nanos,
             active_validators,
             proposers,
             |_, key| store.lookup(key),
@@ -652,19 +655,20 @@ impl HotStuffVoteState {
 
     fn vote_with_lookup<P: BlockProposerProvider, T>(
         &mut self,
-        round_state: &RoundState,
-        now_nanos: u64,
+        round_state: &mut RoundState,
         active_validators: &impl VoteMembership,
         proposers: &P,
         lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
         mut size: impl FnMut(T) -> u64,
         mut request: impl FnMut([u8; 32], u8),
     ) -> TryVoteOutcome<P::Error> {
-        if now_nanos < self.min_vote_time_nanos {
+        // 0x2e07a14..0x2e07a4b: the clock is compared with the earliest vote time as
+        // (signed date, second, nanosecond); an equal time may vote.
+        if round_state.clock < round_state.min_vote_time {
             return TryVoteOutcome::VotePacingNotElapsed;
         }
         let cur_round = round_state.round;
-        if cur_round <= self.last_voted_round || cur_round <= self.committed_round {
+        if cur_round <= round_state.last_voted_round || cur_round <= self.committed_round {
             return TryVoteOutcome::AlreadyVotedOrCommitted;
         }
 
@@ -689,6 +693,7 @@ impl HotStuffVoteState {
                 }
             }
             if child.parent_hash == GENESIS_HASH {
+                // 0x2e07e86..0x2e07f31: the time must follow 1970-01-01 00:00:00.
                 if child.timestamp_nanos == 0 {
                     return TryVoteOutcome::NonIncreasingTimestamp;
                 }
@@ -748,10 +753,13 @@ impl HotStuffVoteState {
         if round_state.timed_out_this_round {
             return TryVoteOutcome::AlreadyTimedOutInRound;
         }
-        // 0x1567c04 clears the sign before the strict comparison at 0x2e0849c.
-        let drift_nanos = block.timestamp_nanos.abs_diff(now_nanos);
+        // 0x1567ba0 converts chrono's duration from the clock to the block time
+        // (0x162a290) to f64 seconds and clears the sign before the strict comparison at
+        // 0x2e0849c. A drift compares above 3.5 exactly when it exceeds 3.5e9 nanoseconds.
+        let since = unix_duration_since(block.timestamp_nanos, round_state.clock);
+        let drift_nanos = u64::try_from(since.unsigned_abs()).unwrap_or(u64::MAX);
         if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {
-            return if block.timestamp_nanos < now_nanos {
+            return if since < 0 {
                 TryVoteOutcome::BlockTooFarInPast { drift_nanos }
             } else {
                 TryVoteOutcome::BlockTooFarInFuture { drift_nanos }
@@ -766,20 +774,22 @@ impl HotStuffVoteState {
             Err(err) => return TryVoteOutcome::NextLeaderLookupFailed(err),
         };
 
-        self.last_voted_round = block.block_round;
-        let pacing = if self.vote_pacing_enabled {
+        // 0x2e08523, then 0x2e08546..0x2e0866f: the clock plus 0.05 s or plus zero through
+        // 0x1570f30, the addition 0x2e19920 makes.
+        round_state.last_voted_round = block.block_round;
+        let pacing = if round_state.vote_pacing_enabled {
             VOTE_PACING_DELAY_NANOS
         } else {
             0
         };
-        self.min_vote_time_nanos = now_nanos.saturating_add(pacing);
+        round_state.min_vote_time = packed_add_subsecond(round_state.clock, pacing as u32);
 
         TryVoteOutcome::VoteEmitted {
             block_round: block.block_round,
             block_hash: block.block_hash,
             next_leader_round,
             recipient,
-            new_min_vote_time_nanos: self.min_vote_time_nanos,
+            new_min_vote_time: round_state.min_vote_time,
         }
     }
 }
@@ -788,6 +798,7 @@ impl HotStuffVoteState {
 mod tests {
     use super::*;
     use crate::proposer::ProposerScheduleHistory;
+    use crate::round_progression::PACKED_UNIX_EPOCH;
 
     fn addr(b: u8) -> Address {
         [b; 20]
@@ -850,13 +861,13 @@ mod tests {
         };
         let mut active = BTreeSet::new();
         active.insert(addr(1));
+        // Packed times on 1970-01-01.
+        let at = |secs, nanos| (PACKED_UNIX_EPOCH.0, secs, nanos);
 
         let mut rs = RoundState::new(addr(1), 1);
-        let mut vs = HotStuffVoteState {
-            committed_round: 0,
-            vote_pacing_enabled: true,
-            ..Default::default()
-        };
+        rs.vote_pacing_enabled = true;
+        rs.clock = at(10, 0);
+        let mut vs = HotStuffVoteState::default();
         let tx_h = [0x11; 32];
         vs.local_tx_sizes.insert(tx_h, MAX_BLOCK_TX_BYTES + 1);
         vs.pending_blocks.insert(
@@ -874,52 +885,53 @@ mod tests {
 
         // Exceeds 5MB cap
         assert_eq!(
-            vs.try_vote(&rs, 10_000_000_000, &active, &hist),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::BlockPayloadTooLarge {
                 total_bytes: MAX_BLOCK_TX_BYTES + 1,
             }
         );
 
-        // Shrink tx to fit 5MB, but set now so drift is 3.5s + 1ns -> rejected
+        // Shrink tx to fit 5MB, but set the clock so drift is 3.5s + 1ns -> rejected
         vs.local_tx_sizes.insert(tx_h, MAX_BLOCK_TX_BYTES);
+        rs.clock = at(6, 499_999_999);
         assert_eq!(
-            vs.try_vote(
-                &rs,
-                10_000_000_000 - MAX_FUTURE_BLOCK_DRIFT_NANOS - 1,
-                &active,
-                &hist
-            ),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::BlockTooFarInFuture {
                 drift_nanos: MAX_FUTURE_BLOCK_DRIFT_NANOS + 1,
             }
         );
 
         // Already timed out in round -> rejected
+        rs.clock = at(10, 0);
         rs.timed_out_this_round = true;
         assert_eq!(
-            vs.try_vote(&rs, 10_000_000_000, &active, &hist),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::AlreadyTimedOutInRound
         );
+        assert_eq!((rs.last_voted_round, rs.min_vote_time), (0, PACKED_UNIX_EPOCH));
 
         // Clear timeout -> emits vote routed to proposer(parent_round + 2 = 2) and sets +50ms pacing
         rs.timed_out_this_round = false;
         assert_eq!(
-            vs.try_vote(&rs, 10_000_000_000, &active, &hist),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::VoteEmitted {
                 block_round: 1,
                 block_hash: [0x22; 32],
                 next_leader_round: 2,
                 recipient: addr(1),
-                new_min_vote_time_nanos: 10_050_000_000,
+                new_min_vote_time: at(10, 50_000_000),
             }
         );
+        assert_eq!((rs.last_voted_round, rs.min_vote_time), (1, at(10, 50_000_000)));
         // Immediate retry rejected by pacing, after pacing rejected by anti-double-vote
+        rs.clock = at(10, 49_999_999);
         assert_eq!(
-            vs.try_vote(&rs, 10_049_999_999, &active, &hist),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::VotePacingNotElapsed
         );
+        rs.clock = at(10, 50_000_000);
         assert_eq!(
-            vs.try_vote(&rs, 10_050_000_000, &active, &hist),
+            vs.try_vote(&mut rs, &active, &hist),
             TryVoteOutcome::AlreadyVotedOrCommitted
         );
         assert_eq!(f64::from_bits(MAX_FUTURE_BLOCK_DRIFT_SECS_BITS), 3.5);

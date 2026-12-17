@@ -8,9 +8,11 @@ publish = false
 [dependencies]
 anyhow = "=1.0.86"
 tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
 
 [profile.release]
 lto = "thin"
 overflow-checks = true
+codegen-units = 1
 
 [workspace]

@@ -1,0 +1,240 @@
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-first-store-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "cases": 1200,
+ "controls": {
+  "patch: account tree demotion below 33 (0x2db1cdd cmp rax,0x20 -> 0x21)": [
+   53,
+   0
+  ],
+  "patch: promotion at 65 accounts (0x2db1dae cmp [r15+0x18],0x3f -> 0x40)": [
+   57,
+   0
+  ],
+  "patch: quantity tree demotion below 33 (0x2d2f789 cmp r15,0x20 -> 0x21)": [
+   43,
+   0
+  ],
+  "patch: ring account erased when its store is not empty (0x2d2f640 jne -> je)": [
+   549,
+   0
+  ],
+  "patch: tree account erased when its store is not empty (0x2d2f94c jne -> je)": [
+   114,
+   0
+  ],
+  "spec: absent_is_value": 7,
+  "spec: collect_past_absent": 13,
+  "spec: demote_after_erase": 7,
+  "spec: entry_demote_at_33": 53,
+  "spec: keep_empty_account": 96,
+  "spec: no_entry_demotion": 221,
+  "spec: no_erase_on_miss": 69,
+  "spec: no_promotion": 57,
+  "spec: no_store_demotion": 175,
+  "spec: promote_at_63": 31
+ },
+ "coverage": {
+  "allocations": 531,
+  "frees": 682,
+  "result/err": 472,
+  "result/one": 263,
+  "result/two": 465,
+  "side_one/account_erased": 95,
+  "side_one/account_erased_after_miss": 71,
+  "side_one/account_held": 662,
+  "side_one/account_ring_promoted": 56,
+  "side_one/account_tree_demoted": 220,
+  "side_one/changed_on_212": 196,
+  "side_one/ring": 798,
+  "side_one/store_tree_demoted": 173,
+  "side_one/tree": 402,
+  "side_one/tree_below_32_kept_after_erase": 7,
+  "side_two/account_or_ring_miss": 363,
+  "side_two/account_or_ring_miss_unchanged": 363,
+  "side_two/changed_on_212": 77
+ },
+ "entry_bytes": [
+  798,
+  984
+ ],
+ "first_store_bytes": [
+  1123,
+  1387
+ ],
+ "review_fixtures": {
+  "3-account leaf tree": {
+   "frees": 1,
+   "result": "err",
+   "side_one_after": [
+    "ring",
+    3
+   ],
+   "side_one_before": [
+    "tree",
+    3
+   ],
+   "side_one_words_after": [
+    3,
+    25770983424,
+    0,
+    3
+   ],
+   "side_two_unchanged": true
+  },
+  "64-account ring": {
+   "frees": 2,
+   "result": "err",
+   "side_one_after": [
+    "tree",
+    64
+   ],
+   "side_one_before": [
+    "ring",
+    64
+   ],
+   "side_one_words_after": [
+    "0x8000000000000000",
+    25770987600,
+    1,
+    64
+   ],
+   "side_two_unchanged": true
+  },
+  "account 7 with an empty store": {
+   "frees": 0,
+   "result": "err",
+   "side_one_after": [
+    "ring",
+    0
+   ],
+   "side_one_before": [
+    "ring",
+    1
+   ],
+   "side_one_words_after": [
+    1,
+    25770393600,
+    0,
+    0
+   ],
+   "side_two_unchanged": true
+  },
+  "empty side one": {
+   "frees": 0,
+   "result": "err",
+   "side_one_after": [
+    "ring",
+    0
+   ],
+   "side_one_before": [
+    "ring",
+    0
+   ],
+   "side_one_words_after": [
+    0,
+    8,
+    0,
+    0
+   ],
+   "side_two_unchanged": true
+  }
+ },
+ "uninterpreted": {
+  "0x2d2f510": [
+   [
+    "0x2d2f84d",
+    "0x2d2f891"
+   ],
+   [
+    "0x2d2f9a5",
+    "0x2d2fa13"
+   ],
+   [
+    "0x2d2fa25",
+    "0x2d2fa7b"
+   ]
+  ],
+  "0x2db1cb0": [
+   [
+    "0x2db1dfa",
+    "0x2db1e07"
+   ],
+   [
+    "0x2db1e48",
+    "0x2db1e74"
+   ],
+   [
+    "0x2db1ec0",
+    "0x2db1ecf"
+   ],
+   [
+    "0x2db1f6e",
+    "0x2db1f70"
+   ],
+   [
+    "0x2db1faf",
+    "0x2db1fb2"
+   ],
+   [
+    "0x2db201b",
+    "0x2db2088"
+   ]
+  ]
+ },
+ "unreached": [
+  "0x1c569e0",
+  "0x1c578c0",
+  "0x1c57d30",
+  "0x1c59520",
+  "0x23060e0",
+  "0x23063f0",
+  "0x2307350",
+  "0x2307630",
+  "0x23261c0",
+  "0x2329a40",
+  "0x2433b90",
+  "0x2471630",
+  "0x24b0880",
+  "0x26ad260",
+  "0x26ad440",
+  "0x26c7130",
+  "0x277cb40",
+  "0x4e62800",
+  "0x4e800b0",
+  "0x4f31980",
+  "0x51e11e0",
+  "0x5400140",
+  "0x5b18280",
+  "0x5b4e320"
+ ],
+ "vectors": 1200,
+ "vectors_sha256": "ba58179dbce596ad0e91b2547ccfe1e3a093b90b34e8c6730bf094af454688c9"
+}
+exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test first_store_vectors
+running 2 tests
+test spot_removal_matches_machine_replay ... ok
+test corrupted_vectors_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test first_store_vectors
+running 2 tests
+test spot_removal_matches_machine_replay ... ok
+test corrupted_vectors_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-first-store-replay/controls.py
+unmodified: exit 0, passed ['corrupted_vectors_are_rejected', 'spot_removal_matches_machine_replay'], failed []
+control account tree demoted at 32 accounts (0x2db1cdd is < 32): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control 64-account ring not promoted on a miss (0x2db1dae is > 63): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control quantity tree kept at 31 rows (0x2d2f789 is < 32): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control collection continues past an absent value (0x2346150): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control removed absent value returned (0x243ff51): exit 101, rejected, failed ['corrupted_vectors_are_rejected', 'spot_removal_matches_machine_replay']
+control emptied store keeps its ring account (0x2d2f63b): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control emptied store keeps its tree account (0x2d2f947): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control a miss never erases the account (0x2d2f5f9 falls through to the erase): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+control second store skipped after a first-store miss (0x2d2d04e): exit 101, rejected, failed ['spot_removal_matches_machine_replay']
+controls ok
+exit 0

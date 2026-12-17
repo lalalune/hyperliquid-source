@@ -1,0 +1,51 @@
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-base/src/cadence.rs e27e2819b57e088c2f0ad6a60b244c7d67f7bc49fb7de0081b87cdab60f0b7d3
+src/node115-base/Cargo.toml 640e4c2f308ed10b6655409fcfaed08bea87b798b89193fcb2739dc49e1d8e1a
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/Cargo.toml c36701509acf5c82789a295a72171b8a1c869970d3049f6cf497c287bdd78244
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/Cargo.lock ab5050b4c70d3ba0e29dcd2a389c88a3e8fb14158adcb52aa1d5a022b526be30
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/src/main.rs 8b1eb52d5151ef74cdbedc16ff845dc294268420bde383c8c115fc233f82ffa3
+cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, node115-base codegen-units=1, tikv-jemallocator global allocator, -C save-temps)
+== LINER_FLUSH_PERIOD initializer 0x14c4770 <- _ZN4core3ops8function6FnOnce9call_once17hebd57f0782a671cdE in rcgu
+FDE 003a01a0 0000000000000034 00009a78 FDE cie=0039672c pc=00000000014c4770..00000000014c48cd
+  referenced only as data from ['0x64efce0'] (LazyLock<f64> init fn pointer)
+  target sha256 499b291f818c1b002d83d79a64b378fc4c489fb799146d60340489d5cb3a09a3
+  source 349 target 349 relocation fields 15 non-relocation bytes equal 289 / 289
+    +0x00c R_X86_64_PC32     .rodata..Lanon.7ad01a36c4bdc8afab8599c12e3140b2.129          -> 0x464990
+    +0x01c R_X86_64_GOTPCREL _RNvNtCsjrHSEGnQ3l9_3std3env4__var                           -> 0x64e0040 GOT slot holds 0x5c9a340
+    +0x030 R_X86_64_PC32     .LCPI5_0                                                     -> 0x459718
+    +0x049 R_X86_64_GOTPCREL _rjem_sdallocx                                               -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x051 R_X86_64_PC32     .LCPI5_0                                                     -> 0x459718
+    +0x06e R_X86_64_GOTPCREL _RNvXs2_NtNtCsgEmfK2I1SDS_4core3num7dec2fltdNtNtNtB9_3str6tr -> 0x64e0048 GOT slot holds 0x16876b0
+    +0x0ec R_X86_64_GOTPCREL _rjem_sdallocx                                               -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x103 R_X86_64_PC32     .data.rel.ro..Lanon.7ad01a36c4bdc8afab8599c12e3140b2.128     -> 0x63f8df8
+    +0x109 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed              -> 0x64df830 GOT slot holds 0x1680c10
+    +0x11b R_X86_64_PC32     .rodata..Lanon.7ad01a36c4bdc8afab8599c12e3140b2.239          -> 0x4649ca
+    +0x122 R_X86_64_PC32     .data.rel.ro..Lanon.7ad01a36c4bdc8afab8599c12e3140b2.240     -> 0x63f8e60
+    +0x129 R_X86_64_PC32     .data.rel.ro..Lanon.7ad01a36c4bdc8afab8599c12e3140b2.127     -> 0x63f8de0
+    +0x139 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed              -> 0x64df6a0 GOT slot holds 0x1680c30
+    +0x151 R_X86_64_GOTPCREL _rjem_sdallocx                                               -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x159 R_X86_64_PLT32    _Unwind_Resume                                               -> 0x63f0a50
+  0x464990 b'LINER_FLUSH_PERIOD' | 0x459718 f64 60.0 | 0x4649ca b'called `Result::unwrap()` on an `Err` value'
+  Location 0x63f8df8 base/src/liner.rs:17:84
+  Location 0x63f8de0 base/src/liner.rs:17:74
+  ParseFloatError Debug vtable 0x63f8e60 size/align (1, 1)
+  all 2312 single-bit mutations of non-relocation source bytes rejected
+bodies.bin f0018cadaf60b2a6a6dc9820824e3392de4ed234b212a0da9de3897f27f5a046 windows.json cdb73cd056c31e6b5b03443cb4b09685c54c1e339737f0d981bba4fb280cf965
+1 FDE, 349 target bytes; 0x14c4770 289 / 289 non-relocation bytes equal; 15 relocation fields resolved
+--- negative control
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-base/src/cadence.rs e27e2819b57e088c2f0ad6a60b244c7d67f7bc49fb7de0081b87cdab60f0b7d3
+src/node115-base/Cargo.toml 640e4c2f308ed10b6655409fcfaed08bea87b798b89193fcb2739dc49e1d8e1a
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/Cargo.toml c36701509acf5c82789a295a72171b8a1c869970d3049f6cf497c287bdd78244
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/Cargo.lock ab5050b4c70d3ba0e29dcd2a389c88a3e8fb14158adcb52aa1d5a022b526be30
+research/work-items/RE-001-node115-liner-flush-period-identity/probe/src/main.rs 8b1eb52d5151ef74cdbedc16ff845dc294268420bde383c8c115fc233f82ffa3
+cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, node115-base codegen-units=1, tikv-jemallocator global allocator, -C save-temps)
+NEGATIVE CONTROL: same build with --config profile.release.package.node115-base.codegen-units=16
+== LINER_FLUSH_PERIOD initializer 0x14c4770 <- _ZN4core3ops8function6FnOnce9call_once17hfc5f041a7bfbffc4E in rcgu
+FDE 003a01a0 0000000000000034 00009a78 FDE cie=0039672c pc=00000000014c4770..00000000014c48cd
+  referenced only as data from ['0x64efce0'] (LazyLock<f64> init fn pointer)
+  target sha256 499b291f818c1b002d83d79a64b378fc4c489fb799146d60340489d5cb3a09a3
+  source 358 target 349 relocation fields 15 non-relocation bytes equal 40 / 298
+  NOT MATCHED at node115-base codegen-units=16 (size or bytes differ)

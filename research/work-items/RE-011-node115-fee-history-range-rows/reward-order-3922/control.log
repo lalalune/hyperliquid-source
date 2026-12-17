@@ -1,0 +1,23 @@
+
+running 10 tests
+... 3/10
+missing_block_precedes_reward_underflow --- FAILED
+......
+failures:
+
+---- missing_block_precedes_reward_underflow stdout ----
+
+thread 'missing_block_precedes_reward_underflow' (955289) panicked at tests/fee_history_handler.rs:316:5:
+assertion `left == right` failed
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32603,\"message\":\"Internal error\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"invalid block range\"}}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    missing_block_precedes_reward_underflow
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fee_history_handler`
+exit=101

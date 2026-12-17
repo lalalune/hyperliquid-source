@@ -175,7 +175,8 @@ fn check_store_effects(c: &FamilyA, host: &Host, calls: &[(Address, Word)], labe
 
 /// SLOAD handler A executed over every family-A load row (emulate.py stubs
 /// the loader with the row's result): the full model must give the handler's
-/// status, gas and stack top and the row's loader effects.
+/// status, gas and stack top and the row's loader effects, and the skip flag
+/// the handler passed to its loader must be the row's.
 #[test]
 fn sload_over_family_a_load_rows_matches_executed_0x2993ff0() {
     let cases = family_a();
@@ -226,6 +227,11 @@ fn sload_over_family_a_load_rows_matches_executed_0x2993ff0() {
         assert_eq!(i.gas_remaining.to_string(), e[1], "{label} gas");
         assert_eq!(i.stack.len(), depth, "{label} depth");
         assert_eq!(i.stack[depth - 1], parse_word(e[2]), "{label} top");
+        assert_eq!(
+            e[3] == "1",
+            c.skip,
+            "{label} skip flag passed to the loader"
+        );
         check_store_effects(c, &host, &db.calls, &label);
         n += 1;
     }

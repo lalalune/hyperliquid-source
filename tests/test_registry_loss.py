@@ -38,6 +38,17 @@ class RegistryLoss(unittest.TestCase):
     def test_two_revision_compare(self):
         self.assertEqual(rl.compare(self.ours, self.theirs), (["c", "new-ours"], ["b"]))
 
+    def test_file_loss(self):
+        base = {"a.py": "1", "b.py": "1", "README.md": "1"}
+        ours = {"a.py": "2", "b.py": "1", "new.json": "1", "README.md": "2"}
+        theirs = {"a.py": "1", "b.py": "3", "README.md": "3"}
+        clean = {"a.py": "2", "b.py": "3", "new.json": "1", "README.md": "4"}
+        self.assertEqual(rl.file_loss(base, [ours, theirs], clean), [])
+        self.assertEqual(rl.file_loss(base, [ours, theirs], dict(theirs)), ["a.py", "new.json"])
+        gone = {"a.py": "2", "new.json": "1"}
+        self.assertEqual(rl.file_loss(base, [gone, theirs], {"a.py": "2", "b.py": "3", "new.json": "1"}), [])
+        self.assertEqual(rl.file_loss(base, [ours, theirs], {"a.py": "2", "b.py": "1", "new.json": "1"}), ["b.py"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -81,11 +81,26 @@ def load_fde_index() -> dict[int, dict]:
     return {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
 
 
-def unwrap_original(w: dict) -> dict:
-    """Return original census window entry (unwrapping prior_candidate if already upgraded)."""
+def unwrap_original(w: dict, doc_cache: dict | None = None) -> dict:
+    """Return original census window entry (unwrapping any prior_candidate chain)."""
     cur = w
-    while cur.get("evidence") == f"{PACKET_REL}/comparison.json":
-        cur = cur["prior_candidate"]
+    while isinstance(cur.get("prior_candidate"), dict):
+        pc = cur["prior_candidate"]
+        if set(pc.keys()) == {"path", "pointer"}:
+            p = pc["path"]
+            if doc_cache is not None and p in doc_cache:
+                doc = doc_cache[p]
+            else:
+                doc = json.loads((ROOT / p).read_text(encoding="utf-8"))
+                if doc_cache is not None:
+                    doc_cache[p] = doc
+            val = doc
+            for key in pc["pointer"]:
+                val = val[key]
+            pc = val
+        merged = {k: v for k, v in cur.items() if k != "prior_candidate"}
+        merged.update(pc)
+        cur = merged
     return cur
 
 
@@ -102,7 +117,9 @@ def collect_inputs(registry_doc: dict, frames: dict):
     for raw_w in registry_doc["windows"]:
         if raw_w.get("target") != "node115":
             continue
-        w = unwrap_original(raw_w)
+        if raw_w.get("component") != "node-runtime" or raw_w.get("dependency"):
+            continue
+        w = unwrap_original(raw_w, ev_cache)
         if w.get("component") != "node-runtime" or w.get("dependency"):
             continue
         if w.get("comparison_mode", "offset-aligned") != "offset-aligned":

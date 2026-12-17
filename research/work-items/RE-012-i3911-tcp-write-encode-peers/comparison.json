@@ -1,0 +1,206 @@
+{
+  "work_item": "RE-012-i3911-tcp-write-encode-peers",
+  "issue": "#3911",
+  "component": "transport",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "unlinked_bin_sha256": "66360ef9fafb0077937d5456f352312be4f0202eeeb530feef7ce9b3db04a9ed",
+  "placed_bin_sha256": "b93c3e6f29bdf7d254ef7942c84ca1210cea56669c5661e0191dde8b722f1b37",
+  "zero_peeking_oracles": {
+    "shared_901_held_out": {
+      "path": "research/work-items/RE-012-node115-transport-shared-encode/records.json",
+      "sha256": "8118805ebd27e0ca6ce541bcb099109e0b2f5e0154d0f1b8f31ecb38c03e093a",
+      "start": 40897728,
+      "end": 40898629,
+      "shared_relocations": 43
+    },
+    "outlined_383_held_out": {
+      "path": "research/work-items/RE-012-node115-transport-rejection-placement/records.json",
+      "sha256": "897d3ed952b2ed2d6bb3cc60ce48d1787543364dcc0e05ee2dd3cb8ad9e2e587",
+      "start": 92674480,
+      "end": 92674863,
+      "shared_relocations": 16
+    },
+    "rodata_jump_table_rule": "unique 4-byte-aligned 8x int32 PC-relative table in .rodata where table_va + entry[i] == target_va + compiler_arm[i]"
+  },
+  "summary": {
+    "windows": 4,
+    "bytes": 3086,
+    "total_relocations": 159,
+    "placed_relocations": 149,
+    "masked_relocations": 10,
+    "unlinked_raw_equal_bytes": 2440,
+    "placed_raw_equal_bytes": 3046,
+    "placement_gain_bytes": 606,
+    "all_relocation_qualified": true,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": true,
+    "shifted_va_rejections": 4,
+    "non_reloc_bitflip_rejections": 3046,
+    "jump_table_corruption_rejections": 4
+  },
+  "records": [
+    {
+      "id": "node115-i3911-tcp-write-encode-2701050",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x2701050)",
+      "shape": "901",
+      "start": 40898640,
+      "end": 40899541,
+      "bytes": 901,
+      "source_offset": 0,
+      "source_body_sha256": "c254537d35e84c1eb0c02e6d8f62649dc42321ed18a759467b429d2931874971",
+      "unlinked_body_sha256": "56968bc87bf2c20657dbfa57661e8ceed0474eba56b9c4cf2646ac00908d12e2",
+      "target_body_sha256": "edb7a857bec538df6cf59ab9523c1a32119114322231dc6c09794aea6be3b1a7",
+      "rodata_jump_table_va": 6241160,
+      "total_relocations": 47,
+      "placed_relocations": 44,
+      "masked_relocations": 3,
+      "unlinked_raw_equal_bytes": 705,
+      "placed_raw_equal_bytes": 889,
+      "placement_gain_bytes": 184,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-27013e0",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x27013e0)",
+      "shape": "901",
+      "start": 40899552,
+      "end": 40900453,
+      "bytes": 901,
+      "source_offset": 901,
+      "source_body_sha256": "67872f9754d8dd56eeba29a230f9c77f5b178d2468e75f9f2ca698e279d7fc09",
+      "unlinked_body_sha256": "56968bc87bf2c20657dbfa57661e8ceed0474eba56b9c4cf2646ac00908d12e2",
+      "target_body_sha256": "4265debf8754c0812eb1d9a94fc04c669351d0ca1147291b01f2b01601e180a1",
+      "rodata_jump_table_va": 6241192,
+      "total_relocations": 47,
+      "placed_relocations": 44,
+      "masked_relocations": 3,
+      "unlinked_raw_equal_bytes": 705,
+      "placed_raw_equal_bytes": 889,
+      "placement_gain_bytes": 184,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-2701770",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/write.rs shared encode wrapper (0x2701770)",
+      "shape": "901",
+      "start": 40900464,
+      "end": 40901365,
+      "bytes": 901,
+      "source_offset": 1802,
+      "source_body_sha256": "f9ed7a1166efc6d2eebdf090090389926e0afab39d2725c0aafad9800ae19e74",
+      "unlinked_body_sha256": "56968bc87bf2c20657dbfa57661e8ceed0474eba56b9c4cf2646ac00908d12e2",
+      "target_body_sha256": "b7e24a332f91ab683ab60e564bfd2f543826e0c2fbe8371418153f32b1678972",
+      "rodata_jump_table_va": 6241224,
+      "total_relocations": 47,
+      "placed_relocations": 44,
+      "masked_relocations": 3,
+      "unlinked_raw_equal_bytes": 705,
+      "placed_raw_equal_bytes": 889,
+      "placement_gain_bytes": 184,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-58610b0",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58610b0)",
+      "shape": "383",
+      "start": 92672176,
+      "end": 92672559,
+      "bytes": 383,
+      "source_offset": 2703,
+      "source_body_sha256": "f024207583c6947cf58da567d8a8b9af876a99499683e3be894ab698e5f6f523",
+      "unlinked_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "target_body_sha256": "37336323bb007fc2d687a33df0109ece920c55987d4f1d6fdf8d69b7ee9dc5ac",
+      "rodata_jump_table_va": 9657600,
+      "total_relocations": 18,
+      "placed_relocations": 17,
+      "masked_relocations": 1,
+      "unlinked_raw_equal_bytes": 325,
+      "placed_raw_equal_bytes": 379,
+      "placement_gain_bytes": 54,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

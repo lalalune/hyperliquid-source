@@ -1,0 +1,19 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-asset-ntl-fold",
+ "windows": [
+  {
+   "id": "node115-risk-asset-ntl-fold-37c1480",
+   "function": "Map<Range<usize>, F>::try_fold",
+   "symbol": [
+    "3Map",
+    "14asset_ntl_fold4risk5total",
+    "8try_fold"
+   ],
+   "start": "0x37c1480",
+   "role": "per-asset notional fold: sum over ids base*10000+i of i64::try_from(px)*szi (cached or oracle.rs:433 row price, L1Map size, missing adds 0), None on overflow (extent mismatch: 675 B built vs 616 B)",
+   "attribution": "Panic location l1/src/clearinghouse/oracle/oracle.rs:433 for the row index, from a target relocation; callers 0x4487492 and 0x4488769; callee 0x45547e0 (VecDeque binary_search_by, already registered). Same control flow; register allocation differs."
+  }
+ ]
+}

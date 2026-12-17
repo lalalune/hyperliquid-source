@@ -8,11 +8,12 @@ This census matches rebuilt functions only against the 31 FDEs listed in the
 [storage residual census](../RE-009-i3910-storage-residual-fdes/README.md)
 (storage-disjoint, unregistered at commit `813e94283`). Restricting the targets
 keeps the census from tagging identical generic instantiations owned by other
-components as `storage`. It registers **5 windows, 153 B** (122 B raw-equal,
-relocation-qualified): the anyhow 1.0.86 window registered earlier (100 B,
-dependency `vendored-crates`) and **4 new small sysroot-generic thunks, 53 B**
-(dependency `rust-core`). None of them is storage glue; they are library code
-instantiated in storage call paths.
+components as `storage`. It registers **6 windows, 411 B** (329 B raw-equal,
+relocation-qualified): the anyhow 1.0.86 window (100 B, dependency
+`vendored-crates`) and 4 small sysroot-generic thunks (53 B, dependency
+`rust-core`) registered earlier, and **one new tokio window, 258 B**
+(0x2ab9190, dependency `vendored-crates`). None of them is storage glue; they
+are library code instantiated in storage call paths.
 
 ## Observation (from `offline.log`)
 
@@ -23,6 +24,7 @@ instantiated in storage call paths.
 | 0x1698d10-0x1698d27 | 23 | 19 | `<&String as Display>::fmt` (small tier) |
 | 0x46dcf90-0x46dcf99 | 9 | 5 | `<&std::io::Error as Debug>::fmt` (small tier) |
 | 0x56161a0-0x56161a9 | 9 | 6 | `<&std::io::Error as Debug>::fmt` (small tier) |
+| 0x2ab9190-0x2ab9292 | 258 | 207 | `drop_in_place<poll_future::Guard<BlockingTask<F>, BlockingSchedule>>` (tokio, TLS-relaxed) |
 
 The four small windows were already listed in the storage residual census and
 are newly registered here (none of the extents was in `research/byte-windows.json`).
@@ -54,6 +56,36 @@ Negative control in the same run: the harness also emits anyhow's
 registered function at 0x5ca7ea0 (`rejected_small_unbound_candidates` in
 `census.json`, last section of `offline.log`).
 
+## Tokio blocking-task panic guard (0x2ab9190)
+
+Observation (offline.log, bindings section): the 258 B FDE is
+`Core::drop_future_or_output` with `set_stage(Stage::Consumed)` inlined, reached
+from the landing pad of the blocking-task poll at 0x2b2be60 (the unwinding drop of
+the `poll_future` guard). It writes tag 2 into a 1000 B stage at Core+0x18 (task id
+at Core+0x10), calls the stage drop 0x2ab3c40 twice (normal and cleanup path) and
+copies the new stage with `memcpy(.., 0x3e8)`. Its GOT and direct bindings land on
+registered windows with the same symbol: tokio `TaskIdGuard` drop (0x5cf6e20),
+std TLS destructor `register` (0x5ca0d20), the tokio context TLS destructor
+(0x5cdf410) and `panic_in_cleanup`. The only non-relocation difference is the
+`mov r15, [rip+GOTTPOFF]` to `mov r15, imm` TLS IE-to-LE linker relaxation, which
+`tools/byte_progress.py` verifies (`1 TLS-relaxed` in the log).
+
+Method: `harness/src/main.rs` spawns a blocking closure that captures a `String`,
+an `Arc` and 960 B of plain data (992 B closure, so the stage gets its own tag and
+is 1000 B) and can panic, so the guard has a landing pad. The harness needs
+`codegen-units = 1`; with the default 16 units `set_stage` stays an outlined 247 B
+function (the target has that form for other types, for example 0x16e2a10) and no
+separate guard drop exists (scratch builds, not logged). The other five windows
+are unchanged under `codegen-units = 1`.
+
+Inference and limits: the probe closure type stands in for the target closure.
+The match fixes the layout facts above, not the closure body or its output type
+(the target output is a 992 B enum with a 4 byte tag, values 0 to 2, read from
+0x2ab3c40). The window is labelled tokio 1.53.1 because that is the rebuilt
+crate; this body does not distinguish nearby tokio versions. `classify_symbol`
+admits a symbol that names the probe crate only for this one generic prefix
+(`GENERIC_OVER_PROBE_TYPE`).
+
 ## Small tier gate
 
 Below 48 B, masked bytes alone do not identify a function (many thunks share a
@@ -77,7 +109,8 @@ logged here.
 ## Method and reproduce
 
 `harness/` is a standalone bin (anyhow =1.0.86, tikv-jemallocator =0.6.0 as the
-global allocator, `lto = "thin"`, `overflow-checks = true`, no unsafe code).
+global allocator, tokio =1.53.1 (features `full`), `lto = "thin"`,
+`codegen-units = 1`, `overflow-checks = true`, no unsafe code).
 `census.py` is the RE-009 rocksdb crate census (gates: exact FDE extent,
 at least 48 B, relocation-qualified comparison, no first-party Location,
 relocation-binding gate) with targets restricted to the residual list and
@@ -90,8 +123,9 @@ python3 tools/register_census_delta.py research/work-items/RE-009-i3910-storage-
 
 ## Unknowns
 
-- The other 20 residual FDEs still have no reproducing rebuild here (6 of the 31
-  are registered by other packets, see the residual census `--check`).
+- 16 of the 31 residual FDEs are still uncovered. The last step of `offline.log`
+  (residual census `--check`, run before this commit registers 0x2ab9190) reports
+  14 covered: the 5 earlier windows of this census and 9 from other packets.
 - `DebugSet::entries` for `btree_set::Iter<String>` (0x25f8440, 0x41c6d50,
   0x50ede10, 585 B each) is not reproduced. Observation: the target calls an
   outlined `btree_map::Iter<String, SetValZST>::next` (0x2389250, 534 B; it

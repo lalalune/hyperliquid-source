@@ -1,0 +1,71 @@
+$ python3 research/work-items/RE-010-i3929-usd-class-transfer/check.py
+29 anchors match, and each rejects a changed byte
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test class_transfer
+     Running unittests src/lib.rs
+running 16 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/class_transfer.rs
+running 3 tests
+test a_state_without_a_market_takes_no_transfer ... ok
+test usdc_moves_both_ways_and_survives_a_restart ... ok
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: bytes[0x48] = to_perp.into(); -> bytes[0x48] = (!to_perp).into();
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test usdc_moves_both_ways_and_survives_a_restart ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: (amount.len() as u64).to_le_bytes() -> (amount.len().min(100) as u64).to_le_bytes()
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+FAULT: reserves: reserve.map(|held| (user, held)).into_iter().collect() -> reserves: reserve.map(|held| (user, held / 2)).into_iter().collect()
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+FAULT: reserves: reserve.map(|held| (user, held)).into_iter().collect() -> reserves: reserve.filter(|_| false).map(|held| (user, held)).into_iter().collect()
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+FAULT: funding.entry(user).or_default().cross_balance = account.base; -> let _ = (&funding, account);
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test usdc_moves_both_ways_and_survives_a_restart ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: *spot = accounts.rewards.spot; -> drop(accounts.rewards.spot);
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test usdc_moves_both_ways_and_survives_a_restart ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: TAG_NOT_A_SUB_ACCOUNT: u16 = 0xeb -> TAG_NOT_A_SUB_ACCOUNT: u16 = 0xe9
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: Err(DispatchError::Rejected(tag)) => Ok(Err(tag)), -> Err(DispatchError::Rejected(_)) => Ok(Ok(())),
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => -> ("usdClassTransfer", _) =>
+test a_state_without_a_market_takes_no_transfer ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: Step::ClassTransfer { amount: amount.to_owned(), to_perp } -> Step::ClassTransfer { amount: amount.to_owned(), to_perp: !to_perp }
+test usdc_moves_both_ways_and_survives_a_restart ... FAILED
+test transfers_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

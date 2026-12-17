@@ -75,6 +75,11 @@ D_2026_12_17 = 2026 << 13 | 351 << 4 | 0o12
 D_2026_12_31 = 2026 << 13 | 365 << 4 | 0o12
 D_2027_01_01 = 2027 << 13 | 1 << 4 | 0o13
 D_MAX = 262142 << 13 | 365 << 4 | 0o16
+D_2024_12_31 = 2024 << 13 | 366 << 4 | 0o06
+D_2025_01_01 = 2025 << 13 | 1 << 4 | 0o11
+D_2100_12_31 = 2100 << 13 | 365 << 4 | 0o13
+D_2101_01_01 = 2101 << 13 | 1 << 4 | 0o14
+D_2400_01_01 = 2400 << 13 | 1 << 4 | 0o04
 D_YEAR_M1 = (-1 << 13) | 1 << 4 | 0o13  # -0001-01-01: negative as i32
 T0 = (D_2026_12_16, 100, 0)  # 2026-12-16 00:01:40
 
@@ -290,6 +295,12 @@ def cases():
         ("V40", dict(cur=U64, voted=5, qc=(U64 - 1, U64 - 2, 0))),
         ("V41", dict(proposer="error")),
         ("V42", dict(proposer="self")),
+        # Day counts through the leap-day table 0x46bcaa and 400-year floor division: the
+        # end of the leap year 2024 and of the common year 2100, 1970 to 2400, year -1.
+        ("V43", dict(clock=(D_2025_01_01, 0, 0), time=(D_2024_12_31, 0, 0))),
+        ("V44", dict(clock=(D_2101_01_01, 0, 0), time=(D_2100_12_31, 0, 0))),
+        ("V45", dict(clock=(D_2400_01_01, 0, 0), time=(EPOCH, 0, 1))),
+        ("V46", dict(min=(D_YEAR_M1, 0, 0), clock=(D_YEAR_M1, 0, 0), time=(EPOCH, 0, 1))),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
@@ -453,6 +464,7 @@ CONTROLS = [
     ("C09", 0x2E084E8, "02", "01", "next leader round is the QC round plus 1"),
     ("C10", 0x1567BFC, "7c", "7d", "jl->jge: every finite drift becomes 0.0"),
     ("C11", 0x162A37B, "01", "00", "no forward leap-second adjustment in 0x162a290"),
+    ("C12", 0x162A2E3, "c3", "c4", "leap-day table at 0x46bcaa read one entry later"),
 ]
 
 

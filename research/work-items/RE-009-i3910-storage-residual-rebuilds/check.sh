@@ -51,3 +51,5 @@ d = json.load(open(sys.argv[1]))
 for r in d["rejected_small_unbound_candidates"]:
     print(hex(r["start"]), r["bytes"], r["source_symbol"][:80], r["relocation_symbols"])
 PY
+echo "$ python3 research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --check"
+python3 -B research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --check

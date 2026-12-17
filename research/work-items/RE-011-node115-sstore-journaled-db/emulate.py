@@ -17,12 +17,21 @@ Memory images are synthetic: hashbrown tables built with the binary's
 folded-multiply hashes over a synthetic .bss seed. Callees that must not run
 (seed init 0x1770b40, lazy init 0x5be5ffa, Arc drop 0x5bde820) halt.
 
+The vectors record what the code did, so that a code-byte control reaches
+the crate instead of stopping here: a word, code hash or nonce outside the
+pools is written as `x<hex>`, a cache call that touches the null page (a
+native SIGSEGV) is written as `fault` and ends its case, the undo heap diff
+may cover every field the vector records, and each family-A row records the
+skip flag handler A passed to its loader. The unpatched code produces no
+`x` value and no fault.
+
     python3 emulate.py           # write the tests/emulated-*.txt vectors
     python3 emulate.py --check   # regenerate, compare, run code-byte controls
 """
 import argparse
 import hashlib
 import random
+import re
 import struct
 import sys
 from pathlib import Path
@@ -537,13 +546,8 @@ def read_text(kind, payload, pools):
     if kind == "E":
         return "E%d" % payload
     if isinstance(payload, tuple):
-        balance, code, nonce = payload
-        return "F%d/%d/%d" % (index_of(pools["words"], balance, "balance"), hash_index(pools, code), index_of(pools["nonces"], nonce))
-    return "F%d" % index_of(pools["words"], payload)
-
-
-def hash_index(pools, code):
-    return 0 if code == KECCAK else index_of(pools["hashes"], code, "code hash")
+        return "F" + info_text(pools, payload)
+    return "F" + word_text(pools, payload)
 
 
 def run_reads(env, pools):
@@ -572,7 +576,7 @@ def run_reads(env, pools):
             env.memory.put_bytes(key_at, key)
             rax = env.m.run(0x43C89A0, {X.RDI: out, X.RSI: env.inner, X.RDX: at, X.RCX: key_at})
             require(rax == out, "storage read returns out")
-            result = "%d" % word_index(pools, int.from_bytes(env.memory.bytes_at(out, 32), "little"))
+            result = word_text(pools, int.from_bytes(env.memory.bytes_at(out, 32), "little"))
         else:
             rax = env.m.run(0x43C8F80, {X.RDI: out, X.RSI: env.inner, X.RDX: at})
             require(rax == out, "basic read returns out")
@@ -602,6 +606,38 @@ def index_of(pool, value, what="pool value"):
 
 def word_index(pools, value):
     return index_of(pools["words"], value, "word")
+
+
+def word_text(pools, value):
+    """Pool index of a word, or `x<64 hex digits>` (big-endian) outside the pool."""
+    return "%d" % pools["words"].index(value) if value in pools["words"] else "x%064x" % value
+
+
+def hash_text(pools, code):
+    """Code-hash pool index (0 is the 0x4585a0 literal), or `x<32 bytes hex>` outside the pool."""
+    if code == KECCAK:
+        return "0"
+    return "%d" % pools["hashes"].index(code) if code in pools["hashes"] else "x" + code.hex()
+
+
+def nonce_text(pools, nonce):
+    return "%d" % pools["nonces"].index(nonce) if nonce in pools["nonces"] else "x%016x" % nonce
+
+
+def info_text(pools, info):
+    balance, code, nonce = info
+    return "%s/%s/%s" % (word_text(pools, balance), hash_text(pools, code), nonce_text(pools, nonce))
+
+
+# A read or write in the null page faults natively (SIGSEGV); the emulator
+# reports it as a Halt naming the address.
+NULL_PAGE = 0x1000
+OUTSIDE = re.compile(r"(?:read outside every mapping|write outside stack and heap): (0x[0-9a-f]+)")
+
+
+def null_page_fault(error):
+    match = OUTSIDE.fullmatch(str(error))
+    return match is not None and int(match.group(1), 16) < NULL_PAGE
 
 
 def drop_text(env):
@@ -655,7 +691,7 @@ def decode_cache(env, pools, db):
     for at, raw in table.entries():
         acct = at + 0x18
         storage = Table(env.memory, acct, 0x40, 32, hash_word, env.memory.read(acct + 0x20, 8))
-        slots = sorted((index_of(pools["keys"], r[:32]), word_index(pools, int.from_bytes(r[32:64], "little")))
+        slots = sorted((index_of(pools["keys"], r[:32]), word_text(pools, int.from_bytes(r[32:64], "little")))
                        for _, r in storage.entries())
         balance = int.from_bytes(env.memory.bytes_at(acct + 0x28, 32), "little")
         code = env.memory.bytes_at(acct + 0x48, 32)
@@ -664,14 +700,14 @@ def decode_cache(env, pools, db):
         require(state in (0, 1, 2, 3), "state byte")
         code_ptr = env.memory.read(acct + 0x70, 8)
         require(code_ptr in (0, env.arc), "code field")
-        accounts.append((index_of(pools["addresses"], raw[:20]), state, word_index(pools, balance), hash_index(pools, code),
-                         index_of(pools["nonces"], nonce), slots, code_ptr == env.arc))
+        accounts.append((index_of(pools["addresses"], raw[:20]), state, info_text(pools, (balance, code, nonce)), slots,
+                         code_ptr == env.arc))
     return sorted(accounts)
 
 
 def account_text(a):
-    slots = ",".join("%d=%d" % s for s in a[5]) or "-"
-    return "%d %d %d/%d/%d %s" % (a[0], a[1], a[2], a[3], a[4], slots)
+    slots = ",".join("%d=%s" % s for s in a[3]) or "-"
+    return "%d %d %s %s" % (a[0], a[1], a[2], slots)
 
 
 def run_cache(env, pools, count, dense=False, first=0, stats=None):
@@ -742,6 +778,7 @@ def run_cache(env, pools, count, dense=False, first=0, stats=None):
         weights = rng.choice(((6, 3, 1), (2, 6, 2), (1, 1, 1), (0, 1, 0), (1, 0, 0), (0, 0, 1)))
         env.reads = Random(rng, pools, weights)
         calls = []
+        fault = False
         for call in range(rng.choice((1, 1, 2, 3, 4))):
             if init and rng.random() < 0.7:
                 address = rng.choice(init)
@@ -754,9 +791,14 @@ def run_cache(env, pools, count, dense=False, first=0, stats=None):
             env.memory.put_bytes(at, address)
             env.memory.put_bytes(key_at, key)
             start = len(env.log)
-            rax = env.m.run(0x5441FE0, {X.RDI: out, X.RSI: db, X.RDX: at, X.RCX: key_at})
+            try:
+                env.m.run(0x5441FE0, {X.RDI: out, X.RSI: db, X.RDX: at, X.RCX: key_at})
+                fault = False
+            except X.Halt as error:
+                if not null_page_fault(error):
+                    raise
+                fault = True
             value = int.from_bytes(env.memory.bytes_at(out, 32), "little")
-            del rax
             reads = []
             for entry in env.log[start:]:
                 if entry[0] == "A":
@@ -769,15 +811,23 @@ def run_cache(env, pools, count, dense=False, first=0, stats=None):
                     require(entry[1] == address and entry[2] in (None, key), "read arguments")
                 elif entry[0] == "insert":
                     require(entry[1] == key, "slot insert key")
-            calls.append("call %d %d %d %s" % (index_of(pools["addresses"], address), index_of(pools["keys"], key),
-                                               word_index(pools, value), ",".join(reads) or "-"))
+            calls.append("call %d %d %s %s" % (index_of(pools["addresses"], address), index_of(pools["keys"], key),
+                                               "fault" if fault else word_text(pools, value), ",".join(reads) or "-"))
+            if fault:
+                break
             path = "".join(e[0][0] for e in env.log[start:] if e[0] in ("A", "S"))
             stats[path] = stats.get(path, 0) + 1
+        if fault:
+            # the thread dies natively: no later call and no final cache
+            stats["fault"] = stats.get("fault", 0) + 1
+            lines += ["case %d" % case] + ["init " + account_text(x) for x in before] + calls + ["end"]
+            env.finish()
+            continue
         drop_text(env)
         after = decode_cache(env, pools, db)
         require(env.memory.bytes_at(db, 0x18) == before_db[:0x18] and env.memory.bytes_at(db + 0x40, 0x60) == before_db[0x40:],
                 "database bytes outside the account map unchanged")
-        created = sum(1 for acct in after if acct[6])
+        created = sum(1 for acct in after if acct[4])
         require(env.memory.read(env.arc, 8) == ARC_COUNT + created, "default-code Arc count")
         lines.append("case %d" % case)
         lines += ["init " + account_text(x) for x in before]
@@ -817,17 +867,17 @@ def decode_evm(env, pools, header):
         storage = Table(env.memory, at + 0x18, 0x68, 32, hash_word, S_STORAGE)
         slots = []
         for slot_at, r in storage.entries():
-            slots.append((index_of(pools["keys"], r[:32]), word_index(pools, int.from_bytes(r[32:64], "little")),
-                          word_index(pools, int.from_bytes(r[64:96], "little")), struct.unpack_from("<I", r, 96)[0], r[100]))
-            fields.update(range(slot_at + 0x40, slot_at + 0x60))
-            fields.add(slot_at + 0x64)
+            slots.append((index_of(pools["keys"], r[:32]), word_text(pools, int.from_bytes(r[32:64], "little")),
+                          word_text(pools, int.from_bytes(r[64:96], "little")), struct.unpack_from("<I", r, 96)[0], r[100]))
+            # every field the vector records: original, present, transaction id, cold byte
+            fields.update(range(slot_at + 0x20, slot_at + 0x65))
         accounts.append((index_of(pools["addresses"], raw[:20]), env.memory.read(status_at, 1), sorted(slots)))
         fields.add(status_at)
     return sorted(accounts), fields
 
 
 def evm_text(a):
-    slots = ",".join("%d=%d/%d/%d/%d" % s for s in a[2]) or "-"
+    slots = ",".join("%d=%s/%s/%d/%d" % s for s in a[2]) or "-"
     return "%d %d %s" % (a[0], a[1], slots)
 
 
@@ -904,7 +954,7 @@ def run_undo(env, pools, count, dense=False, first=0, outcomes=None):
             outcome = "panic:%d:%d" % p.args[0]
         after_bytes = env.memory.bytes_at(X.HEAP_BASE, a.top - X.HEAP_BASE)
         changed = {X.HEAP_BASE + i for i in range(len(snapshot)) if snapshot[i] != after_bytes[i]}
-        require(changed <= fields, "undo wrote outside the status, present and cold fields")
+        require(changed <= fields, "undo wrote outside the recorded status and slot fields")
         after, _ = decode_evm(env, pools, header)
         if outcome != "ok":
             require(after == before, "panicking undo leaves the state unchanged")
@@ -1090,8 +1140,10 @@ def family_a_loads():
 
 def run_sload_rows(env, pools, count):
     """Handler A over the retained family-A load rows (all 1,700 by default):
-    the loader stub returns the row's byte and slot, and must receive the
-    row's skip flag."""
+    the loader stub returns the row's byte and slot. Spec, gas and price are
+    chosen so that the rule the crate models gives the row's skip flag; the
+    flag the handler passed is recorded, and the crate compares it with the
+    row's."""
     rng = random.Random(0x4E33680)
     lines, stats = [], {}
     for case, txid, skip, dl, present in family_a_loads()[:count]:
@@ -1115,15 +1167,14 @@ def run_sload_rows(env, pools, count):
         original = rng.choice(pools["words"])
         env.memory.put_bytes(slot, word_bytes(original) + word_bytes(present or 0) + b"\xa5" * 8)
 
-        def script(flag, skip=skip, dl=dl):
-            require(flag == skip, "handler skip flag equals the row's")
+        def script(flag, dl=dl):
             return dl
 
         status, gas_after, top, call = run_handler(env, "A", frame, stack, depth, host, accounts[ROW_ADDRESS],
                                                    txid, ROW_ADDRESS, ROW_KEY, slot, script)
         require(call is not None, "row account present: loader called")
-        lines.append("%d %d %d %d %d | %02x %d %064x" % (case, spec, gas, gate, depth, status, gas_after,
-                                                        int.from_bytes(top, "little")))
+        lines.append("%d %d %d %d %d | %02x %d %064x %d" % (case, spec, gas, gate, depth, status, gas_after,
+                                                           int.from_bytes(top, "little"), call[1]))
         label = "%02x dl%d" % (status, dl)
         stats[label] = stats.get(label, 0) + 1
         env.finish()
@@ -1173,7 +1224,7 @@ def build(patches=None, counts=COUNTS, image=None):
         "emulated-sload-rows.txt": ["# SLOAD 0x2993ff0 over the 1,700 family-A load rows of tests/journaled-family-a.txt",
                                     "# generated by research/work-items/RE-011-node115-sstore-journaled-db/emulate.py from node #115",
                                     "# %s; executed #115 code, loader stubbed with each row's result" % X.SHA256,
-                                    "# case spec gas gate depth | status gas top"] + rows,
+                                    "# case spec gas gate depth | status gas top skip-flag"] + rows,
     }
     require(tuple(files) == FILES, "vector file set")
     texts = {name: "\n".join(lines) + "\n" for name, lines in files.items()}
@@ -1238,12 +1289,15 @@ def build_control(image, control, counts=COUNTS):
 
 
 def run_controls(counts):
+    """Every patch must be recorded by the generator (not rejected by one of
+    its checks) and must change at least one vector file."""
     image = X.load_image()
     base = build(None, counts, image)[0]
     results = []
     for control in CONTROLS:
         texts, error = build_control(image, control, counts)
-        changed = [error] if error else sorted(name for name in texts if texts[name] != base[name])
+        require(error is None, "code-byte control rejected by the generator: %s (%s)" % (control[0], error))
+        changed = sorted(name for name in texts if texts[name] != base[name])
         require(changed, "code-byte control survived: " + control[0])
         results.append((control[0], changed))
     return results

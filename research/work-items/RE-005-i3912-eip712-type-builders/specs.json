@@ -1,0 +1,714 @@
+[
+ {
+  "start": "0x43cea10",
+  "end": "0x43ced9c",
+  "name": "CWithdraw",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "wei",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "uint64",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43cf850",
+  "end": "0x43cfe5c",
+  "name": "SendAsset",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "destination",
+   "source_dex",
+   "destination_dex",
+   "token",
+   "amount",
+   "from_sub_account",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d0740",
+  "end": "0x43d0bbc",
+  "name": "GovPropose",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "title",
+   "description",
+   "category",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d1c50",
+  "end": "0x43d1fcc",
+  "name": "CUserModify",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "extend_long_term_staking",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d2680",
+  "end": "0x43d298c",
+  "name": "GovVote",
+  "keys": [
+   "id",
+   "choice",
+   "nonce"
+  ],
+  "types": [
+   "bytes32",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d3130",
+  "end": "0x43d342c",
+  "name": "UsdSend",
+  "keys": [
+   "destination",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d3c70",
+  "end": "0x43d406c",
+  "name": "ApproveAgent",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "agent_address",
+   "agent_name",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d4a40",
+  "end": "0x43d4ecc",
+  "name": "TokenDelegate",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "validator",
+   "wei",
+   "is_undelegate",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "uint64",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d5840",
+  "end": "0x43d5abc",
+  "name": "CDeposit",
+  "keys": [
+   "wei",
+   "nonce"
+  ],
+  "types": [
+   "uint64",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d6220",
+  "end": "0x43d659c",
+  "name": "SpotSend",
+  "keys": [
+   "destination",
+   "token",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d7170",
+  "end": "0x43d746c",
+  "name": "Withdraw",
+  "keys": [
+   "destination",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d8140",
+  "end": "0x43d83bc",
+  "name": "CWithdraw",
+  "keys": [
+   "wei",
+   "nonce"
+  ],
+  "types": [
+   "uint64",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d8a10",
+  "end": "0x43d8e0c",
+  "name": "LinkStakingUser",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "user",
+   "is_finalize",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43d98a0",
+  "end": "0x43d9dac",
+  "name": "SendAsset",
+  "keys": [
+   "destination",
+   "source_dex",
+   "destination_dex",
+   "token",
+   "amount",
+   "from_sub_account",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43da950",
+  "end": "0x43dad5c",
+  "name": "UsdClassTransfer",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "amount",
+   "to_perp",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43db410",
+  "end": "0x43db80c",
+  "name": "ApproveBuilderFee",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "max_fee_rate",
+   "builder",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "address",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x43dbfa0",
+  "end": "0x43dc31c",
+  "name": "GovPropose",
+  "keys": [
+   "title",
+   "description",
+   "category",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x44274e0",
+  "end": "0x44278dc",
+  "name": "UserDexAbstraction",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "user",
+   "enabled",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4427f40",
+  "end": "0x442833c",
+  "name": "UserSetAbstraction",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "user",
+   "abstraction",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x44290c0",
+  "end": "0x44297ec",
+  "name": "SendToEvmWithData",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "token",
+   "amount",
+   "source_dex",
+   "destination_recipient",
+   "address_encoding",
+   "destination_chain_id",
+   "gas_limit",
+   "data",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "uint32",
+   "uint64",
+   "bytes",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4429e40",
+  "end": "0x442a23c",
+  "name": "UserPortfolioMargin",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "user",
+   "enabled",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x442a730",
+  "end": "0x442a9ac",
+  "name": "CUserModify",
+  "keys": [
+   "extend_long_term_staking",
+   "nonce"
+  ],
+  "types": [
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x442b7a0",
+  "end": "0x442ba9c",
+  "name": "ApproveAgent",
+  "keys": [
+   "agent_address",
+   "agent_name",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x442c0d0",
+  "end": "0x442c44c",
+  "name": "ConvertToMultiSigUser",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "signers",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x442ca30",
+  "end": "0x442cdbc",
+  "name": "TokenDelegate",
+  "keys": [
+   "validator",
+   "wei",
+   "is_undelegate",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "uint64",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x44372e0",
+  "end": "0x44375dc",
+  "name": "LinkStakingUser",
+  "keys": [
+   "user",
+   "is_finalize",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4437d50",
+  "end": "0x443804c",
+  "name": "UsdClassTransfer",
+  "keys": [
+   "amount",
+   "to_perp",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4438640",
+  "end": "0x44389bc",
+  "name": "StakingLinkDisableTradingUser",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "trading_user",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "address",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4438f80",
+  "end": "0x443927c",
+  "name": "ApproveBuilderFee",
+  "keys": [
+   "max_fee_rate",
+   "builder",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "address",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443a170",
+  "end": "0x443a78c",
+  "name": "SendToEvmWithData",
+  "keys": [
+   "token",
+   "amount",
+   "source_dex",
+   "destination_recipient",
+   "address_encoding",
+   "destination_chain_id",
+   "gas_limit",
+   "data",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "string",
+   "string",
+   "string",
+   "string",
+   "uint32",
+   "uint64",
+   "bytes",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443ad00",
+  "end": "0x443affc",
+  "name": "UserDexAbstraction",
+  "keys": [
+   "user",
+   "enabled",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443b560",
+  "end": "0x443b85c",
+  "name": "UserSetAbstraction",
+  "keys": [
+   "user",
+   "abstraction",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443bec0",
+  "end": "0x443c1bc",
+  "name": "UserPortfolioMargin",
+  "keys": [
+   "user",
+   "enabled",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "bool",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443ccc0",
+  "end": "0x443cf3c",
+  "name": "ConvertToMultiSigUser",
+  "keys": [
+   "signers",
+   "nonce"
+  ],
+  "types": [
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x443db40",
+  "end": "0x443ddbc",
+  "name": "StakingLinkDisableTradingUser",
+  "keys": [
+   "trading_user",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x45001d0",
+  "end": "0x45005dc",
+  "name": "GovVote",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "id",
+   "choice",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "bytes32",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4500d70",
+  "end": "0x450116c",
+  "name": "UsdSend",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "destination",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4502020",
+  "end": "0x45023ac",
+  "name": "CDeposit",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "wei",
+   "nonce"
+  ],
+  "types": [
+   "address",
+   "address",
+   "uint64",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x45030d0",
+  "end": "0x450354c",
+  "name": "SpotSend",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "destination",
+   "token",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "string",
+   "uint64"
+  ]
+ },
+ {
+  "start": "0x4503e70",
+  "end": "0x450426c",
+  "name": "Withdraw",
+  "keys": [
+   "payload_multi_sig_user",
+   "outer_signer",
+   "destination",
+   "amount",
+   "time"
+  ],
+  "types": [
+   "address",
+   "address",
+   "string",
+   "string",
+   "uint64"
+  ]
+ }
+]

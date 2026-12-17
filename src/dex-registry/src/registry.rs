@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use crate::{
     disabled_state_codec::DisabledState,
     schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
-    sub_deployers::{Hip3DeployAction, SubDeployers},
+    sub_deployers::{Hip3DeployAction, SetSubDeployersError, SubDeployerChange, SubDeployers},
     Address,
 };
 use asset::AssetMetadata;
@@ -352,6 +352,48 @@ pub const OI_CAP_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 
 /// Smallest accepted `Some(cap)` (`cmp rbp, 0xf4240; jb` at 0x2c4f27a).
 pub const OI_CAP_MIN: u64 = 1_000_000;
+
+/// Most DEX-name bytes and most items raw 11 (`setSubDeployers`) accepts:
+/// `cmp rcx, 0x64; jbe` at 0x2c4799d (payload arm) and `cmp r14, 0x65; jb`
+/// at 0x2c489db (raw 11 body).
+pub const SET_SUB_DEPLOYERS_MAX_LEN: usize = 100;
+
+/// Rejections of the raw 11 (`setSubDeployers`) action, in the order the
+/// #115 deploy dispatcher `0x2c47660` reaches them
+/// (RE-010-node115-set-sub-deployers-action).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetSubDeployersActionError {
+    /// The name is longer than [`SET_SUB_DEPLOYERS_MAX_LEN`] bytes (0x158 from
+    /// the payload arm `0x2c47994`, before the row lookup).
+    DexNameTooLong,
+    /// No HIP-3 row has the name (0x156 from `0x446af70`).
+    UnknownDex,
+    /// The name selects Main; only the empty name does (0xf3).
+    MainDex,
+    /// The HIP-3 row is disabled (0x178).
+    DexDisabled(DisabledState),
+    /// The caller is not the deployer (0xf3). Raw 11 is owner-only
+    /// (selector 0x17), so sub-deployer grants do not count.
+    NotDeployer,
+    /// More than [`SET_SUB_DEPLOYERS_MAX_LEN`] items (0x158; the raw 11 body
+    /// stores the count at result +0x28).
+    TooManyItems(usize),
+    /// The apply step `0x448cad0` refused the list.
+    Apply(SetSubDeployersError),
+}
+
+impl SetSubDeployersActionError {
+    /// Status word of the dispatcher's error result (+0x10).
+    pub const fn tag(self) -> u16 {
+        match self {
+            Self::DexNameTooLong | Self::TooManyItems(_) => 0x158,
+            Self::UnknownDex => 0x156,
+            Self::MainDex | Self::NotDeployer => 0xf3,
+            Self::DexDisabled(_) => 0x178,
+            Self::Apply(err) => err.tag(),
+        }
+    }
+}
 
 /// Rejections of the `setOpenInterestCaps` coin conversion `0x2c4efa0`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -889,6 +931,43 @@ impl<C> DexRegistry<C> {
             }
         }
         Ok(())
+    }
+
+    /// Runs raw 11 (`setSubDeployers`) as the #115 deploy dispatcher does
+    /// from its entry (RE-010-node115-set-sub-deployers-action). The payload
+    /// arm refuses a name over 100 bytes and finds the row by name
+    /// (`0x446af70`). Main, a disabled row and any caller but the deployer are
+    /// refused. The raw 11 body `0x2c489c7` then refuses more than 100 items,
+    /// finds the row again (`0x446b070`) and applies the items with
+    /// `0x448cad0` ([`DexMetadata::set_sub_deployers`]). The body's own name
+    /// bound (0x2c49cf0) repeats the arm's and is not reached.
+    pub fn set_sub_deployers(
+        &mut self,
+        caller: &Address,
+        dex: &str,
+        changes: &[SubDeployerChange],
+    ) -> Result<(), SetSubDeployersActionError> {
+        use SetSubDeployersActionError as E;
+        if dex.len() > SET_SUB_DEPLOYERS_MAX_LEN {
+            return Err(E::DexNameTooLong);
+        }
+        let pdi = self.pdi_by_name(dex).ok_or(E::UnknownDex)?;
+        let slot = &mut self.slots[pdi.0];
+        match &slot.metadata {
+            DexMetadata::Main { .. } => return Err(E::MainDex),
+            DexMetadata::Hip3 { schema, state, .. } => {
+                if state.disabled_state != DisabledState::Na {
+                    return Err(E::DexDisabled(state.disabled_state));
+                }
+                if schema.deployer != *caller {
+                    return Err(E::NotDeployer);
+                }
+            }
+        }
+        if changes.len() > SET_SUB_DEPLOYERS_MAX_LEN {
+            return Err(E::TooManyItems(changes.len()));
+        }
+        slot.metadata.set_sub_deployers(changes).map_err(E::Apply)
     }
 
     /// Checks the caller's permission and the HIP-3 DEX state.
