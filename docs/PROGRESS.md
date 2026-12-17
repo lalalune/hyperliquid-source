@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,982,989/5,037,864 (98.91%) | 4,988/7,548 (66.08%) | 7,548/7,548 (100.00%) |
-| node115 | rust-core | 5,111,513/5,174,829 (98.78%) | 8,296/12,379 (67.02%) | 12,379/12,379 (100.00%) |
+| node115 | rust-core | 5,111,827/5,175,143 (98.78%) | 8,298/12,381 (67.02%) | 12,381/12,381 (100.00%) |
 | node115 | rust-std | 443,111/455,942 (97.19%) | 567/1,056 (53.69%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,719,465/11,984,228 (97.79%) | 34,781/43,526 (79.91%) | 43,526/43,526 (100.00%) |
+| node115 | vendored-crates | 11,719,176/11,983,935 (97.79%) | 34,781/43,525 (79.91%) | 43,525/43,525 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,017,100/83,719,936 bytes (39.43756%). Raw-equal positions: 32,435,954/83,719,936 (38.74341%). Whole ELF reproduced: no.
+Compared .text: 33,017,121/83,719,936 bytes (39.43759%). Raw-equal positions: 32,435,979/83,719,936 (38.74344%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,964 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,965 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -75142,7 +75142,6 @@ Of 135,313 node #115 unwind-index entries, 84,964 start at the address of a comp
 | [tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE](../research/work-items/RE-002-node115-tokio-peer-link/linked-comparison.json) | `0x150d9f0..0x150da30` | Rust Tokio task methods | 64/64 (100.00%) |
 | [h2 (0.3.26) _ZN67_$LT$h2..frame..stream_id..StreamId$u20$as$u20$core..fmt..Debug$GT$3fmt17h54930045546c2311E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x152eab0..0x152ebd5` | peer-relocation vendored-crate placement | 293/293 (100.00%) |
 | [h2 (0.3.26) _ZN69_$LT$h2..proto..streams..state..State$u20$as$u20$core..fmt..Debug$GT$3fmt17h80ede9ad4d65fa12E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x152ebe0..0x152ec91` | peer-relocation vendored-crate placement | 165/177 (93.22%) |
-| [http (0.2.12) _ZN63_$LT$http..uri..InvalidUriParts$u20$as$u20$core..fmt..Debug$GT$3fmt17hc052a83bada53014E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x155c410..0x155c535` | peer-relocation vendored-crate placement | 289/293 (98.63%) |
 | [http (0.2.12) _ZN4http6header3map15hash_elem_using17h6677037c36742a5bE](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x156c2c0..0x156c57d` | peer-relocation vendored-crate placement | 697/701 (99.43%) |
 | [http (0.2.12) _ZN4http6header3map18HeaderMap$LT$T$GT$3get17hc9631365ff4634a4E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x156cdc0..0x156cfb0` | peer-relocation vendored-crate placement | 488/496 (98.39%) |
 | [http (0.2.12) _ZN4http6header3map18HeaderMap$LT$T$GT$5entry17hcafd936851b84107E](../research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json) | `0x156cfb0..0x156d257` | published-crate rebuild | 635/679 (93.52%) |
@@ -85063,5 +85062,7 @@ Of 135,313 node #115 unwind-index entries, 84,964 start at the address of a comp
 | [alloy-primitives (1.6.1) _ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$a](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x4e33610..0x4e33678` | published-crate rebuild | 96/104 (92.31%) |
 | [ruint (1.21.1) _ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x5b660a0..0x5b660ed` | published-crate rebuild | 70/77 (90.91%) |
 | [consensus drop_in_place<QcError> second copy (0x5a4da30), other codegen unit; callers in network.rs and rpc.rs/server.rs paths](../research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/records.json) | `0x5a4da30..0x5a4da95` | first-party clean-room rebuild | 95/101 (94.06%) |
+| [core::num::TryFromIntError as Debug (rustc 1.95.0, 0x155c410)](../research/work-items/RE-001-node115-foundation-hour/records.json) | `0x155c410..0x155c535` | Rust sysroot ThinLTO rebuild with target-bound placement | 293/293 (100.00%) |
+| [Debug for &() in TryFromIntError (rustc 1.95.0, 0x15eb8a0)](../research/work-items/RE-001-node115-foundation-hour/records.json) | `0x15eb8a0..0x15eb8b5` | Rust sysroot ThinLTO rebuild with target-bound placement | 21/21 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

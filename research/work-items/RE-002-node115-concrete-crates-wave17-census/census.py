@@ -72,9 +72,9 @@ CRATE_RULES = [
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
-from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body, same_source  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -196,7 +196,7 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
 
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     owned = owned_bodies(ROOT, WINDOW_PREFIX, bw)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
@@ -222,6 +222,18 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        # The alternate serializer exports every comparison but only
+        # registers unoccupied ranges. Verify its archived input before
+        # treating a byte-identical Wave 17 body as a repeat.
+        serializer = None
+        if (p == wi_root / 'RE-010-alt-action-serializers/comparison.json'
+                and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256):
+            bodies = p.with_name('bodies.bin')
+            pins = bw['evidence_sha256']
+            if sha(p.read_bytes()) == pins.get(str(p.relative_to(ROOT))) and bodies.is_file():
+                data = bodies.read_bytes()
+                if sha(data) == pins.get(str(bodies.relative_to(ROOT))):
+                    serializer = data
         for w in rows:
             if is_target_disassembly(w) or repeats_body(owned, d, w):
                 continue
@@ -234,6 +246,12 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                if serializer is not None and (s, e) in owned and 'id' not in w:
+                    off = w.get('source_offset')
+                    if type(off) is int and 0 <= off <= len(serializer) - (e-s):
+                        digest = sha(serializer[off:off+e-s])
+                        if digest == w.get('source_body_sha256') and same_source(owned[s, e], digest):
+                            continue
                 # The Tokio driver and scheduler link three of our existing
                 # FDEs. Only skip the digest-pinned record for this same body.
                 if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
