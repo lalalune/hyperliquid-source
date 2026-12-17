@@ -1,0 +1,86 @@
+Raw log of this packet (issue 3906). Host Linux x86-64; commands prefixed with +. REPO is the repository root, BUILD and CONTROL are scratch build directories.
+The final executable link fails because the inherited driver declares _rjem_* symbols without linking jemalloc; the compared objects are the post-ThinLTO .rcgu.o files written before that link.
++ uname -m
+x86_64
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ export CARGO_TARGET_DIR=BUILD 'RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0'
++ CARGO_TARGET_DIR=BUILD
++ RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0'
++ cd research/work-items/RE-001-node115-l1map-hinted-rows/harness
++ cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu
++ grep -E 'Compiling alt|^error|Finished'
+   Compiling alt_state_decode v0.0.0 (REPO/research/work-items/RE-001-node115-l1map-hinted-rows/harness/l)
+   Compiling alt_state_decode_bin v0.0.0 (REPO/research/work-items/RE-001-node115-l1map-hinted-rows/harness/b)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
++ cd REPO
++ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-l1map-hinted-rows --write BUILD/x86_64-unknown-linux-gnu/release/deps
+('foundation', '') 3 2835
+('foundation', 'vendored-crates') 9 25494
+windows 12 bytes 28329 {'already registered': 45403}
++ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-l1map-hinted-rows --verify --rebuild BUILD/x86_64-unknown-linux-gnu/release/deps
+verified 12 windows 28329 bytes 27049 raw-equal
++ python3 research/work-items/RE-001-node115-l1map-hinted-rows/register.py
+registered {'research/byte-windows/dep-vendored-crates-06.json': 9, 'research/byte-windows/fp-foundation.json': 3}
+labelled 12
++ python3 research/work-items/RE-001-node115-l1map-hinted-rows/control.py BUILD/x86_64-unknown-linux-gnu/release/deps
+reproduced 12 of 12 windows, 28329 of 28329 bytes
+   0x1b14a30 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x1b66020 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x1c19be0 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x3295670 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x32f8a70 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x33aa7b0 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x4922dc0 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x4a41290 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x4ad7790 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deseri
+   0x597cec0 <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_dec
+   0x59804d0 <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::ColdHardVoter, ()> 
+   0x5981b70 <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_dec
++ export CARGO_TARGET_DIR=CONTROL
++ CARGO_TARGET_DIR=CONTROL
++ cd research/work-items/RE-008-alt-spot-evm-outcome/harness
++ cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu
++ grep -E 'Compiling alt|^error|Finished'
+   Compiling alt_state_decode_bin v0.0.0 (REPO/research/work-items/RE-008-alt-spot-evm-outcome/harness/b)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
++ cd REPO
++ python3 research/work-items/RE-001-node115-l1map-hinted-rows/control.py CONTROL/x86_64-unknown-linux-gnu/release/deps
+reproduced 0 of 12 windows, 0 of 28329 bytes
++ diff research/work-items/RE-008-alt-spot-evm-outcome/harness/l/src/lib.rs research/work-items/RE-001-node115-l1map-hinted-rows/harness/l/src/lib.rs
+137a138,142
+> /// Row buffers sized from a reader's length hint, at most 1 MiB as in serde. A module of its own: where the compiler
+> /// places this helper decides whether an empty buffer stores the computed capacity or a constant zero.
+> pub mod row_buffer {
+>     pub fn with_hint<T>(hint: Option<usize>) -> Vec<T> { Vec::with_capacity(std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())) }
+> }
+146c151
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = row_buffer::with_hint::<(K, V)>(a.size_hint());
+151c156
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = row_buffer::with_hint::<(K, V)>(a.size_hint());
+478a484,491
+> #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct ColdHardVoter(pub Address);
+> /// Maps whose key or value newtype names were read from the target readers (name length and text).
+> #[inline(never)]
+> pub fn exercise_rows_b(b: &[u8]) {
+>     use_it::<L1Map<ColdHardVoter, ()>>(b);
+>     use_it::<L1Map<User, Signature>>(b);
+>     use_it::<L1Map<User, Unvalidated<u64>>>(b);
+> }
+480a494
+>     exercise_rows_b(b);
++ set +x

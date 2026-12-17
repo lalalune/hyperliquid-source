@@ -180,3 +180,19 @@ class WalkedMapDecoders(Packet, unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class L1MapHintedRows(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-l1map-hinted-rows'
+    unsafe_crates = {'b'}      # the inherited driver declares the allocator shim
+
+    def test_first_party_rows_name_their_record(self):
+        for w in self.doc['windows']:
+            self.assertTrue(w['dependency'] or (w['component'] == 'foundation' and 'L1Map<' in w['symbol']), hex(w['start']))
+
+    def test_helper_is_the_only_source_change(self):
+        base = (ROOT / 'research/work-items/RE-008-alt-spot-evm-outcome/harness/l/src/lib.rs').read_text()
+        here = (self.packet / 'harness/l/src/lib.rs').read_text()
+        self.assertIn('pub mod row_buffer', here)
+        self.assertEqual(here.count('row_buffer::with_hint::<(K, V)>(a.size_hint())'), 2)
+        self.assertNotIn('row_buffer', base)
