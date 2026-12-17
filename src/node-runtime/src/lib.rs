@@ -26,6 +26,7 @@ pub mod peer_sync;
 pub mod restart;
 pub mod stream_msg;
 pub mod time_lock;
+pub mod writer_pending;
 
 pub use artifact::{
     ARTIFACT_POLL_INTERVAL_SECS, ArtifactUpdater, GossipArtifact, GossipArtifactIo,

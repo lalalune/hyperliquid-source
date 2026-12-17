@@ -5,6 +5,8 @@ mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
 #[cfg(test)]
+mod perp_dex_limits_tests;
+#[cfg(test)]
 mod perp_dexs_tests;
 mod rpc_params;
 
@@ -25,7 +27,9 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
-use info_api::response::extended::{MarginTableSnapshot, MarginTierEntry, delegations_json};
+use info_api::response::extended::{
+    MarginTableSnapshot, MarginTierEntry, delegations_json, perp_dex_limits_json,
+};
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -532,6 +536,12 @@ fn handle_info_request(
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
+        // An explicit empty name selects Main (0x446afee). Its successful
+        // lookup returns absent limits (0x297b919), serialized as null at
+        // 0x2ef6494. Unknown names take a separate error path.
+        InfoRequest::PerpDexLimits { dex } if dex.is_empty() && !eng.perps().markets.is_empty() => {
+            perp_dex_limits_json(None)
+        }
         // PerpLedger::with_exchange registers a single Main clearinghouse
         // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
         // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.

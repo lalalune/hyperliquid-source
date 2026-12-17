@@ -208,6 +208,26 @@ fn staking(field: &[u8], allocations: &BTreeMap<u64, &[u8]>) -> Option<Reduction
     Some(row(40, ReductionNode::Nested(vec![child])))
 }
 
+// #115 0x3d2a5f0 wraps one ordered map. Each value visits the same
+// address-set destination, followed by a separate raw qword.
+fn multi_sig(field: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
+    use super::{Stream, address_sets::append_members, group};
+    let child = project(0, field, 56, inputs, |records| {
+        let mut members = Stream::new();
+        let mut counts = Stream::new();
+        let mut words = Stream::new();
+        let mut visited = BTreeSet::new();
+        for item in records {
+            append_members(item, inputs, &mut visited, &mut members)?;
+            counts.append(&item[16..24]);
+            words.append(&item[24..32]);
+        }
+        let sets = group([members.finish(), counts.finish()]);
+        Some(group([Some(sets), words.finish()]))
+    })?;
+    Some(row(35, ReductionNode::Nested(vec![child])))
+}
+
 pub(super) fn rows(
     image: &[u8],
     allocations: &BTreeMap<u64, &[u8]>,
@@ -219,6 +239,7 @@ pub(super) fn rows(
         project(21, &image[0x3fa8..0x3fc8], 48, allocations, scheduled),
         project(34, &image[0x3ff8..0x4018], 56, allocations, user_state),
         staking(&image[0x40a0..0x40c0], allocations),
+        multi_sig(&image[0x4018..0x4038], allocations),
         project(49, &image[0x4138..0x4158], 32, allocations, remaining),
     ]
     .into_iter()
