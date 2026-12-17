@@ -744,13 +744,15 @@ fn trial_gate_matches_the_interpreted_0x3c18390_cases() {
             other => panic!("unknown row {other}"),
         }
     }
-    assert_eq!(cases.len(), 22);
-    // The review boundary: the record already holds the requested VIP tuple at level 0.
+    assert_eq!(cases.len(), 23);
+    // The review boundary: the record already holds the requested VIP tuple at level 0. Lane 1
+    // alone passing pins `shufps 0x88` at `0x3c187d9` (immediate 0x80 drops lane 1).
     let pinned = [
         ("equal rates at level 0 refuse", "14b"),
         ("lane 0 one ulp above passes", "1a2"),
         ("lane 3 one ulp above passes", "1a2"),
         ("lane 1 one ulp below refuses", "14b"),
+        ("lane 1 one ulp above passes", "1a2"),
         ("NaN current rates refuse", "14b"),
     ];
     for (label, status) in pinned {

@@ -50,7 +50,7 @@ fn account_state_continues_after_a_restart() {
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     let token = engine.register_spot_token(usdc);
     engine.credit_spot_user_balance(USER, token, 500).unwrap();
-    engine.approve_builder_fee(USER, [9; 20], 0.0005).unwrap();
+    engine.approve_builder_fee(USER, [9; 20], 50);
     engine.persist_checkpoint().unwrap();
     let root = engine.abci_state_root();
     drop(engine);
@@ -82,7 +82,7 @@ fn every_ledger_change_moves_the_root() {
     roots.push(engine.abci_state_root());
     engine.record_user_nonce(USER, 2);
     roots.push(engine.abci_state_root());
-    engine.approve_builder_fee(USER, [9; 20], 0.0001).unwrap();
+    engine.approve_builder_fee(USER, [9; 20], 10);
     roots.push(engine.abci_state_root());
     engine.drain_mature_staking_withdrawals(after(due));
     roots.push(engine.abci_state_root());

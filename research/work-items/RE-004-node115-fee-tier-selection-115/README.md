@@ -286,9 +286,9 @@ without a trial date ends it, and a user without a record keeps factor 1.0. A tr
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
 
-The fourteenth reads `RE-004-node115-fee-trial-gate-115/cases.tsv`, 22 cases interpreted
+The fourteenth reads `RE-004-node115-fee-trial-gate-115/cases.tsv`, 23 cases interpreted
 through all of `0x3c18390`, and pins the `0x14b` gate at equality (review finding 1 on
-`2cabc5964`). The fifteenth cross-checks `quote_standard_perp` against the quotes that
+`2cabc5964`) and in each lane alone (review finding 1 on `b844c3a77`). The fifteenth cross-checks `quote_standard_perp` against the quotes that
 `RE-010-node115-netting-fees/quotes.py` interprets through `0x3c15ba0` (with `0x3c17390` and
 `0x3c15810` as real code), the same vectors action-dispatch `Quotes::quote` is tested against.
 71 of its 1,536 rows are in this model's scope: no trial date (an active record without one
