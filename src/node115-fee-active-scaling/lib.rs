@@ -574,3 +574,70 @@ pub fn fill_amount(base: u64, mode: u8, factor: f64) -> Option<FillAmount> {
         credit: scaled / 1_000_000,
     })
 }
+
+/// Logical view of the set at +0x210 (flattened in unsigned key order)
+/// and the two indexed collections at +0x58 and +0xe8.
+pub struct FillClassification<'a> {
+    pub sorted_keys: &'a [u64],
+    pub entries: &'a [[u64; 3]],
+    pub linked_count: u64,
+}
+
+pub trait FillProbe {
+    /// Low return tag byte and returned index, including miss payloads.
+    fn entry(&mut self, key: u64) -> (u8, u64);
+    fn linked(&mut self, key: u64) -> (u8, u64);
+}
+
+impl FillClassification<'_> {
+    /// At 0x3c105da both a set hit and an entry hit clear the flag.
+    /// The linked probe can stop the caller but cannot restore the flag.
+    fn current_only(&self, key: u64, probe: &mut impl FillProbe) -> Result<bool, FillBounds> {
+        if self.sorted_keys.binary_search(&key).is_ok() {
+            return Ok(false);
+        }
+        let entry = match self.entries {
+            [] => return Ok(true),
+            [one] if one[1] == key => one,
+            [_] => return Ok(true),
+            many => {
+                let (tag, index) = probe.entry(key);
+                if tag & 1 == 0 {
+                    return Ok(true);
+                }
+                many.get(index as usize).ok_or(FillBounds {
+                    index,
+                    count: many.len() as u64,
+                })?
+            }
+        };
+        if self.linked_count >= 2 {
+            let (tag, index) = probe.linked(entry[2]);
+            if tag & 1 != 0 && index >= self.linked_count {
+                return Err(FillBounds {
+                    index,
+                    count: self.linked_count,
+                });
+            }
+        }
+        Ok(false)
+    }
+
+    /// Project the caller after scaling through the two distinct table
+    /// reads. Even kind 2 can stop in classification before skipping.
+    pub fn route<'a>(
+        &self,
+        pair: &'a [[u8; 0x128]; 2],
+        select_second: u8,
+        table: &[[u64; 4]],
+        index: u64,
+        probe: &mut impl FillProbe,
+    ) -> Result<Option<FillRoute<'a>>, FillBounds> {
+        let row = table.get(index as usize).ok_or(FillBounds {
+            index,
+            count: table.len() as u64,
+        })?;
+        let flag = self.current_only(row[0], probe)?;
+        fill_route(pair, select_second, u8::from(flag), table, index)
+    }
+}
