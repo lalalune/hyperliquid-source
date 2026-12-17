@@ -5319,7 +5319,9 @@
     "research/work-items/RE-010-i3924-json-struct-variant-fields/rebuilt.hex": "042599fc0d25ba854d8590354abca924aca80c8085e5ba13d14ba678b0c8c446",
     "research/work-items/RE-010-i3924-json-struct-variant-fields/records.json": "20d4fcc46b796867dcb51b2763f74ea9cf8576a9ac8c1ae36eb7b74427183a18",
     "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66",
-    "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json": "96a431a39f21f6c4755b7ce2c7776d2329845215c87d48b2c24eaac51a2a49f5"
+    "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json": "96a431a39f21f6c4755b7ce2c7776d2329845215c87d48b2c24eaac51a2a49f5",
+    "research/work-items/RE-015-node115-info-api-response-selector/bodies.bin": "9bc851d72ae846f5acaceae73927e92fc115078f674ad9ec785861d395f152d0",
+    "research/work-items/RE-015-node115-info-api-response-selector/records.json": "fc7931c0b59a7fbd6771c6d487c31b88e6561077396becd05aefb70027deb154"
   },
   "shards": [
     "research/byte-windows/abci-p02.json",
@@ -90671,34 +90673,6 @@
             "relocations"
           ]
         }
-      }
-    },
-    {
-      "id": "node115-i3929-hse-2f03c20",
-      "label": "rayon unmatched same-extent candidate: _ZN4core3ptr103drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$hl_i3929_tr2_lib..PayDrop$",
-      "component": "foundation",
-      "dependency": "vendored-crates",
-      "target": "node115",
-      "start": 49298464,
-      "end": 49298584,
-      "target_body_sha256": "f13d7c45188ae4ea4646594a6a23c336979bd3c883ddfd510e985199aa3a9a47",
-      "source": {
-        "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
-        "encoding": "binary",
-        "offset": 106156,
-        "length": 120,
-        "body_sha256": "50d746eb7f50375e8067a61ba83378065aa65adcf0cb56761391a2b2446a3167"
-      },
-      "source_kind": "published-crate rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-tokio-rayon-crossbeam-wave2-census harness rebuild (unmatched same-extent candidate)",
-      "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
-        "pointer": [
-          "records",
-          1346,
-          "relocations"
-        ]
       }
     },
     {
