@@ -63,3 +63,79 @@ impl RetainedRow<'_> {
         true
     }
 }
+
+/// Declared digest and the bytes behind one 40-byte attachment entry.
+pub struct Attachment<'a> {
+    pub digest: [u8; 32],
+    pub bytes: &'a [u8],
+}
+
+/// The supplied header slice does not represent the owner's storage.
+#[derive(Debug, PartialEq, Eq)]
+pub struct HeaderLengthMismatch;
+
+impl RetainedRow<'_> {
+    /// Replay the normal exits of 0x4fadcc0. Supply resolved slices instead
+    /// of native pointers. The signed and digest callbacks receive the
+    /// original block first and, if reached, the child starting at +0x188.
+    /// A malformed snapshot is a harness error, never a native rejection.
+    #[allow(clippy::too_many_arguments)]
+    pub fn replay(
+        &self,
+        out: &mut [u8; 72],
+        header: &[[u8; 32]],
+        attachments: &[Attachment<'_>],
+        mut signed: impl FnMut(&[u8]) -> [u8; 72],
+        nested: impl FnOnce(&[u8]) -> [u8; 72],
+        mut digest: impl FnMut(&[u8]) -> [u8; 32],
+        state: u32,
+        slow_path: impl FnOnce(),
+    ) -> Result<(), HeaderLengthMismatch> {
+        if !self.admit_header(out, &mut signed) {
+            return Ok(());
+        }
+        for entry in attachments {
+            if super::keccak256(entry.bytes) != entry.digest {
+                out[0] = 24;
+                out[1..33].copy_from_slice(&entry.digest);
+                return Ok(());
+            }
+        }
+        let count = word(self.owner, 0x20);
+        if count != attachments.len() as u64 {
+            out[0] = 25;
+        } else if count != header.len() as u64 {
+            return Err(HeaderLengthMismatch);
+        } else if !attachments
+            .iter()
+            .map(|entry| entry.digest)
+            .eq(header.iter().copied())
+        {
+            out[0] = 25;
+        } else if !self.is_final() {
+            out[0] = 46;
+        } else if !self.has_proof() {
+            out[0] = 27;
+        } else {
+            let parent = digest(&self.owner[0x10..0x188]);
+            let offset = if word(self.owner, 0x28) == ABSENT {
+                0x60
+            } else {
+                0xb0
+            };
+            let round = word(self.owner, offset).saturating_add(1);
+            super::replay_caller(
+                out,
+                self.owner[0x188..].try_into().unwrap(),
+                parent,
+                round,
+                signed,
+                nested,
+                digest,
+                state,
+                slow_path,
+            );
+        }
+        Ok(())
+    }
+}
