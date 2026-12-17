@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,095,268 | 5,012 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,083,468 | 5,006 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 63,956 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 72,889 | 147 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 80,690 | 192 |
@@ -29,12 +29,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 486,877 | 481 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 82,877 | 164 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,910 | 420 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 70,401 | 76 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 81,617 | 74 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,419 | 48 |
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8936 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8937 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -53,11 +53,11 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes relocation-qualified | 55,271,677/83,719,936 | 66.01973% |
 | Whole-ELF bytes compared | 55,480,121/105,896,032 | 52.39112% |
 | Whole-ELF bytes raw-equal | 53,431,272/105,896,032 | 50.45635% |
-| First-party .text bytes compared | 13,172,676/83,719,936 | 15.73422% |
+| First-party .text bytes compared | 13,172,092/83,719,936 | 15.73352% |
 | Indexed unwind starts with a comparison window at the same address | 112,709/135,313 | 83.29503% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,821/8,936 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,822/8,937 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,021,655/6,156,001 (97.82%) | 9,574/16,588 (57.72%) | 16,370/16,588 (98.69%) |
 | node115 | rust-std | 482,924/501,245 (96.34%) | 596/1,440 (41.39%) | 1,431/1,440 (99.38%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 21,578,364/22,654,621 (95.25%) | 36,365/55,588 (65.42%) | 55,210/55,588 (99.32%) |
+| node115 | vendored-crates | 21,578,948/22,655,205 (95.25%) | 36,373/55,596 (65.42%) | 55,218/55,596 (99.32%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -98661,14 +98661,14 @@ Of 135,313 node #115 unwind-index entries, 112,709 start at the address of a com
 | [evm-rpc evm_rpc.rs:454 eth_getCode lock-scoped handler (0x2a2c200)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x2a2c200..0x2a2cb6d` | first-party clean-room rebuild | 2,263/2,413 (93.78%) |
 | [evm-rpc evm_rpc.rs:454 eth_gasPrice lock-scoped handler (0x2a2f0d0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x2a2f0d0..0x2a2fa1d` | first-party clean-room rebuild | 2,234/2,381 (93.83%) |
 | [evm-rpc API-error message builder (0x174c930)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x174c930..0x174cbbd` | first-party clean-room rebuild | 586/653 (89.74%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-14a81e0 (0x14a81e0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x14a81e0..0x14a8229` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-1537720 (0x1537720)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1537720..0x1537769` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-15895e0 (0x15895e0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x15895e0..0x1589629` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-17040a0 (0x17040a0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x17040a0..0x17040e9` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-1718b10 (0x1718b10)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1718b10..0x1718b59` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-1883da0 (0x1883da0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1883da0..0x1883de9` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-1d9c750 (0x1d9c750)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1d9c750..0x1d9c799` | first-party clean-room rebuild | 73/73 (100.00%) |
-| [evm-rpc node115-fp-i3922-evm-rpc-opt-pair32-drop-22ffec0 (0x22ffec0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x22ffec0..0x22fff09` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x14a81e0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x14a81e0..0x14a8229` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1537720)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1537720..0x1537769` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x15895e0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x15895e0..0x1589629` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x17040a0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x17040a0..0x17040e9` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1718b10)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1718b10..0x1718b59` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1883da0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1883da0..0x1883de9` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1d9c750)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x1d9c750..0x1d9c799` | first-party clean-room rebuild | 73/73 (100.00%) |
+| [serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x22ffec0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave2-115/comparison.json) | `0x22ffec0..0x22fff09` | first-party clean-room rebuild | 73/73 (100.00%) |
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1703b10 (0x1703b10)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x1703b10..0x1703b9c` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 140/140 (100.00%) |
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1704150 (0x1704150)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x1704150..0x17041dc` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 140/140 (100.00%) |
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f1d2a0 (0x3f1d2a0)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x3f1d2a0..0x3f1d32c` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 140/140 (100.00%) |
@@ -102192,11 +102192,11 @@ Of 135,313 node #115 unwind-index entries, 112,709 start at the address of a com
 | [JSON struct reader (0x1e58fa0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e58fa0..0x1e59883` | Independent Rust 1.95.0 layout model | 2,014/2,275 (88.53%) |
 | [JSON struct reader (0x1e5d0e0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e5d0e0..0x1e5d845` | Independent Rust 1.95.0 layout model | 1,685/1,893 (89.01%) |
 | [JSON struct reader (0x1e5d850)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e5d850..0x1e5dfee` | Independent Rust 1.95.0 layout model | 1,726/1,950 (88.51%) |
-| [JSON struct reader (0x1e6e3c0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e6e3c0..0x1e6ead5` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
+| [evm-rpc ParamsObject JSON reader of eth_getSystemTxsByBlockHash (0x1e6e3c0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e6e3c0..0x1e6ead5` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
 | [JSON struct reader (0x1e722f0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e722f0..0x1e72a0b` | Independent Rust 1.95.0 layout model | 1,619/1,819 (89.00%) |
 | [JSON struct reader (0x1e73300)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e73300..0x1e73a31` | Independent Rust 1.95.0 layout model | 1,643/1,841 (89.24%) |
 | [JSON struct reader (0x1e73a40)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e73a40..0x1e7475f` | Independent Rust 1.95.0 layout model | 3,063/3,359 (91.19%) |
-| [JSON struct reader (0x1e74760)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e74760..0x1e74e75` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
+| [evm-rpc ParamsObject JSON reader of eth_getTransactionByHash (0x1e74760)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e74760..0x1e74e75` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
 | [JSON struct reader (0x1e74e80)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e74e80..0x1e7577b` | Independent Rust 1.95.0 layout model | 2,040/2,299 (88.73%) |
 | [JSON struct reader (0x1e848c0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e848c0..0x1e856af` | Independent Rust 1.95.0 layout model | 3,255/3,567 (91.25%) |
 | [JSON struct reader (0x1e889a0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1e889a0..0x1e89eab` | Independent Rust 1.95.0 layout model | 4,917/5,387 (91.28%) |
@@ -102210,7 +102210,7 @@ Of 135,313 node #115 unwind-index entries, 112,709 start at the address of a com
 | [JSON struct reader (0x1ea9800)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ea9800..0x1eaa1be` | Independent Rust 1.95.0 layout model | 2,277/2,494 (91.30%) |
 | [JSON struct reader (0x1eb4cf0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1eb4cf0..0x1eb598a` | Independent Rust 1.95.0 layout model | 2,963/3,226 (91.85%) |
 | [JSON struct reader (0x1ebee30)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ebee30..0x1ebf600` | Independent Rust 1.95.0 layout model | 1,776/2,000 (88.80%) |
-| [JSON struct reader (0x1ec4460)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ec4460..0x1ec4b75` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
+| [evm-rpc ParamsObject JSON reader of eth_getBlockTransactionCountByHash (0x1ec4460)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ec4460..0x1ec4b75` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
 | [JSON struct reader (0x1ec4b80)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ec4b80..0x1ec5faf` | Independent Rust 1.95.0 layout model | 4,749/5,167 (91.91%) |
 | [JSON struct reader (0x1ec9a20)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1ec9a20..0x1eca47b` | Independent Rust 1.95.0 layout model | 2,416/2,651 (91.14%) |
 | [JSON struct reader (0x1eccce0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1eccce0..0x1ecd45a` | Independent Rust 1.95.0 layout model | 1,692/1,914 (88.40%) |
@@ -102226,11 +102226,11 @@ Of 135,313 node #115 unwind-index entries, 112,709 start at the address of a com
 | [JSON struct reader (0x1f018a0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f018a0..0x1f02297` | Independent Rust 1.95.0 layout model | 2,278/2,551 (89.30%) |
 | [JSON struct reader (0x1f04c50)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f04c50..0x1f053ca` | Independent Rust 1.95.0 layout model | 1,692/1,914 (88.40%) |
 | [JSON struct reader (0x1f12800)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f12800..0x1f12da3` | Independent Rust 1.95.0 layout model | 1,264/1,443 (87.60%) |
-| [JSON struct reader (0x1f16510)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f16510..0x1f16c25` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
+| [evm-rpc ParamsObject JSON reader of eth_getTransactionReceipt (0x1f16510)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f16510..0x1f16c25` | Independent Rust 1.95.0 layout model | 1,640/1,813 (90.46%) |
 | [JSON struct reader (0x1f16c30)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f16c30..0x1f175bf` | Independent Rust 1.95.0 layout model | 2,230/2,447 (91.13%) |
 | [JSON struct reader (0x1f175c0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f175c0..0x1f17dba` | Independent Rust 1.95.0 layout model | 1,839/2,042 (90.06%) |
 | [JSON struct reader (0x1f17dc0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f17dc0..0x1f18c32` | Independent Rust 1.95.0 layout model | 3,310/3,698 (89.51%) |
-| [JSON struct reader (0x1f1ee60)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f1ee60..0x1f1f78b` | Independent Rust 1.95.0 layout model | 2,144/2,347 (91.35%) |
+| [evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockHashAndIndex (0x1f1ee60)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f1ee60..0x1f1f78b` | Independent Rust 1.95.0 layout model | 2,144/2,347 (91.35%) |
 | [JSON struct reader (0x1f29bc0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f29bc0..0x1f2a18a` | Independent Rust 1.95.0 layout model | 1,307/1,482 (88.19%) |
 | [JSON struct reader (0x1f2f2b0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f2f2b0..0x1f2fea3` | Independent Rust 1.95.0 layout model | 2,789/3,059 (91.17%) |
 | [JSON struct reader (0x1f2feb0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f2feb0..0x1f30727` | Independent Rust 1.95.0 layout model | 1,970/2,167 (90.91%) |
@@ -102241,7 +102241,7 @@ Of 135,313 node #115 unwind-index entries, 112,709 start at the address of a com
 | [JSON struct reader (0x1f37f20)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f37f20..0x1f38bc3` | Independent Rust 1.95.0 layout model | 2,933/3,235 (90.66%) |
 | [JSON struct reader (0x1f42360)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f42360..0x1f42c5d` | Independent Rust 1.95.0 layout model | 2,098/2,301 (91.18%) |
 | [JSON struct reader (0x1f451b0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f451b0..0x1f45972` | Independent Rust 1.95.0 layout model | 1,784/1,986 (89.83%) |
-| [JSON struct reader (0x1f4cb80)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f4cb80..0x1f4d419` | Independent Rust 1.95.0 layout model | 2,001/2,201 (90.91%) |
+| [evm-rpc ParamsObject JSON reader of eth_getBlockByHash (0x1f4cb80)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f4cb80..0x1f4d419` | Independent Rust 1.95.0 layout model | 2,001/2,201 (90.91%) |
 | [JSON struct reader (0x1f541b0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f541b0..0x1f54ae5` | Independent Rust 1.95.0 layout model | 2,144/2,357 (90.96%) |
 | [JSON struct reader (0x1f54af0)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f54af0..0x1f551e8` | Independent Rust 1.95.0 layout model | 1,591/1,784 (89.18%) |
 | [JSON struct reader (0x1f56230)](../research/work-items/RE-002-node115-elf-json-struct-readers/records.json) | `0x1f56230..0x1f569d3` | Independent Rust 1.95.0 layout model | 1,733/1,955 (88.64%) |

@@ -73,14 +73,14 @@ masking linked addresses. Another 20.1 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 569 of 698 | 841 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **65%** | 299 of 356 | 313 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 5,012 of 6,881 | 8,076 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 5,006 of 6,875 | 8,064 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 481 of 610 | 776 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **58%** | 1,809 of 2,262 | 1,132 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **57%** | 191 of 224 | 140 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **52%** | 147 of 197 | 139 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **48%** | 670 of 811 | 459 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **47%** | 757 of 886 | 643 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **40%** | 76 of 100 | 177 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **43%** | 74 of 98 | 188 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 420 of 569 | 483 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 623 of 843 | 936 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **28%** | 164 of 246 | 293 KB |
