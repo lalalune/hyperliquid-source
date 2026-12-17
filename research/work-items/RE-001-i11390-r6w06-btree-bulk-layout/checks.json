@@ -1,0 +1,34 @@
+{
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "fetched_reference": "c1446297623ca83e9641faea3c001daa96dc109e",
+  "target_and_provenance_diff": "empty",
+  "baseline": {
+    "command": "make doctor verify > work/r6w06-doctor-verify.log 2>&1",
+    "exit_code": 0,
+    "ghidra_available": false
+  },
+  "focused": [
+    {
+      "command": "python3 research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/replay.py --record > work/r6w06-replay-final-record.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/replay.py > work/r6w06-replay-final.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/replay.py > work/r6w06-replay-final-clean.log 2>&1",
+      "exit_code": 0,
+      "raw_evidence_regeneration_checked": true
+    }
+  ],
+  "captured_binary_execution": false,
+  "full_suite_and_catalogue": "coordinator-owned; not rerun by worker",
+  "make_reproduce": "not applicable: no inventory/literal interpretation",
+  "final_verify": {
+    "command": "make verify > work/r6w06-final-verify.log 2>&1",
+    "exit_code": 0,
+    "verified_packet_manifests": 10004,
+    "verified_manifest_entries": 72650
+  }
+}
