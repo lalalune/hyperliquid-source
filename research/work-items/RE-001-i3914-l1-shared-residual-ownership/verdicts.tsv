@@ -12,7 +12,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x1e2e860	0x1e2ebb3	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x1e3c060	0x1e3c722	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x1ed1180	0x1ed3f0e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x274b760	0x274b889	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x274b760	0x274b889	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x28aa370	0x28ab093	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760380 M:0x5373e40
 0x28ab0a0	0x28abdc3	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760230 M:0x5373e40
 0x28abef0	0x28ac489	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2420b60 M:0x5375fa0
@@ -81,14 +81,14 @@ start_va	end_va	owner	grade	reason	anchors
 0x3be8990	0x3be8dc1	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3c48b40	0x3c49212	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x3d517e0	0x3d51a52	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x3d96e50	0x3d97260	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x3d97650	0x3d9788c	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x3d97a90	0x3d97f81	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x3d96e50	0x3d97260	l1-shared	prior-packet	named-agent expiry step: reached only from the expiry sweep 0x3be8660	CC:0x3ed2e10:0x3be8660
+0x3d97650	0x3d9788c	unresolved	caller-only	not an agent pass: reached only through 0x44da740 from a function with books.rs and spot_meta.rs Locations	CC:0x44da740:0x2c22790
+0x3d97a90	0x3d97f81	l1-shared	prior-packet	primary-agent retain step: reached only from the maintenance pass 0x3be7fc0	CC:0x3ed36d0:0x3be7fc0
 0x3f19f10	0x3f19f9d	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x41d4b30	0x41d4c61	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x420eb90	0x420eefd	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x421a680	0x421a732	l1-shared	value-constants	system address test: twenty 0x22 bytes, or 0x20..00 through 0x20..01869f	K:0x421a6d7:48b8000000000001869f
-0x421dc00	0x421e171	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x421dc00	0x421e171	l1-shared	prior-packet	event context id builder; hashes through its own rmp_keccak256 instance	T:0x38d3100
 0x4223490	0x4223727	staking	field-names	delegation state serializer	S:user_to_delegations S:validator_to_state
 0x4227fe0	0x4228076	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x4228d60	0x4228d96	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
@@ -136,7 +136,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x57c3b30	0x57c3bb9	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x57c3bc0	0x57c3c8b	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x57c3d80	0x57c4195	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x57c70c0	0x57c71e9	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x57c70c0	0x57c71e9	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x57d5580	0x57d63f0	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x57fa7e0	0x57fa991	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x58de5a0	0x58de769	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
