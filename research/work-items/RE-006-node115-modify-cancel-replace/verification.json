@@ -1,0 +1,214 @@
+{
+  "task": "RE-006",
+  "issue": 3915,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": 63,
+  "fde_bytes": 291314,
+  "direct_calls": 70,
+  "slot_calls": 8,
+  "instruction_facts": 181,
+  "location_facts": 15,
+  "census_targets": 21,
+  "twins": [
+    [
+      "0x555d440",
+      "0x555f0d0",
+      1207,
+      23
+    ],
+    [
+      "0x55e9f00",
+      "0x55e9dd0",
+      67,
+      2
+    ],
+    [
+      "0x5af06d0",
+      "0x5af0640",
+      28,
+      2
+    ]
+  ],
+  "literal_facts": 1,
+  "paths": 21,
+  "reciprocals": 3,
+  "controls_rejected": [
+    {
+      "label": "arm X removal reason 2 -> 3",
+      "rejected_by": [
+        "insns: instruction arm X removal reason",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "arm X cancel call retargeted",
+      "rejected_by": [
+        "calls: call arm X cancel",
+        "census: census removal_x1",
+        "twin: twin difference list 0x555d440",
+        "paths: path calls arm X book key slot through cancel, place and refetch"
+      ]
+    },
+    {
+      "label": "arm X skip-removal je -> jne",
+      "rejected_by": [
+        "insns: instruction arm X skip-removal branch",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "unlink 0x2b8 record index stride",
+      "rejected_by": [
+        "insns: instruction unlink 0x2b8 record index"
+      ]
+    },
+    {
+      "label": "shared insert 0x2b8 copy length",
+      "rejected_by": [
+        "insns: instruction insert 0x2b8 record copy"
+      ]
+    },
+    {
+      "label": "place x1 chain call retargeted",
+      "rejected_by": [
+        "calls: call place x1 step 3"
+      ]
+    },
+    {
+      "label": "arm Y books stride shift 5 -> 6",
+      "rejected_by": [
+        "insns: instruction arm Y book stride b",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "arm Y books base displacement",
+      "rejected_by": [
+        "insns: instruction arm Y books base",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "arm X jne target moved",
+      "rejected_by": [
+        "twin: twin difference list 0x555d440",
+        "paths: path branch edge arm X book key slot through cancel, place and refetch"
+      ]
+    },
+    {
+      "label": "r12 clobbered before arm X cancel",
+      "rejected_by": [
+        "twin: twin difference list 0x555d440",
+        "paths: path register write arm X book and exchange registers to cancel 0x555dcc4"
+      ]
+    },
+    {
+      "label": "twin field displacement 0x1330 -> 0x1338",
+      "rejected_by": [
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "books bound panic location moved",
+      "rejected_by": [
+        "locations: location relocation arm Y books bound panic",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "cgu A removal reason 2 -> 3",
+      "rejected_by": [
+        "insns: instruction cgu A removal reason 1"
+      ]
+    },
+    {
+      "label": "match cancel reason 5 -> 6",
+      "rejected_by": [
+        "insns: instruction match cancel reason 5"
+      ]
+    },
+    {
+      "label": "arm X refetch reads another slot",
+      "rejected_by": [
+        "insns: instruction arm X refetch asset",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "stack write over asset slot",
+      "rejected_by": [
+        "insns: instruction arm X journal cap/ptr move b",
+        "twin: twin difference list 0x555d440",
+        "paths: path stack write arm X book key slot through cancel, place and refetch 0x555dd0f"
+      ]
+    },
+    {
+      "label": "ring append b retargets shared insert",
+      "rejected_by": [
+        "calls: call ring append b -> shared insert 0x2c8 (1)",
+        "census: census shared_insert_2c8"
+      ]
+    },
+    {
+      "label": "unlink 0x2b8 grows through the 0x2c8 slot",
+      "rejected_by": [
+        "slot_calls: slot call slot unlink 0x2b8 journal grow"
+      ]
+    },
+    {
+      "label": "vec grow element size 0x2b8 -> 0x2c8",
+      "rejected_by": [
+        "insns: instruction vec grow 0x2b8 element size"
+      ]
+    },
+    {
+      "label": "arm X second tag re-test je -> jne",
+      "rejected_by": [
+        "insns: instruction arm X tag re-test 2 branch",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "arm Y tag spilled to another slot",
+      "rejected_by": [
+        "insns: instruction arm Y tag spill",
+        "twin: twin difference list 0x555d440"
+      ]
+    },
+    {
+      "label": "perp fetch journal pointer 8 -> 0x10",
+      "rejected_by": [
+        "insns: instruction perp fetch journal ptr",
+        "twin: twin difference list 0x55e9f00"
+      ]
+    },
+    {
+      "label": "perp fetch divisor 10000 -> 10001",
+      "rejected_by": [
+        "insns: instruction perp fetch dex times 10000",
+        "twin: twin difference list 0x55e9f00"
+      ]
+    },
+    {
+      "label": "perp fetch reciprocal constant + 1",
+      "rejected_by": [
+        "twin: twin difference list 0x55e9f00",
+        "reciprocals: reciprocal exactness perp fetch dex index"
+      ]
+    },
+    {
+      "label": "trigger message literal altered",
+      "rejected_by": [
+        "literals: literal text arm Y trigger error message"
+      ]
+    },
+    {
+      "label": "lookup order pointer moved onto a new frame offset",
+      "rejected_by": [
+        "twin: twin difference list 0x555d440",
+        "paths: path frame_pointers arm X entry user register to spill"
+      ]
+    }
+  ],
+  "scope": "selected static facts and call edges; not runtime or whole-component equivalence"
+}
