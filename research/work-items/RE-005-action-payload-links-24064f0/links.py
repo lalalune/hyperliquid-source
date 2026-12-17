@@ -14,7 +14,6 @@ REL = HERE.relative_to(ROOT).as_posix()
 sys.path.insert(0, str(HERE.parent / 'RE-010-alt-action-serializers'))
 import rebuild as rust
 from byte_progress import compare, digest, require
-from byte_windows_io import replace_windows
 
 # Build configurations are separate symbol namespaces, including LLVM suffixes.
 BUILDS = [('DEFAULT24', '', 24), ('DEFAULT6', '', 6)]
@@ -213,30 +212,6 @@ def measure(symbols):
                 no_build_match=sorted(ROWS.keys() - options.keys()), records=records), bytes(output)
 
 
-def register(doc, image):
-    evidence = REL + '/comparison.json'
-    updates = {}
-    for i, rec in enumerate(doc['records']):
-        va = rec['start']
-        require(va not in rust.reused(ARCHIVE), 'already reused body')
-        r = ROWS[va]
-        base = rust.window(ARCHIVE.index(r), r, image)
-        new = dict(base, prior_candidate=base, evidence=evidence,
-                   source=dict(path=REL + '/placed.bin', encoding='binary', offset=rec['source_offset'],
-                               body_sha256=rec['source_body_sha256']),
-                   boundary_basis=base['boundary_basis'] + '; held-out Action peers and .rodata placements',
-                   relocations=dict(path=evidence, pointer=['records', i, 'relocations'])
-                   if rec['relocations'] else None)
-        updates[base['id']] = new
-    shard = {w['id']: w for w in json.loads(rust.SHARD.read_bytes())['windows']}
-    for key, new in updates.items():
-        require(shard[key] in (new, new['prior_candidate']), 'concurrent change to ' + key)
-    pins = json.loads((ROOT / 'research/byte-windows.json').read_bytes())['evidence_sha256']
-    for name in ('comparison.json', 'placed.bin', 'symbols.json'):
-        pins[REL + '/' + name] = digest((HERE / name).read_bytes())
-    replace_windows(ROOT, updates, pins)
-
-
 def encode(obj):
     return (json.dumps(obj, sort_keys=True, separators=(',', ':')) + '\n').encode()
 
@@ -245,7 +220,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path, help='empty build directory under work/')
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--register', action='store_true')
     args = parser.parse_args()
     symbols = compile_sources(args.build) if args.build else json.loads((HERE / 'symbols.json').read_bytes())
     doc, data = measure(symbols)
@@ -255,6 +229,3 @@ if __name__ == '__main__':
         else:
             require((HERE / name).read_bytes() == content, name + ' differs')
     print(rust.SHA, json.dumps(doc['summary'], sort_keys=True))
-    if args.register:
-        image = rust.Image(rust.NODE.read_bytes())
-        register(doc, image)

@@ -8,6 +8,11 @@ Static analysis only. No new text windows or gate change.
 
 ## Evidence
 
+All placements here are diagnostic predictions using the #115 ELF.
+The [compiler comparison](../RE-005-i3912-action-compiler-windows/)
+keeps the untouched Rust output and original relocation masks for
+credit. This packet changes no registry entries or gates.
+
 Among 75 literal-backed Action writers at 0x24064f0 through 0x2413d30,
 67 reproduce in the peer packet's two configurations. These cover 36,001
 bytes of distinct text including 17 peer witnesses. The 322 matching
@@ -41,6 +46,10 @@ fail comparison for all 322 instances. The target digest, unique FDE and
 text checks guard against the wrong input or wrong boundary.
 
 ## Reproduce
+
+For clean builds use the [original RE-010 Rust inputs](../RE-005-action-payload-links-24064f0/README.md#reproduce)
+from 9ec94ebe8c. The newer separate-unit harness changed the objects.
+Replay the recorded comparisons in the current tree.
 
 Run at repository root on Linux x86-64 with Python 3.12 and rustc 1.95.0.
 Use two empty directories for the build commands or replay the saved records

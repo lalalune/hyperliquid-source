@@ -7,6 +7,11 @@ ends exclusive. Static comparison only. No gate or new coverage requested.
 
 ## Evidence
 
+All placements here are diagnostic predictions using the #115 ELF.
+The [compiler comparison](../RE-005-i3912-action-compiler-windows/)
+keeps the untouched Rust output and original relocation masks for
+credit. This packet changes no registry entries or gates.
+
 The [RE-010 serializer packet](../RE-010-alt-action-serializers/README.md)
 left all operands masked. Of 75 literal-backed Action records from 0x24064f0
 through 0x2413d30, 67 reproduce in two build configurations. We reserve 19
@@ -60,30 +65,28 @@ predictions match. We encode S - P - 4 at the compiler fields. Overwriting
 all 50 measured .text extents with ff leaves all predictions unchanged.
 Shifting each predicted destination by eight fails 844/844 times. Flipping
 an instruction bit fails 50/50 comparisons. The upstream tests cover wrong
-bounds, keys and table arms. Registration retains prior candidates, requires
-the original shard entries and excludes reused bodies.
+bounds, keys and table arms. Reused bodies are excluded.
 
 ## Reproduce
 
 The RE-010 harness changed after the comparisons. In particular,
 0x2406da0 and 0x2413520 joined the archive in the later separate-unit
 search. They are excluded here. The 75 original records are unchanged.
-Registration uses the new archive indices. For all packets that use
+For all packets that use
 these builds, extract the original Rust inputs in a separate build
 tree before running the build commands. From the repository root
 after committing the packets, one way to prepare that tree is
 
 ```sh
 git worktree add --detach work/serializer-inputs HEAD
-git archive 9ec94ebe8c5074ae5235f28b9daeb4e90b301593 \
-  src/node115-alt-trading-action-serialize research/work-items/RE-010-alt-action-serializers \
-  | tar -x -C work/serializer-inputs
 cd work/serializer-inputs
+git restore --worktree --source=9ec94ebe8c5074ae5235f28b9daeb4e90b301593 -- \
+  src/node115-alt-trading-action-serialize research/work-items/RE-010-alt-action-serializers
 ```
 
 Use that tree only for Rust compilation. Replay the resulting objects
 against the current archive in the original checkout. Use the current
-tree for registration and catalogue checks.
+tree for catalogue checks.
 
 
 From repository root, Linux x86-64, Python 3.12.3, Rust 1.95.0, LLVM 22.1.2.
@@ -97,9 +100,6 @@ python3 -B "$d/links.py" --build work/action-links-clean
 python3 -B "$d/links.py"
 python3 -B -m unittest -v tests/test_alt_action_serializers_115.py
 (cd "$d" && sha256sum -c MANIFEST.sha256)
-# Reapply to the original registry
-python3 -B "$d/links.py" --register
-make catalogue
 make verify catalogue-check
 ```
 

@@ -1,0 +1,51 @@
+--- a/src/node115-alt-trading-action-serialize/src/bytes.rs
++++ b/src/node115-alt-trading-action-serialize/src/bytes.rs
+@@ -41,6 +41,7 @@
+ }
+
+ impl Serialize for EvmBytes {
++    #[inline(always)]
+     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+         if serializer.is_human_readable() {
+             serialize_text(&self.bytes, serializer)
+--- a/src/node115-alt-trading-action-serialize/src/payloads.rs
++++ b/src/node115-alt-trading-action-serialize/src/payloads.rs
+@@ -859,7 +859,7 @@
+         pub address_encoding: AddressEncoding,
+         pub destination_chain_id: ChainId,
+         pub gas_limit: Units,
+-        pub data: EvmBytes,
++        pub data: Unvalidated<EvmBytes>,
+         pub nonce: Nonce,
+     }
+ }
+--- a/src/node115-alt-trading-action-serialize/src/unvalidated.rs
++++ b/src/node115-alt-trading-action-serialize/src/unvalidated.rs
+@@ -7,9 +7,15 @@
+ pub struct UnvalidatedCollection<T>(pub T);
+
+ /// Value from outside that is checked after decoding.
+-#[derive(Serialize)]
+ pub struct Unvalidated<T>(pub T);
+
++impl<T: Serialize> Serialize for Unvalidated<T> {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        serializer.serialize_newtype_struct("Unvalidated", &self.0)
++    }
++}
++
+ #[derive(Serialize)]
+ pub struct UnvalidatedString(pub UnvalidatedCollection<String>);
+
+--- a/research/work-items/RE-010-alt-action-serializers/harness/src/bin/shared.rs
++++ b/research/work-items/RE-010-alt-action-serializers/harness/src/bin/shared.rs
+@@ -41,7 +41,7 @@
+       bb Option<User>, bc Unvalidated<Question>, bd Unvalidated<MarginTableId>, be Option<Cloid>, bf Named<L1Map<Address, u64>>, bg Named<L1Map<Hash, Signature>>, bh Named<BTreeSet<Address>>, bi Named<BTreeSet<Asset>>,
+       bj Named<L1Map<String, String>>, bk Named<L1Map<Text, Text>>, bl Named<Vec<RawMarginTier>>, bm Named<L1Map<Text, HintKind>>,
+       bn Named<BTreeSet<OutcomeSettlement>>, bo Named<Vec<Template>>, bp Named<Vec<TemplateInstance>>, bq Named<Vec<ModifyWire>>,
+-      br Named<Vec<Cancel>>, bs Named<Vec<CancelByCloid>>, bt Named<Vec<SetGlobalOracleKindMap>>, bu Named<Vec<Signature>>, bv Named<String>, bw Plain<u64>, bx Plain<i64>);
++      br Named<Vec<Cancel>>, bs Named<Vec<CancelByCloid>>, bt Named<Vec<SetGlobalOracleKindMap>>, bu Named<Vec<Signature>>, bv Named<String>, bw Plain<u64>, bx Plain<i64>, by Named<node115_alt_trading_action_serialize::bytes::EvmBytes>);
+
+ fn json(rest: &Rest) -> serde_json::Result<[Vec<u8>; 2]> {
+     Ok([serde_json::to_vec(rest)?, serde_json::to_vec_pretty(rest)?])
