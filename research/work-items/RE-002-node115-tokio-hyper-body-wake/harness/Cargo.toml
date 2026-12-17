@@ -1,0 +1,18 @@
+[package]
+name = "hl_body_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+futures-channel = "=0.3.31"
+futures-core = "=0.3.31"
+bytes = "=1.11.1"
+hyper = { version = "=0.14.16", features = ["client", "server", "http1", "http2", "tcp", "runtime", "stream"] }
+h2 = "=0.3.26"
+tracing = { version = "=0.1.41", features = ["log"] }
+log = { version = "=0.4.35", features = ["max_level_off"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
