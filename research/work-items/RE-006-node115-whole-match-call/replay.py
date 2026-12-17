@@ -91,6 +91,12 @@ class Linked(x.Memory):
         raise x.Halt('read outside every mapping: %#x'%a)
 
 class World(x.Machine):
+    # The engine copy 0x5900070/0x5909b30 reads every exchange field from
+    # 0x7c0 up at +0xb70 (RE-006-node115-engine-copy); 0 for 0x58fc770.
+    SHIFT=0
+    ENTRY=OP
+    CANCEL_ENTRY=CANCEL
+    def field(self,o): return o+self.SHIFT if o>=0x7c0 else o
     def __init__(self,image,patches=None):
         super().__init__(image,patches)
         self.step_limit=3_000_000
@@ -227,9 +233,9 @@ class World(x.Machine):
         PR=self.zero(96); put(CH+0x148,1,PR,1); put(PR,px,0,0,0,px); put(PR+80,0xf6401a|(20<<32),0)
         for i in range(3): self.ring(CH+0x318+32*i)
         put(CH+0x378,LIMIT); self.ring(CH+0x380); self.ring(CH+0x3a0); put(CH+0x3c0,1000)
-        put(S+0x7c0,1,CH,1)
+        put(S+self.field(0x7c0),1,CH,1)
         # fee tracker
-        F=S+0x7d8
+        F=S+self.field(0x7d8)
         self.F=F
         put(F+0x30,0,8,0)
         put(F+0x48,0,8,0,0); m.put_bytes(F+0x98,bytes([254])*20)
@@ -237,8 +243,8 @@ class World(x.Machine):
         put(CH+0x4e0,x.to_bits(1.))
         self.index_map(F+0xb0)
         self.index_map(S+0x3f0)
-        self.index_map(S+0x968)
-        put(S+0xa58,x.to_bits(120.))
+        self.index_map(S+self.field(0x968))
+        put(S+self.field(0xa58),x.to_bits(120.))
         B=self.B=self.zero(0x120)
         self.index_map(B,False)
         self.index_map(B+0x38)
@@ -247,19 +253,19 @@ class World(x.Machine):
         put(B+0x110,asset)
     def clock(self,sec,ns=0):
         self.memory.put_bytes(self.S+0x60,struct.pack('<III',0xf6401a,sec,ns))
-    def place(self,user,side,px,lots,tif=2,reduce=0,client=None,priority=0,entry=OP):
+    def place(self,user,side,px,lots,tif=2,reduce=0,client=None,priority=0,entry=None):
         m=self.memory
         R=self.zero(0x100); ROWS=self.zero(72); ARG=self.zero(0x60); EV=self.new(24); U=self.new(20,user)
         self.words(ROWS,int(lots!=0),lots,tif,0x200,px,0,side|(reduce<<8)|((client is not None)<<16))
         if client is not None: m.put_bytes(ROWS+51,client)
         self.words(ARG,0,8,0,LIMIT); self.words(ARG+0x50,(priority<<32)|int(priority!=0))
         self.words(EV,0,8,0)
-        self.call(entry,(R,self.B,ROWS,U,ARG,self.S,EV))
+        self.call(entry or self.ENTRY,(R,self.B,ROWS,U,ARG,self.S,EV))
         return R,EV
     def cancel(self,user,oid,code=2):
         """0x58e0280(book,&user,oid,exchange,events,code), as 0x5573a3b calls it."""
         U=self.new(20,user); EV=self.new(24); self.words(EV,0,8,0)
-        self.call(CANCEL,(self.B,U,oid,self.S,EV,code))
+        self.call(self.CANCEL_ENTRY,(self.B,U,oid,self.S,EV,code))
         return self.regs[x.RAX]&255,EV
 
     # readers
@@ -378,7 +384,7 @@ class World(x.Machine):
             cap,ptr,head,n=(self.q(a+0x18+8*i) for i in range(4))
             if n: out.append("reduce %s %s"%(self.name(who),",".join(str(self.q(ptr+8*((head+i)%cap))) for i in range(n))))
         require(not owners,"owner without a user record")
-        opened={self.b(a+0x48,20):self.q(a+0x28) for a in self.index_rows(S+0x968,0x60)}
+        opened={self.b(a+0x48,20):self.q(a+0x28) for a in self.index_rows(S+self.field(0x968),0x60)}
         active,touched=self.address_set(CH+0x110),self.address_set(CH+0x128)
         for a in sorted(self.index_rows(CH+0x60,0x98),key=lambda a:self.b(a+0x80,20)):
             who=self.b(a+0x80,20); pos="-"
