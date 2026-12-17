@@ -102,13 +102,16 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
     - a frame or result-block pointer refuses the function.
 
     A refused callee counts as unknown. A refusal in `0x4bacee0` or `0x4d99190` fails the stage.
-  - **Check.** At every exit of `0x4bacee0` the result tag byte must be known. Where it is 9, the
+  - **Check.** At every exit of `0x4bacee0` the result tag byte must be known to be 9 or known to
+    differ from 9: an immediate other than 9, or the fact "≠ 9" itself ("≠ k" for another k is not
+    enough). Where it is 9, the
     qword at +8 must be an allocation still marked filled by `0x4bad0ca` or `0x4bada9e`. Both
     copies must occur. `0x4d99190` is then run with that summary of `0x4bacee0`: every exit must
     store tag 0x44 or 0x38, and tag 0x44 must come with one of the two boxes at +8.
   - **Joins.** Beyond 64 states at an instruction, only states with the same stack depth, result
     cells, filled boxes and heap values are joined. A joined byte keeps "≠ 9" when every input
-    differs from 9, and escapes are united.
+    differs from 9; a value whose low byte is unknown (a pointer, for example) may be 9. Escapes are
+    united.
 
 ## Observations
 
@@ -296,7 +299,7 @@ dropped row must each be rejected.
 
 ## Controls
 
-Sixteen patched copies of the image must fail the check they target: `verify.py` runs only that
+Eighteen patched copies of the image must fail the check they target: `verify.py` runs only that
 stage and requires its message. Every code patch replaces whole instructions (checked).
 
 | Control | Patch | Check that must fail |
@@ -317,19 +320,50 @@ stage and requires its message. Every code patch replaces whole instructions (ch
 | M13 | `0x4badaa4` `cmp ebp, 1; jne` → `mov rdi, r15; call 0x4892290; nop` (a callee writes the filled box) | box provenance |
 | M14 | same 9 bytes → `mov [r14+0x40], r15; call 0x4892290` (the box escapes, then a call) | box provenance |
 | M15 | same 9 bytes → `mov byte ptr [r15], 0; nop` (a store into the filled box) | box provenance |
+| M16 | `0x4badaa4..0x4badabd` (25 bytes) → `lea rdi, [rsp+0x88]; mov byte ptr [rdi], 9; mov [rdi+8], r15; call 0x61d4740; nop` (the result block gets tag 9 and the filled box; a summarised callee given the block reads the box pointer at +8 and writes through it) | box provenance |
+| M17 | `0x4badaa4` `cmp ebp, 1; jne` → `cmp al, 5; jne 0x4badb65; nop`, and `0x4badb65` `mov byte ptr [rsp+0x88], 4` → `mov byte ptr [rsp+0x88], al; nop` (that error exit's tag is known only to differ from 5, so it may be 9 with no box at +8) | box provenance |
 
-All sixteen are caught. K1–K3 test the kill side of the must-taint, and `engine_mutants` in
-`records.json` switches each of its kill rules off in turn and reruns K1–K3:
+`0x61d4740` is a 12-byte FDE, `endbr64; mov rax, qword ptr [rdi + 8]; mov dword ptr [rax + 8], esi;
+ret` (checked). Its summary reads bytes 8–16 through `rdi` and writes nothing through `rdi` itself.
+
+**Direct checks** (`engine_checks`) fix the verdicts of three functions on synthetic states:
+- `exit_kind`: tag 9 with the filled box is Ok. Tag 9 with an allocation not marked filled, or with a
+  frame address, is rejected. Tag 4 and a tag known not to be 9 are error exits. A tag known only
+  not to be 5, and an unknown tag, are rejected.
+- `fl_join`: bytes 4 and "≠ 9" join to "≠ 9". Byte 4 joined with 9, with "≠ 5", with a frame
+  address or with an allocation gives unknown. Equal values are kept.
+- `fl_reach`: a callee that may read the cell holding the box pointer spoils and exposes the box. A
+  read range that misses the cell leaves the box filled.
+
+All eighteen controls are caught and all sixteen checks hold. K1–K3 test the kill side of the
+must-taint, and `engine_mutants` in `records.json` switches each of its kill rules off in turn and
+reruns K1–K3:
 - with the store kill off, K1 escapes;
 - with the other-write kill off, K2 escapes;
 - with the callee clobber off, K3 and K1 escape.
 
-M13–M15 test the spoil side of box provenance in the same way (`box_engine_mutants`). With the
-argument rule off, M13 escapes; with the escape rule off, M14 escapes; with the store rule off, M15
-escapes. So each rule of both engines is exercised by a control.
+`box_engine_mutants` does the same for the six rules of the box engine (`BOX_RULES`). It reruns
+M13–M17 and the direct checks with each rule off:
+- argument rule off: M13 escapes;
+- escape rule off: M14 escapes;
+- store rule off: M15 escapes;
+- reach rule off (pointers found in callee-readable memory): M16 escapes and the first reach check
+  fails;
+- exit-tag rule off (any "≠ k" tag counts as an error exit): the `0x4bacee0` exit check no longer
+  catches M17, and the "≠ 5" exit check fails. The closure check still rejects M17: the "≠ 5" tag
+  may be 9 at `0x4d991da`, so `0x4d99190` may return tag 0x44 with an unknown +8;
+- join rule off (an unknown low byte not counted as possibly 9): no control escapes, and the join
+  checks with a frame address and with an allocation fail. No patched image here reaches a join
+  where this rule decides a verdict.
 
-The `box_return` and `box_a1` records are identical under five `PYTHONHASHSEED` values. A check run
-in a separate process with another seed reproduces `records.json` exactly.
+So every rule that the two sweeps switch is exercised by a control or a direct check. The reach,
+exit-tag and join rules are the three mutations of `verify.py` that the round-3 review found
+surviving every earlier control. Only these switchable rules are mutation-tested. The rest of both
+engines is not: for example constant propagation, the CFG and jump tables, `fl_refine`, summary
+footprints and the frame bookkeeping.
+
+`records.json` is written with `PYTHONHASHSEED=1`. A check run in a separate process with
+`PYTHONHASHSEED=7` reproduces `records.json` and `vectors.tsv` exactly.
 
 ## Unknowns and limitations
 
