@@ -48,7 +48,8 @@
  },
  "controls": {
   "0x4da1ba0 cmovae->cmovb at 0x4da1c6d": 574,
-  "0x4da3220 cmovae->cmovb at 0x4da32f1": 574
+  "0x4da3220 cmovae->cmovb at 0x4da32f1": 574,
+  "0x51362c0 lea rsi, [rcx + 1] -> + 2 at 0x5136422": 56
  },
  "emulation": {
   "0x3c56810": {
@@ -392,6 +393,314 @@
    "lea rdi, [rsp + 0x40]",
    "call TREE_ITERATOR"
   ]
+ },
+ "tree": {
+  "0x3c56810": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x220",
+    "instructions": 126,
+    "len": "0x21a",
+    "parent": "0x0",
+    "parent_idx": "0x218"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x18",
+    "value_offset": "0x110",
+    "value_size": "0x18"
+   },
+   "tree_iterator": "0x37c3fe0"
+  },
+  "0x3c5d4f0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x220",
+    "instructions": 126,
+    "len": "0x21a",
+    "parent": "0x0",
+    "parent_idx": "0x218"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x18",
+    "value_offset": "0x110",
+    "value_size": "0x18"
+   },
+   "tree_iterator": "0x37c3fe0"
+  },
+  "0x3c5eb70": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x228",
+    "instructions": 127,
+    "len": "0x21a",
+    "parent": "0x210",
+    "parent_idx": "0x218"
+   },
+   "slots": {
+    "key_offset": "0x21c",
+    "key_size": "0x1",
+    "value_offset": "0x0",
+    "value_size": "0x30"
+   },
+   "tree_iterator": "0x37c96c0"
+  },
+  "0x3c5f2f0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x220",
+    "instructions": 126,
+    "len": "0x21a",
+    "parent": "0x0",
+    "parent_idx": "0x218"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x18",
+    "value_offset": "0x110",
+    "value_size": "0x18"
+   },
+   "tree_iterator": "0x37c3fe0"
+  },
+  "0x3c61ff0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x328",
+    "instructions": 127,
+    "len": "0x322",
+    "parent": "0x210",
+    "parent_idx": "0x320"
+   },
+   "slots": {
+    "key_offset": "0x218",
+    "key_size": "0x18",
+    "value_offset": "0x0",
+    "value_size": "0x30"
+   },
+   "tree_iterator": "0x37cc510"
+  },
+  "0x3c67a00": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x220",
+    "instructions": 126,
+    "len": "0x21a",
+    "parent": "0x0",
+    "parent_idx": "0x218"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x18",
+    "value_offset": "0x110",
+    "value_size": "0x18"
+   },
+   "tree_iterator": "0x37c3fe0"
+  },
+  "0x4d9dbc0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x488",
+    "instructions": 127,
+    "len": "0x482",
+    "parent": "0x160",
+    "parent_idx": "0x480"
+   },
+   "slots": {
+    "key_offset": "0x0",
+    "key_size": "0x20",
+    "value_offset": "0x168",
+    "value_size": "0x48"
+   },
+   "tree_iterator": "0x51373b0"
+  },
+  "0x4d9ead0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0xd20",
+    "instructions": 127,
+    "len": "0xd1a",
+    "parent": "0xd10",
+    "parent_idx": "0xd18"
+   },
+   "slots": {
+    "key_offset": "0x2c0",
+    "key_size": "0xf0",
+    "value_offset": "0x0",
+    "value_size": "0x40"
+   },
+   "tree_iterator": "0x513ab90"
+  },
+  "0x4d9eea0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x380",
+    "instructions": 126,
+    "len": "0x37a",
+    "parent": "0x0",
+    "parent_idx": "0x378"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x8",
+    "value_offset": "0x60",
+    "value_size": "0x48"
+   },
+   "tree_iterator": "0x51362c0"
+  },
+  "0x4d9f620": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x430",
+    "instructions": 128,
+    "len": "0x42a",
+    "parent": "0x420",
+    "parent_idx": "0x428"
+   },
+   "slots": {
+    "key_offset": "0x2c0",
+    "key_size": "0x20",
+    "value_offset": "0x0",
+    "value_size": "0x40"
+   },
+   "tree_iterator": "0x513cef0"
+  },
+  "0x4d9f9e0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x430",
+    "instructions": 128,
+    "len": "0x42a",
+    "parent": "0x420",
+    "parent_idx": "0x428"
+   },
+   "slots": {
+    "key_offset": "0x2c0",
+    "key_size": "0x20",
+    "value_offset": "0x0",
+    "value_size": "0x40"
+   },
+   "tree_iterator": "0x513cef0"
+  },
+  "0x4da0160": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x400",
+    "instructions": 127,
+    "len": "0x3fe",
+    "parent": "0x0",
+    "parent_idx": "0x3fc"
+   },
+   "slots": {
+    "key_offset": "0x320",
+    "key_size": "0x14",
+    "value_offset": "0x8",
+    "value_size": "0x48"
+   },
+   "tree_iterator": "0x513b200"
+  },
+  "0x4da0520": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x380",
+    "instructions": 126,
+    "len": "0x37a",
+    "parent": "0x0",
+    "parent_idx": "0x378"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x8",
+    "value_offset": "0x60",
+    "value_size": "0x48"
+   },
+   "tree_iterator": "0x51362c0"
+  },
+  "0x4da1ba0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0xbc0",
+    "instructions": 125,
+    "len": "0xbba",
+    "parent": "0xbb0",
+    "parent_idx": "0xbb8"
+   },
+   "slots": {
+    "key_offset": "0xbbc",
+    "key_size": "0x0",
+    "value_offset": "0x0",
+    "value_size": "0x110"
+   },
+   "tree_iterator": "0x5137e70"
+  },
+  "0x4da1f60": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0xe8",
+    "instructions": 126,
+    "len": "0xe6",
+    "parent": "0x0",
+    "parent_idx": "0xe4"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x14",
+    "value_offset": "0xe8",
+    "value_size": "0x0"
+   },
+   "tree_iterator": "0x5138730"
+  },
+  "0x4da2320": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0xe8",
+    "instructions": 126,
+    "len": "0xe6",
+    "parent": "0x0",
+    "parent_idx": "0xe4"
+   },
+   "slots": {
+    "key_offset": "0x8",
+    "key_size": "0x8",
+    "value_offset": "0x60",
+    "value_size": "0xc"
+   },
+   "tree_iterator": "0x5136b10"
+  },
+  "0x4da3220": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x170",
+    "instructions": 125,
+    "len": "0x16a",
+    "parent": "0x160",
+    "parent_idx": "0x168"
+   },
+   "slots": {
+    "key_offset": "0x0",
+    "key_size": "0x20",
+    "value_offset": "0x16c",
+    "value_size": "0x0"
+   },
+   "tree_iterator": "0x513ba50"
+  },
+  "0x4da35e0": {
+   "in_order_runs": 79,
+   "layout": {
+    "edges": "0x400",
+    "instructions": 127,
+    "len": "0x3fe",
+    "parent": "0x0",
+    "parent_idx": "0x3fc"
+   },
+   "slots": {
+    "key_offset": "0x320",
+    "key_size": "0x14",
+    "value_offset": "0x8",
+    "value_size": "0x48"
+   },
+   "tree_iterator": "0x513b200"
+  }
  },
  "variants": {
   "0x4da3220": {

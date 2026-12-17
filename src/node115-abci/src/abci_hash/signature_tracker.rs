@@ -125,7 +125,10 @@ pub enum NativeMap<'a, E> {
     /// Ring arm: every backing slot (`slots.len()` is the capacity word),
     /// the head word and the count word.
     Ring { slots: &'a [E], head: u64, len: u64 },
-    /// Tree arm: entries in the order the map's tree iterator yields them.
+    /// Tree arm: entries in the order the map's tree iterator yields them,
+    /// which is in-order node order (edge 0 subtree, entry 0, edge 1 subtree,
+    /// and so on) for all tracker tree iterators. That is ascending key order
+    /// only if the map keeps the search-tree invariant.
     Tree(&'a [E]),
 }
 
