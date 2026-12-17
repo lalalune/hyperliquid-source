@@ -1,0 +1,132 @@
+[
+  {
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 58483792,
+    "end": 58484108,
+    "size": 316,
+    "offset": 0,
+    "source": "compiler.hex",
+    "label": "BTreeMap::Iter::next NoVoter wide",
+    "dependency": "rust-alloc",
+    "component": "bridge",
+    "source_sha256": "21687af2b4bb25e22eff571278fe81cdfc9b54b685512b2f55dbdce3080a028d",
+    "target_body_sha256": "e022ed380f7c2cb82a74c5298d8fa72f9681a597edd7ea1e7b2a96609457f3a2",
+    "raw_equal": 292,
+    "placed_equal": 316,
+    "caller": 57188847,
+    "relocations": [
+      {
+        "offset": 81,
+        "kind": "R_X86_64_PC32",
+        "symbol": ".data.rel.ro..Lanon.cf61ca4e6246a38e2beaca501db8890c.1",
+        "destination": 105294432,
+        "addend": -4
+      },
+      {
+        "offset": 87,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "destination": 105773104,
+        "addend": -4
+      },
+      {
+        "offset": 287,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections5btree8navigate235_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14next_leaf_edge17hb2b4c0ea183a4020E",
+        "destination": 56368160,
+        "addend": -4
+      },
+      {
+        "offset": 295,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h94c7dbfd57f804afE",
+        "destination": 55246816,
+        "addend": -4
+      },
+      {
+        "offset": 302,
+        "kind": "R_X86_64_PC32",
+        "symbol": ".data.rel.ro..Lanon.cf61ca4e6246a38e2beaca501db8890c.2",
+        "destination": 105311192,
+        "addend": -4
+      },
+      {
+        "offset": 308,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "destination": 105773104,
+        "addend": -4
+      }
+    ],
+    "rejected": 298,
+    "inputs": {
+      "probe.rs": "f41330589cb184a0baf66878ea1b3243c3d71537e7f9d95e234d45c7cd443b2d",
+      "policy.rs": "7183015206eca601e71d74e15a6b00479453fc59888451d4284c81a2727b394c"
+    }
+  },
+  {
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 58497792,
+    "end": 58498068,
+    "size": 276,
+    "offset": 316,
+    "source": "compiler.hex",
+    "label": "BTreeMap::Iter::next NoVoter narrow",
+    "dependency": "rust-alloc",
+    "component": "bridge",
+    "source_sha256": "b90574de35e72836df91097b9937358eed7f1c38729569fc3cb5953608ca9068",
+    "target_body_sha256": "6bf7bcc51af1f6e9e82cacdc2c4506399b83adb386e97aaa7b0717903672ecab",
+    "raw_equal": 252,
+    "placed_equal": 276,
+    "caller": 57187144,
+    "relocations": [
+      {
+        "offset": 77,
+        "kind": "R_X86_64_PC32",
+        "symbol": ".data.rel.ro..Lanon.cf61ca4e6246a38e2beaca501db8890c.1",
+        "destination": 105294432,
+        "addend": -4
+      },
+      {
+        "offset": 83,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "destination": 105773104,
+        "addend": -4
+      },
+      {
+        "offset": 247,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections5btree8navigate235_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14next_leaf_edge17had75b6b91716aacaE",
+        "destination": 56368368,
+        "addend": -4
+      },
+      {
+        "offset": 255,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17hfcd8f2b9546d0770E",
+        "destination": 55246816,
+        "addend": -4
+      },
+      {
+        "offset": 262,
+        "kind": "R_X86_64_PC32",
+        "symbol": ".data.rel.ro..Lanon.cf61ca4e6246a38e2beaca501db8890c.2",
+        "destination": 105311192,
+        "addend": -4
+      },
+      {
+        "offset": 268,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "destination": 105773104,
+        "addend": -4
+      }
+    ],
+    "rejected": 258,
+    "inputs": {
+      "probe.rs": "f41330589cb184a0baf66878ea1b3243c3d71537e7f9d95e234d45c7cd443b2d",
+      "policy.rs": "7183015206eca601e71d74e15a6b00479453fc59888451d4284c81a2727b394c"
+    }
+  }
+]
