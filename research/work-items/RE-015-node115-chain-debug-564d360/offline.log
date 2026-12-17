@@ -1,0 +1,65 @@
+== rustc 1.95.0 (59807616e 2026-04-14)
+== verify.py --build
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "start": "0x564d360",
+ "end": "0x564d38c",
+ "bytes": 44,
+ "node_sha256": "e96f6be2d5f016f416136188187c30ea0c887c849b94d4c7255ffdbc563e4af3",
+ "ours_sha256": "e98391b968dc7427a2c1cd58c2441d90420fff48b00fe88b965f4dc5fc2eea97",
+ "ours_symbol": "_ZN53_$LT$cnlib..ChainName$u20$as$u20$core..fmt..Debug$GT$3fmt17ha682577c54829d75E",
+ "relocations": [
+  {
+   "offset": 9,
+   "width": 4,
+   "kind": 2,
+   "addend": -4
+  },
+  {
+   "offset": 20,
+   "width": 4,
+   "kind": 2,
+   "addend": 6908
+  }
+ ],
+ "raw_equal_bytes": 37,
+ "differences_outside_relocations": [],
+ "node_tables": {
+  "length_table": "0x458700",
+  "pointer_table": "0x64ab968",
+  "names": [
+   "Local",
+   "Sandbox",
+   "Testnet",
+   "Mainnet"
+  ]
+ },
+ "ours_names": [
+  "Local",
+  "Sandbox",
+  "Testnet",
+  "Mainnet"
+ ]
+}
+== objdump
+ 564d360:	movzx  eax,BYTE PTR [rdi]
+ 564d363:	shl    eax,0x3
+ 564d366:	lea    rcx,[rip+0xfffffffffae0b393]        # 458700 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58efd30>
+ 564d36d:	mov    rdx,QWORD PTR [rax+rcx*1]
+ 564d371:	lea    rcx,[rip+0xe5e5f0]        # 64ab968 <__register_atfork@plt+0xb9dd8>
+ 564d378:	mov    rax,QWORD PTR [rax+rcx*1]
+ 564d37c:	mov    rdi,QWORD PTR [rsi]
+ 564d37f:	mov    rcx,QWORD PTR [rsi+0x8]
+ 564d383:	mov    rcx,QWORD PTR [rcx+0x18]
+ 564d387:	mov    rsi,rax
+ 564d38a:	jmp    rcx
+== unittest
+test_control_flipped_byte_outside_relocations_fails (tests.test_constants_chain_debug_115.ChainDebug115.test_control_flipped_byte_outside_relocations_fails) ... ok
+test_h2_twins_print_h2_names (tests.test_constants_chain_debug_115.ChainDebug115.test_h2_twins_print_h2_names) ... ok
+test_records_reproduce (tests.test_constants_chain_debug_115.ChainDebug115.test_records_reproduce) ... ok
+test_registry (tests.test_constants_chain_debug_115.ChainDebug115.test_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.895s
+
+OK
