@@ -312,3 +312,140 @@ fn oracle_and_perp_consume_the_same_asset_result() {
         );
     }
 }
+
+#[test]
+fn admission_before_metadata_for_staged_and_existing_pairs() {
+    use dex_registry::registry::{
+        admission::{Admission, AdmissionError, AssetRequest, RegistrationFailure::*},
+        asset::{AssetFailure, AssetMetadata, AssetRecord},
+        oracle::{AppendError, Clearinghouse},
+    };
+    let row = |name: &[u8], flag| AssetRecord {
+        name: name.to_vec(),
+        key: 50,
+        decimals: 4,
+        flag,
+    };
+    let state = |pdi, records| Clearinghouse {
+        metadata: AssetMetadata { pdi, records },
+        oracle: vec![],
+        tracked: Some(Default::default()),
+        overrides: Some(Default::default()),
+    };
+    let mut reg = DexRegistry::new();
+    reg.register_main(
+        DexMetadata::Main {
+            asset_to_recent_oi: vec![],
+            override_max_oi_per_second: vec![],
+            reset_recent_oi_bucket_guard: Default::default(),
+            assets_at_open_interest_cap: Default::default(),
+        },
+        state(Pdi::MAIN, vec![row(b"B", 1), row(b"A", 1)]),
+    )
+    .unwrap();
+    let ts = Timestamp {
+        date: Date::new(2026, 104).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    let mut retained = 0;
+    for (name, flag, value, error, accesses) in [
+        (
+            "xyz:C",
+            1,
+            "?",
+            Some(Admission(AdmissionError::UnknownName(b"C".to_vec()))),
+            0,
+        ),
+        ("xyz:A", 1, "0.42", None, 2),
+        (
+            "xyz:A",
+            0,
+            "?",
+            Some(Admission(AdmissionError::CrossMargin)),
+            0,
+        ),
+        (
+            "xyz:A",
+            1,
+            "?",
+            Some(Metadata(AssetFailure::Duplicate(b"xyz:A".to_vec()))),
+            0,
+        ),
+        (
+            "xyz:B",
+            1,
+            "?",
+            Some(Metadata(AssetFailure::Parse(0xb0))),
+            2,
+        ),
+        ("xyz:B", 1, "0", Some(Metadata(AssetFailure::RolledBack)), 2),
+        ("xyz:B", 1, "0.42", None, 2),
+    ] {
+        let route = reg
+            .route_asset_registration("xyz", if retained == 0 { 0 } else { 1 << 63 }, &[17; 20])
+            .unwrap();
+        let calls = std::cell::Cell::new(0);
+        let record = row(name.as_bytes(), flag);
+        let request = AssetRequest {
+            rules: Admission {
+                prefix: "xyz",
+                kind: 0,
+                require_flag: true,
+            },
+            record: &record,
+            value,
+            stamp: [7; 12],
+        };
+        let mut step = request.step(
+            |k| {
+                calls.set(calls.get() + 1);
+                k == 50
+            },
+            |text| {
+                calls.set(calls.get() + 1);
+                (text == "0.42").then_some(((42u128 << 64) | (2 << 16)).to_le_bytes())
+            },
+            |_| unreachable!(),
+        );
+        let outcome = reg.register_after_stake(
+            &route,
+            "xyz",
+            inputs,
+            |p, _, _| (p, pair(ts, state(p, vec![]))),
+            &mut step,
+        );
+        assert_eq!(calls.get(), accesses);
+        if let Some(e) = error {
+            assert_eq!(
+                outcome,
+                Err(RegistrationError::Asset(AppendError::Rejected(e)))
+            );
+        } else {
+            assert_eq!(outcome, Ok(Pdi(1)));
+            retained += 1;
+        }
+        assert_eq!(reg.len(), 1 + usize::from(retained != 0));
+        if retained == 0 {
+            continue;
+        }
+        let slot = reg.get(Pdi(1)).unwrap();
+        let s = &slot.clearinghouse;
+        let map = s.overrides.as_ref().unwrap();
+        assert_eq!(
+            [
+                slot.asset_entries.len(),
+                s.metadata.records.len(),
+                s.oracle.len(),
+                s.tracked.as_ref().unwrap().len(),
+                map.len()
+            ],
+            [retained; 5]
+        );
+        for i in 0..retained {
+            let id = 10000 + i as u64;
+            assert_eq!(map[&id], 1 - i as u64);
+            assert_eq!(slot.asset_entries[i].word_110, id);
+            assert_eq!(slot.asset_entries[i].word_108, 42);
+        }
+    }
+}

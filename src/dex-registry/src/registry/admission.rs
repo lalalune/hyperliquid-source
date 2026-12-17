@@ -104,3 +104,64 @@ impl Clearinghouse<AssetMetadata> {
         Err(UnknownName(suffix.to_vec()))
     }
 }
+
+use super::{
+    asset::{AssetFailure, AssetRecord},
+    oracle::{AppendError, OracleStep},
+    RegistrationAssetStep,
+};
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum RegistrationFailure {
+    Admission(AdmissionError),
+    Metadata(AssetFailure<u16>),
+}
+
+/// The same input block is checked at 0x38b405f and copied at 0x38b41bc.
+/// Retain a single immutable view through both phases.
+pub struct AssetRequest<'a> {
+    pub rules: Admission<'a>,
+    pub record: &'a AssetRecord,
+    pub value: &'a str,
+    pub stamp: [u8; 12],
+}
+
+impl<'a> AssetRequest<'a> {
+    /// Adapt a text request for DexRegistry::register_after_stake. The
+    /// untracked pointer token is unused by the oracle and represented by zero.
+    pub fn step(
+        self,
+        mut contains_key: impl FnMut(u32) -> bool + 'a,
+        mut exact: impl FnMut(&str) -> Option<[u8; 16]> + 'a,
+        mut binary: impl FnMut(u64) -> Option<[u8; 16]> + 'a,
+    ) -> impl RegistrationAssetStep<
+        Clearinghouse<AssetMetadata>,
+        Error = AppendError<RegistrationFailure>,
+    > + 'a {
+        let Self {
+            rules,
+            record,
+            value,
+            stamp,
+        } = self;
+        OracleStep {
+            stamp,
+            check_asset: move |selected: &Clearinghouse<AssetMetadata>,
+                               main: &Clearinghouse<AssetMetadata>| {
+                selected
+                    .check_asset(main, rules, &record.name, record.flag, 0)
+                    .map_err(RegistrationFailure::Admission)
+            },
+            register_metadata: move |meta: &mut AssetMetadata| {
+                meta.register_text(
+                    record.clone(),
+                    value,
+                    &mut contains_key,
+                    &mut exact,
+                    &mut binary,
+                )
+                .map_err(RegistrationFailure::Metadata)
+            },
+        }
+    }
+}
