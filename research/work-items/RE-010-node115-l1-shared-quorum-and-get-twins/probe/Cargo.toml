@@ -1,0 +1,21 @@
+[package]
+name = "l1_shared_quorum_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+base = { path = "base" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 8
+lto = "thin"
+
+[workspace]

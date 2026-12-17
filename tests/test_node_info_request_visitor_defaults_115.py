@@ -49,6 +49,29 @@ class NodeInfoRequestVisitorDefaults115Tests(unittest.TestCase):
         for digest, rel in entries:
             self.assertEqual(_sha((PACKET / rel).read_bytes()), digest, rel)
 
+    def test_archive_requires_exact_registered_input(self):
+        data = (ROOT / self.mod.WAVE1 / "previous.json").read_bytes()
+        self.assertEqual(_sha(data), self.mod.WAVE1_ARCHIVE_SHA)
+        archived = {x["id"]: x for x in json.loads(data)["entries"]}
+        live = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"]}
+        records = self.doc["records"]
+        inputs = self.mod.build_delta(records, self.doc["bodies_sha256"],
+                                      _sha((PACKET / "census.json").read_bytes()))["windows"]
+        check = self.mod.repeats_wave1_input
+        for original, r in zip(inputs, records):
+            row, owner = archived[r["id"]], live[r["id"]]
+            rel = r["relocations"]
+            self.assertTrue(check(row, owner, original, rel))
+            for altered in (dict(row, id="other"), dict(row, end=row["end"] + 1),
+                            dict(row, relocations=rel[1:]), dict(row, group="other"),
+                            dict(row, source=dict(row["source"], offset=-1)),
+                            dict(row, source=dict(row["source"], body_sha256="0" * 64))):
+                self.assertFalse(check(altered, owner, original, rel))
+            for altered in (dict(owner, prior_candidate=None), dict(owner, target="other"),
+                            dict(owner, evidence="elsewhere"), dict(owner, component="other"),
+                            dict(owner, target_body_sha256="0" * 64)):
+                self.assertFalse(check(row, altered, original, rel))
+
     def test_counts(self):
         recs = self.doc["records"]
         self.assertEqual(len(recs), 123)
