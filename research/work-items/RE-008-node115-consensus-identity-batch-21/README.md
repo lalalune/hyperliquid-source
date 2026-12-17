@@ -36,7 +36,9 @@ in full after S + A - P.
 
 - The first two compare the address at state +0xbc0 with the selected proposer and
   with the stake map. A failed lookup counts as no. Its error is dropped, not logged.
-- The observation copies the words at +0xae0, +0xae8, +0x380 and +0x750. It adds a
+- The observation copies the words at +0xae0, +0xae8, +0x380 and +0x750. The last is the
+  round of the high quorum certificate at +0x720, see
+  [batch 22](../RE-008-node115-consensus-identity-batch-22/README.md). It adds a
   clone of the jailed set for the round at +0x380, or none if that lookup fails.
 - Queued bytes go into the 376-byte messages at state +0x3c0 as a shared buffer.
   A failed encoding is dropped without a message.

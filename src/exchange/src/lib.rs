@@ -21,6 +21,7 @@ pub mod funding_settlement;
 pub mod global_actions;
 pub mod global_vote;
 pub mod halt;
+pub mod liquidation_plan;
 pub mod liquidation_scan;
 pub mod liquidation_transfer;
 pub mod margin_acceptance;

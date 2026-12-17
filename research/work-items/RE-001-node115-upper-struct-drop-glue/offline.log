@@ -1,27 +1,31 @@
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
-(each build uses fresh CARGO_TARGET_DIR prefixes; work/sdg-c and work/sdg-d did not exist before)
-$ SDG_TARGET=work/sdg-c python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --build 2>&1 | grep -v Compiling
-    Finished `release` profile [optimized] target(s) in 0.02s
-    Finished `release` profile [optimized] target(s) in 0.01s
-bodies 8 bytes 846 sha256 d85ac755ab91c86ab5a7a407d7e3d3fbf21feec055fd15e71b0934d47ad8c6bc
+(each build uses fresh CARGO_TARGET_DIR prefixes; work/sdg-g and work/sdg-h did not exist before)
+$ SDG_TARGET=work/sdg-g python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --build 2>&1 | grep -v Compiling
+    Finished `release` profile [optimized] target(s) in 32.03s
+    Finished `release` profile [optimized] target(s) in 32.01s
+bodies 10 bytes 1179 sha256 07ff7e72329d404f2676c4b36c5823f9ac13f6570b45dc7b0abfd2313d14600e
 $ sha256sum research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
-d85ac755ab91c86ab5a7a407d7e3d3fbf21feec055fd15e71b0934d47ad8c6bc  research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
-$ SDG_TARGET=work/sdg-d python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --build 2>&1 | grep -v Compiling
-    Finished `release` profile [optimized] target(s) in 0.02s
-    Finished `release` profile [optimized] target(s) in 0.02s
-bodies 8 bytes 846 sha256 d85ac755ab91c86ab5a7a407d7e3d3fbf21feec055fd15e71b0934d47ad8c6bc
+07ff7e72329d404f2676c4b36c5823f9ac13f6570b45dc7b0abfd2313d14600e  research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
+$ SDG_TARGET=work/sdg-h python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --build 2>&1 | grep -v Compiling
+    Finished `release` profile [optimized] target(s) in 31.76s
+    Finished `release` profile [optimized] target(s) in 31.25s
+bodies 10 bytes 1179 sha256 07ff7e72329d404f2676c4b36c5823f9ac13f6570b45dc7b0abfd2313d14600e
 $ sha256sum research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
-d85ac755ab91c86ab5a7a407d7e3d3fbf21feec055fd15e71b0934d47ad8c6bc  research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
+07ff7e72329d404f2676c4b36c5823f9ac13f6570b45dc7b0abfd2313d14600e  research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin
 $ python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --register
 {
- "windows": 65,
- "bytes": 6500,
- "raw_equal_bytes": 5498,
+ "windows": 82,
+ "bytes": 9743,
+ "raw_equal_bytes": 8363,
  "per_class": {
   "SE": {
    "windows": 16,
    "bytes": 1504
+  },
+  "SF": {
+   "windows": 17,
+   "bytes": 3243
   },
   "SC": {
    "windows": 15,
@@ -40,7 +44,7 @@ $ python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --r
    "bytes": 677
   }
  },
- "compiled_bodies": 8,
+ "compiled_bodies": 10,
  "rejected": 0,
  "external_bindings": {
   "_rjem_sdallocx": "0x64df4a0",
@@ -54,7 +58,7 @@ $ python3 research/work-items/RE-001-node115-upper-struct-drop-glue/build.py --r
  "min_body_length": 16
 }
 $ per-record classes and internal callees
-windows by (class, codegen_units, length) [(('SA', 16, 58), 8), (('SB', 16, 205), 15), (('SC', 16, 52), 15), (('SD', 1, 57), 1), (('SD', 16, 62), 10), (('SE', 16, 94), 16)]
+windows by (class, codegen_units, length) [(('SA', 16, 58), 8), (('SB', 16, 205), 15), (('SC', 16, 52), 15), (('SD', 1, 57), 1), (('SD', 16, 62), 10), (('SE', 16, 94), 16), (('SF', 1, 139), 1), (('SF', 16, 194), 16)]
 records raw-equal 0
 4 ('SA', '0x392f8e0', 'node115-rsc-392f8e0', 'btree')
 4 ('SA', '0x5242f10', 'node115-rsc-5242f10', 'btree')
@@ -71,6 +75,6 @@ $ overlaps.py
 $ python3 -m unittest tests/test_upper_struct_drop_glue_115.py
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 1.813s
+Ran 4 tests in 2.726s
 
 OK
