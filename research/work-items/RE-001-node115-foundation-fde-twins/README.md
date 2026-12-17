@@ -117,3 +117,11 @@ Only 38 twins have every differing `.text` destination in a window with the same
 ## Next question
 
 Open: the 791 unregistered `.text` destination fields above (481 + 310) are candidate windows. For the 1,086 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+
+## Strict rule (h) for abci canonicals (#3923)
+
+Audit finding (2026-12-17): relocation masking let component twins that load different string literals or call different functions be credited as copies of an abci canonical. Example: `node115-fde-comptwin-14d3480`, credited as the abci "state diagnostic quoted duration" formatter (0x2772a90), loads a different `.rodata` literal (0x459bb0 instead of 0x458ea8) and calls 0x15eb2a0 instead of 0x24a7ad0.
+
+`abci` is now in `STRICT_COMPONENTS` in `rebuild.py`, next to `action-wire`. The `--component --reregister` rerun drops 93 twins of abci canonicals (21,231 B, 19,622 raw-equal B). The component shard goes from 517 twins / 88,427 B to 424 twins / 67,196 B. The 8 abci twins that resolve every site alike (1,636 B) stay.
+
+`rule_h_abci.py` checks this independently. It recomputes both destinations of every PC-relative relocation field from the node #115 bytes, compares them with the recorded `relocation_destinations` and asserts that every remaining abci record resolves alike. `rule-h-abci-before.json` is the same computation on the records before the rerun: it lists the 93 retired twins with their differing sites. Its count (93 records, 21,231 B) equals the rebuild.py drop. Raw run in `offline.log`.

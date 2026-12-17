@@ -135,3 +135,40 @@ $ python3 tools/byte_window_overlaps.py
 (end of overlap scan)
 $ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
 12 passed in 10.57s
+
+== abci strict rule (h) rerun (#3923), registry at a4fc5782e1 + this change, 2026-12-17T10:19:07Z ==
+(before the rerun, on the records at origin/main 9da375f48a, the per-record check printed:)
+summary {"component": "abci", "differ": 93, "differ_bytes": 21231, "differ_raw_equal_bytes": 19622, "records": 101, "same": 8, "same_bytes": 1636}
+(per-record listing with differing sites: rule-h-abci-before.json)
+Python 3.12.3
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --reregister
+{
+ "twins": 424,
+ "bytes": 67196,
+ "raw_equal_bytes": 58277,
+ "raw_equal_windows": 0,
+ "canonical_windows": 85,
+ "relocation_fields": 2320,
+ "relocation_fields_same_destination_as_canonical": 1527,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 0,
+  "non-relocation byte difference": 1001,
+  "strict component: relocation destination differs from canonical": 141,
+  "text destination is not an FDE start": 4
+ }
+}
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rule_h_abci.py
+node115-fde-comptwin-1897f80 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+node115-fde-comptwin-1da84c0 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+node115-fde-comptwin-22a0c00 same 77 B canonical node115-fp-abci-root-enum-vec-literal-5aad470 
+node115-fde-comptwin-22a0cf0 same 77 B canonical node115-fp-abci-root-enum-vec-literal-5aad470 
+node115-fde-comptwin-26b34f0 same 209 B canonical node115-fp-abci-reduction-node-drop-2c9f3b0 
+node115-fde-comptwin-277bad0 same 261 B canonical node115-fp-abci-batch-output-vector-drop-2305400 
+node115-fde-comptwin-2cf0790 same 85 B canonical node115-fp-abci-root-enum-vec-literal-59dcd10 
+node115-fde-comptwin-2def990 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+summary {"component": "abci", "differ": 0, "differ_bytes": 0, "differ_raw_equal_bytes": 0, "records": 8, "same": 8, "same_bytes": 1636}
+every recorded abci twin resolves every masked site to the canonical destination
+$ python3 tools/byte_window_overlaps.py
+$ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
+FAILED tests/test_foundation_fde_twins_115.py::FoundationFdeTwins::test_recompare_and_negative_controls
+1 failed, 11 passed in 6.49s
