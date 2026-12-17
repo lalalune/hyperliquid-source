@@ -1,6 +1,26 @@
 use super::{field_str, field_u64, u256_hex, write_str, ContainerMode, HyperliquidChain};
+// 0x25e8e80 uses unsigned widths for nonnegative ntli.
+fn write_i64(out: &mut Vec<u8>, value: i64) {
+    match value {
+        0.. => super::write_u64(out, value as u64),
+        -32..=-1 => out.push(value as u8),
+        -128..=-33 => out.extend_from_slice(&[0xd0, value as u8]),
+        -32768..=-129 => {
+            out.push(0xd1);
+            out.extend_from_slice(&(value as i16).to_be_bytes());
+        }
+        -2147483648..=-32769 => {
+            out.push(0xd2);
+            out.extend_from_slice(&(value as i32).to_be_bytes());
+        }
+        _ => {
+            out.push(0xd3);
+            out.extend_from_slice(&value.to_be_bytes());
+        }
+    }
+}
 
-/// Encode the nested action at 0x2bcbbf0 for supported string and address bodies.
+/// Encode the nested action at 0x2bcbbf0 for supported native bodies.
 /// The record begins at the native action word.
 /// Resolve its strings against a supplied snapshot, never a process pointer.
 /// Preserve raw string bytes (no parsing of amounts, JSON or UTF-8).
@@ -25,6 +45,42 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if matches!(action, 0xab..=0xad) {
+        // The asset follows an i64, a String, or a u32 respectively.
+        let (variant, at, fields) = match action {
+            0xab => ("updateIsolatedMargin", 16, 4),
+            0xac => ("topUpIsolatedOnlyMargin", 32, 3),
+            _ => ("updateLeverage", 12, 4),
+        };
+        let integer =
+            |at: usize| Some(u32::from_le_bytes(record.get(at..at + 4)?.try_into().ok()?) as u64);
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        field_u64(&mut out, mode, "asset", integer(at)?);
+        if action == 0xac {
+            field_str(&mut out, mode, "leverage", span(8)?);
+        } else {
+            let flag = *record.get(at + 4)?;
+            if flag > 1 {
+                return None;
+            }
+            if map {
+                write_str(&mut out, if action == 0xab { b"isBuy" } else { b"isCross" });
+            }
+            out.push(0xc2 | flag);
+            if action == 0xab {
+                if map {
+                    write_str(&mut out, b"ntli");
+                }
+                write_i64(&mut out, word(8)? as i64);
+            } else {
+                field_u64(&mut out, mode, "leverage", integer(8)?);
+            }
+        }
+        return Some(out);
+    }
     if action == 0x8d {
         // 0x28fb700 counts the optional fee only when present. Its native
         // option precedes both descriptors, but it is written after nonce.
@@ -419,6 +475,28 @@ mod tests {
     }
 
     use super::*;
+    #[test]
+    fn margin_records_require_distinct_initialized_extents() {
+        for (tag, len) in [(0xab, 21), (0xac, 36), (0xad, 17)] {
+            let mut r = [0; 36];
+            r[0] = tag;
+            let encode = |n| crate::encode_action_record(&[], ContainerMode::Map, &r[..n], 0, &[]);
+            for end in 0..len {
+                assert!(encode(end).is_none());
+            }
+            assert!(encode(len).is_some());
+        }
+        let mut r = [0; 21];
+        r[0] = 0xab;
+        r[8..16].copy_from_slice(&(-33i64).to_le_bytes());
+        r[16] = 129;
+        r[20] = 1;
+        assert_eq!(
+            crate::encode_action_record(&[], ContainerMode::Map, &r, 0, &[]).unwrap(),
+            b"\x84\xa4type\xb4updateIsolatedMargin\xa5asset\xcc\x81\xa5isBuy\xc3\xa4ntli\xd0\xdf"
+        );
+    }
+
     #[test]
     fn account_records_end_at_the_last_address_or_direction_byte() {
         let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
