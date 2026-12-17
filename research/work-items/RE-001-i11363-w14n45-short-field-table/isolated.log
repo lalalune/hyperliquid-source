@@ -1,0 +1,757 @@
+
+running 2 tests
+test tests::length_and_prefix_controls ... ok
+test tests::exhaustive_short_keys ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "compiler_flags": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type",
+    "lib",
+    "--edition",
+    "2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "--emit=obj"
+  ],
+  "python": "Python 3.12.3",
+  "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "exact_regions": {
+    "dispatch": 162,
+    "table": 200
+  },
+  "normalization_masks": [],
+  "byte_corruptions_rejected": 362,
+  "extent_controls": 4,
+  "relocation_controls": 51,
+  "negative_candidates": {
+    "wrong_result": {
+      "complete_size": 155,
+      "rejected": true
+    },
+    "unrestricted_slice": {
+      "complete_size": 163,
+      "rejected": true
+    }
+  },
+  "relocations": [
+    {
+      "section": ".text.short_field",
+      "offset": 53,
+      "symbol": ".rodata.short_field",
+      "addend": -4,
+      "value": -20498693
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 0,
+      "symbol": ".text.short_field",
+      "addend": 66,
+      "value": 20498702
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 4,
+      "symbol": ".text.short_field",
+      "addend": 94,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 8,
+      "symbol": ".text.short_field",
+      "addend": 98,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 12,
+      "symbol": ".text.short_field",
+      "addend": 102,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 16,
+      "symbol": ".text.short_field",
+      "addend": 106,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 20,
+      "symbol": ".text.short_field",
+      "addend": 110,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 24,
+      "symbol": ".text.short_field",
+      "addend": 114,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 28,
+      "symbol": ".text.short_field",
+      "addend": 118,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 32,
+      "symbol": ".text.short_field",
+      "addend": 122,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 36,
+      "symbol": ".text.short_field",
+      "addend": 126,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 40,
+      "symbol": ".text.short_field",
+      "addend": 130,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 44,
+      "symbol": ".text.short_field",
+      "addend": 134,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 48,
+      "symbol": ".text.short_field",
+      "addend": 138,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 52,
+      "symbol": ".text.short_field",
+      "addend": 160,
+      "value": 20498744
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 56,
+      "symbol": ".text.short_field",
+      "addend": 146,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 60,
+      "symbol": ".text.short_field",
+      "addend": 195,
+      "value": 20498771
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 64,
+      "symbol": ".text.short_field",
+      "addend": 154,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 68,
+      "symbol": ".text.short_field",
+      "addend": 158,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 72,
+      "symbol": ".text.short_field",
+      "addend": 162,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 76,
+      "symbol": ".text.short_field",
+      "addend": 166,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 80,
+      "symbol": ".text.short_field",
+      "addend": 170,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 84,
+      "symbol": ".text.short_field",
+      "addend": 174,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 88,
+      "symbol": ".text.short_field",
+      "addend": 178,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 92,
+      "symbol": ".text.short_field",
+      "addend": 182,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 96,
+      "symbol": ".text.short_field",
+      "addend": 186,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 100,
+      "symbol": ".text.short_field",
+      "addend": 190,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 104,
+      "symbol": ".text.short_field",
+      "addend": 194,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 108,
+      "symbol": ".text.short_field",
+      "addend": 198,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 112,
+      "symbol": ".text.short_field",
+      "addend": 202,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 116,
+      "symbol": ".text.short_field",
+      "addend": 206,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 120,
+      "symbol": ".text.short_field",
+      "addend": 264,
+      "value": 20498780
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 124,
+      "symbol": ".text.short_field",
+      "addend": 214,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 128,
+      "symbol": ".text.short_field",
+      "addend": 218,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 132,
+      "symbol": ".text.short_field",
+      "addend": 222,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 136,
+      "symbol": ".text.short_field",
+      "addend": 226,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 140,
+      "symbol": ".text.short_field",
+      "addend": 293,
+      "value": 20498789
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 144,
+      "symbol": ".text.short_field",
+      "addend": 234,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 148,
+      "symbol": ".text.short_field",
+      "addend": 238,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 152,
+      "symbol": ".text.short_field",
+      "addend": 242,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 156,
+      "symbol": ".text.short_field",
+      "addend": 246,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 160,
+      "symbol": ".text.short_field",
+      "addend": 250,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 164,
+      "symbol": ".text.short_field",
+      "addend": 254,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 168,
+      "symbol": ".text.short_field",
+      "addend": 258,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 172,
+      "symbol": ".text.short_field",
+      "addend": 262,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 176,
+      "symbol": ".text.short_field",
+      "addend": 266,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 180,
+      "symbol": ".text.short_field",
+      "addend": 270,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 184,
+      "symbol": ".text.short_field",
+      "addend": 274,
+      "value": 20498726
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 188,
+      "symbol": ".text.short_field",
+      "addend": 287,
+      "value": 20498735
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 192,
+      "symbol": ".text.short_field",
+      "addend": 309,
+      "value": 20498753
+    },
+    {
+      "section": ".rodata.short_field",
+      "offset": 196,
+      "symbol": ".text.short_field",
+      "addend": 322,
+      "value": 20498762
+    }
+  ],
+  "entries": [
+    {
+      "input_byte": 67,
+      "entry_va": 4898228,
+      "signed_offset": 20498702,
+      "destination": 25396930,
+      "field": 2
+    },
+    {
+      "input_byte": 68,
+      "entry_va": 4898232,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 69,
+      "entry_va": 4898236,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 70,
+      "entry_va": 4898240,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 71,
+      "entry_va": 4898244,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 72,
+      "entry_va": 4898248,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 73,
+      "entry_va": 4898252,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 74,
+      "entry_va": 4898256,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 75,
+      "entry_va": 4898260,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 76,
+      "entry_va": 4898264,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 77,
+      "entry_va": 4898268,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 78,
+      "entry_va": 4898272,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 79,
+      "entry_va": 4898276,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 80,
+      "entry_va": 4898280,
+      "signed_offset": 20498744,
+      "destination": 25396972,
+      "field": 3
+    },
+    {
+      "input_byte": 81,
+      "entry_va": 4898284,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 82,
+      "entry_va": 4898288,
+      "signed_offset": 20498771,
+      "destination": 25396999,
+      "field": 1
+    },
+    {
+      "input_byte": 83,
+      "entry_va": 4898292,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 84,
+      "entry_va": 4898296,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 85,
+      "entry_va": 4898300,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 86,
+      "entry_va": 4898304,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 87,
+      "entry_va": 4898308,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 88,
+      "entry_va": 4898312,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 89,
+      "entry_va": 4898316,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 90,
+      "entry_va": 4898320,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 91,
+      "entry_va": 4898324,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 92,
+      "entry_va": 4898328,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 93,
+      "entry_va": 4898332,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 94,
+      "entry_va": 4898336,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 95,
+      "entry_va": 4898340,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 96,
+      "entry_va": 4898344,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 97,
+      "entry_va": 4898348,
+      "signed_offset": 20498780,
+      "destination": 25397008,
+      "field": 8
+    },
+    {
+      "input_byte": 98,
+      "entry_va": 4898352,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 99,
+      "entry_va": 4898356,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 100,
+      "entry_va": 4898360,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 101,
+      "entry_va": 4898364,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 102,
+      "entry_va": 4898368,
+      "signed_offset": 20498789,
+      "destination": 25397017,
+      "field": 6
+    },
+    {
+      "input_byte": 103,
+      "entry_va": 4898372,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 104,
+      "entry_va": 4898376,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 105,
+      "entry_va": 4898380,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 106,
+      "entry_va": 4898384,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 107,
+      "entry_va": 4898388,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 108,
+      "entry_va": 4898392,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 109,
+      "entry_va": 4898396,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 110,
+      "entry_va": 4898400,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 111,
+      "entry_va": 4898404,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 112,
+      "entry_va": 4898408,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 113,
+      "entry_va": 4898412,
+      "signed_offset": 20498726,
+      "destination": 25396954,
+      "field": 10
+    },
+    {
+      "input_byte": 114,
+      "entry_va": 4898416,
+      "signed_offset": 20498735,
+      "destination": 25396963,
+      "field": 7
+    },
+    {
+      "input_byte": 115,
+      "entry_va": 4898420,
+      "signed_offset": 20498753,
+      "destination": 25396981,
+      "field": 9
+    },
+    {
+      "input_byte": 116,
+      "entry_va": 4898424,
+      "signed_offset": 20498762,
+      "destination": 25396990,
+      "field": 4
+    }
+  ]
+}
