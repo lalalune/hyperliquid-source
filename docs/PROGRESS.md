@@ -10,12 +10,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,129,094 | 3,111 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,873 | 149 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 51,046 | 137 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 51,388 | 138 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 62,629 | 140 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 188,749 | 630 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 84,910 | 371 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 590,811 | 1,630 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 876,258 | 1,580 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 876,743 | 1,581 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,315 | 403 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 41,219,693/83,719,936 bytes (49.23522%). Raw-equal positions: 40,141,833/83,719,936 (47.94776%). Whole ELF reproduced: no.
+Compared .text: 41,220,520/83,719,936 bytes (49.23621%). Raw-equal positions: 40,142,543/83,719,936 (47.94861%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 98,011 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 98,013 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -12091,6 +12091,7 @@ Of 135,313 node #115 unwind-index entries, 98,011 start at the address of a comp
 | [storage <BTreeSet<String> as core::fmt::Debug>::fmt (CGU 3, 0x5431b10)](../research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/records.json) | `0x5431b10..0x5431bc5` | first-party clean-room rebuild | 169/181 (93.37%) |
 | [Storage BlockReader::point Option<CheckedArchiveRow> read (0x2698f40)](../research/work-items/RE-009-node115-point-reader-shape/match.json) | `0x2698f40..0x26990ca` | first-party clean-room rebuild | 353/394 (89.59%) |
 | [storage db_hub directory: DbHubConfig.to_string() (root override as {}, else STATIC_CONFIG.cham_dir + /hyperliquid_data/db_hub), then a two-entry BTreeMap<u8 kind, 8-byte value> collected from [k0, k1] opened under that directory; returns (config, map) (0x57c4420)](../research/work-items/RE-015-node115-db-hub-dir/records.json) | `0x57c4420..0x57c461c` | first-party clean-room rebuild | 442/508 (87.01%) |
+| [storage AwsName-gated directory removal: if kind == 2 and STATIC_CONFIG.aws_name not in {Ec, NodeTestnet, NodeTestnet3, SoloTestnet, NvTestnet} { if is_dir(&dir) { let _ = retry(&dir, "remove_dir", 0) } force second LazyLock }; drop dir (0x1563fc0)](../research/work-items/RE-015-node115-name-gated-cleanup-gate/records.json) | `0x1563fc0..0x1564116` | first-party clean-room rebuild | 281/342 (82.16%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
@@ -98113,5 +98114,6 @@ Of 135,313 node #115 unwind-index entries, 98,011 start at the address of a comp
 | [consensus VecDeque<T>::iter for a 0x198-byte T, outlined (0x24cdad0)](../research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/records.json) | `0x24cdad0..0x24cdb3f` | first-party clean-room rebuild | 111/111 (100.00%) |
 | [consensus drop_in_place of a struct { Option<A> with outlined drop 0x2df6940, String, Wv with an upstream Drop impl over a Vec<u8> } (0x2df9c40)](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2df9c40..0x2df9ce3` | first-party clean-room rebuild | 129/163 (79.14%) |
 | [serialize_entry::<str, pair list> with 24-byte elements written as [u64 at +0x8, u64 at +0x10] (keys through the second itoa copy 0x4301950, values through 0x3d169d0); reached through the key-folded serialize_field 0x3d2bb00 (3-byte key at 0x7ba9d3) from the question/outcome book serializer 0x3c0b390 (0x4648350)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4648350..0x4648ab7` | first-party clean-room rebuild | 1,780/1,895 (93.93%) |
+| [action-wire ForceIncreaseEpochAction arm serializer (rmp, 0x421c3c0)](../research/work-items/RE-005-i3912-tagged-arm-force-increase-epoch/records.json) | `0x421c3c0..0x421c5a5` | first-party clean-room rebuild | 429/485 (88.45%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

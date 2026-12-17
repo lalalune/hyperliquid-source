@@ -47,6 +47,7 @@ use node115_staking::withdrawal_queue::{
 
 use crate::agents::Agents;
 use crate::delegation;
+use crate::epochs::EpochTracker;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::leverage;
@@ -207,8 +208,8 @@ pub(crate) fn plan(
                 Some(UserAction::CDeposit { wei, .. }) => Step::Deposit { wei },
                 _ => return Err(refuse("malformed")),
             },
-            // The epoch of a state comes from its history of stakes.
-            ("tokenDelegate", _) if ledgers.delegations.current_epoch.is_some() => {
+            // It needs to know the epoch.
+            ("tokenDelegate", _) if ledgers.epochs.is_set() => {
                 match body.user_signed().map(|signed| signed.action) {
                     Some(UserAction::TokenDelegate { validator, wei, is_undelegate, .. }) => {
                         Step::Delegate(delegation::Request { validator, wei, is_undelegate })
@@ -217,7 +218,7 @@ pub(crate) fn plan(
                 }
             }
             // As for `tokenDelegate`.
-            ("CValidatorAction", _) if ledgers.delegations.current_epoch.is_some() => {
+            ("CValidatorAction", _) if ledgers.epochs.is_set() => {
                 Step::Validator(validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             // #115 panics without a DEX.
@@ -375,7 +376,7 @@ impl Plan {
             .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
             .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -397,6 +398,7 @@ impl Plan {
                     withdrawals,
                     delegations,
                     validators,
+                    epochs,
                     spot,
                 },
             };
@@ -457,6 +459,7 @@ struct Staking<'a> {
     withdrawals: &'a mut WithdrawalQueueState,
     delegations: &'a mut DelegationState,
     validators: &'a mut ValidatorLifecycleState,
+    epochs: &'a EpochTracker,
     spot: &'a mut SpotClearinghouse,
 }
 
@@ -539,7 +542,7 @@ impl Staking<'_> {
         if self.native_token.is_none() {
             return Ok(Err(TAG_NO_NATIVE_TOKEN));
         }
-        delegation::run(self.delegations, self.withdrawals, self.chain, self.now, user, request)
+        delegation::run(self.delegations, self.withdrawals, self.epochs, self.chain, self.now, user, request)
     }
 
     /// `0x2c0f350` and `0x2c77640`
@@ -547,6 +550,7 @@ impl Staking<'_> {
         let context = validators::Context {
             stakes: self.delegations,
             queue: self.withdrawals,
+            epochs: self.epochs,
             chain: self.chain,
             now: self.now,
             native_token: self.native_token.is_some(),
@@ -1113,6 +1117,7 @@ mod tests {
             withdrawals: &mut withdrawals,
             delegations: &mut DelegationState::default(),
             validators: &mut ValidatorLifecycleState::default(),
+            epochs: &EpochTracker::default(),
             spot: &mut spot,
         });
         let left = spot.user_balance(&USER, 1);

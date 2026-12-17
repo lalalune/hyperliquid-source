@@ -16,6 +16,7 @@ use node115_staking::validator_lifecycle::{
 use node115_staking::withdrawal_queue::WithdrawalQueueState;
 
 use crate::delegation::{Time, from_time, lend, to_time};
+use crate::epochs::EpochTracker;
 use crate::ledgers::{put, take};
 
 type ProfileRow = ((u32, (String, String)), (u64, (bool, Address)));
@@ -73,6 +74,7 @@ impl Request {
 pub(crate) struct Context<'a> {
     pub stakes: &'a mut DelegationState,
     pub queue: &'a mut WithdrawalQueueState,
+    pub epochs: &'a EpochTracker,
     pub chain: StakingChain,
     pub now: JailingTime,
     pub native_token: bool,
@@ -86,7 +88,7 @@ pub(crate) fn run(
     user: Address,
     request: Request,
 ) -> Result<Result<(), u16>, String> {
-    let Context { stakes, queue, chain, now, native_token } = context;
+    let Context { stakes, queue, epochs, chain, now, native_token } = context;
     if matches!(request, Request::Unregister) {
         // `0x2c77671`, before anything else is read.
         return Ok(Err(TAG_ACTION_DISABLED_ON_CHAIN));
@@ -106,15 +108,14 @@ pub(crate) fn run(
     let result = match request {
         Request::Register { profile, initial_wei, skip_jail } => {
             lend(stakes, queue, native_token, user, |stakes| {
-                state.register_live(stakes, chain, now, user, profile, initial_wei, skip_jail)
+                let history = Some((&epochs.history, epochs.current_round));
+                state.register_live_at(stakes, chain, now, user, profile, initial_wei, skip_jail, history)
             })
         }
         Request::Change { patch, skip_jail } => {
-            let changed = state.submit_profile_change(chain, now, user, patch, skip_jail, None);
-            if let (Ok(()), Some(info)) = (changed, stakes.validators.get_mut(&user)) {
-                info.profile_disabled = state.validators[&user].profile.disable_delegations;
-            }
-            changed.map_err(|error| error.native_tag())
+            state
+                .submit_profile_change_live(stakes, chain, now, user, patch, skip_jail, &epochs.history)
+                .map_err(|error| error.native_tag())
         }
         Request::Unregister => unreachable!("answered above"),
     };
@@ -274,6 +275,7 @@ mod tests {
         validators: ValidatorLifecycleState,
         stakes: DelegationState,
         queue: WithdrawalQueueState,
+        epochs: EpochTracker,
         chain: StakingChain,
         native_token: bool,
     }
@@ -283,11 +285,8 @@ mod tests {
         fn new(validator: Address) -> Self {
             Self {
                 validators: ValidatorLifecycleState { allowlist: [validator].into(), ..Default::default() },
-                stakes: DelegationState {
-                    current_epoch: Some(5),
-                    self_delegation_requirement: 50,
-                    ..Default::default()
-                },
+                stakes: DelegationState { self_delegation_requirement: 50, ..Default::default() },
+                epochs: EpochTracker::in_epoch(5),
                 queue: WithdrawalQueueState { user_balances: [(validator, 100)].into(), ..Default::default() },
                 chain: StakingChain::Testnet,
                 native_token: true,
@@ -301,8 +300,8 @@ mod tests {
         }
 
         fn try_run(&mut self, now: JailingTime, user: Address, request: Request) -> Result<Result<(), u16>, String> {
-            let Self { validators, stakes, queue, chain, native_token } = self;
-            let context = Context { stakes, queue, chain: *chain, now, native_token: *native_token };
+            let Self { validators, stakes, queue, epochs, chain, native_token } = self;
+            let context = Context { stakes, queue, epochs, chain: *chain, now, native_token: *native_token };
             run(validators, context, user, request)
         }
 
@@ -362,7 +361,7 @@ mod tests {
     #[test]
     fn a_registration_stands_when_its_stake_is_refused() {
         let mut state = State::new(VALIDATOR);
-        state.stakes.current_epoch = None;
+        state.epochs = EpochTracker::default();
         assert_eq!(state.run(day(0), VALIDATOR, register(60)), Ok(()));
         assert!(state.validators.validators.contains_key(&VALIDATOR));
         assert_eq!((state.queue.user_balances[&VALIDATOR], state.stakes.user_total_delegated(&VALIDATOR)), (100, 0));
@@ -395,6 +394,8 @@ mod tests {
         let signer = |n| ValidatorProfilePatch { signer: Some([n; 20]), ..Default::default() };
         assert_eq!(state.run(day(1), VALIDATOR, change(signer(6))), Ok(()));
         assert_eq!(state.validators.retired_signer_owners, [(SIGNER, VALIDATOR)].into());
+        // The round of the last row, and not the epoch.
+        assert_eq!(state.validators.retired_signer_rounds, [(SIGNER, 6)].into());
         assert!(state.validators.jailed_signers.contains(&SIGNER));
         assert_eq!(state.run(day(1), VALIDATOR, change(signer(5))), Err(0x135));
         assert_eq!(state.run(day(2), VALIDATOR, change(signer(7))), Err(0x134));

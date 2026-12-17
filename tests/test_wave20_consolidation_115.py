@@ -136,9 +136,9 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust 1.95.0 Wave 20 map and hex methods', 28, 12221),
                                   ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 112, 31507),
                                   ('Rust 1.95.0 Wave 20 teardown callers', 80, 19032),
-                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 54, 12962),
-                                  ('Rust 1.95.0 Wave 20 visitors and Debug references', 4, 1591),
-                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 24, 6417),
+                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 visitors and Debug references', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 0, 0),
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
@@ -177,8 +177,8 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust 1.95.0 Wave 20 map and hex methods', 4, 1190),
                                   ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 34, 8659),
                                   ('Rust 1.95.0 Wave 20 teardown callers', 35, 9496),
-                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 22, 5437),
-                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 12, 3847),
+                                  ('Rust 1.95.0 Wave 20 neighboring cleanup helpers', 0, 0),
+                                  ('Rust 1.95.0 Wave 20 transport cleanup callers', 0, 0),
                                   ('Rust Tokio connect and scheduler cleanups', 6, 1517)]:
             peers = [w['prior_candidate'] for w in promoted if w['source_kind'] == kind
                      and 'prior_candidate' in w['prior_candidate']]
@@ -199,7 +199,7 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (5864, 1655868))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (5816, 1644182))
         splits = [r for r in promoted if r['source_kind'] == 'Rust BTreeMap recursive insertions']
         self.assertCountEqual([(r['start'], r['end'] - r['start']) for r in splits],
                               [(0x1CA8E10, 2842), (0x4C7E0D0, 2842)])
