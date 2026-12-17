@@ -18,8 +18,9 @@ import foundation_lsda_call_site as lsda
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 READERS = [(0x47735e0, 0x477390a, '_ZN5model4load'), (0x50dd140, 0x50dd46a, '_ZN6reload4load')]
-# Closures of the reload instance not registered elsewhere: read failure, rmp failure.
-CLOSURES = [(0x50dd470, 115), (0x50dd570, 160)]
+# Closures not registered elsewhere, by reader record: rmp, JSON and read failure of the
+# first instance; read and rmp failure of the reload instance.
+CLOSURES = [(0, 0x4773910, 163), (0, 0x47739c0, 198), (0, 0x4773b10, 115), (1, 0x50dd470, 115), (1, 0x50dd570, 160)]
 PC, PLT = 2, 4
 GOT = (9, 41, 42)
 
@@ -175,9 +176,9 @@ def main():
         record['caller'] = caller
         blob += code
         records.append(record)
-    reload_reader = records[1]
-    for start, size in CLOSURES:
-        va, = {int(x['rebuilt_referent'], 16) for x in reload_reader['bindings'] if x['native_referent'] == hex(start)}
+    readers = list(records)
+    for index, start, size in CLOSURES:
+        va, = {int(x['rebuilt_referent'], 16) for x in readers[index]['bindings'] if x['native_referent'] == hex(start)}
         code, record = compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, start + size, va, len(blob))
         blob += code
         records.append(record)

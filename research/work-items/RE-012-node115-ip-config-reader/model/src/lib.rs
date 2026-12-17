@@ -77,3 +77,28 @@ pub mod ext_c {
         std::path::Path::new(path).extension().is_some_and(|ext| ext.eq_ignore_ascii_case("rmp"))
     }
 }
+
+/// write_config converts io::Error into anyhow with the question mark (mv via
+/// Command::output). In the node the reader's closures share one
+/// drop_in_place::<io::Error> (0x4775060) with the anyhow vtables of io::Error
+/// (0x6496808, 0x6496828), so the drop takes a pointer.
+#[inline(never)]
+pub fn io_into_anyhow<T: From<u64>>(path: &str) -> anyhow::Result<T> {
+    Ok(T::from(std::fs::metadata(path)?.len()))
+}
+
+#[inline(never)]
+pub fn write_default(path: &str) -> anyhow::Result<u64> {
+    io_into_anyhow::<u64>(path)
+}
+
+/// Other serde_json and rmp_serde users of the unit.
+#[inline(never)]
+pub fn other_json(text: &str) -> Option<(Vec<u64>, Vec<String>, std::collections::BTreeMap<String, f64>)> {
+    serde_json::from_str(text).ok()
+}
+
+#[inline(never)]
+pub fn other_rmp(bytes: &[u8]) -> Option<(Vec<u64>, Vec<String>, std::collections::BTreeMap<String, f64>)> {
+    rmp_serde::from_slice(bytes).ok()
+}

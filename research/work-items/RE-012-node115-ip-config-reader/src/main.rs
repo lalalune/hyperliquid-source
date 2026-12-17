@@ -6,4 +6,6 @@ fn main() {
     println!("{}", model::ext_a::is(&path) | model::ext_b::is(&path) | model::ext_c::is(&path));
     println!("{:?}", model::load(&path).ok());
     println!("{:?}", reload::load(&path).ok());
+    println!("{:?}", model::write_default(&path).ok());
+    println!("{:?} {:?}", model::other_json(&path), model::other_rmp(path.as_bytes()));
 }

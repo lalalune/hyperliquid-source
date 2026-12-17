@@ -19,7 +19,7 @@ lto = "thin"
 overflow-checks = true
 
 [profile.release.package.model]
-codegen-units = 16
+codegen-units = 5
 
 [patch.crates-io]
 autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }

@@ -4,9 +4,11 @@ Usage: python3 -B variants.py WORKDIR [NAME ...]. Each variant applies text
 substitutions to a copy of this workspace, builds it with the committed lock
 and reports the extent of read_from_file::<AlertConfig> and the number of
 differing lines between objdump listings of it and node 0x47735e0..0x477390a
-(rip displacements and branch targets masked). The committed source is 'final'.
+(rip displacements and branch targets masked), plus the fewest differing lines
+of any rebuilt reader closure for each first-instance closure. The committed
+source is 'final'.
 """
-import re, shutil, subprocess, sys
+import difflib, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +26,7 @@ SLICE = '        rmp_serde::from_slice(&bytes).map_err(|err| anyhow!("rmp_from_s
 INLINE_DEPTH = '''        let mut de = rmp_serde::Deserializer::from_read_ref(&bytes);
         de.set_max_depth(32);
         T::deserialize(&mut de).map_err(|err| anyhow!("rmp_from_slice: {path}: {err}"))'''
+CLOSURES = [(0x4773910, 163), (0x47739c0, 198), (0x4773b10, 115)]
 USERS = '    println!("{}", model::ext_a::is(&path) | model::ext_b::is(&path) | model::ext_c::is(&path));' + chr(10)
 VARIANTS = {
     'final': [],
@@ -34,6 +37,12 @@ VARIANTS = {
     'inline_depth': [(LIB, RMP_OK, INLINE_DEPTH), (LIB, JSON_OK, JSON_TAIL)],
     'no_raw_value': [('model/Cargo.toml', ', features = ["raw_value"]', '')],
     'single_user': [('src/main.rs', USERS, '')],
+    'no_io_conversion': [(LIB, '    io_into_anyhow::<u64>(path)', '    Ok(path.len() as u64)')],
+    'no_other_users': [(LIB, '    serde_json::from_str(text).ok()', '    text.is_empty().then(Default::default)'),
+                       (LIB, '    rmp_serde::from_slice(bytes).ok()', '    bytes.is_empty().then(Default::default)')],
+    'cg4': [('Cargo.toml', 'codegen-units = 5', 'codegen-units = 4')],
+    'cg6': [('Cargo.toml', 'codegen-units = 5', 'codegen-units = 6')],
+    'cg16': [('Cargo.toml', 'codegen-units = 5', 'codegen-units = 16')],
 }
 
 
@@ -76,9 +85,15 @@ def main():
         value, size = next((int(p[0], 16), int(p[1], 16)) for p in (l.split() for l in syms.splitlines())
                            if len(p) == 4 and p[3].startswith('_ZN5model14read_from_file17'))
         rebuilt = listing(binary, value, value + size)
-        import difflib
         diff = sum(1 for l in difflib.ndiff(target, rebuilt) if l[:1] in '+-')
-        print(f'{name}: bytes={size} target=810 differing_lines={diff}')
+        closures = []
+        rows = [(int(p[0], 16), int(p[1], 16)) for p in (l.split() for l in syms.splitlines())
+                if len(p) == 4 and p[3].startswith('_ZN5model14read_from_file28')]
+        for start, length in CLOSURES:
+            native = listing(NODE, start, start + length)
+            closures.append(min(sum(1 for l in difflib.ndiff(native, listing(binary, v, v + n)) if l[:1] in '+-')
+                                for v, n in rows))
+        print(f'{name}: bytes={size} target=810 differing_lines={diff} closure_lines={closures}')
 
 
 if __name__ == '__main__':
