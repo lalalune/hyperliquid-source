@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 75,653 | 180 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 503,797 | 510 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 505,280 | 511 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 212,248 | 414 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 30,684 | 121 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 88,225 | 333 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 37,688,605/83,719,936 bytes (45.01748%). Raw-equal positions: 36,833,379/83,719,936 (43.99595%). Whole ELF reproduced: no.
+Compared .text: 37,690,088/83,719,936 bytes (45.01925%). Raw-equal positions: 36,834,757/83,719,936 (43.99759%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,773 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,774 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10477,6 +10477,7 @@ Of 135,313 node #115 unwind-index entries, 92,773 start at the address of a comp
 | [staking stage_reward complete function (0x3d66500)](../research/work-items/RE-008-node115-staking-identity-batch-13/records.json) | `0x3d66500..0x3d66a5d` | first-party clean-room rebuild | 1,300/1,373 (94.68%) |
 | [staking decay_staking_guard complete function (0x422a630)](../research/work-items/RE-008-node115-staking-identity-batch-14/records.json) | `0x422a630..0x422abe5` | first-party clean-room rebuild | 1,299/1,461 (88.91%) |
 | [staking stage_reward_guard complete function (0x422c320)](../research/work-items/RE-008-node115-staking-identity-batch-14/records.json) | `0x422c320..0x422c95f` | first-party clean-room rebuild | 1,427/1,599 (89.24%) |
+| [staking jail_signer complete function (0x3c35a10)](../research/work-items/RE-008-node115-staking-identity-batch-15/records.json) | `0x3c35a10..0x3c35fdb` | first-party clean-room rebuild | 1,378/1,483 (92.92%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |
