@@ -145,5 +145,17 @@ class BindTests(unittest.TestCase):
                 verifier.verify(out)
 
 
+
+class ReverseModelShapeTests(unittest.TestCase):
+    def test_model_refuses_non_bytes_source(self):
+        self.assertEqual(bind.model(5, bytes(range(32)))['slot'],
+                         bytes(reversed(range(32))))
+        for bad in ('x' * 32, list(range(32)), {i: 0 for i in range(32)},
+                    None, 32, bytearray(32)):
+            with self.subTest(source=type(bad)):
+                with self.assertRaises(ValueError):
+                    bind.model(0, bad)
+
+
 if __name__ == '__main__':
     unittest.main()
