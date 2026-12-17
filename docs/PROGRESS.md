@@ -8,26 +8,26 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,149,954 | 5,563 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,084,865 | 5,505 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 65,886 | 187 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,232 | 101 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 120,688 | 218 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 234,661 | 641 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 395,666 | 693 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 744,915 | 2,061 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,556,407 | 3,701 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 119,437 | 214 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 234,511 | 635 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 396,767 | 691 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 746,643 | 2,061 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,559,482 | 3,824 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 630,424 | 616 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 828,103 | 669 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,083,506 | 978 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 519,900 | 856 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 818,710 | 663 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,101,814 | 984 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 519,600 | 844 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 557,744 | 630 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 338,805 | 346 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 237,992 | 264 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 288,498 | 346 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 723,434 | 445 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 835,602 | 666 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 615,406 | 587 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 593,449 | 502 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 338,655 | 340 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 237,392 | 240 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 288,198 | 334 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 724,820 | 431 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 849,455 | 643 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 628,351 | 588 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 618,286 | 539 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 199,689 | 478 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 123,488 | 126 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,112 | 44 |
@@ -101283,22 +101283,22 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [bridge Visitor::expecting(tuple struct DestinationChainId) (0x2420a60)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x2420a60..0x2420a79` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(enum EventType) (0x292c850)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292c850..0x292c869` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct FinishedDeposit) (0x292c950)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292c950..0x292c969` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x292cb90)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292cb90..0x292cba9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x292cb90)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292cb90..0x292cba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct DestinationAndUsd) (0x292cd30)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292cd30..0x292cd49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct UserAndUsd) (0x292d4d0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292d4d0..0x292d4e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct DepositVoteStats) (0x292d990)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292d990..0x292d9a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x292d9b0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292d9b0..0x292d9c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x41ffcb0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x41ffcb0..0x41ffcc9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x4464d10)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x4464d10..0x4464d29` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x292d9b0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x292d9b0..0x292d9c9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x41ffcb0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x41ffcb0..0x41ffcc9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x4464d10)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x4464d10..0x4464d29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(enum EventType) (0x44dbfd0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dbfd0..0x44dbfe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(tuple struct DestinationChainId) (0x44dc070)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dc070..0x44dc089` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct DestinationAndUsd) (0x44dc2b0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dc2b0..0x44dc2c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct UserAndUsd) (0x44dc2d0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dc2d0..0x44dc2e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct DepositVoteStats) (0x44dca70)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dca70..0x44dca89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct FinishedDeposit) (0x44dcad0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x44dcad0..0x44dcae9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x5942030)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5942030..0x5942049` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x5942030)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5942030..0x5942049` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(tuple struct DestinationChainId) (0x59420d0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x59420d0..0x59420e9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x5942250)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5942250..0x5942269` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x5942250)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5942250..0x5942269` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(enum EventType) (0x5b09230)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5b09230..0x5b09249` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct UserAndUsd) (0x5b09250)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5b09250..0x5b09269` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [bridge Visitor::expecting(struct DestinationAndUsd) (0x5b092d0)](../research/work-items/RE-001-i3917-bridge-relocations-raw-equal/comparison.json) | `0x5b092d0..0x5b092e9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -101482,11 +101482,11 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [consensus ValidatorHardPolicy expecting (0x27740d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x27740d0..0x27740e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus BuildBlockContext expecting (0x29b0530)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b0530..0x29b0549` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus ValidatorConfig expecting (0x2c7d450)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d450..0x2c7d469` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [consensus ValidatorL1StatusAction expecting (0x2c7d470)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d470..0x2c7d489` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ValidatorL1StatusAction expecting (0x2c7d470)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d470..0x2c7d489` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [<&BlockHash as Debug>::fmt@0x2d48690](../research/work-items/RE-008-i3926-consensus-relocations-wave3-115/comparison.json) | `0x2d48690..0x2d487b8` | first-party clean-room rebuild | 272/296 (91.89%) |
 | [consensus NRounds expecting (0x2d4a750)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a750..0x2d4a769` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [BlockHash::fmt@0x2e336d0](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x2e336d0..0x2e337f5` | first-party clean-room rebuild | 281/293 (95.90%) |
-| [consensus ValidatorL1StatusAction expecting (0x3bdd8d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3bdd8d0..0x3bdd8e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ValidatorL1StatusAction expecting (0x3bdd8d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3bdd8d0..0x3bdd8e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus ValidatorHardPolicy expecting (0x4229240)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229240..0x4229259` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Mempool expecting (0x4229500)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229500..0x4229519` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus MakeQuorumState expecting (0x4229630)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229630..0x4229649` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -101506,7 +101506,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [<&CommittedRound as Debug>::fmt@0x5941440](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x5941440..0x5941568` | first-party clean-room rebuild | 265/296 (89.53%) |
 | [<&Cert as Debug>::fmt@0x5941570](../research/work-items/RE-008-i3926-consensus-relocations-wave3-115/comparison.json) | `0x5941570..0x594176f` | first-party clean-room rebuild | 454/511 (88.85%) |
 | [consensus ValidatorHardPolicy expecting (0x5941cf0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5941cf0..0x5941d09` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [consensus ValidatorL1StatusAction expecting (0x5942370)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942370..0x5942389` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ValidatorL1StatusAction expecting (0x5942370)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942370..0x5942389` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus ValidatorConfig expecting (0x59427b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59427b0..0x59427c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [Qc::fmt@0x59660c0](../research/work-items/RE-008-i3926-consensus-relocations-wave3-115/comparison.json) | `0x59660c0..0x5966288` | first-party clean-room rebuild | 402/456 (88.16%) |
 | [Tc::fmt@0x5966290](../research/work-items/RE-008-i3926-consensus-relocations-wave3-115/comparison.json) | `0x5966290..0x5966390` | first-party clean-room rebuild | 223/256 (87.11%) |
@@ -101595,16 +101595,16 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [consensus struct serialize ConsensusBlock (0x4d6d5c0)](../research/work-items/RE-008-i3926-consensus-serialize-relocations/comparison.json) | `0x4d6d5c0..0x4d6d73d` | first-party clean-room rebuild | 344/381 (90.29%) |
 | [consensus Visitor::expecting(tuple struct L1Hash) (0x24a7d70)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x24a7d70..0x24a7d89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(enum SignatureTrackerName) (0x292d570)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d570..0x292d589` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x29b06b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b06b0..0x29b06c9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SignValidatorSetUpdateAction) (0x29b06b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b06b0..0x29b06c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(tuple struct SignatureTracker) (0x2c7d050)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d050..0x2c7d069` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(tuple struct L1Hash) (0x41c6990)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x41c6990..0x41c69a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x4464ab0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4464ab0..0x4464ac9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SignValidatorSetUpdateAction) (0x4464ab0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4464ab0..0x4464ac9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(tuple struct SignatureTracker) (0x44dc270)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dc270..0x44dc289` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(enum SignatureTrackerName) (0x46de310)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46de310..0x46de329` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(enum SignatureTrackerName) (0x53d6950)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6950..0x53d6969` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(tuple struct SignatureTracker) (0x57d1ad0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x57d1ad0..0x57d1ae9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [consensus Visitor::expecting(tuple struct L1Hash) (0x57d1b90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x57d1b90..0x57d1ba9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x5942170)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942170..0x5942189` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SignValidatorSetUpdateAction) (0x5942170)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942170..0x5942189` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [RetiredSigner::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE)](../research/work-items/RE-008-i3926-consensus-relocations-wave3-115/comparison.json) | `0x1837850..0x18379b9` | first-party rebuild | 342/361 (94.74%) |
 | [RetiredSigner::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x2fbd7e0..0x2fbd949` | first-party rebuild | 325/361 (90.03%) |
 | [RetiredSigner::visit_seq (.text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE)](../research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json) | `0x480fc60..0x480fdc9` | first-party rebuild | 327/361 (90.58%) |
@@ -102253,7 +102253,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [dex-registry struct serialize DeployGasAuctionLite (0x5a018c0)](../research/work-items/RE-001-i3920-dex-registry-serialize-relocations/comparison.json) | `0x5a018c0..0x5a01abf` | first-party clean-room rebuild | 452/511 (88.45%) |
 | [dex-registry Visitor::expecting(struct DeployerState) (0x2773750)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2773750..0x2773769` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(enum GrowthMode) (0x292c710)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x292c710..0x292c729` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x292dbd0..0x292dbe9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x292dbd0..0x292dbe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x2c7cce0)](../research/work-items/RE-001-i3920-dex-registry-relocations-wave2/comparison.json) | `0x2c7cce0..0x2c7ccf9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(enum DexDisabledState) (0x2c7ceb0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2c7ceb0..0x2c7cec9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x2c7cf10)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2c7cf10..0x2c7cf29` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -102271,13 +102271,13 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x44dc3f0)](../research/work-items/RE-001-i3920-dex-registry-relocations-wave2/comparison.json) | `0x44dc3f0..0x44dc409` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(struct Hip3Schema) (0x44dc7f0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x44dc7f0..0x44dc809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(struct Hip3StarState) (0x44dcbb0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x44dcbb0..0x44dcbc9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x46976d0..0x46976e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x46976d0..0x46976e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(tuple struct SubDeployers) (0x46ddcb0)](../research/work-items/RE-001-i3920-dex-registry-relocations-wave2/comparison.json) | `0x46ddcb0..0x46ddcc9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddfd0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x46ddfd0..0x46ddfe9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddff0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x46ddff0..0x46de009` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [dex-registry Visitor::expecting(struct DeployerState) (0x4d9c330)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x4d9c330..0x4d9c349` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(tuple struct SubDeployers) (0x53d5930)](../research/work-items/RE-001-i3920-dex-registry-relocations-wave2/comparison.json) | `0x53d5930..0x53d5949` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x53d5ef0..0x53d5f09` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x53d5ef0..0x53d5f09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6330)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x53d6330..0x53d6349` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6790)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x53d6790..0x53d67a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [dex-registry Visitor::expecting(struct Hip3Schema) (0x5616770)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5616770..0x5616789` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -103067,23 +103067,23 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [evm Visitor::expecting(struct SealedHeaderWire) (0x22f5700)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x22f5700..0x22f5719` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct SignedAuthorizationWire) (0x22f5aa0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x22f5aa0..0x22f5ab9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmEscrowLimits) (0x292c7f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292c7f0..0x292c809` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct FinalizeEvmContractAction) (0x292d630)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d630..0x292d649` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x292d6f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d6f0..0x292d709` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct FinalizeEvmContractAction) (0x292d630)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d630..0x292d649` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x292d6f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d6f0..0x292d709` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmContract) (0x292d8b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292d8b0..0x292d8c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct EvmRawTxAction) (0x29b0610)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b0610..0x29b0629` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct EvmRawTxAction) (0x29b0610)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b0610..0x29b0629` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmUserState) (0x2c7d310)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d310..0x2c7d329` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct SystemTxWire) (0x2d4a6f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a6f0..0x2d4a709` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmUserState) (0x3c4d210)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3c4d210..0x3c4d229` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmContract) (0x3c4d290)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3c4d290..0x3c4d2a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct EvmRawTxAction) (0x4451b50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4451b50..0x4451b69` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x44670c0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44670c0..0x44670d9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct EvmRawTxAction) (0x4451b50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4451b50..0x4451b69` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x44670c0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44670c0..0x44670d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct SignedAuthorizationWire) (0x44dc590)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dc590..0x44dc5a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct SealedHeaderWire) (0x44dc670)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dc670..0x44dc689` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct FinalizeEvmContractAction) (0x46969d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46969d0..0x46969e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct FinalizeEvmContractAction) (0x46969d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46969d0..0x46969e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmEscrowLimits) (0x46dda50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46dda50..0x46dda69` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct EvmRawTxAction) (0x4f0df90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4f0df90..0x4f0dfa9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct FinalizeEvmContractAction) (0x50d9660)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x50d9660..0x50d9679` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x53d5b30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5b30..0x53d5b49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct EvmRawTxAction) (0x4f0df90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4f0df90..0x4f0dfa9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct FinalizeEvmContractAction) (0x50d9660)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x50d9660..0x50d9679` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x53d5b30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5b30..0x53d5b49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmEscrowLimits) (0x53d5ed0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5ed0..0x53d5ee9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmUserState) (0x56166f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x56166f0..0x5616709` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [evm Visitor::expecting(struct EvmContract) (0x5a2ef30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5a2ef30..0x5a2ef49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -103881,20 +103881,20 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [fees struct serialize FeeScheduleLite (0x5496d10)](../research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json) | `0x5496d10..0x5496f56` | first-party clean-room rebuild | 497/582 (85.40%) |
 | [fees struct serialize FeeTrackerFull (0x54996a0)](../research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json) | `0x54996a0..0x5499a1c` | first-party clean-room rebuild | 772/892 (86.55%) |
 | [fees struct serialize FeeTrackerCompact (0x3c1cf50)](../research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json) | `0x3c1cf50..0x3c1d246` | first-party clean-room rebuild | 661/758 (87.20%) |
-| [fees Visitor::expecting(struct StartFeeTrialAction) (0x2420140)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2420140..0x2420159` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct StartFeeTrialAction) (0x2420140)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2420140..0x2420159` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(tuple struct Discount) (0x27740b0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x27740b0..0x27740c9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct TestnetReassessFeesAction) (0x292d2d0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x292d2d0..0x292d2e9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
-| [fees Visitor::expecting(struct RegisterReferrerAction) (0x292d650)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x292d650..0x292d669` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct RegisterReferrerAction) (0x292d650)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x292d650..0x292d669` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct SubBuilder) (0x2d4a590)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x2d4a590..0x2d4a5a9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
-| [fees Visitor::expecting(struct StartFeeTrialAction) (0x3668d50)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x3668d50..0x3668d69` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct StartFeeTrialAction) (0x3668d50)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x3668d50..0x3668d69` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees <&ValidateCrossSupportAddArgs as Debug>::fmt (0x36ccc20)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x36ccc20..0x36cce6e` | first-party clean-room rebuild | 518/590 (87.80%) |
 | [fees Visitor::expecting(tuple struct Discount) (0x36ccf70)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x36ccf70..0x36ccf89` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct SubBuilder) (0x36cd2b0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x36cd2b0..0x36cd2c9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Discount::fmt (0x3713980)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x3713980..0x3713aa5` | first-party clean-room rebuild | 263/293 (89.76%) |
-| [fees Visitor::expecting(struct RegisterReferrerAction) (0x4694650)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4694650..0x4694669` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct RegisterReferrerAction) (0x4694650)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x4694650..0x4694669` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct TestnetReassessFeesAction) (0x46969f0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x46969f0..0x4696a09` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
-| [fees Visitor::expecting(struct StartFeeTrialAction) (0x51ad4d0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x51ad4d0..0x51ad4e9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
-| [fees Visitor::expecting(struct RegisterReferrerAction) (0x53d6210)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x53d6210..0x53d6229` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct StartFeeTrialAction) (0x51ad4d0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x51ad4d0..0x51ad4e9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct RegisterReferrerAction) (0x53d6210)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x53d6210..0x53d6229` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct TestnetReassessFeesAction) (0x53d6390)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x53d6390..0x53d63a9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(tuple struct Discount) (0x5616b90)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x5616b90..0x5616ba9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
 | [fees Visitor::expecting(struct SubBuilder) (0x59424d0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x59424d0..0x59424e9` | Rust 1.95.0 first-party fees rebuild with placed references | 25/25 (100.00%) |
@@ -109968,14 +109968,14 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [orderbook <&&BookOrderKey as Debug>::fmt (0x241f9e0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x241f9e0..0x241fb0b` | first-party clean-room rebuild | 269/299 (89.97%) |
 | [orderbook Visitor::expecting(tuple struct Oid) (0x24202e0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x24202e0..0x24202f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(struct Half) (0x24205f0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x24205f0..0x2420609` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x292d2f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292d2f0..0x292d309` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TrailingStopOrderAction) (0x292d2f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292d2f0..0x292d309` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(enum Retracement) (0x2d4a280)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x2d4a280..0x2d4a299` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(tuple struct Oid) (0x38db6a0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x38db6a0..0x38db6b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(struct Half) (0x38dba80)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x38dba80..0x38dba99` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [orderbook Visitor::expecting(enum Retracement) (0x38dbbc0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x38dbbc0..0x38dbbd9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x4695ba0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4695ba0..0x4695bb9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TrailingStopOrderAction) (0x4695ba0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4695ba0..0x4695bb9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook <&LevelKey as Debug>::fmt (0x51ad1c0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x51ad1c0..0x51ad2e8` | first-party clean-room rebuild | 264/296 (89.19%) |
-| [orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x51ad5c0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad5c0..0x51ad5d9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TrailingStopOrderAction) (0x51ad5c0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad5c0..0x51ad5d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook <&&BookOrderKey as Debug>::fmt (0x5940ce0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x5940ce0..0x5940e0b` | first-party clean-room rebuild | 268/299 (89.63%) |
 | [orderbook <&&Oid as Debug>::fmt (0x5941950)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x5941950..0x5941a7b` | first-party clean-room rebuild | 268/299 (89.63%) |
 | [orderbook Visitor::expecting(struct Half) (0x59421f0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x59421f0..0x5942209` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -110681,8 +110681,8 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk struct serialize OracleTracker (0x2d18b90)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2d18b90..0x2d18e74` | first-party clean-room rebuild | 685/740 (92.57%) |
 | [risk struct serialize FundingTrackerB (0x44d9e40)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44d9e40..0x44da07b` | first-party clean-room rebuild | 540/571 (94.57%) |
 | [risk struct serialize OracleTracker (0x5180740)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5180740..0x5180a24` | first-party clean-room rebuild | 691/740 (93.38%) |
-| [risk Visitor::expecting(struct UpdateUserLeverageAction) (0x25eb3f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25eb3f0..0x25eb409` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct LiquidateAction) (0x25eb7a0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25eb7a0..0x25eb7b9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct UpdateUserLeverageAction) (0x25eb3f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25eb3f0..0x25eb409` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct LiquidateAction) (0x25eb7a0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25eb7a0..0x25eb7b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple variant ReferenceOracleKey::Perp) (0x25eb9e0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25eb9e0..0x25eb9f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct ReferenceOracle) (0x25ebb90)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x25ebb90..0x25ebba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct variant Leverage::Isolated) (0x25ebc80)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x25ebc80..0x25ebc99` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -110691,7 +110691,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk Visitor::expecting(struct UserBalance) (0x27734d0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x27734d0..0x27734e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct MarginTableSerde) (0x2773730)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2773730..0x2773749` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct PortfolioMarginReturns) (0x2773970)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2773970..0x2773989` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x27739d0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x27739d0..0x27739e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x27739d0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x27739d0..0x27739e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct MarginTierSerde) (0x2773bf0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2773bf0..0x2773c09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(tuple struct Clearinghouses) (0x2773c70)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2773c70..0x2773c89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum ReferenceOracleScalar) (0x2773cb0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2773cb0..0x2773cc9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -110704,7 +110704,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk Visitor::expecting(struct UnvalidatedReferenceOracleConfigChange) (0x292d010)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292d010..0x292d029` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct RawMarginTier) (0x292d5b0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292d5b0..0x292d5c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct RawMarginTable) (0x292dc90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292dc90..0x292dca9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x292de10)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292de10..0x292de29` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x292de10)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292de10..0x292de29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OracleUpdates) (0x29b0370)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x29b0370..0x29b0389` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct MaxLeverage) (0x29b0630)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x29b0630..0x29b0649` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x2c7ce70)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2c7ce70..0x2c7ce89` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -110732,10 +110732,10 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk Visitor::expecting(struct OracleSnapshot) (0x38dbc40)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x38dbc40..0x38dbc59` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct MarginTableSerde) (0x38dbc80)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x38dbc80..0x38dbc99` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Oracle) (0x38dbce0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x38dbce0..0x38dbcf9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct UpdateUserLeverageAction) (0x3bdd8f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bdd8f0..0x3bdd909` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct UpdateUserLeverageAction) (0x3bdd8f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bdd8f0..0x3bdd909` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct ScalarUpdates) (0x3bdf2c0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bdf2c0..0x3bdf2d9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x3bdfa90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bdfa90..0x3bdfaa9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x3be0dc0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3be0dc0..0x3be0dd9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x3bdfa90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bdfa90..0x3bdfaa9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x3be0dc0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3be0dc0..0x3be0dd9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct PortfolioMarginReturns) (0x3c4d010)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x3c4d010..0x3c4d029` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum MarginMode) (0x3c4d4d0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x3c4d4d0..0x3c4d4e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct UserBalance) (0x3c4d590)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x3c4d590..0x3c4d5a9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -110758,7 +110758,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk Visitor::expecting(struct CumFunding) (0x44dcb50)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dcb50..0x44dcb69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct MarginTableId) (0x44dcbf0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dcbf0..0x44dcc09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct PxEmaTracker) (0x452a160)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x452a160..0x452a179` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct LiquidateAction) (0x4682760)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4682760..0x4682779` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct LiquidateAction) (0x4682760)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4682760..0x4682779` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct UnvalidatedReferenceOracleConfigChange) (0x46ddcd0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x46ddcd0..0x46ddce9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct RawMarginTier) (0x46de250)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x46de250..0x46de269` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct RawMarginTable) (0x46de270)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x46de270..0x46de289` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -110776,16 +110776,16 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [risk Visitor::expecting(struct OracleUpdates) (0x51ad3d0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad3d0..0x51ad3e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum OracleUpdatesLabel) (0x51ad3f0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad3f0..0x51ad409` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct MidToSpotOracleEmaTracker) (0x51ad450)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad450..0x51ad469` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x51ad470)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad470..0x51ad489` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct UpdateUserLeverageAction) (0x51ad510)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad510..0x51ad529` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x51ad470)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad470..0x51ad489` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct UpdateUserLeverageAction) (0x51ad510)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad510..0x51ad529` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OracleSnapshot) (0x51ad720)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad720..0x51ad739` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Oracle) (0x51ad7a0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad7a0..0x51ad7b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct UserData) (0x51ad7e0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad7e0..0x51ad7f9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct LiquidateAction) (0x51ad9e0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad9e0..0x51ad9f9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct LiquidateAction) (0x51ad9e0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad9e0..0x51ad9f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct PerpData) (0x51adb50)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51adb50..0x51adb69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OraclePx) (0x51adc10)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51adc10..0x51adc29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x53d5d90)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x53d5d90..0x53d5da9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x53d6030)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d6030..0x53d6049` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x53d6030)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d6030..0x53d6049` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct RawMarginTable) (0x53d6610)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d6610..0x53d6629` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct BackstopLiquidator) (0x53d66d0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x53d66d0..0x53d66e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct ScalarUpdates) (0x53d68b0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d68b0..0x53d68c9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111173,19 +111173,19 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking struct visit_bytes [signatureChainId, hyperliquidChain, user, ... (5 total)] (0x58d9b10)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x58d9b10..0x58d9db9` | first-party clean-room rebuild | 681/681 (100.00%) |
 | [staking struct visit_bytes [validator, signature, coldUser, ... (5 total)] (0x58da780)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x58da780..0x58daa13` | first-party clean-room rebuild | 659/659 (100.00%) |
 | [staking struct visit_bytes [signatureChainId, hyperliquidChain, tradingUser, ... (4 total)] (0x58dc470)](../research/work-items/RE-008-alt-serde-bytes/linked-comparison.json) | `0x58dc470..0x58dc6ef` | first-party clean-room rebuild | 639/639 (100.00%) |
-| [staking ForceIncreaseEpochAction expecting (0x2420060)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420060..0x2420079` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ForceIncreaseEpochAction expecting (0x2420060)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420060..0x2420079` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking VoteWeight expecting (0x2420080)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420080..0x2420099` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking VoteChoice expecting (0x2420160)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420160..0x2420179` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidator expecting (0x24204b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x24204b0..0x24204c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking TokenDelegateAction expecting (0x2420510)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420510..0x2420529` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire TokenDelegateAction expecting (0x2420510)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420510..0x2420529` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking Proposal expecting (0x2420550)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420550..0x2420569` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking ProposalCategory expecting (0x24205b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x24205b0..0x24205c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovProposeAction expecting (0x2420650)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420650..0x2420669` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction expecting (0x2420740)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420740..0x2420759` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovVoteAction expecting (0x24207e0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x24207e0..0x24207f9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovProposeAction expecting (0x2420650)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420650..0x2420669` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction expecting (0x2420740)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420740..0x2420759` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovVoteAction expecting (0x24207e0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x24207e0..0x24207f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CSigner expecting (0x2420820)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420820..0x2420839` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking Vote expecting (0x2420920)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420920..0x2420939` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CWithdrawAction expecting (0x2420940)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420940..0x2420959` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CWithdrawAction expecting (0x2420940)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2420940..0x2420959` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [NodeIp::fmt@0x24b8a80](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x24b8a80..0x24b8ba5` | first-party clean-room rebuild | 263/293 (89.76%) |
 | [staking StakingLink::StakingUser expecting (0x25eb5d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x25eb5d0..0x25eb5e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking StakingLink::Requested expecting (0x25eb6c0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x25eb6c0..0x25eb6d9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111216,7 +111216,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking CValidatorAction::ChangeProfile expecting (0x292db50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292db50..0x292db69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::UnjailSigner expecting (0x292dc70)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292dc70..0x292dc89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction expecting (0x292de70)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x292de70..0x292de89` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction2 expecting (0x29b06d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b06d0..0x29b06e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction2 expecting (0x29b06d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x29b06d0..0x29b06e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [NodeIp::fmt@0x2afce10](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2afce10..0x2afcf35` | first-party clean-room rebuild | 261/293 (89.08%) |
 | [staking ValidatorState expecting (0x2c7cfb0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7cfb0..0x2c7cfc9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorState expecting (0x2c7d1d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d1d0..0x2c7d1e9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111226,11 +111226,11 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking CStaking expecting (0x2c7d5b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d5b0..0x2c7d5c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking EpochDelegation expecting (0x2c7d5d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2c7d5d0..0x2c7d5e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [NodeIp::fmt@0x2cc9a70](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2cc9a70..0x2cc9b95` | first-party clean-room rebuild | 261/293 (89.08%) |
-| [staking StakingLinkDisableTradingUserAction expecting (0x2d4a180)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a180..0x2d4a199` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire StakingLinkDisableTradingUserAction expecting (0x2d4a180)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a180..0x2d4a199` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1VoteStakes expecting (0x2d4a1e0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a1e0..0x2d4a1f9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking RegisterValidatorAction expecting (0x2d4a730)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a730..0x2d4a749` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire RegisterValidatorAction expecting (0x2d4a730)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a730..0x2d4a749` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1ValidatorStakes expecting (0x2d4a770)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a770..0x2d4a789` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking LinkStakingUserAction expecting (0x2d4a870)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a870..0x2d4a889` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire LinkStakingUserAction expecting (0x2d4a870)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x2d4a870..0x2d4a889` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [NodeIp::fmt@0x2e220e0](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2e220e0..0x2e22205` | first-party clean-room rebuild | 261/293 (89.08%) |
 | [staking ValidatorL1VoteTracker expecting (0x36cd170)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x36cd170..0x36cd189` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking ValidatorState expecting (0x36cd250)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x36cd250..0x36cd269` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111248,7 +111248,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking CStaking expecting (0x3c4d8d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3c4d8d0..0x3c4d8e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking VoteTracker expecting (0x3f146b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3f146b0..0x3f146c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking ClaimRewardsAction expecting (0x3f146d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x3f146d0..0x3f146e9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking ForceIncreaseEpochAction expecting (0x41feb90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x41feb90..0x41feba9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ForceIncreaseEpochAction expecting (0x41feb90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x41feb90..0x41feba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1ValidatorStakes expecting (0x4228f50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4228f50..0x4228f69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1VoteStakes expecting (0x42290e0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x42290e0..0x42290f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking EpochTracker expecting (0x4229350)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229350..0x4229369` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111261,18 +111261,18 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking Delegation expecting (0x4229810)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229810..0x4229829` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidator expecting (0x4229870)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229870..0x4229889` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorProfile expecting (0x4229890)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4229890..0x42298a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovVoteAction expecting (0x4450d40)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4450d40..0x4450d59` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction expecting (0x4451af0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4451af0..0x4451b09` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CWithdrawAction expecting (0x4452930)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4452930..0x4452949` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovProposeAction expecting (0x4453d30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4453d30..0x4453d49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking TokenDelegateAction expecting (0x4456350)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4456350..0x4456369` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking LinkStakingUserAction expecting (0x445a010)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x445a010..0x445a029` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking RegisterValidatorAction expecting (0x445e4a0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x445e4a0..0x445e4b9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking StakingLinkDisableTradingUserAction expecting (0x4466890)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4466890..0x44668a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovVoteAction expecting (0x4450d40)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4450d40..0x4450d59` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction expecting (0x4451af0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4451af0..0x4451b09` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CWithdrawAction expecting (0x4452930)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4452930..0x4452949` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovProposeAction expecting (0x4453d30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4453d30..0x4453d49` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire TokenDelegateAction expecting (0x4456350)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4456350..0x4456369` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire LinkStakingUserAction expecting (0x445a010)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x445a010..0x445a029` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire RegisterValidatorAction expecting (0x445e4a0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x445e4a0..0x445e4b9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire StakingLinkDisableTradingUserAction expecting (0x4466890)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4466890..0x44668a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction expecting (0x44dc3b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dc3b0..0x44dc3c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction::ChangeProfile expecting (0x44dc8f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dc8f0..0x44dc909` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction::Register expecting (0x44dcbd0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x44dcbd0..0x44dcbe9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction2 expecting (0x4683b90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4683b90..0x4683ba9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction2 expecting (0x4683b90)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x4683b90..0x4683ba9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::CValidator expecting (0x46dd990)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46dd990..0x46dd9a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::ModifyCStakingChangeSignerDelays expecting (0x46ddb10)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46ddb10..0x46ddb29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction expecting (0x46ddb30)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x46ddb30..0x46ddb49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111306,17 +111306,17 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [action-wire VoteGlobalAction::DisableCValidator expecting (0x53d5dd0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5dd0..0x53d5de9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::UnjailSigner expecting (0x53d5e50)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5e50..0x53d5e69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CSigner expecting (0x53d5ff0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d5ff0..0x53d6009` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CWithdrawAction expecting (0x53d6090)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6090..0x53d60a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction2 expecting (0x53d60d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d60d0..0x53d60e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CWithdrawAction expecting (0x53d6090)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6090..0x53d60a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction2 expecting (0x53d60d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d60d0..0x53d60e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::ModifyCStakingPeriods expecting (0x53d60f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d60f0..0x53d6109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction::ChangeProfile expecting (0x53d6170)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6170..0x53d6189` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking StakingLink::StakingUser expecting (0x53d6290)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6290..0x53d62a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction expecting (0x53d6370)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6370..0x53d6389` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking StakingLink expecting (0x53d6590)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6590..0x53d65a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking StakingLink::TradingUser expecting (0x53d65f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d65f0..0x53d6609` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking ForceIncreaseEpochAction expecting (0x53d6650)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6650..0x53d6669` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire ForceIncreaseEpochAction expecting (0x53d6650)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6650..0x53d6669` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidator expecting (0x53d6830)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6830..0x53d6849` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking TokenDelegateAction expecting (0x53d6850)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6850..0x53d6869` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire TokenDelegateAction expecting (0x53d6850)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6850..0x53d6869` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire VoteGlobalAction::CValidator expecting (0x53d6870)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d6870..0x53d6889` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking StakingLink::Requested expecting (0x53d69d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d69d0..0x53d69e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorAction::Register expecting (0x53d69f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x53d69f0..0x53d6a09` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111325,16 +111325,16 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [staking CStaking expecting (0x5616df0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5616df0..0x5616e09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking VoteTracker expecting (0x57d19d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x57d19d0..0x57d19e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1ValidatorStakes expecting (0x5941cb0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5941cb0..0x5941cc9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking StakingLinkDisableTradingUserAction expecting (0x5941cd0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5941cd0..0x5941ce9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking RegisterValidatorAction expecting (0x5942270)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942270..0x5942289` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire StakingLinkDisableTradingUserAction expecting (0x5941cd0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5941cd0..0x5941ce9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire RegisterValidatorAction expecting (0x5942270)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942270..0x5942289` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking L1VoteStakes expecting (0x59422b0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59422b0..0x59422c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CWithdrawal expecting (0x59422f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59422f0..0x5942309` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovProposeAction expecting (0x59423d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59423d0..0x59423e9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking CDepositAction expecting (0x59423f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59423f0..0x5942409` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovProposeAction expecting (0x59423d0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59423d0..0x59423e9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire CDepositAction expecting (0x59423f0)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x59423f0..0x5942409` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorStakes expecting (0x5942490)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942490..0x59424a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking LinkStakingUserAction expecting (0x5942530)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942530..0x5942549` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire LinkStakingUserAction expecting (0x5942530)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942530..0x5942549` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CValidatorStake expecting (0x5942550)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942550..0x5942569` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [staking GovVoteAction expecting (0x5942850)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942850..0x5942869` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire GovVoteAction expecting (0x5942850)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5942850..0x5942869` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [<&NodeIp as Debug>::fmt@0x5a2d200](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x5a2d200..0x5a2d328` | first-party clean-room rebuild | 265/296 (89.53%) |
 | [NodeIp::fmt@0x5a8b000](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x5a8b000..0x5a8b125` | first-party clean-room rebuild | 262/293 (89.42%) |
 | [staking Delegation expecting (0x5b09150)](../research/work-items/RE-008-alt-chain-diagnostics/records.json) | `0x5b09150..0x5b09169` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111943,7 +111943,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [serde Visitor::expecting (struct Vault) (0x292cf30)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292cf30..0x292cf49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum VaultSpotMode) (0x292cfd0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292cfd0..0x292cfe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VaultModifyAction) (0x292d090)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d090..0x292d0a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct SubAccountModifyAction) (0x292d150)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d150..0x292d169` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SubAccountModifyAction) (0x292d150)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d150..0x292d169` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct Ownership) (0x292d370)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d370..0x292d389` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x292d690)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d690..0x292d6a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct VaultTransferAction) (0x292d910)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292d910..0x292d929` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111994,7 +111994,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [vaults vaults struct visit_bytes [vaultAddress, isDeposit, usd] (0x4459cc0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4459cc0..0x4459e36` | first-party clean-room rebuild | 374/374 (100.00%) |
 | [vaults vaults struct visit_bytes [vaultAddress, isDeposit, usd] (0x4459e40)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4459e40..0x4459fc4` | first-party clean-room rebuild | 388/388 (100.00%) |
 | [serde Visitor::expecting (struct VaultDistributeAction) (0x4459ff0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4459ff0..0x445a009` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct SubAccountModifyAction) (0x445ce80)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x445ce80..0x445ce99` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SubAccountModifyAction) (0x445ce80)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x445ce80..0x445ce99` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults vaults struct visit_bytes [vaultAddress, usd] (0x445cec0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x445cec0..0x445cfcc` | first-party clean-room rebuild | 268/268 (100.00%) |
 | [vaults vaults struct visit_bytes [vaultAddress, usd] (0x445cfd0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x445cfd0..0x445d0ce` | first-party clean-room rebuild | 254/254 (100.00%) |
 | [vaults vaults struct visit_bytes [subAccountUser, name] (0x4460150)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4460150..0x4460264` | first-party clean-room rebuild | 276/276 (100.00%) |
@@ -112064,7 +112064,7 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [serde Visitor::expecting (struct SubAccountTracker) (0x4d9c590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c590..0x4d9c5a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Vault) (0x4d9c670)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c670..0x4d9c689` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct VoteGlobalVaultModification) (0x4d9c8a0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c8a0..0x4d9c8b9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults Visitor::expecting(struct SubAccountModifyAction) (0x4d9c920)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c920..0x4d9c939` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire Visitor::expecting(struct SubAccountModifyAction) (0x4d9c920)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c920..0x4d9c939` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone f64-vec-immediate-key (391 B) 0x4e0b9b0](../research/work-items/RE-010-i3925-vaults-vec-placement/records.json) | `0x4e0b9b0..0x4e0bb37` | first-party clean-room rebuild | 391/391 (100.00%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone leader_commission-vec (400 B) 0x4e0c400](../research/work-items/RE-010-i3925-vaults-vec-placement/records.json) | `0x4e0c400..0x4e0c590` | first-party clean-room rebuild | 400/400 (100.00%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone relationship-direct (798 B) 0x4e0cbf0](../research/work-items/RE-010-i3925-vaults-relationship/records.json) | `0x4e0cbf0..0x4e0cf0e` | first-party clean-room rebuild | 798/798 (100.00%) |
