@@ -3,8 +3,10 @@
 //!
 //! [`SmallMap::remove`] compiles to `0x3ce4f30` (`0x3ce4f30..0x3ce53cc`) for
 //! the signature tracker and to `0x3ce8580` (`0x3ce8580..0x3ce8a25`) for the
-//! vote tracker.
-//! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-21/`.
+//! vote tracker. [`SmallMap::entry`] compiles to `0x3ccc690`
+//! (`0x3ccc690..0x3cccb5d`) and `0x3cd0480` (`0x3cd0480..0x3cd094d`).
+//! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-21/`
+//! and `research/work-items/RE-011-node115-bridge-identity-batch-23/`.
 
 use std::borrow::BorrowMut;
 use std::collections::{btree_map, vec_deque, BTreeMap, VecDeque};
@@ -19,6 +21,32 @@ pub const TREE_MIN_ROWS: usize = 32;
 pub enum SmallMap<K, V, T = BTreeMap<K, V>> {
     Flat(VecDeque<(K, V)>),
     Tree(T),
+}
+
+/// Flat maps with this many rows become a tree before a new key is added.
+pub const FLAT_MAX_ROWS: usize = 64;
+
+/// The place of one key. Filling a vacant tree entry is not reconstructed.
+pub enum Entry<'a, K, V> {
+    Vacant(VacantEntry<'a, K, V>),
+    Occupied(OccupiedEntry<'a, K, V>),
+}
+
+pub enum VacantEntry<'a, K, V> {
+    Flat {
+        rows: &'a mut VecDeque<(K, V)>,
+        index: usize,
+        key: K,
+    },
+    Tree(btree_map::VacantEntry<'a, K, V>),
+}
+
+pub enum OccupiedEntry<'a, K, V> {
+    Flat {
+        rows: &'a mut VecDeque<(K, V)>,
+        index: usize,
+    },
+    Tree(btree_map::OccupiedEntry<'a, K, V>),
 }
 
 /// Rows of either form.
@@ -69,6 +97,31 @@ impl<K: Ord, V, T: BorrowMut<BTreeMap<K, V>>> SmallMap<K, V, T> {
         };
         self.shrink();
         value
+    }
+
+    /// Finds the place of a key. The map may change form first.
+    pub fn entry(&mut self, key: K) -> Entry<'_, K, V>
+    where
+        T: From<BTreeMap<K, V>>,
+    {
+        self.shrink();
+        let mut place = Ok(0);
+        if let Self::Flat(rows) = self {
+            place = rows.binary_search_by(|row| row.0.cmp(&key));
+            if place.is_err() && rows.len() >= FLAT_MAX_ROWS {
+                *self = Self::Tree(T::from(mem::take(rows).into_iter().collect()));
+            }
+        }
+        match self {
+            Self::Flat(rows) => match place {
+                Ok(index) => Entry::Occupied(OccupiedEntry::Flat { rows, index }),
+                Err(index) => Entry::Vacant(VacantEntry::Flat { rows, index, key }),
+            },
+            Self::Tree(tree) => match tree.borrow_mut().entry(key) {
+                btree_map::Entry::Occupied(entry) => Entry::Occupied(OccupiedEntry::Tree(entry)),
+                btree_map::Entry::Vacant(entry) => Entry::Vacant(VacantEntry::Tree(entry)),
+            },
+        }
     }
 
     #[inline]

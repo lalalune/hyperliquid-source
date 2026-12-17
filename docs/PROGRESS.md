@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 50,211 | 172 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 64,576 | 178 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 88,187 | 198 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 94,451 | 212 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 491,101 | 495 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 205,138 | 405 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,854,626/83,719,936 bytes (44.02133%). Raw-equal positions: 36,066,521/83,719,936 (43.07997%). Whole ELF reproduced: no.
+Compared .text: 36,860,890/83,719,936 bytes (44.02881%). Raw-equal positions: 36,072,318/83,719,936 (43.08689%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,620 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,634 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4661,6 +4661,20 @@ Of 135,313 node #115 unwind-index entries, 91,620 start at the address of a comp
 | [Next hard voter with a signature (0x37c6450)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x37c6450..0x37c658c` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 292/316 (92.41%) |
 | [Next hard voter without a value (0x37c9b00)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x37c9b00..0x37c9c14` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 252/276 (91.30%) |
 | [Panic for a hard voter row (0x34affe0)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x34affe0..0x34afff3` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 11/19 (57.89%) |
+| [Find or place a signature entry (0x3ccc690)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3ccc690..0x3cccb5d` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 1,178/1,229 (95.85%) |
+| [Find or place a vote entry (0x3cd0480)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3cd0480..0x3cd094d` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 1,178/1,229 (95.85%) |
+| [Release a slice of signature rows (0x4532de0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4532de0..0x4532f14` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 281/308 (91.23%) |
+| [Release a slice of vote rows (0x4531b70)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4531b70..0x4531c94` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 265/292 (90.75%) |
+| [Release a vector of signature rows (0x3da77d0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3da77d0..0x3da78f4` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 265/292 (90.75%) |
+| [Release a vector of vote rows (0x3da3970)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3da3970..0x3da3aa4` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 282/308 (91.56%) |
+| [Release a signature row, slice copy (0x4532890)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4532890..0x453295c` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, slice copy (0x4530f10)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4530f10..0x4530fdc` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a signature row, vector copy (0x3d8bc80)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3d8bc80..0x3d8bd4c` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, vector copy (0x3d8a730)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3d8a730..0x3d8a7fc` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Build a tree from signature rows (0x387ee10)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x387ee10..0x387efe5` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 414/469 (88.27%) |
+| [Build a tree from vote rows (0x388d4b0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x388d4b0..0x388d68b` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 420/475 (88.42%) |
+| [Collect ordinary voters with signatures (0x451e6e0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451e6e0..0x451e887` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
+| [Collect ordinary voters (0x451d640)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451d640..0x451d7e7` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
