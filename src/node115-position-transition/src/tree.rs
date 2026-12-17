@@ -165,7 +165,8 @@ fn full_leaf_still_permits_replacement() {
 }
 
 /// Update a promoted tree, appending fresh storage to the rebased image
-/// on first use. Fresh bytes are zero-filled for deterministic offline use.
+/// on first use or when splitting a leaf root. Deeper splits still return
+/// NeedsSplit. Fresh bytes are zero-filled for deterministic offline use.
 /// The caller supplies an eight-byte aligned image length for allocation.
 pub fn upsert_growing(
     image: &mut Vec<u8>,
@@ -182,6 +183,18 @@ pub fn upsert_growing(
             image.resize(root + CHILDREN, 0);
             image[header..header + 8].copy_from_slice(&root.to_le_bytes());
             image[header + 8..header + 16].fill(0);
+            upsert(image, header, key, row)
+        }
+        Err(UpdateError::NeedsSplit) => {
+            if word(&image[header..], 8) != Some(0) {
+                return Err(UpdateError::NeedsSplit);
+            }
+            let Some(Entry::Vacant { leaf, slot }) = search(image, header, key) else {
+                return Err(UpdateError::InvalidImage);
+            };
+            split_leaf_root(image, header, leaf, slot)?;
+            // The promoted key is always an existing key. Searching the
+            // new root routes the vacancy to the corresponding local slot.
             upsert(image, header, key, row)
         }
         other => other,
@@ -205,4 +218,85 @@ fn first_insert_initializes_height_and_reuses_leaf() {
         Err(UpdateError::InvalidImage)
     );
     assert_eq!(short, vec![0; 24]);
+}
+
+/// Split a full leaf before inserting at the original vacancy. The old
+/// leaf retains its inactive bytes, including any untouched promoted row.
+fn split_leaf_root(
+    image: &mut Vec<u8>,
+    header: usize,
+    left: usize,
+    slot: usize,
+) -> Result<(), UpdateError> {
+    const PARENT: usize = 0x2c0;
+    const EDGE: usize = 0x320;
+    const INTERNAL: usize = CHILDREN + (CAPACITY + 1) * 8;
+    let right = image.len();
+    if !right.is_multiple_of(8) || word(&image[left..], PARENT) != Some(0) {
+        return Err(UpdateError::InvalidImage);
+    }
+    let pivot = match slot {
+        0..=4 => 4,
+        5 | 6 => 5,
+        _ => 6,
+    };
+    // A live position has discriminant 0 or 1. The sentinel at
+    // 0x34f7520 would skip promotion and cannot form a valid root here.
+    let promoted = left + pivot * 64;
+    if image[promoted..promoted + 4] == 2u32.to_le_bytes() {
+        return Err(UpdateError::InvalidImage);
+    }
+    let root = right + CHILDREN;
+    image.resize(root + INTERNAL, 0);
+    image.copy_within(promoted..promoted + 64, root);
+    let k = left + KEYS + pivot * 8;
+    image.copy_within(k..k + 8, root + KEYS);
+    image.copy_within(k + 8..left + KEYS + CAPACITY * 8, right + KEYS);
+    image.copy_within(promoted + 64..left + CAPACITY * 64, right);
+    for (edge, child, n) in [(0u16, left, pivot), (1, right, CAPACITY - pivot - 1)] {
+        let link = root + CHILDREN + usize::from(edge) * 8;
+        image[link..link + 8].copy_from_slice(&child.to_le_bytes());
+        image[child + PARENT..child + PARENT + 8].copy_from_slice(&root.to_le_bytes());
+        image[child + EDGE..child + EDGE + 2].copy_from_slice(&edge.to_le_bytes());
+        image[child + COUNT..child + COUNT + 2].copy_from_slice(&(n as u16).to_le_bytes());
+    }
+    image[root + COUNT] = 1;
+    image[header..header + 8].copy_from_slice(&root.to_le_bytes());
+    image[header + 8..header + 16].copy_from_slice(&1u64.to_le_bytes());
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn split_rejects_a_sentinel_and_preserves_a_deeper_full_leaf() {
+    let mut image = vec![0; 32];
+    for key in 0..11 {
+        upsert_growing(&mut image, 8, key, [0; 64]).unwrap();
+    }
+    let pivot = 32 + 6 * 64;
+    image[pivot] = 2;
+    let before = image.clone();
+    assert_eq!(
+        upsert_growing(&mut image, 8, 11, [0; 64]),
+        Err(UpdateError::InvalidImage)
+    );
+    assert_eq!(image, before);
+    image[pivot] = 0;
+    for key in 11..18 {
+        upsert_growing(&mut image, 8, key, [0; 64]).unwrap();
+    }
+    assert!(matches!(
+        search(&image, 8, 6),
+        Some(Entry::Occupied {
+            height: 1,
+            slot: 0,
+            ..
+        })
+    ));
+    let before = image.clone();
+    assert_eq!(
+        upsert_growing(&mut image, 8, 18, [0; 64]),
+        Err(UpdateError::NeedsSplit)
+    );
+    assert_eq!(image, before);
 }
