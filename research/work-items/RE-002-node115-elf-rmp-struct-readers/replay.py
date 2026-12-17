@@ -14,7 +14,11 @@ spec.loader.exec_module(readers)
 require, digest, match, SHA = readers.require, readers.digest, readers.match, readers.SHA
 
 # Functions of other crates that are instantiated without one of our types are support code.
-OWN = re.compile(r"\bat_[0-9a-f]+::|\b(Leverage|SetUsdcRouting|UsdcRouting|VoteGlobalAction|Time|Duration|Hash|HexVisitor)\b")
+OWN = re.compile(r"\bat_[0-9a-f]+::|\b(Leverage|SetUsdcRouting|UsdcRouting|VoteGlobalAction|Time|Duration|Hash|HexVisitor|__FieldVisitor)\b")
+
+# The formatter that writes "field identifier" is the same code for every struct. The compiler
+# merges the copies, and whose name is left depends on the directory of the checkout.
+MERGED = re.compile(r"^<(?!__FieldVisitor\b).+::__FieldVisitor as Expected>::fmt$")
 
 UNNAMED = re.compile(r"::any_inner::<<at_[0-9a-f]+::(\w+) as Deserialize>::__Visitor>$")
 
@@ -24,8 +28,10 @@ def area(start):
     return "first" if start < 0x2c00000 else "second" if start < 0x4400000 else "third"
 
 
-def located(model):
-    """The model with panic locations that start at the crate and leave out its version."""
+def settled(model):
+    """The model with one name for merged formatters and panic locations that start at the crate."""
+    for named in [model, *(w for f in model["fields"] for w in [f, *f.get("words", ())] if "role" in w)]:
+        named["role"] = MERGED.sub("<__FieldVisitor as Expected>::fmt", named["role"])
     for f in model["fields"]:
         if "location" in f:
             f["location"][0] = re.sub(r"^.*/vendor/([^/]+?)-[\d.]+/", r"\1/", f["location"][0])
@@ -35,7 +41,7 @@ def located(model):
 def extract(directory):
     """Distinct functions of a build."""
     rows = {json.dumps(m, sort_keys=True): m
-            for m in map(located, readers.Objects(directory / "objects").functions())}
+            for m in map(settled, readers.Objects(directory / "objects").functions())}
     return [rows[k] for k in sorted(rows) if not any("unread" in f for f in rows[k]["fields"])]
 
 
