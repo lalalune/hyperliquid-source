@@ -1,4 +1,5 @@
 """Real-input static relation replay and structural corruption controls."""
+import os
 from pathlib import Path
 import importlib.util
 import unittest
@@ -39,6 +40,31 @@ class Handoff(unittest.TestCase):
     def test_payload_destination(self): self.corrupt(0x283c71e, "payload projection")
     def test_non_equal_tag(self): self.corrupt(0x283c759, "payload projection")
     def test_shared_tag_store(self): self.corrupt(0x283c75b, "shared tag store")
+
+
+
+class Node115VaultResultHandoffExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-vault-result-handoff', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(_S('yes'), _S('msg'))
+        with self.assertRaises(ValueError):
+            tool.structural(_B(b'x'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.verify('x')
+        self.assertIsNone(tool.require(True, 'msg'))
+
 
 
 if __name__ == "__main__": unittest.main()
