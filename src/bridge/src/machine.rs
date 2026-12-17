@@ -1,0 +1,701 @@
+//! Node #115 `l1/src/bridge2.rs` validator quorum, signing, finalization, and
+//! pruning state machine.
+//!
+//! Target ELF: `artifacts/node/115/hl-node`
+//! SHA-256: `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+//!
+//! Grounded directly in node #115 `.text` disassembly:
+//! - `0x422e0f0..0x422e273` (`387 B`): exact 128-bit validator stake quorum check
+//!   `2u128 * total_stake < 3u128 * voted_stake` with checked `u64` summation.
+//! - `0x44d2370..0x44d279a` (`1,066 B`): exact 15-field `Bridge2` memory offsets.
+//! - `0x44d69f0..0x44d7210` (`2,080 B`): `sign_validator_set_update` (`0x7e`, `0x12e`, `0x1a2`).
+//! - `0x44d7210..0x44d7860` (`1,616 B`): `sign_withdrawal` (`0x154`, tag `5`, `0x7e`, `0x94`, `0x1a2`).
+//! - `0x44d7860..0x44d7b10` (`688 B`): `prune` over `finished_deposits_data` (`+0x160`, stride `0x68`),
+//!   `finished_withdrawal_to_time` (`+0x1a0`), and `last_pruned_deposit_block_number` (`+0x1d0`).
+//! - `0x44d7f10..0x44d83e2` (`1,234 B`): `vote_validator_set_finalized` (`0x37`, epoch compare,
+//!   `0x3f0e920` quorum vote tracker, epoch advance `+0x58`, signature prune `+0xf0`).
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use global_constants::ChainName;
+
+use crate::{
+    debit_bridge2_balance, BridgeAgentPayload, BridgeRequest, BridgeRequestKey, EthEventId,
+    BRIDGE2_OK_DISCRIMINANT, BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG,
+};
+
+/// Exclusive upper bound on bridge withdrawal USD amounts (`u64::MAX / 20`, `0x0ccc_cccc_cccc_cccc`),
+/// observed at `0x44d7270` (`sign_withdrawal`) and `0x44d7b10` (`withdrawal_entry`).
+pub const BRIDGE2_AMOUNT_EXCLUSIVE_MAX: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Error discriminant for validator-set mismatch observed at `0x44d8067` (`mov $0x37, %ax`).
+pub const BRIDGE2_ERR_VALIDATOR_SET_MISMATCH: u16 = 0x37;
+
+/// Error discriminant for ECDSA signature recovery failure observed at `0x44d6dc3` and `0x44d73d3`.
+pub const BRIDGE2_ERR_RECOVERY_FAILED: u16 = 0x7e;
+
+/// Error discriminant for missing or already-finalized withdrawal observed at `0x44d77c0` and `0x44d7d90`.
+pub const BRIDGE2_ERR_MISSING_OR_FINALIZED_WITHDRAWAL: u16 = 0x94;
+
+/// Error discriminant for recovered signer address mismatch observed at `0x44d6e8d`.
+pub const BRIDGE2_ERR_SIGNER_MISMATCH: u16 = 0x12e;
+
+/// Error discriminant for out-of-range withdrawal amount observed at `0x44d730e` and `0x44d7b10`.
+pub const BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE: u16 = 0x154;
+
+/// Exact 15-field `struct Bridge2` byte offsets recovered from `0x44d2370..0x44d279a`.
+pub const BRIDGE2_FIELD_OFFSETS: [(&str, usize); 15] = [
+    ("r", 0x00),
+    ("eth_id_to_deposit_votes", 0x18),
+    ("withdrawal_signatures", 0x80),
+    ("withdrawal_finalized_votes", 0xb8),
+    ("validator_set_signatures", 0xf0),
+    ("validator_set_finalized_votes", 0x128),
+    ("finished_deposits_data", 0x160),
+    ("dvs", 0x180),
+    ("finished_withdrawal_to_time", 0x1a0),
+    ("dvp", 0x1b8),
+    ("dvpd", 0x1c0),
+    ("bal", 0x1c8),
+    ("last_pruned_deposit_block_number", 0x1d0),
+    ("lfd", 0x1d8),
+    ("oaw", 0x1e4),
+];
+
+/// Exact 3-word timestamp layout compared by `Bridge2::prune` at `0x44d79a2..0x44d79f8`
+/// (`cmp %r15d, 0x48(%rdx); setle` / `cmp %r14d, 0x4c(%rdx); setbe` / `cmp %ebx, 0x50(%rdx); ja`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct BridgeTime {
+    pub days_or_signed: i32,
+    pub secs: u32,
+    pub nanos: u32,
+}
+
+impl BridgeTime {
+    pub const fn new(days_or_signed: i32, secs: u32, nanos: u32) -> Self {
+        Self {
+            days_or_signed,
+            secs,
+            nanos,
+        }
+    }
+}
+
+/// Validator stake entry used by the node #115 quorum predicate (`0x422e0f0`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatorStake {
+    pub hot_address: [u8; 20],
+    pub cold_address: [u8; 20],
+    pub power: u64,
+}
+
+/// Complete validator set snapshot for a given bridge epoch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatorSetSnapshot {
+    pub epoch: u64,
+    pub validators: Vec<ValidatorStake>,
+}
+
+impl ValidatorSetSnapshot {
+    pub fn hot_addresses(&self) -> Vec<[u8; 20]> {
+        self.validators.iter().map(|v| v.hot_address).collect()
+    }
+
+    pub fn cold_addresses(&self) -> Vec<[u8; 20]> {
+        self.validators.iter().map(|v| v.cold_address).collect()
+    }
+
+    pub fn powers(&self) -> Vec<u64> {
+        self.validators.iter().map(|v| v.power).collect()
+    }
+
+    pub fn stake_of_hot(&self, hot: &[u8; 20]) -> Option<u64> {
+        self.validators
+            .iter()
+            .find(|v| &v.hot_address == hot)
+            .map(|v| v.power)
+    }
+
+    pub fn total_stake_checked(&self) -> Option<u64> {
+        let mut total = 0u64;
+        for v in &self.validators {
+            total = total.checked_add(v.power)?;
+        }
+        Some(total)
+    }
+
+    pub fn to_update_request(&self) -> BridgeRequest {
+        BridgeRequest::UpdateValidatorSet {
+            epoch: self.epoch,
+            hot_addresses: self.hot_addresses(),
+            cold_addresses: self.cold_addresses(),
+            powers: self.powers(),
+        }
+    }
+}
+
+/// Exact node #115 validator stake quorum predicate recovered from `0x422e0f0..0x422e273`.
+///
+/// Assembly at `0x422e243..0x422e261`:
+/// - `2u128 * (total_stake as u128) < 3u128 * (voted_stake as u128)`
+/// - Strictly greater than `2/3` (`3 * voted > 2 * total`).
+/// - Returns `false` if `total_stake == 0` and `voted_stake == 0`.
+#[inline]
+pub fn has_bridge_quorum(voted_stake: u64, total_stake: u64) -> bool {
+    let two_total = u128::from(total_stake) * 2;
+    let three_voted = u128::from(voted_stake) * 3;
+    two_total < three_voted
+}
+
+/// Evaluate node #115 quorum over a set of voting hot addresses against a validator set,
+/// mirroring `0x36c7f70` -> `0x422e0f0` (checked `u64` summation for both `voted_stake`
+/// and `total_stake`; any `u64` overflow returns `false`).
+pub fn has_bridge_quorum_for_voters(
+    voters: &BTreeSet<[u8; 20]>,
+    valset: &ValidatorSetSnapshot,
+) -> bool {
+    let Some(total_stake) = valset.total_stake_checked() else {
+        return false;
+    };
+    let mut voted_stake = 0u64;
+    for voter in voters {
+        if let Some(power) = valset.stake_of_hot(voter) {
+            let Some(next) = voted_stake.checked_add(power) else {
+                return false;
+            };
+            voted_stake = next;
+        }
+    }
+    has_bridge_quorum(voted_stake, total_stake)
+}
+
+/// Ordered key representation of `EthEventId` for `BTreeMap` storage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct EthEventKey {
+    pub block_number: u64,
+    pub t: u64,
+    pub event_tag: u8,
+    pub log_index: u64,
+    pub tx_hash: [u8; 32],
+}
+
+impl From<&EthEventId> for EthEventKey {
+    fn from(id: &EthEventId) -> Self {
+        Self {
+            block_number: id.block_number,
+            t: id.t,
+            event_tag: id.event_type.tag(),
+            log_index: id.log_index,
+            tx_hash: id.tx_hash,
+        }
+    }
+}
+
+/// Deposit payload voted on by validators in `Bridge2::eth_id_to_deposit_votes`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct DepositVotePayload {
+    pub user: [u8; 20],
+    pub usd: u64,
+}
+
+/// Finished deposit record stored in `Bridge2::finished_deposits_data` (stride `0x68` in #115).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FinishedDepositRecord {
+    pub eth_block_number: u64,
+    pub eth_id: EthEventId,
+    pub user: [u8; 20],
+    pub usd: u64,
+    pub finalized_time: BridgeTime,
+}
+
+/// Pending withdrawal tracked between `request_withdrawal`, `sign_withdrawal`, and
+/// `vote_withdrawal_finalized`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingWithdrawal {
+    pub user: [u8; 20],
+    pub destination: [u8; 20],
+    pub usd: u64,
+    pub nonce: u64,
+    pub agent_payload: BridgeAgentPayload,
+}
+
+/// Outcome of a validator vote or signature submission.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BridgeVoteOutcome {
+    /// Vote/signature recorded; quorum not yet reached.
+    Pending {
+        votes: usize,
+        ok_discriminant: u16,
+    },
+    /// Quorum (`3 * voted > 2 * total`) reached and state transition applied.
+    QuorumReached {
+        votes: usize,
+        ok_discriminant: u16,
+    },
+    /// Operation was a valid idempotent no-op (e.g. `target_epoch <= current_epoch` at `0x44d807c`).
+    NoOp {
+        ok_discriminant: u16,
+    },
+}
+
+/// Errors produced by node #115 `Bridge2` state transitions with their observed discriminants.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BridgeMachineError {
+    /// `0x154`: withdrawal amount `>= 0x0ccc_cccc_cccc_cccc`.
+    AmountOutOfRange(u64),
+    /// `"bridge2 withdrawal balance bug"` (`0x44d8511`): `bal.checked_sub(amount)` underflowed.
+    BalanceUnderflow { balance: u64, amount: u64 },
+    /// Deposit credit would overflow `u64` `bal`.
+    BalanceOverflow { balance: u64, amount: u64 },
+    /// Duplicate pending or finalized withdrawal key `(user, nonce)`.
+    DuplicateWithdrawal(BridgeRequestKey),
+    /// Deposit block number is at or below `last_pruned_deposit_block_number`.
+    PrunedDepositBlock {
+        block_number: u64,
+        last_pruned: u64,
+    },
+    /// Deposit event was already finalized.
+    AlreadyFinalizedDeposit(EthEventId),
+    /// `0x7e`: ECDSA signature recovery failed (`0x44d6dc3`, `0x44d73d3`).
+    RecoveryFailed,
+    /// `0x12e`: recovered signer does not match expected validator hot address (`0x44d6e8d`).
+    SignerMismatch {
+        expected: [u8; 20],
+        recovered: [u8; 20],
+    },
+    /// `0x94`: withdrawal missing or already finalized (`0x44d77c0`).
+    MissingOrFinalizedWithdrawal(BridgeRequestKey),
+    /// `0x37`: validator set payload does not match expected epoch validator set (`0x44d8067`).
+    ValidatorSetMismatch { epoch: u64 },
+    /// Voter is not an active validator in the supplied validator set.
+    UnknownValidator([u8; 20]),
+}
+
+impl BridgeMachineError {
+    /// Return the exact node #115 `u16` error discriminant when statically observed.
+    pub const fn discriminant(&self) -> Option<u16> {
+        match self {
+            Self::AmountOutOfRange(_) => Some(BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE),
+            Self::RecoveryFailed => Some(BRIDGE2_ERR_RECOVERY_FAILED),
+            Self::SignerMismatch { .. } => Some(BRIDGE2_ERR_SIGNER_MISMATCH),
+            Self::MissingOrFinalizedWithdrawal(_) => {
+                Some(BRIDGE2_ERR_MISSING_OR_FINALIZED_WITHDRAWAL)
+            }
+            Self::ValidatorSetMismatch { .. } => Some(BRIDGE2_ERR_VALIDATOR_SET_MISMATCH),
+            _ => None,
+        }
+    }
+
+    pub const fn panic_message(&self) -> Option<&'static str> {
+        match self {
+            Self::BalanceUnderflow { .. } => Some(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG),
+            _ => None,
+        }
+    }
+}
+
+/// Reconstructed node #115 `Bridge2` state machine covering deposit voting/finalization,
+/// withdrawal debit/signing/finalization, validator-set signing/finalization, and pruning.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Bridge2State {
+    pub chain: ChainName,
+    pub bridge_contract: [u8; 20],
+    pub bal: u64,
+    pub last_pruned_deposit_block_number: u64,
+    pub current_validator_epoch: u64,
+    pub oaw: u32,
+    pub eth_id_to_deposit_votes: BTreeMap<EthEventKey, BTreeMap<DepositVotePayload, BTreeSet<[u8; 20]>>>,
+    pub finished_deposits_data: VecDeque<FinishedDepositRecord>,
+    pub pending_withdrawals: BTreeMap<BridgeRequestKey, PendingWithdrawal>,
+    pub withdrawal_signatures: BTreeMap<BridgeRequestKey, BTreeMap<[u8; 20], [u8; 65]>>,
+    pub withdrawal_finalized_votes: BTreeMap<BridgeRequestKey, BTreeSet<[u8; 20]>>,
+    pub finished_withdrawal_to_time: BTreeMap<BridgeRequestKey, BridgeTime>,
+    pub validator_set_signatures: BTreeMap<u64, BTreeMap<[u8; 20], [u8; 65]>>,
+    pub validator_set_finalized_votes: BTreeMap<u64, BTreeSet<[u8; 20]>>,
+}
+
+impl Bridge2State {
+    pub fn new(chain: ChainName, bridge_contract: [u8; 20]) -> Self {
+        Self {
+            chain,
+            bridge_contract,
+            bal: 0,
+            last_pruned_deposit_block_number: 0,
+            current_validator_epoch: 0,
+            oaw: 0,
+            eth_id_to_deposit_votes: BTreeMap::new(),
+            finished_deposits_data: VecDeque::new(),
+            pending_withdrawals: BTreeMap::new(),
+            withdrawal_signatures: BTreeMap::new(),
+            withdrawal_finalized_votes: BTreeMap::new(),
+            finished_withdrawal_to_time: BTreeMap::new(),
+            validator_set_signatures: BTreeMap::new(),
+            validator_set_finalized_votes: BTreeMap::new(),
+        }
+    }
+
+    fn is_deposit_finished(&self, eth_id: &EthEventId) -> bool {
+        self.finished_deposits_data
+            .iter()
+            .any(|rec| &rec.eth_id == eth_id)
+    }
+
+    /// Record a validator deposit vote into `eth_id_to_deposit_votes`.
+    /// When voting stake satisfies `3 * voted > 2 * total`, atomically credits `bal`,
+    /// pushes to `finished_deposits_data`, and clears the pending vote bucket.
+    pub fn vote_eth_deposit(
+        &mut self,
+        validator_hot: [u8; 20],
+        eth_id: EthEventId,
+        payload: DepositVotePayload,
+        now: BridgeTime,
+        valset: &ValidatorSetSnapshot,
+    ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
+        }
+        if eth_id.block_number <= self.last_pruned_deposit_block_number
+            && self.last_pruned_deposit_block_number > 0
+        {
+            return Err(BridgeMachineError::PrunedDepositBlock {
+                block_number: eth_id.block_number,
+                last_pruned: self.last_pruned_deposit_block_number,
+            });
+        }
+        if self.is_deposit_finished(&eth_id) {
+            return Err(BridgeMachineError::AlreadyFinalizedDeposit(eth_id));
+        }
+
+        let eth_key = EthEventKey::from(&eth_id);
+        let per_payload = self.eth_id_to_deposit_votes.entry(eth_key).or_default();
+        let voters = per_payload.entry(payload.clone()).or_default();
+        voters.insert(validator_hot);
+        let votes = voters.len();
+        let reached = has_bridge_quorum_for_voters(voters, valset);
+
+        if reached {
+            let Some(new_bal) = self.bal.checked_add(payload.usd) else {
+                // Roll back the triggering vote so state remains atomic on overflow.
+                if let Some(map) = self.eth_id_to_deposit_votes.get_mut(&eth_key) {
+                    if let Some(vs) = map.get_mut(&payload) {
+                        vs.remove(&validator_hot);
+                    }
+                }
+                return Err(BridgeMachineError::BalanceOverflow {
+                    balance: self.bal,
+                    amount: payload.usd,
+                });
+            };
+            self.bal = new_bal;
+            self.eth_id_to_deposit_votes.remove(&eth_key);
+            self.finished_deposits_data.push_back(FinishedDepositRecord {
+                eth_block_number: eth_id.block_number,
+                eth_id,
+                user: payload.user,
+                usd: payload.usd,
+                finalized_time: now,
+            });
+            return Ok(BridgeVoteOutcome::QuorumReached {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            });
+        }
+
+        Ok(BridgeVoteOutcome::Pending {
+            votes,
+            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+        })
+    }
+
+    /// Initiate a withdrawal request: checks `< 0x0ccc_cccc_cccc_cccc` (`0x154`),
+    /// checks duplicate `(user, nonce)`, debits `bal` (`0x44d8454`), and opens a pending
+    /// withdrawal entry with its canonical EIP-712 `BridgeAgentPayload`.
+    pub fn request_withdrawal(
+        &mut self,
+        user: [u8; 20],
+        destination: [u8; 20],
+        usd: u64,
+        nonce: u64,
+    ) -> Result<BridgeAgentPayload, BridgeMachineError> {
+        if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX {
+            return Err(BridgeMachineError::AmountOutOfRange(usd));
+        }
+        let key = BridgeRequestKey {
+            address: user,
+            word: nonce,
+        };
+        if self.pending_withdrawals.contains_key(&key)
+            || self.finished_withdrawal_to_time.contains_key(&key)
+        {
+            return Err(BridgeMachineError::DuplicateWithdrawal(key));
+        }
+        let before = self.bal;
+        if debit_bridge2_balance(&mut self.bal, usd).is_err() {
+            return Err(BridgeMachineError::BalanceUnderflow {
+                balance: before,
+                amount: usd,
+            });
+        }
+        let req = BridgeRequest::RequestWithdrawal {
+            user,
+            destination,
+            usd,
+            nonce,
+        };
+        let agent_payload = req.to_agent_payload(self.chain, &self.bridge_contract);
+        self.pending_withdrawals.insert(
+            key.clone(),
+            PendingWithdrawal {
+                user,
+                destination,
+                usd,
+                nonce,
+                agent_payload: agent_payload.clone(),
+            },
+        );
+        self.withdrawal_signatures.entry(key).or_default();
+        Ok(agent_payload)
+    }
+
+    /// Validator withdrawal signature submission modeling `0x44d7210..0x44d7860`:
+    /// 1. Rejects `usd >= 0x0ccc_cccc_cccc_cccc` with `0x154`.
+    /// 2. Computes `BridgeRequest::RequestWithdrawal` (tag `5`) EIP-712 `BridgeAgentPayload`.
+    /// 3. Invokes caller-provided ECDSA signer recovery (`recover(&payload, &sig)`);
+    ///    `None` -> `0x7e`, recovered address != `validator_hot` -> `0x12e`.
+    /// 4. Verifies matching pending withdrawal exists and is not finalized -> else `0x94`.
+    /// 5. Records validator signature in `withdrawal_signatures` and checks `3 * voted > 2 * total`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn sign_withdrawal(
+        &mut self,
+        validator_hot: [u8; 20],
+        user: [u8; 20],
+        destination: [u8; 20],
+        usd: u64,
+        nonce: u64,
+        signature: [u8; 65],
+        valset: &ValidatorSetSnapshot,
+        recover: impl FnOnce(&BridgeAgentPayload, &[u8; 65]) -> Option<[u8; 20]>,
+    ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
+        if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX {
+            return Err(BridgeMachineError::AmountOutOfRange(usd));
+        }
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
+        }
+        let req = BridgeRequest::RequestWithdrawal {
+            user,
+            destination,
+            usd,
+            nonce,
+        };
+        let payload = req.to_agent_payload(self.chain, &self.bridge_contract);
+        let recovered = recover(&payload, &signature).ok_or(BridgeMachineError::RecoveryFailed)?;
+        if recovered != validator_hot {
+            return Err(BridgeMachineError::SignerMismatch {
+                expected: validator_hot,
+                recovered,
+            });
+        }
+        let key = BridgeRequestKey {
+            address: user,
+            word: nonce,
+        };
+        let Some(pending) = self.pending_withdrawals.get(&key) else {
+            return Err(BridgeMachineError::MissingOrFinalizedWithdrawal(key));
+        };
+        if pending.destination != destination
+            || pending.usd != usd
+            || pending.agent_payload != payload
+        {
+            return Err(BridgeMachineError::MissingOrFinalizedWithdrawal(key));
+        }
+
+        let sigs = self.withdrawal_signatures.entry(key).or_default();
+        sigs.insert(validator_hot, signature);
+        let voters: BTreeSet<[u8; 20]> = sigs.keys().copied().collect();
+        let votes = voters.len();
+        if has_bridge_quorum_for_voters(&voters, valset) {
+            Ok(BridgeVoteOutcome::QuorumReached {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            })
+        } else {
+            Ok(BridgeVoteOutcome::Pending {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            })
+        }
+    }
+
+    /// Record validator finalization vote for an Arbitrum-finalized withdrawal.
+    /// Transitions pending withdrawal into `finished_withdrawal_to_time` once `3 * voted > 2 * total`.
+    pub fn vote_withdrawal_finalized(
+        &mut self,
+        validator_hot: [u8; 20],
+        key: BridgeRequestKey,
+        now: BridgeTime,
+        valset: &ValidatorSetSnapshot,
+    ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
+        }
+        if self.finished_withdrawal_to_time.contains_key(&key) {
+            return Ok(BridgeVoteOutcome::NoOp {
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            });
+        }
+        if !self.pending_withdrawals.contains_key(&key) {
+            return Err(BridgeMachineError::MissingOrFinalizedWithdrawal(key));
+        }
+        let voters = self
+            .withdrawal_finalized_votes
+            .entry(key.clone())
+            .or_default();
+        voters.insert(validator_hot);
+        let votes = voters.len();
+        if has_bridge_quorum_for_voters(voters, valset) {
+            self.pending_withdrawals.remove(&key);
+            self.withdrawal_signatures.remove(&key);
+            self.withdrawal_finalized_votes.remove(&key);
+            self.finished_withdrawal_to_time.insert(key, now);
+            return Ok(BridgeVoteOutcome::QuorumReached {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            });
+        }
+        Ok(BridgeVoteOutcome::Pending {
+            votes,
+            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+        })
+    }
+
+    /// Validator-set update signing modeling `0x44d69f0..0x44d7210`:
+    /// verifies signer recovery (`0x7e`), hot-address match (`0x12e`), expected validator set
+    /// match (`0x37`), and inserts into `validator_set_signatures` (`+0xf0`).
+    pub fn sign_validator_set_update(
+        &mut self,
+        validator_hot: [u8; 20],
+        proposed: &ValidatorSetSnapshot,
+        expected: &ValidatorSetSnapshot,
+        signature: [u8; 65],
+        signing_valset: &ValidatorSetSnapshot,
+        recover: impl FnOnce(&BridgeAgentPayload, &[u8; 65]) -> Option<[u8; 20]>,
+    ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
+        if signing_valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
+        }
+        let req = proposed.to_update_request();
+        let payload = req.to_agent_payload(self.chain, &self.bridge_contract);
+        let recovered = recover(&payload, &signature).ok_or(BridgeMachineError::RecoveryFailed)?;
+        if recovered != validator_hot {
+            return Err(BridgeMachineError::SignerMismatch {
+                expected: validator_hot,
+                recovered,
+            });
+        }
+        if proposed != expected {
+            return Err(BridgeMachineError::ValidatorSetMismatch {
+                epoch: proposed.epoch,
+            });
+        }
+        let sigs = self
+            .validator_set_signatures
+            .entry(proposed.epoch)
+            .or_default();
+        sigs.insert(validator_hot, signature);
+        let voters: BTreeSet<[u8; 20]> = sigs.keys().copied().collect();
+        let votes = voters.len();
+        if has_bridge_quorum_for_voters(&voters, signing_valset) {
+            Ok(BridgeVoteOutcome::QuorumReached {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            })
+        } else {
+            Ok(BridgeVoteOutcome::Pending {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            })
+        }
+    }
+
+    /// Validator-set finalization voting modeling `0x44d7f10..0x44d83e2` (`l1/src/bridge2.rs:385`):
+    /// 1. Compares proposed vs expected validator set -> mismatch returns `0x37` (`0x44d8067`).
+    /// 2. If `target_epoch <= current_validator_epoch`, returns Ok no-op `0x1a2` (`0x44d807c`).
+    /// 3. Records vote into `validator_set_finalized_votes` (`+0x128`) and checks quorum (`0x3f0e920`).
+    /// 4. On quorum: advances `current_validator_epoch = target_epoch` (`0x44d80da`) and prunes
+    ///    `validator_set_signatures` (`+0xf0`) at or below `target_epoch` (`0x44d8105`).
+    pub fn vote_validator_set_finalized(
+        &mut self,
+        validator_hot: [u8; 20],
+        proposed: &ValidatorSetSnapshot,
+        expected: &ValidatorSetSnapshot,
+        valset: &ValidatorSetSnapshot,
+    ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
+        }
+        if proposed != expected {
+            return Err(BridgeMachineError::ValidatorSetMismatch {
+                epoch: proposed.epoch,
+            });
+        }
+        let target_epoch = proposed.epoch;
+        if target_epoch <= self.current_validator_epoch {
+            return Ok(BridgeVoteOutcome::NoOp {
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            });
+        }
+
+        let voters = self
+            .validator_set_finalized_votes
+            .entry(target_epoch)
+            .or_default();
+        voters.insert(validator_hot);
+        let votes = voters.len();
+        if has_bridge_quorum_for_voters(voters, valset) {
+            self.current_validator_epoch = target_epoch;
+            self.validator_set_signatures
+                .retain(|&ep, _| ep > target_epoch);
+            self.validator_set_finalized_votes
+                .retain(|&ep, _| ep > target_epoch);
+            return Ok(BridgeVoteOutcome::QuorumReached {
+                votes,
+                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+            });
+        }
+
+        Ok(BridgeVoteOutcome::Pending {
+            votes,
+            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
+        })
+    }
+
+    /// Exact deposit and withdrawal pruning modeling `0x44d7860..0x44d7b10`:
+    /// 1. Starts with `max_block = self.last_pruned_deposit_block_number` (`+0x1d0`).
+    /// 2. Scans `finished_deposits_data` (`+0x160`, stride `0x68`): for every entry with
+    ///    `entry.finalized_time <= cutoff`, sets `max_block = max_block.max(entry.eth_block_number)`.
+    /// 3. Prunes `finished_deposits_data` entries whose `eth_block_number <= max_block`
+    ///    (call `0x3cea1d0`), and `finished_withdrawal_to_time` entries whose `time <= cutoff`
+    ///    (call `0x3cea540`).
+    /// 4. Stores `self.last_pruned_deposit_block_number = max_block` (`0x44d7af9`).
+    pub fn prune(&mut self, cutoff: BridgeTime) -> (usize, usize) {
+        let mut max_block = self.last_pruned_deposit_block_number;
+        for rec in &self.finished_deposits_data {
+            if rec.finalized_time <= cutoff && rec.eth_block_number > max_block {
+                max_block = rec.eth_block_number;
+            }
+        }
+        let deposits_before = self.finished_deposits_data.len();
+        self.finished_deposits_data
+            .retain(|rec| rec.eth_block_number > max_block);
+        let pruned_deposits = deposits_before - self.finished_deposits_data.len();
+
+        let withdrawals_before = self.finished_withdrawal_to_time.len();
+        self.finished_withdrawal_to_time
+            .retain(|_, time| *time > cutoff);
+        let pruned_withdrawals = withdrawals_before - self.finished_withdrawal_to_time.len();
+
+        self.last_pruned_deposit_block_number = max_block;
+        (pruned_deposits, pruned_withdrawals)
+    }
+}
