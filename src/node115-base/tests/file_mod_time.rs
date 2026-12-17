@@ -69,6 +69,67 @@ fn only_strictly_newer_representable_whole_seconds_advance() {
 }
 
 #[test]
+fn config_load_propagates_the_first_failure_without_a_default() {
+    let file = Fixture::new();
+    let missing = TrackedFile::<u64>::load_config(file.0.clone(), |_| {
+        panic!("metadata must be available before decoding")
+    })
+    .unwrap_err();
+    assert_eq!(
+        missing.downcast_ref::<std::io::Error>().unwrap().kind(),
+        std::io::ErrorKind::NotFound
+    );
+
+    // A zero timestamp is valid for the initial load, even though it
+    // would not advance a tracker seeded with the epoch.
+    file.stamp(UNIX_EPOCH);
+    let error = TrackedFile::<u64>::load_config(file.0.clone(), |path| {
+        assert_eq!(path, file.0);
+        Err(std::io::Error::from(std::io::ErrorKind::InvalidData).into())
+    })
+    .unwrap_err();
+    assert_eq!(
+        error.downcast_ref::<std::io::Error>().unwrap().kind(),
+        std::io::ErrorKind::InvalidData
+    );
+}
+
+#[test]
+fn config_watcher_uses_the_preload_stamp_and_a_fresh_check_gate() {
+    let file = Fixture::new();
+    let tick = |ms| from_unix_millis(ms).unwrap();
+    let stamp = |s| file.stamp(UNIX_EPOCH + Duration::from_secs(s));
+    stamp(100);
+    let mut source = TrackedFile::load_config(file.0.clone(), |path| {
+        assert_eq!(path, file.0);
+        stamp(101);
+        Ok(10)
+    })
+    .unwrap();
+    assert!(source.last_error().is_none());
+    assert_eq!(*source.value(|_| unreachable!()), 10);
+    assert!(source.reload_if_changed(&tick(0), |_| Ok(11), |_| unreachable!()));
+    stamp(102);
+    assert!(!source.reload_if_changed(&tick(5000), |_| unreachable!(), |_| unreachable!()));
+    assert!(source.reload_if_changed(&tick(5001), |_| Ok(12), |_| unreachable!()));
+    assert_eq!(*source.value(|_| unreachable!()), 12);
+}
+
+#[test]
+fn config_watcher_keeps_the_initial_whole_second() {
+    let file = Fixture::new();
+    file.stamp(UNIX_EPOCH + Duration::from_secs(100));
+    let mut source = TrackedFile::load_config(file.0.clone(), |_| Ok(7)).unwrap();
+    file.stamp(UNIX_EPOCH + Duration::new(100, 999_999_999));
+    assert!(!source.reload_if_changed(
+        &from_unix_millis(0).unwrap(),
+        |_| unreachable!(),
+        |_| unreachable!()
+    ));
+    assert_eq!(*source.value(|_| unreachable!()), 7);
+}
+
+#[test]
 fn polling_retries_a_failed_version_and_keeps_a_usable_value() {
     let file = Fixture::new();
     let tick = |ms| from_unix_millis(ms).unwrap();
