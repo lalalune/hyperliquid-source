@@ -164,10 +164,10 @@ def main():
         "tb_model", ROOT / "tools/three_buffer_teardown_55870_115.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert mod.teardown((10, 30), (None, 0), (50, 50), "r") == [
+    assert mod.teardown((10, 30), (None, 0), (50, 50), 0x48) == [
         ("sized_delete", "A", 10, 20),
         ("sized_delete", "C", 50, 0),
-        ("release", "r"),
+        ("release", 0x48),
     ], "spot check failed"
     tspec = importlib.util.spec_from_file_location(
         "tb_tests", ROOT / "tests/test_three_buffer_teardown_55870_115.py")
