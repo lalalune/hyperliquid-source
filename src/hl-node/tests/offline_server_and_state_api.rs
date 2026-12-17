@@ -202,6 +202,18 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         .expect("code");
         assert_eq!(code_resp.body, r#"{"jsonrpc":"2.0","id":5,"result":"0x6080604052"}"#);
 
+        // Negative control: only the current state is held, not the one at block 1
+        let old = http_post(
+            addr,
+            "/evm",
+            &format!(
+                r#"{{"jsonrpc":"2.0","id":7,"method":"eth_getCode","params":["{}","0x1"]}}"#,
+                format_hex_20(&contract)
+            ),
+        )
+        .expect("old state");
+        assert!(old.body.contains("-32000"), "{}", old.body);
+
         // Negative control: invalid address returns JSON-RPC -32602
         let bad_addr = http_post(
             addr,
@@ -214,8 +226,8 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         server.stop();
     }
 
-    // Negative control: corrupting domain_state.json fails restore closed
-    fs::write(cp_dir.join("domain_state.json"), "{not-valid-json").expect("corrupt domain");
+    // Negative control: corrupting ledgers.bin fails restore closed
+    fs::write(cp_dir.join("ledgers.bin"), "{not-valid").expect("corrupt ledgers");
     assert!(matches!(
         NodeEngine::open_or_restore(ChainName::Testnet, &data_dir),
         Err(EngineError::CheckpointLoad(_))

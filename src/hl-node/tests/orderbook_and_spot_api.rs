@@ -120,6 +120,15 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
         });
 
         // Serve /info endpoints over real loopback TCP
+        // The trigger order is part of the root, and the unsaved books are not.
+        let root = eng.abci_state_root();
+        assert_eq!(eng.compute_state_root().expect("root"), root);
+        let resting = eng.trigger_orders_for_user(&maker_bid)[0].clone();
+        eng.trigger_book_mut().cancel(&maker_bid, 2001).expect("cancel");
+        assert_ne!(eng.abci_state_root(), root);
+        eng.trigger_book_mut().insert(resting);
+        assert_eq!(eng.abci_state_root(), root);
+
         let shared = Arc::new(RwLock::new(eng));
         let server = LocalHttpServer::start(
             Arc::clone(&shared),

@@ -34,7 +34,7 @@ pub struct LoopbackSyncReport {
     pub follower_abci_root: [u8; 32],
 }
 
-fn block_ranges(follower: u64, seed: u64) -> impl Iterator<Item = (u64, u64)> {
+pub(crate) fn block_ranges(follower: u64, seed: u64) -> impl Iterator<Item = (u64, u64)> {
     let count = seed.saturating_sub(follower).div_ceil(MAX_CLIENT_BLOCK_ROUNDS);
     (0..count).map(move |i| {
         let through = follower + i * MAX_CLIENT_BLOCK_ROUNDS;

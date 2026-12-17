@@ -42,7 +42,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[5,"latest",[]]"#,
-            r#""result":{"baseFeePerGas":["0x3b9aca00"],"gasUsedRatio":[0.0],"oldestBlock":"0x0"}"#,
+            r#""error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}"#,
         ),
     ];
     let replies = cases.map(|(params, expected)| {

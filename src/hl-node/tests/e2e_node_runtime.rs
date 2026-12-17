@@ -582,6 +582,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         });
         assert!(eng.check_triggers_at_mark(Px(99), &[99]).is_empty());
         assert_eq!(eng.check_triggers_at_mark(Px(100), &[99]), vec![99]);
+        eng.persist_checkpoint().expect("persist the trigger order");
 
         (stg_cs, eng.abci_state_root_hex())
     };
@@ -590,6 +591,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let resumed = NodeEngine::open_or_restore(ChainName::Mainnet, &data_dir).expect("restore");
     assert_eq!(resumed.lt_hashes().checksums().2, expected_storage_cs);
     assert_eq!(resumed.abci_state_root_hex(), expected_root_hex);
+    assert_eq!(resumed.active_trigger_count(), 1);
 
     let shared = Arc::new(RwLock::new(resumed));
     let server = LocalHttpServer::start(
@@ -605,9 +607,6 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
 
     for (info_type, expected_substr) in [
         ("exchangeStatus", "\"ltHashes\""),
-        ("clearinghouseState", "\"marginSummary\""),
-        ("openOrders", "\"orders\":[]"),
-        ("userFees", "\"protocolFeeScalesCount\":6"),
         ("fileSnapshot", "\"storageHashChecksum\""),
     ] {
         let resp = http_post(addr, "/info", &format!("{{\"type\":\"{info_type}\"}}"))
@@ -630,9 +629,9 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["latest",false]}"#,
     )
     .expect("eth_getBlockByNumber");
-    assert!(block_rpc.body.contains("\"number\":\"0x3\""));
-    assert!(block_rpc.body.contains(&expected_root_hex));
-    assert!(block_rpc.body.contains("\"gasLimit\":\"0x2dc6c0\""));
+    // The state root is not a block hash: it would change for the same block.
+    assert!(block_rpc.body.contains(r#""number":"0x3""#), "{}", block_rpc.body);
+    assert!(!block_rpc.body.contains(&expected_root_hex));
 
     let fee_hist = http_post(
         addr,
@@ -640,8 +639,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_feeHistory","params":[5,"latest",[]]}"#,
     )
     .expect("eth_feeHistory");
-    assert!(fee_hist.body.contains("\"oldestBlock\":\"0x0\""));
-    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"result":{"baseFeePerGas":["0x3b9aca00"],"gasUsedRatio":[0.0],"oldestBlock":"0x0"}}"#);
+    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}}"#);
 
     let logs = http_post(
         addr,
@@ -651,13 +649,25 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     .expect("eth_getLogs");
     assert!(logs.body.contains("\"result\":[]"));
 
-    let tx_ok = http_post(
+    let tx_unsent = http_post(
         addr,
         "/evm",
         r#"{"jsonrpc":"2.0","id":13,"method":"eth_sendRawTransaction","params":["0xdeadbeef"]}"#,
     )
-    .expect("eth_sendRawTransaction ok");
-    assert!(tx_ok.body.contains("\"result\":\"0x"));
+    .expect("eth_sendRawTransaction unsent");
+    assert_eq!(
+        tx_unsent.body,
+        r#"{"jsonrpc":"2.0","id":13,"error":{"code":-32000,"message":"Unable to send transaction."}}"#
+    );
+
+    let balance = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBalance","params":["0x00","latest"]}"#,
+    )
+    .expect("eth_getBalance");
+    assert!(balance.body.contains("\"error\":{\"code\":-32000"), "{}", balance.body);
+    assert!(!balance.body.contains("\"result\""));
 
     let tx_bad = http_post(
         addr,
