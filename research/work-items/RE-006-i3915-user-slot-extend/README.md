@@ -60,3 +60,10 @@ ThinLTO, overflow checks, -Csave-temps and -Crelocation-model=pie. It
 checks all shards before registration and again on replay. The Rust tests
 cover layout, empty input, filtering, output order and an existing prefix.
 No captured binary was executed.
+
+Repeating the build in another checkout changed the Rust and LLVM symbol
+hashes because Cargo includes the absolute remap flag. The two builds
+within each checkout must match exactly. Across checkouts only the Rust
+hash suffix, LLVM suffix and anonymous constant hash are ignored after
+checking every binding and the full Location. The original symbols remain
+in the digest-pinned record. No additional code bytes are masked.

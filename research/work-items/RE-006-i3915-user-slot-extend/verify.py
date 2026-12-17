@@ -1,5 +1,6 @@
 """RE-006 #3915. Verify the Vec extension shared by both book scans."""
 import os
+import re
 import struct
 import argparse
 import hashlib
@@ -200,8 +201,21 @@ def main():
         for file, content in files.items():
             reg["evidence_sha256"][PREFIX+"/"+file] = sha(content)
         index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
-    for file, content in files.items():
-        check((HERE / file).read_bytes() == content, file)
+    check((HERE / "body.bin").read_bytes() == raw, "body.bin")
+    saved = (HERE / "records.json").read_bytes()
+    pins = json.loads((ROOT / "research/byte-windows.json").read_bytes())["evidence_sha256"]
+    check(sha(saved) == pins[PREFIX+"/records.json"], "record digest")
+    # Cargo hashes the absolute remap flag. Compare symbol identities across
+    # checkouts only after both local builds, the Location and all sites agree.
+    def stable_symbols(data):
+        doc = json.loads(data)
+        for obj in [doc, *doc["relocations"]]:
+            symbol = re.sub(r"\.llvm\.[0-9]+$", "", obj["symbol"])
+            symbol = re.sub(r"17h[0-9a-f]{16}E$", "E", symbol)
+            obj["symbol"] = re.sub(r"^anon\.[0-9a-f]{32}\.", "anon.", symbol)
+        return doc
+
+    check(stable_symbols(saved) == stable_symbols(files["records.json"]), "records.json")
     overlap(entry, False)
 
 
