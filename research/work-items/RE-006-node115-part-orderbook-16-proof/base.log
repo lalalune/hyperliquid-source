@@ -1,0 +1,26 @@
+
+failures:
+
+---- zero_key_can_saturate_the_fill_count stdout ----
+
+thread 'zero_key_can_saturate_the_fill_count' (93834) panicked at tests/impact_zero_key.rs:21:5:
+assertion `left == right` failed
+  left: []
+ right: [UnsignedAdd]
+
+---- zero_key_contributes_size_before_partial_fill stdout ----
+
+thread 'zero_key_contributes_size_before_partial_fill' (93835) panicked at tests/impact_zero_key.rs:9:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Px(4))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    zero_key_can_saturate_the_fill_count
+    zero_key_contributes_size_before_partial_fill
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test impact_zero_key`
