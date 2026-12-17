@@ -1,0 +1,40 @@
+{
+  "component": "action-wire",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62786880,
+  "end": 62787006,
+  "source_sha256": "4b8b086ba3ebbc194ff73eff36a032b9339899f8756e666ecbf8035904e18137",
+  "target_body_sha256": "b22923e4c752479f5591618a4797c5f9780db027e6f86c913cdf3c8725ba5f1c",
+  "raw_equal": 122,
+  "non_relocation_equal": 122,
+  "differing_offsets": [
+    17,
+    18,
+    19,
+    20
+  ],
+  "caller": 52430427,
+  "caller_fde": [
+    52422752,
+    52433101
+  ],
+  "source_symbols": [
+    "visit_map::__DeserializeWith as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>",
+    "visit_seq::__DeserializeWith as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>"
+  ],
+  "relocations": [
+    {
+      "offset": 17,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 17,
+      "source": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_bytes::bytebuf::ByteBufVisitor>",
+      "target": "direct call to FDE 0x333c8c0..0x333d08d (1997 B)"
+    }
+  ]
+}

@@ -68,11 +68,11 @@ masking linked addresses. Another 15.3 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 623 of 688 | 803 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **78%** | 612 of 670 | 943 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 578 of 665 | 639 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **75%** | 3,428 of 3,968 | 3,734 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **75%** | 3,429 of 3,969 | 3,734 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **75%** | 310 of 342 | 314 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **74%** | 376 of 453 | 870 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **73%** | 465 of 520 | 643 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **71%** | 5,947 of 7,170 | 7,931 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **71%** | 5,950 of 7,173 | 7,932 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **71%** | 247 of 278 | 243 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **69%** | 331 of 375 | 295 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **68%** | 574 of 698 | 893 KB |
@@ -80,7 +80,7 @@ masking linked addresses. Another 15.3 MB is not yet assigned to a module or a m
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **66%** | 167 of 207 | 139 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **65%** | 2,068 of 2,353 | 1,137 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **60%** | 911 of 1,087 | 1,554 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **59%** | 773 of 905 | 567 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **59%** | 773 of 904 | 567 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **52%** | 96 of 119 | 211 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **40%** | 628 of 752 | 564 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **38%** | 454 of 599 | 497 KB |
