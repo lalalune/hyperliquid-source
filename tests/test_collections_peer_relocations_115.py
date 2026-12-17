@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
 from elf_index import sections
 from fde_extents import fde_extents
 
@@ -34,7 +35,7 @@ class CollectionReferences(unittest.TestCase):
         previous = json.loads(load("previous.json"))
         placed, failed = load("placed.bin"), load("rejected.bin")
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
         # Replay the original predictions for the deque and tree candidates,
         # including failures later resolved by whole-function comparisons.
@@ -129,6 +130,8 @@ class CollectionReferences(unittest.TestCase):
         groups = defaultdict(set)
         for a, w in original.items():
             s = w["source"]
+            if w["id"].startswith("node115-fde-twin-"):
+                continue  # RE-001 foundation FDE twins reuse these sources but carry their own relocations
             if s["path"] not in sources or w.get("dependency") not in ("rust-core", "rust-alloc"):
                 continue
             ref = w["relocations"]

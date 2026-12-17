@@ -1,0 +1,94 @@
+"""Recheck every registered foundation FDE twin against the captured node #115 bytes."""
+from hashlib import sha256
+import bisect
+import csv
+import json
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import compare, load_registry
+
+HERE = ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins'
+ELF = ROOT / 'artifacts/node/115/hl-node'
+TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+
+
+class FoundationFdeTwins(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.elf = ELF.read_bytes()
+        cls.doc = json.loads((HERE / 'windows.json').read_bytes())
+        reg = load_registry(ROOT)
+        cls.reg = {w['id']: w for w in reg['windows']}
+        cls.pinned = reg['evidence_sha256']
+        shoff, = struct.unpack_from('<Q', cls.elf, 40)
+        shnum, = struct.unpack_from('<H', cls.elf, 60)
+        cls.secs = [struct.unpack_from('<IIQQQQ', cls.elf, shoff + 64 * i) for i in range(shnum)]
+
+    def read(self, va, n):
+        for _, typ, fl, addr, off, size in self.secs:
+            if fl & 4 and addr <= va and va + n <= addr + size:
+                return self.elf[off + va - addr: off + va - addr + n]
+        raise AssertionError(hex(va))
+
+    def source(self, w):
+        data = (ROOT / w['source']['path']).read_bytes()
+        if w['source'].get('encoding') == 'hex':
+            data = bytes.fromhex(data.decode('ascii'))
+        b = w['source'].get('offset', 0)
+        return data[b:b + w['end'] - w['start']]
+
+    def test_identity_and_pin(self):
+        self.assertEqual(sha256(self.elf).hexdigest(), TARGET)
+        self.assertEqual(self.doc['target_sha256'], TARGET)
+        path = str(HERE.relative_to(ROOT) / 'windows.json')
+        self.assertEqual(self.pinned[path], sha256((HERE / 'windows.json').read_bytes()).hexdigest())
+        self.assertFalse(self.doc['captured_binary_executed'])
+
+    @unittest.skipUnless((ROOT / 'work/index/node-115-fde.tsv').is_file(), 'make fde-index output not present')
+    def test_every_twin_is_a_complete_unique_fde(self):
+        fde = {}
+        with open(ROOT / 'work/index/node-115-fde.tsv') as fh:
+            for row in csv.DictReader(fh, delimiter='\t'):
+                fde[int(row['start_va'], 16)] = int(row['end_va'], 16)
+        others = sorted((w['start'], w['end']) for w in self.reg.values()
+                        if w['target'] == 'node115' and not w['id'].startswith('node115-fde-twin-'))
+        starts = [s for s, _ in others]
+        for r in self.doc['records']:
+            self.assertEqual(fde.get(r['start']), r['end'], r['id'])
+            i = bisect.bisect_left(starts, r['end'])
+            for s, e in others[max(0, i - 64):i]:
+                self.assertLessEqual(e, r['start'], r['id'])
+
+    def test_recompare_and_negative_controls(self):
+        self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
+        total = 0
+        for i, r in enumerate(self.doc['records']):
+            w, c = self.reg[r['id']], self.reg[r['canonical']]
+            self.assertEqual(w['source'], c['source'])
+            if r['relocations']:
+                self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+            else:
+                self.assertNotIn('relocations', w)
+            target = self.read(r['start'], r['end'] - r['start'])
+            self.assertEqual(sha256(target).hexdigest(), w['target_body_sha256'])
+            src = self.source(c)
+            res = compare(src, target, r['relocations'])
+            self.assertTrue(res['relocation_qualified'], r['id'])
+            self.assertEqual(res['raw_equal_bytes'], r['comparison']['raw_equal_bytes'])
+            masks = {o + k for x in r['relocations'] for o in [x['offset']] for k in range(4)}
+            probe = next(o for o in range(len(target)) if o not in masks)
+            bad = bytearray(target); bad[probe] ^= 0xff
+            self.assertFalse(compare(src, bytes(bad), r['relocations'])['relocation_qualified'])
+            for d in r['relocation_destinations']:
+                self.assertEqual(d['same_destination'], d['va'] == d['canonical_va'])
+            total += len(target)
+        self.assertEqual(total, self.doc['summary']['bytes'])
+
+
+if __name__ == '__main__':
+    unittest.main()
