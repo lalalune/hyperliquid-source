@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,353,479/5,430,226 (98.59%) | 5,455/8,357 (65.27%) | 8,270/8,357 (98.96%) |
-| node115 | rust-core | 5,516,987/5,605,512 (98.42%) | 9,375/14,162 (66.20%) | 14,076/14,162 (99.39%) |
+| node115 | rust-alloc | 5,357,289/5,434,118 (98.59%) | 5,466/8,371 (65.30%) | 8,284/8,371 (98.96%) |
+| node115 | rust-core | 5,518,922/5,607,630 (98.42%) | 9,375/14,182 (66.10%) | 14,096/14,182 (99.39%) |
 | node115 | rust-std | 465,737/481,550 (96.72%) | 590/1,159 (50.91%) | 1,152/1,159 (99.40%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 13,955,242/14,381,080 (97.04%) | 36,400/47,677 (76.35%) | 47,389/47,677 (99.40%) |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,754,641/83,719,936 bytes (47.48527%). Raw-equal positions: 38,758,759/83,719,936 (46.29573%). Whole ELF reproduced: no.
+Compared .text: 39,760,651/83,719,936 bytes (47.49245%). Raw-equal positions: 38,764,504/83,719,936 (46.30260%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,439 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,473 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -31162,6 +31162,20 @@ Of 135,313 node #115 unwind-index entries, 96,439 start at the address of a comp
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585ec00)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x585ec00..0x585ed06` | sysroot-crate rebuild | 230/262 (87.79%) |
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585f000)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x585f000..0x585f106` | sysroot-crate rebuild | 230/262 (87.79%) |
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585f7a0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x585f7a0..0x585f8a6` | sysroot-crate rebuild | 230/262 (87.79%) |
+| [foundation node115-i3929-sw1-23168c0 (0x23168c0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x23168c0..0x2317069` | sysroot-crate rebuild | 1,946/1,961 (99.24%) |
+| [foundation node115-i3929-sw1-23b1980 (0x23b1980)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x23b1980..0x23b1b00` | sysroot-crate rebuild | 350/384 (91.15%) |
+| [foundation node115-i3929-sw1-24cdc30 (0x24cdc30)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x24cdc30..0x24cdc96` | sysroot-crate rebuild | 102/102 (100.00%) |
+| [foundation node115-i3929-sw1-2f08780 (0x2f08780)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x2f08780..0x2f088f9` | sysroot-crate rebuild | 344/377 (91.25%) |
+| [foundation node115-i3929-sw1-4561bd0 (0x4561bd0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561bd0..0x4561c36` | sysroot-crate rebuild | 102/102 (100.00%) |
+| [foundation node115-i3929-sw1-4561c40 (0x4561c40)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561c40..0x4561cac` | sysroot-crate rebuild | 108/108 (100.00%) |
+| [foundation node115-i3929-sw1-4561cb0 (0x4561cb0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561cb0..0x4561d16` | sysroot-crate rebuild | 102/102 (100.00%) |
+| [foundation node115-i3929-sw1-4561d20 (0x4561d20)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561d20..0x4561d92` | sysroot-crate rebuild | 114/114 (100.00%) |
+| [foundation node115-i3929-sw1-4561e10 (0x4561e10)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561e10..0x4561e76` | sysroot-crate rebuild | 102/102 (100.00%) |
+| [foundation node115-i3929-sw1-4561e80 (0x4561e80)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561e80..0x4561ef2` | sysroot-crate rebuild | 114/114 (100.00%) |
+| [foundation node115-i3929-sw1-4561f00 (0x4561f00)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561f00..0x4561f6c` | sysroot-crate rebuild | 108/108 (100.00%) |
+| [foundation node115-i3929-sw1-4561fe0 (0x4561fe0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x4561fe0..0x456204c` | sysroot-crate rebuild | 108/108 (100.00%) |
+| [foundation node115-i3929-sw1-5800f40 (0x5800f40)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5800f40..0x5800fa6` | sysroot-crate rebuild | 102/102 (100.00%) |
+| [foundation node115-i3929-sw1-5800fb0 (0x5800fb0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5800fb0..0x580101c` | sysroot-crate rebuild | 108/108 (100.00%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -43185,6 +43199,26 @@ Of 135,313 node #115 unwind-index entries, 96,439 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b0efb0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x5b0efb0..0x5b0f1a8` | sysroot-crate rebuild | 484/504 (96.03%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b10780)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x5b10780..0x5b10981` | sysroot-crate rebuild | 493/513 (96.10%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b185e0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x5b185e0..0x5b18709` | sysroot-crate rebuild | 269/297 (90.57%) |
+| [foundation node115-i3929-sw1-15e0e5e (0x15e0e5e)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x15e0e5e..0x15e0e91` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-15e0e91 (0x15e0e91)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x15e0e91..0x15e0ec4` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-15e0ec4 (0x15e0ec4)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x15e0ec4..0x15e0ef7` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-15e0ef7 (0x15e0ef7)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x15e0ef7..0x15e0f2a` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-15e0f2a (0x15e0f2a)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x15e0f2a..0x15e0f5d` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-17b069b (0x17b069b)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x17b069b..0x17b06ce` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-17b06ce (0x17b06ce)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x17b06ce..0x17b0701` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-24e6b80 (0x24e6b80)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x24e6b80..0x24e6be8` | sysroot-crate rebuild | 100/104 (96.15%) |
+| [foundation node115-i3929-sw1-27729d0 (0x27729d0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x27729d0..0x2772a86` | sysroot-crate rebuild | 166/182 (91.21%) |
+| [foundation node115-i3929-sw1-2caca58 (0x2caca58)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x2caca58..0x2caca8b` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-2e95d80 (0x2e95d80)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x2e95d80..0x2e960db` | sysroot-crate rebuild | 811/859 (94.41%) |
+| [foundation node115-i3929-sw1-44e5ab3 (0x44e5ab3)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x44e5ab3..0x44e5ae6` | sysroot-crate rebuild | 43/51 (84.31%) |
+| [foundation node115-i3929-sw1-457ce70 (0x457ce70)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x457ce70..0x457ced8` | sysroot-crate rebuild | 100/104 (96.15%) |
+| [foundation node115-i3929-sw1-581caa0 (0x581caa0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x581caa0..0x581cb08` | sysroot-crate rebuild | 101/104 (97.12%) |
+| [foundation node115-i3929-sw1-5a5d351 (0x5a5d351)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5a5d351..0x5a5d384` | sysroot-crate rebuild | 45/51 (88.24%) |
+| [foundation node115-i3929-sw1-5a5d384 (0x5a5d384)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5a5d384..0x5a5d3b7` | sysroot-crate rebuild | 45/51 (88.24%) |
+| [foundation node115-i3929-sw1-5a5d3b7 (0x5a5d3b7)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5a5d3b7..0x5a5d3ea` | sysroot-crate rebuild | 45/51 (88.24%) |
+| [foundation node115-i3929-sw1-5a5d3ea (0x5a5d3ea)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5a5d3ea..0x5a5d41d` | sysroot-crate rebuild | 45/51 (88.24%) |
+| [foundation node115-i3929-sw1-5a5d41d (0x5a5d41d)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5a5d41d..0x5a5d450` | sysroot-crate rebuild | 45/51 (88.24%) |
+| [foundation node115-i3929-sw1-5bb11c0 (0x5bb11c0)](../research/work-items/RE-002-i3929-sysroot-coverage-wave1/census.json) | `0x5bb11c0..0x5bb11f3` | sysroot-crate rebuild | 45/51 (88.24%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
