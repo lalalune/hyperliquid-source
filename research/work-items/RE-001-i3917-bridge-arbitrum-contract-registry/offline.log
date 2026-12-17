@@ -499,3 +499,19 @@ test_registry_windows  ... ok
 Ran 5 tests in 1.954s
 
 OK
+
+== 2026-12-17 attribution: collects 0x1533700 and 0x1533a00 registered with dependency rust-alloc ==
+$ python3 -B research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/register.py
+$ python3 overlaps.py | wc -l
+0
+$ python3 -B -m unittest -v (content tests)
+test_objects_equal_outside_relocations  ... ok
+test_every_field_has_a_check  ... ok
+test_negative_control_differs  ... ok
+test_lto_sort_call_through_got  ... ok
+test_registry_windows  ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.932s
+
+OK

@@ -54,6 +54,10 @@ This packet rebuilds that function body and the two conversion folds it reaches 
   (`driftsort_main` for each element type). They call the folds rebuilt above (0x155c8d0 and 0x155cd10).
   The cdylib build of the same source (the `probe` build) does not reproduce them: there the bodies
   are 478 B with 642 and 466 B with 717 non-relocation differences (`control` in records.json).
+- Attribution: the two collect windows are alloc `BTreeMap` `FromIterator` instances (collect, sort and
+  bulk build, with no first-party logic beyond the call to the fold), so they are registered with
+  `dependency: rust-alloc` and count in node #115 totals, not as first-party bridge code. The
+  registry function and the two folds (which inline the first-party closures) stay first-party.
 - [offline.log](offline.log) has the commands and outputs.
 
 ## Inferences

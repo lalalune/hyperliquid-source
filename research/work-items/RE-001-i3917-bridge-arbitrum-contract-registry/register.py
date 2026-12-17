@@ -23,6 +23,7 @@ WINDOWS = [
      "Contract registry row collect, BTreeMap<Cid, H160> FromIterator with stable sort via GOT, 0x1533a00"),
 ]
 BUILD = dict(from_iter="lto", outer_collect="lto")
+DEPENDENCY = ("from_iter", "outer_collect")  # alloc BTreeMap FromIterator instances: rust-alloc code, not first-party credit
 
 
 def sha(data):
@@ -39,7 +40,8 @@ def window(image, records, name, wid, label):
     relocations = dict(path=REL + "/records.json", pointer=[build, name, "relocations"])
     return dict(id=wid, label=label, component="bridge", target="node115", start=start, end=end,
                 target_body_sha256=sha(target), source=source, source_kind=KIND_LTO if build == "lto" else KIND, boundary_basis=BASIS,
-                evidence=REL + "/records.json", relocations=relocations)
+                evidence=REL + "/records.json", relocations=relocations,
+                **(dict(dependency="rust-alloc") if name in DEPENDENCY else dict()))
 
 
 def main():
