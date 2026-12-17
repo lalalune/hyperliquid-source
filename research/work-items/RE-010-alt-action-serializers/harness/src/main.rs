@@ -1,14 +1,11 @@
-use node115_alt_trading_action_serialize::Action;
+use node115_alt_trading_action_serialize::{keyed_to_json, nonces, Action, Keyed};
 use rmp_serde::{encode::Error, Serializer};
 use serde::Serialize;
-use std::hint::black_box;
+use std::{fs::File, hint::black_box, io::BufWriter};
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn compact(a: &Action) -> serde_json::Result<Vec<u8>> {
     node115_alt_trading_action_serialize::to_json(a)
-}
-fn compact_here(a: &Action) -> serde_json::Result<Vec<u8>> {
-    serde_json::to_vec(a)
 }
 fn pretty(a: &Action) -> serde_json::Result<Vec<u8>> {
     serde_json::to_vec_pretty(a)
@@ -35,10 +32,19 @@ fn displayed(value: &u64) -> serde_json::Result<[Vec<u8>; 2]> {
         serde_json::to_vec_pretty(&value)?,
     ])
 }
-fn main() {
+fn keyed(maps: &Keyed, files: [File; 2]) -> serde_json::Result<[Vec<u8>; 2]> {
+    let [compact, pretty] = files;
+    serde_json::to_writer_pretty(BufWriter::new(pretty), maps)?;
+    Ok([
+        keyed_to_json(maps, compact)?,
+        serde_json::to_vec_pretty(maps)?,
+    ])
+}
+pub fn main() {
+    black_box(nonces as fn(&_) -> _);
+    black_box(keyed as fn(&_, _) -> _);
     black_box(displayed as fn(&_) -> _);
     black_box(compact as fn(&_) -> _);
-    black_box(compact_here as fn(&_) -> _);
     black_box(pretty as fn(&_) -> _);
     black_box(named as fn(&_) -> _);
     black_box(owned as fn(&_) -> _);

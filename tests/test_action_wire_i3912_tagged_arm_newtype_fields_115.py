@@ -79,10 +79,7 @@ class TestActionWireI3912TaggedArmNewtypeFields115(unittest.TestCase):
                 w = by_start[r["start"]]
                 self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
                 self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
-                if r["id"] not in by_id:
-                    self.assertEqual(r["start"], 0x44B91B0)
-                    self.assertTrue(w["evidence"].startswith("research/work-items/RE-010-alt-action-serializers/"))
-            self.assertEqual(len(present), 2)
+            self.assertEqual(len(present), 3)
             rec_rel = str((PACKET / "records.json").relative_to(ROOT))
             bin_rel = str((PACKET / "rebuilt.bin").relative_to(ROOT))
             self.assertEqual(
@@ -99,6 +96,12 @@ class TestActionWireI3912TaggedArmNewtypeFields115(unittest.TestCase):
                 self.assertNotIn("dependency", w)
                 self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
                 self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+                # Wave 1 retains the unplaced build under the same node #115 window.
+                while w["evidence"] != rec_rel:
+                    prior = w["prior_candidate"]
+                    for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                        self.assertEqual(prior[key], w[key])
+                    w = prior
                 self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
 

@@ -6,7 +6,7 @@ Run from the repository root:
 Checks, all against the digest-verified work binary:
 1. binary SHA-256 matches provenance/artifacts.json;
 2. MANIFEST.sha256 entries match the packet files;
-3. the excerpt regenerates byte-identically;
+3. the FDE, body digest, window and caller excerpts reproduce;
 4. sampled instructions match a fresh objdump run and the raw binary
    (including 3 self-check instructions picked for this packet);
 5. frames.txt rows match a fresh objdump frames dump;
@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -47,6 +48,36 @@ def fail(msg):
     sys.exit(1)
 
 
+def check_body(window, start, end, body):
+    if (window["start"] != hex(start) or window["end"] != hex(end)
+            or window["size_bytes"] != end - start or len(body) != end - start):
+        raise ValueError("window bounds or size differ from FDE")
+    if hashlib.sha256(body).hexdigest() != window["target_body_sha256"]:
+        raise ValueError("target body digest mismatch")
+
+
+def check_fde(data, window):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from elf_index import sections
+    from fde_extents import eh_frame_records
+
+    secs = sections(data)
+    frame, = (s for s in secs if s["name"] == ".eh_frame")
+    text, = (s for s in secs if s["name"] == ".text" and s["flags"] & 4)
+    _, records = eh_frame_records(data, secs)
+    fde, = (r for r in records if r["start"] == 0x5F09E90)
+    offset = fde["fde"] - frame["address"]
+    length, = struct.unpack_from("<I", data, frame["offset"] + offset)
+    if (window["fde_offset"] != hex(offset) or window["fde_length"] != hex(length)
+            or int(window["cie_offset"], 0) != fde["cie"] - frame["address"]):
+        raise ValueError("FDE or CIE metadata mismatch")
+    start, end = fde["start"], fde["end"]
+    if not text["address"] <= start < end <= text["address"] + text["size"]:
+        raise ValueError("FDE outside .text")
+    begin = text["offset"] + start - text["address"]
+    check_body(window, start, end, data[begin:begin + end - start])
+
+
 def main():
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
@@ -58,6 +89,7 @@ def main():
     records = json.load(open(os.path.join(HERE, "records.json")))
     if records["window"]["artifact_sha256"] != DIGEST:
         fail("records digest mismatch")
+    check_fde(data, records["window"])
     # MANIFEST
     manifest = {}
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
@@ -77,6 +109,13 @@ def main():
     saved = open(os.path.join(HERE, "window-5f09e90.objdump.txt")).read()
     if out != saved:
         fail("excerpt does not regenerate")
+    caller = subprocess.run(
+        ["objdump", "-d", "--insn-width=16", "--start-address=0x5f0e955",
+         "--stop-address=0x5f0ea54", BIN],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    if caller != open(os.path.join(HERE, "caller-5f0ea4f.objdump.txt")).read():
+        fail("caller excerpt does not regenerate")
     # Sampled instructions byte-for-byte vs fresh objdump and raw binary
     for va, want in SAMPLES.items():
         m = re.search(r"^\s*%x:\t([0-9a-f ]+)\t" % va, out, re.M)

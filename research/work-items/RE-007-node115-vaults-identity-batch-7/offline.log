@@ -1,0 +1,23 @@
+$ census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in <time>
+Verified 1 complete first-party vaults FDEs (148 B, raw_equal=136 B / 91.89%)
+
+$ cargo +1.95.0 test --offline --locked (harness)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+
+$ python3 -m unittest -v tests/test_vaults_i3925_identity_batch7_115.py
+test_corrupted_non_relocation_byte_fails (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_corrupted_non_relocation_byte_fails) ... ok
+test_digest_prefix_and_first_party_metadata (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_digest_prefix_and_first_party_metadata) ... ok
+test_manifest_hashes_match (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_manifest_hashes_match) ... ok
+test_moved_literal_operand_fails (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_moved_literal_operand_fails) ... ok
+test_no_overlap_with_registry_or_self (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_no_overlap_with_registry_or_self) ... ok
+test_shifted_fde_bounds_fail (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_shifted_fde_bounds_fail) ... ok
+test_staged_byte_progress_load_coverage (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_staged_byte_progress_load_coverage) ... ok
+test_verifier_passes (tests.test_vaults_i3925_identity_batch7_115.VaultsI3925IdentityBatch7Test.test_verifier_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in <time>
+
+OK

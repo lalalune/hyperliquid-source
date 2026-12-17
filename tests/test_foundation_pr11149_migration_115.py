@@ -65,10 +65,29 @@ class FoundationMigration(unittest.TestCase):
             self.assertEqual(result["equal_non_relocation_bytes"], plain)
             # Corruption and a dropped mask must both be visible.
             masked = {r["offset"] + i for r in row["relocations"] for i in range(4)}
-            for at in sorted(set(range(end - start)) - masked)[::17]:
+            probes = sorted(set(range(end - start)) - masked)[::17]
+            # In registration-retry, TPOFF32 validation rejects a damaged
+            # cmp fs:[disp32] or mov fs:[0] + lea before comparing other bytes.
+            tls_errors = {}
+            if start == 0x1501360:
+                fields = [(start + r["offset"], r["tls_offset"], r["addend"])
+                          for r in row["relocations"] if r["kind"] == 23]
+                self.assertEqual(fields, [(0x1501372, -1192, 8), (0x1501389, -1192, 0),
+                                          (0x150168A, -1192, 0)])
+                for first, disp in ((0x150136E, 0x1501372), (0x150137D, 0x1501389),
+                                    (0x150167E, 0x150168A)):
+                    for at in range(first - start, disp - start):
+                        tls_errors[at] = "^Unexpected TPOFF32 instruction$"
+                    for at in range(disp - start, disp - start + 4):
+                        tls_errors[at] = "^Invalid TPOFF32 displacement$"
+            for at in sorted(set(probes).union(tls_errors)):
                 bad = bytearray(linked)
                 bad[at] ^= 1
-                self.assertFalse(compare(body, bytes(bad), row["relocations"])["relocation_qualified"])
+                if at in tls_errors:
+                    with self.assertRaisesRegex(ValueError, tls_errors[at]):
+                        compare(body, bytes(bad), row["relocations"])
+                else:
+                    self.assertFalse(compare(body, bytes(bad), row["relocations"])["relocation_qualified"])
             for i in range(len(row["relocations"])):
                 fewer = row["relocations"][:i] + row["relocations"][i + 1:]
                 self.assertFalse(compare(body, linked, fewer)["relocation_qualified"])

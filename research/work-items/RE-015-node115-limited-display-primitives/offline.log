@@ -1,0 +1,30 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RE015_LDP_TARGET_DIR=/tmp/re015-ldp-log python3 research/work-items/RE-015-node115-limited-display-primitives/verify.py --build
+build: 3 monomorphs, ours.bin 360 B sha256 8c23a1bd9ac0e89eb76edf16aa57f6df87546eeb4fc1bd946700959a3c67abae
+bool 0x41ca300..0x41ca378 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dd360 53 B masked-equal (node115-rsc-46dd360)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +14 0x459fd8 literal 'true' equal; inner +35 0x479247 literal 'false' equal
+f64 0x41ca580..0x41ca5f8 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dc810 127 B masked-equal (node115-w20-unattributed-b-46dc810)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +25 0x450180 constant ffffffffffffff7f equal; inner +37 0x459298 constant 0080e03779c34143 equal; inner +51 0x459b50 constant 2d431cebe2361a3f equal
+u64 0x41ca700..0x41ca778 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dcde0 421 B masked-equal (node115-w20-unattributed-b-46dcde0)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +46 0x46ea12 literal '00010203040506070809' equal; inner +290 0x455d40 literal '0123456789abcdef' equal; inner +341 0x450b60 literal '0123456789ABCDEF' equal; inner +392 0x4790cd literal '0x' equal
+
+$ python3 research/work-items/RE-015-node115-limited-display-primitives/verify.py --check
+check: records.json reproduces
+bool 0x41ca300..0x41ca378 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dd360 53 B masked-equal (node115-rsc-46dd360)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +14 0x459fd8 literal 'true' equal; inner +35 0x479247 literal 'false' equal
+f64 0x41ca580..0x41ca5f8 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dc810 127 B masked-equal (node115-w20-unattributed-b-46dc810)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +25 0x450180 constant ffffffffffffff7f equal; inner +37 0x459298 constant 0080e03779c34143 equal; inner +51 0x459b50 constant 2d431cebe2361a3f equal
+u64 0x41ca700..0x41ca778 120 B relocation_fields=5 raw_equal_bytes=101 relocation_qualified=True inner 0x46dcde0 421 B masked-equal (node115-w20-unattributed-b-46dcde0)
+   shared with 0x41ca780: +38 0x6482698, +45 0x43b857, +61 0x64df6f0, +103 0x7c7014
+   data: +45 0x43b857 format template c000 equal; +103 0x7c7014 literal '[...]' equal; inner +46 0x46ea12 literal '00010203040506070809' equal; inner +290 0x455d40 literal '0123456789abcdef' equal; inner +341 0x450b60 literal '0123456789ABCDEF' equal; inner +392 0x4790cd literal '0x' equal
+

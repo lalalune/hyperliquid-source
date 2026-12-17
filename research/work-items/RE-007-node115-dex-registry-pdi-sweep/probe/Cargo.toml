@@ -1,0 +1,23 @@
+[package]
+name = "dexreg_pdi_sweep"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+support = { path = "support" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(neg_freeze_state)", "cfg(neg_nounwind_callees)", "cfg(neg_plain_ev)"] }
+
+[workspace]
+members = ["support"]

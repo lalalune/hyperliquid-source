@@ -18,12 +18,12 @@ dex-registry = { path = "../dex-registry" }
 evm = { path = "../evm" }
 evm-rpc = { path = "../evm-rpc" }
 exchange = { path = "../exchange" }
-global-constants = { path = "../global-constants" }
+global-constants = { path = "../global-constants", features = ["node-json"] }
 info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
 node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
 node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
-net-utils = { path = "../net-utils" }
+net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream"] }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
@@ -34,6 +34,7 @@ node115-consensus = { path = "../node115-consensus" }
 node115-db = { path = "../node115-db" }
 node115-fees = { path = "../node115-fees" }
 node115-orderbook = { path = "../node115-orderbook" }
+node115-position-transition = { path = "../node115-position-transition" }
 node115-quantity-source = { path = "../node115-quantity-source" }
 node115-staking = { path = "../node115-staking" }
 node115-startup-output = { path = "../node115-startup-output" }
@@ -116,6 +117,7 @@ node115-tree-next = { path = "../node115-tree-next" }
 node115-user-admission-prefix = { path = "../node115-user-admission-prefix" }
 node115-varint-size-state = { path = "../node115-varint-size-state" }
 node115-alt-chain-fields = { path = "../node115-alt-chain-fields" }
+node115-alt-trading-action-deserialize = { path = "../node115-alt-trading-action-deserialize" }
 node115-alt-trading-action-serialize = { path = "../node115-alt-trading-action-serialize" }
 node115-alt-trading-first-party = { path = "../node115-alt-trading-first-party" }
 node115-entropy-provider = { path = "../node115-entropy-provider" }
@@ -160,9 +162,24 @@ shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
 cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
 libc = { path = "../net-utils/vendor/libc-0.2.191" }
 lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
 smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+
+# Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
+anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
+bytes = { path = "../net-utils/vendor/bytes-1.12.2" }
+futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
+futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
+mio = { path = "../net-utils/vendor/mio-1.2.5" }
+pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
+socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
+tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
+zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }

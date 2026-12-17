@@ -1,0 +1,101 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "cargo": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "--offline",
+  "--locked",
+  "--release",
+  "--",
+  "-Clink-arg=-Wl,--emit-relocs"
+ ],
+ "builds": 2,
+ "rejected_mutations": 2,
+ "functions": {
+  "0x3cfe630": {
+   "fde": {
+    "fde": 19219412,
+    "cie": 17028612,
+    "start": 63956528,
+    "end": 63956651,
+    "lsda": 3153588
+   },
+   "probe_symbol": "_ZN4core3ptr134drop_in_place$LT$core..option..Option$LT$map_widths_probe..Record$LT$$LP$$RP$$C$base..Address$C$base..Address$C$base..Time$GT$$GT$$GT$17h51b9137fc53cf6e1E.llvm.3141126002928998320",
+   "body_offset": 0,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "target_va": "0x458e100"
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "pinned": "je_sdallocx"
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "target_va": "0x3931db0"
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "pinned": "je_sdallocx"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50"
+    }
+   ],
+   "target_body_sha256": "505121763fc4a93c3d78aa849c9a47f4beb1a289eebffd12d95a08b146b74e86",
+   "source_body_sha256": "2b59666e5ec1bbb7fe51029b584ce0dd4f80a60a1c1dcb1f908694f340ad4ec4",
+   "comparison": {
+    "bytes": 123,
+    "raw_equal_bytes": 104,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 103,
+    "equal_non_relocation_bytes": 103,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     35,
+     36,
+     37,
+     38,
+     64,
+     65,
+     66,
+     67,
+     84,
+     85,
+     86,
+     111,
+     112,
+     113,
+     114,
+     119,
+     120,
+     121,
+     122
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

@@ -1,0 +1,133 @@
+#![allow(dead_code)]
+//! Follower shares after a deposit: reconstruction attempt of node 115
+//! 0x44ad9e0 (lead l1/src/vault/mod.rs). Partial: see the packet README.
+//! The map module is a copy of src/node115-base/src/l1_map.rs with owned
+//! iteration and FromIterator added and crate-private visibility; entry,
+//! or_default, or_insert and from_iter are inline(never) boundaries because
+//! the target calls them as separate functions.
+use hl_i3925_dep_base::{report, User};
+pub(crate) mod l1_map;
+use l1_map::L1Map;
+use std::{collections::BTreeSet, hint::black_box, panic::Location};
+
+/// Argument bundle for the per-vault amount (stub boundary 0x44a9430).
+pub struct AmountContext<'a> {
+    perps: &'a [u64; 4],
+    rest: [u64; 2],
+}
+
+impl AmountContext<'_> {
+    #[inline(never)]
+    pub(crate) fn vault_amount(&self, vault: &User) -> i64 {
+        if black_box(false) {
+            panic!();
+        }
+        black_box((self, vault));
+        black_box(0)
+    }
+}
+
+/// 12-byte, 4-aligned time value copied twice into a new follower.
+#[derive(Clone, Copy)]
+#[repr(C)]
+pub struct Time([u32; 3]);
+
+/// 48-byte follower record.
+#[repr(C)]
+pub struct FollowerState {
+    share: f64,
+    a: u64,
+    b: u64,
+    first: Time,
+    last: Time,
+}
+
+impl FollowerState {
+    fn new(time: Time) -> Self {
+        Self { share: 0.0, a: 0, b: 0, first: time, last: time }
+    }
+}
+
+#[repr(u32)]
+pub enum Relationship {
+    Normal = 0,
+    Child { parent: User } = 1,
+    Parent { children: BTreeSet<User> } = 2,
+}
+
+#[repr(C)]
+pub struct Vault {
+    relationship: Relationship,
+    unread0: [u64; 6],
+    followers: L1Map<User, FollowerState>,
+    unread1: [u8; 0x1c],
+    address: User,
+    leader: User,
+}
+
+#[track_caller]
+fn saturating_add(a: i64, b: i64) -> i64 {
+    match a.checked_add(b) {
+        Some(sum) => sum,
+        None => {
+            report(0, Location::caller());
+            a.saturating_add(b)
+        }
+    }
+}
+
+fn to_f64(amount: i64) -> f64 {
+    amount as f64 / 1e6
+}
+
+/// a / b, or 0 when a is below 1e-7 or not finite, b is not finite or below
+/// 1e-15, or the quotient is not finite.
+fn ratio(a: f64, b: f64) -> f64 {
+    if a < 1e-7 || !a.is_finite() || !b.is_finite() || b < 1e-15 {
+        return 0.0;
+    }
+    let r = a / b;
+    if r.is_finite() { r } else { 0.0 }
+}
+
+impl Vault {
+    fn equity(&self, context: &AmountContext) -> i64 {
+        let mut total = context.vault_amount(&self.address);
+        if let Relationship::Parent { children } = &self.relationship {
+            for child in children.iter() {
+                let child = *child;
+                total = saturating_add(total, context.vault_amount(&child));
+            }
+        }
+        total
+    }
+
+    #[inline(never)]
+    pub fn add_deposit(
+        &mut self,
+        user: User,
+        deposit: i64,
+        equity: i64,
+        time: &Time,
+        context: &AmountContext,
+    ) {
+        let total = saturating_add(deposit, equity).max(0);
+        if deposit > 0 {
+            let _ = self.equity(context);
+        }
+        let total = to_f64(total);
+        let before = to_f64(equity);
+        let mut amounts: L1Map<User, f64> =
+            self.followers.iter().map(|(user, follower)| (*user, follower.share * before)).collect();
+        *amounts.entry(user).or_default() += to_f64(deposit);
+        for (user, amount) in amounts {
+            let share = ratio(amount, total);
+            self.followers.entry(user).or_insert(FollowerState::new(*time)).share = share;
+        }
+        let _sum: f64 = self.followers.iter().map(|(_, follower)| follower.share).sum();
+    }
+}
+
+pub fn anchor() {
+    black_box(Vault::add_deposit as fn(&mut Vault, User, i64, i64, &Time, &AmountContext));
+}

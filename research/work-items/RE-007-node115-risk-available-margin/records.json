@@ -25,7 +25,7 @@
   ],
   "sources": {
     "src/node115-risk-available-margin/src/lib.rs": "9f532e16ff3c94f52fb45bde7692805aafa765992fbc986bb45276bc6d26aa5d",
-    "src/node115-risk-available-margin/src/am.rs": "93be20ef1bdce5f2f5682ca7fe59ce0b731209f1251d7118287f5b45519aa0f1",
+    "src/node115-risk-available-margin/src/am.rs": "021ae25f48d80e72d5eca877faf7ff0c79cc73e3c210485ca8403af34c85ad68",
     "src/clearinghouse/src/position_summary.rs": "c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583",
     "src/clearinghouse/src/margin_resolver.rs": "f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a",
     "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
@@ -141,15 +141,15 @@
         {
           "offset": 209,
           "kind": 9,
-          "source_symbol": "_ZN5probe2am13cross_summary17h7c3a1c047bd8d46aE",
+          "source_symbol": "_ZN5probe2am13cross_summary17h9fe336aa1c967ec1E",
           "linked": "0x64e6d20",
           "slot_value": "0x3beb980",
-          "role": "cross-margin account fold (stand-in body, not compared)"
+          "role": "cross-margin account fold (window 2, extent mismatch)"
         },
         {
           "offset": 269,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.9",
+          "source_symbol": ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.14",
           "linked": "0x64765a0",
           "location": [
             "l1/src/qtys/impl_ntl.rs",
@@ -183,21 +183,21 @@
         {
           "offset": 551,
           "kind": 2,
-          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.3",
+          "source_symbol": ".rodata..Lanon.800c708d10ad57cbbc970a06088a5dd4.3",
           "linked": "0x7bc44d",
           "literal": "called `Result::unwrap()` on an `Err` value"
         },
         {
           "offset": 558,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.2",
+          "source_symbol": ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.2",
           "linked": "0x6478138",
           "role": "dyn Debug vtable of the unwrap error (contents not compared)"
         },
         {
           "offset": 565,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.8",
+          "source_symbol": ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.13",
           "linked": "0x6476588",
           "location": [
             "l1/src/qtys/mod.rs",
@@ -216,14 +216,14 @@
         {
           "offset": 588,
           "kind": 2,
-          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.6",
+          "source_symbol": ".rodata..Lanon.800c708d10ad57cbbc970a06088a5dd4.11",
           "linked": "0x7bad6b",
           "literal": "internal error: entered unreachable code"
         },
         {
           "offset": 595,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.7",
+          "source_symbol": ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.12",
           "linked": "0x6476570",
           "location": [
             "l1/src/clearinghouse/user_state.rs",
@@ -242,7 +242,7 @@
         {
           "offset": 613,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.5",
+          "source_symbol": ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.5",
           "linked": "0x6476558",
           "location": [
             "l1/src/clearinghouse/oracle/oracle.rs",
@@ -347,6 +347,132 @@
         45,
         294
       ]
+    },
+    {
+      "id": "node115-risk-available-margin-cross-3beb980",
+      "component": "risk",
+      "role": "UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of per-position figures (extent mismatch: built size differs from 994 B)",
+      "function": "probe::am::cross_summary",
+      "start": 62830976,
+      "end": 62831970,
+      "fde": {
+        "fde": 15003496,
+        "cie": 13266648,
+        "start": 62830976,
+        "end": 62831970,
+        "lsda": null
+      },
+      "file_offset": 62826880,
+      "source_offset": 626,
+      "built_bytes": 1479,
+      "target_fde_bytes": 994,
+      "source_body_sha256": "f2ef13e99234f42c93f1f12513cefa3f898ecfafb0dbad76cd40e3d0cb1b9d95",
+      "target_body_sha256": "dc0fa79ea0f26ce952051901ca3051f87e43242681eaaaf550c585d2c6eaf7ad",
+      "status": "unmatched-extent",
+      "relocations": null,
+      "target_btree_next_calls": [
+        "0x3bebb05"
+      ],
+      "build_callees": [
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.5",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.6",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.7",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+        "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+        "_ZN5probe16position_summary7summary17h497b4a320535c07bE",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.N",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.N"
+      ],
+      "codegen_objects": 16,
+      "note": "Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of line; this single-crate build inlines that step (rustc emits an available_externally copy into the caller codegen unit, experiments.py), so the extents differ. Extent mismatch only: no byte comparison or credit."
+    },
+    {
+      "id": "node115-risk-available-margin-deficits-3beb390",
+      "component": "risk",
+      "role": "UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values (extent mismatch: built size differs from 880 B)",
+      "function": "probe::am::UserState::margin_deficits",
+      "start": 62829456,
+      "end": 62830336,
+      "fde": {
+        "fde": 19145220,
+        "cie": 17028612,
+        "start": 62829456,
+        "end": 62830336,
+        "lsda": 3108220
+      },
+      "file_offset": 62825360,
+      "source_offset": 2105,
+      "built_bytes": 1384,
+      "target_fde_bytes": 880,
+      "source_body_sha256": "6c289d0f73228df1e25200f5c8332a4a507d0559a3af377fd54e4b729e4156be",
+      "target_body_sha256": "5b8de7a01d0a518c367de21528e9e0841bd8d9ebdfb36d97a2df2298e988d88d",
+      "status": "unmatched-extent",
+      "relocations": null,
+      "target_btree_next_calls": [
+        "0x3beb615"
+      ],
+      "build_callees": [
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.13",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.14",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.2",
+        ".rodata..Lanon.800c708d10ad57cbbc970a06088a5dd4.3",
+        "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+        "_Unwind_Resume",
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hbc1872a62186f1d2E",
+        "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+        "_ZN5probe2am13cross_summary17h9fe336aa1c967ec1E",
+        "_ZN5probe2am9UserState16available_margin17h1d8aad816b023e12E",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.N",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.N"
+      ],
+      "codegen_objects": 16,
+      "note": "Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of line; this single-crate build inlines that step (rustc emits an available_externally copy into the caller codegen unit, experiments.py), so the extents differ. Extent mismatch only: no byte comparison or credit."
+    },
+    {
+      "id": "node115-risk-available-margin-shortfall-3bebd70",
+      "component": "risk",
+      "role": "UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B)",
+      "function": "probe::am::initial_shortfall",
+      "start": 62831984,
+      "end": 62832882,
+      "fde": {
+        "fde": 15003576,
+        "cie": 13266648,
+        "start": 62831984,
+        "end": 62832882,
+        "lsda": null
+      },
+      "file_offset": 62827888,
+      "source_offset": 3489,
+      "built_bytes": 1447,
+      "target_fde_bytes": 898,
+      "source_body_sha256": "3bc0d60497444f22c248d3f0b962059408ba30d630d291d555512ce35e9ba90e",
+      "target_body_sha256": "a654823ceb449d885560bb7e43b81eb8e7a31aef2adbde144acfb40bda16a24e",
+      "status": "unmatched-extent",
+      "relocations": null,
+      "target_btree_next_calls": [
+        "0x3bebed5"
+      ],
+      "build_callees": [
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.10",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.2",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.5",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.6",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.8",
+        ".data.rel.ro..Lanon.800c708d10ad57cbbc970a06088a5dd4.9",
+        ".rodata..Lanon.800c708d10ad57cbbc970a06088a5dd4.3",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+        "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.N",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.N"
+      ],
+      "codegen_objects": 16,
+      "note": "Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of line; this single-crate build inlines that step (rustc emits an available_externally copy into the caller codegen unit, experiments.py), so the extents differ. Extent mismatch only: no byte comparison or credit."
     }
   ]
 }

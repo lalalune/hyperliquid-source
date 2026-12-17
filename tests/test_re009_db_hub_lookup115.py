@@ -54,3 +54,33 @@ class DbHubLookupEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class CaseTableIntegrityTests(unittest.TestCase):
+    """verify_cases alone, without the materialized binary."""
+
+    def _text(self):
+        rows = ["case\theight\tquery\tresult\tvalue_index"]
+        rows += [f"empty\t1\t{query}\tmissing\t"
+                 for query in range(subject.EXPECTED_CASES)]
+        return rows
+
+    def test_duplicate_row_cannot_replace_a_distinct_case(self):
+        rows = self._text()
+        self.assertEqual(
+            subject.verify_cases("\n".join(rows) + "\n"),
+            subject.EXPECTED_CASES)
+        rows[-1] = rows[1]
+        with self.assertRaisesRegex(ValueError, "duplicate case row"):
+            subject.verify_cases("\n".join(rows) + "\n")
+
+    def test_height_and_extra_column_are_checked(self):
+        rows = self._text()
+        rows[1] = rows[1].replace("\t1\t", "\t0\t", 1)
+        with self.assertRaisesRegex(ValueError, "wrong height"):
+            subject.verify_cases("\n".join(rows) + "\n")
+        rows = self._text()
+        rows[1] += "\tEXTRA"
+        with self.assertRaisesRegex(ValueError, "malformed case row"):
+            subject.verify_cases("\n".join(rows) + "\n")

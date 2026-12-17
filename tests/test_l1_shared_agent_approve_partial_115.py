@@ -1,0 +1,47 @@
+"""RE-010 issue 3914: node 115 primary-agent approval write 0x3be8990 rebuild is PARTIAL (same size, two tag tests differ)."""
+import hashlib
+import json
+from pathlib import Path
+from shutil import which
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-010-node115-agent-approve-partial"
+EXPECTED = dict(identical=226, instructions=230, other=4, rebuild_bytes=1073, target_bytes=1073)
+
+
+class AgentApprovePartial115Tests(unittest.TestCase):
+    def test_packet_replays(self):
+        if which("cargo") is None or not (ROOT / "artifacts/node/115/hl-node").exists():
+            self.skipTest("cargo or the node 115 artifact is unavailable")
+        out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT,
+                             check=True, capture_output=True, text=True).stdout
+        lines = out.strip().splitlines()
+        self.assertTrue(lines[0].startswith("behavior ok"))
+        self.assertEqual(json.loads(lines[-1]), EXPECTED)
+
+    def test_records_are_partial(self):
+        records = json.loads((PACKET / "records.json").read_text())
+        self.assertEqual(records["status"], "partial")
+        self.assertEqual(records["comparison"], EXPECTED)
+        self.assertEqual((records["fde"]["start"], records["fde"]["end"]), (0x3be8990, 0x3be8dc1))
+        self.assertEqual([r["index"] for r in records["residue"]], [76, 77, 114, 115])
+        self.assertEqual(records["distinct_callee_pairs"], 10)
+
+    def test_manifest_binds_packet(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split("  ", 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_not_registered(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from byte_progress import load_registry
+        reg = load_registry(ROOT)
+        self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
+                          and w["start"] < 0x3be8dc1 and w["end"] > 0x3be8990])
+
+
+if __name__ == "__main__":
+    unittest.main()

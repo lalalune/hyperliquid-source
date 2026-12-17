@@ -1,0 +1,641 @@
+# Node #115 serialization all-29-crates offline clean-CARGO_HOME verification
+# commit: c52f59e75a4455cdced80bdf64be2ce1fcabd678
+# host: Linux 7.0.0-44-generic x86_64
+# rustc: rustc 1.95.0 (59807616e 2026-04-14)
+# target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+=== [01/29] src/node115-gossip-response-v2-envelope (status=PASS, tests=4, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test selects_other_variants_0_and_1_without_consuming_payload ... ok
+test decodes_variant2_none_and_some_with_inline_and_wide_tags ... ok
+test handles_truncation_limit_and_overflow_at_every_stage ... ok
+test rejects_invalid_variant_and_invalid_outer_option_markers ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [02/29] src/node115-client-blocks-error (status=PASS, tests=6, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test truncated_tags_and_fields_preserve_partial_state ... ok
+test decodes_all_two_field_variants_and_charges_twenty_bytes ... ok
+test limit_and_overflow_guards_on_tag_and_fields ... ok
+test tag_invalid_markers_and_slow_vs_fast_cursor_advance ... ok
+test decodes_all_unit_variants_inline_and_wide_tags ... ok
+test rejects_out_of_range_variant_indices_after_consuming_tag ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [03/29] src/node115-gossip-address-vector (status=PASS, tests=8, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test vector_prepayment_precedes_refund_and_element_reads ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test last_scalar_preserves_the_final_charge_across_the_short_read_boundary ... ok
+test widest_rows_fit_but_one_more_count_stops_before_the_first_tag ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test decodes_multi_element_vector_with_exact_charge_and_refund_accounting ... ok
+test record_layout_is_24_bytes_and_empty_vector_decodes ... ok
+test huge_vector_count_triggers_mul_overflow_limit_without_allocating ... ok
+test rejects_nonzero_inner_variant_and_invalid_bool_and_truncations ... ok
+test scalar_value_invalid_marker_projects_expected_raw_five ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [04/29] src/node115-bulk-record-decoder (status=PASS, tests=8, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test fixed_copy_precharges_but_never_consumes_a_short_prefix ... ok
+test second_field_uses_expected_five_on_both_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test decodes_all_varint_widths_and_preserves_blob_and_trailer ... ok
+test empty_and_truncated_scalar_inputs_report_shortfall ... ok
+test blob_limit_commits_charge_before_rejecting_and_retains_scalar_cursor ... ok
+test blob_charge_overflow_does_not_wrap_charged ... ok
+test invalid_scalar_markers_project_native_expected_raw_five ... ok
+test short_blob_does_not_consume_blob_but_retains_scalar_advances_and_blob_charge ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [05/29] src/node115-varint-buffer-writer (status=PASS, tests=4, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test preserves_existing_prefix_bytes_and_appends_sequences ... ok
+test encodes_every_varint_width_boundary_minimally ... ok
+test exact_capacity_buffer_writes_without_extra_reallocation ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test bytes_capacity_and_refusals_match_target_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [06/29] src/node115-octet-record-encoder (status=PASS, tests=3, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test count_preserves_partial_marker_commit_on_multibyte_field_overflow ... ok
+test count_reports_every_field_and_trailer_overflow_boundary ... ok
+test writes_eight_minimal_varints_and_unnormalized_raw_trailer ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [07/29] src/node115-fixed20-record-encoder (status=PASS, tests=5, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test prefix_then_fields_with_partial_marker_on_count_overflow ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test count_commits_prefix_before_field_overflow_and_reports_exact_field_index ... ok
+test count_prefix_overflow_does_not_mutate_counter ... ok
+test exact_byte_encoding_for_all_four_width_classes ... ok
+test wire_order_and_count_match_across_all_varint_boundaries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [08/29] src/node115-four-word-prefix (status=PASS, tests=3, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test decodes_mode0_and_mode1_varint_widths_preserving_trailing_bytes_and_charge ... ok
+test rejects_invalid_mode_limit_overflow_and_truncation_retaining_partial_state ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [09/29] src/node115-attachment-reader (status=PASS, tests=5, registry_deps=0) ===
+running 5 tests
+test tests::equal_ids_preserve_both_rows_and_wire_order ... ok
+test tests::exact_budget_and_unlimited_preserve_trailing_input ... ok
+test tests::invalid_length_preserves_scalar_fast_and_slow_error_distinction ... ok
+test tests::each_nested_failure_keeps_its_native_cursor_and_charge ... ok
+test tests::precharge_overflow_and_late_blob_limit_have_different_commits ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [10/29] src/node115-checked-read32-projection (status=PASS, tests=7, registry_deps=0) ===
+running 7 tests
+test tests::mode_one_counter_overflow_returns_before_mutating_state ... ok
+test tests::mode_one_checks_counter_before_short_input ... ok
+test tests::mode_one_limit_error_retains_incremented_counter ... ok
+test tests::mode_zero_short_read_reports_missing_bytes_without_counting ... ok
+test tests::successful_read_advances_state_and_copies_exactly_32_bytes ... ok
+test tests::limit_equality_is_allowed ... ok
+test tests::non_one_modes_skip_the_counter_gate ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [11/29] src/node115-client-block-success (status=PASS, tests=20, registry_deps=0) ===
+running 3 tests
+test replica_clock::tests::rejects_shape_calendar_and_native_range_errors_separately ... ok
+test replica_clock::tests::distinct_fractional_ticks_have_the_same_date_and_second ... ok
+test replica_clock::tests::archive_examples_keep_nanoseconds_and_calendar_position ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 14 tests
+test parses_nested_timeout_commit_proof_votes_and_opaque_blob ... ok
+test metered_reservations_preserve_error_cursor_and_charge ... ok
+test empty_client_vector_and_proper_prefix_failures_are_safe ... ok
+test invalid_parent_and_option_tags_are_rejected ... ok
+test metered_invalid_proof_option_consumes_tag_and_keeps_charge ... ok
+test timestamp_admission_matches_negative_epoch_and_leap_second_edges ... ok
+test replay_rejects_unknown_variants_options_and_incomplete_blobs ... ok
+test metered_nested_payload_matches_existing_structure_and_suffix ... ok
+test replay_block_distinguishes_absent_empty_and_populated_attachments ... ok
+test replay_tx_is_opaque_and_preserves_the_suffix_at_equal_budget ... ok
+test metered_minimal_client_and_signature_reservation ... ok
+test replay_parent_projection_selects_each_certificate_path ... ok
+test vector_reservation_peaks_and_count_overflow ... ok
+test timestamp_leap_predicate_matches_every_second_of_day ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+running 3 tests
+test direct_quorum_predecessor_comes_from_its_raw_hash ... ok
+test embedded_quorum_predecessor_leaves_timeout_successor_separate ... ok
+test optional_quorum_supplies_both_incoming_operands ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [12/29] src/node115-replay-completed-payload (status=PASS, tests=27, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test absent_owner_remains_unknown_when_the_block_names_digests ... ok
+test decoded_rows_match_known_content_digests_in_block_order ... ok
+test valid_attachment_bytes_can_still_disagree_with_block_order_or_count ... ok
+test decoded_attachment_content_is_compared_before_the_block_vector ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test tx_uses_the_actual_decoded_span_and_preserves_the_prefix_boundary ... ok
+test block_and_empty_attachment_option_survive_both_arms ... ok
+test stage_boundaries_preserve_the_inner_result_or_the_compression_error ... ok
+test local_startup_selects_original_or_rewritten_words_before_the_block_check ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test empty_records_move_identity_until_the_first_eligible_parent_round ... ok
+test saturating_threshold_preserves_the_exact_boundary ... ok
+test decoded_quorum_records_keep_the_first_archive_parent_round ... ok
+test nonempty_prepared_owner_bypasses_gate_before_filtering ... ok
+test successor_can_differ_from_identity_increment ... ok
+test mismatch_does_not_change_either_round ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 3 tests
+test mixed_capture_preserves_record_position_and_decoder_boundary ... ok
+test opaque_only_fixture_contains_no_block ... ok
+test selection_reports_the_first_block_mismatch_without_using_a_later_candidate ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test a_non_one_flag_uses_the_plain_payload_bytes ... ok
+test adjacent_plain_and_compressed_frames_reach_the_same_block_decoder ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test decoded_clock_preserves_native_zero_three_six_and_nine_fraction_widths ... ok
+test opaque_tx_has_no_replica_clock ... ok
+test decoded_clock_preserves_pre_epoch_dates_and_the_leap_second_arm ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test a_batch_advances_to_each_supplied_successor ... ok
+test middle_rows_require_same_kind_reference_and_local_observation ... ok
+test each_reference_half_is_compared_and_identity_is_checked_first ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test receive_tail_uses_its_own_saturating_successor ... ok
+test three_parent_layouts_produce_distinct_basis_and_parent_rounds ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [13/29] src/node115-replay-wire-encoder (status=PASS, tests=5, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test encodes_tx_varint_boundaries_250_251_65536_and_roundtrips ... ok
+test encode_client_blocks_empty_emits_exact_three_zero_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test gossip_clients_have_mandatory_attachments_and_no_per_row_length ... ok
+test replay_writer_reproduces_timeout_commit_proof_and_attachment_bytes ... ok
+test replay_writer_reproduces_fixed_outer_prefix_fixtures ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [14/29] src/node115-replay-forward-frame (status=PASS, tests=4, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test rejects_incomplete_header_unsupported_tags_bad_lengths_and_truncation ... ok
+test decodes_empty_and_nonempty_payload_with_trailing_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test compact_lengths_preserve_the_selected_boundary ... ok
+test retains_origin_and_exact_inner_span ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [15/29] src/node115-fee-rate-map-codec (status=PASS, tests=5, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test rejects_empty_truncated_depth_zero_and_bad_container_lengths ... ok
+test roundtrips_ieee754_special_bit_patterns_and_leaves_trailing_bytes_unread ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test matches_independent_pre_source_marker_and_state_cases ... ok
+test matches_independent_pre_source_scalar_witnesses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test matches_frozen_binary_bound_bit_patterns ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [16/29] src/node115-field1-5-varint-reader (status=PASS, tests=8, registry_deps=0) ===
+running 8 tests
+test tests::error_fields_match_fast_and_slow_path_while_consumption_differs ... ok
+test tests::mode_one_over_limit_refusal_keeps_charge_and_takes_priority ... ok
+test tests::slow_route_grid_matches_marker_width_shortfall_and_consumption_rules ... ok
+test tests::raw_tags_match_the_packet_result_layout ... ok
+test tests::nonminimal_payloads_are_accepted ... ok
+test tests::fast_route_covers_all_markers_and_consumption ... ok
+test tests::limit_equality_is_allowed_and_other_modes_are_uncharged ... ok
+test tests::mode_one_charge_overflow_refuses_without_updating_or_consuming ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [17/29] src/node115-gossip-response-composed (status=PASS, tests=14, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 14 tests
+test limited_success_remains_an_explicit_budget_boundary ... ok
+test nested_error_all_seven_variants_have_expected_payloads ... ok
+test selected_success_composes_budget_and_retains_suffix ... ok
+test raw_one_is_address_vector_and_retains_suffix ... ok
+test raw_zero_nested_error_uses_existing_decoder ... ok
+test unlimited_nested_success_maps_child_parse_error ... ok
+test outer_and_nested_invalid_tags_are_distinct ... ok
+test partial_nested_error_keeps_child_progress ... ok
+test nonempty_vector_uses_real_element_decoder ... ok
+test nested_limit_keeps_prior_cursor_and_post_charge ... ok
+test nested_short_marker_retains_slow_path_progress ... ok
+test variant_two_is_forwarded_without_double_tag ... ok
+test vector_precharge_refuses_before_consuming_element ... ok
+test unlimited_nested_success_uses_real_clientblocks_decoder_and_retains_suffix ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [18/29] src/node115-gossip-response-record (status=PASS, tests=7, registry_deps=0) ===
+running 7 tests
+test tests::optional_read_refusal_preserves_consumed_marker ... ok
+test tests::some_prefix_keeps_order_and_suffix ... ok
+test tests::none_does_not_read_the_suffix ... ok
+test tests::marker_count_overflow_does_not_consume_it ... ok
+test tests::four_reads_are_not_precharged_together ... ok
+test tests::invalid_marker_consumes_one_even_with_long_suffix ... ok
+test tests::marker_charge_commits_before_limit_and_empty_check ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [19/29] src/node115-gossip-rpc-request (status=PASS, tests=4, registry_deps=0) ===
+running 4 tests
+test tests::unit_prefix_keeps_suffix ... ok
+test tests::limit_store_precedes_comparison_and_overflow_does_not_store ... ok
+test tests::nonminimal_tag_and_reused_reader_compose ... ok
+test tests::partial_and_fast_invalid_cursor_differ ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [20/29] src/node115-greeting-encoder (status=PASS, tests=5, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test encodes_kind0_signatures_and_fixed_variants_preserving_all_recovery_bytes ... ok
+test encodes_unit_variants_and_kind1_wire_order_18_8_10 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test empty_children_have_counts_and_unit_variants_have_no_payload ... ok
+test recovery_byte_is_raw_and_not_validated_or_integer_encoded ... ok
+test independent_schema_fixtures_all_variants_and_map_representations ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [21/29] src/node115-rmp-ring-slices (status=PASS, tests=4, registry_deps=0) ===
+running 4 tests
+test tests::reserved_name_precedes_representation_selection ... ok
+test tests::matches_recorded_ring_case_arguments ... ok
+test tests::empty_ring_points_both_slices_at_the_buffer ... ok
+test tests::matches_all_frozen_sequence_inputs ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [22/29] src/node115-signed-scalar (status=PASS, tests=6, registry_deps=0) ===
+running 6 tests
+test tests::inline_values_and_the_unread_suffix ... ok
+test tests::unsupported_marker_diagnostics_and_consumption_depend_on_path ... ok
+test tests::native_marker_widths_and_byte_order ... ok
+test tests::nonminimal_payloads_are_accepted_on_fast_and_short_paths ... ok
+test tests::shortfall_consumes_only_the_available_marker ... ok
+test tests::sequential_values_retain_the_failed_values_payload ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [23/29] src/node115-u32-varint (status=PASS, tests=7, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test overflow_precedes_store_but_limit_follows_it ... ok
+test short_path_consumes_marker_before_invalid_or_incomplete_payload ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test c_abi_probe_encodes_all_four_result_tags_correctly ... ok
+test decodes_all_valid_u32_varint_widths_and_noncanonical_forms ... ok
+test distinguishes_slow_and_fast_cursor_advance_on_invalid_markers ... ok
+test enforces_mode1_limit_and_overflow_without_wrapping ... ok
+test reports_exact_shortfall_and_cursor_on_empty_and_truncated_inputs ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [24/29] src/node115-u64-reader-state (status=PASS, tests=4, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test tests::frozen_target_contract ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 3 tests
+test decodes_all_width_classes_and_nonminimal_forms ... ok
+test limit_commits_nonoverflow_charge_and_rejects_u64_max_overflow_without_wrapping ... ok
+test fast_vs_slow_invalid_markers_and_truncation_preserve_exact_native_state ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [25/29] src/node115-varint-size-state (status=PASS, tests=3, registry_deps=0) ===
+running 1 test
+test tests::frozen_native_state_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test overflow_commits_marker_increment_before_payload_overflow ... ok
+test counts_every_width_threshold_for_u32_and_u64 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [26/29] src/bincode-fork (status=PASS, tests=96, registry_deps=0) ===
+running 3 tests
+test enc::greeting_encoder_state_matches_both_passes ... ok
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... ok
+test error::encode_error_layout_matches_node115_drop_switch_0x935dc0 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test fixed_records_and_tags ... ok
+test limb_reservation_survives_failed_word ... ok
+test row_charge_before_first_key_or_limb ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test widened_unit_and_invalid_tags ... ok
+test blob_charge_and_nested_failure ... ok
+test summary_reads_one_word_at_a_time ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test char_utf8_adversarial_overlong_surrogate_out_of_range_and_truncation ... ok
+test encode_to_vec_sized_matches_encode_to_vec_across_all_configs_and_arc ... ok
+test read_usize_fast_and_slow_both_report_expected_usize_tag_five ... ok
+test streaming_io_reader_rejects_invalid_varint_markers_across_all_integer_widths ... ok
+test btreemap_and_btreeset_enforce_container_limit_and_mul_overflow_dos_guards ... ok
+test slice_writer_and_size_writer_overflow_boundaries ... ok
+test vec_u8_streaming_vs_slice_reader_truncation_and_limit_semantics ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test checked_row_arithmetic ... ok
+test forty_byte_reservation_and_refund ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test short_id_and_payload_leave_no_partial_copy ... ok
+test id_has_no_length_and_payload_has_one ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test generic_decoders_preserve_epoch_and_pre_epoch ... ok
+test nested_date_rejection_stops_before_parent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test parent_preserves_full_discriminant ... ok
+test some_reads_an_independent_quorum ... ok
+test timeout_option_is_one_raw_byte ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test second_charge_precedes_marker_and_fields_keep_wire_order ... ok
+test malformed_fields_stop_before_copy ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test charge_precedes_slice_check ... ok
+test copy_only_declared_bytes_and_keep_nonbyte_validation ... ok
+test short_blob_preserves_entire_payload ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test nested_votes_preserve_order_and_suffix ... ok
+test scalar_errors_precede_later_charges ... ok
+test reserve_before_signer_and_refund_each_row ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test second_scalar_short_write ... ok
+test tags_and_payload_shapes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test success_prefix_and_proof_errors ... ok
+test two_clients_with_nested_proof_and_leap_second ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test reservation_overflow_and_refund ... ok
+test pending_client_survives_nested_blob_charge ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 13 tests
+test fork_invalid_bytes_length_precedence_and_oom_defense ... ok
+test bulk_record_wire_layout_matches_node115_bulk_record_decoder ... ok
+test io_reader_writer_and_big_endian_varint_slow_paths ... ok
+test decode_error_debug_format_matches_node115_tcp_bincode_error ... ok
+test signed_i64_streaming_reports_i128_for_marker_254 ... ok
+test containers_primitives_strings_and_corruption_controls ... ok
+test nonzero_cstring_systemtime_char_result_and_array_boundaries ... ok
+test all_18_decode_error_tags_and_13_integer_types_display_match_debug ... ok
+test varint_u32_fast_slow_and_errors_match_node115_u32_varint ... ok
+test vec_decode_preallocation_and_unclaim_limit_accounting ... ok
+test varint_u64_partial_state_matches_node115_u64_reader_state ... ok
+test signed_i64_zigzag_matches_node115_signed_scalar ... ok
+test varint_u64_boundaries_match_node115_writer_and_reader ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test fixed32_shortfall_and_budget ... ok
+test non_octets_still_validate_each_element ... ok
+test bulk_record_every_payload_cut ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test stops_before_wrong_body ... ok
+test literal_bodies_and_every_cut ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test bad_presence_and_map_overflow_stop_at_field ... ok
+test boundaries_and_presence_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test negative_seconds_roll_back_before_calendar ... ok
+test timestamp_failure_leaves_parent_unread ... ok
+test hash_reservation_and_second_row_shortfall ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test the_largest_valid_nanosecond_count_is_accepted ... ok
+test seconds_above_the_signed_range_are_reported_unsigned ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test reserve_before_keys_then_refund_per_row ... ok
+test same_marker_rules_for_count_key_and_value ... ok
+test checked_product_and_second_slice_precedence ... ok
+test length_transitions_and_partial_buffers ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test fixed_hash_and_signer_charge_atomically ... ok
+test signature_octet_is_never_a_marker ... ok
+test certificate_branches_and_vote_lengths ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test other_responses_pass_through ... ok
+test repeated_keys_keep_the_last_complete_row ... ok
+test storage_depends_on_survivors ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test reencode_after_compaction ... ok
+test wrapped_deque_keeps_logical_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test proof_has_its_own_header_and_terminal_vote_count ... ok
+test option_claim_precedes_raw_tag ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test replay_tx_length_and_budget ... ok
+test replay_block_attachment_presence ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test consumed_length_is_independent_of_charge ... ok
+test units_and_reserved_tags ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test canonical_request_widths ... ok
+test marker_survives_payload_refusal ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test address_refund_and_unmetered_word ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+test client_handoff ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test each_pair_reads_in_order ... ok
+test result_diagnostics_and_units ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test two_reservations_then_one_raw_byte ... ok
+test marker_state_at_every_limb ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test round_payload_refusal_preserves_both_markers ... ok
+test separate_markers_and_no_array_length ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test blob_length ... ok
+test nonminimal_count_and_limit_precedence ... ok
+test record_count ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [27/29] src/node115-asset-metadata-encoder (status=PASS, tests=5, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test omits_defaults_and_escapes_control_and_quote_characters ... ok
+test formats_all_optional_modes_and_fee_scale_edge_values ... ok
+test rejects_niche_zero_packed_date_timestamp ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test local_timestamp_validation_is_not_a_native_error_claim ... ok
+test frozen_whole_records ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [28/29] src/node115-rlp-flag-pair (status=PASS, tests=5, registry_deps=0) ===
+running 4 tests
+test tests::long_header_and_list_do_not_consume_payload_on_rejection ... ok
+test tests::scalar_errors_and_pair_short_circuit ... ok
+test tests::canonical_flag_and_limb_order ... ok
+test tests::prefix_failures_preserve_cursor ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test frozen_target_grounded_predictions ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== [29/29] src/node115-bincode-container-codec (status=PASS, tests=10, registry_deps=0) ===
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test charge_is_refunded_per_element_and_recharged_by_the_element ... ok
+test decodes_prefixed_elements_in_order ... ok
+test empty_vector_reads_only_the_prefix ... ok
+test first_element_error_is_returned_unchanged ... ok
+test over_limit_charge_is_stored_before_it_is_rejected ... ok
+test overflowing_products_and_sums_leave_the_counter_alone ... ok
+test refund_below_zero_panics - should panic ... ok
+test prefix_errors_come_from_the_length_decoder ... ok
+test without_a_limit_a_huge_prefix_fails_on_the_first_missing_element ... ok
+test reservation_is_bounded_by_one_mebibyte ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+SUMMARY: passed=29/29 failed=0 total_tests=292 registry_deps=0

@@ -1,0 +1,99 @@
+RE-002 #3929 Linux x86-64 #115 patched test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+78b50eb1e147406fc1f924b6ab8beee963e8757c82df65975b31689fcdffb8d1  tests/test_foundation_vec_drop_variants_115.py
+Python 3.12.3
+$ python3 tests/test_foundation_vec_drop_variants_115.py -v
+test_complete_fdes_and_drop_callees (__main__.VecDropVariants.test_complete_fdes_and_drop_callees) ... ok
+test_pins (__main__.VecDropVariants.test_pins) ... ok
+test_recompare_destinations_and_negative_control (__main__.VecDropVariants.test_recompare_destinations_and_negative_control) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.366s
+
+OK
+$ python3 -m unittest -v tests/test_foundation_i3906_relocations_wave3_115.py
+test_live_double_build_against_target_binary_if_present (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_foundation_i3906_relocations_wave3_115.TestFoundationI3906RelocationsWave3.test_schema_zero_peeking_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.042s
+
+OK
+$ python3 - research/work-items/RE-001-node115-foundation-vec-drop-variants research/work-items/RE-001-i3906-foundation-relocations-wave3 <<'PY'
+import json, sys
+from pathlib import Path
+p, q = map(Path, sys.argv[1:])
+rows = json.loads((p/'windows.json').read_bytes())['records']
+wave = json.loads((q/'comparison.json').read_bytes())['records']
+live = [w for w in wave if w['shard'] == 'foundation-vec-drop-variants.json']
+for key in ('length','baseline_raw_equal_bytes','raw_equal_bytes','placed_reloc_count','surviving_reloc_count'):
+    print(key, sum(w[key] for w in live))
+elf = Path('artifacts/node/115/hl-node').read_bytes()
+for i, j in [(17,66), (66,307)]:
+    r,w = rows[i],wave[j]
+    assert r['id'] == w['id']
+    print(i,j,r['id'],hex(r['end']),r['source_offset'],w['source_offset'])
+    for f,d in zip(r['relocations'],r['relocation_destinations'],strict=True):
+        k = f['offset']
+        print(k, f['kind'], f['addend'], *[buf[o+k:o+k+4].hex() for buf,o in
+            [((p/'bodies.bin').read_bytes(),r['source_offset']), ((q/'placed.bin').read_bytes(),w['source_offset']),
+             (elf,r['start']-0x1000)]], d['va'], 'masked' if f in w['relocations'] else 'placed')
+PY
+length 33085
+baseline_raw_equal_bytes 29289
+raw_equal_bytes 32121
+placed_reloc_count 758
+surviving_reloc_count 274
+17 66 node115-vecdrop-variant-1c54cc0 0x1c54d82 3303 18698
+49 4 -4 00000000 00000000 8bb26b00 0x230ff80 masked
+94 9 -4 00000000 7ea78804 7ea78804 0x64df4a0 placed
+145 4 -4 00000000 00000000 2bb26b00 0x230ff80 masked
+176 9 -4 00000000 2ca78804 2ca78804 0x64df4a0 placed
+184 4 -4 00000000 d4bc7904 d4bc7904 0x63f0a50 placed
+190 9 -4 00000000 3ea78804 3ea78804 0x64df4c0 placed
+66 307 node115-vecdrop-variant-26b6910 0x26b69d2 7768 92178
+49 4 -4 00000000 cb8ec5ff cb8ec5ff 0x230f810 placed
+94 9 -4 00000000 2e8be203 2e8be203 0x64df4a0 placed
+145 4 -4 00000000 6b8ec5ff 6b8ec5ff 0x230f810 placed
+176 9 -4 00000000 dc8ae203 dc8ae203 0x64df4a0 placed
+184 4 -4 00000000 84a0d303 84a0d303 0x63f0a50 placed
+190 9 -4 00000000 ee8ae203 ee8ae203 0x64df4c0 placed
+$ PYTHONPATH=tests python3 - <<'PY'
+from test_foundation_vec_drop_variants_115 import VecDropVariants as Case
+from unittest.mock import patch
+
+Case.setUpClass()
+case = Case()
+rows = case.doc["records"]
+live = case.reg[rows[17]["id"]]
+placed = case.wave["records"][66]
+raw = case.reg[rows[66]["id"]]
+for name, mapping, changes in [
+    ("original pointer into wave", live["prior_candidate"]["relocations"], {"pointer": ["records", 66, "relocations"]}),
+    ("wave pointer into original", live["relocations"], {"pointer": ["records", 17, "relocations"]}),
+    ("foreign owner", live["prior_candidate"], {"component": "consensus"}),
+    ("wrong source archive", live["source"], {"path": live["prior_candidate"]["source"]["path"]}),
+    ("allocator substituted for drop", placed, {"relocations": rows[17]["relocations"][:2]}),
+    ("extra raw mask", raw, {"relocations": live["relocations"]}),
+    ("truncated destinations", rows[17], {"relocation_destinations": rows[17]["relocation_destinations"][:-1]}),
+]:
+    with patch.dict(mapping, changes):
+        try:
+            case.test_recompare_destinations_and_negative_control()
+        except (AssertionError, ValueError) as exc:
+            print(name, "rejected", type(exc).__name__)
+        else:
+            raise AssertionError(name)
+case.test_recompare_destinations_and_negative_control()
+print("restored replay passed")
+PY
+original pointer into wave rejected AssertionError
+wave pointer into original rejected AssertionError
+foreign owner rejected AssertionError
+wrong source archive rejected AssertionError
+allocator substituted for drop rejected AssertionError
+extra raw mask rejected AssertionError
+truncated destinations rejected ValueError
+restored replay passed

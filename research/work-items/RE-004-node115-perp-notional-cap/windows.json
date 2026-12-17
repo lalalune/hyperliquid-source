@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-perp-notional-cap",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_pn_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 545,
+    "raw_equal_bytes": 517,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 517,
+    "bodies_bin_sha256": "4fb0bdf66ed55a6d4a9fad8c56576bf5da3a3c310203c3d301888d4b0032a6e1"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-notcap-assets-3d19870",
+      "label": "PerpMeta::notional_cap(&self, user: &Option<Address>, asset, n) -> u64: mult = 3 if user is Some and the out-of-line GOT address check 0x421a520 accepts it, else 1; asset -> universe[asset % 10000] (dex == asset / 10000) .unwrap() (l1/src/perp_meta.rs:163:38); table = GOT 0x3c43150(self, asset.table u32) (32 B by-value, &Book at +0x10); lev = Book::first (hybrid VecDeque<(u64, Tier 32 B)> front / BTreeMap first_key_value).max_leverage (u8 +0x18); base = [(25, 30e12), (20, 5e12), (10, 2e12)].into_iter().find(lev >= x).map_or(500e9, v); base.saturating_mul(mult).saturating_mul(n) (RE-004 reconstruction; names inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64067696,
+      "end": 64068241,
+      "target_body_sha256": "69a72b778a892816e0dabf56b2e7a954c5604dba9f9575754ff26069d9d3da4f",
+      "source": {
+        "path": "research/work-items/RE-004-node115-perp-notional-cap/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "4fb0bdf66ed55a6d4a9fad8c56576bf5da3a3c310203c3d301888d4b0032a6e1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-perp-notional-cap)",
+      "evidence": "research/work-items/RE-004-node115-perp-notional-cap/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-perp-notional-cap/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 39,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 132,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 2,
+        "addend": 28,
+        "width": 4
+      },
+      {
+        "offset": 372,
+        "kind": 2,
+        "addend": 12,
+        "width": 4
+      },
+      {
+        "offset": 384,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 535,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 541,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-notcap-assets-3d19870",
+      "start_hex": "0x3d19870",
+      "end_hex": "0x3d19a91",
+      "lead": "l1/src/perp_meta.rs",
+      "compiled_symbol": "_ZN8hl_pn_l12pn4Meta12notional_cap17h6fab7cb82c359108E",
+      "bytes": 545,
+      "raw_equal_bytes": 517,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 517,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        39,
+        40,
+        41,
+        42,
+        132,
+        133,
+        134,
+        135,
+        360,
+        361,
+        362,
+        363,
+        372,
+        373,
+        374,
+        375,
+        384,
+        385,
+        386,
+        387,
+        535,
+        536,
+        537,
+        538,
+        541,
+        542,
+        543,
+        544
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

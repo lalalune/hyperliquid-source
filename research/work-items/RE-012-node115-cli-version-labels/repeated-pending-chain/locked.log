@@ -1,0 +1,12 @@
+RE-001 #3906 Linux x86-64 node #115
+84df54db84cd29504328f349028dc75f4edbc476
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock
+252da6fc0fef17ae4b5689da5eb54da19bcefb3d046ef41ef7d629c24927cca8  src/hl-node/src/cli.rs
+81bc5c30154c5b7e07b166fec07e41c5cf842b6824b1ded2486b857b14cc5306  src/hl-node/tests/root_chain.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --target-dir work/3906/target --test root_chain --test root_chain_scope --test pending_child --test pending_run_values --test writer_switch_suffix --test child_switches --test command_help --test command_version -- --test-threads=1
+exit 101
+error: cannot update the lock file src/hl-node/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.

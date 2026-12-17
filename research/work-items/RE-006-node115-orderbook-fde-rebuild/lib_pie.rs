@@ -144,11 +144,16 @@ pub mod err {
 /// book (`asset % 10_000`); the cursor starts with no pending events.
 pub mod cursor {
     use crate::err::L1Err;
-    use ob_stubs::{OuterDiff2b8, OuterDiff2c8};
+    use ob_stubs::{OuterDiff2b8, OuterDiff2c8, SpotEv2b8};
 
     /// `Book` (0x120 B).
     #[repr(C)]
-    pub struct Book(pub [u64; 0x120 / 8]);
+    pub struct Book {
+        pub w: [u64; 0x108 / 8],
+        /// Book word read by the pair projection (non-zero).
+        pub px: core::num::NonZeroU64,
+        pub t: [u64; 2],
+    }
 
     /// Per-dex book set (0x200 B).
     #[repr(C)]
@@ -164,7 +169,7 @@ pub mod cursor {
     }
 
     macro_rules! exchange {
-        ($t:ident, $off:expr) => {
+        ($t:ident, $doff:expr, $off:expr) => {
             /// Exchange state with the perp dex vector at the given offset.
             #[repr(C)]
             pub struct $t {
@@ -174,21 +179,24 @@ pub mod cursor {
                 _pa: [u8; 0x90 - 0x60],
                 /// Asset metadata handed to the spot-op asset-id callee.
                 pub meta: u64,
-                _p1: [u8; $off - 0x98],
+                _p1: [u8; $doff - 0x98],
+                /// Dex-indexed vector; only its length is read (perp cancel asset id bound).
+                pub dex_info: Vec<u64>,
+                _p2: [u8; $off - $doff - 24],
                 pub perp_dexes: Vec<PerpDex>,
                 /// Spot books, directly after the perp dex vector.
                 pub spot_books: Vec<Book>,
             }
         };
     }
-    exchange!(ExM, 0x3ac0);
-    exchange!(ExL, 0x4630);
+    exchange!(ExM, 0x7c0, 0x3ac0);
+    exchange!(ExL, 0x1330, 0x4630);
 
     macro_rules! perp_cursor {
-        ($name:ident, $ex:ident, $ev:ident) => {
+        ($name:ident, $ex:ident, $ev:ident, $pend:ident) => {
             impl $ex {
                 #[inline(never)]
-                pub fn $name(&self, asset: usize) -> Cursor<'_, $ev, $ex> {
+                pub fn $name(&self, asset: usize) -> Cursor<'_, $pend, $ex> {
                     let dex = self.perp_dexes.get(asset / 10_000).ok_or(L1Err::UnknownPdi).unwrap();
                     let local = asset % 10_000;
                     let scratch: Vec<$ev> = Vec::new();
@@ -200,9 +208,9 @@ pub mod cursor {
             }
         };
     }
-    perp_cursor!(ob_perp_cursor_t2c68a80, ExM, OuterDiff2c8);
-    perp_cursor!(ob_perp_cursor_t55e9f00, ExM, OuterDiff2b8);
-    perp_cursor!(ob_perp_cursor_t55e9dd0, ExL, OuterDiff2b8);
+    perp_cursor!(ob_perp_cursor_t2c68a80, ExM, OuterDiff2c8, SpotEv2b8);
+    perp_cursor!(ob_perp_cursor_t55e9f00, ExM, OuterDiff2b8, SpotEv2b8);
+    perp_cursor!(ob_perp_cursor_t55e9dd0, ExL, OuterDiff2b8, SpotEv2b8);
 }
 
 /// Two-asset book value projection (0x46deb90): both indices are read before either lookup,
@@ -210,6 +218,7 @@ pub mod cursor {
 /// unchanged for the excluded asset and converted through the GOT callee otherwise.
 pub mod pair {
     use crate::cursor::Book;
+    use core::num::NonZeroU64;
     use ob_stubs::ConvErr;
 
     pub struct Ctx<'a> {
@@ -220,16 +229,16 @@ pub mod pair {
     }
 
     #[inline]
-    fn one(c: &Ctx, asset: usize) -> Result<u64, ConvErr> {
-        let v = c.books[asset].0[0x108 / 8];
+    fn one(c: &Ctx, asset: usize) -> Result<NonZeroU64, ConvErr> {
+        let v = c.books[asset].px;
         if asset == *c.skip {
             return Ok(v);
         }
-        ob_stubs::convert(c.conv_ctx, asset, v, c.conv_table).map(|(_, n)| n.get())
+        ob_stubs::convert(c.conv_ctx, asset, v.get(), c.conv_table).map(|(_, n)| n)
     }
 
     #[inline(never)]
-    pub fn ob_pair_values_t46deb90(p: &(usize, usize), c: &Ctx) -> [Result<u64, ConvErr>; 2] {
+    pub fn ob_pair_values_t46deb90(p: &(usize, usize), c: &Ctx) -> [Result<NonZeroU64, ConvErr>; 2] {
         let (a, b) = *p;
         [one(c, a), one(c, b)]
     }
@@ -634,5 +643,223 @@ pub mod orderref {
                 None
             }
         }
+    }
+}
+
+/// Perp cancel op (`0x2c31910` on ExM through cursor `0x2c68a80`; `0x55739e0` on ExM through
+/// `0x55e9f00`; `0x5573810` on ExL through `0x55e9dd0`), the perp sibling of `spot`. The perp
+/// cursor is called out of line; the book callee gets `(book, b, a, exchange, &mut pending,
+/// reason)` and returns a 3-state byte (2 = no error); a marker event (discriminant 3, niche word
+/// `0x8000000000000002`) is pushed; the pending vector is flushed with the dex index
+/// `asset / 10_000`. A code other than 2 checks the dex index against the length of a
+/// dex-indexed exchange vector (`UnknownPdi` unwrap) and becomes error variant `0xc9` with
+/// `(code, wire asset id)`: the asset itself below 10_000, `asset + 100_000` up to 99_899_999,
+/// `u32::MAX` above.
+pub mod perp_cancel {
+    use crate::cursor::{Book, Cursor, ExL, ExM};
+    use crate::err::L1Err;
+    use crate::spot::SpotErr;
+    use ob_stubs::{SpotEv2b8, SpotNiche};
+
+    macro_rules! perp_cancel {
+        ($m:ident, $ex:ident, $cur:ident, $name:ident) => {
+            pub mod $m {
+                use super::*;
+
+                /// Book callee placeholder (target 0x23cdb30 and twins).
+                #[inline(never)]
+                pub fn book_op(b: &Book, x: u64, y: u64, ex: &$ex, ev: &mut Vec<SpotEv2b8>, why: u8) -> Option<bool> {
+                    if core::hint::black_box(why) == 0xff {
+                        panic!("book op");
+                    }
+                    core::hint::black_box((b, x, y, ex, ev));
+                    core::hint::black_box(None)
+                }
+
+                /// Pending-event flush placeholder (target 0x2419810 and twins).
+                #[inline(never)]
+                pub fn flush(ev: Vec<SpotEv2b8>, dex: usize, ex: &$ex) {
+                    if core::hint::black_box(dex) == 0xff {
+                        panic!("flush");
+                    }
+                    core::hint::black_box((ev, ex));
+                }
+
+                #[inline(never)]
+                fn $name(ex: &$ex, asset: usize, a: u64, b: u64, why: u8) -> Result<(), SpotErr> {
+                    let Cursor { book, ex: exr, mut pending } = ex.$cur(asset);
+                    let r = book_op(book, b, a, exr, &mut pending, why);
+                    pending.push(SpotEv2b8::Marker(SpotNiche::N2));
+                    flush(pending, asset / 10_000, exr);
+                    let dex = asset / 10_000;
+                    match r {
+                        None => Ok(()),
+                        Some(s) => Err(SpotErr::Code(s as u8, crate::perp_wire::checked_wire_id(&ex.dex_info, dex, asset))),
+                    }
+                }
+
+                /// Local caller with opaque arguments (keeps the op internal and out of line).
+                #[inline(never)]
+                pub fn drive(ex: &$ex, n: usize, a: u64, b: u64, why: u8, out: &mut [u32; 2]) {
+                    for i in 0..n {
+                        if let Err(SpotErr::Code(c, v)) = $name(ex, i, a, b, why) {
+                            out[0] = c as u32;
+                            out[1] = v;
+                        }
+                    }
+                }
+            }
+        };
+    }
+    perp_cancel!(m_2c31910, ExM, ob_perp_cursor_t2c68a80, ob_perp_cancel_t2c31910);
+    perp_cancel!(m_55739e0, ExM, ob_perp_cursor_t55e9f00, ob_perp_cancel_t55739e0);
+    perp_cancel!(l_5573810, ExL, ob_perp_cursor_t55e9dd0, ob_perp_cancel_t5573810);
+}
+
+/// Dex bound check and wire asset id of the perp cancel error path. Modelling device: a plain
+/// public function in its own module (own codegen unit) is a call until the ThinLTO link and is
+/// inlined after it, which keeps the single Ok/Err tag store of the target; inlined in the match
+/// arm it is not (see README). The cold_path hint reproduces the block placement of the
+/// asset + 100_000 arm and is not claimed as source.
+pub mod perp_wire {
+    use crate::err::L1Err;
+    pub fn checked_wire_id(info: &Vec<u64>, dex: usize, asset: usize) -> u32 {
+        info.get(dex).ok_or(L1Err::UnknownPdi).unwrap();
+        if dex == 0 { asset as u32 } else if asset >= 99_900_000 { u32::MAX } else { core::hint::cold_path(); (asset + 100_000) as u32 }
+    }
+}
+
+/// Pair price context (0x3c059f0): looks a key up in an IndexMap of asset pairs owned by the
+/// caller struct (map at +0x90), resolves both asset indices through a table of 0x158-byte asset
+/// records (one shared unwrap Location), requires each record to hold exactly one id, requires one
+/// of the ids to be the excluded asset and then projects both through pair_values (0x46deb90).
+pub mod pairctx {
+    use crate::cursor::Book;
+    use crate::pair::{ob_pair_values_t46deb90, Ctx};
+    use core::hint::black_box;
+    use core::num::NonZeroU64;
+    use ob_stubs::ConvErr;
+
+    #[derive(Clone, Copy)]
+    #[repr(C)]
+    pub struct Hs(pub u64, pub u64);
+
+    /// Hasher placeholder (target 0x47172c0).
+    #[inline(never)]
+    pub fn hash_one(h: Hs, key: u64) -> u64 {
+        black_box(h.0 ^ h.1 ^ key)
+    }
+
+    #[repr(C)]
+    pub struct PairIds {
+        pub w0: [u64; 3],
+        pub a: usize,
+        pub w1: [u64; 3],
+        pub b: usize,
+        pub rest: [u64; 10],
+    }
+
+    #[repr(C)]
+    pub struct Bucket {
+        pub value: PairIds,
+        pub hash: u64,
+        pub key: u64,
+    }
+
+    #[repr(C)]
+    pub struct Core {
+        pub entries: Vec<Bucket>,
+        pub table: [u64; 4],
+    }
+
+    impl Core {
+        /// Probe placeholder (target 0x3ed2280).
+        #[inline(never)]
+        pub fn find(&self, hash: u64, key: &u64) -> Option<usize> {
+            black_box((self, hash, key));
+            black_box(None)
+        }
+    }
+
+    #[repr(C)]
+    pub struct IdxMap {
+        pub core: Core,
+        pub hasher: Hs,
+    }
+
+    impl IdxMap {
+        #[inline]
+        pub fn get_index_of(&self, key: &u64) -> Option<usize> {
+            match self.core.entries.as_slice() {
+                [] => None,
+                [x] => (*key == x.key).then_some(0),
+                _ => {
+                    let h = hash_one(self.hasher, *key);
+                    self.core.find(h, key)
+                }
+            }
+        }
+        #[inline]
+        pub fn get(&self, key: &u64) -> Option<&PairIds> {
+            if let Some(i) = self.get_index_of(key) {
+                Some(&self.core.entries[i].value)
+            } else {
+                None
+            }
+        }
+    }
+
+    #[repr(C)]
+    pub struct Owner {
+        pub head: u64,
+        pub pad: [u64; 0x90 / 8 - 1],
+        pub pairs: IdxMap,
+    }
+
+    #[repr(C)]
+    pub struct Asset {
+        pub pad: [u64; 0x50 / 8],
+        pub ids: Vec<usize>,
+        pub tail: [u8; 0x158 - 0x68],
+    }
+
+    #[repr(C)]
+    pub struct Table {
+        pub head: u64,
+        pub pad: [u64; 2],
+        pub assets: Vec<Asset>,
+    }
+
+    impl Table {
+        #[inline]
+        fn asset(&self, i: usize) -> &Asset {
+            self.assets.get(i).unwrap()
+        }
+    }
+
+    #[inline]
+    fn join([a, b]: [Result<NonZeroU64, ConvErr>; 2]) -> Result<(NonZeroU64, NonZeroU64), ConvErr> {
+        Ok((a?, b?))
+    }
+
+    #[inline]
+    fn single(a: &Asset) -> Option<usize> {
+        match a.ids.as_slice() {
+            [x] => Some(*x),
+            _ => None,
+        }
+    }
+
+    #[inline(never)]
+    pub fn ob_pair_ctx_t3c059f0(s: &Owner, key: u64, skip: usize, books: &Vec<Book>, tbl: &Table) -> Result<(NonZeroU64, NonZeroU64), ConvErr> {
+        let p = s.pairs.get(&{ key }).ok_or(ConvErr::E4)?;
+        let x = single(tbl.asset(p.a));
+        let y = single(tbl.asset(p.b));
+        let Some(pair) = x.zip(y) else { return Err(ConvErr::E0) };
+        if pair.0 != skip && pair.1 != skip {
+            return Err(ConvErr::E30);
+        }
+        let res = ob_pair_values_t46deb90(&pair, &Ctx { books, skip: &skip, conv_ctx: &s.head, conv_table: &tbl.head });
+        join(res)
     }
 }

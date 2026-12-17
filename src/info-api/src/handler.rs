@@ -41,7 +41,10 @@ pub const NOT_FROM_LOCALHOST_PREFIX: &str = "not from localhost: ";
 pub struct PerpMetaEntry {
     pub name: String,
     pub sz_decimals: u8,
-    pub max_leverage: u32,
+    pub max_leverage: u8,
+    pub margin_table_id: u32,
+    pub only_isolated: bool,
+    pub is_delisted: bool,
 }
 
 /// Per-user open order summary served by `openOrders` / `frontendOpenOrders`.
@@ -260,7 +263,7 @@ impl InfoStateSnapshot {
             // The startup build of a node whose vault table was empty.
             vault_cache: VaultSummaryCache::from_startup_build(Vec::new()),
             vault_now_ms: exchange_time_ms,
-            spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
+            spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             spot_balances: BTreeMap::new(),
             open_orders: BTreeMap::new(),
@@ -740,11 +743,20 @@ impl InfoApiServer {
             }
             let _ = write!(
                 out,
-                r#"{{"name":{},"szDecimals":{},"maxLeverage":{}}}"#,
-                json_quote(&a.name),
+                r#"{{"szDecimals":{},"name":{},"maxLeverage":{},"marginTableId":{}"#,
                 a.sz_decimals,
-                a.max_leverage
+                json_quote(&a.name),
+                a.max_leverage,
+                a.margin_table_id
             );
+            // #115 0x2f187bb..0x2f18821 skips each false flag independently.
+            if a.only_isolated {
+                out.push_str(r#","onlyIsolated":true"#);
+            }
+            if a.is_delisted {
+                out.push_str(r#","isDelisted":true"#);
+            }
+            out.push('}');
         }
         let _ = write!(
             out,

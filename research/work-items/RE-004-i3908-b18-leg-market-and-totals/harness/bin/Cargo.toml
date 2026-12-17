@@ -1,0 +1,10 @@
+[package]
+name = "hl_i3908_b18_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_i3908_b18_l1 = { path = "../l1" }
+hl_i3908_b18_l2 = { path = "../l2" }
+tikv-jemallocator = "0.6.0"

@@ -6,6 +6,7 @@ Without arguments: replay bodies.bin and comparison.json against the target.
 """
 import argparse
 import collections
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,13 @@ CRATE = 'node115_alt_trading'
 VENDORED = '_ZN36node115_alt_trading_action_serialize3hex'
 PC32, PLT32 = 2, 4
 TRIPLE = 'x86_64-unknown-linux-gnu'
+# Cargo hashes the absolute path of path dependencies into crate names, and rustc orders equal codegen
+# units by name. Every checkout therefore builds through this one path.
+FIXED = Path('/tmp/node115-re010-action-serializers')
+# rustc merges its codegen units down to a limit, which decides what LLVM can inline and share.
+# The node holds these serializers in several crates with different merges, so no one limit fits.
+# `inline-maps` marks the map writer `#[inline]`: the target has callers with and without it built in.
+BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2)}
 BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
 
 
@@ -108,12 +116,13 @@ def read_object(path):
     return functions, shared
 
 
-def build(target):
+def build(target, features, units):
     # Objects left by another source version would be searched too and count as matches.
     require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
-    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target))
-    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE, '--manifest-path',
-                    str(HERE / 'harness/Cargo.toml')], check=True, env=environment)
+    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target.resolve()),
+                       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
+    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
+                    '--manifest-path', str(FIXED / REL / 'harness/Cargo.toml'), '--features', features], check=True, env=environment)
     functions, shared = {}, {}
     for path in sorted(target.glob(TRIPLE + '/release/deps/*.o')):
         if path.read_bytes()[:4] == b'\x7fELF':
@@ -125,6 +134,18 @@ def build(target):
     ordered = sorted(functions.values(), key=lambda f: (short(f[0]), f[1], f[0]))
     return [(name, body, [(f, shared.get(w[1], w) if w[0] == 'symbol' and f['kind'] == PC32 else w)
                           for f, w in fields]) for name, body, fields in ordered]
+
+
+def build_all(directory):
+    """Compiled functions of every build setting, in the order of BUILDS."""
+    plan = [(directory / f'units-{units}{features and "-"}{features}', features, units)
+            for features, limits in BUILDS.items() for units in limits]
+    FIXED.symlink_to(ROOT)  # fails if another build is using it
+    try:
+        with ThreadPoolExecutor(4) as pool:
+            return [f for found in pool.map(lambda job: build(*job), plan) for f in found]
+    finally:
+        FIXED.unlink()
 
 
 def short(symbol):
@@ -200,12 +221,14 @@ def search(image, functions):
     return accepted
 
 
-def records(image, accepted):
-    result, data, offsets = [], b'', {}
+def records(image, accepted, data):
+    """Records of the accepted functions. New bodies go after `data`: other packets use the stored ones by offset."""
+    result, offsets = [], {}
     for start, ((name, body, fields), basis) in sorted(accepted.items()):
         if body not in offsets:
-            offsets[body] = len(data)
-            data += body
+            at = data.find(body)
+            offsets[body] = len(data) if at < 0 else at
+            data += body if at < 0 else b''
         linked = [[w[0], short(w[1]) if w[0] == 'symbol' else w[1]] for _, w in fields]
         result.append(dict(start=start, end=start + len(body), symbol=short(name), basis=basis,
                            source_offset=offsets[body], source_body_sha256=digest(body),
@@ -270,9 +293,10 @@ def reused(stored):
     """
     seen, out = set(), set()
     for r in sorted(stored, key=lambda r: r['start']):
-        if r['source_offset'] in seen:
+        key = r['source_offset'], r['symbol']
+        if key in seen:
             out.add(r['start'])
-        seen.add(r['source_offset'])
+        seen.add(key)
     return out
 
 
@@ -295,15 +319,28 @@ def window(index, record, image, called=frozenset(), reuse=frozenset()):
                 evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
 
 
+def reuse_withdrawn():
+    """Copies whose callees differ from their canonical (rule h): never registered as reuse.
+
+    The table is research/work-items/RE-005-node115-reuse-callee-audit/table.json (audit 2026-12-17).
+    """
+    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json'
+    document = json.loads(path.read_text())
+    return set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
+
+
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
+    withdrawn = reuse_withdrawn()
     added, called, again = [], action_called(image, stored), reused(stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
+            continue
+        if record['start'] in withdrawn:
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
@@ -321,7 +358,8 @@ def main():
     image = Image(NODE.read_bytes())
     document, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
     if args.build:
-        found, data = records(image, search(image, build(args.build)))
+        functions = build_all(args.build)
+        found, data = records(image, search(image, functions), bodies.read_bytes())
         text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':')) + '\n'
         if args.write:
             document.write_text(text)

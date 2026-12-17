@@ -15,6 +15,8 @@ use crate::margin_user_state::{
     PositionMarginInput, PositionMarginSummary, HIP3_PERP_ASSET_STRIDE,
 };
 
+use crate::notional_collector::{consumer::ConsumerRows, Output, Report};
+
 /// Exact #115 `.rodata` error prefix (`0x444f1c`) when a liquidator attempts isolated margin.
 pub const ERR_LIQUIDATOR_MUST_USE_CROSS_MARGIN: &str =
     "Liquidator must use cross margin for asset ";
@@ -121,6 +123,35 @@ pub fn backstop_liquidate_position_allocation(
         allocated_margin,
         saturated,
     }))
+}
+
+/// Route the signed notional left by the #115 backstop collector (0x4474aa7).
+/// Supply the post-collection remainder and the resolved account word at
+/// +0x48 (0x447504b). Account lookup and later writes are outside this step.
+/// Returns the sorted rows and whether the signed addition reported overflow,
+/// assuming the diagnostic returns. Stopped and large inputs retain their report.
+pub fn apply_backstop_residual(
+    report: Report,
+    remaining: i64,
+    account_balance: &mut i64,
+) -> Result<(Vec<Output>, bool), Report> {
+    let ConsumerRows::Flat(mut rows) = report.into_small_consumer()? else {
+        unreachable!("at most 20 rows fit the flat representation");
+    };
+    if remaining == 0 {
+        return Ok((rows, false));
+    }
+    // 0x450580f returns row+8. The caller adds at another +8 (difference).
+    let overflow = if let Some(first) = rows.first_mut() {
+        let difference = first[2] as i64;
+        first[2] = difference.saturating_add(remaining) as u64;
+        difference.checked_add(remaining).is_none()
+    } else {
+        let balance = *account_balance;
+        *account_balance = balance.saturating_add(remaining);
+        balance.checked_add(remaining).is_none()
+    };
+    Ok((rows, overflow))
 }
 
 /// Classify liquidation / backstop / ADL status for an account or isolated position against

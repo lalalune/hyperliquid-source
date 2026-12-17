@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-010-node115-borrow-lend-step/verify.py
+src/exchange/tests/data/borrow_lend_step.tsv: 567 rows
+0x2be79b4: 154/167 instructions interpreted
+0x2be7d3f: 93/108 instructions interpreted
+0x2a8a360: 131/141 instructions interpreted
+0x2a8a000: 133/200 instructions interpreted
+controls: 13, all effective
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test borrow_lend_step
+running 1 test
+test whole_steps_match_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s

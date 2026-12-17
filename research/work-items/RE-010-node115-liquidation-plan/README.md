@@ -72,8 +72,8 @@ the Rust source fail the replay test.
 
 ## Limits
 
-- The orders made from the plan at `0x2be880a`, the counters, and the time test before the step are
-  not covered.
+- The trades made from the plan are in `RE-010-node115-liquidation-trades`, and the step around it in
+  `RE-010-node115-liquidation-step`.
 - The Rust code does not report saturated sums.
 - `verification.json` lists the instructions that no row reached. They are mostly unwinding, the
   freeing of maps after a failure, saturated sums, and tests that repeat an earlier one.

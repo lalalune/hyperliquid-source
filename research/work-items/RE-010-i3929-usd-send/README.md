@@ -44,12 +44,18 @@ That the address at `+0x12d` is a contract linked to the token is a guess from i
 the last sends are a new last section of `ledgers.bin`. It is left out when empty, so
 earlier checkpoints are read as before.
 
+The fee goes first to the validators of the selected epoch by stake, as in
+[`withdraw3`](../RE-011-node115-withdraw3/README.md). The rest goes to the fee routes and
+counts in the fee tracker. Then the byte at `+0x3e` is cleared.
+
 ## Limits
 
-- A send with a fee refuses the whole block after the checks of step 6. The fee goes to
-  validators by the weights of the epoch and to the fee routes, and neither is stored.
-- The address at `+0x12d` and the byte at `+0x3e` are not stored, so the third case does
-  not occur. Neither do the other effects on the user row, and the classes of accounts.
+- A send with a fee refuses the whole block after the checks of step 6 if the validators
+  leave some of it and the state has no trades. The fee routes are stored with those.
+- The address at `+0x12d` is not stored, so the third case does not occur. Neither do the
+  other effects on the user row, what waits for the new account, and the classes of
+  accounts. The byte at `+0x3e` is the mark of
+  [deposits](../RE-011-node115-bridge-deposit-credit/README.md).
 - Without a market or a token the block is refused.
 - The limits of the class transfer packet on positions and on the DEX total hold here too.
 
@@ -61,9 +67,10 @@ Proof of change: [`check.py`](check.py) checks 48 anchors in the target, and tha
 rejects a changed byte.
 
 Runtime logs: [`offline.log`](offline.log) has the output of the commands below, and 16
-deliberate faults in the source that each fail a test.
+deliberate faults in the source that each fail a test. 13 more are in the code of the fee,
+with the tests in `src/hl-node/tests/activation_fee.rs`.
 
 ```
 python3 research/work-items/RE-010-i3929-usd-send/check.py
-cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test class_transfer
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test class_transfer --test activation_fee
 ```

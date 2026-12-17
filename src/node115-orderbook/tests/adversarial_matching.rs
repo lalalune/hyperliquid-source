@@ -389,3 +389,134 @@ fn trigger_book_oco_peer_isolation_and_deterministic_queries() {
     assert_eq!(tb.len(), 1);
     assert!(tb.get(102).is_some());
 }
+
+#[test]
+fn same_price_modify_rejoins_the_tail_even_when_size_decreases() {
+    // #115 0x2c27564 removes the hit. With priority cleared at 0x2c277b1,
+    // 0x23ee9ca appends behind the surviving ordinary order.
+    for priority in [None, Some(7)] {
+        for size in [3, 4, 5] {
+            let mut book = Book::new_with_kind(BookKind::Perp);
+            let mut risk = UnboundedRiskOracle::default();
+            let mut sink = RecordingOverflowSink::default();
+            let old = req(1, 1, Side::Bid, 100, 4, Tif::Alo);
+            let peer = req(2, 2, Side::Bid, 100, 1, Tif::Alo);
+            book.append_resting(&old, old.sz, priority, &mut sink).unwrap();
+            book.append_resting(&peer, peer.sz, None, &mut sink).unwrap();
+            assert_eq!(book.best_order(old.side).unwrap().oid, old.oid);
+
+            let amendment = ModifyOrderRequest {
+                old_oid: old.oid,
+                new_oid: 3,
+                user: old.user,
+                new_side: old.side,
+                new_limit_px: old.limit_px,
+                new_sz: Sz(size),
+                new_tif: old.tif,
+                new_reduce_only: old.reduce_only,
+                timestamp: 3,
+                new_cloid: None,
+            };
+            book.modify_order(amendment, &mut risk, &mut sink).unwrap();
+
+            let fifo: Vec<_> = book.open_orders().iter().map(|o| (o.oid, o.sz)).collect();
+            assert_eq!(fifo, [(2, Sz(1)), (3, Sz(size))], "{priority:?} {size}");
+            assert_eq!(book.order_priority(3), None);
+            assert!(book.get_order(1).is_none());
+            assert_eq!(book.total_sz(), Sz(1 + size));
+        }
+    }
+}
+
+#[test]
+fn tif_before_price_cap_crossing_alo_returns_bbo() {
+    let mut book = Book::new_with_kind(BookKind::Perp);
+    let mut risk = UnboundedRiskOracle::default();
+    let mut sink = RecordingOverflowSink::default();
+    book.insert_order(req(1, 1, Side::Ask, 100, 2, Tif::Gtc), &mut risk, &mut sink)
+        .unwrap();
+
+    let mut bid = req(2, 2, Side::Bid, MAX_ORDER_CAP + 1, 1, Tif::Alo);
+    assert_eq!(
+        book.insert_order(bid.clone(), &mut risk, &mut sink),
+        Err(InsertError::BadAloPx { bbo: (None, Some(Px(100))) })
+    );
+    bid.tif = Tif::Ioc;
+    assert_eq!(
+        book.insert_order(bid, &mut risk, &mut sink),
+        Err(InsertError::ExceedsMaxCap)
+    );
+    assert_eq!(book.get_order(1).unwrap().sz, Sz(2));
+    assert_eq!(book.total_open_orders(), 1);
+}
+
+#[test]
+fn tif_before_price_cap_non_crossing_market_tags_cancel() {
+    let mut book = Book::new_with_kind(BookKind::Perp);
+    let mut risk = UnboundedRiskOracle::default();
+    let mut sink = RecordingOverflowSink::default();
+    book.insert_order(req(1, 1, Side::Bid, 100, 2, Tif::Gtc), &mut risk, &mut sink)
+        .unwrap();
+
+    for tif in [Tif::Ioc, Tif::FrontendMarket, Tif::LiquidationMarket] {
+        let ask = req(2, 2, Side::Ask, MAX_ORDER_CAP + 1, 1, tif);
+        assert_eq!(
+            book.insert_order(ask, &mut risk, &mut sink),
+            Err(InsertError::IocCancel),
+            "{tif:?}"
+        );
+    }
+    for tif in [Tif::Alo, Tif::Gtc] {
+        let ask = req(2, 2, Side::Ask, MAX_ORDER_CAP + 1, 1, tif);
+        assert_eq!(
+            book.insert_order(ask, &mut risk, &mut sink),
+            Err(InsertError::ExceedsMaxCap)
+        );
+    }
+    assert_eq!(book.total_open_orders(), 1);
+    let ask = req(2, 2, Side::Ask, MAX_ORDER_CAP, 1, Tif::Gtc);
+    book.insert_order(ask, &mut risk, &mut sink).unwrap();
+    assert_eq!(book.bbo(), (Some(Px(100)), Some(Px(MAX_ORDER_CAP))));
+}
+
+#[test]
+fn tif_before_price_cap_preserves_existing_admission_conflicts() {
+    // Compatibility controls for combinations outside the proven TIF paths.
+    let cloid = [9; 16];
+    for reason in [
+        InsertError::DuplicateOid(1),
+        InsertError::DuplicateCloid(cloid),
+        InsertError::OpenInterestCapExceeded,
+    ] {
+        let mut book = Book::new_with_kind(BookKind::Perp);
+        let mut risk = UnboundedRiskOracle::default();
+        let mut sink = RecordingOverflowSink::default();
+        let mut maker = req(1, 1, Side::Ask, 100, 1, Tif::Gtc);
+        maker.cloid = Some(cloid);
+        book.insert_order(maker, &mut risk, &mut sink).unwrap();
+        if reason == InsertError::OpenInterestCapExceeded {
+            book.set_open_interest_cap(Some(Sz(10)), Sz(10));
+        }
+        for tif in [Tif::Gtc, Tif::Alo, Tif::Ioc] {
+            for (side, px, expected) in [
+                (Side::Ask, MAX_ORDER_CAP, reason),
+                (Side::Ask, MAX_ORDER_CAP + 1, InsertError::ExceedsMaxCap),
+                (Side::Bid, MAX_ORDER_CAP + 1, InsertError::ExceedsMaxCap),
+            ] {
+                let mut order = req(2, 1, side, px, 1, tif);
+                if reason == InsertError::DuplicateOid(1) {
+                    order.oid = 1;
+                } else if reason == InsertError::DuplicateCloid(cloid) {
+                    order.cloid = Some(cloid);
+                }
+                assert_eq!(
+                    book.insert_order(order, &mut risk, &mut sink),
+                    Err(expected),
+                    "{reason:?} {tif:?} {side:?} {px}"
+                );
+                assert_eq!(book.total_open_orders(), 1);
+                assert_eq!(book.get_order(1).unwrap().sz, Sz(1));
+            }
+        }
+    }
+}

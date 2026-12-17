@@ -1,6 +1,6 @@
 # RE-007: node #115 question outcome settle 0x3c08e50 (relocation-qualified)
 
-- Component ID: `risk` (task RE-007, acceptance issue #3916)
+- Component ID: `exchange` (moved from risk, see Attribution correction) (task RE-007, acceptance issue #3916)
 - Target: Linux x86-64 `hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Window: complete `.eh_frame` FDE `0x3c08e50..0x3c090da` (650 B, no LSDA),
@@ -84,3 +84,12 @@ python3 research/work-items/RE-007-node115-risk-question-settle/register.py
 All dependencies resolve offline from vendored copies already in the
 repository (jemalloc from `src/node115-risk-spot-keyed-refresh/vendor`). `callers.py` needs
 `work/index/node-115-fde.tsv` from `make fde-index`. Nothing here runs the captured node.
+
+## Attribution correction (2026-12-17)
+
+This window was first registered under risk because of its placement next to the question/outcome book functions and
+the shared book maps. callers.py (offline.log) shows that 0x3c08e50 has no direct callers. One RELATIVE pointer (GOT
+slot 0x64e7de8) is used by 3 indirect calls in 0x2c5bac0, 0x55d4150 and 0x55d4420. The last two are registered
+exchange windows (node115-fp-exchange-settle-outcome-*), and all three reference the literal "invalid settlement
+price, details must be ...". Outcome settlement is exchange scope, so the window and crate now belong to the exchange
+component. Bytes, relocations and the window id are unchanged. The crate and packet directory keep their names.

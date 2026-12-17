@@ -34,14 +34,19 @@ class FirstPartyWave8Consolidation115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_registered_first_party_windows_and_zero_overlap(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        reg_rows = [w for w in bw['windows'] if w['id'].startswith('node115-fp-w8-')]
+        reg_rows = [w for w in byte_progress.load_registry(ROOT)['windows']
+                    if w['id'].startswith('node115-fp-w8-')]
         self.assertEqual(len(reg_rows), self.census['summary']['total_windows'])
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-fp-w8-')]
         self.assertEqual(
             (len(rows), sum(r['bytes'] for r in rows)),
             (self.census['summary']['total_windows'], self.census['summary']['total_bytes']),
+        )
+        # Linked replacements can change the source bytes while retaining the same target.
+        self.assertCountEqual(
+            [(r['component'], r['start'], r['end'], r['target_body_sha256']) for r in rows],
+            [(r['component'], r['start'], r['end'], r['target_body_sha256']) for r in self.census['records']],
         )
         self.assertTrue(all('dependency' not in r for r in rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))

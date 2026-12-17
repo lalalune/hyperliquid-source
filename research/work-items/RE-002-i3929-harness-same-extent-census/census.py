@@ -238,16 +238,22 @@ def reviewed_peers(registry, doc, bodies, data, text):
                 checked[ROOT / path, index] = row
     assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
 
-    # RE-009 also binds calls for two existing HSE closure drops. Require the
-    # exact registered owner and identical object bytes and relocation fields.
+    # RE-009 may bind calls for two existing HSE closure drops. Where its current
+    # compiled.json still lists them (looked up by start: RE-009 rewrites its
+    # record list), require the exact registered owner and identical object
+    # bytes and relocation fields.
     directory = "research/work-items/RE-009-node115-abci-maintenance-thread/"
     path = directory + "compiled.json"
     peer = json.loads(pinned(path))
     assert peer["target_sha256"] == TARGET_SHA256
     source = pinned(directory + "bodies.bin")
     expected = build_delta(doc["records"], sha(bodies), pins[f"{PACKET_REL}/census.json"])["windows"]
-    for index, hse_index, start in ((9, 1276, 0x2DEFF30), (10, 1280, 0x2DF41C0)):
-        row, original = peer["records"][index], doc["records"][hse_index]
+    by_start = {r["start"]: (i, r) for i, r in enumerate(peer["records"]) if r.get("role") == "closure_drop"}
+    for hse_index, start in ((1276, 0x2DEFF30), (1280, 0x2DF41C0)):
+        if start not in by_start:
+            continue
+        index, row = by_start[start]
+        original = doc["records"][hse_index]
         assert row["role"] == "closure_drop" and row["start"] == original["start"] == start
         assert row["end"] == original["end"] == start + 126
         assert owners.get(original["id"]) == expected[hse_index]
@@ -260,6 +266,21 @@ def reviewed_peers(registry, doc, bodies, data, text):
         assert row["relocations"] == original["relocations"]
         assert compare(body, target, row["relocations"]) == row["comparison"]
         assert row["comparison"]["relocation_qualified"]
+        checked[ROOT / path, index] = row
+
+    # #11234 retained both the rejected HSE candidate and the later object.
+    # Only the unplaced compiler hash can identify the active source.
+    path = "research/work-items/RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+    raw = pinned(path)
+    assert sha(raw) == "9797150c84285c18aa8f5f40d2baa7e9ac1c492bd1983fb9079e01fbb2494a4e"
+    for index, row in enumerate(json.loads(raw)["records"]):
+        original = doc["records"][row["census_index"]]
+        assert row["id"] == original["id"]
+        assert row["prior_sha256"] == original["source_body_sha256"]
+        owner = owners[row["id"]]
+        assert (owner["start"], owner["end"]) == (row["start"], row["end"])
+        assert owner["target_body_sha256"] == row["linked_sha256"] == original["target_body_sha256"]
+        assert owner["source"]["body_sha256"] == row["compiler_sha256"] != row["linked_sha256"]
         checked[ROOT / path, index] = row
     return checked
 
@@ -312,6 +333,23 @@ def load_occupied_intervals(checked=None):
                     continue
                 intervals.append((s, e))
     intervals.sort()
+    merged = []
+    for s, e in intervals:
+        if merged and s < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+        else:
+            merged.append((s, e))
+    return merged
+
+
+def load_registered_intervals(registry):
+    """Merged extents of registered node115 windows outside this packet (registry index and shards).
+
+    verify() checks overlap against registered windows only: other packets' JSON rows (target
+    disassembly listings, candidate tables) are not registrations and must not fail this packet.
+    """
+    intervals = sorted((w["start"], w["end"]) for w in registry["windows"]
+                       if w.get("target") == "node115" and not w.get("id", "").startswith(WINDOW_PREFIX))
     merged = []
     for s, e in intervals:
         if merged and s < merged[-1][1]:
@@ -535,8 +573,8 @@ def verify():
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     registry = load_registry(ROOT)
-    checked = reviewed_peers(registry, doc, bodies, data, text)
-    occupied = load_occupied_intervals(checked)
+    reviewed_peers(registry, doc, bodies, data, text)
+    occupied = load_registered_intervals(registry)
     registered, held = {}, {}
     for w in registry["windows"]:
         if w.get("target") == "node115":

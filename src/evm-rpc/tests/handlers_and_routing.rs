@@ -72,6 +72,7 @@ fn seeded_server() -> EvmRpcServer {
             tx_index: 0,
             status: 1,
             gas_used: 21_000,
+            blob_gas_price: None,
             cumulative_gas_used: 21_000,
             logs: vec![log],
         },
@@ -485,4 +486,134 @@ fn system_transaction_objects() {
         }
     }
     assert!(differences.is_empty(), "{differences:?}");
+}
+
+#[test]
+fn block_blob_gas_used() {
+    use evm_rpc::{parse_json, JsonVal};
+
+    let hash = format!("0x{}", "b1".repeat(32));
+    for (used, expected, excess, expected_excess) in [
+        (None, None, Some(42), Some("0x2a")),
+        (Some(0), Some("0x0"), Some(42), Some("0x2a")),
+        (Some(0xabc), Some("0xabc"), Some(42), Some("0x2a")),
+        (Some(u64::MAX), Some("0xffffffffffffffff"), Some(42), Some("0x2a")),
+        (None, None, None, None),
+        (Some(42), Some("0x2a"), None, None),
+        (None, None, Some(0), Some("0x0")),
+        (Some(0), Some("0x0"), Some(u64::MAX), Some("0xffffffffffffffff")),
+    ] {
+        for (method, selector) in [
+            ("eth_getBlockByNumber", "0x1"),
+            ("eth_getBlockByHash", &hash),
+        ] {
+            for full in [false, true] {
+                let mut srv = seeded_server();
+                let block = srv.backend.blocks_by_number.get_mut(&1).unwrap();
+                block.blob_gas_used = used;
+                block.excess_blob_gas = excess;
+                let body = format!(
+                    r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
+                );
+                let (status, reply) = srv.handle_http_body(body.as_bytes());
+                assert_eq!(status, 200);
+                let value = parse_json(&reply).unwrap();
+                let result = value.get_field("result").unwrap();
+                assert_eq!(result.get_field("number").unwrap().as_str(), Some("0x1"));
+                assert_eq!(
+                    result.get_field("blobGasUsed"),
+                    expected.map(|s| JsonVal::Str(s.into())).as_ref(),
+                    "{method} full={full} used={used:?}"
+                );
+                assert_eq!(
+                    result.get_field("excessBlobGas"),
+                    expected_excess.map(|s| JsonVal::Str(s.into())).as_ref(),
+                    "{method} full={full} used={used:?} excess={excess:?}"
+                );
+                if used.is_some() && excess.is_some() {
+                    let first = reply.find(r#""blobGasUsed":"#).unwrap();
+                    let second = reply.find(r#""excessBlobGas":"#).unwrap();
+                    assert!(first < second);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn receipt_blob_gas_price() {
+    use evm_rpc::{parse_json, JsonVal};
+
+    let hash = format!("0x{}", "c1".repeat(32));
+    for (price, expected) in [
+        (None, None),
+        (Some(0), Some("0x0")),
+        (Some(0xab), Some("0xab")),
+        (Some(1 << 64), Some("0x10000000000000000")),
+        (Some(u128::MAX), Some("0xffffffffffffffffffffffffffffffff")),
+    ] {
+        let mut srv = seeded_server();
+        srv.backend
+            .receipts
+            .get_mut(&[0xc1; 32])
+            .unwrap()
+            .blob_gas_price = price;
+        for (method, param) in [
+            ("eth_getTransactionReceipt", hash.as_str()),
+            ("eth_getBlockReceipts", "0x1"),
+        ] {
+            let body =
+                format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{param}"]}}"#);
+            let (status, reply) = srv.handle_http_body(body.as_bytes());
+            assert_eq!(status, 200);
+            let value = parse_json(&reply).unwrap();
+            let result = value.get_field("result").unwrap();
+            let receipt = if method == "eth_getBlockReceipts" {
+                &result.as_array().unwrap()[0]
+            } else {
+                result
+            };
+            assert_eq!(
+                receipt.get_field("transactionHash").unwrap().as_str(),
+                Some(hash.as_str())
+            );
+            assert_eq!(
+                receipt.get_field("blobGasPrice"),
+                expected.map(|s| JsonVal::Str(s.into())).as_ref(),
+                "{method} {price:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn receipt_blob_gas_price_follows_inner_receipt() {
+    let hash = format!("0x{}", "c1".repeat(32));
+    for (method, param) in [
+        ("eth_getTransactionReceipt", hash.as_str()),
+        ("eth_getBlockReceipts", "0x1"),
+    ] {
+        let query =
+            format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{param}"]}}"#);
+        let mut srv = seeded_server();
+        let (status, absent) = srv.handle_http_body(query.as_bytes());
+        assert_eq!(status, 200);
+        assert!(!absent.contains(r#""blobGasPrice""#));
+
+        srv.backend
+            .receipts
+            .get_mut(&[0xc1; 32])
+            .unwrap()
+            .blob_gas_price = Some((1 << 64) + 1);
+        let (status, present) = srv.handle_http_body(query.as_bytes());
+        assert_eq!(status, 200);
+        let field = r#","blobGasPrice":"0x10000000000000001""#;
+        let blob = present.find(field).unwrap();
+        // 0x299dcf7 writes the inner receipt before gasUsed and blobGasPrice.
+        for key in ["cumulativeGasUsed", "logs", "gasUsed"] {
+            let pos = present.find(&format!(r#""{key}":"#)).unwrap();
+            assert!(pos < blob, "{method}: {key} follows blobGasPrice");
+        }
+        assert_eq!(present.replacen(field, "", 1), absent);
+    }
 }

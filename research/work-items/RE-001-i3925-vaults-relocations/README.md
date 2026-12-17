@@ -44,6 +44,28 @@ Across all 129 registered `vaults` windows (`27,806` B, previously `0` raw-equal
    - 4 region-2 JSON `unknown_field` call sites remain masked because no held-out non-`vaults` witness in `research/byte-windows.json` exercises a region-2 JSON struct `unknown_field` helper.
    - The remaining 16 registered `vaults` windows (12 `Serialize`, 2 `Debug::fmt`, 2 `SubAccountTracker` lookups) and the unmatched core `vaults` business-logic FDEs (`l1/src/sub_account.rs`, `l1/src/vault/mod.rs`) remain open for subsequent #3925 batches. No captured binary was executed.
 
+## Registry drift fix (2026-12-17)
+
+`tests/test_vaults_i3925_relocations_115.py` and `rebuild.py --check` failed on main. The rebuild left six
+`rmp_serde` `unknown_variant` call slots unplaced (`nv_serde_err` 46, not 52): offset 215 of the visit_bytes
+windows `0x28674a0`, `0x44479e0` and `0x4d63450`, and offset 108 of the visit_str windows `0x28675e0`, `0x4447b20`
+and `0x4d63590`. In #115 each slot is an `e8` whose rel32 resolves to `0x17fbba0`, `0x2f7fef0` and `0x47d2d80`
+(regions 0, 1, 2). That is what the committed `placed.bin` holds, so the committed artifacts are right.
+
+Cause: later packets (`RE-007-alt-serde-visitor-links`, `RE-010-i3924-action-dispatch-peer-relocations`,
+`RE-012-i3927-node-runtime-peer-relocations`, ...) upgraded the census witness windows. Each upgrade replaced the
+window's evidence with the upgrading packet's own and kept the census record under `prior_candidate`. Phase 1
+selects witnesses by census evidence, so those windows dropped out, and with them every region's `unknown_variant`
+witness. Fixes in `rebuild.py`:
+
+- `load_census_witness` unwraps a witness window to its census record. Phase 1 reads that record's unlinked source
+  and relocation list and takes destinations from target `.text`, so the upgrade changed nothing it relies on;
+- the three `vaults` windows that `RE-001-i3925-vaults-mode-enum-json` registered after this placement join
+  `NEW_WINDOW_PACKET_RELS`, so the population is again 129.
+
+`rebuild.py --check` again reproduces `placed.bin`, `rejected.bin` and `comparison.json` byte for byte (Python 3.12.3,
+Capstone 5.0.7).
+
 ## Offline replay
 
 ```bash

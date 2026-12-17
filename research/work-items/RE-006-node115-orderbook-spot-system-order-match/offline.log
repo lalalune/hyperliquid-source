@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-006-node115-orderbook-spot-system-order-match/census.py --verify --rebuild
+PASS: 3/3 complete-FDE windows relocation-qualified, 4620 B (4192/4620 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 -m unittest tests.test_orderbook_spot_system_order_match_115 -v
+test_dropped_relocation_is_refused (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_dropped_relocation_is_refused) ... ok
+test_flipped_byte_is_refused (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_flipped_byte_is_refused) ... ok
+test_other_layout_body_is_refused (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_other_layout_body_is_refused) ... ok
+test_registered (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_registered) ... ok
+test_shifted_window_is_refused (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_shifted_window_is_refused) ... ok
+test_windows_verify (tests.test_orderbook_spot_system_order_match_115.SpotSystemOrderMatch.test_windows_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 14.680s
+
+OK

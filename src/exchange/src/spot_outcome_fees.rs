@@ -17,6 +17,9 @@ use node115_assets::{OverflowSink, Side, Wei};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SpotOutcomeFee {
     pub charge: Option<SpotCharge>,
+    /// Quote debited before any owner credit. A skipped debit is absent.
+    /// An ask retains its full charge even when the payment is capped.
+    pub quote_paid: Option<u64>,
     /// Base then quote, as in the main settlement.
     pub fee_deficits: [bool; 2],
 }
@@ -88,7 +91,9 @@ impl Exchange {
         // Temporary reservation followed by immediate debit restores hold.
         let available = Wei(cell.total).sat_sub(Wei(cell.hold), sink).0;
         let paid = requested.min(available);
+        // 0x3c0eb61 (bid) and 0x3c0eee6 (ask) subtract the capped amount.
         cell.total -= paid;
+        result.quote_paid = Some(paid);
         if side == Side::Bid {
             result.charge = Some(SpotCharge {
                 fees: Fees {

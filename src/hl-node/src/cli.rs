@@ -118,6 +118,7 @@ pub struct ParsedCommand {
 pub enum CliError {
     MissingSubcommand,
     UnknownSubcommand(String),
+    UnknownHelpTarget(String),
     UnknownOption(String),
     RepeatedOption(String),
     MissingOptionValue(String),
@@ -161,6 +162,12 @@ impl std::fmt::Display for CliError {
         match self {
             CliError::MissingSubcommand => write!(f, "missing subcommand (try --help)"),
             CliError::UnknownSubcommand(s) => write!(f, "unknown subcommand: {s}"),
+            // Positional help lookup uses its own kind-3 diagnostic (0x16371ac).
+            CliError::UnknownHelpTarget(target) => write!(
+                f,
+                "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
+                node_runtime::cli::PROGRAM_NAME
+            ),
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
             CliError::RepeatedOption(o) => write!(
                 f,
@@ -272,6 +279,7 @@ where
 
     let mut idx = 0;
     let mut chains = Vec::new();
+    let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
@@ -287,13 +295,22 @@ where
         // The recursive command parser owns a separate option table (0x1633e56).
         if subcommand.is_none() && tok == "--chain" {
             idx += 1;
-            let raw = items
-                .get(idx)
-                .ok_or_else(|| CliError::MissingOptionValue("chain".to_string()))?;
+            let Some(raw) = items.get(idx) else {
+                if repeated_pending_chain {
+                    break;
+                }
+                return Err(CliError::MissingOptionValue("chain".to_string()));
+            };
             // A separate display flag passes the pending-value classifier
             // (0x162ce1d..0x162ce55) before chain validation.
             if let Some(action) = display_action(raw, None) {
                 return Ok(action);
+            }
+            // The first occurrence is already counted (0x163a239).
+            // Dispatch the next option without inventing a value for it.
+            if raw == "--chain" || raw.starts_with("--chain=") {
+                repeated_pending_chain = true;
+                continue;
             }
             chains.push(raw.as_str());
             idx += 1;
@@ -313,10 +330,10 @@ where
                     [] => Ok(CliAction::Help),
                     [command] => Subcommand::parse(command)
                         .map(CliAction::CommandHelp)
-                        .ok_or_else(|| CliError::UnknownSubcommand(command.clone())),
+                        .ok_or_else(|| CliError::UnknownHelpTarget(command.clone())),
                     [first, extra, ..] => {
                         let unknown = if Subcommand::parse(first).is_some() { extra } else { first };
-                        Err(CliError::UnknownSubcommand(unknown.clone()))
+                        Err(CliError::UnknownHelpTarget(unknown.clone()))
                     }
                 };
             }
@@ -488,6 +505,11 @@ where
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
         ChainError::Repeated => CliError::RepeatedOption("chain".to_string()),
     })?;
+
+    // Value callbacks and child results precede the count test at 0x1651a06.
+    if repeated_pending_chain {
+        return Err(CliError::RepeatedOption("chain".into()));
+    }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);
     if let Some(config) = &aux_config {

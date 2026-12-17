@@ -103,14 +103,23 @@ def destinations(va, relocs):
 # AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's. Since the
 # 2026-12-17 audit follow-up (#3929) this applies to every component in --component mode (earlier only
 # action-wire and abci); a component twin with any relocation field resolving elsewhere is rejected.
+# FDEs whose owning component is named by another packet: rule (h) attribution goes to that owner, not to
+# the canonical component a twin would inherit. RE-008-node115-consensus-identity-batch-17 names these
+# drop_in_place::<Option<messages::L1Map<[u8; 32], ()>>> (consensus) and compared them without registering
+# because earlier component twins held the extents.
+LEFT_TO_OWNER = {0x2a9eec0: 'RE-008-node115-consensus-identity-batch-17', 0x2c8be50: 'RE-008-node115-consensus-identity-batch-17',
+                 0x2ddf590: 'RE-008-node115-consensus-identity-batch-17'}
 def STRICT(w):
     return COMP
 
+PREV_CANON = set(r['canonical'] for r in json.loads(RECORDS.read_text())['records']) if COMP and RECORDS.exists() else set()
 if "--reregister" not in sys.argv:
     def canonical(w):
         if DEP:
             return w['component'] != 'foundation' and w.get('dependency') and not w['id'].startswith('node115-fde-twin-')
         if COMP:
+            if w['id'] in PREV_CANON:  # keep canonicals of existing records even if later re-tagged as dependency
+                return True
             return (w.get('component') not in (None, 'foundation') and not w.get('dependency')
                     and 'twin' not in w['id'] and 'reused for an FDE twin' not in w.get('source_kind', ''))
         return w['component'] == 'foundation'
@@ -118,6 +127,7 @@ if "--reregister" not in sys.argv:
              and w['end'] - w['start'] >= 24]
     by_len = collections.defaultdict(list)
     for s, e in fdes:
+        if s in LEFT_TO_OWNER: continue
         if not overlaps(s, e) and not ((DEP or COMP) and s >= UPPER_HALF): by_len[e - s].append(s)
     groups = collections.defaultdict(list)
     for w in found:

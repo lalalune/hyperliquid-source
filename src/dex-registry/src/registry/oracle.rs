@@ -1,5 +1,9 @@
 //! Registration effects in the clearinghouse at 0x446bf60.
-use super::RegistrationAssetStep;
+use super::{
+    asset::AssetMetadata,
+    tables::{IndexedMetadata, MarginTables},
+    CreationInputs, Pdi, RegistrationAssetStep,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A 32-byte lane. Only the first 28 bytes are initialized by the target.
@@ -18,6 +22,27 @@ pub struct Clearinghouse<M> {
     pub tracked: Option<BTreeSet<u64>>,
     /// None represents the sentinel at +0x408.
     pub overrides: Option<BTreeMap<u64, u64>>,
+}
+
+impl Clearinghouse<IndexedMetadata<()>> {
+    /// Stage the asset state for a validated new HIP-3 pair at #115 0x446a6d6.
+    /// The equal vector counts supply the PDI. Only table membership is
+    /// projected here, so the seed at 0x3c41d08 has a unit payload.
+    pub fn for_creation(input: CreationInputs<'_>) -> Self {
+        Self {
+            metadata: IndexedMetadata {
+                assets: AssetMetadata {
+                    pdi: Pdi(input.perp_count),
+                    records: Vec::new(),
+                },
+                tables: MarginTables::Flat([(50, ())].into()),
+            },
+            oracle: Vec::new(),
+            tracked: Some(BTreeSet::new()),
+            // 0x446a550 selects the absent sentinel at +0x408 when bit 0 is clear.
+            overrides: (input.flag_4d & 1 != 0).then(BTreeMap::new),
+        }
+    }
 }
 
 /// Checked representation of the native assertion at 0x446c1dc.

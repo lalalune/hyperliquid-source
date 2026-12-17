@@ -591,6 +591,19 @@ def parse_target_elf_metadata(img: bytes) -> dict:
     }
 
 
+DISPLACED_WITNESS_RECORDS = "research/work-items/RE-001-node115-upper-l1map-drop-variants/windows.json"
+
+
+def _target_body(root: Path, start: int, end: int) -> bytes:
+    img = (Path(root) / TARGET_REL).read_bytes()
+    phoff = struct.unpack_from("<Q", img, 0x20)[0]
+    for i in range(struct.unpack_from("<H", img, 0x38)[0]):
+        kind, _, off, vaddr, _, filesz, _, _ = struct.unpack_from("<IIQQQQQQ", img, phoff + 56 * i)
+        if kind == 1 and vaddr <= start and end <= vaddr + filesz:
+            return img[off + start - vaddr:off + end - vaddr]
+    raise RuntimeError(f"VA {start:#x} not in a PT_LOAD segment")
+
+
 def resolve_zero_peeking_destinations(root: Path, elf_meta: dict) -> dict[str, int]:
     """Phase 1: freeze EVERY placed destination VA strictly from ELF + held-out non-node-runtime windows."""
     reg = byte_progress.load_registry(root)
@@ -614,6 +627,10 @@ def resolve_zero_peeking_destinations(root: Path, elf_meta: dict) -> dict[str, i
 
     rule_h = Path(root) / "research/work-items/RE-001-node115-foundation-fde-twins/rule-h-component-before.json"
     retired = dict((r["id"], r) for r in json.loads(rule_h.read_text(encoding="utf-8"))["retired"])
+    displaced_doc = json.loads((Path(root) / DISPLACED_WITNESS_RECORDS).read_text(encoding="utf-8"))
+    if displaced_doc["target_sha256"] != TARGET_SHA256 or not displaced_doc["work_item"].startswith("RE-001"):
+        raise RuntimeError("Displaced witness records are not RE-001 records for #115")
+    displaced = dict((r["id"], r) for r in displaced_doc["records"])
     for key, wid in HELDOUT_DIRECT_WITNESSES.items():
         if wid not in by_id and wid in retired and retired[wid]["canonical"] in by_id:
             # RE-001 retired this FDE twin under AGENTS rule (h); the FDE start is unchanged, and the
@@ -622,6 +639,15 @@ def resolve_zero_peeking_destinations(root: Path, elf_meta: dict) -> dict[str, i
             if canon.get("component") == "node-runtime":
                 raise RuntimeError(f"Held-out direct witness {wid} must not belong to node-runtime")
             dests[key] = int(retired[wid]["start"], 16)
+            continue
+        if wid not in by_id and wid in displaced:
+            # 9a64b87d36 rewrote the foundation shard with a later packet that reuses this id prefix,
+            # dropping the RE-001 windows of 079dcb5ea9. The RE-001 record (foundation, not node-runtime)
+            # still pins the body; accept it only when that pin equals the #115 bytes at the FDE extent.
+            rec = displaced[wid]
+            if sha256_bytes(_target_body(root, rec["start"], rec["end"])) != rec["target_body_sha256"]:
+                raise RuntimeError(f"Displaced direct witness {wid} body does not match #115")
+            dests[key] = rec["start"]
             continue
         if wid not in by_id:
             raise RuntimeError(f"Missing held-out direct witness: {wid}")

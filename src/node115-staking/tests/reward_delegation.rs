@@ -124,3 +124,67 @@ fn refused_amounts_saturate_by_user_and_flag_without_changing_stake() {
     );
     assert_eq!(live, before);
 }
+
+#[test]
+fn one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row() {
+    const FRESH: Address = [3; 20];
+    let mut live = DelegationState {
+        native_token_exists: true,
+        current_epoch: Some(1),
+        ..Default::default()
+    };
+    for validator in [OTHER, FRESH] {
+        live.active_stakes.insert(
+            validator,
+            ActiveValidatorStake {
+                current_stake: 0,
+                epoch_min_stake: 0,
+            },
+        );
+        live.validators.insert(
+            validator,
+            ValidatorDelegationInfo {
+                profile_disabled: false,
+                delegations_disabled: false,
+                registered_at: NOW,
+            },
+        );
+    }
+    live.user_balances.insert(OWNER, 15);
+    let start = JailingTime::new(719164, 100, 8);
+    let paid = JailingTime::new(719164, 220, 7);
+    let deadline = JailingTime::new(719164, 220, 8);
+    live.handle_token_delegate(CHAIN, start, OWNER, OTHER, 10, 0)
+        .unwrap();
+
+    // Same aggregate key. The existing and vacant paths at 0x42220c4
+    // and 0x42220ef take their timestamps from different places.
+    let totals = live.delegate_rewards(
+        CHAIN,
+        paid,
+        [reward(OTHER, 2, false), reward(FRESH, 3, false)],
+        None,
+    );
+    assert_eq!(totals, [((OWNER, false), 5)].into());
+    assert_eq!(live.user_balances[&OWNER], 0);
+    assert_eq!(live.user_delegations[&OWNER][&FRESH].locked_until, paid);
+    assert_eq!(live.user_delegations[&OWNER][&OTHER].amount, 12);
+
+    // Even just the reward portion shares the principal's remaining nanosecond.
+    let before = live.clone();
+    assert_eq!(
+        live.handle_token_delegate(CHAIN, paid, OWNER, OTHER, 2, 1),
+        Err(DelegationError::LockupActive {
+            locked_until: deadline
+        })
+    );
+    assert_eq!(live, before);
+    live.handle_token_delegate(CHAIN, paid, OWNER, FRESH, 3, 1)
+        .unwrap();
+    assert_eq!(live.user_balances[&OWNER], 3);
+    assert_eq!(live.user_delegations[&OWNER][&OTHER].locked_until, deadline);
+    live.handle_token_delegate(CHAIN, deadline, OWNER, OTHER, 12, 1)
+        .unwrap();
+    assert_eq!(live.user_balances[&OWNER], 15);
+    assert!(!live.user_delegations.contains_key(&OWNER));
+}

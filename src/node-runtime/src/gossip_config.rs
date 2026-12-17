@@ -185,7 +185,24 @@ impl GossipConfigReloader {
         let seconds = u32::try_from(elapsed.as_secs()).map_err(|err| invalid(&err))?;
         let stamp = file_mtime_stamp(i64::from(seconds), 0)
             .expect("all u32 Unix seconds have a representable date");
-        let file = GossipConfigFile::read_resolved(&path)?;
+        Self::from_stamped_override(path, chain, stamp).map(Some)
+    }
+
+    #[cfg(unix)]
+    fn from_stamped_override(
+        path: PathBuf,
+        chain: Chain,
+        stamp: [u32; 3],
+    ) -> Result<Self, NodeError> {
+        // The decoder's failed probe (0x50dbce5) formats 0x446b15
+        // and returns tag 2. Startup wraps it like other decode failures.
+        let file = GossipConfigFile::read_resolved(&path).map_err(|error| match error {
+            NodeError::MissingConfigFln(fln) => NodeError::InvalidConfigFln {
+                err: format!("missing file: {fln}"),
+                fln,
+            },
+            other => other,
+        })?;
         if file.chain != chain {
             return Err(NodeError::Config(format!(
                 "{} specifies chain {}, expected {}",
@@ -200,7 +217,7 @@ impl GossipConfigReloader {
             last_check: None,
             last_error: None,
         });
-        Ok(Some(tracker))
+        Ok(tracker)
     }
 
     /// The error at +0x78 is replaced on a failed parse and cleared on
@@ -250,8 +267,8 @@ impl GossipConfigReloader {
         }
     }
 
-    /// Apply `candidate` only if `metadata_gate_opens(stamp, cached_stamp)` is true
-    /// and `candidate.validate()` succeeds. Returns `Ok(true)` if reloaded.
+    /// Apply a decoded snapshot only for a strictly newer stamp. The root
+    /// assertion belongs to initial construction, not replacement (0x57d311e).
     pub fn try_reload(
         &mut self,
         stamp: [u32; 3],
@@ -272,6 +289,15 @@ impl GossipConfigReloader {
             .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
         let stamp = metadata_stamp(path, &metadata)?;
         self.try_reload_with(stamp, || load(path))
+            .inspect_err(|error| {
+                // Only a failed decode of the watched file writes +0x78
+                // (0x57d3104). Stat errors and stale stamps bypass that store.
+                if let Some(file) = &mut self.file
+                    && file.path == path
+                {
+                    file.last_error = Some(error.clone());
+                }
+            })
     }
 
     /// Reload the native gossip configuration file, including its extension-selected decoder.
@@ -279,7 +305,7 @@ impl GossipConfigReloader {
     pub fn try_reload_file(&mut self, path: &Path) -> Result<bool, NodeError> {
         let path = file::resolve_path(path);
         self.try_reload_from_path(&path, |resolved| {
-            GossipConfigFile::read_resolved(resolved)?.into_runtime()
+            GossipConfigFile::read_resolved(resolved).map(GossipConfigFile::into_snapshot)
         })
     }
 
@@ -291,9 +317,7 @@ impl GossipConfigReloader {
         if !metadata_gate_opens(stamp, self.cached_stamp) {
             return Ok(false);
         }
-        let candidate = load()?;
-        candidate.validate()?;
-        self.current = candidate;
+        self.current = load()?;
         self.cached_stamp = stamp;
         #[cfg(unix)]
         if let Some(file) = &mut self.file {
@@ -305,7 +329,39 @@ impl GossipConfigReloader {
 
 #[cfg(all(test, unix))]
 mod tests {
-    use super::file_mtime_stamp;
+    use super::*;
+
+    #[test]
+    fn missing_after_stamp_is_an_invalid_selected_override() {
+        let dir = std::env::temp_dir().join(format!("gossip-stamped-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+        fs::write(&path, b"{").unwrap();
+        let stamp = metadata_stamp(&path, &fs::metadata(&path).unwrap()).unwrap();
+        fs::remove_file(&path).unwrap();
+
+        // Stop between timestamp and decode without racing another thread.
+        let decode = || {
+            GossipConfigReloader::from_stamped_override(path.clone(), Chain::Testnet, stamp)
+                .unwrap_err()
+        };
+        let removed = decode();
+        fs::create_dir(&path).unwrap();
+        let replaced = decode();
+        let initial = GossipConfigReloader::from_startup_override(&dir, Chain::Testnet).unwrap();
+        fs::remove_dir_all(dir).unwrap();
+
+        assert!(initial.is_none());
+        for error in [removed, replaced] {
+            assert_eq!(
+                error,
+                NodeError::InvalidConfigFln {
+                    fln: path.display().to_string(),
+                    err: format!("missing file: {}", path.display()),
+                }
+            );
+        }
+    }
 
     #[test]
     fn file_stamp_matches_node115_projection_boundaries() {

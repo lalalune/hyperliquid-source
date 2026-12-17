@@ -1,0 +1,18 @@
++ cargo +stable -V
+cargo 1.97.1 (c980f4866 2026-06-30)
++ rustc +stable -V
+rustc 1.97.1 (8bab26f4f 2026-07-14)
++ cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --target-dir work/3906/target --test command_help -- --test-threads=1
+     Running tests/command_help.rs (work/3906/target/debug/deps/command_help-dec3b7d8c66e55aa)
+
+running 5 tests
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test missing_subcommand_reports_root_help_as_a_failure ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test unknown_help_target_names_the_first_unmatched_command_and_shows_help_usage ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
++ echo exit=0
+exit=0

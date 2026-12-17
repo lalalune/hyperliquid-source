@@ -411,7 +411,8 @@ pub struct BeginBlockGuard {
 impl BeginBlockGuard {
     /// The incoming clock is used even if it did not replace the context clock.
     /// A zero divisor cannot complete either DIV at 0x54839e1 or 0x5483b17.
-    pub(crate) fn advance(&mut self, incoming: ClockWords) -> Option<()> {
+    /// Return whether the new bucket triggers the helper at 0x5483a78.
+    pub(crate) fn advance(&mut self, incoming: ClockWords) -> Option<bool> {
         // 0x5483924..0x54839c8. Count Gregorian days through the preceding
         // year, then add the one-based ordinal. The low four flags are ignored.
         let years = i64::from((incoming.date_word as i32) >> 13) - 1;
@@ -424,10 +425,11 @@ impl BeginBlockGuard {
         let millis = (seconds * 1_000 + i64::from(incoming.nanos / 1_000_000)).max(0);
         let bucket = (millis as u64).checked_div(self.bucket_millis)?;
         // Both unsigned comparisons converge on the store at 0x54839f0.
-        if bucket > self.last_bucket {
+        let advanced = bucket > self.last_bucket;
+        if advanced {
             self.last_bucket = bucket;
         }
-        Some(())
+        Some(advanced)
     }
 }
 

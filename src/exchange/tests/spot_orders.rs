@@ -3083,13 +3083,11 @@ fn spot_credit_advances_the_cap_and_pays_the_resting_builder_before_the_next_ord
     assert!(builders.is_empty());
 }
 
-#[test]
-fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
+fn outcome_fill() -> (Exchange, AccountState, exchange::spot_fill::SpotFill) {
     use exchange::{
         action_dispatch::outcome::{Outcome, Owner},
-        placement::{Placement, PlacementFill},
+        placement::PlacementFill,
         spot_fill::{SpotFill, SpotFillParticipant},
-        spot_fill_events::{SpotExecutionEvent::Participant, SpotPlacement},
     };
     let (mut ex, ctx, mut accounts) = state();
     let users = [[1; 20], [2; 20]];
@@ -3143,6 +3141,79 @@ fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
         }),
         settlement: None,
     };
+    (ex, accounts, fill)
+}
+
+#[test]
+fn spot_outcome_payment_distinguishes_skipped_capped_and_full_debits() {
+    for (side, available, expected, debit) in [
+        (Side::Ask, 0, 0, 8_500),
+        (Side::Ask, 1, 1, 8_500),
+        (Side::Ask, 8_500, 8_500, 8_500),
+        (Side::Bid, 0, 0, 0),
+        (Side::Bid, 1, 1, 1),
+        (Side::Bid, 1_001, 1_000, 1_000),
+    ] {
+        let (ex, mut accounts, fill) = outcome_fill();
+        let user = fill.sides[side.as_u8() as usize].user;
+        let hold = 80_000 - available;
+        let balances = accounts.rewards.spot.user_states.get_mut(&user).unwrap();
+        balances.get_mut(&0).unwrap().hold = hold;
+        let row = ex
+            .charge_spot_outcome(&mut accounts, &fill, side, 1, &mut NoopOverflowSink)
+            .unwrap();
+        assert_eq!(row.quote_paid, Some(expected));
+        assert_eq!(row.charge.unwrap().fees.debit, debit);
+        let cell = &accounts.rewards.spot.user_states[&user][&0];
+        assert_eq!((cell.total, cell.hold), (80_000 - expected, hold));
+    }
+
+    for (side, price, has_builder, expected) in [
+        (Side::Bid, 50_000, false, None),
+        (Side::Ask, 0, true, None),
+        (Side::Bid, 0, true, Some(1)),
+    ] {
+        let (ex, mut accounts, mut fill) = outcome_fill();
+        if !has_builder {
+            fill.sides[0].builder = None;
+        }
+        fill.price = price;
+        let row = ex
+            .charge_spot_outcome(&mut accounts, &fill, side, 1, &mut NoopOverflowSink)
+            .unwrap();
+        assert_eq!(row.quote_paid, expected);
+    }
+}
+
+#[test]
+fn spot_outcome_payment_precedes_credit_to_the_same_owner() {
+    let (ex, mut accounts, mut fill) = outcome_fill();
+    let owner = [3; 20];
+    let ask = &mut fill.sides[1];
+    let balances = accounts.rewards.spot.user_states.remove(&ask.user).unwrap();
+    accounts.rewards.spot.user_states.insert(owner, balances);
+    ask.user = owner;
+
+    let row = ex
+        .charge_spot_outcome(&mut accounts, &fill, Side::Ask, 1, &mut NoopOverflowSink)
+        .unwrap();
+    assert_eq!(row.quote_paid, Some(1));
+    let cell = &accounts.rewards.spot.user_states[&owner][&0];
+    assert_eq!((cell.total, cell.hold), (80_000, 79_999));
+}
+
+#[test]
+fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
+    use exchange::{
+        placement::Placement,
+        spot_fill_events::{SpotExecutionEvent::Participant, SpotPlacement},
+    };
+    let (mut ex, mut accounts, fill) = outcome_fill();
+    let users = fill.sides.each_ref().map(|p| p.user);
+    let owner = [3; 20];
+    let builder = [8; 20];
+    let price = fill.price;
+    let day = fill.time.words()[0];
     let mut placement = SpotPlacement {
         reply: Ok(Placement {
             oid: 11,
@@ -3174,7 +3245,7 @@ fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
     assert_eq!(accounts.rewards.spot.user_states[&owner][&0].total, 1);
     assert_eq!(accounts.rewards.spot.token_fees_collected[&0], 7_499);
     assert_eq!(ex.fee_ledger.secondary_credits[&(builder, 0)], 1_001);
-    assert_eq!(ex.spot_orders.volumes.totals[&ctx.now.words()[0]].raw, 10);
+    assert_eq!(ex.spot_orders.volumes.totals[&day].raw, 10);
     assert_eq!(
         accounts.rewards.spot.user_states[&users[0]][&1].entry_ntl,
         10_000_000

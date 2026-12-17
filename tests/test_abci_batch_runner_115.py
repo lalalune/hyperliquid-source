@@ -16,6 +16,8 @@ PREFIX = "node115-fp-abci-batch-runner-"
 RUNNERS = {0x5486610: 263, 0x54864A0: 366}
 NOT_EQUAL = {"0x564b5f0", "0x564bab0", "0x5820a90", "0x5865d80", "0x5867480", "0x58679a0", "0x5868030",
              "0x5951270", "0x59557a0", "0x5b1b250", "0x5b232a0"}
+# They share a source body with a registered window but reach other callees.
+RETIRED = {0x59618E0, 0x5B324B0}
 
 
 def sha(data):
@@ -87,8 +89,10 @@ class AbciBatchRunner115(unittest.TestCase):
 
     def test_windows_are_disjoint_and_dependency_tagged(self):
         mine = {w["start"]: w for w in self.windows if w["id"].startswith(PREFIX)}
-        self.assertEqual(set(mine), {r["start"] for r in self.data["records"]})
+        self.assertEqual(set(mine), {r["start"] for r in self.data["records"]} - RETIRED)
         for r in self.data["records"]:
+            if r["start"] in RETIRED:
+                continue
             over = [o for o in self.windows if o["target"] == "node115" and o["start"] < r["end"] and o["end"] > r["start"]]
             self.assertEqual([(o["start"], o["end"]) for o in over], [(r["start"], r["end"])])
             w = mine[r["start"]]

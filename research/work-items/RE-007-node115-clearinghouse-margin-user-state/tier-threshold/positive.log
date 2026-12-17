@@ -1,0 +1,17 @@
+4e0eb1dffa9a20b669c2ef374eb1bb969f7602d1
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.00s
+running 1 test
+test cross_requirements_at_registered_tier_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-risk-margin-table: 2/2 complete FDEs relocation-qualified (2 raw-equal), 454 target bytes, 454 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 4 negative controls rejected
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B; target calls btree Iter::next at ['0x3beb615'], build inlines it; no byte comparison
+PASS: 40 of 40 corruption controls rejected
