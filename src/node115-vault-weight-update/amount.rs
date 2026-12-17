@@ -269,3 +269,53 @@ fn held_fallback_is_empty() {
     assert_eq!(fallback.balances.held(), 0);
     assert!(matches!(fallback._header, AmountStore::Ring(r) if r.is_empty()));
 }
+
+/// Leading store in the first address fallback. The base loop consumes
+/// 64-byte payloads, with an eight-byte key in each ring entry.
+pub struct BaseRows {
+    pub rows: AmountStore<8>,
+    _field_20: u64,
+}
+
+/// First address fallback at 0x64fda80. Only the leading row store and
+/// signed start are interpreted. The other fields model initial layout.
+pub struct BaseFallback {
+    pub start: i64,
+    pub entries: BaseRows,
+    _header: AmountStore<0>,
+    _field_68: [u32; 3],
+    _field_50: u64,
+    _field_58: u64,
+    _field_60: u64,
+}
+
+impl Default for BaseFallback {
+    #[inline(never)]
+    fn default() -> Self {
+        Self {
+            start: 0,
+            entries: BaseRows {
+                rows: AmountStore::Ring(VecDeque::new()),
+                _field_20: 0,
+            },
+            _header: AmountStore::Ring(VecDeque::new()),
+            _field_68: [0xf6401a, 0, 0],
+            _field_50: 0,
+            _field_58: 0,
+            _field_60: 0,
+        }
+    }
+}
+
+#[test]
+fn base_fallback_starts_at_zero_without_rows() {
+    use std::mem::{offset_of, size_of};
+    assert_eq!(size_of::<BaseFallback>(), 120);
+    assert_eq!(offset_of!(BaseFallback, entries.rows), 0);
+    assert_eq!(offset_of!(BaseFallback, _header), 40);
+    assert_eq!(offset_of!(BaseFallback, start), 72);
+    assert_eq!(offset_of!(BaseFallback, _field_68), 104);
+    let cell = BaseFallback::default();
+    assert_eq!(cell.start, 0);
+    assert!(matches!(cell.entries.rows, AmountStore::Ring(r) if r.is_empty()));
+}
