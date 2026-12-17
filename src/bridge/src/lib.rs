@@ -7,6 +7,7 @@
 
 pub mod contracts;
 pub mod eth_event;
+pub mod raw_signature_tracker;
 pub mod request;
 pub mod state;
 
