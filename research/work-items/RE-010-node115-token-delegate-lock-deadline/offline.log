@@ -29,3 +29,36 @@ action-dispatch: 29 test binaries, 263 passed, 0 failed
 
 rustc 1.95.0 (59807616e 2026-04-14)
 Python 3.12.3
+
+# review correction (round 1), base e6498bc2a: python3 -B research/work-items/RE-010-node115-token-delegate-lock-deadline/verify.py
+control major_unsigned       0x2c68e4f -> 0x92: 1 rows changed
+control seconds_signed       0x2c68e5c -> 0x9c: 1 rows changed
+control nanos_inclusive      0x2c68e69 -> 0x86: 1 rows changed
+control exempt_inverted      0x2c68db9 -> 0x75: 10 rows changed
+control delegate_mode_1      0x2c68c4f -> 0x01: 3 rows changed
+control zero_amount_allowed  0x2c68bf2 -> 0x75: 18 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+owner 0x2c68bb0..0x2c68e80 160 instructions; deadline slot shared with 0x3c3ce4d, 0x3c3eb71, 0x3c3ebe4
+scenarios 20, controls detected 6/6
+vectors.tsv matches
+
+# mutants.py on the previous table (tests/token_delegate_deadline.rs and vectors.tsv from e6498bc2a)
+baseline rc=0
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+MC exemption disabled rc=0 SURVIVED
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+# mutants.py on the new table
+baseline rc=0
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+MC exemption disabled rc=101 killed
+  test every_interpreted_row_selects_the_same_mode_and_floor ... FAILED
+    left: 418
+   right: 325
+  test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+  error: test failed, to rerun pass `--test token_delegate_deadline`
+
+# cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+node115-staking: 24 test binaries, 99 passed, 0 failed
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3

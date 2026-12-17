@@ -89,3 +89,52 @@ make: *** [Makefile:32: catalogue-check] Error 1
 make catalogue-check exit=2
 
 == not run: src/node115-db/rocksdb-checkpoint tests and the RE-009 owned/exact restore probes (rocksdb =0.21.0 absent from the offline registry)
+
+== review fixes (2026-12-17 UTC, finding 1) at 1a47578ca + working tree
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+13 exact FDE extents, 137 instruction and 15 data facts, 932 one-bit mutations rejected, 24 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+records.json matches
+exit=0
+$ cargo +1.95.0 test --offline --locked --test file_publication --test restore --test restore_publication (src/node115-db)
+test generated_names_follow_the_native_display_shape ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=0
+-- whole crate (debug): 41 result lines, 125 passed, 0 failed
+-- whole crate (release): 41 result lines, 125 passed, 0 failed
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/mutations.py
+M0 exit=0 passed=23 failed=[]
+M3 exit=101 passed=22 failed=['staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=22 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=22 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=22 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=22 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+mutations killed: 5/5
+exit=0
+publish.rs unchanged after the mutation run

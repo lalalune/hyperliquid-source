@@ -368,7 +368,7 @@ def build_delta(doc: dict, records_sha: str, bodies_sha: str) -> dict:
 
 
 def check_no_registry_overlap(doc: dict) -> None:
-    bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
+    bw = bp.load_registry(REPO_ROOT)
     own_ids = {r["id"] for r in doc["records"]}
     for w in bw.get("windows", []):
         if w["id"] in own_ids:
@@ -452,9 +452,15 @@ def run_negative_controls(
 
 
 def verify_staged_registry(delta: dict) -> dict:
-    bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
+    bw = bp.load_registry(REPO_ROOT)
     bw_copy = copy.deepcopy(bw)
     bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
+    delta_spans = {(int(w["start"]), int(w["end"])) for w in delta["windows"]}
+    delta_ids = {w["id"] for w in delta["windows"]}
+    bw_copy["windows"] = [
+        w for w in bw_copy["windows"]
+        if not (w["id"] not in delta_ids and (int(w["start"]), int(w["end"])) in delta_spans)
+    ]
     existing_ids = {w["id"]: i for i, w in enumerate(bw_copy["windows"])}
     for w in delta["windows"]:
         if w["id"] in existing_ids:

@@ -75,6 +75,38 @@ CASES = [
      (299_999_999, 200_000_000), 0, None, [], "selected"),
 ]
 
+# Review vectors: the VIP and MM scans run from the last row, and the stake scan keeps a row
+# whose threshold equals the level. A forward first-match scan or an inclusive stop differs.
+VIP_TWO = ((0.0004, 0.00012, 0.0006, 0.0003, 0, 0.9), (0.0003, 0.00006, 0.0005, 0.0002, 5_000_000_000_000, 0.5))
+MM_TWO = ((0.001, -1e-6), (0.005, -1e-5))
+STAKE_THREE = ((10.0, 0.05), (100.0, 0.1), (1000.0, 0.2))
+STAKE_NAN = ((10.0, 0.05), (math.nan, 0.07), (100.0, 0.1), (1000.0, 0.2))
+
+
+def discounted(discount):
+    return tuple(rate * (1.0 - discount) if 0.0 < rate else rate for rate in BASE)
+
+
+SCAN_CASES = [
+    ("two VIP rows: the total reaches the last cutoff", (), VIP_TWO, (), (), (300_000_000, 200_000_000), 0, None,
+     [((0.0003, 0.00006, 0.0005, 0.0002), 0.0, 0.5)], "selected"),
+    ("two VIP rows: one below the last cutoff takes the first", (), VIP_TWO, (), (), (300_000_000, 199_999_999), 0,
+     None, [((0.0004, 0.00012, 0.0006, 0.0003), 0.0, 0.9)], "selected"),
+    ("two MM rows: lane 0 reaches the last threshold", (), (), MM_TWO, (), (6_000_000, 0), 1_000_000_000, None,
+     [((0.00045, -1e-5, 0.0007, -1e-5), 0.0, 1.0)], "selected"),
+    ("two MM rows: lane 0 between the thresholds", (), (), MM_TWO, (), (2_000_000, 0), 1_000_000_000, None,
+     [((0.00045, -1e-6, 0.0007, -1e-6), 0.0, 1.0)], "selected"),
+    ("two MM rows: lane 0 below both keeps the default", (), (), MM_TWO, (), (999_999, 0), 1_000_000_000, None,
+     [], "selected"),
+    ("stake level equal to a threshold keeps that row", (), (), (), STAKE_THREE, (0, 0), 0, (100, 10_000),
+     [(discounted(0.1), 100.0, 1.0)], "staked"),
+    ("stake NaN row never stops, level 100", (), (), (), STAKE_NAN, (0, 0), 0, (100, 10_000),
+     [(discounted(0.1), 100.0, 1.0)], "staked"),
+    ("stake NaN row never stops, level equal to the first threshold", (), (), (), STAKE_NAN, (0, 0), 0, (10, 10_000),
+     [(discounted(0.07), 10.0, 1.0)], "staked"),
+]
+CASES += SCAN_CASES
+
 # Byte patterns decoded locally (opcode prefix, register-register form, operation).
 LOCAL_FORMS = {b"\xf2\x0f\xc2": "cmpsd", b"\x0f\xc6": "shufps", b"\x0f\x50": "movmskps", b"\x66\x0f\x5d": "minpd"}
 CMP_PREDICATES = (0, 1, 3, 4)
@@ -313,10 +345,10 @@ def check_case(case, result):
     label, trace_rule = case[0], case[9]
     require(isinstance(result, dict), "%s: %s" % (label, result))
     require(result["records"] == expected(case), "%s: records %r" % (label, result["records"]))
-    if trace_rule == "selected":
+    if trace_rule in ("selected", "staked"):
         prefix = ("hash",) * (len(case[1]) > 1) + (("state", USER), "subs", "volume", "window")
-        require(result["trace"][:len(prefix)] == prefix and result["trace"][-1] == "subs",
-                "%s: trace %r" % (label, result["trace"]))
+        middle = ("staked", "staked vector") if trace_rule == "staked" else ()
+        require(result["trace"] == prefix + middle + ("subs",), "%s: trace %r" % (label, result["trace"]))
     else:
         require(result["trace"] == trace_rule and result["vector"] == (0, 8, 0), "%s: early return %r" % (label, result))
 
@@ -331,6 +363,10 @@ CONTROLS = [
     (0x54C2B5E, 0xB0, 0xB8, "length read from the control pointer"),
     (0x3ED269D, 0x01, 0x02, "lookup reports a hit as two"),
     (0x3ED2643, 0x08, 0x10, "lookup compares the key eight bytes late"),
+    (0x54C327F, 0x72, 0x73, "VIP scan stops on the first row below the total"),
+    (0x54C3498, 0x73, 0x72, "MM scan stops on the first row above lane 0"),
+    (0x54C3CB0, 0x77, 0x73, "stake first-row test inclusive"),
+    (0x54C3CD8, 0x76, 0x72, "stake scan stops on an equal threshold"),
 ]
 
 

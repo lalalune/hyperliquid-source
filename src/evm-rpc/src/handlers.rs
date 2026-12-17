@@ -23,6 +23,10 @@ use node115_raw_response_translation::{encode_selected, select::SelectionError, 
 
 use crate::block_id::{parse_block_id_text, BlockIdText};
 use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles};
+use crate::fee_history_block::{
+    block_fee_entry, block_reward_percentiles, next_block_fees, BaseFeeParams, HeaderFeeFields,
+    RewardTxFields,
+};
 use crate::fee_history_result::FeeHistoryResult;
 use crate::forwarder::{
     decode_raw_tx_hex, finish_forward_body, forward_url_for_selector, ForwardError, ForwardErrorKind,
@@ -185,8 +189,25 @@ pub struct RpcBlock {
     pub gas_limit: u64,
     pub gas_used: u64,
     pub base_fee_per_gas: u64,
+    /// Header blob fields read by the #115 fee-history body (`+0x10`, `+0x20` of a row).
+    pub blob_gas_used: Option<u64>,
+    pub excess_blob_gas: Option<u64>,
     pub tx_hashes: Vec<[u8; 32]>,
-    pub system_tx_hashes: Vec<[u8; 32]>,
+    /// Decoded rows in archive order, separate from ordinary transaction lookup.
+    pub system_transactions: Vec<RpcTransaction>,
+}
+
+impl RpcBlock {
+    /// Header fields of the fee-history body and tail; stored blocks always carry a base fee.
+    pub fn fee_fields(&self) -> HeaderFeeFields {
+        HeaderFeeFields {
+            base_fee_per_gas: Some(self.base_fee_per_gas),
+            gas_used: self.gas_used,
+            gas_limit: self.gas_limit,
+            blob_gas_used: self.blob_gas_used,
+            excess_blob_gas: self.excess_blob_gas,
+        }
+    }
 }
 
 /// Stored transaction record.
@@ -255,6 +276,9 @@ pub struct InMemoryEvmRpcBackend {
     pub forwarded_raw_txs: Vec<Vec<u8>>,
     pub call_result_override: Option<Result<Vec<u8>, String>>,
     pub estimate_gas_override: Option<Result<u64, String>>,
+    /// Base-fee parameters for the fee-history next-block base fee. The #115 chain-spec
+    /// lookup (`0x2a212d6..0x2a21414`) is not resolved; the default is its empty-list fallback.
+    pub base_fee_params: BaseFeeParams,
 }
 
 impl InMemoryEvmRpcBackend {
@@ -281,6 +305,7 @@ impl InMemoryEvmRpcBackend {
             forwarded_raw_txs: Vec::new(),
             call_result_override: None,
             estimate_gas_override: None,
+            base_fee_params: BaseFeeParams::FALLBACK,
         }
     }
 
@@ -759,7 +784,7 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.archive_block(blk_param)? else {
                     return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
                 let hash = parse_hash32_param(params.first())?;
@@ -771,7 +796,7 @@ impl EvmRpcServer {
                 else {
                     return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_feeHistory" => self.handle_fee_history(params),
             "eth_call" => self.handle_eth_call(params),
@@ -812,42 +837,39 @@ impl EvmRpcServer {
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
             .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
 
-        let mut base_fee_per_gas = Vec::new();
-        let mut gas_used_ratio = Vec::new();
-        let mut rewards = percentiles.as_ref().map(|_| Vec::new());
-        let oldest_block = match range_opt {
-            Some(range) if range.count > 0 => {
-                for h in range.oldest_block..=range.newest_block {
-                    if let Some(blk) = self.backend.blocks_by_number.get(&h) {
-                        base_fee_per_gas.push(u128::from(blk.base_fee_per_gas));
-                        let ratio = if blk.gas_limit == 0 {
-                            0.0
-                        } else {
-                            (blk.gas_used as f64) / (blk.gas_limit as f64)
-                        };
-                        gas_used_ratio.push(ratio);
-                        if let (Some(rows), Some(pcts)) = (rewards.as_mut(), percentiles.as_ref()) {
-                            rows.push(vec![u128::from(self.backend.priority_fee_wei); pcts.len()]);
-                        }
-                    }
+        let mut res = FeeHistoryResult {
+            reward: percentiles.as_ref().map(|_| Vec::new()),
+            ..FeeHistoryResult::default()
+        };
+        if let Some(range) = range_opt.filter(|range| range.count > 0) {
+            res.oldest_block = range.oldest_block;
+            let mut last = None;
+            for h in range.oldest_block..=range.newest_block {
+                let Some(blk) = self.backend.blocks_by_number.get(&h) else {
+                    continue;
+                };
+                // Per-block body 0x2a20b22..0x2a20d0f, then the reward window.
+                let header = blk.fee_fields();
+                let entry = block_fee_entry(&header);
+                res.base_fee_per_gas.push(entry.base_fee_per_gas);
+                res.gas_used_ratio.push(entry.gas_used_ratio);
+                res.base_fee_per_blob_gas.push(entry.base_fee_per_blob_gas);
+                res.blob_gas_used_ratio.push(entry.blob_gas_used_ratio);
+                if let (Some(rows), Some(pcts)) = (res.reward.as_mut(), percentiles.as_ref()) {
+                    rows.push(fee_history_rewards(&self.backend, blk, pcts)?);
                 }
-                // Append next-block predicted base fee matching Ethereum feeHistory spec.
-                let next_fee = gas_price_quote(self.backend.latest_parent_gas(false))
-                    .unwrap_or(crate::gas_price::MIN_GAS_PRICE_WEI);
-                base_fee_per_gas.push(u128::from(next_fee));
-                range.oldest_block
+                last = Some(header);
             }
-            _ => 0,
-        };
-
-        let res = FeeHistoryResult {
-            base_fee_per_gas,
-            gas_used_ratio,
-            base_fee_per_blob_gas: Vec::new(),
-            blob_gas_used_ratio: Vec::new(),
-            oldest_block,
-            reward: rewards,
-        };
+            // Tail 0x2a21414..0x2a21574 for the last block. The native code panics where
+            // `next_block_fees` returns an error; that outcome is reported as an internal
+            // error here (assumption: the panic response is not reconstructed).
+            if let Some(last) = last {
+                let next = next_block_fees(&last, self.backend.base_fee_params)
+                    .map_err(|_| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
+                res.base_fee_per_gas.push(next.base_fee_per_gas);
+                res.base_fee_per_blob_gas.push(next.base_fee_per_blob_gas);
+            }
+        }
         Ok(res.to_string())
     }
 
@@ -1111,7 +1133,54 @@ fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
     )
 }
 
+// #115 0x232dff0 stages fresh metadata for each system row before serialization.
+/// Reward percentiles of one stored block (reward window `0x2a20d80..0x2a210d0`).
+///
+/// The in-memory record keeps one price per transaction. It is supplied as the zero-prefix
+/// cap, so the reward is `gas_price - base_fee` (saturating). That equals the native
+/// effective tip when the stored price is the effective gas price (assumption). Receipts
+/// supply cumulative gas in block order; a decrease panics natively and is an internal error here.
+fn fee_history_rewards(
+    backend: &InMemoryEvmRpcBackend,
+    block: &RpcBlock,
+    percentiles: &[f64],
+) -> Result<Vec<u128>, RpcError> {
+    let tx: Vec<RewardTxFields> = block
+        .tx_hashes
+        .iter()
+        .filter_map(|hash| backend.transactions.get(hash))
+        .map(|tx| RewardTxFields {
+            zero_cap: u128::from(tx.gas_price),
+            ..RewardTxFields::default()
+        })
+        .collect();
+    let cumulative: Vec<u64> = block
+        .tx_hashes
+        .iter()
+        .filter_map(|hash| backend.receipts.get(hash))
+        .map(|receipt| receipt.cumulative_gas_used)
+        .collect();
+    block_reward_percentiles(&tx, &cumulative, block.base_fee_per_gas, percentiles)
+        .map_err(|_| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))
+}
+
+fn format_system_transactions(block: &RpcBlock) -> String {
+    let mut out = String::from("[");
+    for (index, tx) in block.system_transactions.iter().enumerate() {
+        if index != 0 {
+            out.push(',');
+        }
+        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64));
+    }
+    out.push(']');
+    out
+}
+
 fn format_tx_json(tx: &RpcTransaction) -> String {
+    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index)
+}
+
+fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -> String {
     let to_json = match tx.to {
         Some(addr) => json_quote(&encode_0x_bytes(&addr)),
         None => "null".to_string(),
@@ -1119,9 +1188,9 @@ fn format_tx_json(tx: &RpcTransaction) -> String {
     format!(
         r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
         encode_0x_bytes(&tx.hash),
-        encode_0x_bytes(&tx.block_hash),
-        tx.block_number,
-        tx.tx_index,
+        encode_0x_bytes(hash),
+        number,
+        index,
         encode_0x_bytes(&tx.from),
         to_json,
         tx.value,

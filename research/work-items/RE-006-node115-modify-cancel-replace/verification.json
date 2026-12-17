@@ -2,13 +2,13 @@
   "task": "RE-006",
   "issue": 3915,
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "fdes": 63,
-  "fde_bytes": 291314,
-  "direct_calls": 70,
+  "fdes": 77,
+  "fde_bytes": 305785,
+  "direct_calls": 98,
   "slot_calls": 8,
-  "instruction_facts": 181,
+  "instruction_facts": 247,
   "location_facts": 15,
-  "census_targets": 23,
+  "census_targets": 35,
   "twins": [
     [
       "0x555d440",
@@ -30,7 +30,7 @@
     ]
   ],
   "literal_facts": 1,
-  "paths": 25,
+  "paths": 38,
   "reciprocals": 6,
   "gates": [
     [
@@ -65,6 +65,64 @@
     "lea@0x23da4b2",
     "lea@0x58e8925",
     "lea@0x58e9dd5"
+  ],
+  "import_calls": 4,
+  "frame_slots": 4,
+  "emulation": [
+    [
+      "0x58ed7a0",
+      [
+        "cancel(book,user,0x1111,exchange,journal,2)",
+        "cancel(book,user,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ],
+    [
+      "0x58ed660",
+      [
+        "cancel(book,user-copy,0x1111,exchange,journal,2)",
+        "cancel(book,user-copy,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ],
+    [
+      "0x58ed8c0",
+      [
+        "cancel(book,user,0x1111,exchange,journal,2)",
+        "cancel(book,user,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ],
+    [
+      "0x58ed9e0",
+      [
+        "cancel(book,user-copy,0x1111,exchange,journal,2)",
+        "cancel(book,user-copy,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ],
+    [
+      "0x23def70",
+      [
+        "cancel(book,user,0x1111,exchange,journal,2)",
+        "cancel(book,user,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ],
+    [
+      "0x23df070",
+      [
+        "cancel(book,user-copy,0x1111,exchange,journal,2)",
+        "cancel(book,user-copy,0x2222,exchange,journal,2)",
+        "dealloc(oids,0x10,0)",
+        "dealloc(extra,0x20,0)"
+      ]
+    ]
   ],
   "controls_rejected": [
     {
@@ -264,6 +322,7 @@
     {
       "label": "reciprocal constant loaded into r11 in both twins",
       "rejected_by": [
+        "paths: path definition arm X failed placement: dex and exchange to linked cancel and consumer 0x555dcfa",
         "reciprocals: reciprocal constant register arm X consumer dex index"
       ]
     },
@@ -293,6 +352,53 @@
         "twin: twin difference list 0x555d440",
         "paths: path calls arm X cancel, consume, place, refetch and crossed check",
         "gates: gate references crossed check x"
+      ]
+    },
+    {
+      "label": "failed placement linked cancel x1 reason 2 -> 3",
+      "rejected_by": [
+        "insns: instruction linked cancel x1 reason",
+        "emulation: emulation events linked cancel x1"
+      ]
+    },
+    {
+      "label": "failed placement linked cancel y1 reason 2 -> 3",
+      "rejected_by": [
+        "insns: instruction linked cancel y1 reason",
+        "emulation: emulation events linked cancel y1"
+      ]
+    },
+    {
+      "label": "linked cancel x1 loop stride 8 -> 16",
+      "rejected_by": [
+        "emulation: emulation events linked cancel x1"
+      ]
+    },
+    {
+      "label": "tree cancel x1 removal gets a fixed reason (mov r9d, ebp)",
+      "rejected_by": [
+        "insns: instruction tree cancel x1 removal reason"
+      ]
+    },
+    {
+      "label": "arm X failure skips the linked cancel for every tag (je -> jmp)",
+      "rejected_by": [
+        "insns: instruction arm X failure tag branch",
+        "twin: twin difference list 0x555d440",
+        "paths: path jmp edge arm X failed placement: dex and exchange to linked cancel and consumer"
+      ]
+    },
+    {
+      "label": "arm X failure clobbers the dex quotient before the consumer (xor ebp, ebp)",
+      "rejected_by": [
+        "twin: twin instruction count 0x555d440",
+        "paths: path register write arm X failed placement: dex and exchange to linked cancel and consumer 0x555e1c7"
+      ]
+    },
+    {
+      "label": "tree cancel x1 writes the reason slot again",
+      "rejected_by": [
+        "frame_slots: frame slot writes tree cancel x1 reason slot"
       ]
     }
   ],

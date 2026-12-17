@@ -23,6 +23,7 @@ pub mod orchestrator;
 pub mod outcome;
 pub mod outcome_orders;
 pub mod perp_caps;
+pub mod perp_fill_size;
 pub mod perp_match_entry;
 pub mod perp_order_ids;
 pub mod perp_pretrade;

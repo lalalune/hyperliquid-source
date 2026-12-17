@@ -1,17 +1,17 @@
-# Node115 element builder
+# Node #115 borrow-lend reserve configuration
 
-Independent `no_std` value projection of the one per-field 0xb0-byte element
-construction recovered by RE-006. It sets the +0x40/+0x60 product fields to
-zero, writes scale `10^14` at +0x58 and +0x78, and copies the source tail into
-+0x80..+0xa0.
+Safe `no_std` Rust for two functions of Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`:
 
-The original source element type, ownership, allocator, generic builders and
-join/callee effects remain out of scope.
+- `upsert_reserve` (`0x36a1330`) creates or patches the reserve of one token.
+- `Reserve::violations` (`0x369f950`) is the check it applies first.
 
-Target identity: Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+`ReservePatch::caps_in_range` is the separate cap limit tested by the three global-vote
+handlers that call it.
 
-Target-grounded evidence: `research/work-items/RE-006-node115-element-argument/README.md`.
+The crate began as a projection of the one 0xb0-byte element built at `0x36a19f2`.
+That version left the LTV, price, price bounds, caps and clock as zero; the target
+writes them all. The package name is unchanged.
 
-Bytes outside the documented projected fields are zero-filled by this safe host
-representation; no native initialization or write claim is made for those bytes.
+Evidence: [RE-010-node115-bole-reserve-upsert](../../../research/work-items/RE-010-node115-bole-reserve-upsert/README.md).
+`tests/*.tsv` are generated from the target by that packet's `verify.py`.

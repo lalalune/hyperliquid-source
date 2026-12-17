@@ -1,0 +1,135 @@
+RE-007 #3916 node115 IndexMap get-or-error lookups, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-get-or-err/verify.py --write
+RE-007-node115-risk-indexmap-get-or-err: 2/2 complete FDEs relocation-qualified (0 raw-equal), 375 target bytes, 347 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-get-or-err/verify.py --rebuild --report
+node115-risk-indexmap-row-or-err-3c068c0 0x3c068c0..0x3c0697f status=relocation-qualified built=191 target=191
+  reloc +0x0054 kind=4  addend=-4  built=00000000 target=a809b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h79217625098eb647E
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=5ab92c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hf640e5471cac8923E
+  reloc +0x00ac kind=2  addend=-4  built=00000000 target=c0d18802 -> 0x6493b30 .data.rel.ro..Lanon.57375f4bd35a94655d46fd14078b8900.2
+  reloc +0x00bb kind=9  addend=-4  built=00000000 target=a18c8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=191 raw_equal=177 relocation_field=16 non_relocation_differences=[]
+node115-risk-indexmap-asset-or-err-3c06b50 0x3c06b50..0x3c06c08 status=relocation-qualified built=184 target=184
+  reloc +0x0051 kind=4  addend=-4  built=00000000 target=1b07b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h79217625098eb647E
+  reloc +0x005f kind=4  addend=-4  built=00000000 target=5dbf2c00 -> 0x3ed2b10 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h6018e446243bd0fcE
+  reloc +0x00a5 kind=2  addend=-4  built=00000000 target=37cf8802 -> 0x6493b30 .data.rel.ro..Lanon.57375f4bd35a94655d46fd14078b8900.2
+  reloc +0x00b4 kind=9  addend=-4  built=00000000 target=188a8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=184 raw_equal=170 relocation_field=16 non_relocation_differences=[]
+RE-007-node115-risk-indexmap-get-or-err: 2/2 complete FDEs relocation-qualified (0 raw-equal), 375 target bytes, 347 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-indexmap-get-or-err/cfi.sh
+built FDE rows (pc ranges are section-relative)
+00000068 0000000000000038 0000006c FDE cie=00000000 pc=0000000000000000..00000000000000bf
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     u     c-8   
+0000000000000006 rsp+32   u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     c-8   
+0000000000000008 rsp+48   c-40  c-32  c-24  c-16  c-8   
+00000000000000a1 rsp+40   c-40  c-32  c-24  c-16  c-8   
+00000000000000a2 rsp+32   c-40  c-32  c-24  c-16  c-8   
+00000000000000a4 rsp+24   c-40  c-32  c-24  c-16  c-8   
+00000000000000a6 rsp+16   c-40  c-32  c-24  c-16  c-8   
+00000000000000a8 rsp+8    c-40  c-32  c-24  c-16  c-8   
+00000000000000a9 rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+000000b8 0000000000000038 000000bc FDE cie=00000000 pc=0000000000000000..00000000000000b8
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     u     c-8   
+0000000000000006 rsp+32   u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     c-8   
+0000000000000008 rsp+48   c-40  c-32  c-24  c-16  c-8   
+000000000000009a rsp+40   c-40  c-32  c-24  c-16  c-8   
+000000000000009b rsp+32   c-40  c-32  c-24  c-16  c-8   
+000000000000009d rsp+24   c-40  c-32  c-24  c-16  c-8   
+000000000000009f rsp+16   c-40  c-32  c-24  c-16  c-8   
+00000000000000a1 rsp+8    c-40  c-32  c-24  c-16  c-8   
+00000000000000a2 rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+target FDE rows
+001a95f8 0000000000000038 001a95fc FDE cie=00000000 pc=0000000003c068c0..0000000003c0697f
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000003c068c0 rsp+8    u     u     u     u     c-8   
+0000000003c068c2 rsp+16   u     u     u     u     c-8   
+0000000003c068c4 rsp+24   u     u     u     u     c-8   
+0000000003c068c6 rsp+32   u     u     u     u     c-8   
+0000000003c068c7 rsp+40   u     u     u     u     c-8   
+0000000003c068c8 rsp+48   c-40  c-32  c-24  c-16  c-8   
+0000000003c06961 rsp+40   c-40  c-32  c-24  c-16  c-8   
+0000000003c06962 rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000003c06964 rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000003c06966 rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000003c06968 rsp+8    c-40  c-32  c-24  c-16  c-8   
+0000000003c06969 rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+001a9680 0000000000000038 001a9684 FDE cie=00000000 pc=0000000003c06b50..0000000003c06c08
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000003c06b50 rsp+8    u     u     u     u     c-8   
+0000000003c06b52 rsp+16   u     u     u     u     c-8   
+0000000003c06b54 rsp+24   u     u     u     u     c-8   
+0000000003c06b56 rsp+32   u     u     u     u     c-8   
+0000000003c06b57 rsp+40   u     u     u     u     c-8   
+0000000003c06b58 rsp+48   c-40  c-32  c-24  c-16  c-8   
+0000000003c06bea rsp+40   c-40  c-32  c-24  c-16  c-8   
+0000000003c06beb rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000003c06bed rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000003c06bef rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000003c06bf1 rsp+8    c-40  c-32  c-24  c-16  c-8   
+0000000003c06bf2 rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-get-or-err/callers.py 0x3c068c0 0x3c06b50
+0x3c068c0 call/jmp rel32 sites 0 []
+0x3c068c0 R_X86_64_RELATIVE pointers 1 ['00000000064e69e0']
+0x3c068c0 indirect call/jmp [rip] via 0x64e69e0 4 [('0x283b74c', '0x283b5b0', 2541), ('0x46dc062', '0x46dbba0', 1292), ('0x567c9cc', '0x567c830', 2541), ('0x567d3bc', '0x567d220', 2541)]
+0x3c06b50 call/jmp rel32 sites 0 []
+0x3c06b50 R_X86_64_RELATIVE pointers 1 ['00000000064e7d80']
+0x3c06b50 indirect call/jmp [rip] via 0x64e7d80 6 [('0x2c59dc5', '0x2c59960', 8544), ('0x2c5a92c', '0x2c59960', 8544), ('0x55d02f5', '0x55cfe90', 8544), ('0x55d0e5c', '0x55cfe90', 8544), ('0x55d2455', '0x55d1ff0', 8544), ('0x55d2fbc', '0x55d1ff0', 8544)]
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-get-or-err/location.py 0x6493b30
+Location 0x6493b30: file ptr 0x449ca9 len 57 -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-indexmap-get-or-err/Cargo.toml --offline --locked --target-dir work/risk-goe-test
+   Compiling hashbrown v0.15.4 (/home/user/hl/src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling equivalent v1.0.2 (/home/user/hl/src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling indexmap v2.10.0 (/home/user/hl/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling node115-risk-indexmap-get-or-err v0.0.0 (/home/user/hl/src/node115-risk-indexmap-get-or-err)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running unittests src/main.rs (work/risk-goe-test/debug/deps/risk_get_or_err-8ab5c1969f84c36b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-goe-test/debug/deps/target_vectors-a2612b47361243fc)
+
+running 2 tests
+test layouts_match_target_offsets ... ok
+test lookups_cover_empty_single_and_hashed_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+

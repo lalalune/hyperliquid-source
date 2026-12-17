@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3918-evm-gas-to-hype-wei-115",
+  "issue": 3918,
+  "component": "evm",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "source_file": "research/work-items/RE-011-i3918-evm-gas-to-hype-wei-115/evm_gas_fee.rs",
+  "got_witness": "node115-std-63efec0",
+  "summary": {
+    "windows": 1,
+    "total_bytes": 171,
+    "relocation_qualified_windows": 1,
+    "raw_equal_bytes_before": 164,
+    "raw_equal_bytes_after": 168,
+    "non_relocation_diffs_total": 0,
+    "relocations_placed": 1,
+    "relocations_remaining": 1,
+    "shift8_controls_failed": 1,
+    "bitflip_controls_failed": 1,
+    "reversibility_verified": 1,
+    "unlinked_bin_sha256": "1fb6ee6daf32766237a836b1eaac3b3cc88810e8b07d72ed5397859487fd74e9",
+    "placed_bin_sha256": "631e19a5aa6685c78027f4ad9b0d9a70008a5b9507c009ec950ddbe6e7e31385"
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3918-evm-gas-to-hype-wei-38c2000",
+      "component": "evm",
+      "symbol": "gas_to_hype_wei",
+      "start_va": "0x38c2000",
+      "end_va": "0x38c20ab",
+      "start": 59514880,
+      "end": 59515051,
+      "size": 171,
+      "target_body_sha256": "f23708cca1124947a5d911b352cfcdc0ee348124a10c43c622ab4eb31ca1de15",
+      "unlinked_body_sha256": "1fb6ee6daf32766237a836b1eaac3b3cc88810e8b07d72ed5397859487fd74e9",
+      "placed_body_sha256": "631e19a5aa6685c78027f4ad9b0d9a70008a5b9507c009ec950ddbe6e7e31385",
+      "raw_equal_before": 164,
+      "raw_equal_after": 168,
+      "non_relocation_diffs": 0,
+      "placed_fields": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773816,
+          "basis": "rela_dyn_got:node115-std-63efec0:__udivti3"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

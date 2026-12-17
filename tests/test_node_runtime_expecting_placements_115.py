@@ -19,7 +19,7 @@ class NodeRuntimeExpectingPlacements(unittest.TestCase):
     def setUpClass(cls):
         cls.placed, cls.document = REBUILD.build()
         cls.elf = REBUILD.Elf((ROOT / REBUILD.TARGET).read_bytes())
-        cls.registry = json.loads((ROOT / REBUILD.REGISTRY).read_bytes())
+        cls.registry = REBUILD.load_registry(ROOT)
         cls.windows = REBUILD.load_windows(cls.registry)
         cls.bodies = {w['start']: REBUILD.candidate(w)[0] for w in cls.windows}
 

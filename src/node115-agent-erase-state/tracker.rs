@@ -207,3 +207,47 @@ pub(super) fn write_approved(
     tracker.agents.linked.agent_to_user.push((key, owner));
     (0x1a2, None)
 }
+
+/// Apply 0x3be7fc0 after the caller's pending pass and maintenance gate.
+/// Supply the owner keys returned by 0x2a8ccc0, the deadline clock from
+/// RCX and the separate exchange clock at +0x60 used for nonce aging.
+pub fn sweep_agents(
+    tracker: &mut Tracker,
+    owners: &BTreeSet<Address>,
+    now: Moment,
+    exchange_clock: Words,
+) {
+    let cutoff = words(now);
+    let mut removed = BTreeSet::new();
+    let mut keep = |owner: &Address, agent: &MainAgent| {
+        if owners.contains(owner) && agent.valid_until.is_none_or(|end| end >= cutoff) {
+            true
+        } else {
+            removed.insert(agent.address);
+            false
+        }
+    };
+    tracker
+        .agents
+        .user_to_main_agent
+        .retain(|(owner, agent)| keep(owner, agent));
+    tracker.user_to_extra_agents.retain_mut(|(owner, rows)| {
+        rows.retain(|row| keep(owner, &row.agent));
+        !rows.is_empty()
+    });
+
+    // The reverse pass selects pairs independently. A missing reverse
+    // binding cannot synthesize a pending entry from a forward row.
+    let linked = &mut tracker.agents.linked;
+    let pairs: BTreeSet<_> = linked
+        .agent_to_user
+        .iter()
+        .copied()
+        .filter(|(key, owner)| !owners.contains(owner) || removed.contains(key))
+        .collect();
+    let deadline = words(now.after_six_seconds());
+    for (key, owner) in pairs {
+        entry(&mut linked.state.pending, owner).insert((key, deadline));
+    }
+    super::nonce::prune_nonces(tracker, exchange_clock);
+}

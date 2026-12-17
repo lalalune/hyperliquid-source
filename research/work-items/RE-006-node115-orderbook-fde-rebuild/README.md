@@ -13,7 +13,7 @@
 
 ## Result
 
-**5 windows / 1,815 B, all complete FDEs, 0 non-relocation differences, 1,555 / 1,815 B raw-equal.**
+**9 windows / 3,855 B, all complete FDEs, 0 non-relocation differences, 3,398 / 3,855 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -23,9 +23,14 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c68a80` | 291 | `cursor::ExM::perp_cursor`, dex vector at `+0x3ac0`, 0x2c8-byte event | `perp_dex.rs:34:33` unwrap of `UnknownPdi` (0x156), `books.rs:19:47` unwrap |
 | `0x55e9f00` | 291 | same layout, 0x2b8-byte event | same |
 | `0x55e9dd0` | 291 | `cursor::ExL::perp_cursor`, dex vector at `+0x4630`, 0x2b8-byte event | same |
+| `0x46deb90` | 285 | `pair::pair_values`: two-asset `books[i]` word `+0x108` projection with GOT conversion | two `books.rs:14:16` bounds checks (`0x647dc08`); GOT `0x64e4ee8` -> `0x3c06980` |
+| `0x2c3f390` | 585 | `perp_op` closure on `ExM` (depth counter `+0x58`, inlined perp cursor) | `books.rs:19:47` unwrap (`0x6437540`); `UnknownPdi` (0x156) `Result::unwrap` |
+| `0x559cb10` | 585 | same on `ExL` | same lead |
+| `0x5593ec0` | 585 | same on `ExM`, second copy with different callees | same lead |
 
-Denominators: 5 / 180 candidate FDEs; 1,815 / 750,257 candidate bytes (0.24%). Before this packet
-27 of the 180 were registered; 148 remain without a window. This is a selected-window count,
+Denominators: 9 / 180 candidate FDEs; 3,855 / 750,257 candidate bytes (0.51%). Before this packet
+27 of the 180 were registered. At `origin/main @ 3a592a306`, counting every registry shard plus this
+packet, 133 of the 180 have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -46,10 +51,52 @@ the user-aggregate underflow path: the 471-byte bodies store `new_sz` once, the 
 store 0 first. The rebuild reproduces the 471-byte form when the user update is a method in another
 codegen unit that ThinLTO inlines after import, and the level update is local inline code.
 
+`pair_values(&(a, b), ctx) -> [Result<u64, ConvErr>; 2]` (`0x46deb90`): both asset indices are read
+before either lookup. For each, `v = books[i]` word `+0x108` (checked index, `Book` stride 0x120); the
+excluded asset (`*ctx.skip`) yields `Ok(v)`; any other calls the GOT callee `0x3c06980` as
+`convert(ctx.2, i, v, ctx.3)` and keeps the second success word. Observation from the callee body: it
+writes an error byte (0, 1, 3, 4, 8, 9 seen) with word `+8 = 0`, or a success `{[[book+0x58]], 100_000_000 - x}`
+after checking `x < 100_000_000`. The caller tests word `+8 == 0`, so the 16-byte result is the
+niche layout of `Result<(u64, NonZeroU64), E>` (a tagged `Result<NonZeroU64, u8>` was built, laid
+out tagged by rustc 1.95.0 and did not match). Field meanings of `+0x108` and of the callee are unknown.
+
 `perp_cursor(exchange, asset)`: `dex = perp_dexes.get(asset / 10_000)` or `UnknownPdi` unwrap;
 `book = dex.books.get(asset % 10_000).unwrap()` (`Book` is 0x120 B, a dex is 0x200 B); returns
 `{pending: Vec::new(), book, exchange}`. An empty event vector is live across the second unwrap,
 so the unwind path drops it.
+
+`perp_op(&(&asset, &[u64; 4], &x, &y), exchange) -> R` (`0x2c3f390`, `0x5593ec0`, `0x559cb10`;
+observation: identical bodies apart from the exchange offsets and relocated callees). The word at
+exchange `+0x58` is incremented with saturation, the perp cursor of `0x2c68a80` is inlined (dex
+`asset / 10_000` via `ok_or(UnknownPdi).unwrap()`, scratch vector, `books.get(asset % 10_000).unwrap()`,
+empty pending vector), and the book callee (`0x23e0ef0`, `0x58f1c20`, `0x58ef750`) is called as
+`(book, [u64; 4] by value, x, y, exchange, &mut pending)` returning a 0x58-byte value. The pending
+vector is flushed by value with the dex index (`0x2419810`, `0x593a7a0`, `0x593b2f0`), the result is
+copied to the return slot, and only then the `+0x58` word is decremented with saturation; the
+target reloads that word, so it is shared mutable state (modelled as a `Cell<u64>`). Inference: the
+increment/decrement wrap the operation as a generic helper taking a closure (only that shape puts
+the result copy before the decrement); the result type has its own out-of-line drop glue
+(`0x2c84e80`). Unknown: names and meaning of the counter, the callees and the result.
+
+Independent confirmations, not windows of this packet: `spot_op` (`0x2c31ae0`, `0x5573680`,
+`0x5573bb0`, 3 x 392 B) was registered first by `RE-006-node115-orderbook-ws-thinlto`. This packet
+rebuilds the same three FDEs from its own `lib_pie.rs` with 0 non-relocation differences
+(`census.py --generate` prints them as `CONFIRM`, see `offline.log`) and claims no bytes for them.
+
+`spot_op(exchange, i, a, b, reason: u8) -> Result<(), E>` (`0x2c31ae0`, `0x5573680`, `0x5573bb0`;
+observation: identical bodies apart from the exchange offsets and relocated callees). An empty
+scratch vector is created, `book = spot_books.get(i).unwrap()` (stride 0x120), the scratch vector
+is dropped, and a new empty pending event vector is passed with `(book, b, a, exchange, reason)` to
+the book callee (`0x23cdf70`, `0x58e0b40`, `0x58e06e0`), which returns a byte (2 = no error). The
+op then pushes event discriminant 3 whose word `+8` is `0x8000000000000002`, flushes the pending
+vector by value (`0x241a3c0`, `0x593be40`, `0x593cad0`) and, for a byte other than 2, returns error
+tag `0xc9` with the byte at `+2` and a `u32` at `+4` from `0x46aae30(1, i, &exchange+0x90)`;
+otherwise tag `0x1a2` (the `Ok` niche of the 0x70-byte error envelope). Inferences: the scratch and
+pending vectors have different element types (two different drop functions on the unwind paths);
+the reason byte is a constant at each call site (0x27, 0x09, 0x10 seen); the target returns without
+`mov rax, <sret>`, which the rebuild reproduces only when the op is internal to its codegen unit and
+called from a local caller. Unknown: names and meaning of the callees, the reason codes, the event
+variant and the `0xc9` error variant.
 
 ## Reproduce
 

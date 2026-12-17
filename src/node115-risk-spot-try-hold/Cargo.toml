@@ -1,0 +1,21 @@
+[package]
+name = "node115-risk-spot-try-hold"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "spot_try_hold"
+path = "src/main.rs"
+
+[dependencies]
+ext = { path = "ext", package = "node115-risk-spot-try-hold-ext" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+
+[workspace]
+members = ["ext"]

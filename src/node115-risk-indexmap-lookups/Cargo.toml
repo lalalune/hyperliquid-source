@@ -1,0 +1,25 @@
+[package]
+name = "node115-risk-indexmap-lookups"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "risk_lookup"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+indexmap = { path = "../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

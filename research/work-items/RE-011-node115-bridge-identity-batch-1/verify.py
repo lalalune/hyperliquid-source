@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -29,6 +30,11 @@ SLOTS = {
     0x64df6a0: 0x1680c30, 0x64df770: 0x1680bd0, 0x64df9f0: 0x5c87d50,
     0x64df4c0: 0x1680cab, 0x648c418: 0x43e33a, 0x648c430: 0x43e33a,
 }
+# The probe's legacy symbol hashes and its anonymous-constant names follow
+# crate hashes that cargo derives from the absolute checkout path, so they
+# differ between clones even though bytes and relocations agree.
+BUILD_HASHES = [(re.compile(r"17h[0-9a-f]{16}E"), "17h<hash>E"),
+                (re.compile(r"\.Lanon\.[0-9a-f]{32}\."), ".Lanon.<hash>.")]
 
 
 def section(data, name):
@@ -93,6 +99,16 @@ def build(path, captured):
     return body, rows
 
 
+def recorded(rows):
+    out = []
+    for row in rows:
+        symbol = row["symbol"]
+        for pattern, mask in BUILD_HASHES:
+            symbol = pattern.sub(mask, symbol)
+        out.append(dict(row, symbol=symbol))
+    return out
+
+
 def check_destinations(body, rows):
     actual = [START + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0]
               for r in rows]
@@ -126,7 +142,7 @@ def main():
         raise ValueError("missed displacement mutation")
     report = dict(target_sha256=SHA, fde=fde, flags=FLAGS, builds=2,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
-                  slots={hex(k): hex(v) for k, v in SLOTS.items()}, relocations=rows,
+                  slots={hex(k): hex(v) for k, v in SLOTS.items()}, relocations=recorded(rows),
                   target_body_sha256=digest(captured), source_body_sha256=digest(body),
                   comparison=result, rejected_mutations=4 + 1 + len(rows))
     for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()),

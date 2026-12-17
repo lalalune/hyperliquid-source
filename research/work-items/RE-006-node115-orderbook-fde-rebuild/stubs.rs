@@ -55,3 +55,47 @@ macro_rules! diff_types {
 }
 diff_types!(InnerDiff2c0, OuterDiff2c8, 0x2b0, 0x2c8, force_push_2c8);
 diff_types!(InnerDiff2b0, OuterDiff2b8, 0x2a0, 0x2b8, force_push_2b8);
+
+/// Per-asset value conversion reached through the GOT (0x64e4ee8 -> 0x3c06980 in node #115).
+/// The target returns one error byte (codes 0, 1, 3, 4, 8 and 9 are stored) or a 16-byte success
+/// whose second word is non-zero (100_000_000 - x with x < 100_000_000), so the result uses the
+/// niche layout: error byte at +0, zero discriminant word at +8.
+#[derive(Clone, Copy)]
+pub enum ConvErr { E0, E1, E2, E3, E4, E5, E6, E7, E8, E9 }
+
+/// Placeholder body; only the call boundary and the result layout are modelled.
+#[inline(never)]
+pub fn convert(ctx: &u64, asset: usize, value: u64, table: &u64) -> Result<(u64, core::num::NonZeroU64), ConvErr> {
+    black_box((ctx, asset, table));
+    match core::num::NonZeroU64::new(value) {
+        Some(n) => Ok((value, n)),
+        None => Err(black_box(ConvErr::E3)),
+    }
+}
+
+/// Inner field of the spot-op marker event: a niche-encoded enum whose third dataless variant
+/// is stored as `0x8000000000000002` (one data variant with a capacity niche).
+pub enum SpotNiche {
+    Data(Vec<u8>, UnwindDrop),
+    N0,
+    N1,
+    N2,
+}
+
+/// 0x2c8-byte book event as seen by the spot op (`0x2c31ae0`): discriminant 3 carries the
+/// `SpotNiche` word at `+8`; the other variants only model the size and the drop glue.
+#[repr(C, u64)]
+pub enum SpotEv2c8 {
+    A(UnwindDrop) = 0,
+    B(UnwindDrop) = 1,
+    C([u8; 0x2b8], UnwindDrop) = 2,
+    Marker(SpotNiche) = 3,
+}
+
+const _: [(); 0x2c8] = [(); core::mem::size_of::<SpotEv2c8>()];
+
+/// Instantiates `RawVec::<_>::grow_one` for the spot event type in this crate.
+#[inline(never)]
+pub fn force_push_spot(v: &mut Vec<SpotEv2c8>, x: SpotEv2c8) {
+    v.push(x);
+}

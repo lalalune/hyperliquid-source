@@ -94,3 +94,12 @@ python3 -m unittest tests.test_vtable_residual_attribution_115
 - Total attributed FDEs rose from `100,035 / 135,313` (`73.93%`) in `RE-001-node115-component-denominators` to **`124,070 / 135,313` (`91.69%`)**, cutting residual unattributed FDEs by **`24,035` (`68.1%`)** and cutting unreachable indirect/leaf FDEs nearly in half (`6,339 -> 3,286`).
 - Remaining `11,243` residual FDEs (`4,840,517` B) are explicitly decomposed into shared multi-component first-party (`2,840`), shared fp+dep (`3,347`), unclosed dep-only (`1,770`), and unlinked indirect/leaf (`3,286`).
 - Requesting no gate flip here. Next question: compile and relocation-match the top uncompared dependency clusters (`serde_json`, `rmp-serde`, `serde`, `rustc/alloc`, `rustc/std`, `hashbrown`, `rayon-core`, `tokio`, `hyper-fork`) to expand `RE-002` `#115` byte coverage.
+
+## Later check: the caller rule (2026-12-17)
+
+A [ten-fold hold-out](../RE-001-node115-fde-component-ownership/README.md#result-2-callers-are-weak-evidence-of-the-owner)
+on reviewed windows tested the exclusive-caller rule used here. Where it names a component, it is right in 168 of
+1,677 cases; 1,434 of the others are library code. The 2,658 functions added by that rule
+are candidates, and the per-component totals that include them are not lower bounds. The rule also labels
+some reviewed first-party functions as dependency code. Vtable co-membership was not tested.
+The recorded numbers above are unchanged.

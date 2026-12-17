@@ -826,6 +826,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    if registry.get("shards"):
+        windows = list(registry.get("windows", []))
+        for shard in registry["shards"]:
+            shard_data = json.loads((root / shard).read_text(encoding="utf-8"))
+            windows.extend(shard_data.get("windows", []))
+        registry["windows"] = windows
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 

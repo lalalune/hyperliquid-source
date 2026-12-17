@@ -1,0 +1,86 @@
+{
+ "windows": [
+  {
+   "symbol": "remove_row48",
+   "extent": [
+    "0x4562190",
+    "0x456226a"
+   ],
+   "bytes": 218,
+   "nonreloc_diffs": 0,
+   "raw_equal": false,
+   "caller_sites": [
+    "0x3c3e5d7"
+   ],
+   "relocations": [
+    [
+     ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h520dc8642bd4b77bE",
+     "0x4575f60"
+    ]
+   ],
+   "none_niche": {
+    "offset": "0x2c",
+    "value": "0x2"
+   }
+  },
+  {
+   "symbol": "remove_row112",
+   "extent": [
+    "0x4562050",
+    "0x4562184"
+   ],
+   "bytes": 308,
+   "nonreloc_diffs": 0,
+   "raw_equal": false,
+   "caller_sites": [
+    "0x3c3e2b9"
+   ],
+   "relocations": [
+    [
+     ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h38aa7424ad384624E",
+     "0x4577ce0"
+    ]
+   ],
+   "none_niche": {
+    "offset": "0x18",
+    "value": "0x8000000000000000"
+   }
+  },
+  {
+   "symbol": "drop_in_place",
+   "extent": [
+    "0x3d11330",
+    "0x3d11360"
+   ],
+   "bytes": 48,
+   "nonreloc_diffs": 0,
+   "raw_equal": false,
+   "caller_sites": [
+    "0x3c3e9cd",
+    "0x3c3f094",
+    "0x3c3f1fe",
+    "0x3c3f251",
+    "0x3c3f27f",
+    "0x3c3f403"
+   ],
+   "relocations": [
+    [
+     "_rjem_sdallocx",
+     "0x64df4a0"
+    ],
+    [
+     "_rjem_sdallocx",
+     "0x64df4a0"
+    ]
+   ],
+   "none_niche": null
+  }
+ ],
+ "got_slots": {
+  "0x64df4a0": {
+   "relative": "0x635de30",
+   "fde_end": "0x635ded5"
+  }
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

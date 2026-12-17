@@ -1,0 +1,89 @@
+RE-012 #3927 Linux x86-64 node #115, bash research/work-items/RE-012-node115-gossip-client-batch/execution-schedule/check.sh
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bfcedf31bf8d344e055f68fe0e0d71035e208efe187d89ffa5b16feecef6688a  src/hl-node/Cargo.lock
+4b7a21bb42a711f39c2d0e3f2d63b08ecf91efa770ff2a9a9d5c38f80a45109f  src/hl-node/src/gossip.rs
+6ada953f20acfc5bc4a78c1916882375b2943a95ba6d691a5c0e4f870449a913  src/hl-node/tests/gossip_batch.rs
+a76616bd94d6baa2f719481299573ae30f3b1d711b0bdbfa2bc64d975dff83b6  research/work-items/RE-012-node115-gossip-client-batch/execution-schedule/../cases.tsv
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00000000064e64b0  0000000000000008 R_X86_64_RELATIVE                         595e5c0
+00000000064e64c0  0000000000000008 R_X86_64_RELATIVE                         59d6b80
+00000000064e86f0  0000000000000008 R_X86_64_RELATIVE                         595cb30
+00000000064e8738  0000000000000008 R_X86_64_RELATIVE                         595c3a0
+0x4fadcc0..0x4fae0fb
+ 4faddcf:	e8 9c ab 83 00       	call   57e8970 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55fac0>
+0x57e8970..0x57e8bc5
+ 57e8bbd:	ff 15 fd d8 cf 00    	call   QWORD PTR [rip+0xcfd8fd]        # 64e64c0 <__register_atfork@plt+0xf4930>
+0x59d6b80..0x59d70ab
+ 59d6c12:	4c 8b 70 40          	mov    r14,QWORD PTR [rax+0x40]
+ 59d6c1b:	48 89 ee             	mov    rsi,rbp
+ 59d6c1e:	4c 89 f1             	mov    rcx,r14
+ 59d6c21:	ff 15 c9 1a b1 00    	call   QWORD PTR [rip+0xb11ac9]        # 64e86f0 <__register_atfork@plt+0xf6b60>
+ 59d6c41:	3c 2e                	cmp    al,0x2e
+ 59d6c43:	0f 85 69 02 00 00    	jne    59d6eb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37157e>
+0x595cb30..0x595e5b8
+ 595cb41:	49 89 cf             	mov    r15,rcx
+ 595cb44:	49 89 d5             	mov    r13,rdx
+ 595cb47:	49 89 f6             	mov    r14,rsi
+ 595cb61:	4c 89 f6             	mov    rsi,r14
+ 595cb64:	4c 89 fa             	mov    rdx,r15
+ 595cb67:	ff 15 cb bb b8 00    	call   QWORD PTR [rip+0xb8bbcb]        # 64e8738 <__register_atfork@plt+0xf6ba8>
+ 595cb6d:	0f b6 44 24 30       	movzx  eax,BYTE PTR [rsp+0x30]
+ 595cb72:	3c 2e                	cmp    al,0x2e
+ 595cb74:	0f 85 83 00 00 00    	jne    595cbfd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3eb833>
+ 595cbaf:	4c 89 f6             	mov    rsi,r14
+ 595cbb2:	4c 89 fa             	mov    rdx,r15
+ 595cbb5:	ff 15 f5 98 b8 00    	call   QWORD PTR [rip+0xb898f5]        # 64e64b0 <__register_atfork@plt+0xf4920>
+ 595cbbb:	0f b6 44 24 30       	movzx  eax,BYTE PTR [rsp+0x30]
+ 595cbc0:	3c 2e                	cmp    al,0x2e
+ 595cbc2:	75 39                	jne    595cbfd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3eb833>
+ 595cbfd:	8b 4c 24 31          	mov    ecx,DWORD PTR [rsp+0x31]
+0x595c3a0..0x595c5f3
+ 595c3aa:	49 89 d6             	mov    r14,rdx
+ 595c3d0:	48 8b 4e 20          	mov    rcx,QWORD PTR [rsi+0x20]
+ 595c3df:	48 81 c1 d0 07 00 00 	add    rcx,0x7d0
+ 595c3f1:	48 8b 56 60          	mov    rdx,QWORD PTR [rsi+0x60]
+ 595c401:	48 81 c2 c8 00 00 00 	add    rdx,0xc8
+ 595c413:	48 ff c1             	inc    rcx
+ 595c421:	48 39 c2             	cmp    rdx,rax
+ 595c424:	48 0f 46 d0          	cmovbe rdx,rax
+ 595c428:	49 39 d6             	cmp    r14,rdx
+ 595c42b:	0f 82 0b 01 00 00    	jb     595c53c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ebef4>
+ 595c435:	f0 48 ff 46 68       	lock inc QWORD PTR [rsi+0x68]
+ 595c53c:	48 8b 46 48          	mov    rax,QWORD PTR [rsi+0x48]
+ 595c553:	48 81 c2 d0 07 00 00 	add    rdx,0x7d0
+ 595c565:	49 8d 96 38 ff ff ff 	lea    rdx,[r14-0xc8]
+ 595c573:	49 39 ce             	cmp    r14,rcx
+ 595c576:	48 0f 42 d0          	cmovb  rdx,rax
+ 595c57f:	e8 2c 22 47 ff       	call   4dce7b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf79c80>
+ 595c5de:	c6 03 28             	mov    BYTE PTR [rbx],0x28
+0x595e5c0..0x595e80a
+ 595e5ca:	49 89 d6             	mov    r14,rdx
+ 595e5f0:	48 8b 46 20          	mov    rax,QWORD PTR [rsi+0x20]
+ 595e5f4:	4c 8b 56 60          	mov    r10,QWORD PTR [rsi+0x60]
+ 595e5fb:	48 81 c2 d0 07 00 00 	add    rdx,0x7d0
+ 595e629:	49 81 c2 c8 00 00 00 	add    r10,0xc8
+ 595e637:	48 ff c7             	inc    rdi
+ 595e63e:	4c 39 cf             	cmp    rdi,r9
+ 595e641:	49 0f 46 f9          	cmovbe rdi,r9
+ 595e645:	49 39 fe             	cmp    r14,rdi
+ 595e648:	0f 82 24 01 00 00    	jb     595e772 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3e9cbe>
+ 595e652:	f0 48 ff 46 68       	lock inc QWORD PTR [rsi+0x68]
+ 595e77c:	49 8d 96 38 ff ff ff 	lea    rdx,[r14-0xc8]
+ 595e78a:	49 39 ce             	cmp    r14,rcx
+ 595e78d:	48 0f 42 d0          	cmovb  rdx,rax
+ 595e796:	e8 e5 fc 46 ff       	call   4dce480 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf79fb0>
+ 595e7f5:	c6 03 28             	mov    BYTE PTR [rbx],0x28
+Standalone ProposerScheduleHistory control
+jailed_present=false result=Err(MissingHistory) warnings=0
+jailed_present=true result=Err(MissingHistory) warnings=0
+Batch callback and provider checks
+running 2 tests
+test batch_schedule_uses_execution_history_in_lookup_order ... jailed_present=false result=Err(MissingHistory) warnings=1
+jailed_present=true result=Err(MissingHistory) warnings=2
+ok
+test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s

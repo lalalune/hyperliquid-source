@@ -8,7 +8,7 @@ use crate::ip_semaphore::Cadence;
 use node115_base::{
     l1_map::L1Map,
     lock_id::CodeLocation,
-    time::{NaiveDateTime, utc_now},
+    time::{NaiveDateTime, Sample, utc_now},
 };
 use std::{
     collections::HashMap,
@@ -196,7 +196,7 @@ struct Samples {
 impl Samples {
     fn take_due(&mut self, now: &NaiveDateTime) -> Option<Delays> {
         // 0x47718cf advances the cadence even on an empty map.
-        if self.cadence.tick(now) && !self.by_reader.is_empty() {
+        if self.cadence.tick(Sample(*now)) && !self.by_reader.is_empty() {
             Some(std::mem::take(&mut self.by_reader))
         } else {
             None

@@ -1,0 +1,179 @@
+{
+ "replay": {
+  "cases": 3072,
+  "controls": {
+   "data: maximum clock seconds 86399 -> 86398": 16,
+   "data: period 30.0 -> 31.0": 2924,
+   "patch: date setl -> setg": [
+    1337,
+    0
+   ],
+   "patch: nanosecond saturation inverted (cmovne -> cmove)": [
+    2956,
+    0
+   ],
+   "patch: nanoseconds jb -> jae": [
+    114,
+    0
+   ],
+   "patch: period count not scaled (mulsd -> nops)": [
+    1593,
+    0
+   ],
+   "patch: seconds setb -> seta": [
+    641,
+    0
+   ],
+   "spec: floor": 1404,
+   "spec: no_saturation": 648,
+   "spec: period31": 2924,
+   "spec: unsigned_date": 95
+  },
+  "coverage": {
+   "leap_context": 112,
+   "leap_stored": 79,
+   "maximum": 18,
+   "saturated_nanoseconds": 648,
+   "year_changed": 1145
+  },
+  "interpreted": {
+   "bytes": [
+    1610,
+    1662
+   ],
+   "instructions": [
+    367,
+    380
+   ],
+   "uninterpreted": [
+    [
+     "0x2d30f5c",
+     "0x2d30f60"
+    ],
+    [
+     "0x2d311ca",
+     "0x2d311d0"
+    ],
+    [
+     "0x2d311f8",
+     "0x2d31207"
+    ],
+    [
+     "0x2d31214",
+     "0x2d31219"
+    ],
+    [
+     "0x2d31472",
+     "0x2d31483"
+    ],
+    [
+     "0x2d31490",
+     "0x2d31495"
+    ]
+   ]
+  },
+  "routes": {
+   "missing/-": 98,
+   "queue/adjusted": 460,
+   "queue/first": 214,
+   "signal/adjusted": 1632,
+   "signal/first": 668
+  },
+  "vectors_sha256": "3a3f60b74537dcd3bf37900b16b625cd237074bb56b9e12e3c1b34bb6236d971"
+ },
+ "seed": 3908,
+ "static": {
+  "anchors": 25,
+  "calls": {
+   "0x2d30ee9": "0x2dba200",
+   "0x2d30ef1": "0x2423d30",
+   "0x2d30f82": "0x24cd630",
+   "0x2d30fff": "0x64e0f70",
+   "0x2d3105c": "0x64e0f78",
+   "0x2d310c7": "0x64e0aa0",
+   "0x2d31156": "0x64e0fc0",
+   "0x2d311bc": "0x64e7858",
+   "0x2d3122e": "0x64e0f70",
+   "0x2d31281": "0x64e0f78",
+   "0x2d312f1": "0x64e0aa0",
+   "0x2d31455": "0x2d32af0",
+   "0x2d31517": "0x24b96e0"
+  },
+  "clock_max": [
+   "0x7fffd6de",
+   "0x1517f",
+   "0x3b9ac9ff"
+  ],
+  "constants": {
+   "0x458cd8": "30.0",
+   "0x458d50": "1000000000.0",
+   "0x459010": "inf",
+   "0x459718": "60.0"
+  },
+  "fde": {
+   "0x15ed960": [
+    "0x15edb81",
+    545,
+    "5df08bc22d9dc4ca7ada201a6f3772b6c2df78611093e2527f575ae01485c42e"
+   ],
+   "0x16290d0": [
+    "0x16292fc",
+    556,
+    "ca0c4f9ba83eb79ccf579c5ea99f4ccf66611d02eff500cd4ea84ef0697db72b"
+   ],
+   "0x162a290": [
+    "0x162a42b",
+    411,
+    "4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5"
+   ],
+   "0x162a9a0": [
+    "0x162ab02",
+    354,
+    "ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b"
+   ],
+   "0x2423d30": [
+    "0x2423e7c",
+    332,
+    "a3a7264c05c6fd2c447720f9816adb9cb17f7279dcda6454aaf9fd74318cdf8c"
+   ],
+   "0x24b96e0": [
+    "0x24b989e",
+    446,
+    "5dd3d7fe4db8fd5177fbb245f86055642e0cb3aa9da5dd1856f02c4c5ea83336"
+   ],
+   "0x24cd630": [
+    "0x24cd74b",
+    283,
+    "531a199a1b545b7f692c53b26b2cccebeaed0dfd4e557b6a56ff4e455f124e71"
+   ],
+   "0x2d30eb0": [
+    "0x2d3152e",
+    1662,
+    "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75"
+   ],
+   "0x2d32af0": [
+    "0x2d32dde",
+    750,
+    "a6e14f44e15ed15f39482abeef2c6a5648eef8206494baecfe6db4b47c4a86b5"
+   ],
+   "0x2dba200": [
+    "0x2dba5d8",
+    984,
+    "0d6aff95415528a8fc8622548465b77f8fc53099355791afbb864e330256de7e"
+   ],
+   "0x63f08e0": [
+    "0x63f0957",
+    119,
+    "b30c110bcf2fffcb0eb2dd79b997445de60b6a22c6f081837d2e553668ab7257"
+   ]
+  },
+  "slots": {
+   "0x64e0aa0": "0x16290d0",
+   "0x64e0f70": "0x15ed960",
+   "0x64e0f78": "0x162a9a0",
+   "0x64e0fc0": "0x162a290",
+   "0x64e7858": "0x63f08e0"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

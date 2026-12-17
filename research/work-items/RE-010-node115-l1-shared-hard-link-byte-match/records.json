@@ -1,0 +1,265 @@
+{
+ "work_item": "RE-010-node115-l1-shared-hard-link-byte-match",
+ "component": "l1-shared",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "coordinate_system": "ELF64 linked virtual address",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "totals": {
+  "size": 471,
+  "raw_equal_bytes": 401,
+  "relocation_bytes": 72,
+  "equal_non_relocation_bytes": 399,
+  "non_relocation_bytes": 399
+ },
+ "records": [
+  {
+   "id": "node115-fp-l1-utils-38d7f20",
+   "start": 59604768,
+   "end": 59605239,
+   "size": 471,
+   "label": "l1/utils hard_link_and_replace (l1/src/utils.rs:121:5)",
+   "function": "hard_link_and_replace",
+   "location": "l1/src/utils.rs:121:5",
+   "target_body_sha256": "502ea9b2847ca413295edc59814bee02760275fa9975d3408a699b43c1e54a62",
+   "source_offset": 0,
+   "source_body_sha256": "be540197cded0420927af3d9d082a4f757b10af1f3d16e252800a4d96d53f3cc",
+   "raw_equal_bytes": 401,
+   "relocation_bytes": 72,
+   "equal_non_relocation_bytes": 399,
+   "non_relocation_bytes": 399,
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "std::sys::fs::metadata"
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "std::sys::fs::metadata"
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "anyhow::Error::from<io::Error>"
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "base::unique_name"
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "<String as Display>::fmt"
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "alloc::fmt::format::format_inner"
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "base::temporary_path"
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "std::sys::fs::hard_link"
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "anyhow::Error::from<io::Error>"
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "base::create_parent"
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "base::rename"
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 467,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 47,
+     "symbol": "std::sys::fs::metadata",
+     "target": 105777456,
+     "resolved": 97110032
+    },
+    {
+     "offset": 91,
+     "symbol": "std::sys::fs::metadata",
+     "target": 105777456,
+     "resolved": 97110032
+    },
+    {
+     "offset": 129,
+     "symbol": "anyhow::Error::from<io::Error>",
+     "target": 70267936
+    },
+    {
+     "offset": 146,
+     "symbol": "base::unique_name",
+     "target": 105777528,
+     "resolved": 22025056
+    },
+    {
+     "offset": 158,
+     "symbol": "<String as Display>::fmt",
+     "target": 58451696
+    },
+    {
+     "offset": 170,
+     "symbol": "local data",
+     "target": 4431427
+    },
+    {
+     "offset": 186,
+     "symbol": "alloc::fmt::format::format_inner",
+     "target": 105772776,
+     "resolved": 21095328
+    },
+    {
+     "offset": 209,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 238,
+     "symbol": "base::temporary_path",
+     "target": 105777648,
+     "resolved": 22032272
+    },
+    {
+     "offset": 257,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 287,
+     "symbol": "std::sys::fs::hard_link",
+     "target": 105813344,
+     "resolved": 97111264
+    },
+    {
+     "offset": 310,
+     "symbol": "anyhow::Error::from<io::Error>",
+     "target": 70267936
+    },
+    {
+     "offset": 324,
+     "symbol": "base::create_parent",
+     "target": 105775144,
+     "resolved": 22028528
+    },
+    {
+     "offset": 336,
+     "symbol": "local data",
+     "target": 105310680
+    },
+    {
+     "offset": 354,
+     "symbol": "base::rename",
+     "target": 105777664,
+     "resolved": 22031776
+    },
+    {
+     "offset": 378,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 459,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 467,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  }
+ ]
+}

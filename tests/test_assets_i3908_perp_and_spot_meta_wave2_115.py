@@ -61,7 +61,7 @@ class AssetsI3908PerpAndSpotMetaWave2Test(unittest.TestCase):
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
         comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
         base_cov = bp.load_coverage(ROOT, "research/byte-windows.json", comps)
         base_assets = base_cov["components"]["assets"]
 
@@ -74,6 +74,7 @@ class AssetsI3908PerpAndSpotMetaWave2Test(unittest.TestCase):
 
         _bodies, _doc, delta = self.mod.run_build_and_verify(ROOT, write=False, self_test=False)
         staged = json.loads(json.dumps(reg))
+        staged.pop("shards", None)
         staged["evidence_sha256"].update(delta["evidence_sha256"])
         existing_ids = {w["id"] for w in staged["windows"]}
         for w in delta["windows"]:

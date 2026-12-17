@@ -1,0 +1,107 @@
+{
+ "kinds": {
+  "close:syntax": 36,
+  "key:byte": 279,
+  "key:len": 294,
+  "key:syntax": 223,
+  "key:type": 18,
+  "list:invalid_type": 56,
+  "list:invalid_value": 18,
+  "list:panic": 123,
+  "list:syntax": 186,
+  "list:type": 80,
+  "missing:len": 10,
+  "next1:syntax": 11,
+  "next2:syntax": 36,
+  "ok": 484,
+  "open:type": 18,
+  "peek:syntax": 3,
+  "tuple:panic": 3
+ },
+ "patch_controls": [
+  {
+   "bytes": "5b->7b",
+   "rows_changed": 1863,
+   "va": "0x1ddf471",
+   "what": "tuple opener '[' -> '{'"
+  },
+  {
+   "bytes": "00->01",
+   "rows_changed": 1846,
+   "va": "0x1ddf47c",
+   "what": "tuple depth guard taken when the mode byte is 1"
+  },
+  {
+   "bytes": "14->13",
+   "rows_changed": 1305,
+   "va": "0x1ddf504",
+   "what": "key width 20 -> 19"
+  },
+  {
+   "bytes": "01->02",
+   "rows_changed": 5,
+   "va": "0x1ddf727",
+   "what": "second missing-element length 1 -> 2"
+  },
+  {
+   "bytes": "5d->7d",
+   "rows_changed": 653,
+   "va": "0x1dbe780",
+   "what": "has-next closer ']' -> '}'"
+  },
+  {
+   "bytes": "15->16",
+   "rows_changed": 10,
+   "va": "0x1dbe81c",
+   "what": "trailing comma code 21 -> 22"
+  },
+  {
+   "bytes": "72->76",
+   "rows_changed": 44,
+   "va": "0x2923e80",
+   "what": "strict increase jb -> jbe (contiguous run)"
+  },
+  {
+   "bytes": "16->17",
+   "rows_changed": 18,
+   "va": "0x1d77dd2",
+   "what": "end_seq trailing-characters code 22 -> 23"
+  },
+  {
+   "bytes": "0d->0e",
+   "rows_changed": 13,
+   "va": "0x1d763cb",
+   "what": "leading-zero code 13 -> 14"
+  },
+  {
+   "bytes": "00->01",
+   "rows_changed": 949,
+   "va": "0x1e29fdc",
+   "what": "list depth guard taken when the mode byte is 1"
+  }
+ ],
+ "rows": 1878,
+ "rust_corruption_controls": [
+  {
+   "line": 4,
+   "rust_test_exit": 101,
+   "what": "last value of a success"
+  },
+  {
+   "line": 4,
+   "rust_test_exit": 101,
+   "what": "consumed length of a success"
+  },
+  {
+   "line": 55,
+   "rust_test_exit": 101,
+   "what": "phase of a separator error"
+  },
+  {
+   "line": 3,
+   "rust_test_exit": 101,
+   "what": "phase of a list failure"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

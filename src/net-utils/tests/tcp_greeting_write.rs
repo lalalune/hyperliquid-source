@@ -281,3 +281,59 @@ fn blocking_cache_initialization_follows_encode_and_precedes_frame_write() {
     drop(stream);
     assert_eq!(wire, [0, 0, 0, 1, 0, 2]);
 }
+
+#[test]
+fn rejection_io_error_is_released_once_before_the_frame_write() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Debug)]
+    struct IoPayload(Arc<AtomicUsize>);
+
+    impl Drop for IoPayload {
+        fn drop(&mut self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    impl std::fmt::Display for IoPayload {
+        fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            out.write_str("injected I/O error")
+        }
+    }
+
+    impl std::error::Error for IoPayload {}
+
+    struct Failing(Arc<AtomicUsize>);
+
+    impl Encode for Failing {
+        fn encode<W: Writer>(&self, _: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+            Err(EncodeError::Io {
+                inner: std::io::Error::other(IoPayload(self.0.clone())),
+                index: 0,
+            })
+        }
+    }
+
+    run(async {
+        let drops = Arc::new(AtomicUsize::new(0));
+        let value = Failing(drops.clone());
+        // One byte of capacity forces Pending in the five-byte empty frame.
+        let (tx, mut rx) = duplex(1);
+        let mut stream = Stream::new(tx, PEER, 4115);
+        let mut write = std::pin::pin!(stream.write_bincode(&value, false, "rejection"));
+        std::future::poll_fn(|cx| {
+            assert!(write.as_mut().poll(cx).is_pending());
+            std::task::Poll::Ready(())
+        })
+        .await;
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
+        let reader = tokio::spawn(async move {
+            let mut frame = [1; 5];
+            rx.read_exact(&mut frame).await.unwrap();
+            frame
+        });
+        write.await.unwrap();
+        assert_eq!(reader.await.unwrap(), [0; 5]);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
+    });
+}

@@ -511,7 +511,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         original = (packet / 'unlinked.bin').read_bytes()
         placed = (packet / 'placed.bin').read_bytes()
         self.assertEqual((len(original), len(placed)), (53000, 53000))
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
         rows = {r['start']: r for r in registry['windows']}
         changed = {a for a, row in rows.items() if row['evidence'] == path + '/comparison.json'}
         prior = {a for a in changed if 'prior_candidate' in rows[a]}
@@ -597,7 +597,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         original = (packet / 'unlinked.bin').read_bytes()
         placed = (packet / 'placed.bin').read_bytes()
         self.assertEqual((len(original), len(placed)), (106252, 106252))
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
         rows = {r['start']: r for r in registry['windows']}
         changed = {a for a, row in rows.items() if row['evidence'] == path + '/comparison.json'}
         self.assertEqual(len(changed), 275)
@@ -679,7 +679,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         placed = (packet / 'placed.bin').read_bytes()
         finite = (packet / 'finite-code.bin').read_bytes()
         self.assertEqual((len(original), len(placed), len(finite)), (66332, 66332, 37656))
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
         # Recheck every original placement, including the nine preserved
         # candidates whose final cleanup has since been independently linked.
         rows = {}
@@ -792,7 +792,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         helpers = (packet / 'helpers.bin').read_bytes()
         self.assertEqual((len(original), len(predicted), len(searched), len(helpers)),
                          (19203, 1744, 17459, 40139))
-        rows = {q['start']: q for q in json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']}
+        rows = {q['start']: q for q in byte_progress.load_registry(ROOT, 'research/byte-windows.json')['windows']}
         destinations = set()
         unique = set()
         self.assertEqual(len(report['rejected']), 39)

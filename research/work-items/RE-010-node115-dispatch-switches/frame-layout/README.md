@@ -81,6 +81,9 @@ sections). lifetime.json keeps every remaining hunk.
 | lifetime.start before the call only | 4,291 | 1,002 | 6 | 4,295 | 1,005 | 6 | 0x128 |
 | start before the call, end at the router join | 4,286 | 1,008 | 2 | 4,290 | 1,011 | 2 | 0x118 |
 | same, plus Disabled fold joined to the send tag phi | 4,281 | 1,008 | 1 | 4,285 | 1,011 | 1 | 0x118 |
+| raw pipeline, no change | 4,312 | 994 | 11 | 4,316 | 997 | 11 | 0x198 |
+| raw, CWithdraw start before call, end at router join | 4,286 | 1,008 | 2 | 4,290 | 1,011 | 2 | 0x118 |
+| raw, plus send result end moved to the if/else join | 4,281 | 1,008 | 1 | 4,285 | 1,011 | 1 | 0x118 |
 
 * The unpatched probe reproduces the rustc build of the same step exactly
   (same sizes, frame and 12 hunks), so separate lowering with llc does not
@@ -99,6 +102,16 @@ sections). lifetime.json keeps every remaining hunk.
   cmp word [rsp], 0x1a2 / jne 0x2bdc8ee after the send call (0x2bdbdcd,
   12 bytes). The rebuild jumps into the shared mov al, 0xe / cmp / je block
   instead.
+* The raw rows use a second pipeline: unoptimized rustc IR
+  (-Cno-prepopulate-passes), then opt -O3 and llc from LLVM 22, with only
+  lifetime markers moved. Unpatched, this pipeline is 5 bytes and one hunk
+  away from the rustc build of the same source, so it is weaker evidence than
+  the first four rows. It gives the same two results without the phi rewrite.
+  Moving the lifetime.end of the SendToEvmWithData result from the
+  then-block to the join of the send_enabled if/else is enough for the 0x92
+  path. LLVM then sinks the Disabled tag store into the send fold phi. So
+  the send result probably lives until the end of the whole if/else in the
+  original (inference).
 * Two more hand-patched variants did not remove that hunk (run outside the
   script, not recorded in lifetime.json): an inverted icmp/br on the send
   result, and branch weights making the Disabled path cold (2000:1, 64:1,
