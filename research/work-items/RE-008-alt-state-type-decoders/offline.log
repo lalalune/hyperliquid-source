@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh artifacts work/b/artifacts
+    Finished `release` profile [optimized] target(s) in 42.75s
+$ build.sh evm work/b/evm
+    Finished `release` profile [optimized] target(s) in 1m 27s
+$ census.py --write artifacts=... evm=... ; census.py --verify artifacts=... evm=...
+rebuilt artifacts 12 windows
+rebuilt evm 9 windows
+verified 21 windows 68938 bytes 65197 raw-equal
+$ census.py --add      # three EvmState sequence decoders were registered by another packet meanwhile and are left to it
+windows 18 bytes 67942 raw-equal 64316 bodies 11 {'already registered': 3}
+$ census.py --verify
+verified 18 windows 67942 bytes 64316 raw-equal

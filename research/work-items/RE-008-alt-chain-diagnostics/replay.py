@@ -15,6 +15,7 @@ CRATE = ROOT / "src/node115-alt-chain-visitors"
 REGISTRY = ROOT / "research/byte-windows.json"
 ELF = runpy.run_path(str(HERE.parent / "RE-008-node115-staking-state-field-visitors/verify.py"))
 compare = ELF["byte_progress"].compare
+OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
 sha = ELF["sha256"]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = str((HERE / "records.json").relative_to(ROOT))
@@ -142,7 +143,7 @@ def replay(write):
     image = (ROOT / ELF["TARGET_REL"]).read_bytes()
     check(sha(image) == DIGEST, "wrong target")
     target = ELF["Target"](image)
-    registry = json.loads(REGISTRY.read_bytes()) if write else ELF["byte_progress"].load_registry(ROOT)
+    registry = json.loads(REGISTRY.read_bytes()) if write else OWNERS(ELF["byte_progress"].load_registry(ROOT))
     methods = compile_methods()
     if write:
         check(compile_methods() == methods, "independent rebuild")

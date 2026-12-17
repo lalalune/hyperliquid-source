@@ -1,0 +1,431 @@
+RE-007-i3916-risk-genesis-writes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x3bf9360 555 c75388fac69bb63f02e9b49057175ddeb4ad13f127a27a2330984adeb53fa133
+FDE 0x3bfbef0 517 87edf74c4fe93f5f29a2a0f77eb9258e64c335163afb88231a4059c4862c3d63
+FDE 0x3bfa400 1039 c4bcc058e251ba75507f0b5ba253bb2f4ecc4c0cacd2a1aa3ad02f04ba2e32f9
+FDE 0x55c8fe0 3558 2655c40f53c020a0626255482dae2e951a6b1a7db5b8b1a03a2d5dec92076ce4
+FDE 0x55c9dd0 3558 343cca29a518171aa6c252fa6aed5c456fd7b57ccd0ffd585bde4c559b10d465
+FDE 0x2c55a20 3558 82c11974aa512f0ac39ac90782af363dbbcfff117486ac26c7258200c9f9ac66
+0x3bf9371 4885c9 test rcx, rcx
+0x3bf9374 0f84e6010000 je 0x3bf9560
+0x3bf938a 4981c4f0040000 add r12, 0x4f0
+0x3bf93ce e83dde9400 call 0x4547210
+0x3bf93f0 498b6e18 mov rbp, qword ptr [r14 + 0x18]
+0x3bf93fd e85e370d00 call 0x3cccb60
+0x3bf9405 e896f83100 call 0x3f18ca0
+0x3bf940d 4889c6 mov rsi, rax
+0x3bf9413 e8d8dd0d00 call 0x3cd71f0
+0x3bf943a 483b28 cmp rbp, qword ptr [rax]
+0x3bf943d 488928 mov qword ptr [rax], rbp
+0x3bf9440 0f85b9000000 jne 0x3bf94ff
+0x3bf9498 e84356b1ff call 0x370eae0
+0x3bf94f7 483b28 cmp rbp, qword ptr [rax]
+0x3bf94fa 488928 mov qword ptr [rax], rbp
+0x3bf94fd 740a je 0x3bf9509
+0x3bf9509 4983c620 add r14, 0x20
+0x3bf9511 0f85d9feffff jne 0x3bf93f0
+0x3bf954c ff159e648e02 call qword ptr [rip + 0x28e649e]
+0x3bf9585 ff15e5618e02 call qword ptr [rip + 0x28e61e5]
+0x3bfbf05 4885c9 test rcx, rcx
+0x3bfbf08 0f84bc010000 je 0x3bfc0ca
+0x3bfbf1e 48810424f0040000 add qword ptr [rsp], 0x4f0
+0x3bfbf4a e801a39400 call 0x4546250
+0x3bfbf70 4d8b3e mov r15, qword ptr [r14]
+0x3bfbf73 498b6e08 mov rbp, qword ptr [r14 + 8]
+0x3bfbf81 e8da0b0d00 call 0x3cccb60
+0x3bfbf89 e812cd3100 call 0x3f18ca0
+0x3bfbf8e 488d7020 lea rsi, [rax + 0x20]
+0x3bfbf98 e8034e0d00 call 0x3cd0da0
+0x3bfbfbb 483b28 cmp rbp, qword ptr [rax]
+0x3bfbfbe 488928 mov qword ptr [rax], rbp
+0x3bfbfc1 0f85a4000000 jne 0x3bfc06b
+0x3bfc008 e80332b1ff call 0x370f210
+0x3bfc063 483b28 cmp rbp, qword ptr [rax]
+0x3bfc066 488928 mov qword ptr [rax], rbp
+0x3bfc069 740a je 0x3bfc075
+0x3bfc075 4983c610 add r14, 0x10
+0x3bfc07c 0f85eefeffff jne 0x3bfbf70
+0x3bfc0b7 ff1533398e02 call qword ptr [rip + 0x28e3933]
+0x3bfc0ef ff157b368e02 call qword ptr [rip + 0x28e367b]
+0x55c90f0 ff1532ecf100 -> 0x3bfa400
+0x55c9809 ff1529e5f100 -> 0x3bf9360
+0x55c981d ff151de5f100 -> 0x3bfbef0
+0x55c9ee0 ff1542def100 -> 0x3bfa400
+0x55ca5f9 ff1539d7f100 -> 0x3bf9360
+0x55ca60d ff152dd7f100 -> 0x3bfbef0
+0x2c55b30 ff15f2218903 -> 0x3bfa400
+0x2c56249 ff15e91a8903 -> 0x3bf9360
+0x2c5625d ff15dd1a8903 -> 0x3bfbef0
+rejected mutation 0x3bf9374 0x3bf9374
+rejected mutation 0x3bf93fd 0x3bf93fd
+rejected mutation 0x3bf943d 0x3bf943d
+rejected mutation 0x3bf94fa 0x3bf94fa
+rejected mutation 0x3bf9509 0x3bf9509
+rejected mutation 0x3bfbf8e 0x3bfbf8e
+rejected mutation 0x3bfbfbe 0x3bfbfbe
+rejected mutation 0x3bfc066 0x3bfc066
+rejected mutation 0x3bfc075 0x3bfc075
+rejected mutation 0x55c9809 reference 0x55c9809
+rejected mutation 0x55c981d reference 0x55c981d
+clean cargo +1.95.0 test --offline --locked --release --manifest-path src/clearinghouse/Cargo.toml --test genesis_balance_writes
+   Compiling node115-margin-range v0.1.0 (src/node115-margin-range)
+   Compiling node115-margin-row-adapter v0.1.0 (src/node115-margin-flat-compose/row-adapter)
+   Compiling node115-borrow-lend-codec v0.1.0 (src/node115-borrow-lend-codec)
+   Compiling node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+   Compiling node115-margin-flat-compose v0.1.0 (src/node115-margin-flat-compose)
+   Compiling node115-borrow-lend-content-assembly v0.1.0 (src/node115-borrow-lend-content-assembly)
+   Compiling node115-position-transition v0.1.0 (src/node115-position-transition)
+   Compiling node115-oracle-entry-lifecycle v0.1.0 (src/node115-oracle-entry-lifecycle)
+   Compiling node115-oracle-nested-keys v0.1.0 (src/node115-oracle-nested-keys)
+   Compiling node115-clearinghouse-ntl-ratio v0.1.0 (src/node115-clearinghouse-ntl-ratio)
+   Compiling node115-margin-tree-range v0.1.0 (src/node115-margin-tree-range)
+   Compiling node115-oracle-outcome-kind v0.1.0 (src/node115-oracle-outcome-kind)
+   Compiling node115-outcome-payload v0.1.0 (src/node115-outcome-payload)
+warning: enum `TextOutput` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+   Compiling node115-leverage-aggregate v0.1.0 (src/node115-leverage-aggregate)
+   Compiling node115-outcome-record-msgpack v0.1.0 (src/node115-outcome-record-msgpack)
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+   Compiling node115-margin-mode-codec v0.1.0 (src/node115-margin-mode-codec)
+   Compiling node115-margin-mode-identifier v0.1.0 (src/node115-margin-mode-identifier)
+   Compiling node115-notional-collector v0.1.0 (src/node115-notional-collector)
+   Compiling node115-oracle-named-admission v0.1.0 (src/node115-oracle-named-admission)
+   Compiling node115-outcome-account-projection v0.1.0 (src/node115-outcome-account-projection)
+   Compiling node115-outcome-fraction-scale v0.1.0 (src/node115-outcome-fraction-scale)
+   Compiling clearinghouse v0.1.0 (src/clearinghouse)
+    Finished `release` profile [optimized] target(s) in 5.00s
+     Running tests/genesis_balance_writes.rs (work/TEMP/release/deps/genesis_balance_writes-4f2af734b0ec9891)
+
+running 3 tests
+test empty_batches_do_not_create_staging_state ... ok
+test independent_maps_preserve_other_tokens_and_blacklist ... ok
+test repeated_keys_replace_in_order_including_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+clean cargo +1.95.0 test --offline --locked --release --manifest-path src/clearinghouse/Cargo.toml --test genesis_balance_writes
+   Compiling node115-margin-range v0.1.0 (src/node115-margin-range)
+   Compiling node115-borrow-lend-codec v0.1.0 (src/node115-borrow-lend-codec)
+   Compiling node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+   Compiling node115-margin-row-adapter v0.1.0 (src/node115-margin-flat-compose/row-adapter)
+   Compiling node115-borrow-lend-content-assembly v0.1.0 (src/node115-borrow-lend-content-assembly)
+   Compiling node115-margin-flat-compose v0.1.0 (src/node115-margin-flat-compose)
+   Compiling node115-position-transition v0.1.0 (src/node115-position-transition)
+   Compiling node115-margin-mode-codec v0.1.0 (src/node115-margin-mode-codec)
+   Compiling node115-notional-collector v0.1.0 (src/node115-notional-collector)
+   Compiling node115-oracle-entry-lifecycle v0.1.0 (src/node115-oracle-entry-lifecycle)
+   Compiling node115-outcome-payload v0.1.0 (src/node115-outcome-payload)
+warning: enum `TextOutput` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+   Compiling node115-clearinghouse-ntl-ratio v0.1.0 (src/node115-clearinghouse-ntl-ratio)
+   Compiling node115-oracle-named-admission v0.1.0 (src/node115-oracle-named-admission)
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+   Compiling node115-margin-mode-identifier v0.1.0 (src/node115-margin-mode-identifier)
+   Compiling node115-margin-tree-range v0.1.0 (src/node115-margin-tree-range)
+   Compiling node115-outcome-record-msgpack v0.1.0 (src/node115-outcome-record-msgpack)
+   Compiling node115-oracle-nested-keys v0.1.0 (src/node115-oracle-nested-keys)
+   Compiling node115-oracle-outcome-kind v0.1.0 (src/node115-oracle-outcome-kind)
+   Compiling node115-outcome-account-projection v0.1.0 (src/node115-outcome-account-projection)
+   Compiling node115-leverage-aggregate v0.1.0 (src/node115-leverage-aggregate)
+   Compiling node115-outcome-fraction-scale v0.1.0 (src/node115-outcome-fraction-scale)
+   Compiling clearinghouse v0.1.0 (src/clearinghouse)
+    Finished `release` profile [optimized] target(s) in 4.82s
+     Running tests/genesis_balance_writes.rs (work/TEMP/release/deps/genesis_balance_writes-4f2af734b0ec9891)
+
+running 3 tests
+test independent_maps_preserve_other_tokens_and_blacklist ... ok
+test repeated_keys_replace_in_order_including_zero ... ok
+test empty_batches_do_not_create_staging_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rust test executable hashes 0717ceb17bdd54c43eca8c8668ffd8d23ab520211c5949b75213161a8b8aa603 0717ceb17bdd54c43eca8c8668ffd8d23ab520211c5949b75213161a8b8aa603
+   Compiling node115-margin-range v0.1.0 (src/node115-margin-range)
+   Compiling node115-borrow-lend-codec v0.1.0 (src/node115-borrow-lend-codec)
+   Compiling node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+   Compiling node115-margin-row-adapter v0.1.0 (src/node115-margin-flat-compose/row-adapter)
+   Compiling node115-borrow-lend-content-assembly v0.1.0 (src/node115-borrow-lend-content-assembly)
+   Compiling node115-margin-flat-compose v0.1.0 (src/node115-margin-flat-compose)
+   Compiling node115-position-transition v0.1.0 (src/node115-position-transition)
+   Compiling node115-margin-mode-codec v0.1.0 (src/node115-margin-mode-codec)
+   Compiling node115-outcome-payload v0.1.0 (src/node115-outcome-payload)
+   Compiling node115-outcome-fraction-scale v0.1.0 (src/node115-outcome-fraction-scale)
+warning: enum `TextOutput` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+   Compiling node115-outcome-record-msgpack v0.1.0 (src/node115-outcome-record-msgpack)
+   Compiling node115-oracle-nested-keys v0.1.0 (src/node115-oracle-nested-keys)
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+   Compiling node115-oracle-entry-lifecycle v0.1.0 (src/node115-oracle-entry-lifecycle)
+   Compiling node115-leverage-aggregate v0.1.0 (src/node115-leverage-aggregate)
+   Compiling node115-margin-tree-range v0.1.0 (src/node115-margin-tree-range)
+   Compiling node115-notional-collector v0.1.0 (src/node115-notional-collector)
+   Compiling node115-margin-mode-identifier v0.1.0 (src/node115-margin-mode-identifier)
+   Compiling node115-clearinghouse-ntl-ratio v0.1.0 (src/node115-clearinghouse-ntl-ratio)
+   Compiling node115-oracle-named-admission v0.1.0 (src/node115-oracle-named-admission)
+   Compiling node115-outcome-account-projection v0.1.0 (src/node115-outcome-account-projection)
+   Compiling node115-oracle-outcome-kind v0.1.0 (src/node115-oracle-outcome-kind)
+   Compiling clearinghouse v0.1.0 (src/clearinghouse)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.10s
+     Running unittests src/lib.rs (work/debug-test/debug/deps/clearinghouse-a28c9e5ea4ee6b6f)
+
+running 41 tests
+test asset_mark::tests::quotient_selects_the_dex_and_remainder_the_row ... ok
+test margin_table_registration::tests::description_and_count_limits ... ok
+test margin_table_registration::tests::deduction_saturates_like_the_carry_and_borrow_branches ... ok
+test margin_table_registration::tests::invalid_ids ... ok
+test margin_comparison::tests::union_of_bounds_in_every_storage_pair ... ok
+test margin_resolver::tests::layout ... ok
+test margin_table_registration::tests::first_tier_rules ... ok
+test margin_table_registration::tests::check_order_inside_the_loop ... ok
+test margin_table_registration::tests::deductions_and_upper_bounds ... ok
+test margin_table_registration::tests::short_trees_are_flattened_before_insert ... ok
+test margin_table_registration::tests::nonzero_wire_decoder ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test margin_table_registration::tests::wire_tier_layout ... ok
+test netting_margin::tests::mark_times_change_at_negative_floor ... ok
+test margin_tiers::tests::native_offsets ... ok
+test netting_margin::tests::native_offsets ... ok
+test margin_table_registration::tests::later_bound_rules ... ok
+test netting_margin::tests::rejection_does_not_skip_second_side ... ok
+test oracle_notional::tests::address_calculations ... ok
+test oracle_notional::tests::full_keys_share_price_only ... ok
+test margin_table_registration::tests::resolver_reads_the_registered_tiers ... ok
+test margin_table_registration::tests::ids_cap_and_representation ... ok
+test margin_table_registration::tests::tags_and_display ... ok
+test position_summary::tests::signed_endpoints_and_wide_division ... ok
+test row_requests::tests::a_refused_row_is_reported_and_later_rows_still_run ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test row_requests::tests::rows_keep_their_order_and_select_their_own_dex ... ok
+test position_summary::tests::custom_inclusive_tiers_and_saturated_deduction ... ok
+test position_summary::tests::backstop_rounds_once_and_clamps_doubling ... ok
+test position_summary::tests::native_offsets_and_five_requirements ... ok
+test asset_mark::tests::a_missing_row_does_not_spill_into_the_next_dex - should panic ... ok
+test margin_comparison::tests::uncovered_peer_bound_panics ... ok
+test asset_mark::tests::the_first_asset_past_the_last_dex_panics - should panic ... ok
+test netting_margin::tests::absent_price_stops_before_projection ... ok
+test oracle_notional::tests::missing_key_does_not_skip_oracle_bounds_check - should panic ... ok
+test margin_resolver::tests::zero_resolves_before_the_nonempty_check ... ok
+test position_summary::tests::invalid_product_precedes_zero_arm ... ok
+test margin_resolver::tests::custom_resolution_borrows_the_exact_record ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test position_summary::tests::predecessor_across_wrap_and_tree_separators ... ok
+test margin_table_registration::tests::exhaustive_boundary_domain ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/adversarial_risk.rs (work/debug-test/debug/deps/adversarial_risk-57179685f3bcae34)
+
+running 4 tests
+test liquidation_0x44dcf80_and_classify_exact_boundaries ... ok
+test margin_table_store_and_position_risk_boundaries ... ok
+test reference_oracle_0x366f900_strict_threshold_clock_skew_and_modes ... ok
+test spot_balance_guards_0x3bf4fa0_and_0x3bf4950_overflow_underflow_and_queries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/backstop_residual.rs (work/debug-test/debug/deps/backstop_residual-2c52662e48f42007)
+
+running 3 tests
+test empty_collection_routes_to_account_but_stopped_collection_does_not ... ok
+test last_equal_key_survivor_receives_signed_residual_with_saturation ... ok
+test truncation_remainder_goes_to_first_sorted_difference_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_differential_115.rs (work/debug-test/debug/deps/behavior_differential_115-f925498e7cf42a3b)
+
+running 1 test
+test replay_all_240_node115_emulated_risk_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/genesis_balance_writes.rs (work/debug-test/debug/deps/genesis_balance_writes-0655a75245078c33)
+
+running 3 tests
+test empty_batches_do_not_create_staging_state ... ok
+test independent_maps_preserve_other_tokens_and_blacklist ... ok
+test repeated_keys_replace_in_order_including_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/debug-test/debug/deps/integration-f57e28b048977426)
+
+running 18 tests
+test clearinghouse_micro_crates_compose_cleanly ... ok
+test existing_holder_weight_rounds_supply_and_ratio_in_binary64 ... ok
+test existing_holder_weight_skips_only_the_exact_system_address ... ok
+test existing_holder_weight_uses_only_wei_above_dust ... ok
+test isolated_check_0x447e810_enforces_fraction_mode_and_shortfall_emit ... ok
+test liquidation_backstop_allocation_0x44dcf80_and_adl_classification_match_rules ... ok
+test liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates ... ok
+test position_fold_0x3bebd70_handles_cross_isolated_and_bounds ... ok
+test margin_table_maintenance_and_backstop_match_node115_0x38b54b0_and_0x38b5300 ... ok
+test reconciliation_credits_the_first_tied_holder_in_either_input_order ... ok
+test reconciliation_inserts_past_smaller_weights_but_stops_at_a_tie ... ok
+test reconciliation_keeps_equal_runs_across_the_sort_cutoff ... ok
+test reference_oracle_0x366f900_and_oracle_kind_0x3db4e40_match_rules ... ok
+test position_ratio_0x446b840_and_margin_test_0x469b990_match_rules ... ok
+test spot_clearinghouse_genesis_validation_and_hyperliquidity_rules_match_node115 ... ok
+test position_margin_summary_0x448b800_and_available_margin_0x3beb700_match_rules ... ok
+test spot_clearinghouse_pro_rata_distribution_balance_and_fill_deltas_match_node115 ... ok
+test spot_existing_token_balances_0x3d5e540_enforces_ratio_filter_and_overflow ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/isolated_margin_limit.rs (work/debug-test/debug/deps/isolated_margin_limit-be085d581f6862d7)
+
+running 2 tests
+test exact_minimum_and_subtraction_underflow_have_distinct_reports ... ok
+test signed_limit_applies_to_required_margin_after_leverage_and_cap ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_search.rs (work/debug-test/debug/deps/margin_search-91400e4c29dbd135)
+
+running 1 test
+test logical_indices_on_both_sides_of_every_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_table_ids.rs (work/debug-test/debug/deps/margin_table_ids-8524b07b9ea23166)
+
+running 3 tests
+test batch_check_reports_the_previous_accepted_id ... ok
+test guard_matches_emulated_query ... ok
+test ids_below_50_pass_without_a_custom_key_in_both_representations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_table_snapshot.rs (work/debug-test/debug/deps/margin_table_snapshot-68fc395e9092f6c5)
+
+running 6 tests
+test conversion_matches_emulated_target ... ok
+test id_map_matches_emulated_target ... ok
+test loaded_tables_escape_registration_invariants ... ok
+test more_than_one_hundred_tables_load_as_a_tree ... ok
+test loaded_ids_below_50_are_kept_but_resolve_to_builtins ... ok
+test resolver_on_loaded_maps_matches_emulated_target ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/margin_threshold.rs (work/debug-test/debug/deps/margin_threshold-42a3ec20797f8c04)
+
+running 1 test
+test cross_requirements_at_registered_tier_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/oracle_update.rs (work/debug-test/debug/deps/oracle_update-0e2f6e46d93a3bb3)
+
+running 2 tests
+test count_must_stay_strictly_below_limit ... ok
+test classification_rejects_before_counting_even_at_zero_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position_readers.rs (work/debug-test/debug/deps/position_readers-080617084c3082a3)
+
+running 1 test
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_clawback_115.rs (work/debug-test/debug/deps/spot_clawback_115-1d0d5722f3bbf704)
+
+running 2 tests
+test skipped_clawback_reports_the_untrimmed_remainder ... ok
+test fraction_is_unused_without_an_excess ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests clearinghouse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

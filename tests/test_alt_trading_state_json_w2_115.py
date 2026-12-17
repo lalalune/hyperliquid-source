@@ -1,4 +1,5 @@
 """Verify RE-010-alt-trading-state-json-trackers-and-value packet against node #115."""
+import collections
 import json
 import subprocess
 import sys
@@ -27,8 +28,22 @@ class TestAltTradingStateJsonW2115(unittest.TestCase):
         self.assertNotIn("registry+", lock)
         shard = json.loads(SHARD.read_text(encoding="utf-8"))
         doc = json.loads((PKT / "census.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(shard["windows"]), doc["windows_total"])
         self.assertGreaterEqual(doc["windows_total"], 100)
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        self.assertIn(SHARD.relative_to(ROOT).as_posix(), index["shards"])
+        # Every function this packet matched is registered exactly once, here or by another packet,
+        # with the same target bytes; the shard holds nothing the packet did not match.
+        holders = collections.defaultdict(list)
+        for rel in [None, *index["shards"]]:
+            rows = index["windows"] if rel is None else json.loads((ROOT / rel).read_text(encoding="utf-8"))["windows"]
+            for w in rows:
+                holders[w["start"], w["end"]].append(w)
+        census = {(w["start"], w["end"]): w for w in doc["windows"]}
+        for key, w in census.items():
+            self.assertEqual([h["target_body_sha256"] for h in holders[key]], [w["target_body_sha256"]], hex(key[0]))
+        self.assertTrue(shard["windows"])
+        for w in shard["windows"]:
+            self.assertEqual(w["source"]["body_sha256"], census[w["start"], w["end"]]["body_sha256"], w["id"])
 
 
 if __name__ == "__main__":

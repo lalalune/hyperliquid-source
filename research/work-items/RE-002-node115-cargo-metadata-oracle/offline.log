@@ -1,0 +1,11 @@
+$ python3 research/work-items/RE-002-node115-cargo-metadata-oracle/verify.py
+emulator vs cargo -v: 139 units, equal=True
+shlex::QuoteError metadata=01a9a8c4f355cbad typeid=78fc1d8e208bf91ab0918070417f0274 target_hits=1
+rustc_hex::FromHexError metadata=9ed1feb12744c322 typeid=0dcad6edd425eea17df3976bddda1337 target_hits=1
+PASS
+
+$ python3 research/work-items/RE-002-node115-cargo-metadata-oracle/verify.py --rustc
+emulator vs cargo -v: 139 units, equal=True
+shlex::QuoteError metadata=01a9a8c4f355cbad typeid=78fc1d8e208bf91ab0918070417f0274 target_hits=1 rebuilt=True control_one_bit_off_misses=True
+rustc_hex::FromHexError metadata=9ed1feb12744c322 typeid=0dcad6edd425eea17df3976bddda1337 target_hits=1 rebuilt=True control_one_bit_off_misses=True
+PASS

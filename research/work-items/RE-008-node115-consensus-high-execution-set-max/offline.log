@@ -1,0 +1,36 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-high-execution-set-max/verify.py --write
+RE-008-node115-consensus-high-execution-set-max a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) GNU readelf (GNU Binutils for Ubuntu) 2.42
+two fresh offline builds agree
+0x53d7b00 0x2ba70 {'raw_difference_offsets': [218, 219, 220, 221], 'equal_non_relocation_bytes': 226, 'raw_equal_bytes': 226} rejected 460
+0x51c88a0 0x2cfa0 {'raw_difference_offsets': [118, 119, 120, 121, 1366, 1367, 1368, 1369, 1372, 1373, 1374, 1375, 1381, 1382, 1383, 1384, 1387, 1388, 1389, 1390, 1396, 1397, 1398, 1399, 1402, 1403, 1404, 1405, 1409, 1410, 1411, 1412, 1415, 1416, 1417, 1418], 'equal_non_relocation_bytes': 1391, 'raw_equal_bytes': 1391} rejected 2854
+source_dest {'iterator': '0x2cfa0', 'memcmp': '0xbbb48', 'unwrap_function': '0x286b0', 'next': '0xb5228', 'unwrap': '0xbba48', 'front': '0xb5258'}
+target_dest {'iterator': '0x51c88a0', 'memcmp': '0x64dfb50', 'unwrap_function': '0x1680c10', 'next': '0x64a3718', 'unwrap': '0x64df830', 'front': '0x64a2068'}
+$ cargo test --offline --locked (empty CARGO_HOME, harness directory)
+running 3 tests
+test tests::equal_word_uses_full_sorted_keys_then_prefix_length ... ok
+test tests::equal_multi_node_sets_choose_last ... ok
+test tests::unsigned_word_before_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests execution_set_max
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B -m unittest -v tests/test_consensus_high_execution_set_max_115.py
+test_both_images_and_all_mutations (tests.test_consensus_high_execution_set_max_115.ExecutionSetMax.test_both_images_and_all_mutations) ... ok
+test_caller_and_tie_condition (tests.test_consensus_high_execution_set_max_115.ExecutionSetMax.test_caller_and_tie_condition) ... ok
+test_distinct_panic_locations (tests.test_consensus_high_execution_set_max_115.ExecutionSetMax.test_distinct_panic_locations) ... ok
+test_wrong_kind_and_destination (tests.test_consensus_high_execution_set_max_115.ExecutionSetMax.test_wrong_kind_and_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.818s
+
+OK
