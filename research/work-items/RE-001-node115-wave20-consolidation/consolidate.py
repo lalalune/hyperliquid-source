@@ -217,6 +217,13 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'json-container-lookahead', 2, 3948)
     place_packet(merged, evidence, 'json-primitive-visitors', 5, 1884)
     place_packet(merged, evidence, 'json-string-visitors', 1, 1408)
+    place_references(merged, evidence, 'RE-002-node115-deps-wave-serde',
+                     'Rust Serde and sysroot peer references',
+                     'Complete .text FDE. Disjoint compiler matches predict PC32, PLT32 and GOTPCREL fields.',
+                     (1995, 772615, 27),
+                     ('128e7b3eb98ae2f9c8cebcafff714e5542fde011abe07e5c99ca625d143a0da8',
+                      'be4e016186df1596093a3c2385c4c9cdc8ded7b835d598e90cdf147f8fe5a896',
+                      '2a31f80213af61d7aaa6241248e43e69da48c4cf1f1f5674717817331a4f02c5'))
 
 
 def place_references(merged, evidence, name, kind, basis, expected, digests):

@@ -121,10 +121,15 @@ fn post_unlock_draw_requires_both_flags_and_discards_the_decision() {
         for allow in [false, true] {
             for decision in [false, true] {
                 let mut seen = None;
-                registry.finish_sample(allow, |divisor| {
-                    seen = Some(divisor.get());
-                    decision
-                });
+                let passed = registry.profile.finish_sample(
+                    allow,
+                    |divisor| {
+                        seen = Some(divisor.get());
+                        decision
+                    },
+                    7_u8,
+                );
+                assert_eq!(passed, 7);
                 assert_eq!(seen, (enabled && allow).then_some(50));
             }
         }

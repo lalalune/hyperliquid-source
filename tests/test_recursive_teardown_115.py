@@ -10,18 +10,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from recursive_teardown_115 import teardown  # noqa: E402
+from recursive_teardown_115 import teardown as run_teardown  # noqa: E402
 
 PACKET = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-recursive-teardown-115"
 
 
 def test_null_head_deletes_nothing():
-    assert teardown(None, {}) == []
+    assert run_teardown(None, {}) == []
 
 
 def test_single_node_no_child_no_next():
     nodes = {"a": {"next": None, "child": None}}
-    assert teardown("a", nodes) == ["a"]
+    assert run_teardown("a", nodes) == ["a"]
 
 
 def test_sibling_chain_in_order():
@@ -30,7 +30,7 @@ def test_sibling_chain_in_order():
         "b": {"next": "c", "child": None},
         "c": {"next": None, "child": None},
     }
-    assert teardown("a", nodes) == ["a", "b", "c"]
+    assert run_teardown("a", nodes) == ["a", "b", "c"]
 
 
 def test_child_before_parent():
@@ -38,7 +38,7 @@ def test_child_before_parent():
         "a": {"next": None, "child": "c"},
         "c": {"next": None, "child": None},
     }
-    assert teardown("a", nodes) == ["c", "a"]
+    assert run_teardown("a", nodes) == ["c", "a"]
 
 
 def test_worked_order_from_readme():
@@ -50,7 +50,7 @@ def test_worked_order_from_readme():
         "D": {"next": None, "child": None},
         "E": {"next": None, "child": None},
     }
-    assert teardown("A", nodes) == ["E", "C", "D", "A", "B"]
+    assert run_teardown("A", nodes) == ["E", "C", "D", "A", "B"]
 
 
 def test_deep_first_child_chain_beyond_unrolling():
@@ -64,7 +64,7 @@ def test_deep_first_child_chain_beyond_unrolling():
             "next": None,
             "child": ("n%d" % (i + 1)) if i + 1 < depth else None,
         }
-    assert teardown("n0", nodes) == ["n%d" % i for i in range(depth - 1, -1, -1)]
+    assert run_teardown("n0", nodes) == ["n%d" % i for i in range(depth - 1, -1, -1)]
 
 
 def test_child_chain_with_siblings_at_every_level():
@@ -76,7 +76,7 @@ def test_child_chain_with_siblings_at_every_level():
         "e": {"next": "f", "child": None},
         "f": {"next": None, "child": None},
     }
-    assert teardown("a", nodes) == ["c", "d", "a", "e", "f", "b"]
+    assert run_teardown("a", nodes) == ["c", "d", "a", "e", "f", "b"]
 
 
 def test_cycle_raises():
@@ -85,7 +85,7 @@ def test_cycle_raises():
         "b": {"next": "a", "child": None},
     }
     try:
-        teardown("a", nodes)
+        run_teardown("a", nodes)
     except ValueError:
         return
     raise AssertionError("cyclic chain did not raise")
@@ -94,7 +94,7 @@ def test_cycle_raises():
 def test_unknown_node_raises():
     nodes = {"a": {"next": "missing", "child": None}}
     try:
-        teardown("a", nodes)
+        run_teardown("a", nodes)
     except ValueError:
         return
     raise AssertionError("unknown node did not raise")
@@ -120,10 +120,10 @@ def test_node_pointers_read_at_qword_width():
         0x2000: {"next": 1 << 64, "child": None},
         0x3000: {"next": None, "child": 1 << 64},
     }
-    assert teardown((1 << 64) + 0x1000, nodes) == [0x3000, 0x1000, 0x2000]
-    assert teardown(1 << 64, {}) == []
+    assert run_teardown((1 << 64) + 0x1000, nodes) == [0x3000, 0x1000, 0x2000]
+    assert run_teardown(1 << 64, {}) == []
     try:
-        teardown(0x1000, {0x1000: {"next": None, "child": None},
+        run_teardown(0x1000, {0x1000: {"next": None, "child": None},
                           (1 << 64) + 0x1000: {"next": None,
                                                "child": None}})
         raise AssertionError("masked node collision did not raise")
@@ -145,31 +145,31 @@ def test_exact_pointer_and_node_shapes():
     leaf = {"next": None, "child": None}
     bad = [
         # A float spelling aliases the integer address it equals.
-        lambda: teardown(4096.0, {0x1000: leaf}),
-        lambda: teardown(0x1000, {4096.0: leaf}),
+        lambda: run_teardown(4096.0, {0x1000: leaf}),
+        lambda: run_teardown(0x1000, {4096.0: leaf}),
         # An int subclass is masked through its own __and__: a
         # dangling pointer reporting qword zero must not read null.
-        lambda: teardown(Addr(0x1000), {0x1000: leaf}),
-        lambda: teardown("a", {"a": {"next": None, "child": Addr(0x1000)},
+        lambda: run_teardown(Addr(0x1000), {0x1000: leaf}),
+        lambda: run_teardown("a", {"a": {"next": None, "child": Addr(0x1000)},
                                0x1000: leaf}),
-        lambda: teardown(0x1000, {Addr(0x1000): leaf}),
+        lambda: run_teardown(0x1000, {Addr(0x1000): leaf}),
         # String tokens and node keys are exact strings.
-        lambda: teardown(Token("a"), {"a": leaf}),
-        lambda: teardown("a", {Token("a"): leaf}),
-        lambda: teardown("a", {"a": {Token("next"): None,
+        lambda: run_teardown(Token("a"), {"a": leaf}),
+        lambda: run_teardown("a", {Token("a"): leaf}),
+        lambda: run_teardown("a", {"a": {Token("next"): None,
                                      "child": None}}),
         # Unhashable / non-pointer spellings refuse cleanly.
-        lambda: teardown(["a"], {"a": leaf}),
-        lambda: teardown("a", {"a": {"next": ["b"], "child": None},
+        lambda: run_teardown(["a"], {"a": leaf}),
+        lambda: run_teardown("a", {"a": {"next": ["b"], "child": None},
                                "b": leaf}),
         # The node map and each visited entry are plain dicts
         # carrying exactly the next/child slots.
-        lambda: teardown("a", Bag(a=leaf)),
-        lambda: teardown("a", {"a": Bag(next=None, child=None)}),
-        lambda: teardown("a", {"a": {"next": None}}),
-        lambda: teardown("a", {"a": {"next": None, "child": None,
+        lambda: run_teardown("a", Bag(a=leaf)),
+        lambda: run_teardown("a", {"a": Bag(next=None, child=None)}),
+        lambda: run_teardown("a", {"a": {"next": None}}),
+        lambda: run_teardown("a", {"a": {"next": None, "child": None,
                                      "extra": 1}}),
-        lambda: teardown("a", {"a": "leaf"}),
+        lambda: run_teardown("a", {"a": "leaf"}),
     ]
     for fn in bad:
         try:

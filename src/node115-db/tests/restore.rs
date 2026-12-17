@@ -227,3 +227,40 @@ fn sidecar_retries_only_the_file_and_stops_on_success() -> io::Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn exhausted_sidecar_reports_the_schedule_and_only_the_last_error() -> io::Result<()> {
+    let (_tree, row, home) = fixture(73);
+    let source = row.path.join("lt_hashes.json");
+    let destination = home.lt_hashes_path(73);
+    fs::create_dir_all(&destination)?;
+    let mut waits = Vec::new();
+    let error = home
+        .restore_evm_checkpoint_with_sleep(&row, CheckpointMode::Checkpoint, run, |delay| {
+            waits.push(delay.as_secs());
+            if waits.len() == 3 {
+                // Switch from a blocked destination to a missing source on the last attempt.
+                fs::remove_dir(&destination).unwrap();
+                fs::remove_file(&source).unwrap();
+            }
+        })
+        .unwrap_err();
+    assert_eq!(waits, [1, 5, 30]);
+    assert_eq!(error.kind(), io::ErrorKind::NotFound);
+    assert!(!home.root().join("cp_checkpoint_height").exists());
+    let last = fs::metadata(&source).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "sleep_retry retried copy_file for sleep times [Duration(1.0), Duration(5.0), Duration(30.0)] last err {last}"
+        )
+    );
+    let original = std::error::Error::source(&error)
+        .and_then(|cause| cause.downcast_ref::<io::Error>())
+        .expect("the final copy error must remain inspectable");
+    assert_eq!(original.raw_os_error(), Some(2));
+    assert_eq!(error.raw_os_error(), None);
+    assert_eq!(original.kind(), error.kind());
+    assert_eq!(original.to_string(), last.to_string());
+    Ok(())
+}

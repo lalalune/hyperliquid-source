@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "joinhandle-future-drops"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 1

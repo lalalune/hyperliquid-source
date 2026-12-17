@@ -53,6 +53,11 @@ pub enum L1Err {
     Msg1(String) = 1,
     List2(Vec<String>) = 2,
     Dyn3(Box<dyn core::any::Any + Send>) = 3,
+    /// Error carrying a static message (seen with "quote token is not currently enabled").
+    Str(&'static str) = 0xee,
+    /// Fieldless error returned for token 0 (its return path stores the same message words: the
+    /// payload is undefined for this variant and LLVM merges the two return blocks).
+    QuoteZero = 0x101,
     UnknownPdi = 0x156,
     Last = 0x1a1,
 }
@@ -94,26 +99,31 @@ pub struct Side(pub [u64; 4]);
 unsafe extern "Rust" {
     /// Validator reached through the GOT (slot 0x64e7d10 in node 115): (&meta, group, user).
     #[link_name = "ob_jem_validate"]
-    fn validate(meta: &u64, group: usize, user: [u8; 20]) -> Result<(), L1Err>;
+    fn validate(meta: &Vec<Pair>, group: usize, user: [u8; 20]) -> Result<(), L1Err>;
 }
 
 macro_rules! exchange {
     ($ex:ident, $books:expr) => {
         /// Exchange state: interior-mutable depth counter at +0x58 (so &Self is not read-only
-        /// and the book vector is reloaded per iteration), meta at +0x90, the group vector at
-        /// +0xa8, the spot books, and the Side object 0x210 B after them.
+        /// and the book vector is reloaded per iteration), the pair vector at +0x90 (also the
+        /// validator's first argument), the group vector at +0xa8, the quote-token map at
+        /// +0x378, the spot books, the Side object 0x210 B after them and a book-indexed map
+        /// 0x560 B after them.
         #[repr(C)]
         pub struct $ex {
             _p0: [u8; 0x58],
             pub depth: core::cell::Cell<u64>,
             _pa: [u8; 0x90 - 0x60],
-            pub meta: u64,
-            _p1: [u8; 0xa8 - 0x98],
+            pub meta: Vec<Pair>,
             pub groups: Vec<Group>,
-            _p2: [u8; $books - 0xc0],
+            _p2: [u8; 0x378 - 0xc0],
+            pub quote_tokens: SmallMap<u64, u8>,
+            _p2b: [u8; $books - 0x398],
             pub spot_books: Vec<Book>,
             _p3: [u8; 0x210 - 24],
             pub side: Side,
+            _p4: [u8; 0x560 - 0x210 - 0x20],
+            pub book_map: SmallMap<usize, [u64; 9]>,
         }
 
         impl $ex {
@@ -182,9 +192,318 @@ group_cancel!(ExL, ob_cancel_user_books_t55c7b00, to_vec);
 group_cancel!(ExM, ob_cancel_user_books_t55c7e10, to_vec);
 group_cancel!(ExM, ob_cancel_user_books_t2c55040, clone);
 
+/// Element of the vector at exchange +0x90 (0x20 B); the word at +8 holds a quote token.
+#[repr(C)]
+pub struct Pair {
+    pub a: u64,
+    pub quote: u64,
+    _p: [u64; 2],
+}
+
+/// Map that is a sorted VecDeque while small and a BTreeMap when large; the Large variant lives
+/// in the VecDeque capacity niche (capacity word 0x8000000000000000).
+pub enum SmallMap<K, V> {
+    Small(std::collections::VecDeque<(K, V)>),
+    Large(std::collections::BTreeMap<K, V>),
+}
+
+/// Placeholder for the out-of-line VecDeque binary search (target 0x4556d70).
+#[inline(never)]
+pub fn dq_search(d: &std::collections::VecDeque<(u64, u8)>, k: &u64) -> Result<usize, usize> {
+    black_box((d, k));
+    black_box(Ok(0))
+}
+
+impl SmallMap<u64, u8> {
+    /// Inlined lookup: BTreeMap search inline, VecDeque search out of line.
+    #[inline]
+    pub fn get(&self, k: &u64) -> Option<&u8> {
+        match self {
+            SmallMap::Small(d) => match dq_search(d, k) {
+                Ok(i) => d.get(i).map(|e| &e.1),
+                Err(_) => None,
+            },
+            SmallMap::Large(m) => m.get(k),
+        }
+    }
+
+    /// Placeholder (target 0x3cd8900).
+    #[inline(never)]
+    pub fn insert(&mut self, k: u64, v: u8) -> Option<u8> {
+        if black_box(k) == u64::MAX {
+            panic!("insert");
+        }
+        black_box((self, v));
+        black_box(None)
+    }
+}
+
+impl SmallMap<usize, [u64; 9]> {
+    /// By-value key wrapper (its key slot is dead before the per-book event vector starts).
+    #[inline]
+    pub fn remove(&mut self, k: usize) -> Option<[u64; 9]> {
+        self.remove_ref(&k)
+    }
+
+    /// Placeholder (target 0x3ce6d20; may unwind).
+    #[inline(never)]
+    pub fn remove_ref(&mut self, k: &usize) -> Option<[u64; 9]> {
+        if black_box(*k) == usize::MAX {
+            panic!("remove");
+        }
+        black_box((self, k));
+        black_box(None)
+    }
+}
+
+/// Indices of the +0x90 entries whose quote word equals the token. Returned as an iterator that
+/// the caller binds to a local (the binding outlives the loop, so its stack slot is not shared) and
+/// collects; the collect instance is shared by the ExL and ExM bodies and stays out of line.
+#[inline]
+pub fn quote_books<'a>(meta: &'a Vec<Pair>, token: &'a u64) -> impl Iterator<Item = usize> + 'a {
+    (0..meta.len()).filter(move |&i| meta[i].quote == *token)
+}
+
+const QUOTE_OFF: &str = "quote token is not currently enabled";
+
+macro_rules! quote_helpers {
+    ($ex:ident) => {
+        impl $ex {
+            /// State of a quote token (key by value; the map lookup takes it by reference).
+            #[inline]
+            pub fn quote_state(&self, token: u64) -> Option<&u8> {
+                self.quote_tokens.get(&token)
+            }
+
+            /// Token 0 is rejected; otherwise the token must be present with state other than 1.
+            #[inline]
+            pub fn check_quote_on(&self, token: u64) -> Result<(), L1Err> {
+                if token == 0 {
+                    return Err(L1Err::QuoteZero);
+                }
+                if matches!(self.quote_state(token), None | Some(1)) {
+                    return Err(L1Err::Str(QUOTE_OFF));
+                }
+                Ok(())
+            }
+
+            /// Book-side placeholder (targets 0x23e8450 / 0x58f9f90 / 0x58fa5b0).
+            #[inline(never)]
+            pub fn book_quote_cancel(b: &Book, ex: &Self, ev: &mut Vec<Ev>) {
+                if black_box(ev.len()) == usize::MAX {
+                    panic!("book");
+                }
+                black_box((b, ex, ev));
+            }
+
+            /// Side placeholder (targets 0x2d324a0 / 0x5a16b10 / 0x5a17790).
+            #[inline(never)]
+            pub fn side_quote_cancel(side: &Side, book: usize, ex: &Self, ev: &mut Vec<Ev>) {
+                if black_box(book) == usize::MAX {
+                    panic!("side");
+                }
+                black_box((side, ex, ev));
+            }
+        }
+    };
+}
+quote_helpers!(ExL);
+quote_helpers!(ExM);
+
+/// Switch a quote token off (state 1) and, for every +0x90 entry quoted in it, drop the book-map
+/// entry and run the book and side placeholders with one event batch per book. Names are
+/// inferences from the error message; the three node 115 copies are identical up to addresses.
+macro_rules! quote_off {
+    ($ex:ident, $name:ident) => {
+        impl $ex {
+            #[inline(never)]
+            pub fn $name(&mut self, token: u64) -> Result<(), L1Err> {
+                self.check_quote_on(token)?;
+                let meta = &self.meta;
+                self.quote_tokens.insert(token, 1);
+                let quoted = quote_books(meta, &token);
+                let ids: Vec<usize> = quoted.collect();
+                for id in ids {
+                    self.book_map.remove(id);
+                    let mut pending = Vec::new();
+                    let book = self.spot_books.get(id).unwrap();
+                    Self::book_quote_cancel(book, self, &mut pending);
+                    Self::side_quote_cancel(&self.side, id, self, &mut pending);
+                    Self::flush(pending, self);
+                }
+                Ok(())
+            }
+        }
+    };
+}
+quote_off!(ExL, ob_quote_off_t55c49c0);
+quote_off!(ExM, ob_quote_off_t55c46c0);
+quote_off!(ExM, ob_quote_off_t2c53550);
+
+/// Price context read by 0x3c11b90 (and siblings 0x3c11290 / 0x3c11570, not matched yet). Layouts are
+/// inferred from field offsets: a 0x20-B record vector at +0x10 (first word = key), two IndexMaps
+/// (indexmap 2 shape: entries Vec, raw table, two-word hasher; len-1 fast path; non-inlined hash
+/// 0x47172c0 and probes 0x3ed2180 / 0x3ed2280) at +0x58 and +0xe8, and a BTreeSet<u64> at +0x210.
+pub mod pxctx {
+    use core::hint::black_box;
+    use std::collections::BTreeSet;
+
+    #[derive(Clone, Copy)]
+    #[repr(C)]
+    pub struct Hs(pub u64, pub u64);
+
+    #[inline(never)]
+    pub fn hash_one(h: Hs, key: u64) -> u64 {
+        black_box(h.0 ^ h.1 ^ key)
+    }
+
+    pub trait Entry {
+        type V;
+        fn key(&self) -> u64;
+        fn value(&self) -> &Self::V;
+    }
+
+    #[repr(C)]
+    pub struct B1 {
+        pub hash: u64,
+        pub key: u64,
+        pub value: u64,
+    }
+    impl Entry for B1 {
+        type V = u64;
+        fn key(&self) -> u64 { self.key }
+        fn value(&self) -> &u64 { &self.value }
+    }
+
+    #[repr(C)]
+    pub struct B2 {
+        pub value: [u64; 0x90 / 8],
+        pub hash: u64,
+        pub key: u64,
+    }
+    impl Entry for B2 {
+        type V = [u64; 0x90 / 8];
+        fn key(&self) -> u64 { self.key }
+        fn value(&self) -> &Self::V { &self.value }
+    }
+
+    #[repr(C)]
+    pub struct Core<B> {
+        pub entries: Vec<B>,
+        pub table: [u64; 4],
+    }
+
+    impl<B> Core<B> {
+        #[inline(never)]
+        pub fn find(&self, hash: u64, key: &u64) -> Option<usize> {
+            black_box((self, hash, key));
+            black_box(None)
+        }
+    }
+
+    #[repr(C)]
+    pub struct IdxMap<B> {
+        pub core: Core<B>,
+        pub hasher: Hs,
+    }
+
+    impl<B: Entry> IdxMap<B> {
+        #[inline]
+        pub fn get_index_of(&self, key: &u64) -> Option<usize> {
+            match self.core.entries.as_slice() {
+                [] => None,
+                [x] => (*key == x.key()).then_some(0),
+                _ => {
+                    let h = hash_one(self.hasher, *key);
+                    self.core.find(h, key)
+                }
+            }
+        }
+        #[inline]
+        pub fn get(&self, key: &u64) -> Option<&B::V> {
+            if let Some(i) = self.get_index_of(key) {
+                Some(self.core.entries[i].value())
+            } else {
+                None
+            }
+        }
+    }
+
+    #[repr(C)]
+    pub struct Meta(pub u64, pub [u64; 3]);
+
+    #[repr(C)]
+    pub struct Cx {
+        _p0: [u8; 0x10],
+        pub metas: Vec<Meta>,
+        _p1: [u8; 0x58 - 0x28],
+        pub m1: IdxMap<B1>,
+        _p2: [u8; 0xe8 - 0xa0],
+        pub m2: IdxMap<B2>,
+        _p3: [u8; 0x210 - 0x130],
+        pub halted: BTreeSet<u64>,
+    }
+
+    #[repr(C)]
+    pub struct Bk {
+        pub a: [u64; 0xa8 / 8],
+        pub b: [u64; (0x120 - 0xa8) / 8],
+    }
+
+    #[derive(Clone, Copy)]
+    pub struct Out(pub [u64; 2]);
+
+    #[inline(never)]
+    pub fn best(b: &[u64; (0x120 - 0xa8) / 8], a: &[u64; 0xa8 / 8]) -> Out {
+        black_box((a, b));
+        black_box(Out([0; 2]))
+    }
+
+    pub enum VErr { A, B, C }
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_jem_px_validate"]
+        fn validate(m: &Vec<Meta>, idx: usize, books: &Vec<Bk>) -> Result<(u64, Out), VErr>;
+    }
+
+    /// 0x3c11b90: if the key of record idx is not in the set, maps through the first IndexMap to a value
+    /// present in the second, the GOT validator (slot 0x64e9620) is asked; its Ok payload is returned.
+    /// Otherwise the two-word result of 0x46df360 over books[idx] (+0xa8 part, +0 part) is returned.
+    /// The validator taking idx and books is inferred: both are still in rdx / rcx at the call, and
+    /// only that signature reproduces the target register assignment (see offline.log).
+    #[inline(never)]
+    pub fn ob_ctx_px_t3c11b90(ex: &Cx, idx: usize, books: &Vec<Bk>) -> Out {
+        let key = ex.metas[idx].0;
+        let live = !ex.halted.contains(&key)
+            && match ex.m1.get(&key) {
+                Some(&v) => ex.m2.get(&v).is_some(),
+                None => false,
+            };
+        if live {
+            if let Ok((_, px)) = unsafe { validate(&ex.metas, idx, books) } {
+                return px;
+            }
+        }
+        let b = &books[idx];
+        best(&b.b, &b.a)
+    }
+}
+
 /// Keeps the entry points reachable from the throwaway bin.
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
-) = (ExL::ob_cancel_user_books_t55c7b00, ExM::ob_cancel_user_books_t55c7e10, ExM::ob_cancel_user_books_t2c55040);
+    fn(&mut ExL, u64) -> Result<(), L1Err>,
+    fn(&mut ExM, u64) -> Result<(), L1Err>,
+    fn(&mut ExM, u64) -> Result<(), L1Err>,
+    fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> pxctx::Out,
+) = (
+    ExL::ob_cancel_user_books_t55c7b00,
+    ExM::ob_cancel_user_books_t55c7e10,
+    ExM::ob_cancel_user_books_t2c55040,
+    ExL::ob_quote_off_t55c49c0,
+    ExM::ob_quote_off_t55c46c0,
+    ExM::ob_quote_off_t2c53550,
+    pxctx::ob_ctx_px_t3c11b90,
+);

@@ -6,6 +6,7 @@
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{OverflowSink, Px, Sz};
 use node115_fees::UserAddress;
+use node115_tif_name_codec::Tif;
 
 /// Stable slab slot index for a resting order.
 pub type SlabIndex = usize;
@@ -22,6 +23,8 @@ pub struct OrderRecord {
     pub orig_sz: Sz,
     pub reduce_only: bool,
     pub timestamp: u64,
+    /// Time in force, absent as tag 5 (`+0x10d`, read at `0x23dba9a`).
+    pub tif: Option<Tif>,
     pub cloid: Option<[u8; 16]>,
     pub prev: Option<SlabIndex>,
     pub next: Option<SlabIndex>,

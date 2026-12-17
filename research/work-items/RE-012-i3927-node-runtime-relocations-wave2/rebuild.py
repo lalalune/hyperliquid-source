@@ -114,6 +114,16 @@ def _sec_of(smap: dict[str, dict], va: int) -> str:
     return "?"
 
 
+def _load_original_window(w: dict) -> dict:
+    cur = w
+    while isinstance(cur.get("prior_candidate"), dict) and "source" in cur["prior_candidate"]:
+        pc = cur["prior_candidate"]
+        cur = {**cur, **pc}
+        if "prior_candidate" not in pc:
+            cur.pop("prior_candidate", None)
+    return cur
+
+
 def _load_relocs(repo_root: Path, rec: dict, cache: dict[str, object]) -> list[dict]:
     ri = rec.get("relocations")
     if not ri:
@@ -232,7 +242,7 @@ def run_placement(
 
     rel_reg = str(registry_path.resolve().relative_to(repo_root.resolve()))
     reg = bp.load_registry(repo_root, rel_reg)
-    rows = reg["windows"]
+    rows = [_load_original_window(r) for r in reg["windows"]]
     reloc_cache: dict[str, object] = {}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 

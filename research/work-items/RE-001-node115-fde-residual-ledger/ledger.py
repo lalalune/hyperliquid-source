@@ -24,10 +24,30 @@ PROJECTION = HERE / "registry-projection.tsv"
 PROJECTION_FORMAT = "node115-window-projection v1: start_delta_hex end_minus_start_hex owner_index source_length"
 
 
-def load_registry(commit):
-    blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:research/byte-windows.json"],
+def _git_show(commit, path):
+    return subprocess.run(["git", "-C", str(ROOT), "show", commit + ":" + path],
                           check=True, capture_output=True).stdout
-    return blob, json.loads(blob)
+
+
+def load_registry(commit):
+    """Registry at one commit, with shards materialized in listed order.
+
+    The returned digest bytes are the top-level blob when it lists no shards
+    (the pre-sharding form), otherwise the top-level blob followed by one
+    "path sha256" line per shard, so the recorded SHA-256 pins every shard."""
+    blob = _git_show(commit, "research/byte-windows.json")
+    registry = json.loads(blob)
+    shards = registry.get("shards") or []
+    if not shards:
+        return blob, registry
+    windows, lines = list(registry.get("windows", [])), []
+    for path in shards:
+        shard = _git_show(commit, path)
+        windows.extend(json.loads(shard)["windows"])
+        lines.append(path + " " + hashlib.sha256(shard).hexdigest() + "\n")
+    registry = dict(registry)
+    registry["windows"] = windows
+    return blob + "".join(lines).encode(), registry
 
 
 def commit_available(commit):

@@ -138,7 +138,8 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
-        # Verify zero overlap against every registered non-prefix node115 window
+        # Verify zero partial/misaligned overlap against every registered non-prefix node115 window;
+        # exact-span matches already promoted upstream under another id (e.g. 0x2631490) are allowed.
         existing = [
             (w["start"], w["end"], w["id"])
             for w in bw["windows"]
@@ -147,7 +148,9 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         for w in delta["windows"]:
             ws, we = w["start"], w["end"]
             for es, ee, eid in existing:
-                self.assertTrue(we <= es or ws >= ee, f"{w['id']} overlaps {eid}")
+                if (ws, we) == (es, ee):
+                    continue
+                self.assertTrue(we <= es or ws >= ee, f"{w['id']} partially overlaps {eid}")
         # Stage the packet's own windows against byte_progress.load_coverage
         bw = {
             "schema_version": 1,

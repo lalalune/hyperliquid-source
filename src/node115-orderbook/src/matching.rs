@@ -652,6 +652,7 @@ impl Book {
             orig_sz: req.sz,
             reduce_only: req.reduce_only,
             timestamp: req.timestamp,
+            tif: Some(req.tif),
             cloid: req.cloid,
             prev: None,
             next: None,
