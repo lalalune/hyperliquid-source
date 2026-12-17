@@ -81,6 +81,11 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
         rebuilt_ids.update(constants)
+        collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
+        self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
+                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+        self.assertEqual(collector['prior_candidate']['source']['length'], 529)
+        self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
