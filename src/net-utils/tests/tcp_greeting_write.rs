@@ -318,8 +318,10 @@ fn rejection_io_error_is_released_once_before_the_frame_write() {
         let drops = Arc::new(AtomicUsize::new(0));
         let value = Failing(drops.clone());
         // One byte of capacity forces Pending in the five-byte empty frame.
+        // Traffic totals are shared per (address, port): 4115 belongs to the
+        // compression test, which compares its totals with its own wire.
         let (tx, mut rx) = duplex(1);
-        let mut stream = Stream::new(tx, PEER, 4115);
+        let mut stream = Stream::new(tx, PEER, 4120);
         let mut write = std::pin::pin!(stream.write_bincode(&value, false, "rejection"));
         std::future::poll_fn(|cx| {
             assert!(write.as_mut().poll(cx).is_pending());
@@ -336,4 +338,173 @@ fn rejection_io_error_is_released_once_before_the_frame_write() {
         assert_eq!(reader.await.unwrap(), [0; 5]);
         assert_eq!(drops.load(Ordering::SeqCst), 1);
     });
+}
+
+/// research/work-items/RE-012-node115-rejection-encode-validation/vectors.tsv
+/// interprets #115 0x58619b0 for every encoder result (EncodeError tags 0..=7,
+/// Ok as tag 8). Mode 0 is the only mode its one caller 0x5a646b2 passes. Each
+/// mode-0 row's output vector must be the body of the frame written for the
+/// same result. Tag 8 moves the encoded Vec; tags 0..=7 send `Vec::new()`
+/// after releasing the error: one `drop_in_place<io::Error>` for tag 5, and
+/// sized frees of the String capacity (tag 3) and of the 16-byte
+/// `Box<SystemTime>` (tag 7).
+#[test]
+fn rejection_encoder_rows_are_the_frame_bodies() {
+    use std::{
+        cell::RefCell,
+        sync::atomic::{AtomicUsize, Ordering},
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    const VECTORS: &str = include_str!(
+        "../../../research/work-items/RE-012-node115-rejection-encode-validation/vectors.tsv"
+    );
+
+    #[derive(Debug)]
+    struct Counted(Arc<AtomicUsize>);
+
+    impl Drop for Counted {
+        fn drop(&mut self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    impl std::fmt::Display for Counted {
+        fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            out.write_str("injected I/O error")
+        }
+    }
+
+    impl std::error::Error for Counted {}
+
+    struct Fails(Cell<Option<EncodeError>>);
+
+    impl Encode for Fails {
+        fn encode<W: Writer>(&self, _: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+            Err(self.0.take().expect("the size pass fails first"))
+        }
+    }
+
+    struct Bytes(Vec<u8>);
+
+    impl Encode for Bytes {
+        fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+            self.0.iter().try_for_each(|&byte| encoder.write_u8(byte))
+        }
+    }
+
+    // The size freed by the row's one `sdallocx(ptr, size, 0)` event, if any.
+    fn freed(events: &str) -> Option<usize> {
+        let mut sizes = events.match_indices("sdallocx(").map(|(at, call)| {
+            let args = &events[at + call.len()..];
+            let args = &args[..args.find(')').unwrap()];
+            args.split(',').nth(1).unwrap().parse::<usize>().unwrap()
+        });
+        let size = sizes.next();
+        assert_eq!(sizes.next(), None, "{events}");
+        size
+    }
+
+    let mut lines = VECTORS.lines();
+    let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let column = |name: &str| header.iter().position(|h| *h == name).unwrap();
+    let (mode, tag, length, body, events) = (
+        column("mode"),
+        column("tag"),
+        column("out_len"),
+        column("out_bytes"),
+        column("events"),
+    );
+    let mut seen = [0usize; 9];
+    run(async {
+        for line in lines {
+            let row: Vec<&str> = line.split('\t').collect();
+            if row[mode] != "0" {
+                continue;
+            }
+            let tag: u8 = row[tag].parse().unwrap();
+            let expected: Vec<u8> = match row[body] {
+                "-" => Vec::new(),
+                hex => (0..hex.len())
+                    .step_by(2)
+                    .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap())
+                    .collect(),
+            };
+            assert_eq!(expected.len(), row[length].parse::<usize>().unwrap());
+            let (events, drops) = (row[events], Arc::new(AtomicUsize::new(0)));
+            let mut wire = Vec::new();
+            let mut stream = Stream::new(&mut wire, PEER, 4119);
+            if tag == 8 {
+                let rejection = match expected[..] {
+                    [2] => Some(Greeting::Kind2),
+                    [4] => Some(Greeting::Kind4),
+                    [5] => Some(Greeting::Kind5),
+                    _ => None,
+                };
+                match rejection {
+                    Some(greeting) => stream.write_rejection_greeting(&greeting).await,
+                    None => {
+                        let value = Bytes(expected.clone());
+                        stream.write_bincode(&value, false, "connection_limit_checks error").await
+                    }
+                }
+                .unwrap();
+                assert_eq!(freed(events), None);
+            } else {
+                let error = match tag {
+                    0 => EncodeError::UnexpectedEnd,
+                    1 => {
+                        let cell = RefCell::new(());
+                        let _held = cell.borrow_mut();
+                        let inner = cell.try_borrow().unwrap_err();
+                        EncodeError::RefCellAlreadyBorrowed {
+                            inner,
+                            type_name: "()",
+                        }
+                    }
+                    2 => EncodeError::Other("connection_limit_checks error"),
+                    3 => {
+                        let text = String::from(if freed(events).is_some() { "injected" } else { "" });
+                        assert_eq!(freed(events).unwrap_or(0), text.capacity());
+                        EncodeError::OtherString(text)
+                    }
+                    4 => EncodeError::InvalidPathCharacters,
+                    5 => EncodeError::Io {
+                        inner: std::io::Error::other(Counted(drops.clone())),
+                        index: 7,
+                    },
+                    6 => EncodeError::LockFailed { type_name: "()" },
+                    7 => {
+                        assert_eq!(freed(events), Some(std::mem::size_of::<SystemTime>()));
+                        EncodeError::InvalidSystemTime {
+                            inner: UNIX_EPOCH
+                                .duration_since(UNIX_EPOCH + Duration::new(1, 500))
+                                .unwrap_err(),
+                            time: Box::new(UNIX_EPOCH),
+                        }
+                    }
+                    other => panic!("tag {other}"),
+                };
+                assert_eq!(error.tag(), tag);
+                let value = Fails(Cell::new(Some(error)));
+                stream
+                    .write_bincode(&value, false, "connection_limit_checks error")
+                    .await
+                    .unwrap();
+                assert_eq!(
+                    drops.load(Ordering::SeqCst),
+                    events.matches("drop_io_error(").count(),
+                    "{}",
+                    row[0]
+                );
+            }
+            drop(stream);
+            let mut frame = (expected.len() as u32).to_be_bytes().to_vec();
+            frame.push(0);
+            frame.extend(&expected);
+            assert_eq!(wire, frame, "{}", row[0]);
+            seen[usize::from(tag)] += 1;
+        }
+    });
+    assert_eq!(seen, [1, 1, 1, 2, 1, 1, 1, 1, 4]);
 }
