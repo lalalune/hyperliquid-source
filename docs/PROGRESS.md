@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 190,001 | 213 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 121,691 | 450 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 118,412 | 546 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 119,374 | 548 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 59,658 | 273 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,511,249/83,719,936 bytes (37.63888%). Raw-equal positions: 30,967,221/83,719,936 (36.98906%). Whole ELF reproduced: no.
+Compared .text: 31,512,211/83,719,936 bytes (37.64003%). Raw-equal positions: 30,968,126/83,719,936 (36.99015%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,711 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,713 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5293,6 +5293,8 @@ Of 135,313 node #115 unwind-index entries, 81,711 start at the address of a comp
 | [SpotClearinghouse hold release (hold -= wei, floor 0 with reporter) (0x3c0daf0)](../research/work-items/RE-007-node115-risk-spot-hold-release/records.json) | `0x3c0daf0..0x3c0dc2d` | first-party clean-room rebuild | 286/317 (90.22%) |
 | [Backstop margin from inclusive tier range](../research/work-items/RE-007-node115-margin-consumers/records.json) | `0x38b5300..0x38b54a9` | first-party clean-room rebuild | 382/425 (89.88%) |
 | [Maintenance margin from inclusive tier range](../research/work-items/RE-007-node115-margin-consumers/records.json) | `0x38b54b0..0x38b55f3` | first-party clean-room rebuild | 288/323 (89.16%) |
+| [Margin table leverage comparison, search for a > b (own tiers)](../research/work-items/RE-007-alt-margin-table-compare/comparison.json) | `0x37c1b60..0x37c1d41` | first-party clean-room rebuild | 453/481 (94.18%) |
+| [Margin table leverage comparison, search for a < b (own tiers)](../research/work-items/RE-007-alt-margin-table-compare/comparison.json) | `0x37c0890..0x37c0a71` | first-party clean-room rebuild | 452/481 (93.97%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x22f5c20)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x22f5c20..0x22f5c39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x44dc0f0)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x44dc0f0..0x44dc109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x5b09810)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x5b09810..0x5b09829` | first-party clean-room rebuild | 25/25 (100.00%) |
