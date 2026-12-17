@@ -542,15 +542,13 @@ impl DelegationState {
         if user != validator {
             return;
         }
-        let self_delegated = self
+        // Both misses (0x3c3584d, 0x3c3585d) bypass the threshold, even at zero.
+        let must_disable = self
             .user_delegations
             .get(user)
             .and_then(|m| m.get(validator))
-            .map(|d| d.amount)
-            .unwrap_or(0);
-        if self_delegated < self.min_self_delegation_for_delegations
-            && let Some(info) = self.validators.get_mut(validator)
-        {
+            .is_none_or(|d| d.amount < self.min_self_delegation_for_delegations);
+        if must_disable && let Some(info) = self.validators.get_mut(validator) {
             info.delegations_disabled = true;
         }
     }

@@ -1,0 +1,33 @@
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+running 1 test
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+map = sequence, escaped key, unknown value, strict cutoff, signed year, case, reuse, empty and disjunction OK
+[{}] => missing field `until` at line 1 column 3
+[{"until":"2024-01-01T00:00:00","required_Matches":[]}] => missing field `required_matches` at line 1 column 54
+[{"until":"2024-01-01T00:00:00","until"!}] => duplicate field `until` at line 1 column 39
+[{"required_matches":[],"required_matches"!}] => duplicate field `required_matches` at line 1 column 42
+[["2024-01-01T00:00:00",[],0]] => trailing characters at line 1 column 28
+[["2024-01-01T00:00:00"]] => invalid length 1, expected struct Ignore with 2 elements at line 1 column 24
+[["2024-01-01T00:00:00",[1]]] => invalid type: integer `1`, expected a string at line 1 column 26
+[["2024-02-30T00:00:00",[]]] => input is out of range at line 1 column 23
+[[0,[]]] => invalid type: integer `0`, expected a formatted date and time string at line 1 column 3
+[{"other":!}] => expected value at line 1 column 11
+128 ASCII tails, 52 truncations OK
+bad second record retained old matches, same stamp blocked at 5s, replaced at 5.001s OK
+before 1 error[E0432]: unresolved import `ack_codec::CritMsgIgnores`
+inclusive 101 assertion failed: !rules.matches(&stamp("2024-02-29T00:00:00.000000001"), "ab")
+any-fragment 101 assertion failed: !rules.matches(&now, "aB")
+162816 comparator assertions, 8 binary and 8 JSON routes, 664 truncated inputs, 4096 suffixes, 7 capacities, 2 depth limits passed
