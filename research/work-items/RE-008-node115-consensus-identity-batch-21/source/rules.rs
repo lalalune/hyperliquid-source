@@ -143,8 +143,8 @@ pub enum ExchangeError {
 }
 
 #[inline(never)]
-pub fn encode(actions: &[[u64; 45]], now: u64, chain: &u8) -> Result<Vec<u8>, ExchangeError> {
-    black_box((actions, now, chain));
+pub fn encode(actions: &[[u64; 45]], now: u64, key: &u8) -> Result<Vec<u8>, ExchangeError> {
+    black_box((actions, now, key));
     Err(ExchangeError::W0)
 }
 #[inline(never)]

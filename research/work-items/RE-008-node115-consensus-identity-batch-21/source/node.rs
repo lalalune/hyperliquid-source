@@ -49,30 +49,30 @@ pub struct State {
     _b: [u64; 7],
     pub queue: Vec<Message>,
     _c: [u64; 111],
-    pub timeout_round: u64,
+    pub high_qc_round: u64,
     _d: u64,
-    pub seed: u64,
+    pub high_qc_word40: u64,
     _e: [u64; 4],
     pub validators: Validators,
     pub round: u64,
     pub height: u64,
     _f: u64,
-    pub chain: u8,
+    pub key: u8,
     _g: [u64; 24],
     pub address: Address,
 }
 const _: () = {
     assert!(std::mem::offset_of!(State, committed) == 0x380);
     assert!(std::mem::offset_of!(State, queue) == 0x3c0);
-    assert!(std::mem::offset_of!(State, timeout_round) == 0x750);
-    assert!(std::mem::offset_of!(State, seed) == 0x760);
+    assert!(std::mem::offset_of!(State, high_qc_round) == 0x750);
+    assert!(std::mem::offset_of!(State, high_qc_word40) == 0x760);
     assert!(std::mem::offset_of!(State, validators) == 0x788);
     assert!(std::mem::offset_of!(State, round) == 0xae0);
     assert!(std::mem::offset_of!(State, height) == 0xae8);
     assert!(std::mem::size_of::<Qc>() == 104 && std::mem::offset_of!(Qc, word40) == 0x40);
     assert!(std::mem::size_of::<Tc>() == 144 && std::mem::offset_of!(Tc, round) == 0x88);
     assert!(std::mem::offset_of!(Observed, round) == 0x20);
-    assert!(std::mem::offset_of!(State, chain) == 0xaf8);
+    assert!(std::mem::offset_of!(State, key) == 0xaf8);
     assert!(std::mem::offset_of!(State, address) == 0xbc0);
     assert!(std::mem::size_of::<Error>() == 72);
     assert!(std::mem::size_of::<ExchangeError>() == 112);
@@ -84,14 +84,14 @@ pub struct Observed {
     pub round: u64,
     pub height: u64,
     pub committed: u64,
-    pub timeout_round: u64,
+    pub high_qc_round: u64,
     pub jailed: Option<BTreeSet<Address>>,
 }
 impl Observed {
     #[inline(always)]
-    fn new(round: u64, height: u64, validators: &Validators, committed: u64, timeout_round: u64) -> Self {
+    fn new(round: u64, height: u64, validators: &Validators, committed: u64, high_qc_round: u64) -> Self {
         let jailed = validators.jailed(committed).ok().cloned();
-        Observed { round, height, committed, timeout_round, jailed }
+        Observed { round, height, committed, high_qc_round, jailed }
     }
 }
 
@@ -99,7 +99,7 @@ impl State {
     /// Whether this node proposes the current round.
     #[inline(never)]
     pub fn is_proposer(&self) -> bool {
-        match self.validators.proposer(self.round, self.seed) {
+        match self.validators.proposer(self.round, self.high_qc_word40) {
             Ok(proposer) => proposer == self.address,
             Err(_error) => false,
         }
@@ -114,12 +114,12 @@ impl State {
     }
     #[inline(never)]
     pub fn observe(&self) -> Observed {
-        Observed::new(self.round, self.height, &self.validators, self.committed, self.timeout_round)
+        Observed::new(self.round, self.height, &self.validators, self.committed, self.high_qc_round)
     }
     /// Encodes actions and queues the bytes for the network. A failure is dropped.
     #[inline(never)]
     pub fn queue_actions(&mut self, actions: &[[u64; 45]]) {
-        match encode(actions, now(), &self.chain) {
+        match encode(actions, now(), &self.key) {
             Ok(bytes) => self.queue.push(Message::Bytes(Arc::new(bytes))),
             Err(_error) => {}
         }
