@@ -1,0 +1,140 @@
+{
+  "comparison": {
+    "bytes": 886,
+    "equal_non_relocation_bytes": 854,
+    "non_relocation_bytes": 854,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+      40,
+      41,
+      42,
+      512,
+      513,
+      514,
+      515,
+      520,
+      521,
+      522,
+      640,
+      641,
+      642,
+      745,
+      746,
+      747,
+      779,
+      780,
+      781,
+      872,
+      873,
+      874,
+      875,
+      878,
+      879,
+      880,
+      881
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 859,
+    "relocation_bytes": 32,
+    "relocation_qualified": true
+  },
+  "corruption_controls": {
+    "nonrelocation_bytes": 854,
+    "relocation_destinations": 8
+  },
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Csymbol-mangling-version=v0",
+    "-Clto=thin",
+    "-Ccodegen-units=7"
+  ],
+  "placement": "unmodified unlinked compiler section; no byte patching",
+  "relocations": [
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 40,
+      "role": "varint_usize",
+      "symbol": "_RINvCs6JkjE7E9p7T_10size_model12varint_usizeNtB2_9VecWriterECs1RCHDwEzvco_5peers",
+      "target": "0x5822910"
+    },
+    {
+      "addend": -4,
+      "data": "00000000",
+      "kind": 2,
+      "offset": 512,
+      "role": "u32_zero",
+      "symbol": "anon.7ebc1c43131cb6d191fccad860bba24f.1.llvm.4987236957069524434",
+      "target": "0x459e6c"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 520,
+      "role": "Word",
+      "symbol": "_RINvXNtCs1RCHDwEzvco_5peers4wordNtB3_4WordNtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBG_6BufferEB5_.llvm.4987236957069524434",
+      "target": "0x5821f30"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 640,
+      "role": "varint_usize",
+      "symbol": "_RINvCs6JkjE7E9p7T_10size_model12varint_usizeNtB2_9VecWriterECs1RCHDwEzvco_5peers",
+      "target": "0x5822910"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 745,
+      "role": "do_reserve_and_handle",
+      "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs1RCHDwEzvco_5peers",
+      "target": "0x5963a10"
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 779,
+      "role": "do_reserve_and_handle",
+      "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs1RCHDwEzvco_5peers",
+      "target": "0x5963a10"
+    },
+    {
+      "addend": -4,
+      "column": 47,
+      "kind": 2,
+      "line": 534,
+      "offset": 872,
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "path_rela": "0x43a956",
+      "role": "btree_location",
+      "symbol": "anon.691c62ce92f8cd19125d849f77c13950.1.llvm.17195215442914789358",
+      "target": "0x64a3718"
+    },
+    {
+      "addend": -4,
+      "kind": 9,
+      "offset": 878,
+      "rela_addend": "0x1680c10",
+      "role": "unwrap_failed",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": "0x64df830"
+    }
+  ],
+  "source_operands": [
+    {
+      "bytes": "00000000",
+      "offset": 512
+    },
+    {
+      "bytes": "00000000000000005f00000000000000160200002f000000",
+      "offset": 872,
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    }
+  ],
+  "source_sha256": "33c79352533b408b9cc4eaaf0282f45417ca499f4bea75b923dfaadc7a4e4c5f",
+  "target_sha256": "e89439787333dc9e486c81a4cd533a77db95aa7c907942e77ebb34b4f083ac4f",
+  "two_builds_equal": true
+}
