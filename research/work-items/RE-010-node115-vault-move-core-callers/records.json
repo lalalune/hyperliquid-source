@@ -1,0 +1,212 @@
+{
+  "controls": {
+    "Location 0x64aa3f8 line 314 -> 315": {
+      "detected": "inner_a Location order differs",
+      "family": "locations"
+    },
+    "ctx[2] displacement 0x670 -> 0x678 at 0x55992f5": {
+      "detected": "context words (1984, 128, 1656) != (1984, 128, 1648)",
+      "family": "contexts"
+    },
+    "extra call through 0x64e7bb0 in padding 0x532fa38": {
+      "detected": "call sites through 0x64e7bb0: ['0x2c40022', '0x44ae5ad', '0x532fa38', '0x5595a4b', '0x5599395']",
+      "family": "move_core_census"
+    },
+    "first RELATIVE addend -> 0x55988f0": {
+      "detected": "0x55988f0 is address-taken: [rip] [] relative [104806080]",
+      "family": "chains"
+    },
+    "list call at 0x55992bf -> slot 0x64e7bb8": {
+      "detected": "list call at 0x55992bf",
+      "family": "contexts"
+    },
+    "move core frame sub rsp,0xf8 -> 0x100": {
+      "detected": "0x44ae8c0 does not read the first stack argument",
+      "family": "frames"
+    },
+    "r9d at 0x5599392 xor -> mov r9b,1": {
+      "detected": "witness 0x5599392: 41b101 != 4531c9",
+      "family": "witnesses"
+    }
+  },
+  "facts": {
+    "chains": {
+      "0x532f980": [
+        "0x5513464 call in 0x5512e10",
+        "0x55faef4 call in 0x55faa80"
+      ],
+      "0x532fa40": [
+        "0x5501994 call in 0x5501340",
+        "0x55f9e24 call in 0x55f99b0"
+      ],
+      "0x558f390": [
+        "0x532f9cf call in 0x532f980"
+      ],
+      "0x55931c0": [
+        "0x532fa8f call in 0x532fa40"
+      ],
+      "0x5594f60": [
+        "0x558f4ea call in 0x558f390",
+        "0x558f5bf call in 0x558f390",
+        "0x558f700 call in 0x558f390"
+      ],
+      "0x55988f0": [
+        "0x559331a call in 0x55931c0",
+        "0x55933ef call in 0x55931c0",
+        "0x5593530 call in 0x55931c0"
+      ]
+    },
+    "contexts": {
+      "arm44": {
+        "amount": "rcx = qword [rdx] of the 3rd argument, via [rsp+0x78]",
+        "base": "4th argument rcx, spilled to [rsp+0x18]",
+        "clock": "base+0x42a0",
+        "context at": "[rsp+0x3a0], passed as [rsp]",
+        "ctx0": "0x446b3f0(base+0x7c0, 0) = &list[0]",
+        "ctx1": "base+0x80",
+        "ctx2": "base+0x670",
+        "first non-stack write": "0x2c3f60e: base+0x58 = saturating_add(base+0x58, 1), before any branch",
+        "flag": "bit 0 of [rsp+0x70]; when clear the je branches past this call",
+        "r9d": 0
+      },
+      "create": {
+        "context at": "[rsp+0x310], second stack argument of 0x44ae320",
+        "ctx1": "base+0x80",
+        "ctx2": "base+0x670",
+        "list": "[base+0x7c8] when [base+0x7d0] != 0 (element 0 of the list at base+0x7c0)",
+        "r9d": 1
+      },
+      "inner_a": {
+        "amount": "rcx = qword [rdx] of the 3rd argument, via [rsp+0xb0]",
+        "base": "4th argument rcx, spilled to [rsp+0x20]",
+        "clock": "base+0x4e10",
+        "context at": "[rsp+0x60], passed as [rsp]",
+        "ctx0": "0x446b3f0(base+0x1330, 0) = &list[0]",
+        "ctx1": "base+0x80",
+        "ctx2": "base+0x670",
+        "first non-stack write": "0x5594f8e: base+0x58 = saturating_add(base+0x58, 1), before any branch",
+        "flag": "bit 0 of [rsp+0x120]; when clear the je branches past this call",
+        "r9d": 0
+      },
+      "inner_a after the move": "0x51fb310(base+0x7c0, &context, ..., &move result) via 0x64ebc18",
+      "inner_a shift": "list and clock both +0xb70; +0x58, +0x80 and +0x670 unchanged",
+      "inner_b": {
+        "amount": "rcx = qword [rdx] of the 3rd argument, via [rsp+0x78]",
+        "base": "4th argument rcx, spilled to [rsp+0x18]",
+        "clock": "base+0x42a0",
+        "context at": "[rsp+0x1f0], passed as [rsp]",
+        "ctx0": "0x446b3f0(base+0x7c0, 0) = &list[0]",
+        "ctx1": "base+0x80",
+        "ctx2": "base+0x670",
+        "first non-stack write": "0x559891e: base+0x58 = saturating_add(base+0x58, 1), before any branch",
+        "flag": "bit 0 of [rsp+0xd8]; when clear the je branches past this call",
+        "r9d": 0
+      }
+    },
+    "fdes": {
+      "0x2c3d6a0": "0x2c3e8ae (4622 bytes)",
+      "0x2c3f5e0": "0x2c41707 (8487 bytes)",
+      "0x446b3f0": "0x446b461 (113 bytes)",
+      "0x44812b0": "0x4481374 (196 bytes)",
+      "0x44a9430": "0x44a97af (895 bytes)",
+      "0x44ae320": "0x44ae805 (1253 bytes)",
+      "0x44ae810": "0x44af2e1 (2769 bytes)",
+      "0x51fb310": "0x51fb49a (394 bytes)",
+      "0x532f980": "0x532fa38 (184 bytes)",
+      "0x532fa40": "0x532faf8 (184 bytes)",
+      "0x5501340": "0x5501b4e (2062 bytes)",
+      "0x5512e10": "0x551361e (2062 bytes)",
+      "0x558f390": "0x558f9d7 (1607 bytes)",
+      "0x55931c0": "0x5593807 (1607 bytes)",
+      "0x5594f60": "0x5597261 (8961 bytes)",
+      "0x55988f0": "0x559ac09 (8985 bytes)",
+      "0x55f99b0": "0x55faa79 (4297 bytes)",
+      "0x55faa80": "0x55fbb49 (4297 bytes)"
+    },
+    "frames": {
+      "0x2c3d6a0": "push rbx; push rax at 0x2c3dc3c..0x2c3dc3d, add rsp,0x10 at 0x2c3dc44 (call 0x2c3dc3e)",
+      "0x44ae498 [rsp+0x328]": "second stack argument of 0x44ae320, stored to [rsp] at 0x44ae58a",
+      "0x44ae8c0 [rsp+0x130]": "first stack argument of the move core",
+      "arm44": "6 pushes, sub rsp,0x548, no other rsp change before the epilogue",
+      "create-vault": "6 pushes, sub rsp,0x2e8, no other rsp change before the epilogue",
+      "inner_a": "6 pushes, sub rsp,0x4c8, no other rsp change before the epilogue",
+      "inner_b": "6 pushes, sub rsp,0x538, no other rsp change before the epilogue",
+      "move core": "6 pushes, sub rsp,0xf8, no other rsp change before the epilogue"
+    },
+    "locations": {
+      "action_a": [
+        "0x532f9ac -> 0x64a4748 l1/src/action/vault_transfer.rs:27:18"
+      ],
+      "action_b": [
+        "0x532fa6c -> 0x64a4748 l1/src/action/vault_transfer.rs:27:18"
+      ],
+      "arm44": [
+        "0x2c405ba -> 0x644d6a8 l1/src/exchange/impl_vault.rs:349:74",
+        "0x2c413d7 -> 0x63fe278 library/std/src/sync/once.rs:219:20",
+        "0x2c413fb -> 0x6437540 l1/src/books.rs:19:47",
+        "0x2c41422 -> 0x6432f40 l1/src/qtys/mod.rs:833:1",
+        "0x2c4145f -> 0x6432f88 l1/src/qtys/impl_ntl.rs:70:1",
+        "0x2c41477 -> 0x644d690 l1/src/exchange/impl_vault.rs:314:67",
+        "0x2c414aa -> 0x644ca60 l1/src/clearinghouse/oracle/oracle.rs:433:18"
+      ],
+      "dex_a": [
+        "0x558f908 -> 0x64aa6c0 library/std/src/sync/once.rs:219:20",
+        "0x558f955 -> 0x648b990 l1/src/dex_registry/clearinghouses.rs:11:29"
+      ],
+      "dex_b": [
+        "0x5593738 -> 0x64aa6c0 library/std/src/sync/once.rs:219:20",
+        "0x5593785 -> 0x648b990 l1/src/dex_registry/clearinghouses.rs:11:29"
+      ],
+      "inner_a": [
+        "0x5595fdd -> 0x64aa410 l1/src/exchange/impl_vault.rs:349:74",
+        "0x5596e8f -> 0x63fe278 library/std/src/sync/once.rs:219:20",
+        "0x5596eb3 -> 0x64b6660 l1/src/books.rs:19:47",
+        "0x5596eee -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x5596f26 -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x5596f52 -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x5596f7c -> 0x64a12c8 l1/src/qtys/mod.rs:833:1",
+        "0x5596fbc -> 0x64a1310 l1/src/qtys/impl_ntl.rs:70:1",
+        "0x5596fd4 -> 0x64aa3f8 l1/src/exchange/impl_vault.rs:314:67",
+        "0x559701a -> 0x64aa1a8 l1/src/clearinghouse/oracle/oracle.rs:433:18"
+      ],
+      "inner_b": [
+        "0x5599932 -> 0x64aa410 l1/src/exchange/impl_vault.rs:349:74",
+        "0x559a824 -> 0x63fe278 library/std/src/sync/once.rs:219:20",
+        "0x559a848 -> 0x64b6660 l1/src/books.rs:19:47",
+        "0x559a883 -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x559a8bb -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x559a8e7 -> 0x6493a00 l1/src/qtys/impl_ntl.rs:683:1",
+        "0x559a90e -> 0x64a12c8 l1/src/qtys/mod.rs:833:1",
+        "0x559a94b -> 0x64a1310 l1/src/qtys/impl_ntl.rs:70:1",
+        "0x559a963 -> 0x64aa3f8 l1/src/exchange/impl_vault.rs:314:67",
+        "0x559a9a9 -> 0x64aa1a8 l1/src/clearinghouse/oracle/oracle.rs:433:18"
+      ]
+    },
+    "move_core_census": {
+      "0x2c40022": "call [rip] in FDE 0x2c3f5e0..0x2c41707",
+      "0x44ae5ad": "call [rip] in FDE 0x44ae320..0x44ae805",
+      "0x5595a4b": "call [rip] in FDE 0x5594f60..0x5597261",
+      "0x5599395": "call [rip] in FDE 0x55988f0..0x559ac09",
+      "RELATIVE slots holding 0x44ae810": [
+        "0x64e7bb0"
+      ],
+      "rel32 or [rip] references to 0x44ae810": 0
+    },
+    "relocations": {
+      "0x64e6498": "0x369a210",
+      "0x64e6ad8": "0x446b3f0",
+      "0x64e7b90": "0x44ae320",
+      "0x64e7bb0": "0x44ae810",
+      "0x64e7bb8": "0x44812b0",
+      "0x64ebc18": "0x51fb310"
+    },
+    "witnesses": {
+      "on decoded boundaries": 126,
+      "witnesses": 126
+    }
+  },
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  }
+}
