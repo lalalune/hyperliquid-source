@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**372 active Rust implementation areas · 370 top-level Cargo manifests · 10096 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10097 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 63,127,523/83,719,936 | 75.40321% |
-| Target .text bytes raw-equal | 60,608,456/83,719,936 | 72.39429% |
-| Target .text bytes relocation-qualified | 62,990,056/83,719,936 | 75.23902% |
-| Whole-ELF bytes compared | 63,127,523/105,896,032 | 59.61274% |
-| Whole-ELF bytes raw-equal | 60,608,456/105,896,032 | 57.23393% |
+| Target .text bytes compared | 63,128,473/83,719,936 | 75.40435% |
+| Target .text bytes raw-equal | 60,609,224/83,719,936 | 72.39521% |
+| Target .text bytes relocation-qualified | 62,991,006/83,719,936 | 75.24015% |
+| Whole-ELF bytes compared | 63,128,473/105,896,032 | 59.61363% |
+| Whole-ELF bytes raw-equal | 60,609,224/105,896,032 | 57.23465% |
 | First-party .text bytes compared | 16,945,561/83,719,936 | 20.24077% |
-| Indexed unwind starts with a comparison window at the same address | 121,212/135,313 | 89.57898% |
+| Indexed unwind starts with a comparison window at the same address | 121,217/135,313 | 89.58267% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,969/10,096 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,970/10,097 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -80,7 +80,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,160,467/6,286,116 (98.00%) | 5,541/9,640 (57.48%) | 9,599/9,640 (99.57%) |
-| node115 | rust-core | 6,703,529/6,881,409 (97.42%) | 9,806/18,950 (51.75%) | 18,803/18,950 (99.22%) |
+| node115 | rust-core | 6,704,297/6,882,359 (97.41%) | 9,806/18,955 (51.73%) | 18,808/18,955 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,115,260/25,352,152 (95.12%) | 36,509/58,274 (62.65%) | 58,073/58,274 (99.66%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,127,523/83,719,936 bytes (75.40321%). Raw-equal positions: 60,608,456/83,719,936 (72.39429%). Whole ELF reproduced: no.
+Compared .text: 63,128,473/83,719,936 bytes (75.40435%). Raw-equal positions: 60,609,224/83,719,936 (72.39521%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,217 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -35999,6 +35999,11 @@ Of 135,313 node #115 unwind-index entries, 121,212 start at the address of a com
 | [core::ptr::drop_in_place::<(alt_state_decode::Address, alt_state_decode::trackers::Vault)> (0x59563c0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59563c0..0x59564ce` | sysroot and published-crate rebuild | 243/270 (90.00%) |
 | [core::ptr::drop_in_place::<alt_state_decode::book::BookOrders<alt_state_decode::book::PerpMarket>> (0x5b0b8c0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b0b8c0..0x5b0b967` | sysroot and published-crate rebuild | 161/167 (96.41%) |
 | [core::ptr::drop_in_place::<(alt_state_decode::Address, alt_state_decode::trackers::Vault)> (0x5b242d0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b242d0..0x5b243de` | sysroot and published-crate rebuild | 243/270 (90.00%) |
+| [core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x29e4c10)](../research/work-items/RE-008-node115-three-table-drop/records.json) | `0x29e4c10..0x29e4cce` | rustc 1.95.0 compiler object (layout-equivalent harness) | 152/190 (80.00%) |
+| [core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2a9ef00)](../research/work-items/RE-008-node115-three-table-drop/records.json) | `0x2a9ef00..0x2a9efbe` | rustc 1.95.0 compiler object (layout-equivalent harness) | 152/190 (80.00%) |
+| [core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2c8be90)](../research/work-items/RE-008-node115-three-table-drop/records.json) | `0x2c8be90..0x2c8bf4e` | rustc 1.95.0 compiler object (layout-equivalent harness) | 152/190 (80.00%) |
+| [core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2ddf700)](../research/work-items/RE-008-node115-three-table-drop/records.json) | `0x2ddf700..0x2ddf7be` | rustc 1.95.0 compiler object (layout-equivalent harness) | 152/190 (80.00%) |
+| [core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x5a42a90)](../research/work-items/RE-008-node115-three-table-drop/records.json) | `0x5a42a90..0x5a42b4e` | rustc 1.95.0 compiler object (layout-equivalent harness) | 160/190 (84.21%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
