@@ -367,3 +367,52 @@ impl MapProgress {
         Some(outcome)
     }
 }
+
+/// Handoff after applying all required-field checks to an entered map.
+#[derive(Debug, Eq, PartialEq)]
+pub enum MapStep {
+    /// A sibling reader must consume this value and update its presence.
+    Field(u8),
+    /// The closing brace has been consumed and depth restored.
+    Complete(ChainName),
+}
+
+impl MapProgress {
+    /// Supply successful sibling reads in blp, qus, ctr, uac, vlt, hcm,
+    /// pmu order. Absent uaR and msc take default paths in both visitors.
+    /// As in resume, unsupported input leaves the caller state untouched.
+    pub fn resume_checked(
+        &mut self,
+        required_tail: [bool; 7],
+        input: &[u8],
+        cursor: &mut usize,
+        remaining: &mut Option<u8>,
+    ) -> Option<Result<MapStep, LocusError>> {
+        let (mut state, mut at, mut depth) = (*self, *cursor, *remaining);
+        let result = match state.resume(input, &mut at, &mut depth)? {
+            Err(error) => Err(error),
+            Ok(MapHandoff::Field(tag)) => Ok(MapStep::Field(tag)),
+            Ok(MapHandoff::Prefix(name)) => {
+                let mut visit = Ok(name);
+                for (present, message) in required_tail.into_iter().zip([
+                    "missing field `blp`",
+                    "missing field `qus`",
+                    "missing field `ctr`",
+                    "missing field `uac`",
+                    "missing field `vlt`",
+                    "missing field `hcm`",
+                    "missing field `pmu`",
+                ]) {
+                    if !present {
+                        visit = Err(LocusError::message(message));
+                        break;
+                    }
+                }
+                finish_locus(Container::Map, input, &mut at, &mut depth, visit)?
+                    .map(MapStep::Complete)
+            }
+        };
+        (*self, *cursor, *remaining) = (state, at, depth);
+        Some(result)
+    }
+}
