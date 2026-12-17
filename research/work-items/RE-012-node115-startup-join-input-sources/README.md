@@ -13,7 +13,11 @@
   FDE extents (`tools/fde_extents.py`), `.rela.dyn`/`.rela.plt` relocations, the 12 jump tables, the
   control-flow graph, the async state machine, abstract (register, stack-slot, future-field) values,
   reaching definitions with path-fact edge pruning, callee summaries, and a constraint-aware
-  cross-poll walk. Field *names* (`chain`, `try_new_peers`, ...) are observations only in that they
+  cross-poll walk. Every store writer in a record carries its decoded source operand
+  (`store 0x2ad86b2 [0x460/8] <- r14`), and every register hop and value check is bound to the
+  decoded use instruction: at a plain store the traced register must be the stored operand, at a
+  call an argument register, elsewhere a register the instruction reads (recorded as `use_insn` and
+  `role`). Field *names* (`chain`, `try_new_peers`, ...) are observations only in that they
   are the label strings the `GossipConfigInner` `Debug` formatter emits for each offset. The
   `std::thread::spawn` identity and the `rmp_serde` decode-error layout are inferences, marked below.
 - Scope included: the gossip startup future poll FDE `0x2ad7140..0x2adce3a` on normal flow; the
@@ -78,11 +82,14 @@ python3 research/work-items/RE-012-node115-startup-join-input-sources/verify.py 
 sha256sum -c research/work-items/RE-012-node115-startup-join-input-sources/MANIFEST.sha256
 ```
 
-`verify.py` authenticates the target digest, re-derives every record, and then runs 14 corruption
+`verify.py` authenticates the target digest, re-derives every record, and then runs 22 corruption
 controls: each patches one load-bearing byte and must be rejected for the stated reason (e.g. moving
 the `+0x959` store to `+0x95a`, reading the clone byte at `+0x41`, breaking the `GossipConfigInner`
-`Debug` label, changing the suspend state values, or altering the spawn's seventh argument). The run
-prints `14/14 corruption controls rejected`.
+`Debug` label, changing the suspend state values, or altering the spawn's seventh argument). Eight of
+them change only the register a traced store writes (`+0x460` r14->r13, `+0x959` cl->dl, `+0x508`
+xmm0->xmm2, `+0x448`/`+0x468` xmm0->xmm1, `+0x578` rcx->rdx, `+0x57` cl->dl, clone `+0x42`
+r14b->r15b); before the source-operand binding the verifier accepted such patches with unchanged
+records. The run prints `22/22 corruption controls rejected`.
 
 ## Evidence
 
@@ -121,7 +128,13 @@ that is the *outer future's* `+0x40` (the `Arc`), a different object from `Gossi
 ## Results and limitations
 
 - The four response-sourced fields and the local chain byte are established by single in-poll
-  reaching-definition chains plus the cross-poll join-window reads; all 14 controls reject.
+  reaching-definition chains plus the cross-poll join-window reads; all 22 controls reject.
+- Correction (review of `2651988aa`): the first version formatted store writers from address, offset
+  and size only and typed the traced register by hand, so a patch that changed only the stored
+  register (e.g. `0x2ad86b4 b3->ab`, `mov [rbx+0x460], r13`) still passed with byte-identical
+  records. The conclusions were right on the #115 bytes but that junction was not re-derived; it is
+  now (writer strings pin the source operand, hops bind the register role, and the clone's
+  `+0x00..+0x10`/`+0x40`/`+0x41` stores gained the register hops they lacked).
 - Inferences (not byte-forced): the `std::thread::spawn` / `Box<dyn FnOnce>` identity (from the
   `RUST_MIN_STACK` string and the four-word vtable shape) and the `rmp_serde` decode-error layout.
 - Limitation: the chain byte is also reloaded on the nested resume arms (`F+0x963==0 -> +0x962`,

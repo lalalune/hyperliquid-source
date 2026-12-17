@@ -100,3 +100,57 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x16978b0 421 421 413 True
 0x16912f0 193 193 181 True
 31 complete FDE decodes verified
+
+2026-12-17 rerun after review finding 2 (lib.rs publishes the 0x1692e90 marker through
+Staging::touch). Box b, rustc 1.95.0 (59807616e 2026-04-14), offline, fresh absolute target directory.
+ROCKSDB_LIB_DIR and SNAPPY_LIB_DIR point to archives built from the locked
+librocksdb-sys 0.11.0+8.1.1 sources:
+aa28ad4ea92216afb376780b21522027e5801cba05300f59107753f66628db83  librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  libsnappy.a
+bash research/work-items/RE-009-node115-rocksdb-checkpoint-properties/check.sh <target>
+Exchange returned three metrics and two absent entries
+Rpc returned three metrics and two absent entries
+EvmState returned three metrics and two absent entries
+three EVM prefixes in default survived live changes and a skipped retry
+the checkpoint and both restored copies retained the original values at height 37
+missing shard, directory at the marker and checkpoint creation failure distinguished
+Exchange returned three metrics and two absent entries
+Rpc returned three metrics and two absent entries
+EvmState returned three metrics and two absent entries
+three EVM prefixes in default survived live changes and a skipped retry
+the checkpoint and both restored copies retained the original values at height 37
+missing shard, directory at the marker and checkpoint creation failure distinguished
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+46 rejected operand, branch, property and instruction changes
+0x16941e0 421 421 369 True
+0x1697060 331 331 283 True
+0x1696e00 608 608 536 True
+0x16957a0 1317 1317 1269 True
+0x169b4a0 233 233 205 True
+0x1691e20 2300 2300 2166 True
+0x169b010 1094 1094 1046 True
+0x1693570 178 178 178 True
+0x16945a0 86 86 72 True
+0x1694e60 938 938 906 True
+0x1695210 958 958 926 True
+0x1694600 1188 1188 1158 True
+0x16991e0 649 649 621 True
+0x169a930 1153 1153 1097 True
+0x16973b0 1266 1266 1230 True
+0x1699690 1138 1138 1082 True
+0x16956d0 206 206 194 True
+0x16913c0 272 272 252 True
+0x1692720 366 366 358 True
+0x1694390 376 376 345 True
+0x169b590 416 416 388 True
+0x16914d0 2369 2369 2239 True
+0x1693420 322 322 314 True
+0x1694510 129 129 121 True
+0x16971b0 502 502 426 True
+0x169a8a0 129 129 121 True
+0x16978b0 421 421 413 True
+0x16912f0 193 193 181 True
+31 complete FDE decodes verified
+The --write pass before this check changed only 81 compiler
+symbol names in records.json; bytes, relocations and the 28 comparisons are unchanged,
+so the committed records.json is kept.

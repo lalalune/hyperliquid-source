@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "anyhow-result-string-drop"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+anyhow = "=1.0.105"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

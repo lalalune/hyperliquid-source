@@ -1,4 +1,4 @@
-"""Rebuild source variants that do not match 0x2a82220 and print how far each lands."""
+"""Rebuild source variants that do not match and print how far each method lands."""
 import json
 from pathlib import Path
 import subprocess
@@ -20,48 +20,67 @@ EARLY = (
     "    if let Actor::Agent(a) = actor {\n        if a.exempt {\n            return Ok(());\n        }\n    }\n"
     "    if user == [0xff; 20] {\n        return Ok(());\n    }\n",
 )
+UNSCOPED = (
+    "    let count = {\n        let key = CountKey(user);\n"
+    "        state.counts.get(&key).unwrap_or(&COUNT_DEFAULT).count\n    };\n",
+    "    let count = state.counts.get(&CountKey(user)).unwrap_or(&COUNT_DEFAULT).count;\n",
+)
 VARIANTS = {
     "shared_borrow": [("actor: &mut Actor) -> Result", "actor: &Actor) -> Result")],
     "key_not_captured": [("    std::hint::black_box(key);\n", "")],
     "separate_early_returns": [EARLY],
+    "unscoped_count_key": [UNSCOPED],
+    "budget_row_at_copied": [("let (filled, cancelled) = (row.filled, row.cancelled);",
+                              "let (filled, cancelled, row_at) = (row.filled, row.cancelled, row.at);"),
+                             ("std::cmp::max(row.at,", "std::cmp::max(row_at,")],
+    "budget_computed_last": [("    let budget = 10_000 + total / 100;\n", ""),
+                             ("        budget,\n", "        budget: 10_000 + total / 100,\n")],
+    "budget_differences_inline": [("    let under = cancelled.saturating_sub(filled);\n"
+                                   "    let over = filled.saturating_sub(cancelled);\n", ""),
+                                  ("        over,\n", "        over: filled.saturating_sub(cancelled),\n"),
+                                  ("        under,\n", "        under: cancelled.saturating_sub(filled),\n")],
 }
 
 
-def body_of(obj):
-    syms = {}
+def bodies(obj):
     secs = verify.sections(obj)
     data = {s["name"]: obj[s["offset"]:s["offset"] + s["size"]] for s in secs}
-    for name, body in data.items():
-        if name.startswith(".text.") and verify.METHOD + "17h" in name:
-            return body
-    raise ValueError("no body")
+    out = {}
+    for method, *_ in verify.METHODS:
+        hits = [b for n, b in data.items() if n.startswith(".text.") and method + "17h" in n]
+        out[method] = hits[0] if len(hits) == 1 else None
+    return out
 
 
 def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     secs = verify.sections(image)
     text, = [s for s in secs if s["name"] == ".text"]
-    off = text["offset"] + verify.START - text["address"]
-    target = image[off:off + verify.END - verify.START]
-    fields = json.loads((HERE / "records.json").read_text())["records"][0]["relocations"]
+    records = {r["method"]: r for r in json.loads((HERE / "records.json").read_text())["records"]}
     for label, edits in VARIANTS.items():
         src = SRC
         for old, new in edits:
-            assert src.count(old) == 1, label
+            assert src.count(old) >= 1, label
             src = src.replace(old, new)
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "v.rs"
             path.write_text(src)
             subprocess.run(["rustc", "+1.95.0", *verify.FLAGS, str(path), "-o", str(Path(temp) / "v.o")],
                            check=True)
-            body = body_of((Path(temp) / "v.o").read_bytes())
-        if len(body) == len(target):
-            r = compare(body, target, fields)
-            diff = r["non_relocation_difference_offsets"]
-            print(label, len(body), "B, relocation_qualified", r["relocation_qualified"],
-                  "non-relocation differing offsets", diff[:8], "count", len(diff))
-        else:
-            print(label, len(body), "B vs", len(target), "B target: length differs, not matched")
+            built = bodies((Path(temp) / "v.o").read_bytes())
+        for method, start, end, *_ in verify.METHODS:
+            off = text["offset"] + start - text["address"]
+            target = image[off:off + end - start]
+            body = built[method]
+            if body is None:
+                print(label, method, "no single compiled body")
+            elif len(body) == len(target):
+                r = compare(body, target, records[method]["relocations"])
+                diff = r["non_relocation_difference_offsets"]
+                print(label, method, len(body), "B, relocation_qualified", r["relocation_qualified"],
+                      "non-relocation differing offsets", diff[:8], "count", len(diff))
+            else:
+                print(label, method, len(body), "B vs", len(target), "B target: length differs, not matched")
 
 
 if __name__ == "__main__":

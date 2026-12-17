@@ -41,7 +41,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 20,
+        "evidence_count": 27,
         "total_function_windows": null
       },
       "storage": {
@@ -239,7 +239,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 7,
+        "evidence_count": 9,
         "total_function_windows": null
       },
       "info-api": {
@@ -475,19 +475,13 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 329,
-    "with_lockfile": 329,
-    "zero_external_sources": 328,
+    "top_level_cargo_crates": 336,
+    "with_lockfile": 336,
+    "zero_external_sources": 336,
     "without_lockfile_count": 0,
     "without_lockfile": [],
-    "with_external_sources_count": 1,
-    "with_external_sources": [
-      [
-        "node115-l1-block-number-precompile",
-        68,
-        70
-      ]
-    ]
+    "with_external_sources_count": 0,
+    "with_external_sources": []
   },
   "cargo_crates": [
     "action-dispatch",
@@ -517,6 +511,7 @@
     "node115-agent-erase-state",
     "node115-alt-chain-fields",
     "node115-alt-chain-visitors",
+    "node115-alt-trading-action-serialize",
     "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
     "node115-assets",
@@ -701,6 +696,7 @@
     "node115-outcome-fraction-scale",
     "node115-outcome-payload",
     "node115-outcome-record-msgpack",
+    "node115-overflow-event",
     "node115-owned-cstring",
     "node115-owned-db-open",
     "node115-owned-db-open/checkpoint-plan",
@@ -760,6 +756,10 @@
     "node115-risk-candidate-scan",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
+    "node115-risk-margin-table",
+    "node115-risk-question-outcome",
+    "node115-risk-question-settle",
+    "node115-risk-question-template",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
@@ -853,6 +853,7 @@
     "node115-vault-identity-guards",
     "node115-vault-redistribution",
     "node115-vault-weight-update",
+    "node115-vaults-field-visitors",
     "node115-vote-choice-weight",
     "node115-vote-eligibility",
     "node115-weighted-fastfold",
@@ -889,6 +890,7 @@
     "node115-agent-erase-state",
     "node115-alt-chain-fields",
     "node115-alt-chain-visitors",
+    "node115-alt-trading-action-serialize",
     "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
     "node115-assets",
@@ -1012,6 +1014,7 @@
     "node115-iso-week-date",
     "node115-json-error-position",
     "node115-json-string-scanner",
+    "node115-l1-block-number-precompile",
     "node115-latency-ema-projection",
     "node115-latency-pair",
     "node115-level-change-record",
@@ -1067,6 +1070,7 @@
     "node115-outcome-fraction-scale",
     "node115-outcome-payload",
     "node115-outcome-record-msgpack",
+    "node115-overflow-event",
     "node115-owned-cstring",
     "node115-owned-db-open",
     "node115-owned-db-open/checkpoint-plan",
@@ -1126,6 +1130,10 @@
     "node115-risk-candidate-scan",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
+    "node115-risk-margin-table",
+    "node115-risk-question-outcome",
+    "node115-risk-question-settle",
+    "node115-risk-question-template",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
@@ -1186,6 +1194,7 @@
     "node115-token-id",
     "node115-token-id/permutation-adapter",
     "node115-transient-rollback-branches",
+    "node115-transient-rollback-branches/physical",
     "node115-tree-next",
     "node115-twap-action-wire",
     "node115-twap-advance",
@@ -1214,6 +1223,7 @@
     "node115-vault-identity-guards",
     "node115-vault-redistribution",
     "node115-vault-weight-update",
+    "node115-vaults-field-visitors",
     "node115-vote-choice-weight",
     "node115-vote-eligibility",
     "node115-weighted-fastfold",
@@ -1239,11 +1249,6 @@
         "node115-db/rocksdb-checkpoint",
         40,
         55
-      ],
-      [
-        "node115-transient-rollback-branches/physical",
-        2,
-        3
       ]
     ]
   },
@@ -1253,7 +1258,7 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 329/329 src/ dirs owned in research/components.json."
+      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 336/336 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
@@ -1265,7 +1270,7 @@
       "id": "RR-03",
       "name": "Public dependencies and system libraries",
       "status": "open",
-      "summary": "src/hl-node/Cargo.lock has 0 external sources (67 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: node115-db/archive-block, node115-db/checkpoint-hash, node115-db/rocksdb-checkpoint, node115-transient-rollback-branches/physical; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (121 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: node115-db/archive-block, node115-db/checkpoint-hash, node115-db/rocksdb-checkpoint; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
     },
     {
       "id": "RR-04",
@@ -1277,7 +1282,7 @@
       "id": "RR-05",
       "name": "Source and license closure",
       "status": "partial",
-      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 370/370 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
+      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 377/377 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
     },
     {
       "id": "RR-06",

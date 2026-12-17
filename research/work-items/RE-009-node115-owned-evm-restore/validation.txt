@@ -635,3 +635,24 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x44681e0 2434 2099 different scopes
 0x1505de0 431 1149 different scopes
 0x37be6f0 20 20 16
+
+2026-12-17 rerun (box b, rustc 1.95.0 (59807616e 2026-04-14), offline, fresh absolute target directory)
+bash research/work-items/RE-009-node115-owned-evm-restore/check.sh <target>
+node115-db (test): 126 passed, 0 failed
+node115-db (release): 126 passed, 0 failed
+node115-rocksdb-checkpoint (test): 2 passed, 0 failed
+node115-rocksdb-checkpoint (release): 2 passed, 0 failed
+Zero stale=false removals=0 copies=1 SST linked, height=115, selected cache rebuilt
+Zero stale=true removals=2 copies=1 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=false removals=0 copies=2 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=true removals=2 copies=2 SST linked, height=115, selected cache rebuilt
+Four failed removals reached copy, copy failure stopped height write and released the lease
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+0x38b3830 657 939 different scopes
+0x44681e0 2434 2578 different scopes
+0x1505de0 431 1292 different scopes
+0x37be6f0 20 20 16
+records.json was regenerated with --write first. Against 49acd2431 only the sidecar
+copy candidate changed (1,101 -> 1,292 bytes after ed5f566c9), plus compiler symbol names.

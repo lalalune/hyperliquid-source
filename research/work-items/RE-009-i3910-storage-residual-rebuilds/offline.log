@@ -1,0 +1,31 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-009-i3910-storage-residual-rebuilds/harness) CARGO_TARGET_DIR=<fresh> RUSTFLAGS=-C save-temps cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 16.20s
+$ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --generate <fresh>/release/deps
+Generated 5 residual FDEs (153 B, 122 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 0 Location-proven, rejected_1p=0, rejected_small_unbound=2)
+  anyhow              :    1 FDEs,      100 B
+  core                :    4 FDEs,       53 B
+$ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --verify
+bindings: 8 checked, statuses {'label-bound': 4, 'consistent': 3, 'section-local': 1}
+VERIFIED: 5 FDEs, 153 B (122 raw-equal), 0 overlaps, 0 first-party leaks.
+$ per-window records (start, end, bytes, raw_equal_bytes, locations, symbol)
+0x1695cd0 0x1695cdc 12 8 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8803075e6f9201d7E
+0x1696120 0x1696184 100 84 - _ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE
+0x1698d10 0x1698d27 23 19 - _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E
+0x46dcf90 0x46dcf99 9 5 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE
+0x56161a0 0x56161a9 9 6 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE
+$ binding destinations resolved through .rela.dyn GOT slots to registered labels
+0x1695cd0 8 _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5d 0x64dfc18 0x14566a0 anyhow (1.0.86) _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hb4600b1
+0x1696120 17 _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7captur 0x64e00b8 0x5c8afb0 std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture
+0x1696120 57 (section-local) 0x1696070 0x1696070 anyhow construct for timestamp errors (0x14cc590) [FDE twin of 0x14cc590; relocation desti
+0x1696120 88 _rjem_sdallocx 0x64df4a0 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x1696120 96 _Unwind_Resume 0x63f0a50 0x63f0a50 -
+0x1698d10 19 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad 0x64df720 0x167fa70 rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad
+0x46dcf90 5 _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpack 0x64e1878 0x5ca7ea0 std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4
+0x56161a0 5 _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpack 0x64e1878 0x5ca7ea0 std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4
+$ small-tier candidates rejected by the label gate (start, bytes, template symbol, relocation symbols)
+0x46dcf90 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E']
+0x56161a0 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E']

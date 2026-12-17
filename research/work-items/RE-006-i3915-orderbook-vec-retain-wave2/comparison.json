@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-vec-retain-wave2",
+  "component": "orderbook",
+  "issue": 3915,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "build": {
+    "toolchain": "rustc 1.95.0",
+    "mode": "bin_thin",
+    "flags": [
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=true",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "lto=thin"
+    ],
+    "forbid_unsafe_code": true
+  },
+  "elf_oracles": {
+    "got": {
+      "_rjem_malloc": "0x64df480",
+      "_rjem_sdallocx": "0x64df4a0",
+      "handle_error": "0x64df498",
+      "memcpy": "0x64df508",
+      "panic_in_cleanup": "0x64df4c0"
+    },
+    "plt_unwind_resume": "0x63f0a50"
+  },
+  "summary": {
+    "windows": 2,
+    "total_bytes": 530,
+    "raw_equal_windows_after": 0,
+    "raw_equal_bytes_after": 491,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 14,
+    "relocations_placed": 4,
+    "relocations_remaining": 10,
+    "shift8_controls_failed": 4,
+    "bitflip_controls_failed": 2,
+    "va_shift1_controls_failed": 2,
+    "reversibility_verified": 2
+  },
+  "records": [
+    {
+      "id": "node115-i3915-w2-orderbook-23171a0",
+      "label": "Vec<Event712>::retain CGU 1 (orderbook #3915, 0x23171a0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 36794784,
+      "end": 36795049,
+      "size": 265,
+      "target_body_sha256": "8326a21de14e4d55bd92a8aef3154d2f90bf35420f702a6f54549e67eaed07f2",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "40f91c99a422169c9edf7d686a5a7bb89b8ca17d05ed84baa876ed85cfa0427b",
+      "placed_offset": 0,
+      "placed_body_sha256": "009fdd5928168d26aebc7b83f55aa3620434364e38c5cf725c58ef6bb4961975",
+      "unlinked_relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN31node115_orderbook_vec_retain_w28pred_71217h4f375956a964435aE"
+        },
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN83_$LT$node115_orderbook_vec_retain_w2..Event712$u20$as$u20$core..ops..drop..Drop$GT$4drop17h575f4254ee4649a6E"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN31node115_orderbook_vec_retain_w28pred_71217h4f375956a964435aE"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN83_$LT$node115_orderbook_vec_retain_w2..Event712$u20$as$u20$core..ops..drop..Drop$GT$4drop17h575f4254ee4649a6E"
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memmove"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_dynsym_memcpy_got"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_rela_plt_unwind_resume"
+        }
+      ],
+      "remaining_relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 245,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w2-orderbook-5b2bc20",
+      "label": "Vec<Event712>::retain CGU 2 (orderbook #3915, 0x5b2bc20)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95599648,
+      "end": 95599913,
+      "size": 265,
+      "target_body_sha256": "93ddb80cdb5fbbf27cfeeea5880be5856ebce5867297473a25bb929c21bf1fe3",
+      "unlinked_offset": 265,
+      "unlinked_body_sha256": "40f91c99a422169c9edf7d686a5a7bb89b8ca17d05ed84baa876ed85cfa0427b",
+      "placed_offset": 265,
+      "placed_body_sha256": "4dc95886e223b5b64ae6fe9ef4f197051c1cc56fda04ae39d16590d3ef8edfaf",
+      "unlinked_relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN31node115_orderbook_vec_retain_w28pred_71217h4f375956a964435aE"
+        },
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN83_$LT$node115_orderbook_vec_retain_w2..Event712$u20$as$u20$core..ops..drop..Drop$GT$4drop17h575f4254ee4649a6E"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN31node115_orderbook_vec_retain_w28pred_71217h4f375956a964435aE"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN83_$LT$node115_orderbook_vec_retain_w2..Event712$u20$as$u20$core..ops..drop..Drop$GT$4drop17h575f4254ee4649a6E"
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memmove"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_dynsym_memcpy_got"
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_rela_plt_unwind_resume"
+        }
+      ],
+      "remaining_relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 246,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

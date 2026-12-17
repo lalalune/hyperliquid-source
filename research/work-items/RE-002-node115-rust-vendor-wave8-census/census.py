@@ -453,7 +453,7 @@ def generate(builds=None):
     _, fdes, _ = fde_extents(data)
     starts_cnt = Counter(f['start'] for f in fdes)
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = bp.load_registry(ROOT)
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -692,7 +692,7 @@ def verify():
         if not is_permissive_license(lic):
             raise AssertionError(f'non-permissive license {pkg_key}: {lic}')
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = bp.load_registry(ROOT)
     other_reg = [
         (w['start'], w['end'])
         for w in registry['windows']

@@ -132,3 +132,135 @@ NEGATIVE RESULTS (scratch, census comparator, target 0x3c11b90, 591 B; built siz
   Option<Out> helper containing the validator (3 call spellings): 593 B / 342
   validator (&metas, idx): 591 B / 15
   validator (&metas, idx, books): 591 B / 0
+
+$ git rev-parse --short HEAD (base)
+cc1322bd8
+$ add pxctx::ob_ctx_lv_t3c11570 to lib_jem.rs (0x3c11570, 871 B)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 17 windows / 9829 B (8943 raw-equal), 14 unique bodies, 0 unmatched attempts
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 17 windows / 9829 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ windows overlapping 0x3c11570..0x3c118d7 in byte-windows.json index + all shards, before register
+0
+$ candidates without any registered window (byte-windows.json index + all shards) after register, base cc1322bd8
+123 724228
+$ scratch layout dump (rustc 1.95.0 -O, size_of and word contents of candidate iterators; PX/PXE = px pair begin/end, X/XE = levels pair begin/end)
+A size 70: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:PX 58:PXE 60:PXE 68:XE 
+C size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:2 58:PXE 60:2 68:XE 70:PX 78:PXE 80:PXE 88:XE 
+D size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:0 58:PXE 60:0 68:XE 70:PX 78:PXE 80:PXE 88:XE 
+F size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:2 58:PXE 60:2 68:2 70:PX 78:PXE 80:PXE 88:XE 
+  target caller stores: size 0x90 (rsp+0x48..0xd8): +0x0=0 +0x28=0 +0x50=0 +0x60=0 +0x70=PX +0x78=PXE(=X) +0x80=X +0x88=XE -> D
+  (A = filter+flat_map [p,p]; C = flat_map then_some; D = flat_map NonZeroU64::new; F = map then_some + flatten)
+NEGATIVE RESULTS (scratch, census comparator, target 0x3c11570, 871 B; built size / non-relocation differences):
+  layout A, collect inlined, levels -> Option<tagged [u64; 2]>: 1479 B / 426
+  layout D, inline(never) col wrapper, key / result scopes not narrowed: 883 B / 580 (frame 0x108, no shared slots)
+  layout D, narrowed scopes + Option<NonZeroU64> closure result, pick using only len: 868 B / 199
+  same with pick reading the slice: 871 B / 47 (zero stores of +0x50/+0x60 before +0x0/+0x28)
+  plain .collect() (from_iter inlined): 1453 B / 378; filter_map + [p; 2]: 847 B / 220; levels by value into_iter: 880 B / 253
+  map(NonZeroU64::get) before the second flat_map, map+flatten spellings, tail bound first, head bound first,
+  Iterator::chain call form, inline col2 helper: 871 B / 47 or 51
+  NonZeroU64 items through the whole chain, .map(get) after .chain: 871 B / 0
+8f4fc7965
+$ add bookrefs module (0x2360700, l1/src/books.rs:14:16) to lib_jem.rs; add census.py --diff
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 16 windows / 8958 B (8138 raw-equal), 13 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 16/16 complete-FDE windows relocation-qualified, 8958 B (8138/8958 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700
+0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines
+--- target
++++ built
+@@ -25,4 +25,4 @@
+ je 0x65
+-mov rbp, rsi
+-mov r14, rdi
++mov r14, rsi
++mov rbp, rdi
+ cmp rax, 7
+@@ -30,8 +30,11 @@
+ mov rdi, rax
+-jbe 0x6e
++jbe 0x77
+ call REL
+-jmp 0x79
++jmp 0x82
+ mov ebx, 8
+-xor eax, eax
+-jmp 0x8a
++xor r14d, r14d
++cmp r12, r13
++jne 0x9c
++xor r15d, r15d
++jmp 0xdb
+ mov esi, 3
+@@ -39,10 +42,9 @@
+ mov rbx, rax
+-mov rax, r15
+-test rbx, rbx
+-mov rdi, r14
+-mov rsi, rbp
+-je 0x102
++test rax, rax
++je 0x10a
++mov rsi, r14
++mov r14, r15
++mov rdi, rbp
+ cmp r12, r13
+-je 0xd0
+-mov r14, rax
++je 0x72
+ mov rcx, qword ptr [rsi + 0x10]
+@@ -50,3 +52,3 @@
+ mov r8, r15
+-nop dword ptr [rax + rax]
++nop word ptr cs:[rax + rax]
+ mov rax, qword ptr [r12 + rdx]
+@@ -54,3 +56,3 @@
+ cmp rax, rsi
+-jae 0xf0
++jae 0xf8
+ lea rsi, [rax + rax*8]
+@@ -62,7 +64,4 @@
+ dec r8
+-jne 0xa0
+-mov rax, r14
+-jmp 0xd3
+-xor r15d, r15d
+-mov qword ptr [rdi], rax
++jne 0xb0
++mov qword ptr [rdi], r14
+ mov qword ptr [rdi + 8], rbx
+@@ -87,6 +86,6 @@
+ test r14, r14
+-je 0x12b
++je 0x133
++shl r14, 4
++mov rdi, rbx
+ mov rsi, r14
+-shl rsi, 4
+-mov rdi, rbx
+ xor edx, edx
+NEGATIVE RESULTS (scratch, same comparator, target 0x2360700, 307 B; built size / changed normalized lines):
+  baseline it.collect() with |&i| (i, &books[i]): 315 B / 45
+  Vec::from_iter, with_capacity+extend, |i| (*i, &books[*i]), books.as_slice()[i], Copied<Iter> map: 315 B / 45 each
+  books.get(i).unwrap(): 309 B / 71; push loop with_capacity: 429 B / 137; push loop Vec::new: 300 B / 133
+  jem shim with assume(size != 0) in alloc (and non-null/size in dealloc): 315 B / 45
+  build flags: rlib codegen-units=16: 5 B body (shared thunk); opt-level=2: 315 B / 45; lto=fat: 293 B / 130
+
+$ rebased onto origin/main (30e902b27 added 0x3c11570); both lib_jem.rs modules kept
+$ git rev-parse --short origin/main
+33cb17109
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 17 windows / 9829 B (8943 raw-equal), 14 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700 (summary line)
+0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines

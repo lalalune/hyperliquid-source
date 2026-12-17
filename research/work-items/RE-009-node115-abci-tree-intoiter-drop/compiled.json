@@ -1,0 +1,175 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "tree_into_iter_drop",
+      "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1fa2ba216043fe15E",
+      "start": 94179776,
+      "end": 94179964,
+      "target_body_sha256": "d64de5f60986a9f63b21b0f445512fb4f291396a8491f0f5e5583ee790f747f4",
+      "source_offset": 0,
+      "source_length": 188,
+      "source_body_sha256": "66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b",
+      "relocations": [
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 62,
+          "kind": 4,
+          "instruction": "0x59d11fd",
+          "source_symbol": "_ZN4core3ptr32drop_in_place$LT$probe..Tree$GT$17h980496fb214e388aE.llvm.9442116514429399013",
+          "effective_va": "0x59508a0",
+          "open_callee_body_bytes": 362
+        },
+        {
+          "offset": 100,
+          "kind": 9,
+          "instruction": "0x59d1222",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 141,
+          "kind": 4,
+          "instruction": "0x59d124c",
+          "source_symbol": "_ZN4core3ptr32drop_in_place$LT$probe..Tree$GT$17h980496fb214e388aE.llvm.9442116514429399013",
+          "effective_va": "0x59508a0",
+          "open_callee_body_bytes": 362
+        },
+        {
+          "offset": 170,
+          "kind": 9,
+          "instruction": "0x59d1268",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 178,
+          "kind": 4,
+          "instruction": "0x59d1271",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        },
+        {
+          "offset": 184,
+          "kind": 9,
+          "instruction": "0x59d1276",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "destination": "0x1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 188,
+        "raw_equal_bytes": 168,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 164,
+        "equal_non_relocation_bytes": 164,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          62,
+          63,
+          64,
+          65,
+          100,
+          101,
+          102,
+          141,
+          142,
+          143,
+          144,
+          170,
+          171,
+          172,
+          178,
+          179,
+          180,
+          184,
+          185,
+          186
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "call_sites": [
+        {
+          "window": "node115-fp-w9-abci-5afa3b0",
+          "site": "0x5afa58e"
+        },
+        {
+          "window": "node115-fp-w9-abci-5afa3b0",
+          "site": "0x5afa5bc"
+        },
+        {
+          "window": "node115-fp-w9-abci-5afa5d0",
+          "site": "0x5afa7ae"
+        },
+        {
+          "window": "node115-fp-w9-abci-5afa5d0",
+          "site": "0x5afa7dc"
+        }
+      ],
+      "census": [
+        "0x2823500",
+        "0x3d65550",
+        "0x59d11c0",
+        "0x59d2210",
+        "0x59d3c70"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "control": "element enum Branch(Vec<Tree>) | Map(BTreeMap<u64, Tree>) | Leaf([u64; 12])",
+      "body_bytes": [
+        268
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "element enum Branch(Vec<Tree>) | Leaf([u64; 12])",
+      "body_bytes": [
+        252
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}

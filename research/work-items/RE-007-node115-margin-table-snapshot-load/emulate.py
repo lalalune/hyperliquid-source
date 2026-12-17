@@ -4,7 +4,10 @@
 Runs the target's own bytes with tools/x86_115.py (static image, no process):
   * 0x3896d80, the only conversion reached through GOT slot 0x64e4ce8, from a
     24-byte-tier snapshot table into the 64-byte stored table;
-  * 0x2da0cd0, the table-ID map builder called by five readers.
+  * 0x2da0cd0, the table-ID map builder called by five readers;
+  * the resolver 0x3c43150 with its search 0x4556c50, on a store whose map at
+    +0x30 is the builder's output for converted tables (review correction:
+    the resolver bound is ID 50, not 51).
 Allocator calls are modelled (bump allocator, free is a no-op); every other
 callee on the exercised paths executes as real target code.
 
@@ -27,6 +30,16 @@ MEMCPY_SLOT, MEMMOVE_SLOT = 0x64df508, 0x64df568   # GLOB_DAT memcpy, memmove
 CONVERT_BODIES = (CONVERT, 0x3db1790, 0x37c0740, 0x3cc5bd0, 0x3d9a120,
                   0x4370370, 0x4565590)
 ID_MAP_BODIES = (ID_MAP_BUILD, 0x26c7270, 0x24d49f0, 0x23289d0)
+RESOLVE, SEARCH = 0x3c43150, 0x4556c50
+RESOLVE_BODIES = CONVERT_BODIES + ID_MAP_BODIES + (RESOLVE, SEARCH)
+# Built-in rows: lea rcx, [rip + 0x28b876e] at 0x3c4317b, index scaled by 32
+# (shl r14, 5 at 0x3c43177). Their LazyLock state dword is read at 0x3c43169;
+# the image holds 3 there (std futex Once INCOMPLETE). The harness sets it to
+# 0 (COMPLETE) so the built-in arm returns its row pointer without running the
+# initializer; only the selected arm and pointer are claimed.
+BUILTIN_BASE, BUILTIN_STRIDE, BUILTIN_ONCE = 0x64fb8f0, 32, 0x64fd8f0
+UNWRAP_FAILED_SLOT = 0x64df830    # call at 0x3c432ee: missing custom ID
+DEFAULT_METADATA = 0x5858         # marker in store+0x58
 TREE_TAG = 0x8000000000000000
 DUPLICATE_TAG = 0x8000000000000001
 U64 = (1 << 64) - 1
@@ -46,6 +59,10 @@ class Harness:
         self.m.slots = {x.MARK_BASE + 1: self.malloc, x.MARK_BASE + 2: self.free,
                         x.MARK_BASE + 3: self.fail, x.MARK_BASE + 4: self.realloc,
                         x.MARK_BASE + 5: self.copy, x.MARK_BASE + 6: self.copy}
+        if RESOLVE in self.m.real:
+            st[UNWRAP_FAILED_SLOT] = x.MARK_BASE + 7
+            self.m.slots[x.MARK_BASE + 7] = self.unwrap_failed
+            st[BUILTIN_ONCE] = 0
         self.frees = []
         self.reallocs = []
 
@@ -85,6 +102,9 @@ class Harness:
 
     def fail(self, m):
         raise x.Halt('allocation failure path')
+
+    def unwrap_failed(self, m):
+        raise x.Panicked('unwrap on a missing custom table ID')
 
     def put(self, at, value, size=8):
         self.m.memory.write(at, size, value & ((1 << (8 * size)) - 1))
@@ -154,6 +174,66 @@ def build_ids(h, ids):
     return {'ids_in': ids, 'result': 'flat', 'rows': flat['rows'], 'head': flat['head']}
 
 
+def resolve_loaded(h, tables, queries):
+    """Convert `tables` (id, description length, tiers, metadata) with 0x3896d80,
+    build their ID map with 0x2da0cd0, place it at store+0x30 and run the
+    resolver 0x3c43150 once per query ID, all in one heap."""
+    h.reset()
+    pairs = []
+    for ident, desc_len, tiers, metadata in tables:
+        desc = h.alloc(max(desc_len, 1))
+        arr = h.alloc(24 * max(len(tiers), 1), 8)
+        for i, (lb, lev, ded) in enumerate(tiers):
+            h.put(arr + 24 * i, lb)
+            h.put(arr + 24 * i + 8, ded)
+            h.put(arr + 24 * i + 16, lev, 1)
+        src = h.alloc(0x38, 8)
+        for i, v in enumerate((desc_len, desc, desc_len, len(tiers), arr, len(tiers), metadata)):
+            h.put(src + 8 * i, v)
+        out = h.alloc(0x40, 8)
+        h.m.run(CONVERT, {x.RDI: out, x.RSI: src})
+        pairs.append((ident, out))
+    arr = h.alloc(72 * max(len(pairs), 1), 8)
+    for i, (ident, out) in enumerate(pairs):
+        h.put(arr + 72 * i, ident, 4)
+        h.m.memory.copy(arr + 72 * i + 8, out, 0x40)
+    vec = h.alloc(0x18, 8)
+    for k, v in enumerate((len(pairs), arr, len(pairs))):
+        h.put(vec + 8 * k, v)
+    built = h.alloc(0x20, 8)
+    h.m.run(ID_MAP_BUILD, {x.RDI: built, x.RSI: vec})
+    if h.get(built) in (TREE_TAG, DUPLICATE_TAG):
+        raise x.Halt('the ID map is not flat: the resolver vectors need a flat map')
+    store = h.alloc(0x60, 8)
+    for k in range(4):
+        h.put(store + 0x30 + 8 * k, h.get(built + 8 * k))
+    h.put(store + 0x58, DEFAULT_METADATA)
+    entries = {r[0]: r[1] for r in read_flat(h, store + 0x30, 72, lambda e: (h.get(e, 4), e))['rows']}
+    results = []
+    for ident in queries:
+        res = h.alloc(0x20, 8)
+        try:
+            h.m.run(RESOLVE, {x.RDI: res, x.RSI: store, x.RDX: ident})
+        except x.Panicked:
+            results.append({'id': ident, 'result': 'panic'})
+            continue
+        name_ptr, name_len, tiers_ptr, metadata = (h.get(res + 8 * i) for i in range(4))
+        if tiers_ptr == BUILTIN_BASE + BUILTIN_STRIDE * ident:
+            results.append({'id': ident, 'result': 'builtin',
+                            'name_and_metadata': [name_ptr, name_len, metadata]})
+            continue
+        value = entries[ident] + 8 if ident in entries else None
+        results.append({
+            'id': ident, 'result': 'loaded',
+            'borrows_map_entry': value is not None and [name_ptr, name_len, tiers_ptr, metadata] == [
+                h.get(value + 8), h.get(value + 0x10), value + 0x18, h.get(value + 0x38)],
+            'name_len': name_len, 'metadata': metadata,
+            'rows': read_flat(h, tiers_ptr, 40, lambda e: [
+                h.get(e), h.get(e + 8), h.get(e + 16), h.get(e + 24), h.get(e + 32, 1)])['rows']})
+    return {'tables': [[i, d, [list(t) for t in tiers], m] for i, d, tiers, m in tables],
+            'map_ids': sorted(entries), 'queries': results}
+
+
 CONVERT_CASES = [
     ('empty_tiers', 0, [], 0),
     ('registration_shape', 11, [(0, 50, 0)], 7),
@@ -177,6 +257,13 @@ ID_CASES = [
     [60, 52, 60], list(range(20, 0, -1)),
 ]
 
+# Loaded tables (id, description length, tiers, metadata) and the IDs resolved.
+RESOLVE_QUERIES = [0, 7, 49, 50, 51, 0xffffffff]
+RESOLVE_CASES = [
+    ('id_50_loaded', [(7, 3, [(0, 2, 0)], 1), (0, 4, [(0, 3, 0)], 2), (50, 5, [(7, 200, 0)], 3)]),
+    ('id_50_absent', [(7, 3, [(0, 2, 0)], 1), (0, 4, [(0, 3, 0)], 2)]),
+]
+
 
 def run(patches=None):
     image = x.load_image(str(ROOT / 'artifacts/node/115/hl-node'))
@@ -188,7 +275,13 @@ def run(patches=None):
         conv.append(row)
     hi = Harness(image, ID_MAP_BODIES, patches)
     ids = [build_ids(hi, case) for case in ID_CASES]
-    return {'convert': conv, 'id_map': ids}
+    hr = Harness(image, RESOLVE_BODIES, patches)
+    resolved = []
+    for name, tables in RESOLVE_CASES:
+        row = resolve_loaded(hr, tables, RESOLVE_QUERIES)
+        row['name'] = name
+        resolved.append(row)
+    return {'convert': conv, 'id_map': ids, 'resolve': resolved}
 
 
 BEGIN = '// BEGIN EMULATED VECTORS (generated by emulate.py --rust; verify.py compares)'
@@ -213,6 +306,23 @@ def rust_block(vectors):
         else:
             want = 'Some(&[%s])' % ', '.join('(%d, %d)' % tuple(t) for t in r['rows'])
         lines.append('    (&[%s], %s),' % (ids, want))
+    lines.append('];')
+    lines.append('const RESOLVE_DEFAULT_METADATA: u64 = %d;' % DEFAULT_METADATA)
+    lines.append('#[rustfmt::skip]')
+    lines.append('const RESOLVE: &[ResolveCase] = &[')
+    for r in vectors['resolve']:
+        tables = ', '.join('(%d, %d, &[%s], %d)' % (i, d, ', '.join('(%d, %d, %d)' % tuple(t) for t in tiers), m)
+                           for i, d, tiers, m in r['tables'])
+        got = []
+        for q in r['queries']:
+            if q['result'] == 'builtin':
+                got.append('(%d, Builtin)' % q['id'])
+            elif q['result'] == 'panic':
+                got.append('(%d, Panics)' % q['id'])
+            else:
+                rows = ', '.join('(%d, %d, %d, %d, %d)' % tuple(t) for t in q['rows'])
+                got.append('(%d, Loaded(%d, %d, &[%s]))' % (q['id'], q['name_len'], q['metadata'], rows))
+        lines.append('    ("%s", &[%s], &[%s]),' % (r['name'], tables, ', '.join(got)))
     lines.append('];')
     lines.append(END)
     return '\n'.join(lines) + '\n'

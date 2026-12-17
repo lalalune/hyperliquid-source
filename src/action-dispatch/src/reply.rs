@@ -454,8 +454,8 @@ impl SuccessReply {
 }
 
 /// The JSON form of a reply, as written by the serde_json writer `0x59227c0`
-/// and the success writer `0x4d8e0a0`. Returns None for success replies whose
-/// data writer is not modelled (tags 2, 5, 7 and 11).
+/// and the success writer `0x4d8e0a0`. Every `SuccessReply` variant has a
+/// data writer model; None means only that serialization failed.
 pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String> {
     let success = match reply {
         Err(error) => return serde_json::to_string(&SignedActionResult::Err(&error.text)).ok(),
@@ -501,7 +501,15 @@ pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String
                 })
                 .collect(),
         }),
-        _ => return None,
+        SuccessReply::VaultCreated(address) => ActionSuccess::CreateVault(*address),
+        SuccessReply::SubAccountCreated(address) => ActionSuccess::CreateSubAccount(*address),
+        SuccessReply::ProposalCreated(id) => ActionSuccess::GovernanceProposal(*id),
+        SuccessReply::TwapCancel(error) => ActionSuccess::TwapCancel(TwapCancelStatus {
+            status: match error {
+                None => CancelItem::Success,
+                Some(error) => CancelItem::Error(&error.text),
+            },
+        }),
     };
     serde_json::to_string(&SignedActionResult::Ok(body)).ok()
 }
@@ -514,7 +522,8 @@ enum SignedActionResult<'a> {
     Err(&'a str),
 }
 
-/// The modelled subset of the 15 `FActionSuccess` variants.
+/// The modelled subset of the 15 `FActionSuccess` variants: tags 0, 1, 2, 5,
+/// 7, 10, 11 and 14.
 #[derive(Serialize)]
 #[serde(tag = "type", content = "data", rename_all = "camelCase")]
 enum ActionSuccess<'a> {
@@ -523,6 +532,22 @@ enum ActionSuccess<'a> {
     /// Tag 10: `0x5079cc0` writes `true` or `false` from bit 0 of the byte at +1.
     ValidatorVote(bool),
     Default,
+    /// Tag 2: `0x506d150` writes the 20 bytes at +1 through `0x4e1c250` as
+    /// `0x` and 40 lowercase hex digits.
+    CreateVault(#[serde(serialize_with = "prefixed_hex")] [u8; 20]),
+    /// Tag 7: the same writer as tag 2.
+    CreateSubAccount(#[serde(serialize_with = "prefixed_hex")] [u8; 20]),
+    /// Tag 11: `0x5073b20` writes the 32 bytes at +1 as `0x` and 64 lowercase
+    /// hex digits.
+    GovernanceProposal(#[serde(serialize_with = "prefixed_hex")] [u8; 32]),
+    /// Tag 5: `0x5098c90` hands the optional error String at +8 to `0x5184170`.
+    TwapCancel(TwapCancelStatus<'a>),
+}
+
+/// `0x5184170`: one `status` field, written like a cancel item.
+#[derive(Serialize)]
+struct TwapCancelStatus<'a> {
+    status: CancelItem<'a>,
 }
 
 /// `0x518a360` and `0x518a710`: one `statuses` field.
@@ -572,6 +597,22 @@ fn cloid_hex<S: serde::Serializer>(
     };
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut text = String::with_capacity(34);
+    text.push_str("0x");
+    for byte in bytes {
+        text.push(char::from(HEX[usize::from(byte >> 4)]));
+        text.push(char::from(HEX[usize::from(byte & 15)]));
+    }
+    serializer.serialize_str(&text)
+}
+
+/// `0x506d150` and `0x5073b20`: `0x` and two lowercase hex digits per byte,
+/// in memory order, through `0x4e1c250`.
+fn prefixed_hex<S: serde::Serializer, const N: usize>(
+    bytes: &[u8; N],
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut text = String::with_capacity(2 + 2 * N);
     text.push_str("0x");
     for byte in bytes {
         text.push(char::from(HEX[usize::from(byte >> 4)]));

@@ -1,19 +1,46 @@
 $ python3 research/work-items/RE-004-node115-open-order-cap/verify.py
-check_open_order_cap 0x2a82220 {'bytes': 914, 'raw_equal_bytes': 808, 'relocation_qualified': True}
-RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical objects, 27 relocations bound, 914 one-bit corruptions rejected
+check_open_order_cap 0x2a82220 {'bytes': 914, 'raw_equal_bytes': 808, 'relocation_qualified': True} 27 relocations bound, 914 one-bit corruptions rejected
+cap_compact 0x5495210 {'bytes': 1121, 'raw_equal_bytes': 1005, 'relocation_qualified': True} 31 relocations bound, 1121 one-bit corruptions rejected
+cap_extended 0x5495680 {'bytes': 1121, 'raw_equal_bytes': 1005, 'relocation_qualified': True} 31 relocations bound, 1121 one-bit corruptions rejected
+rate_budget 0x2b91990 {'bytes': 1042, 'raw_equal_bytes': 954, 'relocation_qualified': True} 22 relocations bound, 1042 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical objects, 4 functions, 4198 bytes
 exit 0
 $ python3 research/work-items/RE-004-node115-open-order-cap/negative.py
-shared_borrow 994 B vs 914 B target: length differs, not matched
-key_not_captured 886 B vs 914 B target: length differs, not matched
-separate_early_returns 914 B, relocation_qualified False non-relocation differing offsets [183, 184, 186] count 3
+shared_borrow check_open_order_cap 994 B vs 914 B target: length differs, not matched
+shared_borrow cap_compact 1188 B vs 1121 B target: length differs, not matched
+shared_borrow cap_extended 1188 B vs 1121 B target: length differs, not matched
+shared_borrow rate_budget 1042 B, relocation_qualified True non-relocation differing offsets [] count 0
+key_not_captured check_open_order_cap 886 B vs 914 B target: length differs, not matched
+key_not_captured cap_compact 1058 B vs 1121 B target: length differs, not matched
+key_not_captured cap_extended 1058 B vs 1121 B target: length differs, not matched
+key_not_captured rate_budget 1042 B, relocation_qualified True non-relocation differing offsets [] count 0
+separate_early_returns check_open_order_cap 914 B, relocation_qualified False non-relocation differing offsets [183, 184, 186] count 3
+separate_early_returns cap_compact 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+separate_early_returns cap_extended 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+separate_early_returns rate_budget 1042 B, relocation_qualified True non-relocation differing offsets [] count 0
+unscoped_count_key check_open_order_cap 914 B, relocation_qualified True non-relocation differing offsets [] count 0
+unscoped_count_key cap_compact 1121 B, relocation_qualified False non-relocation differing offsets [68, 69, 70, 71, 72, 73, 74, 75] count 24
+unscoped_count_key cap_extended 1121 B, relocation_qualified False non-relocation differing offsets [68, 69, 70, 71, 72, 73, 74, 75] count 24
+unscoped_count_key rate_budget 1042 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_row_at_copied check_open_order_cap 914 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_row_at_copied cap_compact 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_row_at_copied cap_extended 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_row_at_copied rate_budget 1042 B, relocation_qualified False non-relocation differing offsets [13, 24, 54, 86, 101, 242, 247, 252] count 39
+budget_computed_last check_open_order_cap 914 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_computed_last cap_compact 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_computed_last cap_extended 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_computed_last rate_budget 1042 B, relocation_qualified False non-relocation differing offsets [800, 802, 819, 821, 831, 832, 833, 834] count 52
+budget_differences_inline check_open_order_cap 914 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_differences_inline cap_compact 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_differences_inline cap_extended 1121 B, relocation_qualified True non-relocation differing offsets [] count 0
+budget_differences_inline rate_budget 1042 B, relocation_qualified False non-relocation differing offsets [350, 354, 899, 907] count 4
 exit 0
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml open_order_cap
-running 4 tests
-test open_order_cap::tests::below_floor_passes ... ok
-test open_order_cap::tests::result_size ... ok
+running 3 tests
 test open_order_cap::tests::flat_cap_users ... ok
 test open_order_cap::tests::layout ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+test open_order_cap::tests::thresholds ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
 running 1 test
 test volume_fold_and_open_order_cap_match_node115 ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s

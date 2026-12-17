@@ -129,9 +129,13 @@ def test_varint32_shift_cap():
     buf = bytes([0xFF, 0xFF, 0xFF, 0xFF, 0xFF])
     assert decode_varint32(buf, 0, 5) == (0, 0)
     # Four continuation bytes plus a terminal byte succeeds: the
-    # shift reaches exactly 28, which is not past the cap.
+    # shift reaches exactly 28, which is not past the cap. The
+    # result is a dword, so fifth-byte bits above bit 31 wrap
+    # out instead of widening the value past 2**32 - 1.
     assert decode_varint32(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]), 0, 5) == (
-        0x7FFFFFFFF, 5)
+        0xFFFFFFFF, 5)
+    assert decode_varint32(bytes([0x80, 0x80, 0x80, 0x80, 0x10]), 0, 5) == (
+        0, 5)
 
 
 def test_record_encoding():
@@ -294,6 +298,26 @@ def test_insert_log_threshold():
     assert seen == [(0, 2, b"6B65793432")]
     # The fourth insert converts (pre-insert count 3 == threshold).
     assert rep.insert(Record(b"d")) == ("converted", 0)
+
+
+def test_wrapped_slot_length_selects_bucket_and_bounds_logged_key():
+    # The host decodes record+8..record+13 for hashing (0x605f76c)
+    # and again for hex logging (0x605fc81). Record takes a decoded key.
+    key = bytes.fromhex("01 ab cd ef 00 00 00 00")
+    slot = bytes(8) + bytes.fromhex("88 80 80 80 70") + key + b"!?"
+    length, start = decode_varint32(slot, 8, 13)
+    assert start == 13
+    record = Record(slot[start:start + length])
+
+    # The identity terminal sees length 8 - 8. The zero-length hash
+    # at 0x61c3aa6 maps to bucket 5 of 16. Logging uses all eight bytes.
+    logged = []
+    rep = HashLinkListRep(16, log_threshold=2, terminal=identity_transform,
+                          log_sink=lambda *args: logged.append(args))
+    rep.insert(Record(bytes(8)))
+    rep.insert(Record(bytes([255]) * 8))
+    assert rep.insert(record) == ("linked", 5)
+    assert logged == [(5, 2, b"01ABCDEF00000000")]
 
 
 def test_insert_log_disabled_when_threshold_nonpositive():

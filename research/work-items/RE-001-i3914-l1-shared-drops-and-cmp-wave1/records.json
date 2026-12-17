@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "issue": 3914,
+  "components": [
+    "l1-shared",
+    "action-wire"
+  ],
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "source_path": "research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/main.rs",
+  "source_sha256": "2eb063f846e1cfa5b01e84aa20385ac73599cb34c97a37e365e06b11026f3757",
+  "elf_anchors": {
+    "sdallocx_got": 105772192,
+    "panic_in_cleanup_got": 105772224,
+    "bcmp_got": 105773560,
+    "memcmp_got": 105773904,
+    "unwind_resume_plt": 104794704
+  },
+  "summary": {
+    "fdes_matched": 8,
+    "l1_shared_fdes": 7,
+    "action_wire_fdes": 1,
+    "raw_equal_fdes": 3,
+    "total_bytes": 583,
+    "raw_equal_bytes": 557,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 11,
+    "surviving_relocations": 7
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 8,
+    "start_shift_rejected": 8,
+    "reloc_shift_tested": 11,
+    "reloc_shift_rejected": 11,
+    "bitflip_tested": 8,
+    "bitflip_rejected": 8
+  },
+  "records": [
+    {
+      "id": "node115-i3914-l1-w1-4dfa750",
+      "label": "l1-shared drop_in_place<PairStrVec16> CGU 1 at 0x4dfa750",
+      "family": "pair_str_vec16",
+      "component": "l1-shared",
+      "start": 81766224,
+      "end": 81766276,
+      "bytes": 52,
+      "target_body_sha256": "04f9cb11b014968d9c591b0fa8c0381af68e4d47dd60bcdbbbb2377baf405000",
+      "source_offset": 0,
+      "source_body_sha256": "04f9cb11b014968d9c591b0fa8c0381af68e4d47dd60bcdbbbb2377baf405000",
+      "raw_equal": true,
+      "raw_equal_bytes": 52,
+      "non_reloc_equal_bytes": 52,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 20,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 24005944
+        },
+        {
+          "offset": 46,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 24005918
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-i3914-l1-w1-51c6bc0",
+      "label": "l1-shared drop_in_place<PairStrVec16> CGU 2 at 0x51c6bc0",
+      "family": "pair_str_vec16",
+      "component": "l1-shared",
+      "start": 85748672,
+      "end": 85748724,
+      "bytes": 52,
+      "target_body_sha256": "d9e680e90e783d7432b7203b2b319b4e480df8c9406a86da690c1776ab696da1",
+      "source_offset": 52,
+      "source_body_sha256": "d9e680e90e783d7432b7203b2b319b4e480df8c9406a86da690c1776ab696da1",
+      "raw_equal": true,
+      "raw_equal_bytes": 52,
+      "non_reloc_equal_bytes": 52,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 20,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 20023496
+        },
+        {
+          "offset": 46,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 20023470
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-i3914-l1-w1-5b16d00",
+      "label": "l1-shared drop_in_place<PairDrop240> at 0x5b16d00",
+      "family": "pair_drop240",
+      "component": "l1-shared",
+      "start": 95513856,
+      "end": 95513922,
+      "bytes": 66,
+      "target_body_sha256": "f0f3d019843ee19379b841673a3a0a6d135a619bfa38c6def52a5cec02311db1",
+      "source_offset": 104,
+      "source_body_sha256": "6d0daa4ff7c658b941b451c6ab3c5f375b6e6521f2d05ee764d0d2cc4f952bfb",
+      "raw_equal": false,
+      "raw_equal_bytes": 56,
+      "non_reloc_equal_bytes": 54,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 56,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 9280788
+        },
+        {
+          "offset": 62,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772224,
+          "disp32": 10258302
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 8,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-w1-38f7430",
+      "label": "l1-shared drop_in_place<Err70> l1-shared at 0x38f7430",
+      "family": "err70",
+      "component": "l1-shared",
+      "start": 59733040,
+      "end": 59733110,
+      "bytes": 70,
+      "target_body_sha256": "7d081f862af2c2a54602b24c3b040da724ba20580915ef61eacc7337ac92b809",
+      "source_offset": 170,
+      "source_body_sha256": "6c0aa81055f9486f9cde7a759e9dce32f400c3031c5a0fb851d06dd8de98959a",
+      "raw_equal": false,
+      "raw_equal_bytes": 66,
+      "non_reloc_equal_bytes": 66,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 66,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 46039082
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-w1-3d0aa30",
+      "label": "action-wire drop_in_place<Err70> action-wire twin at 0x3d0aa30",
+      "family": "err70",
+      "component": "action-wire",
+      "start": 64006704,
+      "end": 64006774,
+      "bytes": 70,
+      "target_body_sha256": "685c85598c619125b13471a91dd4aa98a79a5329baf9127477e0db489168f415",
+      "source_offset": 240,
+      "source_body_sha256": "45e7448632af1608dde6f19480fea68d2b702bcbc7f7948613f14231d0cf3b80",
+      "raw_equal": false,
+      "raw_equal_bytes": 66,
+      "non_reloc_equal_bytes": 66,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 66,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 41765418
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-w1-532fe30",
+      "label": "l1-shared <StrSub as PartialEq>::eq at 0x532fe30",
+      "family": "eq_str_sub",
+      "component": "l1-shared",
+      "start": 87227952,
+      "end": 87228026,
+      "bytes": 74,
+      "target_body_sha256": "5b5e5b41dbbf81e40362547612f4f9ab92948d2c2728bbc5dd2c97bc492de9b3",
+      "source_offset": 310,
+      "source_body_sha256": "4ffe7d9b100509ff50b753a79295772eee1f00b7d49bfb53bbcebe6cab4424c8",
+      "raw_equal": false,
+      "raw_equal_bytes": 70,
+      "non_reloc_equal_bytes": 70,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 30,
+          "symbol": "bcmp@got",
+          "rule": "elf_rela_dyn_glob_dat",
+          "target_va": 105773560,
+          "disp32": 18545574
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-w1-532ee30",
+      "label": "l1-shared <StrSub as Ord>::cmp at 0x532ee30",
+      "family": "cmp_str_sub",
+      "component": "l1-shared",
+      "start": 87223856,
+      "end": 87223950,
+      "bytes": 94,
+      "target_body_sha256": "56158da6a75b27e267cb637e18772be2800dc0ff31356494272e8f5423d6d7ab",
+      "source_offset": 384,
+      "source_body_sha256": "6d6c6f6f308d28d89972b2df7d091c4bfdadb5fbb81c9121424318f0a4f013fa",
+      "raw_equal": false,
+      "raw_equal_bytes": 90,
+      "non_reloc_equal_bytes": 90,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 39,
+          "symbol": "memcmp@got",
+          "rule": "elf_rela_dyn_glob_dat",
+          "target_va": 105773904,
+          "disp32": 18550005
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 90,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-w1-5429c60",
+      "label": "l1-shared <OptStrU64U8 as PartialEq>::eq at 0x5429c60",
+      "family": "eq_opt_str_u64_u8",
+      "component": "l1-shared",
+      "start": 88251488,
+      "end": 88251593,
+      "bytes": 105,
+      "target_body_sha256": "895428d928d955cbfd688019874f3089d25f030b06c6bef3b874a53190503357",
+      "source_offset": 478,
+      "source_body_sha256": "895428d928d955cbfd688019874f3089d25f030b06c6bef3b874a53190503357",
+      "raw_equal": true,
+      "raw_equal_bytes": 105,
+      "non_reloc_equal_bytes": 105,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 88,
+          "symbol": "bcmp@got",
+          "rule": "elf_rela_dyn_glob_dat",
+          "target_va": 105773560,
+          "disp32": 17521980
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

@@ -81,8 +81,7 @@ pub use solvency::{
 };
 pub use tiers::{
     BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule, MAX_PERP_BUILDER_FEE_RATE,
-    MAX_SPOT_BUILDER_FEE_RATE, MmFeeTier, StakeDiscountTier, TradeFeeBreakdown, UserFeeRates,
-    VipFeeTier,
+    MAX_SPOT_BUILDER_FEE_RATE, MmFeeTier, StakeDiscountTier, VipFeeTier,
 };
 pub use vlm::{
     BASE_OPEN_ORDER_CAP, MAX_BONUS_OPEN_ORDERS, OpenOrderDecision, OpenOrderDescriptor,

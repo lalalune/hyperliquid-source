@@ -58,9 +58,13 @@ class TestBridgeI3917FdeWave1115(unittest.TestCase):
         self.assertIn("#![forbid(unsafe_code)]", src)
         self.assertNotIn("python_version", comp)
 
-        # Ensure zero overlap against sharded byte-windows registry
+        # Ensure zero overlap against non-self sharded byte-windows registry entries (post-promotion safe)
         reg = byte_progress.load_registry(ROOT)
-        existing = [(w["start"], w["end"], w["id"]) for w in reg["windows"] if w.get("target") == "node115"]
+        existing = [
+            (w["start"], w["end"], w["id"])
+            for w in reg["windows"]
+            if w.get("target") == "node115" and not w["id"].startswith("node115-i3917-bridge-w1-")
+        ]
         for w in comp["windows"]:
             ws, we = w["start"], w["end"]
             for es, ee, eid in existing:

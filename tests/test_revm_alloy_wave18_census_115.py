@@ -64,7 +64,7 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
             def scan(extra, *, pinned=True):
                 report.write_text(json.dumps({'records': [{**record, **extra}]}))
                 sha = hashlib.sha256(report.read_bytes()).hexdigest()
-                db = {'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
+                db = {'schema_version': 1, 'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
                 (root / 'research/byte-windows.json').write_text(json.dumps(db))
                 return self.mod.load_occupied_intervals()
 
@@ -74,6 +74,25 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
                            {'start': record['start'] - 1}, {'sha256': '2' * 64}]:
                 with self.subTest(change=change):
                     self.assertTrue(scan(change))
+
+    def test_peer_row_repeats_own_window_only_with_the_same_body(self):
+        repeats = self.mod.repeats_own_window
+        mine = self.census['windows'][0]
+        registered = dict(mine, target_body_sha256='2' * 64)
+        body = mine['source_body_sha256']
+        placed = dict(id=mine['id'], start=mine['start'], end=mine['end'],
+                      unlinked_sha256=body, target_body_sha256='2' * 64)
+        rebuilt = dict(start=mine['start'], end=mine['end'], source_body_sha256=body)
+        self.assertTrue(repeats(placed, mine, registered))
+        self.assertTrue(repeats(rebuilt, mine, registered))
+        for row in (dict(placed, unlinked_sha256='3' * 64), dict(placed, id='another-window'),
+                    dict(placed, target_body_sha256='4' * 64), dict(rebuilt, source_body_sha256='3' * 64),
+                    dict(rebuilt, target_body_sha256='4' * 64), dict(rebuilt, id=mine['id'])):
+            with self.subTest(row=row):
+                self.assertFalse(repeats(row, mine, registered))
+        self.assertFalse(repeats(placed, None, registered))
+        self.assertFalse(repeats(placed, mine, None))
+        self.assertFalse(repeats(placed, mine, dict(registered, id='another-window')))
 
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
@@ -85,7 +104,7 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
             self.assertEqual(w['component'], 'evm')
             self.assertTrue(w.get('dependency'))
             self.assertTrue(w['relocation_qualified'])
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
         if reg_rows:
             cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)

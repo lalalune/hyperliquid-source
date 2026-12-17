@@ -174,12 +174,12 @@ def clock_add(clock, secs, nanos):
     return None if date is None else (date, total % DAY, frac)
 
 
-def seconds_since(later, earlier):
+def seconds_since(later, earlier, mut=frozenset()):
     """Signed difference as binary64 seconds: whole seconds plus nanoseconds / 1e9."""
     secs = (day_number(later[0]) - day_number(earlier[0])) * DAY + later[1] - earlier[1]
     if later[1] > earlier[1] and earlier[2] >= NS:
         secs += 1
-    elif later[1] < earlier[1] and later[2] >= NS:
+    elif later[1] < earlier[1] and later[2] >= NS and "leap_uncorrected" not in mut:
         secs -= 1
     frac = later[2] - earlier[2]
     secs, frac = secs + frac // NS, frac % NS
@@ -195,11 +195,11 @@ def order(clock):
 
 def next_time(stored, context, mut=frozenset()):
     period = 31.0 if "period31" in mut else 30.0
-    first = clock_add(stored, int(period), 0) or CLOCK_MAX
+    first = clock_add(stored, int(period), 0) or (stored if "first_keeps_stored" in mut else CLOCK_MAX)
     earlier = order(first) < order(context) if "unsigned_date" not in mut else first < context
     if not earlier:
         return first
-    elapsed = max(seconds_since(context, first), 0.0)
+    elapsed = max(seconds_since(context, first, mut), 0.0)
     periods = math.floor(elapsed / period) if "floor" in mut else math.ceil(elapsed / period)
     steps = int(periods * period)
     nanos = steps * NS if "no_saturation" in mut else min(steps * NS, I64)
@@ -315,6 +315,45 @@ def make_case(rng, index):
     return {"store": store, "shape": shape, "keys": keys, "sel": sel, "lookup": lookup, "cap": cap, "head": head,
             "stored": stored, "context": context, "w8": w8, "w48": w48, "count": count,
             "seconds": struct.unpack("<Q", struct.pack("<d", seconds))[0]}
+
+
+def targeted_pairs():
+    """Clock pairs for two branches the seeded draw does not reach (review finding a202).
+
+    year_end: stored clocks in the last 31 s of 262142-12-31. From 86,370 s the first candidate
+    leaves the year range and 0x2d310ee selects the maximum clock; 86,369 s + 999,999,999 ns lands
+    on it without overflowing. Contexts lie below, at and above the maximum clock (the last two are
+    leap seconds after it), including the stored clock itself.
+    leap_context: the first candidate falls at 86,340..86,399 s of day D-1 and the context at
+    00:00:59 of day D inside a leap second, or at an earlier :59 leap second three days on. The
+    context's seconds of day are below the candidate's, so 0x162a290 takes one second off the
+    elapsed time; across the sweep this moves the rounded-up period count.
+    """
+    pairs = []
+    end = date_word(MAX_YEAR, 365)
+    stored = [(end, s, (0, 1, 500000000, 999999999)[s % 4]) for s in range(86369, DAY)]
+    stored += [(end, 86369, 0), (end, 86369, 999999999), (end, 86370, 0), (end, 86399, NS), (end, 86399, 2 * NS - 1)]
+    for clock in stored:
+        for context in [(date_word(2024, 60), 43200, 0), (end, 86000, 0), clock, (end, 86399, 0),
+                        (end, 86399, 999999998), CLOCK_MAX, (end, 86399, NS), (end, 86399, 2 * NS - 1)]:
+            pairs.append(("year_end", clock, context))
+    combos = [(0, 0), (500000000, 0), (0, 999999999)]  # (candidate nanoseconds, context nanoseconds - 1e9)
+    for prev, following in [((2016, 366), (2017, 1)), ((2024, 59), (2024, 60)), ((-1, 365), (0, 1))]:
+        p, n = date_word(*prev), date_word(*following)
+        for first_s in range(86340, DAY):
+            for h, g in combos:
+                pairs.append(("leap_context", (p, first_s - 30, h), (n, 59, NS + g)))
+        for g in (0, 500000000, 999999999):
+            pairs.append(("leap_context", (p, 86339, NS + 500000000), (n, 59, NS + g)))
+            pairs.append(("leap_context", (p, 86339, 250000000), (date_of(day_number(n) + 3), 3599, NS + g)))
+    return pairs
+
+
+def make_targeted(rng, index, stored, context):
+    """Layout and words drawn as in make_case; the clocks are fixed and the key is present."""
+    case = make_case(rng, index)
+    case.update(stored=stored, context=context, lookup=case["keys"][case["sel"]])
+    return case
 
 
 def value_of(case, i):
@@ -469,6 +508,10 @@ def main():
     facts = static_checks(image)
     rng = random.Random(args.seed)
     cases = [make_case(rng, i) for i in range(args.cases)]
+    # Appended after the seeded draw, which stays unchanged; layouts come from seed + 1.
+    targeted = targeted_pairs()
+    trng = random.Random(args.seed + 1)
+    cases += [make_targeted(trng, args.cases + j, stored, context) for j, (_, stored, context) in enumerate(targeted)]
     m = machine(image)
     native, lines, routes, kinds = [], [], {}, {}
     for i, case in enumerate(cases):
@@ -488,6 +531,11 @@ def main():
             kinds["saturated_nanoseconds"] = kinds.get("saturated_nanoseconds", 0) + (
                 adjusted and math.ceil(max(seconds_since(case["context"], first), 0.0) / 30.0) * 30 * NS > I64)
             kinds["year_changed"] = kinds.get("year_changed", 0) + (time[0] >> 13 != case["stored"][0] >> 13)
+            # 0x2d310ee: the first candidate leaves the year range and the maximum clock replaces it.
+            kinds["first_overflow"] = kinds.get("first_overflow", 0) + (clock_add(case["stored"], 30, 0) is None)
+            # 0x162a290 takes a second off: a leap-second context with fewer seconds of day.
+            kinds["leap_context_below_first"] = kinds.get("leap_context_below_first", 0) + (
+                adjusted and case["context"][1] < first[1] and case["context"][2] >= NS)
         lines.append("\t".join([
             case["store"], "%d/%d" % (case["cap"], case["head"]) if case["store"] == "ring" else
             "h%d:%s" % (len(case["shape"]) > 1, ",".join(map(str, case["shape"]))), ",".join("%x" % k for k in case["keys"]),
@@ -527,20 +575,30 @@ def main():
         changed = sum(interpret(dm, case, i) != native[i] for i, case in enumerate(cases))
         require(changed > 0, "substitution %r changes nothing" % name)
         controls["data: " + name] = changed
-    for mut in ("floor", "no_saturation", "unsigned_date", "period31"):
+    for mut in ("floor", "no_saturation", "unsigned_date", "period31", "leap_uncorrected", "first_keeps_stored"):
         changed = sum(spec(case, i, {mut}) != native[i] for i, case in enumerate(cases))
         require(changed > 0, "mutant %s changes nothing" % mut)
         controls["spec: " + mut] = changed
+        if mut in ("leap_uncorrected", "first_keeps_stored"):
+            # Review finding a202: the seeded draw alone left these two branches unchecked.
+            seeded = sum(spec(case, i, {mut}) != native[i] for i, case in enumerate(cases[:args.cases]))
+            controls["spec: " + mut + " (seeded cases only)"] = seeded
     header = ("# RE-004 #3908 vectors from machine replay of #115 0x2d30eb0 from its entry (see research/work-items/"
               "RE-004-node115-spot-quantity-time-replay).\n"
               "# Clocks are 12 little-endian bytes (date word, seconds, nanoseconds). Entry i holds pattern(i); the\n"
               "# selected entry (sel) carries +8, +16 (binary64 bits), +48, +64 and the stored clock at +72. The\n"
               "# account is bytes 0x41 + 3j + case index. time/count: selected +72 and +64 after the call.\n"
+              "# Rows %d.. are targeted clock pairs (year_end, then leap_context) with layouts from seed %d.\n"
+              % (args.cases, args.seed + 1) +
               "store\tlayout\tkeys\tsel\tlookup\tstored\tcontext\tw8\tseconds\tw48\tcount\troute\ttime\tcount_after\t"
               "entry\n")
     text = header + "\n".join(lines) + "\n"
+    kinds_targeted = {}
+    for kind, _, _ in targeted:
+        kinds_targeted[kind] = kinds_targeted.get(kind, 0) + 1
     records = {"target": TARGET, "seed": args.seed, "static": facts,
-               "replay": {"cases": len(cases), "routes": dict(sorted(routes.items())), "coverage": kinds,
+               "replay": {"cases": len(cases), "seeded": args.cases, "targeted": kinds_targeted,
+                          "routes": dict(sorted(routes.items())), "coverage": kinds,
                           "interpreted": interpreted, "controls": controls,
                           "vectors_sha256": hashlib.sha256(text.encode()).hexdigest()}}
     out = json.dumps(records, indent=1, sort_keys=True) + "\n"

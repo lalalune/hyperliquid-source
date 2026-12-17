@@ -27,3 +27,49 @@ run reproducer_main.rs 0x2968810 0x2968b3a handle_info
 cmp -s $W/reproducer_main.rs.diff $P/comparison.diff && echo "comparison.diff: identical to committed" || echo "comparison.diff: DIFFERS from committed"
 run reproducer_inner_main.rs 0x297e360 0x297e5ce 'G$GT$1g'
 cmp -s $W/reproducer_inner_main.rs.diff $P/comparison-inner.diff && echo "comparison-inner.diff: identical to committed" || echo "comparison-inner.diff: DIFFERS from committed"
+H2=research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness
+runw2() {
+  local v=$1
+  rm -rf $W/w2; mkdir -p $W; cp -r $H2 $W/w2
+  python3 $P/w2outer/apply.py $W/w2 $P/w2outer/$v.rs
+  echo "\$ build wave-2 harness + w2outer/$v.rs (rustc $(rustc +1.95.0 --version | cut -d" " -f2), default codegen units)"
+  (cd $W/w2 && CARGO_TARGET_DIR=$PWD/../w2target cargo +1.95.0 build --release --offline --locked 2>&1 | grep -E "^error" -A5 | head -10)
+  local B=$W/w2target/release/mybin S
+  S=$(nm $B | grep -F 6ob_str28_ | grep -v drop_in | head -1 | cut -d" " -f3)
+  echo "\$ python3 $P/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>"
+  python3 -u $P/cmp.py 0x2968810 0x2968b3a $B "$S" > $W/w2diff.txt
+  head -1 $W/w2diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
+  tail -n +2 $W/w2diff.txt
+  S=$(nm $B | grep -F 9wa_str_ro28_ | grep -v drop_in | head -1 | cut -d" " -f3)
+  echo "\$ python3 $P/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)"
+  python3 -u $P/cmp.py 0x297e360 0x297e5ce $B "$S" > $W/w2diff.txt
+  head -1 $W/w2diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
+}
+runw2 outer_o16
+runw2 outer_o17
+runw2 outer_o5c
+runw2 outer_o7c
+runw2 outer_o2r
+runw2 outer_o1r
+runw2s() {
+  local v=$1
+  rm -rf $W/w2; mkdir -p $W; cp -r $H2 $W/w2
+  python3 $P/w2outer/apply.py $W/w2 $P/w2outer/$v.rs
+  echo "\$ build wave-2 harness + w2outer/$v.rs (rustc $(rustc +1.95.0 --version | cut -d" " -f2), default codegen units)"
+  (cd $W/w2 && CARGO_TARGET_DIR=$PWD/../w2target cargo +1.95.0 build --release --offline --locked 2>&1 | grep -E "^error" -A5 | head -10)
+  local B=$W/w2target/release/mybin S
+  S=$(nm $B | grep -F 6ob_s3228_ | grep -v drop_in | head -1 | cut -d" " -f3)
+  echo "\$ python3 $P/cmp.py 0x2968470 0x2968801 mybin <ob_s32 closure>   (FDE extent of 0x2968470)"
+  python3 -u $P/cmp.py 0x2968470 0x2968801 $B "$S" > $W/w2diff.txt
+  head -1 $W/w2diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
+  tail -n +2 $W/w2diff.txt
+  S=$(nm $B | grep -F 9wa_s32_ro28_ | grep -v drop_in | head -1 | cut -d" " -f3)
+  echo "\$ python3 $P/cmp.py 0x29832c0 0x298356a mybin <wa_s32_ro closure>   (inner, already registered window)"
+  python3 -u $P/cmp.py 0x29832c0 0x298356a $B "$S" > $W/w2diff.txt
+  head -1 $W/w2diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/w2diff.txt)"
+}
+runw2s outer_s32k

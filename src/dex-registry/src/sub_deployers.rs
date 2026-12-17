@@ -195,7 +195,41 @@ pub struct SubDeployers {
     pub permissions: BTreeMap<Hip3DeployAction, BTreeSet<Address>>,
 }
 
+/// Rejection of a decoded `sub_deployers` table by #115 `0x2da2f60`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubDeployerTableError {
+    /// Two entries name the same action. The sequence (`0x281b430`) and map
+    /// (`0x279a260`) visitors report it with the text at `0x5f7454`.
+    DuplicateKey,
+}
+
+impl SubDeployerTableError {
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::DuplicateKey => "duplicate key",
+        }
+    }
+}
+
 impl SubDeployers {
+    /// Builds the table from decoded `(action, addresses)` entries as #115
+    /// `0x2da2f60` does for both visitors (RE-010-node115-sub-deployer-table-decode).
+    /// The entries are kept in the [`Hip3DeployAction`] order whatever order
+    /// they arrive in (#115 sorts by the same rank), entries with empty
+    /// address sets are kept, and two entries for one action reject the whole
+    /// table.
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = (Hip3DeployAction, BTreeSet<Address>)>,
+    ) -> Result<Self, SubDeployerTableError> {
+        let mut permissions = BTreeMap::new();
+        for (action, addresses) in entries {
+            if permissions.insert(action, addresses).is_some() {
+                return Err(SubDeployerTableError::DuplicateKey);
+            }
+        }
+        Ok(Self { permissions })
+    }
+
     pub fn grant(&mut self, action: Hip3DeployAction, addr: Address) {
         self.permissions.entry(action).or_default().insert(addr);
     }

@@ -42,6 +42,59 @@
    "evidence": "research/work-items/RE-006-node115-priority-range/README.md",
    "relocations": null,
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-re006-prange-4e188f0",
+   "label": "<l1_map::Range<PriorityKey, usize> as Iterator>::next (RE-006 level priority range)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 81889520,
+   "end": 81889951,
+   "target_body_sha256": "26aefbc4f673da2239ebf75eb8d02d481467ff73ef40af77024e3709a7418148",
+   "source": {
+    "path": "research/work-items/RE-006-node115-priority-range/bodies.bin",
+    "encoding": "binary",
+    "offset": 1362,
+    "body_sha256": "882f22581619057ffa8ae0519aa5393ba61054cd903e73ca31b6b43fcff23ef1"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE equal to a rustc 1.95.0 ThinLTO probe instance outside its relocation fields, relocation-qualified (RE-006 priority range)",
+   "evidence": "research/work-items/RE-006-node115-priority-range/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-priority-range/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
   }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 404,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 410,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 419,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 425,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ]
  ]
 }

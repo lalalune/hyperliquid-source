@@ -1,0 +1,167 @@
+[
+ {
+  "name": "option_deadline",
+  "note": "deadline as Option<u64>",
+  "edits": [
+   [
+    "main.rs",
+    "pub struct Pending {\n    deadline: (bool, u64),",
+    "pub struct Pending {\n    deadline: Option<u64>,"
+   ],
+   [
+    "main.rs",
+    "if deadline.0 && deadline.1 < self.clock.millis().max(0) as u64 {",
+    "if deadline.is_some_and(|d| d < self.clock.millis().max(0) as u64) {"
+   ]
+  ]
+ },
+ {
+  "name": "array_meta",
+  "note": "meta as [u64; 2]",
+  "edits": [
+   [
+    "main.rs",
+    "meta: (u64, u64)",
+    "meta: [u64; 2]"
+   ]
+  ]
+ },
+ {
+  "name": "u8_kind",
+  "note": "kind as u8: layout assert expected to fail",
+  "edits": [
+   [
+    "main.rs",
+    "    kind: bool,",
+    "    kind: u8,"
+   ],
+   [
+    "main.rs",
+    "kind: bool) -> Converted",
+    "kind: u8) -> Converted"
+   ],
+   [
+    "main.rs",
+    "kind: bool) -> Failure",
+    "kind: u8) -> Failure"
+   ]
+  ]
+ },
+ {
+  "name": "action_without_niche",
+  "note": "Action without leading bool: Receipt layout assert expected to fail",
+  "edits": [
+   [
+    "types.rs",
+    "    tag: bool,\n    body: [u8; 0xef],",
+    "    tag: u8,\n    body: [u8; 0xef],"
+   ],
+   [
+    "main.rs",
+    "Action { tag: false, body",
+    "Action { tag: 0, body"
+   ]
+  ]
+ },
+ {
+  "name": "success_by_value",
+  "note": "convert_ok takes Success by value",
+  "edits": [
+   [
+    "main.rs",
+    "safe fn convert_ok(success: &Success, kind: bool)",
+    "safe fn convert_ok(success: Success, kind: bool)"
+   ],
+   [
+    "main.rs",
+    "Ok(ref success) => convert_ok(success, kind)",
+    "Ok(success) => convert_ok(success, kind)"
+   ]
+  ]
+ },
+ {
+  "name": "inline_error_drop",
+  "note": "ActionError with one owning variant",
+  "edits": [
+   [
+    "types.rs",
+    "    Other(Owned) = 1,\n    Message(String) = 2,\n    Pair(Owned, Vec<u64>) = 3,\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "name": "user_by_ref",
+  "note": "dispatch takes &User",
+  "edits": [
+   [
+    "types.rs",
+    "fn dispatch(&mut self, user: User, action: &Action, nested: bool) -> Reply {\n        if nested {\n            return router(self, &user, action);",
+    "fn dispatch(&mut self, user: &User, action: &Action, nested: bool) -> Reply {\n        if nested {\n            return router(self, user, action);"
+   ],
+   [
+    "types.rs",
+    "        let reply = router(self, &user, action);",
+    "        let reply = router(self, user, action);"
+   ],
+   [
+    "main.rs",
+    "self.dispatch(*user, action, context.is_some())",
+    "self.dispatch(user, action, context.is_some())"
+   ],
+   [
+    "main.rs",
+    "self.dispatch(user, &action, context.is_some())",
+    "self.dispatch(&user, &action, context.is_some())"
+   ]
+  ]
+ },
+ {
+  "name": "key_in_branch",
+  "note": "usage key built inside the expiry branch",
+  "edits": [
+   [
+    "main.rs",
+    "        let Pending { deadline, action, meta, user, kind, context } = row;\n        let key = UsageKey(user.0);",
+    "        let Pending { deadline, action, meta, user, kind, context } = row;"
+   ],
+   [
+    "main.rs",
+    "self.charge(key, &action);",
+    "self.charge(UsageKey(user.0), &action);"
+   ]
+  ]
+ },
+ {
+  "name": "partial_destructure",
+  "note": "user read from row fields",
+  "edits": [
+   [
+    "main.rs",
+    "        let Pending { deadline, action, meta, user, kind, context } = row;\n        let key = UsageKey(user.0);",
+    "        let key = UsageKey(row.user.0);\n        let Pending { deadline, action, meta, kind, context, .. } = row;"
+   ],
+   [
+    "main.rs",
+    "self.dispatch(user, &action",
+    "self.dispatch(row.user, &action"
+   ],
+   [
+    "main.rs",
+    "Receipt { action, result, user }",
+    "Receipt { action, result, user: row.user }"
+   ]
+  ]
+ },
+ {
+  "name": "sequence_map_or",
+  "note": "sequence via map_or",
+  "edits": [
+   [
+    "main.rs",
+    "        self.sequence = Some(match self.sequence {\n            Some(n) => n.saturating_add(1),\n            None => 1,\n        });",
+    "        self.sequence = Some(self.sequence.map_or(1, |n| n.saturating_add(1)));"
+   ]
+  ]
+ }
+]

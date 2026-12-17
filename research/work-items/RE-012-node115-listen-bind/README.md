@@ -186,3 +186,45 @@ python3 -B "$peer/replay.py" "$out"
 - Test results: [Offline output](validation.txt) includes the five transport configurations, the port test, 291 focused Python tests and repeated loopback tests. The earlier [repository test run](../RE-012-node115-admission-diagnostics/validation.txt) had failures in 79 of 1,793 files and predates this packet.
 - Proof of change: The synthetic rejected argument reached Tokio before the change. Now the cache rejects it on first poll. A loopback bind retries only after the full two-second delay. Two build directories reproduced the nine additional relocation-qualified bodies and the remaining mismatches.
 - Runtime logs: [Redacted logs](validation.txt) cover local synthetic tests and compiler comparisons. No public network, private key, captured executable, chain action, hosted CI or container run.
+
+## Exhausted retry text
+
+Both standalone polls format the final error in two stages. The reason
+(template `0x444d45`) goes through `0x2600610` and the attempt count through
+`0x2600090`, as loaded at `0x2a64354`/`0x2a6436d` and
+`0x2b907c4`/`0x2b907dd`. Each 120-byte adapter stores a budget of `0x2710`,
+tests it for zero after writing and then appends `[...]` from `0x5f2605`.
+The source now applies the shared [limited adapter](../../../src/node115-base/src/limited_display.rs)
+to both values. The prefix counts toward the first limit and an exact fit is
+also marked. A source test covers one byte below, equal to and above the
+limit, and a two-byte character across it.
+
+## Open: how Tokio's bind_addr reaches the standalone polls
+
+The two standalone polls (2,727 and 2,722 bytes) are still unmatched. These
+are scratch measurements with rustc 1.95.0, ThinLTO and eight final units.
+They used an async `listen(NodePort)` caller that is not in the source tree.
+Similarity is the instruction sequence ratio against A and B, not a byte match.
+
+| Tokio 1.53.1 input | Bytes | A | B |
+| --- | --- | --- | --- |
+| Unmodified | 2,615 | 0.454 | 0.447 |
+| Unmodified, Tokio in 1 to 64 units | 2,615 to 2,671 | 0.452 to 0.454 | 0.445 to 0.447 |
+| Unmodified, import limit 100 to 400 | 2,615 | 0.454 | 0.447 |
+| Unmodified, inline threshold 256 | 2,934 | 0.413 | 0.406 |
+| `#[inline]` on bind_addr | 2,743 | 0.908 | 0.928 |
+| Same without MIR inlining | 2,743 | 0.908 | not recorded |
+| `#[inline]` and one exported bind_addr | 2,735 | 0.944 | 0.964 |
+
+The last row imports an already optimized `bind_addr`. Against B it leaves
+one spill choice (node keeps the driver handle in r14 and spills the
+descriptor) with the resulting stack offsets. A also has a different landing
+pad layout. Unmodified Tokio imports `bind_addr` but keeps the call. The
+call stops surviving between thresholds 255 and 256. The hinted input is a
+diagnostic and no claim that the node's vendored Tokio carries that attribute.
+
+The packet lockfile gained the two in-tree path crates that the base crate
+now depends on. `--locked` had failed on main since they were added. Two
+clean builds with the changed listener source still give the three
+[delay polls](../RE-012-node115-listen-bind-delay/README.md) with unchanged
+records and linked bytes.

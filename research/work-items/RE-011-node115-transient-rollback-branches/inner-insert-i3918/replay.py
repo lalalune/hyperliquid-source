@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     r.S.mkdir()
     for name in ["Cargo.lock", "Cargo.toml", "lib.rs"]:
         (r.S/name).write_bytes((source/name).read_bytes())
+    (r.S/"vendor").symlink_to((source/"vendor").resolve())
     lanes = "".join(f"        state.write_u64(self.0[{i}]);\n" for i in range(4))
     loop = "        for lane in self.0 {\n            state.write_u64(lane);\n        }\n"
     original = (source/"remove.rs").read_text().replace(lanes, loop)

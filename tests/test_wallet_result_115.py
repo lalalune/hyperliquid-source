@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from bole_rate115 import load_image
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from fde_extents import fde_extents
 
 PACKET = Path("research/work-items/RE-001-node115-wallet-result")
@@ -136,7 +136,7 @@ class WalletResult(unittest.TestCase):
 
     def test_ordered_checks_and_placements(self):
         report = self.report
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         live = {w["id"]: w for w in db["windows"]}
         for name in ("comparison.json", "placed.bin", "unlinked.bin"):
             self.assertEqual(db["evidence_sha256"][str(PACKET/name)], digest((ROOT/PACKET/name).read_bytes()))

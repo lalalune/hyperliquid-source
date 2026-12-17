@@ -698,7 +698,7 @@ fn cold_miss_host(status: u8) -> Host {
             ADDRESS,
             Account {
                 status,
-                storage: BTreeMap::new(),
+                ..Account::default()
             },
         )]),
         transaction_id: 4,
@@ -803,7 +803,7 @@ fn journal_undo_arms_and_faults() {
         PRECOMPILE3,
         Account {
             status: 0x04,
-            storage: BTreeMap::new(),
+            ..Account::default()
         },
     )]);
     revert_entry(
@@ -873,7 +873,7 @@ fn journal_undo_arms_and_faults() {
         PRECOMPILE3,
         Account {
             status: 0x04,
-            storage: BTreeMap::new(),
+            ..Account::default()
         },
     );
     revert_to(&mut h, 1, 2).unwrap();

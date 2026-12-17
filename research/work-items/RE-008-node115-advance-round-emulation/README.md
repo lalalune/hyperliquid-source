@@ -157,7 +157,8 @@ other second (M10), keeping the date on a year's last ordinal (M11), skipping th
 - The model omits the round event record (item 4) apart from its kind, and the 32 bytes
   after the round in the seed and the cell, which `0x2e19920` copies but never reads. The
   initial values of the clock and the earliest vote time are not established; `new` uses
-  zeros. `HotStuffVoteState::min_vote_time_nanos` in `voting.rs` still models `+0xb90` as
+  zeros. Follow-up: `RE-008-node115-certified-fifo-emulation` finds both set to 1970-01-01
+  00:00:00 (`0xf6401a`) by the constructor `0x2e1b6b0`, and `new` now starts there. `HotStuffVoteState::min_vote_time_nanos` in `voting.rs` still models `+0xb90` as
   nanoseconds for `try_vote`; the two representations are not yet joined.
 - Stubs stand in for proposer selection (`0x595cb30`), event delivery, the counter, the
   timer reset (`0x5cf1fc0`), the clock (`0x5c842e0`), the TC and collection releases, free

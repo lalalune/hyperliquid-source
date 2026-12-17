@@ -46,6 +46,8 @@ ID_MAP_READERS = [0x2796500, 0x27969d0, 0x27ce080, 0x2805c20, 0x2816410,
                   0x596f890, 0x59afdd0, 0x59b7a30]
 TABLE_EXPECTING = [0x5cade7, 0x5d4463, 0x7956b3, 0x7c3fbc, 0x910a10]
 TABLE_EXPECTING_TEXT = b'struct MarginTableSerde with 3 elements'
+RESOLVE, SEARCH = emulate.RESOLVE, emulate.SEARCH
+SEED, SEED_SLOT, SEED_CALLER = 0x3c41b70, 0x64e9658, 0x447edf0
 BUILDER_CMPS = [('0x2da0cf3', 'cmp r12, 2'), ('0x2da0d13', 'cmp rax, 2'),
                 ('0x2da0d1b', 'cmp edx, dword ptr [rcx + 0x48]'),
                 ('0x2da0d63', 'cmp r12, 0x40'), ('0x2da0e06', 'cmp r12, 0x15')]
@@ -118,6 +120,20 @@ ANCHORS = [
     ('N1', 0x1ecda99, 'call 0x1e23ec0'),
     ('N1', 0x40e3b70, 'call 0x3fbc390'),
     ('N1', 0x40e3c40, 'call 0x3fbc390'),
+    # R1 (review correction): the resolver's custom arm starts at ID 50.
+    ('R1', 0x3c4315d, 'cmp edx, 0x32'),
+    ('R1', 0x3c43160, 'jae 0x3c43191'),
+    ('R1', 0x3c43162, 'mov rbx, qword ptr [rsi + 0x58]'),
+    ('R1', 0x3c43177, 'shl r14, 5'),
+    ('R1', 0x3c43185, 'mov edx, 1'),
+    ('R1', 0x3c43217, 'lea rax, [rsi + 0x30]'),
+    ('R1', 0x3c4322c, 'call 0x4556c50'),
+    ('R1', 0x3c43265, 'add rax, 8'),
+    ('R1', 0x3c43272, 'lea rcx, [rax + 0x18]'),
+    ('R1', 0x3c43276, 'mov rbx, qword ptr [rax + 0x38]'),
+    # S1: the seed stores its table under key 50.
+    ('S1', 0x3c41bea, 'mov ecx, 0x32'),
+    ('S1', 0x3c41d08, 'mov qword ptr [rsp + 0xd0], 0x32'),
 ]
 # RIP-relative operands: (claim, instruction va, resolved address, note)
 RIP = [
@@ -126,6 +142,9 @@ RIP = [
     ('B2', 0x2796949, 0x5f7454, '"duplicate key"'),
     ('B2', 0x3742aaf, 0x79dce8, '"duplicate key"'),
     ('P1', 0x18039e9, 0x641d0a0, 'expecting "struct PerpMeta with 5 elements"'),
+    ('R1', 0x3c43169, emulate.BUILTIN_ONCE, 'built-in LazyLock state dword'),
+    ('R1', 0x3c4317b, emulate.BUILTIN_BASE, 'built-in rows, 32 bytes each'),
+    ('R1', 0x3c432ee, emulate.UNWRAP_FAILED_SLOT, 'missing custom ID: unwrap failure'),
 ]
 STRINGS = [(0x5f7454, b'duplicate key'), (0x79dce8, b'duplicate key'),
            (0x5c8e30, b'struct PerpMeta with 5 elements'),
@@ -242,7 +261,8 @@ def derive(data, run_emulation=True, patches=None):
                       'size': len(data)}}
     rec['fdes'] = {hex(f): hex(img.ends[f]) if f in img.ends else None
                    for f in sorted(set(CONVERT_BODIES + BUILDERS + READERS + ID_MAP_READERS
-                                       + REGISTRATION_FDES + [VALIDATOR, 0x18039c0, 0x1c3a7f0]))}
+                                       + REGISTRATION_FDES + [VALIDATOR, 0x18039c0, 0x1c3a7f0,
+                                                              RESOLVE, SEARCH, SEED, SEED_CALLER]))}
     anchors = []
     for claim, va, text in ANCHORS:
         ins = img.insn_at(va)
@@ -262,6 +282,10 @@ def derive(data, run_emulation=True, patches=None):
     c['validator_direct'] = img.refs(VALIDATOR)
     c['validator_slots'] = img.slots(VALIDATOR)
     c['validator_slot_users'] = img.refs(VALIDATOR_SLOT)
+    c['seed_direct'] = img.refs(SEED)
+    c['seed_slots'] = img.slots(SEED)
+    c['seed_slot_users'] = img.refs(SEED_SLOT)
+    c['resolver_calls'] = img.calls(RESOLVE)
     c['body_calls'] = {hex(f): img.calls(f) for f in CONVERT_BODIES + BUILDERS}
     c['body_callers'] = {hex(f): img.refs(f) for f in CONVERT_BODIES[1:] + BUILDERS}
     c['builder_cmps'] = [(hex(i.address), f'{i.mnemonic} {i.op_str}')
@@ -372,6 +396,15 @@ def problems_in(rec):
             p.append(f"visitor callers of {e['string']}: {sorted(callers - reader_set)}")
     if rec['constants'] != {'flat_max_tiers': '0x40', 'flat_max_ids': '0x40', 'duplicate_key_len': '0xd'}:
         p.append(f"constants {rec['constants']}")
+    # S1: the seed is reached only through its slot, from one non-loader FDE.
+    seed_fdes = sorted({f for _, f in c['seed_slot_users']})
+    if c['seed_direct'] or c['seed_slots'] != [hex(SEED_SLOT)] or seed_fdes != [hex(SEED_CALLER)]:
+        p.append(f'seed reached otherwise: {c["seed_direct"]} {c["seed_slots"]} {seed_fdes}')
+    if loader & set(seed_fdes):
+        p.append('a loader FDE calls the seed')
+    # R1: search, LazyLock init call and unwrap failure only.
+    if c['resolver_calls'] != ['0x4556c50', hex(emulate.UNWRAP_FAILED_SLOT), '0x64df9f0']:
+        p.append(f'resolver call set: {c["resolver_calls"]}')
     return p
 
 
@@ -405,6 +438,24 @@ def vector_problems(rec):
     dup = [r for r in rec['vectors']['id_map'] if r['result'] == 'duplicate']
     if [r['ids_in'] for r in dup] != [[51, 51], [60, 52, 60]]:
         p.append('duplicate-ID results changed')
+    # R1: below 50 the built-in row wins even for a loaded ID; a loaded ID 50 is
+    # returned as stored (first bound 7, leverage 200); a missing ID >= 50 panics.
+    res = {r['name']: {q['id']: q for q in r['queries']} for r in rec['vectors']['resolve']}
+    kinds = {n: {i: q['result'] for i, q in qs.items()} for n, qs in res.items()}
+    want = {'id_50_loaded': {0: 'builtin', 7: 'builtin', 49: 'builtin', 50: 'loaded',
+                             51: 'panic', 0xffffffff: 'panic'},
+            'id_50_absent': {0: 'builtin', 7: 'builtin', 49: 'builtin', 50: 'panic',
+                             51: 'panic', 0xffffffff: 'panic'}}
+    if kinds != want:
+        p.append(f'resolver arms changed: {kinds}')
+    else:
+        q = res['id_50_loaded'][50]
+        if (q['borrows_map_entry'], q['name_len'], q['metadata'], q['rows']) != (True, 5, 3, [[7, 0, 0, 0, 200]]):
+            p.append(f'loaded ID 50 result: {q}')
+        for qs in res.values():
+            for i in (0, 7, 49):
+                if qs[i]['name_and_metadata'] != [1, 0, emulate.DEFAULT_METADATA]:
+                    p.append(f'built-in arm for {i}: {qs[i]}')
     return p
 
 
@@ -439,22 +490,27 @@ def controls(data, rec):
     o = s['offset'] + at - s['address']
     bad[o:o + 6] = b'\xff\x15' + struct.pack('<i', VALIDATOR_SLOT - (at + 6))
     expect('planted validator-slot call in 0x2da0cd0', problems_in(derive(bytes(bad), False)))
-    # 4-5. Emulation with the dedup branch (je -> jne at 0x3d9a148) or the
-    # duplicate-ID branch (jne -> je at 0x2da0d22) inverted.
+    # 4-6. Emulation with the dedup branch (je -> jne at 0x3d9a148) or the
+    # duplicate-ID branch (jne -> je at 0x2da0d22) inverted, or the resolver
+    # bound moved from 50 to 51 (cmp edx, 0x33 at 0x3c4315d).
     for name, patch in (('dedup branch inverted', {0x3d9a148: 0x75}),
-                        ('duplicate-ID branch inverted', {0x2da0d22: 0x74})):
+                        ('duplicate-ID branch inverted', {0x2da0d22: 0x74}),
+                        ('resolver bound moved to 51', {0x3c4315f: 0x33})):
         try:
             got = json.loads(json.dumps(emulate.run(patch)))
         except emulate.x.Halt:
             got = None
         expect(name, got != rec['vectors'])
-    # 6. A changed vector row and a changed Rust block.
+    # 7. A changed vector row and a changed Rust block.
     alt = json.loads(json.dumps(rec))
     alt['vectors']['convert'][1]['tiers_out']['rows'][0][4] = 51
     expect('vector row changed', rust_problems(alt))
     alt = json.loads(json.dumps(rec))
     alt['constants']['flat_max_tiers'] = '0x41'
     expect('threshold changed', rust_problems(alt) or problems_in(alt))
+    alt = json.loads(json.dumps(rec))
+    alt['vectors']['resolve'][0]['queries'][3]['rows'][0][4] = 50
+    expect('loaded ID 50 row changed', rust_problems(alt) and vector_problems(alt))
     return results
 
 
@@ -477,7 +533,8 @@ def main():
         if not ok:
             probs.append(f'control not rejected: {name}')
     print(json.dumps({'problems': probs, 'anchors': len(rec['anchors']),
-                      'vectors': [len(rec['vectors']['convert']), len(rec['vectors']['id_map'])],
+                      'vectors': [len(rec['vectors']['convert']), len(rec['vectors']['id_map']),
+                                  len(rec['vectors']['resolve'])],
                       'controls_rejected': f'{rejected}/{len(ctl)}'}, indent=1))
     sys.exit(1 if probs else 0)
 

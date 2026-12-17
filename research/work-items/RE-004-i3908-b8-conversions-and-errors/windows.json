@@ -1,0 +1,1222 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b8-conversions-and-errors",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b8_l1] codegen-units=256; tikv-jemallocator 0.6.0 global allocator from src/node115-risk-spot-keyed-refresh/vendor; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 8,
+    "unique_bodies": 4,
+    "bytes": 3534,
+    "raw_equal_bytes": 3229,
+    "relocation_bytes": 356,
+    "non_relocation_bytes": 3178,
+    "bodies_bin_sha256": "5b5f78f7c54893a75bc57c0fdd5b16f266dbf05eab5c3b43d66a3446826c5e0c"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b8-assets-2c01380",
+      "label": "insufficient::extend (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46142336,
+      "end": 46142830,
+      "target_body_sha256": "2191d4bbbf9892614d0ad01f60a16470f43ffc3e26ee282f9d5ede844d2ba18c",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "38f3220a6ea498fd6597388d005507a32dbe9d7a0a4e980e84ed0d33f133f081"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-2f018d0",
+      "label": "excess::excess (RE-004 i3908-b8 reconstruction; lead l1/src/qtys/mod.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49289424,
+      "end": 49289839,
+      "target_body_sha256": "e1dbd0eda1e8d456cad2b69216ed9009c4a5e6a273c8a5b9950b06386d666b12",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 494,
+        "body_sha256": "aae055308c312cd19477ef37d5ef85d643657d862fe9a52b5dd162dee050b0c0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-46aa2e0",
+      "label": "convert::wei_div (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74097376,
+      "end": 74097763,
+      "target_body_sha256": "77293531e52d5ce69742fbed561d374cac37f7de791d4a9bb4ef39dd5b49b9f1",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 909,
+        "body_sha256": "4c16566552b349d2989a979a6a504244bd8ad4d107c54988bf203c2c299abecd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-54eecb0",
+      "label": "insufficient::extend (second instance) (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89058480,
+      "end": 89058974,
+      "target_body_sha256": "d3230e02f66e8a6fed546fff6be289949f6f9f27c86108b64cfb1f52d872f870",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "38f3220a6ea498fd6597388d005507a32dbe9d7a0a4e980e84ed0d33f133f081"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b72670",
+      "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95889008,
+      "end": 95889444,
+      "target_body_sha256": "2bea160cd8f17b23fde03d4b6dde1e9a7a2923adb40703e76ba6c0be5fc011da",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1296,
+        "body_sha256": "e15afe1a6b6bae62027b9c60988e1ffca703104f0dce69480d95a1eb8f94bfb8"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b93f40",
+      "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 96026432,
+      "end": 96026868,
+      "target_body_sha256": "53e2d451e686ffa51861e9874166b29acfbe142d59eb804ac4286eead901b232",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1296,
+        "body_sha256": "e15afe1a6b6bae62027b9c60988e1ffca703104f0dce69480d95a1eb8f94bfb8"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          5
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b94100",
+      "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 96026880,
+      "end": 96027316,
+      "target_body_sha256": "b144bf8d60296a1d680faed22ca21860b0e1b8c368fda7eefaf8b6a321db8d96",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1296,
+        "body_sha256": "e15afe1a6b6bae62027b9c60988e1ffca703104f0dce69480d95a1eb8f94bfb8"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          6
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b9a9e0",
+      "label": "Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 96053728,
+      "end": 96054164,
+      "target_body_sha256": "1c9dc7dbeed15c2fa9383c59d6ec608dbcec82e59054071e8d3f2774ea53fef2",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1296,
+        "body_sha256": "e15afe1a6b6bae62027b9c60988e1ffca703104f0dce69480d95a1eb8f94bfb8"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b8-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b8-conversions-and-errors/windows.json",
+        "pointer": [
+          "relocations",
+          7
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 75,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 264,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 276,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 292,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 363,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 373,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 395,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 401,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 460,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 468,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 476,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 484,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 490,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 202,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 278,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 299,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 328,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 335,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 342,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 358,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 385,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 400,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 215,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 221,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 242,
+        "kind": 2,
+        "addend": 20,
+        "width": 4
+      },
+      {
+        "offset": 258,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 280,
+        "kind": 2,
+        "addend": 20,
+        "width": 4
+      },
+      {
+        "offset": 287,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 294,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 310,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 327,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 333,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 75,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 264,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 276,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 292,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 363,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 373,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 395,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 401,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 460,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 468,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 476,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 484,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 490,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 64,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 86,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 354,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 369,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 375,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 424,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 64,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 86,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 354,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 369,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 375,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 424,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 64,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 86,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 354,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 369,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 375,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 424,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 64,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 86,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 232,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 354,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 369,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 375,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 424,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b8-assets-2c01380",
+      "start_hex": "0x2c01380",
+      "end_hex": "0x2c0156e",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN14hl_i3908_b8_l112insufficient14extend_2c0138017h45926dc1f69e26e9E",
+      "bytes": 494,
+      "raw_equal_bytes": 436,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 434,
+      "relocation_count": 15,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        75,
+        76,
+        77,
+        78,
+        232,
+        233,
+        234,
+        235,
+        264,
+        265,
+        266,
+        267,
+        276,
+        277,
+        278,
+        279,
+        292,
+        293,
+        294,
+        295,
+        363,
+        364,
+        365,
+        366,
+        373,
+        374,
+        375,
+        395,
+        396,
+        397,
+        398,
+        401,
+        402,
+        403,
+        404,
+        432,
+        433,
+        434,
+        435,
+        460,
+        461,
+        462,
+        463,
+        468,
+        469,
+        470,
+        471,
+        476,
+        477,
+        478,
+        484,
+        485,
+        486,
+        487,
+        490,
+        491,
+        492,
+        493
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-2f018d0",
+      "start_hex": "0x2f018d0",
+      "end_hex": "0x2f01a6f",
+      "lead": "l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:70:1",
+      "compiled_symbol": "_ZN14hl_i3908_b8_l16excess14excess_2f018d017hff548b383f83ce19E",
+      "bytes": 415,
+      "raw_equal_bytes": 379,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 379,
+      "relocation_count": 9,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        202,
+        203,
+        204,
+        205,
+        278,
+        279,
+        280,
+        281,
+        299,
+        300,
+        301,
+        302,
+        328,
+        329,
+        330,
+        331,
+        335,
+        336,
+        337,
+        338,
+        342,
+        343,
+        344,
+        345,
+        358,
+        359,
+        360,
+        361,
+        385,
+        386,
+        387,
+        388,
+        400,
+        401,
+        402,
+        403
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-46aa2e0",
+      "start_hex": "0x46aa2e0",
+      "end_hex": "0x46aa463",
+      "lead": "l1/src/spot_meta.rs:119:33, 1206:57",
+      "compiled_symbol": "_ZN14hl_i3908_b8_l17convert15wei_div_46aa2e017h14c483dec44b8f55E",
+      "bytes": 387,
+      "raw_equal_bytes": 347,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 347,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        215,
+        216,
+        217,
+        218,
+        221,
+        222,
+        223,
+        224,
+        242,
+        243,
+        244,
+        245,
+        258,
+        259,
+        260,
+        261,
+        280,
+        281,
+        282,
+        283,
+        287,
+        288,
+        289,
+        290,
+        294,
+        295,
+        296,
+        297,
+        310,
+        311,
+        312,
+        313,
+        327,
+        328,
+        329,
+        330,
+        333,
+        334,
+        335,
+        336
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-54eecb0",
+      "start_hex": "0x54eecb0",
+      "end_hex": "0x54eee9e",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN14hl_i3908_b8_l112insufficient14extend_2c0138017h45926dc1f69e26e9E",
+      "bytes": 494,
+      "raw_equal_bytes": 447,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 434,
+      "relocation_count": 15,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        75,
+        76,
+        77,
+        232,
+        233,
+        234,
+        235,
+        264,
+        265,
+        266,
+        276,
+        277,
+        278,
+        279,
+        292,
+        293,
+        294,
+        363,
+        364,
+        365,
+        373,
+        374,
+        375,
+        395,
+        396,
+        397,
+        401,
+        402,
+        403,
+        432,
+        433,
+        434,
+        460,
+        461,
+        462,
+        468,
+        469,
+        470,
+        476,
+        477,
+        478,
+        484,
+        485,
+        486,
+        490,
+        491,
+        492
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b72670",
+      "start_hex": "0x5b72670",
+      "end_hex": "0x5b72824",
+      "lead": "l1/src/asset/pdi.rs:32:14",
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E",
+      "bytes": 436,
+      "raw_equal_bytes": 405,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 396,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        64,
+        65,
+        66,
+        86,
+        87,
+        88,
+        232,
+        233,
+        234,
+        235,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362,
+        369,
+        370,
+        371,
+        375,
+        376,
+        377,
+        394,
+        395,
+        396,
+        424,
+        425,
+        426,
+        432,
+        433,
+        434
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b93f40",
+      "start_hex": "0x5b93f40",
+      "end_hex": "0x5b940f4",
+      "lead": "l1/src/asset/pdi.rs:32:14",
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E",
+      "bytes": 436,
+      "raw_equal_bytes": 405,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 396,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        64,
+        65,
+        66,
+        86,
+        87,
+        88,
+        232,
+        233,
+        234,
+        235,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362,
+        369,
+        370,
+        371,
+        375,
+        376,
+        377,
+        394,
+        395,
+        396,
+        424,
+        425,
+        426,
+        432,
+        433,
+        434
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b94100",
+      "start_hex": "0x5b94100",
+      "end_hex": "0x5b942b4",
+      "lead": "l1/src/asset/pdi.rs:32:14",
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E",
+      "bytes": 436,
+      "raw_equal_bytes": 405,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 396,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        64,
+        65,
+        66,
+        86,
+        87,
+        88,
+        232,
+        233,
+        234,
+        235,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362,
+        369,
+        370,
+        371,
+        375,
+        376,
+        377,
+        394,
+        395,
+        396,
+        424,
+        425,
+        426,
+        432,
+        433,
+        434
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b8-assets-5b9a9e0",
+      "start_hex": "0x5b9a9e0",
+      "end_hex": "0x5b9ab94",
+      "lead": "l1/src/asset/pdi.rs:32:14",
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E",
+      "bytes": 436,
+      "raw_equal_bytes": 405,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 396,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        64,
+        65,
+        66,
+        86,
+        87,
+        88,
+        232,
+        233,
+        234,
+        235,
+        354,
+        355,
+        356,
+        360,
+        361,
+        362,
+        369,
+        370,
+        371,
+        375,
+        376,
+        377,
+        394,
+        395,
+        396,
+        424,
+        425,
+        426,
+        432,
+        433,
+        434
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

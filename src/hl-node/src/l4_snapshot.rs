@@ -18,23 +18,23 @@ use crate::perp_ledger::PerpMarket;
 /// One resting order, as `0x23db9b0` fills it and `0x25dd560` writes it.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Order {
-    coin: String,
-    side: &'static str,
-    limit_px: String,
-    sz: String,
-    oid: u64,
-    timestamp: u64,
+pub(crate) struct Order {
+    pub coin: String,
+    pub side: &'static str,
+    pub limit_px: String,
+    pub sz: String,
+    pub oid: u64,
+    pub timestamp: u64,
     trigger_condition: &'static str,
     is_trigger: bool,
     trigger_px: String,
     children: [(); 0],
     is_position_tpsl: bool,
-    reduce_only: bool,
+    pub reduce_only: bool,
     order_type: &'static str,
-    orig_sz: String,
+    pub orig_sz: String,
     tif: Option<&'static str>,
-    cloid: Option<String>,
+    pub cloid: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -66,7 +66,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 /// Prices have `6 - sz_decimals` decimals. #115 panics on more than 6.
-fn order(market: &PerpMarket, order: &OrderRecord) -> Result<Order, String> {
+pub(crate) fn order(market: &PerpMarket, order: &OrderRecord) -> Result<Order, String> {
     const POWERS: [f64; 7] = [1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6];
     let unit = POWERS.get(usize::from(market.sz_decimals));
     let unit = unit.ok_or_else(|| format!("{} has more than 6 size decimals", market.name))?;

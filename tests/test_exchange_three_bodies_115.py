@@ -25,6 +25,12 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_prune_retain_callees(self):
         self.check("RE-010-i3919-exchange-prune-retain-callees", [0x239afd0, 0x24c2af0, 0x2dcf770], 3208)
 
+    def test_outcome_deployer(self):
+        self.check("RE-010-node115-exchange-outcome-deployer", [0x420e470], 749)
+
+    def test_deployer_row(self):
+        self.check("RE-010-node115-exchange-outcome-deployer-row", [0x420de90], 699)
+
     def check(self, name, starts, size):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

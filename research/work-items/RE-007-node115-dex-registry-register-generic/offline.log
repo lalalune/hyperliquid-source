@@ -41,3 +41,27 @@ Negative results (work/dexreg/p, same flags, not committed):
 - flag: bool instead of Option<[u8; 20]>: Req is 0xa0 not 0xb8, frame 0x128 vs 0x138 (DIFF)
 - function called through a fn pointer: C ABI returns sret in rax (extra mov rax,rbx); callee with constant z: r8d argument dropped
 - generic body inlined into two concrete wrappers: allocas merged, frame 0xc8 (427 B)
+
+== Follow-up: third window 0x557d9f0 (second codegen-unit copy of the +0x7c0 monomorph) ==
+$ grep -P "^0x557d9f0\t" work/index/node-115-fde.tsv
+0x557d9f0	0x557dbb7	455	.text	0x135a350	0x103d604	0x3b20d4	107105
+
+$ python3 rebuild.py --write --self-test --write-delta /tmp/reggen-delta.json
+PASS: 3/3 dex-registry FDEs verified (1365 B first-party; raw_equal=1257/1365 B, reloc=120 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 3/3 dex-registry FDEs verified (1365 B first-party; raw_equal=1257/1365 B, reloc=120 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x557d9f0 --stop-address=0x557dbb7 artifacts/node/115/hl-node | grep -E "call|lea .*rip|0x7c[08]|0x13[34][08]|0x65"
+ 557da22:	4c 8b b6 c8 07 00 00 	mov    r14,QWORD PTR [rsi+0x7c8]
+ 557da35:	e8 d6 2d f6 fe       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 557da3a:	48 83 7d 10 65       	cmp    QWORD PTR [rbp+0x10],0x65
+ 557da63:	ff 15 0f a1 f6 00    	call   QWORD PTR [rip+0xf6a10f]        # 64e7b78 <__register_atfork@plt+0xf5fe8>
+ 557daf8:	e8 43 d1 ff ff       	call   557ac40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x7cd7f0>
+ 557db75:	48 8d 3d 96 56 25 fb 	lea    rdi,[rip+0xfffffffffb255696]        # 7d3212 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557521e>
+ 557db7c:	48 8d 0d 75 ea f0 00 	lea    rcx,[rip+0xf0ea75]        # 648c5f8 <__register_atfork@plt+0x9aa68>
+ 557db83:	4c 8d 05 06 de f0 00 	lea    r8,[rip+0xf0de06]        # 648b990 <__register_atfork@plt+0x99e00>
+ 557db94:	ff 15 06 1b f6 00    	call   QWORD PTR [rip+0xf61b06]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 557dba4:	e8 67 2c f6 fe       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 557dbac:	e8 9f 2e e7 00       	call   63f0a50 <_Unwind_Resume@plt>
+ 557dbb1:	ff 15 09 19 f6 00    	call   QWORD PTR [rip+0xf61909]        # 64df4c0 <__register_atfork@plt+0xed930>

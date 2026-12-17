@@ -1,6 +1,6 @@
 # offline.log: finalized-withdrawal-emulation (RE-005, #3917)
-date (UTC): 2026-12-17T04:30:22Z
-repository base: eb244ff2c9485b5d614876c8dacfecece1245883
+date (UTC): 2026-12-17T06:27:51Z
+repository base: e0d16d8f0c6c542b92ef51daa57b301e36ebabec
 host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
 tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
 target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
@@ -9,21 +9,22 @@ Static interpretation and offline tests only. The node binary was read as bytes 
 ## python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-emulation/verify.py
 control gate_jae_to_ja             0x2c02df8 0x83 -> 0x87: 2 rows changed
 control gate_jae_to_jge            0x2c02df8 0x83 -> 0x8d: 1 rows changed
-control ok_word_0x1a3              0x2c02e5e 0xa2 -> 0xa3: 14 rows changed
-control word_compare_jne_to_je     0x2c02e63 0x85 -> 0x84: 20 rows changed
+control ok_word_0x1a3              0x2c02e5e 0xa2 -> 0xa3: 15 rows changed
+control word_compare_jne_to_je     0x2c02e63 0x85 -> 0x84: 24 rows changed
 control flag_compare_2             0x2c02e69 0x01 -> 0x02: 10 rows changed
 control houses_je_to_jne           0x2c02e79 0x84 -> 0x85: 9 rows changed
 control nonce_from_usd             0x2c02e81 0x20 -> 0x28: 7 rows changed
 control fee_from_0x4b8             0x2c02eb5 0xc0 -> 0xb8: 7 rows changed
 control users_from_destination     0x2c02f37 0x30 -> 0x44: 7 rows changed
-control hash_from_flag             0x2c02e4c 0x53 -> 0x52: 14 rows changed
+control hash_from_flag             0x2c02e4c 0x53 -> 0x52: 18 rows changed
 control delta_tag_low              0x2c02f04 0x80 -> 0x00: 7 rows changed
 control users_len_2                0x2c02f4e 0x01 -> 0x02: 7 rows changed
 control usd_divisor_next_constant  0x2c02e8e 0x0e -> 0x16: 6 rows changed
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 instructions 0x2c02dd0=138, 0x54f2b10=138, 0x54f2840=137
-rows 72 (24 scenarios x 3 instantiations), decisions recorded 21, controls detected 13/13
+rows 84 (28 scenarios x 3 instantiations), decisions recorded 21, controls detected 13/13
 0x2c02dd0 == 0x54f2b10 == 0x54f2840 on out, sink, panic and step
+word test before flag test: 12 error-word rows with byte 2 != 1 forward all 112 bytes
 oracle.tsv matches
 PASS
 exit 0
@@ -43,17 +44,15 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 exit 0
 
 ## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
-      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      2 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-      3 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
-      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      2 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      7 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      7 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      3 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      2 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
 exit 0
 
 ## python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-emulation/rust_mutants.py
@@ -69,12 +68,20 @@ mutant signed fee conversion (0x2c02eb9): killed by model_matches_all_three_inte
 mutant reciprocal scaling (0x2c02e8a): killed by model_matches_all_three_interpreted_instantiations
 mutant nonce from +0x28 (0x2c02e7e): killed by comparison_detects_single_field_changes, model_matches_all_three_interpreted_instantiations
 mutant user from destination (0x2c02f33): killed by comparison_detects_single_field_changes, model_matches_all_three_interpreted_instantiations
-mutant hash from the input (0x2c02f86): killed by model_matches_all_three_interpreted_instantiations, comparison_detects_single_field_changes
-13/13 mutants killed
+mutant hash from the input (0x2c02f86): killed by comparison_detects_single_field_changes, model_matches_all_three_interpreted_instantiations
+mutant flag test before word test (0x2c02e5c/0x2c02e68): killed by model_matches_all_three_interpreted_instantiations
+mutant errors forwarded only with flag 1 (0x2c02e62): killed by model_matches_all_three_interpreted_instantiations
+15/15 mutants killed
 exit 0
+
+## the two review mutants against the 72-row oracle: detached worktree of e0d16d8f0, whose packet, oracle test and model equal 88cc91ec3
+old grid (72 rows) | flag test before word test | --test finalized_withdrawal_emulated | exit 0 | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+old grid (72 rows) | flag test before word test | --test finalized_withdrawal | exit 101 | test composed_with_the_vote_model_only_the_deciding_vote_records ... FAILED / test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+old grid (72 rows) | errors forwarded only with flag 1 | --test finalized_withdrawal_emulated | exit 0 | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+old grid (72 rows) | errors forwarded only with flag 1 | --test finalized_withdrawal | exit 101 | test composed_with_the_vote_model_only_the_deciding_vote_records ... FAILED / test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 ## rustfmt --edition 2021 --check src/bridge/tests/finalized_withdrawal_emulated.rs
 exit 0
 
-## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (lines naming the new test)
+## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (lines naming the test)
 0

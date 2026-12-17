@@ -365,6 +365,11 @@ impl OfflineDbHub {
 
     /// Persist a checkpoint directory with a shard sub-directory and completion marker
     /// matching `db/src/db_hub.rs:62,66,68` (`0x1692ca0`: `create_dir_all` + shard copy + `write_bytes_to_file`).
+    ///
+    /// Fixture-only publication: the marker is written in place with `fs::write`.
+    /// #115 publishes it at 0x1692e90 through 0x1505a50 and 0x15024a0 (staged write
+    /// below the configured base, external `mv`, regular files left alone), which
+    /// `db_home::publish::Staging::touch` models.
     pub fn write_checkpoint_marker(
         &self,
         dest_dir: &Path,

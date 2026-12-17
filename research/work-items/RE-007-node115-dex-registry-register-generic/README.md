@@ -1,4 +1,4 @@
-# RE-007 · Node #115 dex-registry generic register path (`0x2c36770`, `0x557d820`, 2 x 455 B)
+# RE-007 · Node #115 dex-registry generic register path (`0x2c36770`, `0x557d820`, `0x557d9f0`, 3 x 455 B)
 
 - **Issue / component**: 3920, `dex-registry` (`Location` `l1/src/dex_registry/clearinghouses.rs:11:29`, VA `0x648b990`).
 - **Target**: `artifacts/node/115/hl-node`, 105,896,032 B, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -7,7 +7,7 @@
 
 ## Bounded question
 
-Can independently written Rust reproduce the two unmatched closure-denominator FDEs `0x2c36770..0x2c36937` and `0x557d820..0x557d9e7` (455 B each) listed in `RE-007-node115-dex-registry-closure`?
+Can independently written Rust reproduce the two unmatched closure-denominator FDEs `0x2c36770..0x2c36937`, `0x557d820..0x557d9e7` and `0x557d9f0..0x557dbb7` (455 B each) listed in `RE-007-node115-dex-registry-closure`?
 
 ## Result
 
@@ -15,8 +15,9 @@ Can independently written Rust reproduce the two unmatched closure-denominator F
 | --- | ---: | ---: | ---: | ---: |
 | `0x2c36770..0x2c36937` | 455 | 415 | 40 (10 slots) | 0 |
 | `0x557d820..0x557d9e7` | 455 | 421 | 40 (10 slots) | 0 |
+| `0x557d9f0..0x557dbb7` | 455 | 421 | 40 (10 slots) | 0 |
 
-Both windows are relocation-qualified from one generic function, `dexreg_register<S: Host>`, monomorphized for two state types. The two target bodies differ only in the clearinghouse Vec offsets (`+0x7c8`/`+0x7d0` vs `+0x1338`/`+0x1340`) and in relocation targets (submit callee `0x2c343b0` vs `0x55788e0`). Masked slots: drop glue `0x44e0810` (x2), GOT callee `0x64e7b78`, the submit callee, the message string `0x7d3212`, Debug vtable `0x648c5f8`, `Location` `0x648b990`, GOT `unwrap_failed` `0x64df6a0`, GOT `0x64df4c0` and `_Unwind_Resume@plt`. Masked bytes are not proven equal; `offline.log` lists each target.
+All three windows are relocation-qualified from one generic function, `dexreg_register<S: Host>`, monomorphized for two state types. `0x557d9f0` is a second copy of the `+0x7c0` monomorph (same compiled body as `0x2c36770`), emitted in another codegen unit next to `0x557d820`; it differs from `0x2c36770` only in relocation targets (submit callee `0x557ac40`). The third window was added in a follow-up; the first two were already registered. The two target bodies differ only in the clearinghouse Vec offsets (`+0x7c8`/`+0x7d0` vs `+0x1338`/`+0x1340`) and in relocation targets (submit callee `0x2c343b0` vs `0x55788e0`). Masked slots: drop glue `0x44e0810` (x2), GOT callee `0x64e7b78`, the submit callee, the message string `0x7d3212`, Debug vtable `0x648c5f8`, `Location` `0x648b990`, GOT `unwrap_failed` `0x64df6a0`, GOT `0x64df4c0` and `_Unwind_Resume@plt`. Masked bytes are not proven equal; `offline.log` lists each target.
 
 ## Observations (binary)
 
@@ -38,7 +39,7 @@ Exploratory runs with the same flags (outputs summarized in `offline.log`, sourc
 
 ## Unknowns
 
-- What the GOT callee `0x64e7b78` and the submit callees `0x2c343b0`/`0x55788e0` are; they are not matched here.
+- What the GOT callee `0x64e7b78` and the submit callees `0x2c343b0`/`0x55788e0`/`0x557ac40` are; they are not matched here.
 - What the two state types are, and the real types of the request fields and of the `0x158` error payload.
 
 ## Verification
@@ -54,4 +55,4 @@ Six corruption controls (binary digest, FDE bound, overlap, two non-relocation b
 
 ## Gate status
 
-Partial identity evidence only: 2 FDEs / 910 B newly registered for dex-registry. The `identity` gate stays `false`.
+Partial identity evidence only: 3 FDEs / 1,365 B registered for dex-registry (2 FDEs / 910 B in the first commit, `0x557d9f0` / 455 B newly registered in the follow-up). The `identity` gate stays `false`.

@@ -1,0 +1,114 @@
+{
+ "clock_max": "ded6ff7f7f510100ffc99a3b",
+ "controls": [
+  {
+   "address": "0x51fb370",
+   "name": "collector_jno_to_jo",
+   "original": "0x71",
+   "patched": "0x70",
+   "rows_changed": 140
+  },
+  {
+   "address": "0x51fb3a1",
+   "name": "collector_shift_from_0xb69",
+   "original": "0x68",
+   "patched": "0x69",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x51fb3c8",
+   "name": "collector_time_from_plus_4",
+   "original": "0x00",
+   "patched": "0x04",
+   "rows_changed": 119
+  },
+  {
+   "address": "0x51ca517",
+   "name": "recorder_event_line_je_to_jne",
+   "original": "0x74",
+   "patched": "0x75",
+   "rows_changed": 126
+  },
+  {
+   "address": "0x51ca51c",
+   "name": "recorder_buffer_cmp_2",
+   "original": "0x01",
+   "patched": "0x02",
+   "rows_changed": 105
+  },
+  {
+   "address": "0x51ca544",
+   "name": "recorder_stride_0xf0",
+   "original": "0xf8",
+   "patched": "0xf0",
+   "rows_changed": 28
+  },
+  {
+   "address": "0x51ca585",
+   "name": "recorder_block_time_from_0xc",
+   "original": "0x08",
+   "patched": "0x0c",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x51ca5a7",
+   "name": "recorder_shift_je_to_jne",
+   "original": "0x84",
+   "patched": "0x85",
+   "rows_changed": 63
+  },
+  {
+   "address": "0x51ca746",
+   "name": "recorder_block_number_lane_0x120",
+   "original": "0x28",
+   "patched": "0x20",
+   "rows_changed": 63
+  }
+ ],
+ "delta_rows": 7,
+ "instructions": {
+  "0x51ca4e0": 174,
+  "0x51fb310": 87
+ },
+ "local_decodes": {
+  "0x15eda7e": "480fa5c7"
+ },
+ "rows": 140,
+ "sequences": [
+  "block_line:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_no_block_time:now>dealloc:users:0x14:0",
+  "block_line_shift:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_0x80:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_day:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_second_leaves:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_second_stays:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_leap_year_day_366:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_max:now>now>block_line>dealloc:users:0x14:0",
+  "block_line_shift_midnight:now>now>block_line>dealloc:users:0x14:0",
+  "buffer_empty:now>grow:0->4",
+  "buffer_full:now>grow:1->4",
+  "buffer_last_slot:now",
+  "buffer_room:now",
+  "buffer_room_shift:now",
+  "event_line:now>event_line>dealloc:users:0x14:0",
+  "event_line_shift:now>event_line>dealloc:users:0x14:0",
+  "none:dealloc:users:0x14:0",
+  "none_buffer:dealloc:users:0x14:0",
+  "some_min_plus_1_event_line:now>event_line>dealloc:users:0x14:0"
+ ],
+ "serializer_keys": {
+  "0x4e3be20>0x50e1d60>0x51ce1a0": [
+   "local_time@+0x100",
+   "block_time@+0x10c",
+   "block_number@+0xf8",
+   "events@+0x0"
+  ],
+  "0x4e3c5a0>0x50e24f0>0x51cb290": [
+   "time@+0xe8",
+   "hash@+0xc8",
+   "inner@+0x0"
+  ]
+ },
+ "states": 20,
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

@@ -21,17 +21,20 @@ use evm_rpc::{
 };
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
-use info_api::request::{InfoRequestKind, parse_info_request_kind};
+use info_api::request::InfoRequestKind;
 use info_api::response::spot_meta::{SpotMetadata, SpotToken};
 use info_api::router::{HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, check_request_access};
 use node115_base::address_text::parse_address20;
 
 use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use crate::info_request::{self, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
 /// Connections served at once. Later ones get a 503 until capacity returns.
 pub const MAX_CONNECTIONS: usize = 64;
+const JSON: &str = "application/json";
+const TEXT: &str = "text/plain; charset=utf-8";
 const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
 /// Time allowed for a client to deliver a whole request.
 const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
@@ -106,7 +109,7 @@ impl LocalHttpServer {
                 let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 workers.retain(|worker| !worker.is_finished());
                 if workers.len() >= MAX_CONNECTIONS {
-                    let _ = write_response(&mut stream, &HttpError::Busy.response());
+                    let _ = write_response(&mut stream, &HttpError::Busy.response(), JSON);
                     continue;
                 }
                 let state = Arc::clone(&state);
@@ -158,6 +161,14 @@ impl Drop for LocalHttpServer {
 
 type Response = (u16, &'static str, String);
 
+struct Request {
+    method: String,
+    path: String,
+    /// The first `Content-Type`, if there is one.
+    content_type: Option<String>,
+    body: Vec<u8>,
+}
+
 #[derive(Debug)]
 enum HttpError {
     BadRequest(&'static str),
@@ -193,22 +204,32 @@ fn handle_connection(
     state: &ServerState,
     stop: &AtomicBool,
 ) -> io::Result<()> {
-    let response = match read_http_request(stream, stop) {
-        Ok((method, path, body)) => dispatch_request(&method, &path, &body, peer_ip, state),
+    let (response, content_type) = match read_http_request(stream, stop) {
+        Ok(request) => match dispatch_request(&request, peer_ip, state) {
+            Ok(response) => (response, JSON),
+            Err(rejection) => {
+                let (status, reason) = rejection.status();
+                ((status, reason, rejection.text().to_owned()), TEXT)
+            }
+        },
         Err(HttpError::Closed) => return Ok(()),
-        Err(error) => error.response(),
+        Err(error) => (error.response(), JSON),
     };
-    write_response(stream, &response)
+    write_response(stream, &response, content_type)
 }
 
-fn write_response(stream: &mut TcpStream, response: &Response) -> io::Result<()> {
+fn write_response(
+    stream: &mut TcpStream,
+    response: &Response,
+    content_type: &str,
+) -> io::Result<()> {
     let (status, reason, body) = response;
     if *status == 204 {
         write!(stream, "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")?;
         return stream.flush();
     }
     let reply = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
     );
     stream.write_all(reply.as_bytes())?;
@@ -248,7 +269,7 @@ fn read_more(
 fn read_http_request(
     stream: &mut TcpStream,
     stop: &AtomicBool,
-) -> Result<(String, String, Vec<u8>), HttpError> {
+) -> Result<Request, HttpError> {
     stream
         .set_read_timeout(Some(Duration::from_millis(100)))
         .map_err(|_| HttpError::Closed)?;
@@ -274,10 +295,13 @@ fn read_http_request(
     let method = parts.next().unwrap_or("").to_string();
     let path = parts.next().unwrap_or("").to_string();
 
-    let mut length = None;
+    let (mut length, mut content_type) = (None, None);
     for (name, value) in lines.filter_map(|line| line.split_once(':')) {
         if name.eq_ignore_ascii_case("transfer-encoding") {
             return Err(HttpError::BadRequest("transfer encoding is not supported"));
+        }
+        if name.eq_ignore_ascii_case("content-type") && content_type.is_none() {
+            content_type = Some(value.trim().to_owned());
         }
         if name.eq_ignore_ascii_case("content-length") {
             let value = value.trim();
@@ -306,7 +330,7 @@ fn read_http_request(
         read_more(stream, &mut buf, deadline, stop)?;
     }
     buf.truncate(body_start + length);
-    Ok((method, path, buf.split_off(body_start)))
+    Ok(Request { method, path, content_type, body: buf.split_off(body_start) })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -314,12 +338,12 @@ fn find_header_end(buf: &[u8]) -> Option<usize> {
 }
 
 fn dispatch_request(
-    method: &str,
-    path: &str,
-    body: &[u8],
+    request: &Request,
     peer_ip: IpAddr,
     state: &ServerState,
-) -> (u16, &'static str, String) {
+) -> Result<Response, Rejection> {
+    let Request { method, path, content_type, body } = request;
+    let (method, path) = (method.as_str(), path.as_str());
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
@@ -334,62 +358,53 @@ fn dispatch_request(
             state.serve_info,
             state.serve_evm_rpc,
         );
-        return (200, "OK", json);
+        return Ok((200, "OK", json));
     }
 
     if method == "POST" && path == "/shutdown" {
         if !peer_ip.is_loopback() {
-            return (
+            return Ok((
                 403,
                 "Forbidden",
                 format!("{{\"error\":\"shutdown requires loopback peer: {peer_ip}\"}}"),
-            );
+            ));
         }
         state.shutdown.store(true, Ordering::Relaxed);
-        return (200, "OK", "{\"status\":\"shutting_down\"}".to_string());
+        return Ok((200, "OK", "{\"status\":\"shutting_down\"}".to_string()));
     }
 
     if method == "POST" && path == INFO_HTTP_PATH {
         if !state.serve_info {
-            return (
+            return Ok((
                 404,
                 "Not Found",
                 "{\"error\":\"info server disabled\"}".to_string(),
-            );
+            ));
         }
-        return handle_info_request(body, peer_ip, &state.engine);
+        let request = info_request::read(content_type.as_deref(), body)?;
+        return Ok(handle_info_request(&request, peer_ip, &state.engine));
     }
 
     if method == "POST" && (path == "/evm" || path == "/") {
         if !state.serve_evm_rpc {
-            return (
+            return Ok((
                 404,
                 "Not Found",
                 "{\"error\":\"evm rpc disabled\"}".to_string(),
-            );
+            ));
         }
-        return handle_evm_rpc(body, state);
+        return Ok(handle_evm_rpc(body, state));
     }
 
-    (404, "Not Found", "{\"error\":\"not found\"}".to_string())
+    Ok((404, "Not Found", "{\"error\":\"not found\"}".to_string()))
 }
 
 fn handle_info_request(
-    body: &[u8],
+    request: &InfoRequest,
     peer_ip: IpAddr,
     engine: &Arc<RwLock<NodeEngine>>,
 ) -> (u16, &'static str, String) {
-    let kind = match parse_info_request_kind(body) {
-        Ok(k) => k,
-        Err(err) => {
-            return (
-                400,
-                "Bad Request",
-                format!("{{\"error\":\"invalid info request\",\"detail\":\"{err:?}\"}}"),
-            );
-        }
-    };
-
+    let kind = request.kind();
     if check_request_access(kind, peer_ip) == RequestAccess::RejectedNotLocalhost {
         return (
             403,
@@ -406,10 +421,8 @@ fn handle_info_request(
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
     let (acc_cs, ctr_cs, stg_cs) = eng.lt_hashes().checksums();
-    let address = |name| extract_json_string_field(body, name).and_then(|text| parse_address20(&text).ok());
-    let (user, builder) = (address(b"user".as_slice()), address(b"builder".as_slice()));
-    let payload = match kind {
-        InfoRequestKind::ExchangeStatus => format!(
+    let payload = match request {
+        InfoRequest::ExchangeStatus => format!(
             "{{\"type\":\"exchangeStatus\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"books\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"beginBlockPhases\":{},\"ltHashes\":{{\"accounts\":\"{}\",\"contracts\":\"{}\",\"storage\":\"{}\"}}}}",
             eng.chain_display(),
             eng.latest_height(),
@@ -424,7 +437,7 @@ fn handle_info_request(
             format_hex_32(&ctr_cs),
             format_hex_32(&stg_cs),
         ),
-        InfoRequestKind::SpotMeta => {
+        InfoRequest::SpotMeta { .. } => {
             let tokens: Vec<SpotToken<'_>> = eng
                 .spot_tokens()
                 .iter()
@@ -451,11 +464,10 @@ fn handle_info_request(
             .expect("writing spot metadata to memory");
             String::from_utf8(out).expect("spot metadata writer emits UTF-8")
         }
-        InfoRequestKind::SpotClearinghouseState if user.is_some() => {
-            let user = user.unwrap_or_default();
+        InfoRequest::SpotClearinghouseState { user: User(user), .. } => {
             let tokens = eng.spot_tokens();
             let balances: Vec<serde_json::Value> = eng
-                .spot_user_balances(&user)
+                .spot_user_balances(user)
                 .into_iter()
                 .map(|(tok_idx, bal)| {
                     let coin = tokens
@@ -476,69 +488,31 @@ fn handle_info_request(
                 "chain": eng.chain_display(),
                 "height": eng.latest_height(),
                 "abciStateRoot": eng.abci_state_root_hex(),
-                "user": format_hex_20(&user),
+                "user": format_hex_20(user),
                 "balances": balances,
             })
             .to_string()
         }
-        // Books are lost on restart, and prices and sizes are raw integers.
-        InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders if user.is_some() => {
-            let user = user.unwrap_or_default();
-            let mut orders: Vec<serde_json::Value> = eng
-                .open_orders_for_user(&user)
-                .into_iter()
-                .map(|(asset, rec)| {
-                    serde_json::json!({
-                        "asset": asset,
-                        "oid": rec.oid,
-                        "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
-                        "limitPx": rec.limit_px.0.to_string(),
-                        "sz": rec.sz.0.to_string(),
-                        "origSz": rec.orig_sz.0.to_string(),
-                        "reduceOnly": rec.reduce_only,
-                        "timestamp": rec.timestamp,
-                        "isTrigger": false,
-                    })
-                })
-                .collect();
-            if kind == InfoRequestKind::FrontendOpenOrders {
-                for trig in eng.trigger_orders_for_user(&user) {
-                    orders.push(serde_json::json!({
-                        "oid": trig.oid,
-                        "side": if trig.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
-                        "limitPx": trig.limit_px.0.to_string(),
-                        "sz": trig.sz.0.to_string(),
-                        "reduceOnly": trig.reduce_only,
-                        "timestamp": trig.timestamp,
-                        "isTrigger": true,
-                        "triggerPx": trig.trigger.trigger_px.0.to_string(),
-                        "isPositionTpsl": trig.is_position_tpsl,
-                    }));
+        InfoRequest::OpenOrders { user: User(user), dex }
+        | InfoRequest::FrontendOpenOrders { user: User(user), dex } => {
+            let frontend = kind == InfoRequestKind::FrontendOpenOrders;
+            match crate::open_orders::json(&eng, user, dex, frontend) {
+                Ok(json) => json,
+                Err(reason) => {
+                    return (
+                        HTTP_STATUS_INTERNAL_ERROR,
+                        "Internal Server Error",
+                        serde_json::json!({ "error": format!("{wire_name}: {reason}") }).to_string(),
+                    );
                 }
             }
-            serde_json::json!({
-                "type": wire_name,
-                "height": eng.latest_height(),
-                "user": format_hex_20(&user),
-                "activeTriggers": eng.active_trigger_count(),
-                "activeTwaps": eng.active_twap_count(),
-                "orders": orders,
-            })
-            .to_string()
         }
-        InfoRequestKind::ApprovedBuilders if user.is_some() => {
-            let response = info_api::handler::approved_builders_response(body, |user| {
-                eng.approved_builders_for_user(&user)
-                    .into_iter()
-                    .map(|(builder, _)| builder)
-            });
-            if response.status != 200 {
-                return (response.status, "Unprocessable Entity", response.body);
-            }
-            response.body
+        InfoRequest::ApprovedBuilders { user: User(user) } => {
+            let builders = eng.approved_builders_for_user(user);
+            let rows: Vec<_> = builders.iter().map(|(builder, _)| format_hex_20(builder)).collect();
+            serde_json::json!(rows).to_string()
         }
-        InfoRequestKind::WebData2 if user.is_some() => {
-            let user = user.unwrap_or_default();
+        InfoRequest::WebData2 { user: Some(User(user)) } => {
             let mut mids = serde_json::Map::new();
             let tokens = eng.spot_tokens();
             for (asset, mid) in eng.all_book_mids() {
@@ -548,7 +522,7 @@ fn handle_info_request(
                     .unwrap_or_else(|| asset.to_string());
                 mids.insert(coin, serde_json::Value::String(mid.0.to_string()));
             }
-            let open_orders: Vec<serde_json::Value> = eng.open_orders_for_user(&user)
+            let open_orders: Vec<serde_json::Value> = eng.open_orders_for_user(user)
                 .into_iter()
                 .map(|(asset, rec)| {
                     serde_json::json!({
@@ -569,30 +543,29 @@ fn handle_info_request(
             })
             .to_string()
         }
-        InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations if user.is_some() => {
-            let user = user.unwrap_or_default();
+        InfoRequest::DelegatorSummary { user: User(user) }
+        | InfoRequest::Delegations { user: User(user) } => {
             format!(
                 "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
                 eng.latest_height(),
-                format_hex_20(&user),
-                eng.staking_user_balance(&user),
-                eng.staking_pending_for_user(&user),
+                format_hex_20(user),
+                eng.staking_user_balance(user),
+                eng.staking_pending_for_user(user),
                 eng.pending_staking_withdrawals_count(),
             )
         }
-        InfoRequestKind::MaxBuilderFee if user.is_some() && builder.is_some() => {
-            let (user, builder) = (user.unwrap_or_default(), builder.unwrap_or_default());
-            let approved = eng.approved_builder_fee(&user, &builder).unwrap_or(0.0);
+        InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
+            let approved = eng.approved_builder_fee(user, builder).unwrap_or(0.0);
             serde_json::json!({
                 "type": "maxBuilderFee",
                 "height": eng.latest_height(),
-                "user": format_hex_20(&user),
-                "builder": format_hex_20(&builder),
+                "user": format_hex_20(user),
+                "builder": format_hex_20(builder),
                 "maxFeeRate": approved,
             })
             .to_string()
         }
-        InfoRequestKind::FileSnapshot => format!(
+        InfoRequest::FileSnapshot { .. } => format!(
             "{{\"type\":\"fileSnapshot\",\"height\":{},\"abciStateRoot\":\"{}\",\"accountsHashChecksum\":\"{}\",\"storageHashChecksum\":\"{}\",\"restoredFrom\":{}}}",
             eng.latest_height(),
             eng.abci_state_root_hex(),
@@ -1016,7 +989,7 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let (status, _, body) = handle_info_request(
-            br#"{"type":"spotMeta"}"#,
+            &InfoRequest::SpotMeta { include_debug_details: false },
             IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
             &engine,
         );

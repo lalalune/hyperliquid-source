@@ -12,6 +12,10 @@ tokio = { version = "=1.53.1", features = ["full"] }
 net-utils = { path = "../../../src/net-utils", features = ["tcp-client", "channels"] }
 tikv-jemallocator = "=0.6.0"
 
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
 [profile.release]
 lto = "thin"
 overflow-checks = true
