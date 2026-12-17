@@ -1,31 +1,102 @@
-# RE-012-i3929-hl-node-docker-delivery Acceptance Run (Batch 7 — 100% Offline MIT Lib Closure + S7 Engines)
+# RE-012-i3929-hl-node-docker-delivery Acceptance Run (Hour 13 — 385 Offline Locked Packages + License Notices + SIGKILL Recovery)
 target_artifact=artifacts/node/115/hl-node
 target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 docker_version=Docker version 29.7.0, build c1eba93
-image_1=sha256:6d26733085b8a12019ff7be34409e5eb14c4c6341523ea0af379c7b0250c4de8
-image_2=sha256:d108b45f3e0bc4df99d8974872a7f6534250c773b279b0d8180421de3064fcc7
-binary_sha256_1=9463d87b02c4456abb55df69d692eb51b0c58aee1ab8659b0b4b0966b6545a39
-binary_sha256_2=9463d87b02c4456abb55df69d692eb51b0c58aee1ab8659b0b4b0966b6545a39
+image_1=sha256:24456df63c29323f1b01cae59da07041d0d8e82c068c8bebda17feacb2ff595b
+image_2=sha256:2f6a77482f0373b7217b8765d69d8bfa2b64fc83ebadb35baccd107f86f2ba68
+binary_sha256_1=05c035bf7fe0dc9c5a29087d70c191997593b8b659a4f3ba21505a0ff63730fe
+binary_sha256_2=05c035bf7fe0dc9c5a29087d70c191997593b8b659a4f3ba21505a0ff63730fe
 Reproducible binary SHA-256 MATCH!
 platform=linux/amd64 user=hluser
 uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
 hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
-=== 3. Boot #1: live offline --network=none container (/health, /info, /evm single+batch+413, /shutdown) ===
-hl-node 0.1.0 serving: bind=127.0.0.1:4001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true subsystems=26
+=== 1. Dynamic library dependencies (ldd /usr/local/bin/hl-node) ===
+	linux-vdso.so.1 (0x00007275d1e2e000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007275d1732000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007275d151f000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007275d1e30000)
+=== 2. Third-party license notices verification (/usr/share/doc/hl-node) ===
+notices_root_license=OK rust_stdlib_notices=6 vendored_packages=37 missing=0
+src/global-constants/vendor/strum-0.26.2
+src/hl-node/vendor/arrayvec-0.7.9
+src/hl-node/vendor/rust_decimal-1.36.0
+src/net-utils/vendor/bytes-1.12.2
+src/net-utils/vendor/cfg-if-1.0.5
+src/net-utils/vendor/futures-core-0.3.34
+src/net-utils/vendor/futures-task-0.3.34
+src/net-utils/vendor/futures-util-0.3.31
+src/net-utils/vendor/libc-0.2.191
+src/net-utils/vendor/lock_api-0.4.14
+src/net-utils/vendor/mio-1.2.5
+src/net-utils/vendor/parking_lot-0.12.3
+src/net-utils/vendor/parking_lot_core-0.9.12
+src/net-utils/vendor/pin-project-lite-0.2.19
+src/net-utils/vendor/pin-utils-0.1.1
+src/net-utils/vendor/scopeguard-1.2.0
+src/net-utils/vendor/smallvec-1.16.6
+src/net-utils/vendor/socket2-0.6.5
+src/net-utils/vendor/tokio-1.53.1
+src/node-runtime/vendor/byteorder-1.5.0
+src/node-runtime/vendor/itoa-1.0.19
+src/node-runtime/vendor/memchr-2.8.3
+src/node-runtime/vendor/num-traits-0.2.19
+src/node-runtime/vendor/rmp-0.8.15
+src/node-runtime/vendor/rmp-serde-1.3.0
+src/node-runtime/vendor/serde-1.0.229
+src/node-runtime/vendor/serde_core-1.0.229
+src/node-runtime/vendor/serde_json-1.0.154
+src/node-runtime/vendor/zmij-1.0.23
+src/node115-base/vendor/anyhow-1.0.86
+src/node115-base/vendor/chrono-0.4.38
+src/node115-consensus/vendor/secp256k1-0.29.0
+src/node115-consensus/vendor/secp256k1-sys-0.10.0
+src/node115-db/vendor/const-hex-1.20.0
+src/node115-db/vendor/cpufeatures-0.3.1
+src/node115-db/vendor/snap-1.1.1
+src/node115-db/vendor/twox-hash-2.1.5
+=== 3. Boot #1: live offline --network=none container (/health, /info x6, /evm single+batch+413, /shutdown) ===
 --- GET /health ---
 HTTP/1.1 200 OK
 Content-Type: application/json
-Content-Length: 252
+Content-Length: 275
 Connection: close
 
-{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"subsystems":26}
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":26}
 --- POST /info exchangeStatus ---
 HTTP/1.1 200 OK
 Content-Type: application/json
-Content-Length: 487
+Content-Length: 33
 Connection: close
 
-{"type":"exchangeStatus","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","books":0,"activeTriggers":0,"activeTwaps":0,"beginBlockPhases":0,"ltHashes":{"accounts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","contracts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","storage":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813"}}
+{"specialStatuses":null,"time":0}
+--- POST /info spotMeta ---
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 27
+Connection: close
+
+{"universe":[],"tokens":[]}
+--- POST /info extraAgents ---
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 2
+Connection: close
+
+[]
+--- POST /info openOrders ---
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 2
+Connection: close
+
+[]
+--- POST /info clearinghouseState (fail-closed when unloaded) ---
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json
+Content-Length: 64
+Connection: close
+
+{"error":"clearinghouseState requires state that is not loaded"}
 --- POST /evm eth_chainId ---
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -43,23 +114,52 @@ Connection: close
 --- POST /evm oversized >1 MiB (HTTP 413 negative control) ---
 HTTP/1.1 413 Payload Too Large
 Content-Type: application/json
-Content-Length: 75
+Content-Length: 53
 Connection: close
 
-{"error":"request body exceeds 1048576 byte limit","contentLength":1048577}
+{"error":"request body too large","maxBytes":1048576}
 --- POST /shutdown ---
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 26
 Connection: close
 
-{"status":"shutting_down"}hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
-
+{"status":"shutting_down"}
+gossip built-in roots=2
+hl-node 0.1.0 serving: bind=127.0.0.1:4001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
+hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
 Container exit code after /shutdown: 0
-=== 4. Boot #2: clean restart recovery from persistent volume ===
-hl-node 0.1.0 check-reachability ok: chain=Testnet height=0 round=0 committed_round=0 evm_kvs=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
-hl-node 0.1.0 translate-abci-state ok: chain=Testnet height=0 out=/home/hluser/hl/data/translated.json
-=== 5. Negative control: corrupt lt_hashes.json fail-closed exit 4 ===
-error: check-reachability failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: key must be a string at line 1 column 2
+=== 4. Persistent volume checkpoint layout & Boot #2 restart recovery ===
+/home/hluser/hl/data/checkpoint/0/abci_state_meta.json
+/home/hluser/hl/data/checkpoint/0/checkpoint.bin
+/home/hluser/hl/data/checkpoint/0/CHECKPOINT_COMPLETE
+/home/hluser/hl/data/checkpoint/0/ledgers.bin
+/home/hluser/hl/data/checkpoint/0/lt_hashes.json
+/home/hluser/hl/data/hl-node.lock
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 275
+Connection: close
+
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":26}
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 26
+Connection: close
+
+{"status":"shutting_down"}
+Boot #2 restart exit code after /shutdown: 0
+=== 5. Boot #3: SIGKILL crash-restart recovery (matches STOPSIGNAL SIGKILL) ===
+Container exit code after SIGKILL: 137
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 26
+Connection: close
+
+{"status":"shutting_down"}
+Post-SIGKILL recovery exit code after /shutdown: 0
+=== 6. Negative control: corrupt lt_hashes.json fail-closed on restart ===
+gossip built-in roots=2
+error: checkpoint restore failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: key must be a string at line 1 column 2
 Negative control (corrupted lt_hashes.json) exit code: 4
 REPRO_DOCKER_ACCEPTANCE_PASSED
