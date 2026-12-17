@@ -563,6 +563,12 @@ fn handle_info_request(
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
+        InfoRequest::UserVaultEquities { user: User(user) } => {
+            match eng.user_vault_equities(user) {
+                Ok(rows) => info_api::response::extended::user_vault_equities_json(&rows),
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();
             eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
