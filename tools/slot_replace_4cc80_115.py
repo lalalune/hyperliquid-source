@@ -1,14 +1,14 @@
 """Python model of the node #115 slot replace routine (0x5d4cc80).
 
 The routine replaces the node held in one slot. It takes an
-owner in rdi (returned unchanged), a key object in rsi, two
+output Status buffer (called owner here) in rdi, a key object in rsi, two
 values in rdx and rcx, and a slot pointer in r8 (the address
 of a pointer variable, not the node itself). The key object's
 flag byte at +0x4c9 selects which of two node shapes is built
 and which insert callee runs; the slot's old node, when
 present, is released through its vtable slot +0x8, and the new
-node is then announced to the owner through its vtable slot
-+0x38. The insert callees, the release, and the notify call
+node supplies the output status through its vtable slot +0x38.
+The insert callees, the release, and the notify call
 are opaque here: only their argument lists and order are
 pinned. The stack canary check before the return is not
 modelled: it cannot change the observable semantics on the
@@ -24,11 +24,10 @@ INSERT_CALLEE_FLAG_NONZERO = 0x606EF50
 REPORT_CALLEE = 0x61CF670
 OPERATOR_NEW = 0x63F0DD0
 # The null-slot report block, as four qwords on the stack:
-# message pointer, message length, path pointer, zero.
+# two Slice values (message pointer, length, detail pointer, length).
 REPORT_BLOCK = (0x960EE0, 0x20, 0x4376FD, 0)
 REPORT_MESSAGE = b"stats_iterator not preallocated."
-REPORT_PATH = b"/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/oneshot.rs"
-# Register arguments of the report call besides the block:
+# InvalidArgument at 0x5d4ce43. Code 4 with subcode and severity zero.
 # esi = 4, edx = 0, rcx = &block, r8 = &block + 0x10, r9 = 0.
 REPORT_REGS = {"esi": 4, "edx": 0, "r9": 0}
 
@@ -107,9 +106,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
     holding the current node or None. Returns the owner.
     """
     if _is_null_pointer(slot, "slot"):
-        # The binary builds the report block and calls the
-        # report callee, then returns the owner unchanged:
-        # no allocation, no slot write, no release, no notify.
+        # Status writes through the output pointer and allocates its
+        # message. This hook records the inputs only. No node is built.
         hooks.report(REPORT_BLOCK, REPORT_REGS)
         return owner
     if _is_null_pointer(key, "key"):

@@ -3,8 +3,8 @@
 Target-grounded expectations: the null-slot report path
 with its exact stack block, the flag-selected node shape
 and insert callee, the slot store before the old release,
-the release-then-notify order, the owner returned
-unchanged, and the input guards. Run from the repository
+the release-then-notify order, the returned output
+pointer, and the input guards. Run from the repository
 root:
 
     python3 tests/test_slot_replace_4cc80_115.py
@@ -41,7 +41,8 @@ def test_constants():
     check("report callee", REPORT_CALLEE == 0x61CF670)
     check("operator new", OPERATOR_NEW == 0x63F0DD0)
     check("report block", REPORT_BLOCK == (0x960EE0, 0x20, 0x4376FD, 0))
-    check("report message length", len(REPORT_MESSAGE) == 0x20)
+    check("report message", REPORT_MESSAGE == b"stats_iterator not preallocated.")
+    check("slice lengths", REPORT_BLOCK[1::2] == (len(REPORT_MESSAGE), 0))
     check("report regs", REPORT_REGS == {"esi": 4, "edx": 0, "r9": 0})
 
 
