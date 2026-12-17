@@ -1,0 +1,83 @@
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+FDE 00603640 0000000000000038 0026cf18 FDE cie=0039672c pc=0000000004524e40..0000000004524fb1
+  GOT 0x64e4ea8 call [GOT] sites 1047
+  target sha256 757524c681b8370fb31aede37a22db604ac1ba162ca15b9160a58647d4707b14
+src/node115-overflow-event/src/overflow_event.rs b560cc2a2044190e86f0999287a87a629640b94712047120113fe083d8e360ba
+src/node115-overflow-event/src/adaptive_map.rs 583539a0319febf64c1c3e1874c2eb524f1c02fcb39f37373b6d09a759453863
+src/node115-overflow-event/Cargo.toml ba47cda1b423a081e6ffbc78218e839b40a2a286882d75fb3643481d5dc3a385
+src/node115-overflow-event/Cargo.lock a29525da181fc1b560e6605c88e61ae527343ba2a55a34590cb5e361d2fda4a3
+cargo build --release --offline --lib (crate release profile: codegen-units=16 set explicitly, crate-local ThinLTO, overflow-checks=true; -C save-temps)
+object 05 (codegen unit holding the recorder)
+AdaptiveMap::insert instance defined in ['11'] (a different codegen unit, so the call stays direct)
+  source insert size 1483 bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)
+source 369 target 369 relocation fields 26 non-relocation bytes equal 265 / 265
+  +0x09 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb28
+  +0x1d R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x2a R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x31 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb01
+  +0x54 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb08
+  +0x63 R_X86_64_PLT32 _ZN22node115_overflow_event12adaptive_map24AdaptiveMap$LT$K$ -> 0x3cded00
+  +0x73 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x88 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x9e R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb28
+  +0xa5 R_X86_64_PC32 .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.0 -> 0x648f290
+  +0xac R_X86_64_PC32 .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.2 -> 0x648f2b8
+  +0xc4 R_X86_64_GOTPCREL _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x64df9f0
+  +0xd9 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0xe6 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0xf9 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow1 -> 0x64e0ff0
+  +0x105 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x10c R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb01
+  +0x11c R_X86_64_PC32 .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.5 -> 0x648f4e0
+  +0x122 R_X86_64_GOTPCREL _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_co -> 0x64df520
+  +0x129 R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x131 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slo -> 0x64e1000
+  +0x14c R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x156 R_X86_64_PLT32 _Unwind_Resume -> 0x63f0a50
+  +0x15d R_X86_64_PC32 .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb -> 0x64fdb00
+  +0x165 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slo -> 0x64e1000
+  +0x16d R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0
+    +0x009 R_X86_64_PC32     -> 0x64fdb28
+    +0x01d R_X86_64_PC32     -> 0x64fdb00
+    +0x02a R_X86_64_PC32     -> 0x64fdb00
+    +0x031 R_X86_64_PC32     -> 0x64fdb01
+    +0x054 R_X86_64_PC32     -> 0x64fdb08
+    +0x063 R_X86_64_PLT32    -> 0x3cded00
+    +0x073 R_X86_64_PC32     -> 0x64fdb00
+    +0x088 R_X86_64_PC32     -> 0x64fdb00
+    +0x09e R_X86_64_PC32     -> 0x64fdb28
+    +0x0a5 R_X86_64_PC32     -> 0x648f290
+    +0x0ac R_X86_64_PC32     -> 0x648f2b8
+    +0x0c4 R_X86_64_GOTPCREL -> 0x64df9f0 GOT slot holds 0x5c87d50
+    +0x0d9 R_X86_64_PC32     -> 0x64fdb00
+    +0x0e6 R_X86_64_PC32     -> 0x64fdb00
+    +0x0f9 R_X86_64_GOTPCREL -> 0x64e0ff0 GOT slot holds 0x5bb2440
+    +0x105 R_X86_64_PC32     -> 0x64fdb00
+    +0x10c R_X86_64_PC32     -> 0x64fdb01
+    +0x11c R_X86_64_PC32     -> 0x648f4e0
+    +0x122 R_X86_64_GOTPCREL -> 0x64df520 GOT slot holds 0x1681da0
+    +0x129 R_X86_64_PC32     -> 0x64fdb00
+    +0x131 R_X86_64_GOTPCREL -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x14c R_X86_64_PC32     -> 0x64fdb00
+    +0x156 R_X86_64_PLT32    -> 0x63f0a50
+    +0x15d R_X86_64_PC32     -> 0x64fdb00
+    +0x165 R_X86_64_GOTPCREL -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x16d R_X86_64_GOTPCREL -> 0x64df4c0 GOT slot holds 0x1680cab
+  Location 0x648f4e0 /home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot/src/raw_rwlock.rs:1145:45
+  Location 0x648f2b8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  vtable 0x648f290 size 8 align 8
+  symbol .data._ZN22node115_overflow_event14overflow_event6EVENTS17hb11b8bb7e0e -> 0x64fdb00
+  symbol .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.0 -> 0x648f290
+  symbol .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.2 -> 0x648f2b8
+  symbol .data.rel.ro..Lanon.2e3552c164f6ca1cd98767325f9d0531.5 -> 0x648f4e0
+  symbol _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call -> 0x5c87d50
+  symbol _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  symbol _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_ov -> 0x1681da0
+  symbol _Unwind_Resume -> 0x63f0a50
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17h9ba648c5 -> 0x5bb2440
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17hbd7ff0 -> 0x5bb35f0
+  symbol _ZN22node115_overflow_event12adaptive_map24AdaptiveMap$LT$K$C$V$GT$6in -> 0x3cded00
+  all 2120 single-bit mutations of non-relocation source bytes rejected
+bodies.bin 90f94ec9b06ee074420d09c83569a686fe797f2ea609b5d109c41607e52597f9 windows.json aa4dc1a9da2308f4f2110768f8bb14626c29b86a1ccab091bde24092048ff1f7
+1 FDE, 369 target bytes, 265/265 non-relocation bytes equal, 26 relocation fields resolved
