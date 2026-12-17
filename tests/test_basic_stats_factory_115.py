@@ -225,6 +225,24 @@ def main():
         else:
             check("non-positive weak count refused untouched", False)
 
+    # A managed destructor that raises must not leak the control
+    # block: release still destroys it and drops the object
+    # reference, while the destructor's exception propagates.
+    class RaisingDestructor:
+        def destroy(self):
+            raise RuntimeError("destructor boom")
+
+    cp_raising = CountedPtr(RaisingDestructor(), COUNTED_IMPL_VPTR)
+    try:
+        cp_raising.release()
+    except RuntimeError:
+        check("raising destructor propagates", True)
+    else:
+        check("raising destructor propagates", False)
+    check("raising destructor still destroys control block",
+          cp_raising.use_count == 0 and cp_raising.disposed
+          and cp_raising.destroyed and cp_raising.obj is None)
+
     print()
     if FAILURES:
         print("FAILED: %d (%s)" % (len(FAILURES), ", ".join(FAILURES)))
