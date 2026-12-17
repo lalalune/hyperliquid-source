@@ -60,3 +60,55 @@ impl PositionRing {
             .take_while(|entry| !entry.is_end())
     }
 }
+
+impl PositionRing {
+    /// Logical hit or insertion index for strictly increasing unsigned keys.
+    pub fn search(&self, key: u64) -> Result<usize, usize> {
+        let first = self.len.min(self.slots.len() - self.head);
+        let wrapped = &self.slots[..self.len - first];
+        if let Some(pivot) = wrapped.first() {
+            match key.cmp(&pivot.key) {
+                std::cmp::Ordering::Equal => return Ok(first),
+                std::cmp::Ordering::Greater => {
+                    return wrapped
+                        .binary_search_by_key(&key, |e| e.key)
+                        .map(|i| i + first)
+                        .map_err(|i| i + first);
+                }
+                std::cmp::Ordering::Less => {}
+            }
+        }
+        self.slots[self.head..self.head + first].binary_search_by_key(&key, |e| e.key)
+    }
+
+    fn slot(&self, index: usize) -> usize {
+        (self.head + index) % self.slots.len()
+    }
+
+    pub(crate) fn occupied(&mut self, key: u64) -> Option<&mut Position> {
+        let slot = self.slot(self.search(key).ok()?);
+        Some(&mut self.slots[slot].row)
+    }
+
+    /// Consume one match from a sorted ring. A tag-2 hit still shifts
+    /// storage and decrements length before returning the absent result.
+    pub fn remove(&mut self, key: u64) -> Option<Position> {
+        let index = self.search(key).ok()?;
+        let removed = self.slots[self.slot(index)];
+        let after = self.len - index - 1;
+        if index <= after {
+            for i in (0..index).rev() {
+                let dst = self.slot(i + 1);
+                self.slots[dst] = self.slots[self.slot(i)];
+            }
+            self.head = self.slot(1);
+        } else {
+            for i in index..self.len - 1 {
+                let dst = self.slot(i);
+                self.slots[dst] = self.slots[self.slot(i + 1)];
+            }
+        }
+        self.len -= 1;
+        (!removed.is_end()).then_some(removed.row)
+    }
+}
