@@ -32,7 +32,13 @@ def own_placements(root, registry, prefix):
         ):
             sources.append((prior['evidence'], prior['source']['body_sha256']))
             prior = prior['prior_candidate']
-        sources.append((prior.get('path'), w['target_body_sha256']))
+        # The deepest prior reached is only this window's placement
+        # when it still describes the same registered interval; a
+        # prior for another id/range must not claim this window.
+        # Omitted identity fields mean unchanged, as in peer_comparisons.
+        if all(prior.get(key, w[key]) == w[key]
+               for key in ('id', 'start', 'end', 'target_body_sha256')):
+            sources.append((prior.get('path'), w['target_body_sha256']))
         for path, digest in sources:
             if not path:
                 continue
