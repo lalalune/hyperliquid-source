@@ -11,6 +11,7 @@ json = ["alt_state_decode/json"]
 full = ["alt_state_decode/full"]
 misc = ["alt_state_decode/misc"]
 vote-tracker = ["alt_state_decode/vote-tracker"]
+vote-rows = ["vote-tracker", "alt_state_decode/vote-rows"]
 
 [dependencies]
 alt_state_decode = { path = "../l" }

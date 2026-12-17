@@ -59,6 +59,11 @@ impl Request {
         self.rows.len()
     }
 
+    /// The asset of each new order.
+    pub fn assets(&self) -> impl Iterator<Item = u32> + '_ {
+        self.rows.iter().map(|(_, order)| u32::from_le_bytes(order[32..36].try_into().expect("four bytes")))
+    }
+
     /// The checks of the dispatcher, on all rows before the first one runs.
     fn admit(&self, user: Address, markets: usize) -> Result<Result<(), u16>, String> {
         let mut rows = Vec::with_capacity(self.rows.len() * 80);

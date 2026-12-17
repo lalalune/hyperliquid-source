@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Function scope of dex-registry: owned windows, open registry candidates and their unregistered callee closure.
+
+verify.py            derive again and compare with scope.json
+verify.py --write    replace scope.json
+"""
+import importlib.util, json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ITEMS = HERE.parent
+
+
+def load(name, packet):
+    spec = importlib.util.spec_from_file_location(name, ITEMS / packet / "verify.py")
+    mod = importlib.util.module_from_spec(spec)
+    argv, sys.argv = sys.argv, ["verify.py"]
+    spec.loader.exec_module(mod)
+    sys.argv = argv
+    return mod
+
+
+LEDGER = load("ledger", "RE-007-node115-dex-registry-state-index-ledger")
+NAMES = load("names", "RE-007-node115-dex-registry-decode9-attribution")
+NODE, END, CS = LEDGER.NODE, LEDGER.END, LEDGER.CS
+
+# The one registry operation left by the state-index ledger.
+OPERATION = 0x4527670
+# Unregistered codecs whose bodies hold registry record field names (lead scan, dex-registry-shared.md).
+CODECS = (0x1c31270, 0x4ae7bd0, 0x3fac2d0, 0x1e14ba0, 0x3ffbbf0, 0x44f6f40, 0x44fc220, 0x449f3b0,
+          )
+# Rejected from the earlier scan: one 347-byte shape whose strings are clearinghouse fields
+# (users_with_positions, check_all_users_for_liquidatable); they hold no registry field name.
+REJECTED = (0x27458f0, 0x2745a50, 0x44589e0, 0x4458b40, 0x5ae8f50)
+
+
+def strings(start):
+    out = []
+    for i in CS.disasm(NODE[LEDGER.offset(start):LEDGER.offset(start) + END[start] - start], start):
+        for o in i.operands:
+            if o.type in (LEDGER.MEM,) and o.mem.base in (LEDGER.x86.X86_REG_RIP,):
+                off = LEDGER.offset(i.address + i.size + o.mem.disp)
+                m = re.match(rb"[ -~]{6,48}", NODE[off:off + 48]) if off else None
+                if m and m.group().decode() not in out:
+                    out.append(m.group().decode())
+    return out[:4]
+
+
+def names(start):
+    return sorted(NAMES.names_in(NODE[LEDGER.offset(start):LEDGER.offset(start) + END[start] - start], start,
+                                 NAMES.EVERY))
+
+
+def derive():
+    callers, _ = LEDGER.scan()
+    callees = {}
+    for d, cs in callers.items():
+        for c in cs:
+            if c is not None and c != d:
+                callees.setdefault(c, set()).add(d)
+    reg = {w["start"]: w for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] in ("node115",)}
+    owned = sorted(s for s, w in reg.items() if w["component"] in ("dex-registry",) and not w.get("dependency"))
+    helpers = sorted(s for s, w in reg.items() if w["component"] in ("dex-registry",) and w.get("dependency"))
+    open_ = [OPERATION, *CODECS]
+    assert all(s in END and s not in reg for s in open_), "a candidate is registered or not an FDE"
+    codecs = [dict(start=s, end=END[s], names=names(s)) for s in CODECS]
+    assert all(c["names"] for c in codecs), "a codec holds no registry field name"
+    assert not any(names(s) for s in REJECTED), "a rejected function holds a registry field name"
+    root = set(owned) | set(open_)
+    rows, seen, level, frontier = [], set(), 0, sorted(root)
+    while frontier:
+        nxt = []
+        for f in frontier:
+            for c in sorted(callees.get(f, ())):
+                if c in root or c in seen or c in reg or c not in END:
+                    continue
+                seen.add(c)
+                rows.append(dict(start=c, end=END[c], level=level, callers=sorted(callers[c] - {None, c})))
+        for r in rows:
+            if r["level"] == level:
+                r["registry_only"] = set(r["callers"]) <= root | seen
+                if r["registry_only"]:
+                    nxt.append(r["start"])
+        frontier, level = sorted(nxt), level + 1
+    for r in rows:
+        r["names"], r["strings"] = names(r["start"]), strings(r["start"])
+    size = lambda xs: sum(END[s] - s for s in xs)
+    only = [r["start"] for r in rows if r["registry_only"]]
+    summary = dict(owned=[len(owned), size(owned)], dependency_helpers=[len(helpers), size(helpers)],
+                   operation=[1, size([OPERATION])], codecs=[len(CODECS), size(CODECS)],
+                   closure=[len(rows), size(r["start"] for r in rows)], closure_registry_only=[len(only), size(only)],
+                   lower_bound=len(owned) + 1 + len(CODECS), upper_bound=len(owned) + 1 + len(CODECS) + len(only))
+    return dict(target_sha256=LEDGER.SHA, summary=summary, owned=owned, operation=OPERATION, codecs=codecs,
+                rejected=[dict(start=s, end=END[s], strings=strings(s)) for s in REJECTED],
+                closure=rows)
+
+
+def main():
+    doc = derive()
+    s = doc["summary"]
+    for k, v in s.items():
+        print(k, v)
+    path = HERE / "scope.json"
+    text = json.dumps(doc, indent=1) + "\n"
+    if "--write" in sys.argv:
+        path.write_text(text)
+        print("wrote scope.json")
+        return 0
+    old = json.loads(path.read_text())
+    live = {r["start"]: r for r in doc["closure"]}
+    reg = {w["start"] for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] in ("node115",)}
+    bad = []
+    if old["target_sha256"] != doc["target_sha256"] or old["operation"] != doc["operation"]:
+        bad.append("target or operation")
+    if old["codecs"] != doc["codecs"] or old["rejected"] != doc["rejected"]:
+        bad.append("codec names or rejected strings")
+    withdrawn = set(old["owned"]) - set(doc["owned"])
+    if withdrawn:
+        bad.append("owned windows withdrawn: %s" % sorted(map(hex, withdrawn))[:8])
+    for r in old["closure"]:
+        if r["start"] in live:
+            mine = {k: v for k, v in live[r["start"]].items() if k not in ("callers", "registry_only", "level")}
+            if mine != {k: v for k, v in r.items() if k not in ("callers", "registry_only", "level")}:
+                bad.append("closure row %s" % hex(r["start"]))
+        elif r["start"] not in reg:
+            bad.append("closure row %s neither derived nor registered" % hex(r["start"]))
+    gone = sum(r["start"] not in live for r in old["closure"])
+    print("pinned: owned %d, closure %d; since pinning: owned +%d, closure rows now registered %d, new closure rows %d"
+          % (len(old["owned"]), len(old["closure"]), len(set(doc["owned"]) - set(old["owned"])), gone,
+             len(set(live) - {r["start"] for r in old["closure"]})))
+    if bad:
+        print("FAIL", bad)
+        return 1
+    print("PASS: scope.json reproduces against the live registry")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,86 @@
+Inline attributes on L1Map::iter and L1Map::serialize, this packet harness, 16 codegen units.
+Each pair: normalized instruction counts (target, ours), then the unified diff against #115.
+0x2d464b0 L1VoteStakes, 0x276f7f0 CValidatorStakes, 0x2c79870 CValidatorTotalDelegated, 0x36cc890 PendingWithdrawals
+
+== inline on: serialize
+-- 0x2d464b0 L1VoteS
+137 137 difflines 0
+-- 0x276f7f0 CValidatorStakes
+238 238 difflines 0
+-- 0x2c79870 CValidatorTotal
+139 139 difflines 0
+-- 0x36cc890 PendingW
+184 184 difflines 0
+
+== inline on: iter
+-- 0x2d464b0 L1VoteS
+137 137 difflines 0
+-- 0x276f7f0 CValidatorStakes
+238 238 difflines 0
+-- 0x2c79870 CValidatorTotal
+139 139 difflines 0
+-- 0x36cc890 PendingW
+184 184 difflines 0
+
+== inline on: both
+-- 0x2d464b0 L1VoteS
+137 137 difflines 4
+--- target
++++ ours
+@@ -30,6 +30,6 @@
+ cmp rax, 2
+ jne L
+-cmp byte ptr [r14 + 0xb], 1
+-jne L
++cmp byte ptr [r14 + 0xb], 0
++je L
+ lea rsi, REL ; 
+ mov edx, 3
+-- 0x276f7f0 CValidatorStakes
+238 238 difflines 4
+--- target
++++ ours
+@@ -57,6 +57,6 @@
+ inc rsi
+ mov qword ptr [r15 + 0x10], rsi
+-cmp byte ptr [r15 + 0x1b], 1
+-jne L
++cmp byte ptr [r15 + 0x1b], 0
++je L
+ mov rax, qword ptr [r15]
+ mov rsi, qword ptr [r15 + 0x10]
+-- 0x2c79870 CValidatorTotal
+139 139 difflines 4
+--- target
++++ ours
+@@ -44,6 +44,6 @@
+ cmp rax, 2
+ jne L
+-cmp byte ptr [r14 + 0xb], 1
+-jne L
++cmp byte ptr [r14 + 0xb], 0
++je L
+ lea rsi, REL ; 
+ mov edx, 0x1d
+-- 0x36cc890 PendingW
+184 184 difflines 8
+--- target
++++ ours
+@@ -30,6 +30,6 @@
+ cmp rax, 2
+ jne L
+-cmp byte ptr [r14 + 0xb], 1
+-jne L
++cmp byte ptr [r14 + 0xb], 0
++je L
+ lea rsi, REL ; 
+ mov edx, 5
+@@ -97,6 +97,6 @@
+ cmp qword ptr [rsp], r13
+ jne L
+-cmp byte ptr [r14 + 0xb], 1
+-jne L
++cmp byte ptr [r14 + 0xb], 0
++je L
+ lea rsi, REL ; 
+ mov edx, 0x18

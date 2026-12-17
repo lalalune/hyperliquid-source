@@ -75,9 +75,11 @@ the result, and the same recipe is the starting point for the other polls of thi
 
 1. Thin LTO, `overflow-checks = true`, opt-level 3, Rust 1.95.0, lz4_flex 0.14.0 with
    default features, Tokio 1.53.1 and anyhow 1.0.86.
-2. The global allocator must reach jemalloc through `_rjem_*` symbols. With the
-   unprefixed system allocator LLVM treats `malloc` as a known allocation function, and
-   the frames and cleanups change.
+2. The global allocator must reach jemalloc through `_rjem_*` symbols, as the tikv
+   jemalloc crates do on x86-64 Linux. Build `tikv-jemalloc-sys` from its sources with
+   `cfg(prefixed)`, as [sys/build.rs](sys/build.rs) does; no C library is needed for
+   object comparison. Without that cfg the crate declares plain `malloc` and friends.
+   LLVM knows `malloc` as an allocation function, and frames and cleanups change.
 3. The poll is instantiated in the crate that instantiates the future (`user` here), so the
    codegen units of that crate matter, not those of `wire`. Generic standard library helpers
    used by the poll (`alloc::raw_vec`, `Vec` growth and extend, anyhow construction) are
@@ -102,12 +104,62 @@ Negative results kept from the search:
   reader poll, which has only direct callers, does not. Drivers for such polls should await
   the future from ordinary async callers instead of taking the poll's address.
 
+## Cleanup tails: drop flags and landing pads
+
+Near misses often differ only in cleanup code. #115 keeps one shared tail selected by a flag
+register, where a rebuild duplicates the tail for each path. The
+[cleanup-tail probe](cleanup-tail/probe.py) shows one cause on the rayon-core `join_context`
+closure 0x2951bf0 of the per-asset mark collection
+([RE-007](../RE-007-node115-risk-mark-collect/README.md)). It builds a Vec-source model
+([cleanup-tail/src/main.rs](cleanup-tail/src/main.rs)) twice and compares the closure with
+the target ([probe.log](cleanup-tail/probe.log)):
+
+| Build | Closure bytes | `LinkedList::drop` in the cleanup | Unmasked byte differences |
+|---|---:|---|---:|
+| driver crate, 3 codegen units | 1,618 | plain `call` (3 sites, no landing pad) | 1,246 |
+| 4 codegen units and five `LinkedList` users (`--features company`) | 1,618 | `invoke` (1 site, landing pad) | 125, of which 11 remain around a 4-byte insertion |
+
+In the first build `LinkedList::drop` is in the closure's codegen unit. LLVM infers that it
+cannot unwind, so the cleanup calls it with a plain `call`. The block that calls it and then
+tests the drop flag is then small enough for LLVM jump threading, which copies it into each
+landing pad. The register allocation and stack slots of the whole function also change; most
+of the 1,246 bytes are stack offsets. In the second build the five `LinkedList` users keep
+`alloc::collections::linked_list` in its own unit. The closure must then use `invoke`, which
+leaves nothing to thread. The flag tail matches #115 (`mov bpl,1` ... `test bpl,bpl`).
+
+Rule for the fleet: when #115 has a flag-selected shared cleanup tail and the rebuild
+duplicates it, the drop function called in that tail is defined in a different codegen
+unit in #115. Add users of that drop function's upstream module so that the module stays a
+separate unit. rustc's initial partition puts an upstream generic in a unit named after its
+defining module (here `alloc::collections::linked_list`), so the users need not be near the
+target code. Partitioning decides this; the source does not.
+
+The remaining difference: #115 reaches one shared landing pad through two separate 2-byte
+`jmp` pads at +0x562 and +0x564. The rebuild lays out the empty pads at the shared pad's
+address. In the probe, after skipping those 4 bytes, all 11 differing bytes are rel8 jump
+displacements across them.
+That is machine block placement, and it stays open. The probe does not close 0x2951bf0 and
+no window changes.
+
+Observed in the work harness, not reproduced by this packet:
+
+- `-C llvm-args=-jump-threading-threshold=3` (or lower) on the 3-unit build reproduces the
+  #115 flag tail, and 4 or more does not (the default is 6). That confirms jump threading;
+  the flag is only a diagnostic, and #115 was built without it.
+- Incremental compilation (`CARGO_INCREMENTAL=1`) also keeps the flag. It changes both write
+  polls of this packet, so #115 was not built incrementally.
+- The frame reader 0x5ab4390 differs by one duplicated tail (flag and state stores followed
+  by `_Unwind_Resume`) that #115 shares. Turning off jump threading changes much more of
+  that function, so that duplicate comes from machine tail duplication or block
+  placement. It stays open.
+
 ## Reproduce
 
 ```bash
 bash research/work-items/RE-012-node115-tcp-write-polls/reproduce.sh
 (cd research/work-items/RE-012-node115-tcp-write-polls && shasum -a 256 -c MANIFEST.sha256)
 rm -rf work/wp-body-a work/wp-body-b work/wp-timed-a work/wp-timed-b
+python3 -B research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail/probe.py
 ```
 
 The builds need the cached crates.io sources of the two lock files (`cargo fetch` with

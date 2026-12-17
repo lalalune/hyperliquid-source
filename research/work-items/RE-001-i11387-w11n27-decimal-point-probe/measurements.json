@@ -1,0 +1,642 @@
+{
+  "builds": [
+    {
+      "codegen_units": 1,
+      "functions": {
+        "_ZN12rust_decimal3str12handle_point17h066c64367de1aca2E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h3b8836f4e36b907dE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4d99ac4ca1fd726fE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4fab0f762c4aa6e4E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h54edf77ece0dbb15E": {
+          "length": 47,
+          "sha256": "2d9c2da9f064af6ec3cf25fe2b56ca8c772a3183e8bce8366ca7fec4768f3b1c"
+        },
+        "_ZN12rust_decimal3str12handle_point17h74f6bf4d71a0d0d8E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h88debab96fe2efecE": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h8d3cb533400dc298E": {
+          "length": 38,
+          "sha256": "26094ee1c08b2c45c5f575c94653ab10f14168d52cacffa69f0eeb40162b4795"
+        },
+        "_ZN12rust_decimal3str12handle_point17h9d676ea096e9ac33E": {
+          "length": 38,
+          "sha256": "26094ee1c08b2c45c5f575c94653ab10f14168d52cacffa69f0eeb40162b4795"
+        },
+        "_ZN12rust_decimal3str12handle_point17ha5b6567bd7430259E": {
+          "length": 47,
+          "sha256": "2d9c2da9f064af6ec3cf25fe2b56ca8c772a3183e8bce8366ca7fec4768f3b1c"
+        },
+        "_ZN12rust_decimal3str12handle_point17hb2aeec0d5f548a02E": {
+          "length": 38,
+          "sha256": "26094ee1c08b2c45c5f575c94653ab10f14168d52cacffa69f0eeb40162b4795"
+        },
+        "_ZN12rust_decimal3str12handle_point17hbb37a75bdcf9ef30E": {
+          "length": 47,
+          "sha256": "2d9c2da9f064af6ec3cf25fe2b56ca8c772a3183e8bce8366ca7fec4768f3b1c"
+        },
+        "_ZN12rust_decimal3str12handle_point17hc30a05f7287d7f18E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdaadefa9e75568a4E": {
+          "length": 47,
+          "sha256": "2d9c2da9f064af6ec3cf25fe2b56ca8c772a3183e8bce8366ca7fec4768f3b1c"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdc0371814c16a665E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hf357ad0c56b051f7E": {
+          "length": 38,
+          "sha256": "26094ee1c08b2c45c5f575c94653ab10f14168d52cacffa69f0eeb40162b4795"
+        }
+      },
+      "matches": [],
+      "probe_stdout": "cargo:rerun-if-changed=README.md\n\"\"\tErr(ErrorString(\"Invalid decimal: empty\"))\n\".\"\tErr(ErrorString(\"Invalid decimal: no digits found\"))\n\".0\"\tOk(0.0)\n\".9\"\tOk(0.9)\n\".10\"\tOk(0.10)\n\".0001\"\tOk(0.0001)\n\"._\"\tErr(ErrorString(\"Invalid decimal: must start lead with a number\"))\n\"..\"\tErr(ErrorString(\"Invalid decimal: two decimal points\"))\n\".+\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".-\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".a\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\"0.\"\tOk(0)\n\"-.0\"\tOk(0.0)\n\"-.1\"\tOk(-0.1)\nPASS: 14 boundary strings, 128 ASCII byte classes, scale/coefficient checks\n"
+    },
+    {
+      "codegen_units": 16,
+      "functions": {
+        "_ZN12rust_decimal3str12handle_point17h066c64367de1aca2E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h3b8836f4e36b907dE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4d99ac4ca1fd726fE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4fab0f762c4aa6e4E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h54edf77ece0dbb15E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17h74f6bf4d71a0d0d8E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h88debab96fe2efecE": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h8d3cb533400dc298E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17h9d676ea096e9ac33E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17ha5b6567bd7430259E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hb2aeec0d5f548a02E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hbb37a75bdcf9ef30E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hc30a05f7287d7f18E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdaadefa9e75568a4E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdc0371814c16a665E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hf357ad0c56b051f7E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        }
+      },
+      "matches": [
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": false,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417h883d15f53b58dbc3E",
+              "offset": 36,
+              "source_child_length": 364,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17h9d676ea096e9ac33E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417hd98bba294baf5f22E",
+              "offset": 36,
+              "source_child_length": 243,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17ha5b6567bd7430259E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": false,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417h4f8cb8a9d7ce78adE",
+              "offset": 36,
+              "source_child_length": 411,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17hb2aeec0d5f548a02E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417ha10f229964cf851bE",
+              "offset": 36,
+              "source_child_length": 243,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17hbb37a75bdcf9ef30E"
+        }
+      ],
+      "probe_stdout": "cargo:rerun-if-changed=README.md\n\"\"\tErr(ErrorString(\"Invalid decimal: empty\"))\n\".\"\tErr(ErrorString(\"Invalid decimal: no digits found\"))\n\".0\"\tOk(0.0)\n\".9\"\tOk(0.9)\n\".10\"\tOk(0.10)\n\".0001\"\tOk(0.0001)\n\"._\"\tErr(ErrorString(\"Invalid decimal: must start lead with a number\"))\n\"..\"\tErr(ErrorString(\"Invalid decimal: two decimal points\"))\n\".+\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".-\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".a\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\"0.\"\tOk(0)\n\"-.0\"\tOk(0.0)\n\"-.1\"\tOk(-0.1)\nPASS: 14 boundary strings, 128 ASCII byte classes, scale/coefficient checks\n"
+    },
+    {
+      "codegen_units": 16,
+      "functions": {
+        "_ZN12rust_decimal3str12handle_point17h066c64367de1aca2E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h3b8836f4e36b907dE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4d99ac4ca1fd726fE": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h4fab0f762c4aa6e4E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h54edf77ece0dbb15E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17h74f6bf4d71a0d0d8E": {
+          "length": 80,
+          "sha256": "f862b02e5891f80522b585493f97fc60801ecbef3413658939f5367c5eb5cbff"
+        },
+        "_ZN12rust_decimal3str12handle_point17h88debab96fe2efecE": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17h8d3cb533400dc298E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17h9d676ea096e9ac33E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17ha5b6567bd7430259E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hb2aeec0d5f548a02E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hbb37a75bdcf9ef30E": {
+          "length": 49,
+          "sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3"
+        },
+        "_ZN12rust_decimal3str12handle_point17hc30a05f7287d7f18E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdaadefa9e75568a4E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        },
+        "_ZN12rust_decimal3str12handle_point17hdc0371814c16a665E": {
+          "length": 67,
+          "sha256": "353a12d2f10f4259fb8edd4ede09ae4eaa66d5153e3eac5982caeff9d5d2a7e0"
+        },
+        "_ZN12rust_decimal3str12handle_point17hf357ad0c56b051f7E": {
+          "length": 76,
+          "sha256": "94ba2fc20ce3a974d0cd0a7f1b85a327de33fbdeb3dbf3e32ea1fc8c3a1a0c5f"
+        }
+      },
+      "matches": [
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": false,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417h883d15f53b58dbc3E",
+              "offset": 36,
+              "source_child_length": 364,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17h9d676ea096e9ac33E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417hd98bba294baf5f22E",
+              "offset": 36,
+              "source_child_length": 243,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17ha5b6567bd7430259E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": false,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417h4f8cb8a9d7ce78adE",
+              "offset": 36,
+              "source_child_length": 411,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17hb2aeec0d5f548a02E"
+        },
+        {
+          "body_hex": "4885d20f8400000000440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e900000000410fb6f1e900000000",
+          "body_sha256": "2c1f7b996ee026090129090c7b854025d920775b5ff2e6f96affc02688a890b3",
+          "references": [
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str11tail_no_has17h32c6d92bf691e21eE",
+              "offset": 5,
+              "source_child_length": 17,
+              "target": "0x5c422c0",
+              "target_child_length": 17,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text._ZN12rust_decimal3str15handle_digit_6417ha10f229964cf851bE",
+              "offset": 36,
+              "source_child_length": 243,
+              "target": "0x5c42540",
+              "target_child_length": 243,
+              "type": 4
+            },
+            {
+              "addend": -4,
+              "child_nonrelocation_match": true,
+              "destination": ".text.unlikely._ZN12rust_decimal3str22non_digit_dispatch_u6417h1e6ce6f993ac2decE",
+              "offset": 45,
+              "source_child_length": 5,
+              "target": "0x5c439f0",
+              "target_child_length": 5,
+              "type": 4
+            }
+          ],
+          "symbol": "_ZN12rust_decimal3str12handle_point17hbb37a75bdcf9ef30E"
+        }
+      ],
+      "probe_stdout": "cargo:rerun-if-changed=README.md\n\"\"\tErr(ErrorString(\"Invalid decimal: empty\"))\n\".\"\tErr(ErrorString(\"Invalid decimal: no digits found\"))\n\".0\"\tOk(0.0)\n\".9\"\tOk(0.9)\n\".10\"\tOk(0.10)\n\".0001\"\tOk(0.0001)\n\"._\"\tErr(ErrorString(\"Invalid decimal: must start lead with a number\"))\n\"..\"\tErr(ErrorString(\"Invalid decimal: two decimal points\"))\n\".+\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".-\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\".a\"\tErr(ErrorString(\"Invalid decimal: unknown character\"))\n\"0.\"\tOk(0)\n\"-.0\"\tOk(0.0)\n\"-.1\"\tOk(-0.1)\nPASS: 14 boundary strings, 128 ASCII byte classes, scale/coefficient checks\n"
+    }
+  ],
+  "controls": {
+    "branch_displacement_bit_flips": 3,
+    "nonrelocation_bit_flips": 37,
+    "shift": true,
+    "truncation": true
+  },
+  "disassembly": [
+    "5c423d0 4885d2 test rdx, rdx",
+    "5c423d3 0f84e7feffff je 0x5c422c0",
+    "5c423d9 440fb60e movzx r9d, byte ptr [rsi]",
+    "5c423dd 418d41d0 lea eax, [r9 - 0x30]",
+    "5c423e1 3c0a cmp al, 0xa",
+    "5c423e3 7313 jae 0x5c423f8",
+    "5c423e5 48ffca dec rdx",
+    "5c423e8 48ffc6 inc rsi",
+    "5c423eb 450fb6c0 movzx r8d, r8b",
+    "5c423ef 440fb6c8 movzx r9d, al",
+    "5c423f3 e948010000 jmp 0x5c42540",
+    "5c423f8 410fb6f1 movzx esi, r9b",
+    "5c423fc e9ef150000 jmp 0x5c439f0"
+  ],
+  "end": "0x5c42401",
+  "fde_hex": "10000000a46c33005048c60431000000",
+  "registered_overlaps": [],
+  "sources": {
+    "src/hl-node/vendor/arrayvec-0.7.9": {
+      ".cargo_vcs_info.json": "af018dc0f5f784321f71268329e00a0680fcb90bafe1695d45c2a1bdf89dae37",
+      "Cargo.toml": "38fb51d139118fb227a9fd2c06aa064d288dcdd0fe4f6e5d8d8e2e326962e20f",
+      "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "LICENSE-MIT": "4da95ec4ecb65b738d470b7d762894ad9c97da93e6cbfb18b570fc2c96f4b871",
+      "README.md": "886f969c267e8f759bf4e3568a03bf89aa705402854457b36b7a7eb8807476cd",
+      "benches/arraystring.rs": "fad1cecef71c290375befc77c75a868988b8d74135e8f8732bc5b58c85a8ab46",
+      "benches/clone.rs": "c4dcad69654e31bf3ce1b04156578890e22208928ba4314f40157dc88ded6130",
+      "benches/extend.rs": "ff54777f1592c414c02e9a580a342b5b66eaacd93c1dc7d33670d232d603c759",
+      "src/array_string.rs": "e9ec1faedc95c7efb00df6f97b2aaa1128f34bd009cb55f8c6d3d3958f540e71",
+      "src/arrayvec.rs": "737273bb9d0d980a18581dccdfbc6a8b8d02cf9f108249c14fb5e336341dd3d0",
+      "src/arrayvec_impl.rs": "e2642ae566c83ef37ad9aec6af7e3c50af310ba304553f38b2a787666b507580",
+      "src/char.rs": "1de50e1d6045af2b3496426492315ba774986f9bc8301ffa391de861a08cc9cb",
+      "src/errors.rs": "f34540df9a5111a5aabe92937046ed75ea0c653ebb150428538f28abe99cadd1",
+      "src/lib.rs": "0be6d1f306c217d9cdaa940c6885dcf66609b0c2b347fe0ed37201d2d685afc7",
+      "src/utils.rs": "d1cdc508dfca385e63f1f57bc8b53ed4a7f515e4ac1ebaa97b1d543fc8369432",
+      "tests/borsh.rs": "4ea4d21cc311d68d8f234cd77699a88158af26cbc3a69ae1f25c0052663f861d",
+      "tests/codegen/clone_copy.rs": "bb01433913ba54ac709badcdd0e1d3fa4b79d5ededacc21163127d8cb7ca1110",
+      "tests/serde.rs": "117eb2961b5954d13c577edf60bbb07cb7481685cc9d6c49760a981d71465849",
+      "tests/tests.rs": "5f23aef2b35cdfe237a75e13d5010d29f56d2980aecdcc4453bda1f39d77bb50"
+    },
+    "src/hl-node/vendor/rust_decimal-1.36.0": {
+      ".cargo_vcs_info.json": "babc6618299175a76185041bad9ab0c5de2adf29d0e2b9649311b35eb0386a9e",
+      "Cargo.toml": "e8aed8f4855cf19e4520ca99729f2dad48f538ccb4e8a87b6c48dd5070b70333",
+      "LICENSE": "f8218253704e32441cafea1b9b3bcb2c6a3c51c5553cd8513d179290202bccb2",
+      "README.md": "f131b311c08f14e2a04a153146e6bd7fe43e6cc861a9e5243f64a469ce59e63a",
+      "benches/comparison.rs": "e8b14531b129acb8ffca2dd44565d9160f510ec38abd32fc49fd4e2386067e25",
+      "benches/lib_benches.rs": "899ecdd258350ab1c49218b8f0213bbbc2ae937093bd0afa46be7eb1a28afd72",
+      "build.rs": "8debea3f911edf24381d54632f52035c23832798f5efef989db85934bcbd943d",
+      "examples/README.md": "b7b0706de9198191cba0e18c46d42baa0bbf977af996a47b0ab7225e64bf3ef6",
+      "make/scripts/version.rs": "9195001f3a66969746ec06916ad316b290a7119686dfb3de342ebb3f8d4a5a4a",
+      "src/arithmetic_impls.rs": "87a87bc46214ba7f239dfafcffb6ca05453f2ff07ed36e94792548d508da7a9d",
+      "src/constants.rs": "5a31626a234e4bb1f06752d7db6ebb39a543c5e0df1e929dd0032689ef7aaa1f",
+      "src/decimal.rs": "5622dba23e214306490b04166d2308fe88d28e31f5310b86f707f4bf3ffcef5c",
+      "src/error.rs": "9f735919130c6f62f69b3288d60f9193e2d2b113f04459c3c67ec7429f5c33c0",
+      "src/fuzz.rs": "86c07d8d541b9ee92a51275993b686902712f94c30785ba93f38997f3569e700",
+      "src/lib.rs": "8617a43da1b5a724860b63a5d1a9a3d428750c07600de1c311ad778243a05b8f",
+      "src/maths.rs": "4b10cd96af7fbdf3a5ad08bf588659408a3c075b02b05e633029f5186ec3e5ce",
+      "src/mysql.rs": "9096c7e6c6aaa6f929850a6b95ee211869043d0c5c594cc5aa86891f749af2b6",
+      "src/ops.rs": "4d426a35f73b0b69cbceee6e01c6eff59b8cc09aab7c885570aea52d8f258f66",
+      "src/ops/add.rs": "1a7cc0f2c4fcfaedd647d5ed3fa0c91ea5a311a46cba85865895491d94655d05",
+      "src/ops/array.rs": "57ecd47b8e2a0bea21f91cdfc4c89b374d1440363ac21df1ef0485bf891e57ff",
+      "src/ops/cmp.rs": "95437401daf93d60425c388fc243e52ad5570cfe6c5d818b5aa144759a5f2ef1",
+      "src/ops/common.rs": "6d48ecfa4796a38cb9d4c48f50ffed5d1ee79ba8e168a175615b6fe97194b7c2",
+      "src/ops/div.rs": "6751a89335e34a33bab8f002f0ea07999ecbd7100896071112d6243a9c90f6d4",
+      "src/ops/legacy.rs": "08bc45454b1815a592cc2fd02df8c50bec36c831ab7af098018e29dfc81f0ec4",
+      "src/ops/mul.rs": "b0bb69461b4934cb53c49e105d21da8aa661e1215e8797b8fdc64564df431d92",
+      "src/ops/rem.rs": "125d64e9425effd01d4ff400f811f43ef76bf846b6823195059648fdf004b592",
+      "src/postgres.rs": "b1d9470ecb73bbc31efd1b4b3036689a2368dc40a6b1190c072d6f2fe2723c0b",
+      "src/postgres/common.rs": "c427899d1d16091883c4f554e1bd6041b27fa3fc4bdf64a2213cffd663ca3b23",
+      "src/postgres/diesel.rs": "8d6576c8d621e2f6759dabca2eb111406d3732aee62aa9c1885c7d2d7439e6de",
+      "src/postgres/driver.rs": "903ce81050be27c86dbd4a7864824c72f8bf410ebc20b9190ce7c43419f5a531",
+      "src/proptest.rs": "d4a21bb325fa8430a1f2f5d7466e18a59f9357cb2a8f910abbe4e5da299fbf64",
+      "src/rand.rs": "6fe3867dc8c7b3cd12242c4fe3cc37948a5df16527c77456721f9cc89bfcd44c",
+      "src/rocket.rs": "4d05f292281e4d463abeba603b07ea460065cb1b8ec1c6dafdb4e41f7b89e828",
+      "src/serde.rs": "58e42c60014e46f580f0839a95f51476bbd2f59b9379d655cd69d36920252a83",
+      "src/str.rs": "d91c628ddc47713f34994bfda8cf95b23d842b4fee7a657d7a43a8e2d1ed96b6",
+      "tests/decimal_tests.rs": "72f04bb0287a8b12007f902d8266ae1b2492415454b176bc234555556a528164",
+      "tests/macros.rs": "f4e1ade99bf8a7aaf2a2d4ee557df5b0b32266a349daf59b2e8b1ae7bc72599c",
+      "tests/version-numbers.rs": "73301b7bfe500eada5ede66f0dce89bd3e354af50a8e7a123b02931cd5eb8e16"
+    },
+    "src/node-runtime/vendor/num-traits-0.2.19": {
+      ".cargo_vcs_info.json": "e34bdc2d65c741cc679d2e5c72c8ed8d952d2e20c5712a3c950af4235363ad7b",
+      "Cargo.toml": "dd701a0da6cce7e6e047cc944b2330f3c5e48cd64329e10942ea7d9299d435be",
+      "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "LICENSE-MIT": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+      "README.md": "3fa9b7a124e7bc011758919f6d13fbdce58027852abc6c0851ddf6addfedabd5",
+      "build.rs": "d3969209fc1c9d201c66ed11820d0b328600d75b3971f8ceebeab04900bc0587",
+      "src/bounds.rs": "a79325f6a92269ad7df3d11b9ff700d2d13fb1160e28f0c091a644efc4badc2b",
+      "src/cast.rs": "d2c9337163c3d594a701bfce21aec56571625fa0117f970f14fd82dcc4504bf6",
+      "src/float.rs": "2caf20ca3227422dcd8981accc79898e889bbda97fce1fc7f881c98e7091d8c3",
+      "src/identities.rs": "c26d7f2fd6636721930d11d345e0c7103b0a4ac242dc4035dbc956a45eba422f",
+      "src/int.rs": "ca214bab6624cb7f19bcb439958aa34596e0b13d8fc9b0090a7b37e89946d124",
+      "src/lib.rs": "00973c9c52fd607d6e4b1da4ce4d5caa7d1bc39c8cd6f5d64878075766c8ad33",
+      "src/macros.rs": "ee96613a2c73a3bef10ec7ae4d359dbf5f0b41f83e8a87c3d62ccc18dd27e498",
+      "src/ops/bytes.rs": "24ade942062566d686c6de5674b5668ea3cd688c7c88bd8e5df7ea7f96d70c6e",
+      "src/ops/checked.rs": "01e6379bf1d8eeca9dcf8bb5397e419e898e4043b57b0e2470e225bc27e81e6a",
+      "src/ops/euclid.rs": "89c09c2df7fcc4bdba32533d4e7254dceb424085239544ea2a9ae8a606bf7383",
+      "src/ops/inv.rs": "dd80b9bd48d815f17855a25842287942317fa49d1fdcdd655b61bd20ef927cda",
+      "src/ops/mod.rs": "2b3c396af44cd240205ba8b560625fa00c07cf387139d2c49eeb7869545d976d",
+      "src/ops/mul_add.rs": "15bd64d9420c86300c5ea7f57aa736af2ef968e4e5eaaae03f62fd277f124569",
+      "src/ops/overflowing.rs": "01f4cd27f8b0e257687170cc537188029e08e5d13e0c552b01153be5d66d5716",
+      "src/ops/saturating.rs": "165993c829c10c4f60e32c8cf34434b669ef54284d7f73dc7ec58a22ba65e6fc",
+      "src/ops/wrapping.rs": "39d7bc7e074ba7590cd29b40206baed9cb30ae70dca2b7ceb460c6ca7eaad2a8",
+      "src/pow.rs": "92c12990d2396b2dabd4ba80e80ad706c0c8fd0f1b967ab3bdd9cb738b150702",
+      "src/real.rs": "b45bc1ca54549595c8d4f91a0e192769c1d924b40eda3446af4780f7a07ac8ed",
+      "src/sign.rs": "7ca11eebee94b553a33a9e53b7663ba5173db297dee523d1a2600fbbc80ef850",
+      "tests/cast.rs": "6fcc0d6653253182e979e42542fe971829cd24ab2c3a21a668e935c23d39f7c0"
+    }
+  },
+  "start": "0x5c423d0",
+  "target_body_hex": "4885d20f84e7feffff440fb60e418d41d03c0a731348ffca48ffc6450fb6c0440fb6c8e948010000410fb6f1e9ef150000",
+  "target_body_sha256": "49001859a62ab89ce80df180b8f4883c49231d6b11738caf4363185d3d5f992c",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "ar": "GNU ar (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n"
+  },
+  "version_result": "1.36.0 compatible; exact version unresolved; no other rust_decimal source version available in repository"
+}

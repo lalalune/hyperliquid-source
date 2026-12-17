@@ -1,0 +1,29 @@
+$ grep -A1 name.=.(alloy-eip2930|ruint|alloy-consensus|alloy-rlp) harness/Cargo.lock
+name = "alloy-consensus"
+version = "2.1.1"
+--
+name = "alloy-eip2930"
+version = "0.2.3"
+--
+name = "alloy-eips"
+version = "2.1.1"
+--
+name = "alloy-primitives"
+version = "1.6.1"
+--
+name = "alloy-rlp"
+version = "0.3.16"
+--
+name = "ruint"
+version = "1.20.0"
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ (cd harness; RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline)  # objects copied to $OBJ
+
+$ python3 match.py --generate $OBJ --packet .
+0x1428460 2212 2189 alloy-consensus 2.1.1 _ZN123_$LT$alloy_consensus..transaction..eip7702..TxEip7702$u20$as$u20$alloy_consensus..transaction..rlp..RlpE {"callee-equal": 4, "location-equal-below-crate": 2}
+0x142aee0 2334 2318 alloy-consensus 2.1.1 _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpE {"callee-equal": 2, "location-equal-below-crate": 2}
+0x142d420 2036 2020 alloy-consensus 2.1.1 _ZN123_$LT$alloy_consensus..transaction..eip1559..TxEip1559$u20$as$u20$alloy_consensus..transaction..rlp..RlpE {"callee-equal": 2, "location-equal-below-crate": 2}
+3 windows, 6582 bytes, 6527 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-equal": 8, "location-equal-below-crate": 6}

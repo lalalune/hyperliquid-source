@@ -26,6 +26,9 @@ from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
 REG = ROOT / 'research/byte-windows.json'
+# Copies whose own differing referent names them: a string that only one Rust function prints.
+NAMED = {0x41d5000: ('<core::array::TryFromSliceError as core::fmt::Display>::fmt; its own differing referent 0x457780 '
+                     'is the string "could not convert slice to array" (the twin prints "RefCell already mutably borrowed")')}
 PREFIX = {'strict': 'node115-xcopy-', 'differing': 'node115-dcopy-'}
 SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
           'differing': 'research/byte-windows/exact-copies-differing-callees.json'}
@@ -217,6 +220,9 @@ def label(r, group):
     diff = r['differing_fields']
     named = ', '.join(f'+{o:#x} {x:#x}->{y:#x}' for o, x, y in diff[:8])
     more = f' and {len(diff) - 8} more' if len(diff) > 8 else ''
+    if r['start'] in NAMED:
+        return (f"{NAMED[r['start']]}. Same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
+                f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}")
     return (f"same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
             f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. Concrete type not established")
 

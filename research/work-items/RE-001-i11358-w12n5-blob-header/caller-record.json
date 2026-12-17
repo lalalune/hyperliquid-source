@@ -1,0 +1,41 @@
+{
+  "id": "node115-vendor-5db2650",
+  "label": "librocksdb-sys 0.11.0+8.1.1 _ZN7rocksdb14BlobFileReader10ReadHeaderEPKNS_22RandomAccessFileReaderEjPNS_10StatisticsEPNS_15CompressionTypeE",
+  "component": "foundation",
+  "target": "node115",
+  "start": 98248272,
+  "end": 98249018,
+  "target_body_sha256": "06091493dcf6c231a8b3adc9a5913617bf7607c92cff089f4b5ad64d2c37312c",
+  "source": {
+    "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+    "encoding": "binary",
+    "offset": 483572,
+    "length": 746,
+    "body_sha256": "06091493dcf6c231a8b3adc9a5913617bf7607c92cff089f4b5ad64d2c37312c"
+  },
+  "source_kind": "GCC 13 RocksDB/Snappy source link",
+  "boundary_basis": "Complete source function and authenticated ELF FDE. Source section order, GOT, imports and merged data bind all operands.",
+  "evidence": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-comparison.json",
+  "relocations": null,
+  "dependency": "native-libraries",
+  "prior_candidate": {
+    "source": {
+      "path": "research/work-items/RE-002-node115-vendor-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 284334,
+      "body_sha256": "7ceeee5a4b0d4c4d81237f915cd8d21e00806ae00da1676eae75ecb4a407b236"
+    },
+    "evidence": "research/work-items/RE-002-node115-vendor-census/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-vendor-census/census.json",
+      "pointer": [
+        "records",
+        490,
+        "relocations"
+      ]
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete node115 FDE; complete function section of an Ubuntu GCC 13.3 native build; only masked hit",
+    "label": "librocksdb-sys 0.11.0+8.1.1: _ZN7rocksdb14BlobFileReader10ReadHeaderEPKNS_22RandomAccessFileReaderEjPNS_10StatisticsEPNS_15CompressionTypeE"
+  }
+}

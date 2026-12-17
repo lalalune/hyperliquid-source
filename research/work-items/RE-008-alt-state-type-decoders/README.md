@@ -32,13 +32,14 @@ with its complete #115 unwind range.
 | `GossipConfigInner` | transport | 1 of 3 | 1,176 | 1,071 |
 | `SignedIndexedUpload` | node-runtime | 3 of 4 | 15,225 | 14,305 |
 | `CStaking` | staking | 5 of 8 | 39,890 | 36,748 |
+| `ValidatorL1VoteTracker` | staking | 8 of 8 | 38,970 | 36,347 |
 | `BolePool` | exchange | 3 of 8 | 9,588 | 9,068 |
 | `Staking` | staking | 3 of 8 | 5,808 | 5,285 |
 | `L1ToEvmErc20Transfer` | evm | 4 of 8 | 36,682 | 35,023 |
-| **Total** | | **54** | **227,774** | **213,481** |
+| **Total** | | **62** | **266,744** | **249,828** |
 
-Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `CSignerAction`, `EvmState`, `ValidatorL1VoteTracker`, `AgentTracker`, `HyperEvm`.
-The windows use 39 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
+Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `CSignerAction`, `EvmState`, `AgentTracker`, `HyperEvm`.
+The windows use 43 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
 
 `census.json` has the symbol, build, relocations and operand check counts of every window; `offline.log` has the raw
 output of the commands below.
@@ -68,6 +69,10 @@ It does not prove that the node builds from these definitions, nor anything abou
   `full`) and through `serde_json::from_str` (`json`). The feature `io-drop-value` adds two never-inlined generic users
   of the drop of `std::io::Error`, implemented for a `serde_json` reader type. With them rustc passes the error by
   value and inlines the drop of `ErrorCode` the way the second band of #115 JSON readers (0x40..., 0x158...) does.
+- `harness/state` features `vote-tracker` and `vote-rows`: the per-validator L1 vote tracker. `vote-rows` adds a
+  never-inlined generic user that turns the tree form of the tracker's `L1Map` back into rows (`into_iter().collect()`).
+  With this second user of the tree iterator's drop, rustc inlines `BTreeMap::drop` into the sequence and JSON
+  readers as #115 does; without it those two forms keep a call and differ.
 - `harness/misc`: bug alert records, the file snapshot request, the JSON-RPC response of the node's EVM RPC client and
   the jsonrpsee `InvalidRequest`, one feature per group. `misc-alerts-4` is the `alerts` build with 4 codegen units.
 - `harness/state/serde_bytes`: the `src/`, `Cargo.toml` and license files of serde_bytes 0.11.19 as published on
@@ -88,14 +93,18 @@ $P/build.sh evm work/b/evm
 $P/build.sh state work/b/rmp-full --features full
 $P/build.sh state work/b/json --features json
 $P/build.sh state work/b/json-value --features json,io-drop-value
+$P/build.sh state work/b/vt --features full,vote-tracker
+$P/build.sh state work/b/vt-rows --features vote-rows
+$P/build.sh state work/b/vt-rows-json --features json,vote-rows
+$P/build.sh state work/b/vt-rows-json-value --features json,io-drop-value,vote-rows
 $P/build.sh misc work/b/misc-snapshot --features snapshot
 $P/build.sh misc work/b/misc-rpc --features rpc
 $P/build.sh misc work/b/misc-alerts --features alerts
 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 $P/build.sh misc work/b/misc-alerts-4 --features alerts
 $P/build.sh misc work/b/misc-alerts-json --features alerts-json,io-drop-value
 d=x86_64-unknown-linux-gnu/release/deps
-python3 $P/census.py --verify $(for b in artifacts evm rmp-full json json-value misc-snapshot misc-rpc misc-alerts \
-  misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
+python3 $P/census.py --verify $(for b in artifacts evm rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
+  misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 $P/census.py --verify        # saved bodies only
 python3 -m unittest tests.test_alt_state_type_decoders_115
 ```
@@ -123,7 +132,6 @@ extents agree and only the listed instructions differ.
 | `AgentTracker` 0x315a860, 0x4a92560 | 13,730 | 13,730 | equal length; one `xor r14d, r14d` is scheduled three instructions earlier |
 | `AgentTracker` 0x2f94e10 | 3,055 | 3,055 | equal length; `rbx` and `rbp` swap for one field after the address read |
 | `AgentTracker` other copies | 3,026; 14,105; 11,662; 11,895 | 3,055; 13,730; 11,642 to 11,690 | not resolved |
-| `ValidatorL1VoteTracker` (8 functions) | 1,015; 8,184; 5,695; 5,678 | not built | needs `ValidatorL1VoteAction` with `Ord` for its `L1Map` key |
 | `CSignerAction` 0x2186290, 0x3ac0180, 0x218bdf0, 0x3aefe30, 0x5793fc0 | 2,742 and 3,561 | 4,365 | `VariantDeserializer::struct_variant` of one variant; the target calls the `CSigner` reader and the field visitor out of line |
 | `EvmState` 0x1a1d3e0, 0x4aeb2f0 | 5,321 | 5,316 | one extra landing-pad jump for `missing_field("block_hashes")`; 0x3197450 is a 5,433-byte variant |
 | `EvmArchiveBlock` 0x183e710 | 1,983 | 1,988 | the drop of `Vec<SystemTxWire>` is a call in the target |

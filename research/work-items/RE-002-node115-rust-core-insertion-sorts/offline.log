@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-insertion-sorts/build.sh OUT
+    Finished `release` profile [optimized] target(s)
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-002-node115-rust-core-insertion-sorts/tools/packet.py research/work-items/RE-002-node115-rust-core-insertion-sorts --rebuild --objects OUT/objects
+rebuild: all 8 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-insertion-sorts/tools/packet.py research/work-items/RE-002-node115-rust-core-insertion-sorts --check
+    1 functions    668 bytes  (Key48, [u64; 8])
+    2 functions   1416 bytes  (Key64, [u64; 5])
+    2 functions   1098 bytes  (Key64, [u64; 9])
+    2 functions    592 bytes  (Reverse<Flag>, String)
+    1 functions    510 bytes  Rev<14, 5> by (hi, lo)
+    1 functions    257 bytes  Row<26, u64, 1> by k
+    1 functions    222 bytes  Row<5, u64, 1> by k
+    1 functions    466 bytes  Row<9, u64, 11> by k
+check: 11 functions, 5229 bytes, 5145 raw-equal, 0 differences outside 21 relocation fields
+operands: {'equal': 21} ; controls: 313 one-bit changes and 11 one-byte shifts rejected

@@ -67,3 +67,13 @@ fn defaults_read_from_the_target_and_token_pairs() {
     let change = r#""changeProfile":{"node_ip":null,"name":null,"description":null,"disable_delegations":null,"commission_bps":null,"signer":null}"#;
     assert!(action("CValidatorAction", change));
 }
+
+#[test]
+fn oracle_config_spot_map_defaults() {
+    use deps_requests::json;
+    let vote = |body: &str| json(&format!(r#"{{"type":"VoteGlobalAction",{body}}}"#));
+    assert!(vote(r#""TT":{"d":{},"o":{}}"#));
+    assert!(vote(r#""TT":[{},{}]"#));
+    assert!(vote(r#""TT":{"d":{"n":1},"o":{},"s":{}}"#));
+    assert!(!vote(r#""TT":{"d":{}}"#));
+}

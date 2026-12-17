@@ -1,0 +1,91 @@
+RE-007 #3916; reference 28db14324bba70fec04fd2692ad2adbec7958044
+Linux x86-64, Rust 1.95.0 / LLVM 22.1.2, Python 3.12.3, Capstone 5.0.7, pyelftools 0.33, binutils 2.42.
+
+COMMAND (repository root):
+python3 research/work-items/RE-007-i3916-risk-rebuild-shortfall-operands/replay.py
+PASS five Rust boundary tests, including 5040 matrix cases
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    62831984,
+    62832882
+  ],
+  "source_sha256": "19a92cd3b85e9b801dacdcd224c6e00f258981038c38f7dbd78f87cbb7fdd8ed",
+  "placed_sha256": "a654823ceb449d885560bb7e43b81eb8e7a31aef2adbde144acfb40bda16a24e",
+  "raw_equal_before": 830,
+  "raw_equal_after": 898,
+  "instructions": 225,
+  "branches": 34,
+  "rejected_controls": 951
+}
+PASS two clean builds; 17 disjoint bindings; no masks; no target execution
+
+ISOLATED REPLAYS (same no-argument command, no previous packets/tools):
+/home/user/jobs/4/work/w24-path-a
+/home/user/jobs/4/work/w24-path-b/deeper
+Only new packet, inputs.json-listed source files, and a hardlink to the authenticated read-only target were copied. Both paths performed two fresh compiler builds and five Rust tests. Outputs byte-identical:
+PASS five Rust boundary tests, including 5040 matrix cases
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    62831984,
+    62832882
+  ],
+  "source_sha256": "19a92cd3b85e9b801dacdcd224c6e00f258981038c38f7dbd78f87cbb7fdd8ed",
+  "placed_sha256": "a654823ceb449d885560bb7e43b81eb8e7a31aef2adbde144acfb40bda16a24e",
+  "raw_equal_before": 830,
+  "raw_equal_after": 898,
+  "instructions": 225,
+  "branches": 34,
+  "rejected_controls": 951
+}
+PASS two clean builds; 17 disjoint bindings; no masks; no target execution
+
+BOUNDARY TEST COMMAND:
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/w24-shortfall-tests" cargo +1.95.0 test --offline --manifest-path research/work-items/RE-007-i3916-risk-rebuild-shortfall-operands/Cargo.toml
+     Locking 3 packages to latest compatible versions
+   Compiling book v0.1.0 (<repo>/src/node115-risk-initial-shortfall/book)
+   Compiling rows v0.1.0 (<repo>/src/node115-risk-initial-shortfall/rows)
+   Compiling margin v0.1.0 (<repo>/src/node115-risk-initial-shortfall/margin)
+   Compiling shortfall_operand_boundaries v0.0.0 (<repo>/research/work-items/RE-007-i3916-risk-rebuild-shortfall-operands)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running boundaries.rs (work/w24-shortfall-tests/debug/deps/boundaries-d498d63ff15e69f4)
+
+running 5 tests
+test empty_account_extremes_and_wrapped_deque ... ok
+test invalid_price_product_requirement_and_oracle_index_reject ... ok
+test isolated_threshold_and_saturation_event_order ... ok
+test signed_minimum_unsigned_abs_and_wide_division ... ok
+test signed_division_and_mode_boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+make reproduce > work/w24-reproduce.log 2>&1
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Initial replay rejected an incorrect expected Location for isolated_add (observed impl_ntl.rs:70:1) and incorrect shortened oracle path (observed clearinghouse/oracle/oracle.rs). Expectations corrected to direct observations; controls retained.
+Full suite and catalogue refresh remain coordinator-owned. No captured target execution, networking, full identity claim or gate change.
+
+make doctor verify > work/w24-final-doctor-verify.log 2>&1
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10685 evidence-packet manifests and 77791 entries (1 grandfathered rows reference no committed file).
+make doctor verify: exit 0
+Doctor reports optional Ghidra and rustc 1.94.1 unavailable; this packet uses available Rust 1.95.0 and static ELF tools.
+
+(cd research/work-items/RE-007-i3916-risk-rebuild-shortfall-operands && sha256sum -c MANIFEST.sha256): all entries OK
+git diff --cached --check: PASS

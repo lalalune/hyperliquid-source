@@ -1,0 +1,15 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ census.py --write OBJDIR
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'crate': 'alt_state_decode', 'windows_total': 178, 'bytes_total': 138690, 'raw_equal_bytes': 128633, 'unique_bodies': 91, 'several_types_fit': 40, 'callee_bodies_compared': 1036, 'callee_bodies_equal': 800, 'not_selected': {'already registered': 978}}
+$ census.py --verify --rebuild OBJDIR
+verified 178 windows 138690 bytes 128633 raw-equal against fresh objects
+$ census.py --verify
+verified 178 windows 138690 bytes 128633 raw-equal from the saved bodies
