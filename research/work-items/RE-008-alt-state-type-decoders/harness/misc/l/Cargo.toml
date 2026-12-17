@@ -1,0 +1,22 @@
+[package]
+name = "misc_state_decode"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+io-drop-value = []
+io-drop-ref = []
+# each selects one group of types; nothing else is compiled, because callers decide what is inlined
+alerts = []
+alerts-json = []
+snapshot = []
+rpc = []
+invalid = []
+
+[dependencies]
+misc_base = { path = "../base" }
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth", "preserve_order"] }
+indexmap = { version = "=2.7.1", features = ["serde"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
