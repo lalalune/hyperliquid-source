@@ -67,21 +67,29 @@ pub fn code(
     requested: &str,
 ) -> Result<Entry, SnapshotError> {
     search(header, memory, 48, |slot| {
-        let len = word(slot, 16)?;
-        if len > word(slot, 0)? {
-            return Err(InvalidLayout);
-        }
-        let key = if len == 0 {
-            &[][..]
-        } else {
-            memory
-                .get(&word(slot, 8)?)
-                .ok_or(MissingAllocation)?
-                .get(..len as usize)
-                .ok_or(Truncated)?
-        };
-        Ok(key.cmp(requested.as_bytes()))
+        compare_code(slot, memory, requested)
     })
+}
+
+fn compare_code(
+    slot: &[u8],
+    memory: &Allocations<'_>,
+    requested: &str,
+) -> Result<Ordering, SnapshotError> {
+    let len = word(slot, 16)?;
+    if len > word(slot, 0)? {
+        return Err(InvalidLayout);
+    }
+    let key = if len == 0 {
+        &[][..]
+    } else {
+        memory
+            .get(&word(slot, 8)?)
+            .ok_or(MissingAllocation)?
+            .get(..len as usize)
+            .ok_or(Truncated)?
+    };
+    Ok(key.cmp(requested.as_bytes()))
 }
 
 /// Representation after entry lookup, before inserting a vacant key.
@@ -194,9 +202,29 @@ pub fn lookup_referrer(
     )
 }
 
+/// Registration entry helper at 0x3cc9c90, state +0x118.
+pub fn lookup_code(
+    header: &[u8],
+    memory: &Allocations<'_>,
+    requested: &str,
+) -> Result<Lookup, SnapshotError> {
+    lookup(
+        header,
+        memory,
+        TreeLayout {
+            keys: 8,
+            stride: 24,
+            len: 0x1ee,
+            edges: 0x1f0,
+        },
+        || code(header, memory, requested),
+        |slot| compare_code(slot, memory, requested),
+    )
+}
+
 /// Predict the normal RegisterReferrer reply without writing either index.
 /// Supply a user reward value from the same snapshot (None for no user).
-/// The code index must be a deque when visited. Representation changes on a miss
+/// Both indexes may be deques or trees. Representation changes
 /// preserve membership and are not materialized here.
 pub fn registration_reply(
     state: &[u8],
@@ -218,9 +246,10 @@ pub fn registration_reply(
             return Ok(Status::AlreadyRegistered);
         }
         Ok(
-            match code(state.get(0x118..).ok_or(Truncated)?, memory, requested)? {
-                Entry::Occupied(_) => Status::CodeTaken,
-                Entry::Vacant(_) => Status::Accepted,
+            if lookup_code(state.get(0x118..).ok_or(Truncated)?, memory, requested)?.occupied {
+                Status::CodeTaken
+            } else {
+                Status::Accepted
             },
         )
     })
