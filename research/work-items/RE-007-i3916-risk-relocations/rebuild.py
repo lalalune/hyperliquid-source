@@ -44,7 +44,10 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
     if _tools not in _sys.path:
         _sys.path.insert(0, _tools)
     import byte_progress as _bp
-    return _bp.load_registry(_root, reg_path)
+    _sys.path.append(str(_root / 'research/work-items/RE-001-node115-function-owners'))
+    from moved import restore as _restore  # windows moved to other components since this packet was built
+    _registry = _bp.load_registry(_root, reg_path)
+    return {**_registry, "windows": _restore(_registry["windows"])}
 
 
 PACKET_DIR = Path(__file__).resolve().parent

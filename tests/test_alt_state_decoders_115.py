@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -68,7 +69,10 @@ class Packet:
     def test_registered_rows_equal_the_packet(self):
         import byte_progress
         prefix = json.loads((self.packet / 'plan.json').read_text())['prefix']
-        rows = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
+        # Compare under the owners the packet was built with (RE-001-node115-function-owners/moved-windows.tsv).
+        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        rows = {w['start']: w for w in restore(byte_progress.load_registry(ROOT)['windows']) if w['id'].startswith(prefix)}
         for w in self.doc['windows']:
             row = rows.get(w['start'])
             if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):

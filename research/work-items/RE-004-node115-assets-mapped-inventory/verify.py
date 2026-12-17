@@ -167,6 +167,10 @@ def _classify_label(lbl: str) -> str:
 def _collect_sources(fde_map: dict[int, int]):
     ac = json.loads(ASSETS_CLOSURE.read_text())
     reg = byte_progress.load_registry(ROOT)
+    # Owners as they were when this inventory was built (0x3c43150 has since moved from risk to assets).
+    sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+    from moved import restore
+    reg = {**reg, "windows": restore(reg["windows"])}
     va_to_comp: dict[int, str] = {}
     reg_assets: dict[int, dict] = {}
     for w in reg["windows"]:

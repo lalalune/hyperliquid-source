@@ -83,7 +83,10 @@ class StorageRelocationsWave4Test(unittest.TestCase):
         self.assertEqual(doc["summary"]["full_raw_equal_windows"], 34)
         self.assertEqual(doc["summary"]["full_raw_equal_bytes"], 3550)
 
+        sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+        from moved import restore  # some windows moved from storage to evm since
         bw = byte_progress.load_registry(ROOT)
+        bw["windows"] = restore(bw["windows"])
         comps = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
         rec_by_id = {rec["id"]: (idx, rec) for idx, rec in enumerate(doc["records"])}
 
