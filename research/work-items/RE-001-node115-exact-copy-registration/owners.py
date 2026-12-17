@@ -1,7 +1,7 @@
 """Which component a copy belongs to, from the copy's own evidence.
 
 A copy inherits the owner of its source window only when nothing about the copy itself names one. Evidence, in
-this order: a proved row of RE-001-node115-function-owners that rests on the function's own type string or panic
+this order: a reviewed caller chain with key literals (REVIEWED); a proved row of RE-001-node115-function-owners that rests on the function's own type string or panic
 Locations; the other methods of a vtable that holds the copy; the functions that reference the copy.
 """
 from bisect import bisect_right
@@ -18,6 +18,20 @@ OWN = ('own-type', 'own-location', 'crate-location')
 SYSROOT = {'sysroot:core': 'rust-core', 'sysroot:alloc': 'rust-alloc', 'sysroot:std': 'rust-std'}
 # Containers, codecs and small shared types. Their callers say who uses the code, not whose it is.
 SHARED = ('foundation', 'serialization', 'l1-shared', 'constants')
+
+
+# start: (component, key literals the copy loads, its caller chain up to a registered serializer)
+REVIEWED = {
+    0x24019c0: ('orderbook', 'sn', (0x23ffcc0, 0x253c230, 0x25a08a0, 0x23f93d0)),
+    0x2401c00: ('orderbook', 'sn', (0x24000f0, 0x257b380, 0x25a8ab0, 0x23f91c0)),
+    0x4496bf0: ('orderbook', 'sn', (0x4495c70, 0x4612fc0, 0x465fc00, 0x38ce3e0)),
+    0x4496e30: ('orderbook', 'sn', (0x4496060, 0x4611990, 0x465d9c0, 0x38ce1d0)),
+    0x5191ae0: ('orderbook', 'sn', (0x5190f00, 0x5064030, 0x507e130, 0x5915720, 0x5090450, 0x5914780)),
+    0x5191d20: ('orderbook', 'sn', (0x51905a0, 0x5013e50, 0x5070a40, 0x5915930, 0x507e2a0, 0x5914090)),
+    0x276f530: ('staking', 'et', (0x2577080, 0x25a3bf0, 0x276fba0)),
+    0x4225c80: ('staking', 'et', (0x4625830, 0x46501e0, 0x4226880)),
+    0x593e680: ('staking', 'et', (0x4ffef60, 0x50902f0, 0x593e940)),
+}
 
 
 class Owners:
@@ -96,6 +110,9 @@ class Owners:
     def place(self, r):
         """(component, dependency or None, rule, evidence) for record r."""
         s, inherited = r['start'], r['component']
+        if s in REVIEWED:
+            component, keys, chain = REVIEWED[s]
+            return component, None, 'reviewed', {'keys': keys, 'chain': list(chain)}
         if 'dependency' in r:
             return inherited, r['dependency'], 'dependency', 'shared upstream code; the component is the research allocation'
         t = self.table[s]

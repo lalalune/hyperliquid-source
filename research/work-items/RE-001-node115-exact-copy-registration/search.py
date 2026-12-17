@@ -21,7 +21,7 @@ import struct
 import sys
 
 from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
-from owners import Owners  # noqa: E402
+from owners import REVIEWED, Owners  # noqa: E402
 from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
@@ -330,6 +330,13 @@ def check(group):
         if r['owner_rule'] == 'vtable':
             assert all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
                        for v, _, _ in r['owner_evidence']), at
+        if r['owner_rule'] == 'reviewed':
+            component, keys, chain = REVIEWED[s]
+            assert (r['component'], r['owner_evidence']) == (component, {'keys': keys, 'chain': list(chain)}), at
+            loads = {im.read(x, 1) for _, _, x, _ in im.refs(s)[1]}
+            assert all(k.encode() in loads for k in keys), at
+            for callee, caller in zip((s, *chain), chain):
+                assert any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1]), at
         if r['owner_rule'] == 'callers':
             for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
                 assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at
