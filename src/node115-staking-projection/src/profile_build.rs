@@ -1,4 +1,5 @@
-//! Single-leaf validator profile output of a selected #115 epoch.
+//! Validator profile output of a selected #115 epoch.
+mod growth;
 use super::{
     profile_insert::{insert, Outcome},
     project_members,
@@ -21,13 +22,30 @@ pub fn build<'a>(
     leaf: &mut [u8; 0x220],
     address: u64,
 ) -> Result<[u8; 24], Stop> {
+    build_in(epoch, resolve, leaf, address)
+}
+
+/// Construct the profile set using contiguous scratch space starting at address.
+/// The first leaf takes 544 bytes. Its split needs another leaf and a 640-byte
+/// root. NeedsSplit leaves the accepted prefix intact if growth cannot proceed.
+pub fn build_in<'a>(
+    epoch: &[u8; 48],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    arena: &mut [u8],
+    address: u64,
+) -> Result<[u8; 24], Stop> {
     let mut header = [0; 24];
     let mut reason = Stop::InvalidView;
     project_members(epoch, resolve, |row| {
-        reason = match insert(&mut header, leaf, address, Some(address), row)? {
+        reason = match insert(&mut header, arena, address, Some(address), row)? {
             Outcome::Inserted => return Some(()),
             Outcome::Duplicate => Stop::DuplicateAssertion,
-            Outcome::NeedsSplit => Stop::NeedsSplit,
+            Outcome::NeedsSplit => {
+                if growth::split(&mut header, arena, address, row)? {
+                    return Some(());
+                }
+                Stop::NeedsSplit
+            }
         };
         None
     })
