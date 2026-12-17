@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-add",
+ "windows": [
+  {
+   "id": "node115-risk-question-add-outcome-3c093d0",
+   "function": "add_outcome",
+   "start": "0x3c093d0",
+   "role": "Result<Question, u8 code>: question looked up with get_mut in the 0x78-bucket map at +0xd8 (else code 0x18), outcome id inserted into its BTreeSet<u64> at +0x38 (inline search, VacantEntry::insert 0x370ec10), outcome -> question inserted into the u64 map at +0x48 (insert_full 0x3ecf4e0), Ok(question.clone()) through 0x3d37ae0",
+   "attribution": "Same book maps (+0x48, +0xd8), 0x68-byte question value with the outcome set at +0x38 as the registered risk windows 0x3c08e50/0x3c0a5b0, error code 0x18 for the question map as in 0x3c06b50. Placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}
