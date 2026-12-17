@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 405,411 | 723 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 769,843 | 2,118 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,636,502 | 3,871 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 629,990 | 610 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 639,434 | 626 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 937,491 | 704 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,206,989 | 1,092 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 468,241 | 846 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**378 active Rust implementation areas · 376 top-level Cargo manifests · 10573 #115 research work items.**
+**378 active Rust implementation areas · 376 top-level Cargo manifests · 10575 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,623,864/83,719,936 | 77.19053% |
-| Target .text bytes raw-equal | 61,982,285/83,719,936 | 74.03528% |
-| Target .text bytes relocation-qualified | 64,490,123/83,719,936 | 77.03078% |
+| Target .text bytes compared | 64,633,308/83,719,936 | 77.20181% |
+| Target .text bytes raw-equal | 61,991,299/83,719,936 | 74.04604% |
+| Target .text bytes relocation-qualified | 64,499,567/83,719,936 | 77.04206% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,625,760/105,896,032 | 61.02756% |
-| Whole-ELF bytes raw-equal | 61,984,181/105,896,032 | 58.53305% |
-| First-party .text bytes compared | 17,578,489/83,719,936 | 20.99678% |
-| Indexed unwind starts with a comparison window at the same address | 122,780/135,313 | 90.73777% |
+| Whole-ELF bytes compared | 64,635,204/105,896,032 | 61.03647% |
+| Whole-ELF bytes raw-equal | 61,993,195/105,896,032 | 58.54157% |
+| First-party .text bytes compared | 17,587,933/83,719,936 | 21.00806% |
+| Indexed unwind starts with a comparison window at the same address | 122,796/135,313 | 90.74960% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 377/378 | 99.74% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,444/10,573 | 98.78% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,446/10,575 | 98.78% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -118,11 +118,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,623,864/83,719,936 bytes (77.19053%). Raw-equal positions: 61,982,285/83,719,936 (74.03528%). Whole ELF reproduced: no.
+Compared .text: 64,633,308/83,719,936 bytes (77.20181%). Raw-equal positions: 61,991,299/83,719,936 (74.04604%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,796 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96204,6 +96204,22 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [SendToEvmWithData admission key selector, recording copy (arm 75 at 0x4e0fd10)](../research/work-items/RE-010-node115-evm-keys-recording-58c1ac0/records.json) | `0x58c1ac0..0x58c1c76` | first-party rebuild | 419/438 (95.66%) |
 | [Nested action key selector 0x4e0fd10](../research/work-items/RE-010-node115-recording-key-pair/census.json) | `0x4e0fd10..0x4e10079` | first-party rebuild | 782/873 (89.58%) |
 | [Nested action key selector 0x4e10080](../research/work-items/RE-010-node115-recording-key-pair/census.json) | `0x4e10080..0x4e103e9` | first-party rebuild | 781/873 (89.46%) |
+| [Action timed wrapper [24:validator_l1_update_reference_oracle]](../research/work-items/RE-010-node115-reference-admission-pair/census.json) | `0x55412f0..0x5541b0c` | first-party rebuild | 2,028/2,076 (97.69%) |
+| [Action recording wrapper [24:validator_l1_update_reference_oracle]](../research/work-items/RE-010-node115-reference-admission-pair/census.json) | `0x552f980..0x553019c` | first-party rebuild | 2,026/2,076 (97.59%) |
+| [Action timed group selection check](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x4d90ba0..0x4d90d37` | first-party rebuild | 370/407 (90.91%) |
+| [Action timed group selection asset](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d6980..0x50d6aa7` | first-party rebuild | 274/295 (92.88%) |
+| [Action timed group selection order](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d73a0..0x50d750b` | first-party rebuild | 342/363 (94.21%) |
+| [Action timed group selection batch](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d6d60..0x50d6edb` | first-party rebuild | 358/379 (94.46%) |
+| [Action timed group selection cancel](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d7860..0x50d79cb` | first-party rebuild | 342/363 (94.21%) |
+| [Action timed group selection cancel_by_cloid](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d76e0..0x50d785b` | first-party rebuild | 358/379 (94.46%) |
+| [Action timed group selection net](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d71d0..0x50d739c` | first-party rebuild | 436/460 (94.78%) |
+| [Action recording group selection check](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x4d90d40..0x4d90ed7` | first-party rebuild | 370/407 (90.91%) |
+| [Action recording group selection asset](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d6ab0..0x50d6bd7` | first-party rebuild | 274/295 (92.88%) |
+| [Action recording group selection order](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d79d0..0x50d7b3b` | first-party rebuild | 342/363 (94.21%) |
+| [Action recording group selection batch](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d6be0..0x50d6d5b` | first-party rebuild | 358/379 (94.46%) |
+| [Action recording group selection cancel](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d6ee0..0x50d704b` | first-party rebuild | 342/363 (94.21%) |
+| [Action recording group selection cancel_by_cloid](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d7050..0x50d71cb` | first-party rebuild | 358/379 (94.46%) |
+| [Action recording group selection net](../research/work-items/RE-010-node115-nested-group-selection/census.json) | `0x50d7510..0x50d76dc` | first-party rebuild | 436/460 (94.78%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
 | [serde/rmp-serde/serde_json generic instance, caller not established (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x1596330..0x159646b` | published-crate rebuild | 283/315 (89.84%) |

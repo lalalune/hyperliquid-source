@@ -1,0 +1,126 @@
+--- a/main.rs
++++ b/main.rs
+@@ -6,8 +6,6 @@
+     resolve::{asset_46aac00, Asset},
+ };
+ use std::collections::BTreeSet;
+-#[global_allocator]
+-static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+ #[repr(C)]
+ pub struct Context {
+@@ -54,22 +52,14 @@
+ }
+ #[inline(never)]
+ pub fn cancel(rows: &Vec<[u64; 2]>, ctx: &Context) -> Result<Option<BTreeSet<u64>>, L1Err> {
+-    if rows.len().min(10_001) == 10_001 {
+-        return Err(L1Err::TooMany(std::ptr::from_ref(rows).cast()));
+-    };
+-    let ids = rows.iter().map(|r| r[1] as u32);
+-    collect_groups(|| ids, ctx)
++    collect_groups(|| rows.iter().map(|r| r[1] as u32), ctx)
+ }
+ #[inline(never)]
+ pub fn cancel_by_cloid(
+     rows: &Vec<[u32; 5]>,
+     ctx: &Context,
+ ) -> Result<Option<BTreeSet<u64>>, L1Err> {
+-    if rows.len().min(10_001) == 10_001 {
+-        return Err(L1Err::TooMany(std::ptr::from_ref(rows).cast()));
+-    };
+-    let ids = rows.iter().map(|r| r[4]);
+-    collect_groups(|| ids, ctx)
++    collect_groups(|| rows.iter().map(|r| r[4]), ctx)
+ }
+
+ use std::hint::black_box;
+@@ -415,7 +405,13 @@
+             Action::Order(v) => order(v, ctx),
+             Action::Liquidate(v) => liquidate(v, ctx),
+             Action::Modify(m) => asset(m.asset, ctx),
+-            Action::CancelByCloid(v) => cancel_by_cloid(v, ctx),
++            Action::CancelByCloid(v) => {
++                if v.len() <= 10_000 {
++                    cancel_by_cloid(v, ctx)
++                } else {
++                    Err(L1Err::TooMany(std::ptr::from_ref(v).cast()))
++                }
++            }
+             Action::BatchModify(rows) => {
+                 if rows.len() <= 10_000 {
+                     batch(rows, ctx)
+@@ -427,7 +423,7 @@
+             Action::NetChildVaultPositions(n) => net_guard(n, ctx),
+             Action::VaultDistribute(v) => vault_distribute(v, ctx),
+             Action::CreateVault(v) => create_vault(v, ctx),
+-            Action::Cancel(v) => cancel(v, ctx),
++            Action::Cancel(v) => cancel_guard(v, ctx),
+             Action::VaultModify(v) => vault_modify(v, ctx),
+             Action::TopUpStrictIsolatedMargin(p) => asset(p[3] as u32, ctx),
+             Action::VaultTransfer(v) => vault_transfer(v, ctx),
+@@ -436,6 +432,15 @@
+         }
+     }
+
++    #[inline(always)]
++    fn cancel_guard(v: &Vec<[u64; 2]>, ctx: &Context) -> Out {
++        if v.len().min(10001) == 10001 {
++            Err(L1Err::TooMany(std::ptr::from_ref(v).cast()))
++        } else {
++            Ok(())
++        }?;
++        cancel(v, ctx)
++    }
+     #[inline(always)]
+     fn net_guard(n: &Net, ctx: &Context) -> Out {
+         if n.rows.len().min(10001) == 10001 {
+@@ -450,7 +455,17 @@
+ type Out = Result<Option<BTreeSet<u64>>, L1Err>;
+ #[inline(never)]
+ fn net(rows: &BTreeSet<u32>, ctx: &Context) -> Out {
+-    collect_groups(|| rows.iter().copied(), ctx)
++    #[inline(never)]
++    fn advance<'a>(it: &mut std::collections::btree_set::Iter<'a, u32>) -> Option<&'a u32> {
++        it.next()
++    }
++    collect_groups(
++        || {
++            let mut iter = rows.iter();
++            std::iter::from_fn(move || advance(&mut iter).copied())
++        },
++        ctx,
++    )
+ }
+ #[allow(dead_code)]
+ #[path = "../../../src/node115-alt-trading-first-party/src/l1_map.rs"]
+@@ -643,6 +658,30 @@
+     }
+
+     #[test]
++    fn cancellation_limits_and_asset_fields() {
++        let ctx = context();
++        for count in [0, 1, 10000, 10001] {
++            let by_id = Action::Cancel(vec![[3, 110000]; count]);
++            let by_cloid = Action::CancelByCloid(vec![[3, 3, 3, 3, 110000]; count]);
++            for action in [&by_id, &by_cloid] {
++                let result = check(action, &ctx);
++                match count {
++                    0 => assert_eq!(result.unwrap(), Some(BTreeSet::new())),
++                    1 | 10000 => assert_eq!(result.unwrap(), Some(BTreeSet::from([1]))),
++                    _ => {
++                        let header = match action {
++                            Action::Cancel(v) => std::ptr::from_ref(v).cast(),
++                            Action::CancelByCloid(v) => std::ptr::from_ref(v).cast(),
++                            _ => unreachable!(),
++                        };
++                        assert!(matches!(result, Err(L1Err::TooMany(p)) if p == header));
++                    }
++                }
++            }
++        }
++    }
++
++    #[test]
+     fn selection_and_deduplication() {
+         let ctx = context();
+         for a in [
