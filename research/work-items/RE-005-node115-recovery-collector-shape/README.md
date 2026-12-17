@@ -63,10 +63,13 @@ The binary names `z_vendor/rayon/src/iter/collect/consumer.rs`, so the
 vendored copy is used there. Result (rayon.log): 113 of 113 instructions,
 identical register and spill-slot assignment, and a single swapped pair:
 the target stores the nonce (`mov [rsp+0xa0],rax`) before the expiry
-(`movaps [rsp+0x90],xmm0`), the build stores expiry first. The build is 548
-bytes against 547 because its `Error` drop calls the undefined extern
-`release` through the GOT, where the target calls the local drop 0x36dae30
-directly; the GOT-versus-direct mask covers that call only.
+(`movaps [rsp+0x90],xmm0`), the build stores expiry first. The build is 547
+bytes, the same as the target. An earlier revision was 548 bytes because the
+`Error` drop called the undefined extern `release` through the GOT (`ff 15`,
+6 bytes) where the target calls the local drop 0x36dae30 directly (`e8`, 5
+bytes, call at window offset 0x204). The `Drop` impl now calls a local
+`#[inline(never)] drop_error`, which gives the direct form; the instruction
+lengths then agree at all 113 positions (capstone length comparison).
 
 With the handwritten model above, LLVM inlined the consumer differently and
 kept the closure pointer in a register. With real rayon, `MapFolder::consume_iter`
@@ -81,6 +84,24 @@ exploration: orders with `nonce` before `vault` give 5 or 6 changed
 instructions, the rest give 2. `Context::new` argument orders, `.clone()`,
 a `Signed` method, let bindings, a public or `no_mangle` callee, `Copy` and
 a `&Context` argument did not remove the swapped pair.
+
+Further probes on the 547-byte build (exploration, not in the logs; same
+toolchain and flags):
+
+- Optimised IR of the instance: `memcpy` of the 21-byte vault, `load i64`
+  nonce, `load <2 x i64>` expiry, `store <2 x i64>` expiry, `store i64`
+  nonce. The target needs both loads first and the nonce store first.
+- Declaring `nonce` before `expiry` in a `repr(Rust)` `Context` (layout
+  unchanged) emits load/store nonce, then load/store expiry: the store order
+  follows declaration order but the loads interleave (2 or 3 changed
+  instructions). All 18 combinations of the three nonce-first declarations
+  with the six literal orders stay at 2 or 5 changed instructions.
+- `let` temporaries in both orders, a tuple destructure, `*a` destructure and
+  an inline `Signed::ctx` method in both declaration orders: 2 or 3 changed
+  instructions.
+- `expiry` as `[u64; 2]`, `nonce` as `[u8; 8]`, `[u64; 1]` or `(u64,)`: 2
+  changed instructions; `Option<NonZeroU128>` changes the layout (115
+  instructions).
 
 ## Inference
 
@@ -111,12 +132,14 @@ and rayon.log; second runs reproduce both byte for byte.
 
 Proof of change: The earlier collector packet stays unmatched (547 target
 bytes, best 529). With the real rayon 1.10.0 instance the same window is
-113/113 instructions with one swapped independent store pair; the
+547/547 bytes and 113/113 instructions of equal length with one swapped independent store pair; the
 handwritten models stay at mnemonic-sequence distance 10. An
 `Item`-returning callee yields the 419 compare in both.
 
 Runtime logs: offline.log and rayon.log. Masks: direct branch and call targets,
-RIP displacements, GOT versus direct call form; nothing else is masked.
+RIP displacements, GOT versus direct call form (the rayon row no longer
+needs this mask: its call forms and instruction lengths match); nothing
+else is masked.
 
 ## Limits
 
