@@ -72,7 +72,7 @@ def classify(files, calls_core):
     return ("accessor-file" if files else "no-file"), "unresolved"
 
 
-def build(work):
+def build(work, recorded=()):
     extent, files, callers, callees, pointed, reviewed = load()
     size = {s: e - s for s, e in extent.items()}
     mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
@@ -81,7 +81,7 @@ def build(work):
     with OLD.open() as stream:
         old = {int(r["start_va"], 16) for r in csv.DictReader(stream, delimiter="\t")}
     sources = {"registry": mine, "core-file": core, "books.rs": books, "old-inventory": old, "work-list": work}
-    universe = set().union(*sources.values())
+    universe = set(recorded).union(*sources.values())
     if not universe <= set(extent):
         raise ValueError("address is not an FDE start")
     table = []
@@ -188,7 +188,7 @@ def main():
         rec.write_text(json.dumps(records, indent=1) + "\n")
     table = [r for r in csv.reader(io.StringIO(tsv.read_text()), delimiter="\t")][1:]
     work = {int(r[0], 16) for r in table if "work-list" in r[7].split(",")}
-    live, _ = build(work)
+    live, _ = build(work, {int(r[0], 16) for r in table})
     records = json.loads(rec.read_text())
     moved, added = check(table, live)
     classes = collections.defaultdict(lambda: [0, 0])
