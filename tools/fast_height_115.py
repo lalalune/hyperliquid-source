@@ -144,6 +144,8 @@ def bind(data, fdes):
     if frame(fdes, 0x5a055f2) != WRAP_A or frame(fdes, 0x5a06e2a) != WRAP_B:
         raise ValueError('wrapper frames changed')
     node_loc = location(data, LOC_NODE)
+    if node_loc != ('node/src/node.rs', 623, 40):
+        raise ValueError('node Location changed')
     engine_loc = location(data, LOC_ENGINE)
     if engine_loc != ('l1/src/abci/engine.rs', 262, 17):
         raise ValueError('engine Location changed')
