@@ -17,3 +17,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-rmp-serde-o
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-rmp-serde-opaque-containers-census/census.py --verify --rebuild
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_rmp_serde_opaque_containers_census_115 -v
 ```
+
+Note (2026-12-17): after 7df172994 sharded the registry this guard reads `byte_progress.load_registry()` (8be0f24ea). The 64 rows of RE-002-i3929-vendor-wave3-peer-relocations (recovered in 2835e9faf) place relocations in this packet's own bodies under the same ids (0x233da00..0x233dabd: unlinked c30db9bd...), and the guard counted them as foreign. `repeats_own_window()` skips a peer row only at an extent the registry assigns to this packet under the same id, with any stated target digest equal to the registered one, and either that id naming this packet's compiled body as `unlinked_sha256` (a relocation placement in the same body) or no id and the identical body hash (an identical rebuild). Every other row at these extents still counts.

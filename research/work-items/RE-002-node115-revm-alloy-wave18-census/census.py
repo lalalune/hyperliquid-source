@@ -307,9 +307,32 @@ def audit_locations(data: bytes, text: dict, rodata: dict, datarelro: dict, rel_
     return sorted(locs)
 
 
+def repeats_own_window(row, mine, registered):
+    """A peer row that only repeats one of this census's registered windows.
+
+    Both cases need this census's window and its registry row at exactly the
+    row's extent under the same id, and a stated target digest must equal the
+    registered one. A row with that id naming this census's compiled body as
+    its unlinked input only places relocations in the same body. A row without
+    an id that compiled to the very same body is an identical rebuild. Neither
+    claims another range; any other row at the extent still counts.
+    """
+    if mine is None or registered is None or registered['id'] != mine['id']:
+        return False
+    if row.get('target_body_sha256', registered['target_body_sha256']) != registered['target_body_sha256']:
+        return False
+    body = mine['source_body_sha256']
+    if 'id' in row:
+        return row['id'] == mine['id'] and row.get('unlinked_sha256') == body
+    return row.get('source_body_sha256') == body
+
+
 def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
+    mine = {(w['start'], w['end']): w for w in json.loads((HERE / 'census.json').read_text())['windows']}
+    registered = {(w['start'], w['end']): w for w in bw['windows']
+                  if w.get('id', '').startswith(WINDOW_PREFIX)}
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
@@ -352,6 +375,8 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 if (p, w.get('id'), s, e, w.get('sha256')) in placements:
+                    continue
+                if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 intervals.append((s, e))
     intervals.sort()
