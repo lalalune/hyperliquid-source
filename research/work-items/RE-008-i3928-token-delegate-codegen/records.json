@@ -1,0 +1,107 @@
+{
+  "work_item": "RE-008-i3928-token-delegate-codegen",
+  "issue": 3928,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=rlib",
+    "--crate-name=token_delegate_probe",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "--emit=obj",
+    "candidate.rs"
+  ],
+  "source_sha256": "4e840954a7225974b66aff9d070220f0846885475c974fc7113aea0e3897b2bd",
+  "observations": {
+    "fde": [
+      "0x2c68bb0",
+      "0x2c68e80"
+    ],
+    "size": 720,
+    "target_body_sha256": "0516777786f117003f743dd02dc569e7109bf7877f5c7c8728e8fe251fe4f7b5",
+    "slots": {
+      "0x64e7e70": "0x3c34fd0",
+      "0x64e7e78": "0x3c3a0b0",
+      "0x64e7e80": "0x46f40b0",
+      "0x64e7e88": "0x3d66200"
+    },
+    "action": {
+      "mode": 0,
+      "mode_payload": 8,
+      "amount": 16,
+      "time": 24,
+      "user": 36,
+      "validator": 56,
+      "chain": 76,
+      "stack_allocation": 80
+    },
+    "result": {
+      "size": 112,
+      "alignment": 16,
+      "ok_tag": "0x1a2"
+    }
+  },
+  "candidate": {
+    "source_size": 705,
+    "target_size": 720,
+    "comparison_mode": "extent-mismatch",
+    "registered": false,
+    "source_body_sha256": "a45e60bd2bf8e40214734e77448c75768b3b6122f7f4434521fcea043b003dd4",
+    "raw_equal_prefix_bytes": 13,
+    "deterministic_builds": 2,
+    "relocations": [
+      {
+        "offset": 57,
+        "kind": "R_X86_64_PLT32",
+        "symbol_addend": ".text._ZN20token_delegate_probe17drop_error_record17h353faae367d6ee45E-0x0000000000000004"
+      },
+      {
+        "offset": 164,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol_addend": "DELEGATE-0x0000000000000004"
+      },
+      {
+        "offset": 415,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol_addend": "REGISTRATION_TIME-0x0000000000000004"
+      },
+      {
+        "offset": 468,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol_addend": "CHAIN_SET-0x0000000000000004"
+      },
+      {
+        "offset": 489,
+        "kind": "R_X86_64_PLT32",
+        "symbol_addend": ".text._ZN20token_delegate_probe10set_search17h155a0bd88ed3dfd1E-0x0000000000000004"
+      },
+      {
+        "offset": 625,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol_addend": "DEADLINE-0x0000000000000004"
+      },
+      {
+        "offset": 641,
+        "kind": "R_X86_64_PC32",
+        "symbol_addend": ".LCPI2_0-0x0000000000000004"
+      }
+    ]
+  },
+  "remaining_divergence": [
+    "candidate is 15 bytes shorter than the complete target FDE",
+    "target prebuilds the native-token error before its guard; candidate drops an explicit temporary after it",
+    "target widens the kind byte before its zero test; candidate tests bpl first",
+    "candidate uses GOT-plus-register slot calls instead of the target's direct RIP-relative memory calls"
+  ],
+  "negative_controls": {
+    "corrupted_target_anchor_rejected": true,
+    "different_extent_rejected_for_registration": true
+  },
+  "gate_requested": false
+}

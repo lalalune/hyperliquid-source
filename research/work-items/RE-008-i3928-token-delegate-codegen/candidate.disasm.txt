@@ -1,0 +1,188 @@
+
+candidate.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.token_delegate:
+
+0000000000000000 <token_delegate>:
+   0:	55                   	push   %rbp
+   1:	41 57                	push   %r15
+   3:	41 56                	push   %r14
+   5:	41 55                	push   %r13
+   7:	41 54                	push   %r12
+   9:	53                   	push   %rbx
+   a:	48 81 ec d8 00 00 00 	sub    $0xd8,%rsp
+  11:	48 89 fb             	mov    %rdi,%rbx
+  14:	83 be 80 00 00 00 01 	cmpl   $0x1,0x80(%rsi)
+  1b:	75 6a                	jne    87 <token_delegate+0x87>
+  1d:	44 89 cd             	mov    %r9d,%ebp
+  20:	4d 89 c4             	mov    %r8,%r12
+  23:	49 89 ce             	mov    %rcx,%r14
+  26:	49 89 d7             	mov    %rdx,%r15
+  29:	49 89 f5             	mov    %rsi,%r13
+  2c:	66 c7 44 24 10 0a 01 	movw   $0x10a,0x10(%rsp)
+  33:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+  38:	e8 00 00 00 00       	call   3d <token_delegate+0x3d>
+			39: R_X86_64_PLT32	.text._ZN20token_delegate_probe17drop_error_record17h353faae367d6ee45E-0x4
+  3d:	4d 85 e4             	test   %r12,%r12
+  40:	74 4f                	je     91 <token_delegate+0x91>
+  42:	40 84 ed             	test   %bpl,%bpl
+  45:	74 54                	je     9b <token_delegate+0x9b>
+  47:	40 0f b6 c5          	movzbl %bpl,%eax
+  4b:	83 f8 01             	cmp    $0x1,%eax
+  4e:	75 4f                	jne    9f <token_delegate+0x9f>
+  50:	f3 41 0f 6f 07       	movdqu (%r15),%xmm0
+  55:	f3 41 0f 6f 0e       	movdqu (%r14),%xmm1
+  5a:	66 0f 74 c8          	pcmpeqb %xmm0,%xmm1
+  5e:	66 41 0f 6e 47 10    	movd   0x10(%r15),%xmm0
+  64:	66 41 0f 6e 56 10    	movd   0x10(%r14),%xmm2
+  6a:	66 0f 74 d0          	pcmpeqb %xmm0,%xmm2
+  6e:	66 0f db d1          	pand   %xmm1,%xmm2
+  72:	66 0f d7 c2          	pmovmskb %xmm2,%eax
+  76:	3d ff ff 00 00       	cmp    $0xffff,%eax
+  7b:	0f 84 1b 01 00 00    	je     19c <token_delegate+0x19c>
+  81:	31 c0                	xor    %eax,%eax
+  83:	31 c9                	xor    %ecx,%ecx
+  85:	eb 1a                	jmp    a1 <token_delegate+0xa1>
+  87:	66 c7 03 0a 01       	movw   $0x10a,(%rbx)
+  8c:	e9 f6 00 00 00       	jmp    187 <token_delegate+0x187>
+  91:	66 c7 03 33 00       	movw   $0x33,(%rbx)
+  96:	e9 ec 00 00 00       	jmp    187 <token_delegate+0x187>
+  9b:	b1 02                	mov    $0x2,%cl
+  9d:	eb 02                	jmp    a1 <token_delegate+0xa1>
+  9f:	b1 01                	mov    $0x1,%cl
+  a1:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # a8 <token_delegate+0xa8>
+			a4: R_X86_64_GOTPCREL	DELEGATE-0x4
+  a8:	4c 8b 02             	mov    (%rdx),%r8
+  ab:	49 8d b5 88 0d 00 00 	lea    0xd88(%r13),%rsi
+  b2:	41 8b 55 68          	mov    0x68(%r13),%edx
+  b6:	89 94 24 a8 00 00 00 	mov    %edx,0xa8(%rsp)
+  bd:	49 8b 55 60          	mov    0x60(%r13),%rdx
+  c1:	48 89 94 24 a0 00 00 	mov    %rdx,0xa0(%rsp)
+  c8:	00
+  c9:	41 0f b6 95 9a 0b 00 	movzbl 0xb9a(%r13),%edx
+  d0:	00
+  d1:	88 8c 24 88 00 00 00 	mov    %cl,0x88(%rsp)
+  d8:	c6 84 24 89 00 00 00 	movb   $0x0,0x89(%rsp)
+  df:	00
+  e0:	48 89 84 24 90 00 00 	mov    %rax,0x90(%rsp)
+  e7:	00
+  e8:	4c 89 a4 24 98 00 00 	mov    %r12,0x98(%rsp)
+  ef:	00
+  f0:	41 8b 47 10          	mov    0x10(%r15),%eax
+  f4:	89 84 24 bc 00 00 00 	mov    %eax,0xbc(%rsp)
+  fb:	41 0f 10 07          	movups (%r15),%xmm0
+  ff:	0f 11 84 24 ac 00 00 	movups %xmm0,0xac(%rsp)
+ 106:	00
+ 107:	41 0f 10 06          	movups (%r14),%xmm0
+ 10b:	0f 11 84 24 c0 00 00 	movups %xmm0,0xc0(%rsp)
+ 112:	00
+ 113:	41 8b 46 10          	mov    0x10(%r14),%eax
+ 117:	89 84 24 d0 00 00 00 	mov    %eax,0xd0(%rsp)
+ 11e:	88 94 24 d4 00 00 00 	mov    %dl,0xd4(%rsp)
+ 125:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+ 12a:	48 8d 94 24 88 00 00 	lea    0x88(%rsp),%rdx
+ 131:	00
+ 132:	41 ff d0             	call   *%r8
+ 135:	66 81 7c 24 10 a2 01 	cmpw   $0x1a2,0x10(%rsp)
+ 13c:	75 07                	jne    145 <token_delegate+0x145>
+ 13e:	66 c7 03 a2 01       	movw   $0x1a2,(%rbx)
+ 143:	eb 42                	jmp    187 <token_delegate+0x187>
+ 145:	0f 28 44 24 70       	movaps 0x70(%rsp),%xmm0
+ 14a:	0f 29 43 60          	movaps %xmm0,0x60(%rbx)
+ 14e:	0f 28 44 24 60       	movaps 0x60(%rsp),%xmm0
+ 153:	0f 29 43 50          	movaps %xmm0,0x50(%rbx)
+ 157:	0f 28 44 24 50       	movaps 0x50(%rsp),%xmm0
+ 15c:	0f 29 43 40          	movaps %xmm0,0x40(%rbx)
+ 160:	0f 28 44 24 10       	movaps 0x10(%rsp),%xmm0
+ 165:	66 0f 6f 4c 24 20    	movdqa 0x20(%rsp),%xmm1
+ 16b:	66 0f 6f 54 24 30    	movdqa 0x30(%rsp),%xmm2
+ 171:	0f 28 5c 24 40       	movaps 0x40(%rsp),%xmm3
+ 176:	0f 29 5b 30          	movaps %xmm3,0x30(%rbx)
+ 17a:	66 0f 7f 53 20       	movdqa %xmm2,0x20(%rbx)
+ 17f:	66 0f 7f 4b 10       	movdqa %xmm1,0x10(%rbx)
+ 184:	0f 29 03             	movaps %xmm0,(%rbx)
+ 187:	48 89 d8             	mov    %rbx,%rax
+ 18a:	48 81 c4 d8 00 00 00 	add    $0xd8,%rsp
+ 191:	5b                   	pop    %rbx
+ 192:	41 5c                	pop    %r12
+ 194:	41 5d                	pop    %r13
+ 196:	41 5e                	pop    %r14
+ 198:	41 5f                	pop    %r15
+ 19a:	5d                   	pop    %rbp
+ 19b:	c3                   	ret
+ 19c:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 1a3 <token_delegate+0x1a3>
+			19f: R_X86_64_GOTPCREL	REGISTRATION_TIME-0x4
+ 1a3:	49 8d b5 88 0d 00 00 	lea    0xd88(%r13),%rsi
+ 1aa:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+ 1af:	4c 89 f2             	mov    %r14,%rdx
+ 1b2:	ff 10                	call   *(%rax)
+ 1b4:	0f b7 44 24 10       	movzwl 0x10(%rsp),%eax
+ 1b9:	3d a2 01 00 00       	cmp    $0x1a2,%eax
+ 1be:	75 3e                	jne    1fe <token_delegate+0x1fe>
+ 1c0:	8b 44 24 1c          	mov    0x1c(%rsp),%eax
+ 1c4:	48 8b 4c 24 14       	mov    0x14(%rsp),%rcx
+ 1c9:	48 89 0c 24          	mov    %rcx,(%rsp)
+ 1cd:	89 44 24 08          	mov    %eax,0x8(%rsp)
+ 1d1:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 1d8 <token_delegate+0x1d8>
+			1d4: R_X86_64_GOTPCREL	CHAIN_SET-0x4
+ 1d8:	41 0f b6 bd 9a 0b 00 	movzbl 0xb9a(%r13),%edi
+ 1df:	00
+ 1e0:	ff 10                	call   *(%rax)
+ 1e2:	48 89 c7             	mov    %rax,%rdi
+ 1e5:	4c 89 f6             	mov    %r14,%rsi
+ 1e8:	e8 00 00 00 00       	call   1ed <token_delegate+0x1ed>
+			1e9: R_X86_64_PLT32	.text._ZN20token_delegate_probe10set_search17h155a0bd88ed3dfd1E-0x4
+ 1ed:	48 85 c0             	test   %rax,%rax
+ 1f0:	74 7c                	je     26e <token_delegate+0x26e>
+ 1f2:	49 8b 85 90 10 00 00 	mov    0x1090(%r13),%rax
+ 1f9:	e9 85 fe ff ff       	jmp    83 <token_delegate+0x83>
+ 1fe:	48 8b 4c 24 12       	mov    0x12(%rsp),%rcx
+ 203:	48 8b 54 24 18       	mov    0x18(%rsp),%rdx
+ 208:	48 89 94 24 8e 00 00 	mov    %rdx,0x8e(%rsp)
+ 20f:	00
+ 210:	48 89 8c 24 88 00 00 	mov    %rcx,0x88(%rsp)
+ 217:	00
+ 218:	0f 28 44 24 70       	movaps 0x70(%rsp),%xmm0
+ 21d:	0f 29 43 60          	movaps %xmm0,0x60(%rbx)
+ 221:	0f 28 44 24 60       	movaps 0x60(%rsp),%xmm0
+ 226:	0f 29 43 50          	movaps %xmm0,0x50(%rbx)
+ 22a:	0f 28 44 24 50       	movaps 0x50(%rsp),%xmm0
+ 22f:	0f 29 43 40          	movaps %xmm0,0x40(%rbx)
+ 233:	0f 28 44 24 40       	movaps 0x40(%rsp),%xmm0
+ 238:	0f 29 43 30          	movaps %xmm0,0x30(%rbx)
+ 23c:	0f 28 44 24 30       	movaps 0x30(%rsp),%xmm0
+ 241:	0f 29 43 20          	movaps %xmm0,0x20(%rbx)
+ 245:	0f 28 44 24 20       	movaps 0x20(%rsp),%xmm0
+ 24a:	0f 29 43 10          	movaps %xmm0,0x10(%rbx)
+ 24e:	48 8b 8c 24 88 00 00 	mov    0x88(%rsp),%rcx
+ 255:	00
+ 256:	48 8b 94 24 8e 00 00 	mov    0x8e(%rsp),%rdx
+ 25d:	00
+ 25e:	48 89 53 08          	mov    %rdx,0x8(%rbx)
+ 262:	48 89 4b 02          	mov    %rcx,0x2(%rbx)
+ 266:	66 89 03             	mov    %ax,(%rbx)
+ 269:	e9 19 ff ff ff       	jmp    187 <token_delegate+0x187>
+ 26e:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 275 <token_delegate+0x275>
+			271: R_X86_64_GOTPCREL	DEADLINE-0x4
+ 275:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+ 27a:	48 89 e6             	mov    %rsp,%rsi
+ 27d:	f3 0f 7e 05 00 00 00 	movq   0x0(%rip),%xmm0        # 285 <token_delegate+0x285>
+ 284:	00
+			281: R_X86_64_PC32	.LCPI2_0-0x4
+ 285:	ff 10                	call   *(%rax)
+ 287:	8b 44 24 10          	mov    0x10(%rsp),%eax
+ 28b:	41 3b 45 60          	cmp    0x60(%r13),%eax
+ 28f:	0f 9c c0             	setl   %al
+ 292:	75 20                	jne    2b4 <token_delegate+0x2b4>
+ 294:	8b 44 24 14          	mov    0x14(%rsp),%eax
+ 298:	41 3b 45 64          	cmp    0x64(%r13),%eax
+ 29c:	0f 92 c0             	setb   %al
+ 29f:	75 13                	jne    2b4 <token_delegate+0x2b4>
+ 2a1:	8b 44 24 18          	mov    0x18(%rsp),%eax
+ 2a5:	41 3b 45 68          	cmp    0x68(%r13),%eax
+ 2a9:	0f 82 d2 fd ff ff    	jb     81 <token_delegate+0x81>
+ 2af:	e9 3e ff ff ff       	jmp    1f2 <token_delegate+0x1f2>
+ 2b4:	84 c0                	test   %al,%al
+ 2b6:	0f 85 c5 fd ff ff    	jne    81 <token_delegate+0x81>
+ 2bc:	e9 31 ff ff ff       	jmp    1f2 <token_delegate+0x1f2>
