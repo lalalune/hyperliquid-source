@@ -92,8 +92,24 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(row['id'], splits)
                 splits[row['id']] = (row, str((packet / 'linked-comparison.json').relative_to(ROOT)))
         for w in self.registry['windows']:
+            if w['id'] == 'node115-gossip-dep-child-status-5135900':
+                # The queue iterator completed the intermediate gossip candidate.
+                self.assertEqual(w['evidence'], 'research/work-items/'
+                                 'RE-012-node115-peer-response-queue/tree-next-link/offline.log')
+                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
+                self.assertIsNone(w['relocations'])
+                w = w.copy()
+                w.update(w.pop('prior_candidate'))
+                self.assertEqual(w['prior_candidate']['id'], 'node115-rsc-5135900')
+                self.assertEqual(w['source']['body_sha256'], w['prior_candidate']['source']['body_sha256'])
             if w['id'] in splits:
                 record, path = splits.pop(w['id'])
+                if w['id'] == 'node115-rsc-2486360':
+                    # RE-012 stores only changed fields of the same import candidate.
+                    path = 'research/work-items/RE-012-node115-peer-response-queue/append-link/offline.log'
+                    older = w.copy()
+                    older.update(older.pop('prior_candidate'))
+                    w = dict(w, prior_candidate=older)
                 prior = w['prior_candidate']
                 for key in ('id', 'label', 'start', 'end', 'dependency', 'component', 'target_body_sha256'):
                     self.assertEqual(prior[key], w[key])

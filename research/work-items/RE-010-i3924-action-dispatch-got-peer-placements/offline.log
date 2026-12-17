@@ -1,0 +1,33 @@
+{
+  "re010_aligned_windows_scanned": 117,
+  "windows_upgraded": 85,
+  "windows_skipped_no_unique_placement": 32,
+  "total_bytes_upgraded": 99930,
+  "relocations_placed": 685,
+  "relocations_residual": 564,
+  "raw_equal_bytes_before": 95296,
+  "raw_equal_bytes_after": 97865,
+  "raw_equal_bytes_gain": 2569,
+  "raw_equal_windows_after": 1,
+  "placements_by_rule": {
+    "registered_central_arm_fde": 55,
+    "registered_peer_fde": 223,
+    "unique_glob_dat": 142,
+    "unique_plt_stub": 72,
+    "unique_relative_got_registered_fde": 170,
+    "unique_rodata_constant": 20,
+    "unique_rodata_jump_table": 3
+  }
+}
+Full 100% raw-equal windows:
+  node115-fp-action-dispatch-classify-36c30f0 (133 B, 2 placed)
+Wrote /home/shaw/Work/hl-swarm-main/research/work-items/RE-010-i3924-action-dispatch-got-peer-placements/linked-code.bin, /home/shaw/Work/hl-swarm-main/research/work-items/RE-010-i3924-action-dispatch-got-peer-placements/linked-comparison.json, and /home/shaw/Work/hl-swarm-main/work/i3924/delta-batch1-got-peer-placements.json
+STAGED byte_progress.load_coverage(action-dispatch) PASS:
+  bytes                       : 167167 -> 167167
+  equal_non_relocation_bytes  : 158163 -> 160903
+  non_relocation_bytes        : 158163 -> 160903
+  raw_equal_bytes             : 158691 -> 161260
+  raw_equal_windows           : 0 -> 1
+  relocation_bytes            : 9004 -> 6264
+  relocation_qualified_windows: 170 -> 170
+  windows                     : 170 -> 170

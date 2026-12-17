@@ -161,6 +161,32 @@ impl WriterDelay {
 
 pub type Delays = HashMap<ReadSite, WriterDelay>;
 
+/// Render the typed drain returned by `compute_write` into sorted, unique rows.
+/// For up to 20 sites, #115 preserves drain order on ties (0x4768da0).
+/// The larger sort's tie order is unresolved. Map iteration is not chronological.
+pub fn delay_report(
+    drained: impl IntoIterator<Item = (ReadSite, WriterDelay)>,
+) -> Vec<(String, WriterDelay)> {
+    let mut rows: Vec<_> = drained
+        .into_iter()
+        .map(|(site, delay)| (site.report_key(), delay))
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    collapse_report_runs(&mut rows);
+    rows
+}
+
+fn collapse_report_runs(rows: &mut Vec<(String, WriterDelay)>) {
+    // 0x477c6b0 swaps the entire incoming row into the retained slot.
+    rows.dedup_by(|incoming, retained| {
+        if incoming.0 != retained.0 {
+            return false;
+        }
+        std::mem::swap(incoming, retained);
+        true
+    });
+}
+
 #[derive(Debug)]
 struct Samples {
     by_reader: Delays,

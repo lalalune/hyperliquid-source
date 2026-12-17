@@ -1,0 +1,2290 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-core-drops-and-lookup",
+  "issue": 3915,
+  "component": "orderbook",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "edition=2021 opt-level=3 overflow-checks=yes lto=thin",
+    "allocator": "tikv-jemallocator =0.6.0 (jem_drops); pure std (spot_lookup)"
+  },
+  "bodies_path": "research/work-items/RE-006-i3915-orderbook-core-drops-and-lookup/bodies.bin",
+  "bodies_sha256": "e6c7605093b03aeb43c7052afc3a690a213459bd214b064807198c7689f30d7b",
+  "summary": {
+    "windows": 64,
+    "bytes": 7489,
+    "raw_equal_bytes": 6957,
+    "relocation_bytes": 568,
+    "non_relocation_bytes": 6921,
+    "equal_non_relocation_bytes": 6921,
+    "relocation_qualified_windows": 64,
+    "relocation_count": 142
+  },
+  "records": [
+    {
+      "id": "node115-i3915-ob-b1-187bf30",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 25673520,
+      "end": 25673687,
+      "start_hex": "0x187bf30",
+      "end_hex": "0x187bfd7",
+      "size": 167,
+      "target_body_sha256": "8166df5d7b515c7e02713ada3d28c4b61d72756265013f9de9cbc56b1f28460b",
+      "source_offset": 0,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-18842a0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 25707168,
+      "end": 25707335,
+      "start_hex": "0x18842a0",
+      "end_hex": "0x1884347",
+      "size": 167,
+      "target_body_sha256": "8b839b6ba4b18984f9e7d87dcbd07d1dfe0e8b735f89fdad6f8a744ba90f1c7a",
+      "source_offset": 167,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-18a85a0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 25855392,
+      "end": 25855454,
+      "start_hex": "0x18a85a0",
+      "end_hex": "0x18a85de",
+      "size": 62,
+      "target_body_sha256": "b97fb7cafcb6b7be82edd071c0053e39e3f266e909def81586c384c01a9a720c",
+      "source_offset": 334,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-1c5fd10",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 29752592,
+      "end": 29752654,
+      "start_hex": "0x1c5fd10",
+      "end_hex": "0x1c5fd4e",
+      "size": 62,
+      "target_body_sha256": "b92196bbbdd756aa053b7bdc87c000af8d1889a5b57e4b0f5533c735a021bed6",
+      "source_offset": 396,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-1d950c0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 31019200,
+      "end": 31019367,
+      "start_hex": "0x1d950c0",
+      "end_hex": "0x1d95167",
+      "size": 167,
+      "target_body_sha256": "55e4d0b01c31b7e0ea717c83e8b39d6fcefdee2be7df31eae527f11e887e8334",
+      "source_offset": 458,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-1d9cc30",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 31050800,
+      "end": 31050967,
+      "start_hex": "0x1d9cc30",
+      "end_hex": "0x1d9ccd7",
+      "size": 167,
+      "target_body_sha256": "166c6dd80d437d3c908c7e6f36cee2ed2b17cfa53c14f603dd9daa0175ad3914",
+      "source_offset": 625,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-1db5f20",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 31153952,
+      "end": 31154014,
+      "start_hex": "0x1db5f20",
+      "end_hex": "0x1db5f5e",
+      "size": 62,
+      "target_body_sha256": "1c9dd6b07f1e074a084dd42cc1fbe421114bac47337f85d8c6cb4199576facfb",
+      "source_offset": 792,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-22fb710",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 36681488,
+      "end": 36681655,
+      "start_hex": "0x22fb710",
+      "end_hex": "0x22fb7b7",
+      "size": 167,
+      "target_body_sha256": "f085b6c9ca7160dd40f8a3bcc8432685def2abee296d7555cb267173ebdb6019",
+      "source_offset": 854,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-22fc6c0",
+      "label": "orderbook drop_in_place::<SlabEntry<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_entry_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..SlabEntry$GT$17h15d4acfcc5e24071E",
+      "start": 36685504,
+      "end": 36685580,
+      "start_hex": "0x22fc6c0",
+      "end_hex": "0x22fc70c",
+      "size": 76,
+      "target_body_sha256": "2d94e0cf19052018f1fe47b71429b6614159a0caaeed11ae5db5e3db5621af90",
+      "source_offset": 1021,
+      "source_body_sha256": "c860e06040870491eee8b1703f62d26675bd283eaacb523b3bec8c9fb20ba05e",
+      "raw_equal_bytes": 68,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 68,
+      "equal_non_relocation_bytes": 68,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-2312360",
+      "label": "orderbook drop_in_place::<BookOrder>",
+      "component": "orderbook",
+      "pool": "drop_bo_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..BookOrder$GT$17h36dd2c732ca2ba91E",
+      "start": 36774752,
+      "end": 36774817,
+      "start_hex": "0x2312360",
+      "end_hex": "0x23123a1",
+      "size": 65,
+      "target_body_sha256": "8763d65e41e6789458afe73b9528bd9a294fbba34542030ddf58846b88596686",
+      "source_offset": 1097,
+      "source_body_sha256": "dc1ede29e60a9368538f8d4049bb21332684652120eea7a38984c2134ef61d88",
+      "raw_equal_bytes": 57,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 57,
+      "equal_non_relocation_bytes": 57,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-23123b0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 36774832,
+      "end": 36774894,
+      "start_hex": "0x23123b0",
+      "end_hex": "0x23123ee",
+      "size": 62,
+      "target_body_sha256": "06c935f9b1e2199dbb9ea972d9958d41227837f814b21429c5a5b3100ba946e4",
+      "source_offset": 1162,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-2429f30",
+      "label": "orderbook drop_in_place::<(BookOrder, BookOrder)> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_pair_a",
+      "source_symbol": ".text._ZN4core3ptr80drop_in_place$LT$$LP$ob_drops_cgua..BookOrder$C$ob_drops_cgua..BookOrder$RP$$GT$17h3009b6e6a2b253f8E",
+      "start": 37920560,
+      "end": 37920717,
+      "start_hex": "0x2429f30",
+      "end_hex": "0x2429fcd",
+      "size": 157,
+      "target_body_sha256": "8f5e6b5bda12507618307d0da5eb1a45e76392313210c026c3fb7bb7389b0873",
+      "source_offset": 1224,
+      "source_body_sha256": "5071236375644010a060a8fd45279729933093a8d02ac6ac26c1fb145b3618c7",
+      "raw_equal_bytes": 141,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 141,
+      "equal_non_relocation_bytes": 141,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 28,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-242ad20",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 37924128,
+      "end": 37924295,
+      "start_hex": "0x242ad20",
+      "end_hex": "0x242adc7",
+      "size": 167,
+      "target_body_sha256": "72ab36a13113bbd11be2b3a331a5b02d88825cd53a650bb36e4aff17fa16b240",
+      "source_offset": 1381,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-242cb90",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 37931920,
+      "end": 37932087,
+      "start_hex": "0x242cb90",
+      "end_hex": "0x242cc37",
+      "size": 167,
+      "target_body_sha256": "1032ef359fc3598892105884a8528b310a08739a1259e8e3970f273fc89d18c2",
+      "source_offset": 1548,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-243a3b0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 37987248,
+      "end": 37987310,
+      "start_hex": "0x243a3b0",
+      "end_hex": "0x243a3ee",
+      "size": 62,
+      "target_body_sha256": "215c6a3a4a6848d11213cd15745dfcc525287a78b93fc4bac50e20cc1aeb569a",
+      "source_offset": 1715,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-24b6340",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 38495040,
+      "end": 38495102,
+      "start_hex": "0x24b6340",
+      "end_hex": "0x24b637e",
+      "size": 62,
+      "target_body_sha256": "c83079b1f865e6ecc538da5506cff27d3db7dea58588253a69e618eb7b685853",
+      "source_offset": 1777,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-25fa500",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 39822592,
+      "end": 39822654,
+      "start_hex": "0x25fa500",
+      "end_hex": "0x25fa53e",
+      "size": 62,
+      "target_body_sha256": "60e1cac862548f578d28584712067c783242cfcd63b51578067f27d7d66651d3",
+      "source_offset": 1839,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-26a8d60",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 40537440,
+      "end": 40537607,
+      "start_hex": "0x26a8d60",
+      "end_hex": "0x26a8e07",
+      "size": 167,
+      "target_body_sha256": "f95014a7ffa89a4812de54b03482e228f1ce79d2412d8e67e79c35aa9b806bf0",
+      "source_offset": 1901,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-26aaf10",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 40546064,
+      "end": 40546231,
+      "start_hex": "0x26aaf10",
+      "end_hex": "0x26aafb7",
+      "size": 167,
+      "target_body_sha256": "71a49848d97a9ef74dc4e64fc17f8192724ab00dc560439af878c9a4d378431a",
+      "source_offset": 2068,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-26b5b60",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 40590176,
+      "end": 40590238,
+      "start_hex": "0x26b5b60",
+      "end_hex": "0x26b5b9e",
+      "size": 62,
+      "target_body_sha256": "318883eaec0e65bc347c55f7961889e5dffc418c7fa4532254ef4e9b0fcad776",
+      "source_offset": 2235,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-27838c0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 41433280,
+      "end": 41433342,
+      "start_hex": "0x27838c0",
+      "end_hex": "0x27838fe",
+      "size": 62,
+      "target_body_sha256": "ef3552eaa47725f21540eaa52b6ef67540df5e27202088708ecfcb3cd5f7868f",
+      "source_offset": 2297,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-2ca5eb0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 46816944,
+      "end": 46817006,
+      "start_hex": "0x2ca5eb0",
+      "end_hex": "0x2ca5eee",
+      "size": 62,
+      "target_body_sha256": "95afaa1823673bcd6ae98eb2cc1edf02aad62b14e30902c8e6e3ce7fcac0b1d2",
+      "source_offset": 2359,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-2e02220",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 48243232,
+      "end": 48243294,
+      "start_hex": "0x2e02220",
+      "end_hex": "0x2e0225e",
+      "size": 62,
+      "target_body_sha256": "9bf85aa0baa2f048d9f48339a57248f942ff004ea20d0b31a690e8bb1737261b",
+      "source_offset": 2421,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3003ab0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 50346672,
+      "end": 50346839,
+      "start_hex": "0x3003ab0",
+      "end_hex": "0x3003b57",
+      "size": 167,
+      "target_body_sha256": "c25eb53e9d3cf8145fa5705bfcca81b9e2b10800c967446b23023aa8fefd073e",
+      "source_offset": 2483,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-300b980",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 50379136,
+      "end": 50379303,
+      "start_hex": "0x300b980",
+      "end_hex": "0x300ba27",
+      "size": 167,
+      "target_body_sha256": "80ef961a6f90a669b302bc5729e31019c144b05b2c8bc175763a7aab468043bb",
+      "source_offset": 2650,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3030d60",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 50531680,
+      "end": 50531742,
+      "start_hex": "0x3030d60",
+      "end_hex": "0x3030d9e",
+      "size": 62,
+      "target_body_sha256": "e7a51b1fb24a0d0a109ee0d57f3b042f8b273b0894789dda5da20689d7a20dd4",
+      "source_offset": 2817,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-34aeb50",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 55241552,
+      "end": 55241614,
+      "start_hex": "0x34aeb50",
+      "end_hex": "0x34aeb8e",
+      "size": 62,
+      "target_body_sha256": "62ad63d9b01bb6a41fcc087b2d4be7ae362d05c8ca3c0a6abe2fd74a5241c75b",
+      "source_offset": 2879,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-36e0c20",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 57543712,
+      "end": 57543774,
+      "start_hex": "0x36e0c20",
+      "end_hex": "0x36e0c5e",
+      "size": 62,
+      "target_body_sha256": "88f572cf1aa0366a92dcf1230cbdc5ca3561508b186a49c8418a1157d95698f2",
+      "source_offset": 2941,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38eb630",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 59684400,
+      "end": 59684567,
+      "start_hex": "0x38eb630",
+      "end_hex": "0x38eb6d7",
+      "size": 167,
+      "target_body_sha256": "892486005d4916f9388ffd2cacdacf97d7cbb5f9c36e1749bca6afaa3b92bbd0",
+      "source_offset": 3003,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38ecd30",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 59690288,
+      "end": 59690455,
+      "start_hex": "0x38ecd30",
+      "end_hex": "0x38ecdd7",
+      "size": 167,
+      "target_body_sha256": "48b5f0417926a59f4775df4c2c9ee8fb4372ce568da3e7233703928af21758c3",
+      "source_offset": 3170,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38ee8c0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 59697344,
+      "end": 59697511,
+      "start_hex": "0x38ee8c0",
+      "end_hex": "0x38ee967",
+      "size": 167,
+      "target_body_sha256": "10d0281c88855720d3225774a9f902a7586beb6b0e379df98e76b6fa8515d444",
+      "source_offset": 3337,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38fdfc0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 59760576,
+      "end": 59760638,
+      "start_hex": "0x38fdfc0",
+      "end_hex": "0x38fdffe",
+      "size": 62,
+      "target_body_sha256": "6457d6206dc4220664a18dd71b69c0b8bf13b1a9b0121df6d57ebfd0882b8c75",
+      "source_offset": 3504,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38fe000",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 59760640,
+      "end": 59760702,
+      "start_hex": "0x38fe000",
+      "end_hex": "0x38fe03e",
+      "size": 62,
+      "target_body_sha256": "515a004d24e467dc2a65f221fb592d2e53c92cce73e716de69302f34a3eb186a",
+      "source_offset": 3566,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38fe940",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 59763008,
+      "end": 59763070,
+      "start_hex": "0x38fe940",
+      "end_hex": "0x38fe97e",
+      "size": 62,
+      "target_body_sha256": "7098e71bac9d9c17cffbd9042e37ef98004d0738c381d8eebb58be4f6a6aad5f",
+      "source_offset": 3628,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-38ff620",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 59766304,
+      "end": 59766366,
+      "start_hex": "0x38ff620",
+      "end_hex": "0x38ff65e",
+      "size": 62,
+      "target_body_sha256": "f0c00bcb508b24759a751626d7a61df0352a5518e6102f8d4eec5d16b6d25740",
+      "source_offset": 3690,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3d82e40",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 64499264,
+      "end": 64499431,
+      "start_hex": "0x3d82e40",
+      "end_hex": "0x3d82ee7",
+      "size": 167,
+      "target_body_sha256": "9ab426ae2118f5d787fb4d6b856ccc96160bbbf807201957602bf6582881513e",
+      "source_offset": 3752,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3d83940",
+      "label": "orderbook drop_in_place::<SlabEntry<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_entry_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..SlabEntry$GT$17h15d4acfcc5e24071E",
+      "start": 64502080,
+      "end": 64502156,
+      "start_hex": "0x3d83940",
+      "end_hex": "0x3d8398c",
+      "size": 76,
+      "target_body_sha256": "480ca4b05e04e598b5624b91a875d0670c4e0f6e6f4511b8d00d17983eacc948",
+      "source_offset": 3919,
+      "source_body_sha256": "c860e06040870491eee8b1703f62d26675bd283eaacb523b3bec8c9fb20ba05e",
+      "raw_equal_bytes": 68,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 68,
+      "equal_non_relocation_bytes": 68,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3f1df70",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 66183024,
+      "end": 66183191,
+      "start_hex": "0x3f1df70",
+      "end_hex": "0x3f1e017",
+      "size": 167,
+      "target_body_sha256": "c3bef77266f7b5e4eeaf2a6e2dca0fa72b413ec0671ba01ef79027106ae8aaeb",
+      "source_offset": 3995,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3f26670",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 66217584,
+      "end": 66217751,
+      "start_hex": "0x3f26670",
+      "end_hex": "0x3f26717",
+      "size": 167,
+      "target_body_sha256": "0b94480a204c66f97aaa94726183b9a513953b050fe89fb85143a912f4013b0f",
+      "source_offset": 4162,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-3f437c0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 66336704,
+      "end": 66336766,
+      "start_hex": "0x3f437c0",
+      "end_hex": "0x3f437fe",
+      "size": 62,
+      "target_body_sha256": "435fcfe65fd2131e605cf62d02aa52225471eef7f60930e8ad1d1b981ef72254",
+      "source_offset": 4329,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4230ff0",
+      "label": "orderbook drop_in_place::<SlabEntry<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_entry_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..SlabEntry$GT$17h15d4acfcc5e24071E",
+      "start": 69406704,
+      "end": 69406780,
+      "start_hex": "0x4230ff0",
+      "end_hex": "0x423103c",
+      "size": 76,
+      "target_body_sha256": "b96a7c125ce26a0cc6f4cdafc3862cade431c7701842829be46566f62338f1a1",
+      "source_offset": 4391,
+      "source_body_sha256": "c860e06040870491eee8b1703f62d26675bd283eaacb523b3bec8c9fb20ba05e",
+      "raw_equal_bytes": 68,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 68,
+      "equal_non_relocation_bytes": 68,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-42313f0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 69407728,
+      "end": 69407895,
+      "start_hex": "0x42313f0",
+      "end_hex": "0x4231497",
+      "size": 167,
+      "target_body_sha256": "48b64328fa6ecea0b65ce9844e31d32c11c603b7c87440358c1022045c12f9db",
+      "source_offset": 4467,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4234100",
+      "label": "orderbook drop_in_place::<BookOrder>",
+      "component": "orderbook",
+      "pool": "drop_bo_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..BookOrder$GT$17h36dd2c732ca2ba91E",
+      "start": 69419264,
+      "end": 69419329,
+      "start_hex": "0x4234100",
+      "end_hex": "0x4234141",
+      "size": 65,
+      "target_body_sha256": "4dbdefec4aba85557f9d69cf9e4b18bc8d8a15202025e2a946d5627d254ede77",
+      "source_offset": 4634,
+      "source_body_sha256": "dc1ede29e60a9368538f8d4049bb21332684652120eea7a38984c2134ef61d88",
+      "raw_equal_bytes": 57,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 57,
+      "equal_non_relocation_bytes": 57,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-44e4770",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 72238960,
+      "end": 72239022,
+      "start_hex": "0x44e4770",
+      "end_hex": "0x44e47ae",
+      "size": 62,
+      "target_body_sha256": "b33014b841bf330a4cc1f713d73751767bb62775b9e008850ecaaf0516990216",
+      "source_offset": 4699,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4850c30",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 75828272,
+      "end": 75828439,
+      "start_hex": "0x4850c30",
+      "end_hex": "0x4850cd7",
+      "size": 167,
+      "target_body_sha256": "7ad920ec187882da6ccc3ab03617e7204aefc9ec0ee341b78431fcc5cb19a2d1",
+      "source_offset": 4761,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4858ca0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 75861152,
+      "end": 75861319,
+      "start_hex": "0x4858ca0",
+      "end_hex": "0x4858d47",
+      "size": 167,
+      "target_body_sha256": "ec6621ed35c3bb450fdb4134e6c8252c310960bde37d4684204244cef2c47f8a",
+      "source_offset": 4928,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 159,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-487c5b0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 76006832,
+      "end": 76006894,
+      "start_hex": "0x487c5b0",
+      "end_hex": "0x487c5ee",
+      "size": 62,
+      "target_body_sha256": "e03a1b9fdb364c2a999c32412cf4aaa0fa4752163a758bb08f6b8cb95a64bb60",
+      "source_offset": 5095,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4c35070",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 79908976,
+      "end": 79909038,
+      "start_hex": "0x4c35070",
+      "end_hex": "0x4c350ae",
+      "size": 62,
+      "target_body_sha256": "cf69b7cd73e61fdf0ff20d8075c32afb9d13477e307eab0a6c68c1fd65b89340",
+      "source_offset": 5157,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-4dfc9c0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 81775040,
+      "end": 81775102,
+      "start_hex": "0x4dfc9c0",
+      "end_hex": "0x4dfc9fe",
+      "size": 62,
+      "target_body_sha256": "0c45543fcb7deafeace1648cb0075ac9d136c1d784a91c56276338181f94d353",
+      "source_offset": 5219,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-50f2320",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 84878112,
+      "end": 84878174,
+      "start_hex": "0x50f2320",
+      "end_hex": "0x50f235e",
+      "size": 62,
+      "target_body_sha256": "24bbd0abea3df6097fef4dbff9529a540cdbd5a8a54af0c662a3e67cc6bf6470",
+      "source_offset": 5281,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-51c7af0",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 85752560,
+      "end": 85752622,
+      "start_hex": "0x51c7af0",
+      "end_hex": "0x51c7b2e",
+      "size": 62,
+      "target_body_sha256": "a286b889625f76d12c70447dabb63377f77b28c2321aacf2b35d970cfe6b53e4",
+      "source_offset": 5343,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 54,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-556c5e0",
+      "label": "orderbook Books::spot_user_order_ntl (NoopAux)",
+      "component": "orderbook",
+      "pool": "spot_noop",
+      "source_symbol": ".text._ZN13ob_i3915_spot29ob_books_spot_user_order_noop17h45b3d73475c63644E",
+      "start": 89572832,
+      "end": 89573236,
+      "start_hex": "0x556c5e0",
+      "end_hex": "0x556c774",
+      "size": 404,
+      "target_body_sha256": "3f100e97d88d9ad3de0be6237fd3dc4e46517cf6de55f92fe729256f5ecb1c98",
+      "source_offset": 5405,
+      "source_body_sha256": "eb958b630cf24881da63e8c90f4a444d542effc644458676690a56786d085b35",
+      "raw_equal_bytes": 382,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 376,
+      "equal_non_relocation_bytes": 376,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-556c780",
+      "label": "orderbook Books::spot_user_order_ntl (LiveAux)",
+      "component": "orderbook",
+      "pool": "spot_live",
+      "source_symbol": ".text._ZN13ob_i3915_spot29ob_books_spot_user_order_live17h9aaafd5a3f3cec96E",
+      "start": 89573248,
+      "end": 89573652,
+      "start_hex": "0x556c780",
+      "end_hex": "0x556c914",
+      "size": 404,
+      "target_body_sha256": "623e9bfe88f6506ff9d0f5c48acea06b82de25bcc96e53ab80e6ac7ea3eb45f3",
+      "source_offset": 5809,
+      "source_body_sha256": "4f3caa38f40c62ce2bf535dbc2ac013844723e6cd1df3eb26c5e54de672469dd",
+      "raw_equal_bytes": 382,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 376,
+      "equal_non_relocation_bytes": 376,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5640790",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 90441616,
+      "end": 90441678,
+      "start_hex": "0x5640790",
+      "end_hex": "0x56407ce",
+      "size": 62,
+      "target_body_sha256": "9fb1c80a36c24564755881285093759886e8ca968339da117be4b107cc00f4f1",
+      "source_offset": 6213,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 56,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-57e5190",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 92164496,
+      "end": 92164558,
+      "start_hex": "0x57e5190",
+      "end_hex": "0x57e51ce",
+      "size": 62,
+      "target_body_sha256": "0c8b1394e2f6b8ad9d9123a0873afc93feaedeedfb3b84597ed7544046e4b58b",
+      "source_offset": 6275,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 56,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5945f40",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 93609792,
+      "end": 93609959,
+      "start_hex": "0x5945f40",
+      "end_hex": "0x5945fe7",
+      "size": 167,
+      "target_body_sha256": "d086a713c0036a3eb695bc2b52cd522fb8e43b158d490e31d758a7c2de12e800",
+      "source_offset": 6337,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 161,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-59474d0",
+      "label": "orderbook drop_in_place::<(BookOrder, BookOrder)> (CGU-B)",
+      "component": "orderbook",
+      "pool": "drop_pair_b",
+      "source_symbol": ".text._ZN4core3ptr80drop_in_place$LT$$LP$ob_drops_cgub..BookOrder$C$ob_drops_cgub..BookOrder$RP$$GT$17h41511dfda3760235E",
+      "start": 93615312,
+      "end": 93615434,
+      "start_hex": "0x59474d0",
+      "end_hex": "0x594754a",
+      "size": 122,
+      "target_body_sha256": "b2b63aafc821f39e5361a37ca7c396e4024405821cf220fdd188ca220eef12a4",
+      "source_offset": 6504,
+      "source_body_sha256": "22cc619d2d513d4f55b7de383c97046a1fc523e1127d3ff49bc881fa62f56c14",
+      "raw_equal_bytes": 110,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 106,
+      "equal_non_relocation_bytes": 106,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5948500",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 93619456,
+      "end": 93619623,
+      "start_hex": "0x5948500",
+      "end_hex": "0x59485a7",
+      "size": 167,
+      "target_body_sha256": "922f733d8616109e057b56e05850fa4324c36d869f4ec19c98fbfa56dd823223",
+      "source_offset": 6626,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 161,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-594a310",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 93627152,
+      "end": 93627319,
+      "start_hex": "0x594a310",
+      "end_hex": "0x594a3b7",
+      "size": 167,
+      "target_body_sha256": "b28015698f4817b48a0ee0a404ab5a55aaa13c7d32f373db773b58016cbc1531",
+      "source_offset": 6793,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 161,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-594a3c0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 93627328,
+      "end": 93627495,
+      "start_hex": "0x594a3c0",
+      "end_hex": "0x594a467",
+      "size": 167,
+      "target_body_sha256": "c720d759b74d0357274240e47c522578e5aea5e89d88ae9627715231c9d1941c",
+      "source_offset": 6960,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 161,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5957f70",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-B)",
+      "component": "orderbook",
+      "pool": "drop_core_b",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgub..OrderCore$GT$17h548e6d3555e70f1fE",
+      "start": 93683568,
+      "end": 93683625,
+      "start_hex": "0x5957f70",
+      "end_hex": "0x5957fa9",
+      "size": 57,
+      "target_body_sha256": "8a8ba5796596dec63dffd1cc022a289b4983c9dd42eb4124ba7d4d2257668538",
+      "source_offset": 7127,
+      "source_body_sha256": "6d866d06f4fe582f31bd1a2561d9998ea5bd15049431e9922abd81eb0c94518a",
+      "raw_equal_bytes": 51,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 49,
+      "equal_non_relocation_bytes": 49,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5a57260",
+      "label": "orderbook drop_in_place::<OrderCore> (CGU-A)",
+      "component": "orderbook",
+      "pool": "drop_core_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..OrderCore$GT$17h18e09fdbdfb6136dE",
+      "start": 94728800,
+      "end": 94728862,
+      "start_hex": "0x5a57260",
+      "end_hex": "0x5a5729e",
+      "size": 62,
+      "target_body_sha256": "1012cc15c6171e4c9b64a1d392fd5c23852334c1511bfffa319a834d38b4ebd9",
+      "source_offset": 7184,
+      "source_body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0",
+      "raw_equal_bytes": 56,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 54,
+      "equal_non_relocation_bytes": 54,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5b0b8c0",
+      "label": "orderbook drop_in_place::<Slab<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_slab_a",
+      "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$ob_drops_cgua..Slab$GT$17h6c005cad7babe7ffE",
+      "start": 95467712,
+      "end": 95467879,
+      "start_hex": "0x5b0b8c0",
+      "end_hex": "0x5b0b967",
+      "size": 167,
+      "target_body_sha256": "fbfd714f3d67233d2d3215c6e90ba952a459c7ef88c2a19bd77c1939933a377a",
+      "source_offset": 7246,
+      "source_body_sha256": "2c71fcdfc45714dd873f062ddebd65016ee5122d99ebfdffb35a4d4dbbf87759",
+      "raw_equal_bytes": 161,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3915-ob-b1-5b0c570",
+      "label": "orderbook drop_in_place::<SlabEntry<BookOrder>>",
+      "component": "orderbook",
+      "pool": "drop_entry_a",
+      "source_symbol": ".text._ZN4core3ptr45drop_in_place$LT$ob_drops_cgua..SlabEntry$GT$17h15d4acfcc5e24071E",
+      "start": 95470960,
+      "end": 95471036,
+      "start_hex": "0x5b0c570",
+      "end_hex": "0x5b0c5bc",
+      "size": 76,
+      "target_body_sha256": "722498ce3e66e1e5ec84d046721e71c6fd92b9c529c18d8083ead517da300771",
+      "source_offset": 7413,
+      "source_body_sha256": "c860e06040870491eee8b1703f62d26675bd283eaacb523b3bec8c9fb20ba05e",
+      "raw_equal_bytes": 70,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 68,
+      "equal_non_relocation_bytes": 68,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

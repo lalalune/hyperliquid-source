@@ -1,0 +1,20 @@
+e0ac62e328024ce0543a78490185acd1bff4494b9af0d65a2465032acd56725f  -
+debug
+warning: function `context_image` is never used
+  --> research/work-items/RE-011-i3918-precompile-routing/spot-stored-identity/../../../../src/evm/tests/spot_dense.rs:87:4
+   |
+87 | fn context_image(books: &[SpotBook; 2]) -> Vec<u8> {
+   |    ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+first 100000000 1 2 0 0 0 Invalid spot actual=None
+reverse mismatches=7068 comparisons=7068
+
+thread 'main' (88542) panicked at research/work-items/RE-011-i3918-precompile-routing/spot-stored-identity/oracle.rs:40:5:
+assertion `left == right` failed
+  left: 7068
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

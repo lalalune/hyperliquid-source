@@ -1,0 +1,126 @@
+{
+  "capstone": "5.0.7",
+  "cases": 127,
+  "controls": {
+    "avx-tail-word-one": {
+      "expected_to_differ": true,
+      "first": "arm-detect-avx-b-9223372036854775553",
+      "rows_changed": 4
+    },
+    "budget-test-jl-not-jle": {
+      "expected_to_differ": true,
+      "first": "select-c64-r0-same",
+      "rows_changed": 7
+    },
+    "cpu-arm-swapped": {
+      "expected_to_differ": false,
+      "first": null,
+      "rows_changed": 0
+    },
+    "cursor-threshold-63": {
+      "expected_to_differ": true,
+      "first": "word-c63",
+      "rows_changed": 2
+    },
+    "failure-epoch-store-skipped": {
+      "expected_to_differ": true,
+      "first": "reseed-b-9223372036854775808-fail1",
+      "rows_changed": 24
+    },
+    "fast-budget-minus-255": {
+      "expected_to_differ": true,
+      "first": "select-c64-r1-same",
+      "rows_changed": 26
+    },
+    "fork-sign-test-inverted": {
+      "expected_to_differ": true,
+      "first": "select-c64-r1-same",
+      "rows_changed": 43
+    },
+    "remaining-store-skipped-on-seed": {
+      "expected_to_differ": true,
+      "first": "reseed-b-9223372036854775808-ok",
+      "rows_changed": 7
+    },
+    "seed-arm-loads-remaining": {
+      "expected_to_differ": true,
+      "first": "select-c64-r-9223372036854775808-same",
+      "rows_changed": 67
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "executed_instructions": {
+    "helper": 85,
+    "initializer": 21,
+    "window": 23
+  },
+  "fde_bodies": {
+    "0x1501360": {
+      "bytes": 912,
+      "end": "0x15016f0",
+      "instructions": 218,
+      "sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555"
+    },
+    "0x5bb9850": {
+      "bytes": 349,
+      "end": "0x5bb99ad",
+      "instructions": 85,
+      "sha256": "aa2b694e5245e5df35a4be1aacbd747e4e9a9e25f3c33d463b7394e3ef41e30e"
+    },
+    "0x5bb99e0": {
+      "bytes": 113,
+      "end": "0x5bb9a51",
+      "instructions": 32,
+      "sha256": "244d9e4070d52dca3da44a0d57910173d650be116ab84adc0a373cd977c809a9"
+    }
+  },
+  "kinds": {
+    "alloc-abort": 2,
+    "overflow": 13,
+    "refill": 26,
+    "reseed": 79,
+    "word": 7
+  },
+  "limits": "Provider bodies (entropy, allocator, CPU detection, refill, panic) are hooks; the captured node is not run.",
+  "locations": {
+    "0x64bd710": "rand-0.8.5/src/rngs/adapter/reseeding.rs:259:35",
+    "0x64bd758": "rand_chacha-0.3.1/src/guts.rs:243:31"
+  },
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df490": "0x141e251",
+    "0x64df4a0": "0x635de30",
+    "0x64df848": "0x1681e40",
+    "0x64dfa60": "0x6500098",
+    "0x64dfa68": "0x5cadd50",
+    "0x64e0980": "0x5bba800",
+    "0x64e0988": "0x5bb9850",
+    "0x64e22f8": "0x17718f0"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vectors": "src/node115-rng-buffer-selection/tests/target_emulation.tsv",
+  "vectors_sha256": "0e6b059d086b426873fdbf5583373cae4534e7caf5ed9a8296df8ef4c4d4a7dc",
+  "write_orders": {
+    "alloc-abort/allocfail": [
+      ""
+    ],
+    "overflow/fail": [
+      "epoch"
+    ],
+    "overflow/seed": [
+      "remaining > key > key > key > epoch"
+    ],
+    "refill/seed": [
+      "remaining > key > buffer > cursor"
+    ],
+    "reseed/fail": [
+      "epoch > remaining > key > buffer > cursor"
+    ],
+    "reseed/seed": [
+      "remaining > key > key > key > epoch > remaining > key > buffer > cursor"
+    ],
+    "word/seed": [
+      "cursor"
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+"""Reproduce the 369-byte ABI encoder and its complete token destructor edges."""
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import compare, digest, require
+from elf_index import sections
+from fde_extents import eh_frame_records
+
+PREVIOUS = ROOT / "research/work-items/RE-011-node115-bridge-identity-batch-4"
+spec = importlib.util.spec_from_file_location("pair_cleanup", PREVIOUS / "verify.py")
+cleanup = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cleanup)
+START, END = 0x4302cd0, 0x4302e41
+GOT = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635de30, "encode_abi": 0x169e350,
+       "handle_alloc_error": 0x141e251, "handle_error": 0x141e264, "panic_in_cleanup": 0x1680cab}
+
+
+def build(directory):
+    subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
+                    "--manifest-path", str(HERE / "Cargo.toml"), "--target-dir", directory,
+                    "--lib", "--", "-C", "save-temps"], check=True, cwd=ROOT)
+    found = {}
+    for obj in (directory / "release/deps").glob("bridge_pair_probe.bridge_pair_probe.*.rcgu.o"):
+        data = obj.read_bytes()
+        secs = sections(data)
+        tables = {s["name"]: data[s["offset"]:s["offset"] + s["size"]] for s in secs}
+        symbols = list(struct.iter_unpack("<IBBHQQ", tables[".symtab"]))
+        strings = tables[".strtab"]
+
+        def binding(info):
+            n, _, _, idx, _, _ = symbols[info >> 32]
+            name = strings[n:strings.index(0, n)].decode() if n else secs[idx]["name"]
+            if "Token" in name:
+                if name.startswith(".rodata."):
+                    return "table"
+                if "vec..Vec" in name:
+                    return "vector"
+                return "recursive" if ".llvm." in name else "outer"
+            if name in ("_Unwind_Resume", "encode_abi", "_rjem_malloc", "_rjem_sdallocx"):
+                return name
+            key, = [k for k in GOT if name.endswith(k)]
+            return key
+
+        for idx, sec in enumerate(secs):
+            name = sec["name"]
+            if name == ".text.pair":
+                key = "pair"
+            elif name.startswith(".text.") and "Token" in name:
+                key = "vector" if "vec..Vec" in name else "recursive" if ".llvm." in name else "outer"
+            else:
+                continue
+            body = tables[name]
+            require(key not in found and any(i == idx and info & 15 == 2 and pos == 0
+                    and size == len(body) for _, info, _, i, pos, size in symbols), "extent")
+            rows = []
+            for off, info, add in struct.iter_unpack("<QQq", tables[".rela" + name]):
+                role = binding(info)
+                kind = 9 if role in GOT else 2 if role == "table" else 4
+                require(info & 0xffffffff == kind and add == -4, "unexpected RELA")
+                rows.append(dict(offset=off, binding=role, type=kind, addend=add, width=4))
+            jumps = []
+            if key in ("outer", "recursive"):
+                table = name.replace(".text.", ".rodata.")
+                require(tables[table] == bytes(36), "switch extent")
+                for off, info, add in struct.iter_unpack("<QQq", tables[".rela" + table]):
+                    require(info & 0xffffffff == 2 and off == len(jumps) * 4
+                            and binding(info) == key, "wrong case target")
+                    jumps.append(add - off)
+                require(len(jumps) == 9, "switch count")
+            found[key] = body, rows, jumps
+    require(set(found) == {"pair", "vector", "recursive", "outer"}, "missing symbol")
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+    require(digest(image) == cleanup.SHA, "wrong target")
+    secs = {s["name"]: s for s in sections(image)}
+    bounds = {f["start"]: f["end"] for f in eh_frame_records(image)[1]}
+    require(bounds[START] == END and bounds[0x4526e40] == 0x45270f8, "pair and agent bounds")
+
+    def read(name):
+        s = secs[name]
+        return image[s["offset"]:s["offset"] + s["size"]]
+
+    text, base = read(".text"), secs[".text"]["address"]
+    caller = 0x4526f31
+    require(text[caller - base] == 0xe8 and caller + 5 +
+            struct.unpack_from("<i", text, caller + 1 - base)[0] == START, "agent call")
+    rela = list(struct.iter_unpack("<QQq", read(".rela.dyn")))
+    got = secs[".got"]["address"]
+    targets = {"pair": START, "recursive": cleanup.TOKEN, "outer": cleanup.OUTER,
+               "vector": cleanup.VECTOR, "_Unwind_Resume": 0x63f0a50}
+    for key, entry in GOT.items():
+        slot, = [va for va, kind, add in rela if kind == 8 and add == entry
+                 and got <= va < got + secs[".got"]["size"]]
+        targets[key] = slot
+    (ROOT / "work").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        compiled = build(Path(tmp))
+    report = dict(sha256=cleanup.SHA, start=START, end=END,
+                  rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
+                  bindings={k: hex(v) for k, v in targets.items()}, helpers={})
+    files = {}
+    for key in ("recursive", "outer", "vector", "pair"):
+        body, rows, jumps = compiled[key]
+        va = targets[key]
+        target = text[va - base:bounds[va] - base]
+        symbols = targets.copy()
+        if jumps:
+            symbols["table"] = cleanup.locate(read(".rodata"), secs[".rodata"]["address"], va, jumps)
+        raw = compare(body, target, rows)
+        require(raw["relocation_qualified"], "unmasked difference")
+        placed = cleanup.place(body, rows, va, symbols)
+        final = compare(placed, target, [])
+        require(final["raw_equal"], "link mismatch")
+        if key != "pair":
+            report["helpers"][key] = dict(start=va, end=bounds[va], jumps=jumps,
+                table=symbols.get("table"), relocations=rows, placed_sha256=digest(placed))
+            continue
+        require(len(rows) == 15, "pair relocations")
+        for i, row in enumerate(rows):
+            shifted = rows.copy()
+            shifted[i] = dict(row, addend=row["addend"] + 8)
+            require(cleanup.place(body, shifted, va, symbols) != target, "shift undetected")
+        swapped = dict(symbols, outer=symbols["recursive"])
+        require(cleanup.place(body, rows, va, swapped) != target, "merged cleanup")
+        mutations = [0x10, 0x3b, 0x3d, 0x7e, 0xab, 0xcd]
+        for pos in mutations:
+            bad = bytearray(body)
+            bad[pos] ^= 1
+            require(not compare(bad, target, rows)["relocation_qualified"], "missed opcode change")
+        report.update(source_sha256=digest(body), placed_sha256=digest(placed),
+                      relocations=rows, object_comparison=raw, comparison=final,
+                      shifts_rejected=len(rows), mutations_rejected=mutations, merged_drop_rejected=True)
+        files.update({"body.bin": body, "placed.bin": placed})
+    files["records.json"] = (json.dumps(report, indent=2) + "\n").encode()
+    for name, value in files.items():
+        path = HERE / name
+        if args.write:
+            path.write_bytes(value)
+        require(path.read_bytes() == value, name + " drift")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

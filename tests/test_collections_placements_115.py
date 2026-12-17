@@ -49,7 +49,15 @@ class CollectionPlacements115(unittest.TestCase):
             cursor = 0
             for r in rows:
                 w = registered[r['id']]
-                self.assertEqual(w['evidence'], str(report))
+                if w['id'] == 'node115-rsc-2486360':
+                    # RE-012 independently placed this same VecDeque function.
+                    peer = 'research/work-items/RE-012-node115-peer-response-queue/append-link/'
+                    self.assertEqual(w['evidence'], peer + 'offline.log')
+                    self.assertEqual(w['source']['path'], peer + 'linked.hex')
+                    other = bytes.fromhex((ROOT / w['source']['path']).read_text())
+                    self.assertEqual(other, linked[r['offset']:r['offset']+r['length']])
+                else:
+                    self.assertEqual(w['evidence'], str(report))
                 self.assertEqual(w['dependency'], r['dependency'])
                 start, n = w['start'], r['length']
                 self.assertNotIn(start, seen)

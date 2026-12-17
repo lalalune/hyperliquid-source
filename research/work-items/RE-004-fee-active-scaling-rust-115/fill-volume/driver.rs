@@ -1,0 +1,154 @@
+use node115_fee_active_scaling::*;
+use std::io::{self, BufRead};
+
+struct Empty;
+impl FillProbe for Empty {
+    fn entry(&mut self, _: u64) -> (u8, u64) {
+        unreachable!()
+    }
+    fn linked(&mut self, _: u64) -> (u8, u64) {
+        unreachable!()
+    }
+}
+struct Ledger {
+    cells: [u64; 2],
+    stop: u64,
+}
+impl FillLedger for Ledger {
+    type Stop = ();
+    fn fill_word(&mut self, user: &[u8; 20], key: u64) -> Result<&mut u64, ()> {
+        let id = user[0];
+        print!("L{id},{key} ");
+        if self.stop == id as u64 {
+            return Err(());
+        }
+        Ok(&mut self.cells[id as usize - 1])
+    }
+}
+use std::cell::Cell;
+struct Events {
+    count: Cell<u64>,
+    stop: u64,
+}
+impl Events {
+    fn event(&self) -> Result<(), ()> {
+        let i = self.count.get() + 1;
+        self.count.set(i);
+        if i == self.stop {
+            Err(())
+        } else {
+            Ok(())
+        }
+    }
+}
+struct Vol<'a> {
+    words: [[u64; 2]; 5],
+    events: &'a Events,
+}
+impl VolumeLedger for Vol<'_> {
+    type Stop = ();
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], ()> {
+        print!("U{} ", user[0]);
+        self.events.event()?;
+        Ok(&mut self.words[user[0] as usize - 1])
+    }
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], ()> {
+        print!("K{},{key} ", user[0]);
+        self.events.event()?;
+        Ok(&mut self.words[user[0] as usize + 1])
+    }
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], ()> {
+        print!("G{key} ");
+        self.events.event()?;
+        Ok(&mut self.words[4])
+    }
+}
+fn main() {
+    for line in io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let mut w = line.split_whitespace().map(|s| s.parse::<u64>().unwrap());
+        let [sel, owner, quote, price, a, b, stop, dst, context] =
+            std::array::from_fn(|_| w.next().unwrap());
+        let mut pair = [[0; 296]; 2];
+        for row in &mut pair {
+            for chunk in row.chunks_exact_mut(8) {
+                chunk.copy_from_slice(&w.next().unwrap().to_le_bytes());
+            }
+        }
+        let input = FillInput {
+            pair: &pair,
+            header: FillHeader {
+                price,
+                index: 1,
+                multiplier: 3,
+            },
+            select_second: sel as u8,
+            context,
+        };
+        let market = FillMarket {
+            table: &[[0; 4], [owner, quote, 0, 0]],
+            fifth_keys: &[2],
+            classification: FillClassification {
+                sorted_keys: &[1],
+                entries: &[],
+                linked_count: 0,
+            },
+            factor: 0.5,
+        };
+        let pricing = FillPricing {
+            quote_keys: &[1],
+            base_keys: &[1, 2],
+            values: &[(0, 7), (1, 11), (2, 3000000)],
+            decimals: &[[1, 2]; 4],
+        };
+        let mut ledger = Ledger {
+            cells: [a, b],
+            stop,
+        };
+        let result = input.dispatch(
+            &pricing,
+            &market,
+            &mut Empty,
+            &mut ledger,
+            |user, old| {
+                let id = user[0];
+                print!("O{id},{old} ");
+                if stop == id as u64 + 2 {
+                    Err(())
+                } else {
+                    Ok(())
+                }
+            },
+            (
+                |size| {
+                    print!("A{size} ");
+                    dst
+                },
+                |d, s, n| print!("C{d},{s},{n} "),
+            ),
+        );
+        let (volume, call) = result.unwrap();
+        if call.is_some() {
+            print!("D ")
+        }
+        let [key, marker, seed, halt] = std::array::from_fn(|_| w.next().unwrap());
+        let events = Events {
+            count: Cell::new(0),
+            stop: halt,
+        };
+        let mut vol = Vol {
+            words: std::array::from_fn(|i| [seed.wrapping_sub(i as u64), seed]),
+            events: &events,
+        };
+        if volume
+            .apply(key as u32, marker as u8, &mut vol, |kind, old| {
+                print!("O{kind:?},{old} ");
+                events.event()
+            })
+            .is_err()
+        {
+            print!("stop ")
+        }
+        println!("{:?} {:?}", ledger.cells, vol.words);
+    }
+}

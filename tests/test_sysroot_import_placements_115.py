@@ -66,7 +66,14 @@ class SysrootImportPlacements(unittest.TestCase):
         pos = 0
         for index, r in enumerate(report["records"]):
             w = owners[r["id"]]
-            if w["evidence"] in {
+            if w["id"] == "node115-rsc-2486360":
+                self.assertEqual(w["evidence"], "research/work-items/"
+                                 "RE-012-node115-peer-response-queue/append-link/offline.log")
+                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
+                self.assertIsNone(w["relocations"])
+                w = w.copy()
+                w.update(w.pop("prior_candidate"))
+            elif w["evidence"] in {
                 "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-entries-link/linked-comparison.json",

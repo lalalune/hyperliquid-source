@@ -1,0 +1,10 @@
+[package]
+name="project_rows"
+version="0.1.0"
+edition="2021"
+[dependencies]
+tikv-jemallocator="=0.6.0"
+node115-latency-ema-projection={path="../../../../src/node115-latency-ema-projection", default-features=false}
+[profile.release]
+lto="thin"
+overflow-checks=true

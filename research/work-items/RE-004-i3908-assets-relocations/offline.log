@@ -1,0 +1,28 @@
+=== Environment & Target ===
+Python 3.14.10
+capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+=== Deterministic Check ===
+ASSETS RELOCATIONS: upgraded=140/241 full_raw_equal=108 (16596 B) accepted=328/335 rejected=7 gain=+1283 B (22871->24154/24750 B)
+Rules: {
+  "dr_slice_table_reg3": 30,
+  "na_got_from_utf8_lossy": 33,
+  "na_got_sdallocx": 62,
+  "na_plt_unwind_resume": 39,
+  "na_serde_err_json_field": 10,
+  "na_serde_err_json_variant": 3,
+  "na_serde_err_rmp_field": 18,
+  "na_serde_err_rmp_variant": 7,
+  "na_template_global": 20,
+  "rodata_expecting": 82,
+  "rodata_jtable": 6,
+  "rodata_u64_f64_mask1": 9,
+  "rodata_u64_f64_mask2": 9
+}
+Rejected by rule: {
+  "na_template_global": 3,
+  "na_template_region": 2,
+  "rodata_expecting": 2
+}
+CHECK PASS

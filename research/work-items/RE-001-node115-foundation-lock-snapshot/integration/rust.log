@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+running 8 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Recursive worker unwind restored the outer stack and final release emptied it.
+running 8 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Recursive worker unwind restored the outer stack and final release emptied it.
+test capture_is_dropped_once_at_the_expected_depth ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Recursive worker unwind restored the outer stack and final release emptied it.
+test capture_is_dropped_once_at_the_expected_depth ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test nested_buffer_and_vector_unwind ... ok
+test ownership_layouts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

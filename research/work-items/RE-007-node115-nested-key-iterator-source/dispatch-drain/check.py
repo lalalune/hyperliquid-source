@@ -15,6 +15,8 @@ layout = struct.Struct("<QiII20s")
 
 
 class Drain(g.Collection):
+    return_offset = 0x5e1
+
     def copy(self, m):
         self.cursor = m.regs[t.RSI]
         assert m.regs[t.RDX] == 288
@@ -108,7 +110,7 @@ class Drain(g.Collection):
         start = 0x5a164d0+index*0x640
         m.run(start, {t.RDI: self.base, t.RSI: wanted, t.RDX: 123, t.RCX: 456})
         length = mem.read(self.base+16, 8)
-        assert not self.held and pop in m.seen and start+0x5e1 in m.seen
+        assert not self.held and pop in m.seen and start+self.return_offset in m.seen
         assert (push in m.seen) == bool(length)
         for i in range(length):
             k, d, s, ns, addr = layout.unpack(mem.bytes_at(self.queue+i*40, 40))

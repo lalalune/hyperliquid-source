@@ -1,12 +1,20 @@
 //! Offline reconstruction of the two EVM restore modes at 0x44681e0.
+use super::publish::{self, Staging, ensure_dirs};
 use super::{CheckpointCandidate, CheckpointMode, DbHome, LT_HASHES_FILENAME};
-use crate::rocks_db::{RocksDbShard, write_bytes_atomic};
-use std::{fs, io, path::Path, process::Command, thread, time::Duration};
+use crate::rocks_db::RocksDbShard;
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+    process::Command,
+    thread,
+    time::Duration,
+};
 
 pub const COPY_HEIGHT_FILE: &str = "cp_checkpoint_height";
 
 /// The caller discards returned marker and height errors at 0x446852f and
 /// 0x446879f. Retain them for offline inspection without changing the branch.
+/// A publication that fails after its staged write leaves the staged file.
 #[derive(Debug)]
 pub struct RestoreWrites {
     pub marker: Option<io::Result<()>>,
@@ -15,7 +23,8 @@ pub struct RestoreWrites {
 
 impl DbHome {
     /// Restore a selected row into a prepared offline fixture. The caller
-    /// supplies directory copying so this API never launches a process itself.
+    /// supplies directory copying. The marker and height are staged below
+    /// this home's root and moved into place by running `mv` directly.
     /// The live EvmState directory must already have been cleared by the caller.
     /// A failed copy stops the sequence. Earlier writes are not rolled back.
     pub fn restore_evm_checkpoint(
@@ -33,7 +42,33 @@ impl DbHome {
         &self,
         selected: &CheckpointCandidate,
         mode: CheckpointMode,
+        copy_tree: impl FnMut(Command) -> io::Result<()>,
+        sleep: impl FnMut(Duration),
+    ) -> io::Result<RestoreWrites> {
+        // The node stages below its configured base (global 0x64f06c0 + 0x18),
+        // which a home path alone does not identify.
+        let mut staging = Staging::new(self.root().to_string_lossy());
+        self.restore_evm_checkpoint_staged(
+            selected,
+            mode,
+            &mut staging,
+            copy_tree,
+            publish::execute,
+            sleep,
+        )
+    }
+
+    /// The caller supplies the staging base and names and runs every command:
+    /// the `cp -al` copies through `copy_tree` and the `mv` publications of
+    /// 0x1505a50 (marker) and 0x422f320 (height) through `publish`. This
+    /// entry point never launches a process itself.
+    pub fn restore_evm_checkpoint_staged<N: FnMut() -> String>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        staging: &mut Staging<N>,
         mut copy_tree: impl FnMut(Command) -> io::Result<()>,
+        mut publish: impl FnMut(Command) -> io::Result<()>,
         sleep: impl FnMut(Duration),
     ) -> io::Result<RestoreWrites> {
         let live = self.prepare_evm_restore_command(&selected.path)?;
@@ -48,20 +83,28 @@ impl DbHome {
                     &dir,
                 )?)?;
                 // 0x1505a50 probes again after the copy and preserves existing files.
-                if !complete.is_file() {
-                    marker = Some(write_bytes_atomic(&complete, &[]));
-                }
+                marker = staging.touch(&complete, &mut publish);
                 let hashes = selected.path.join(LT_HASHES_FILENAME);
                 if hashes.is_file() {
                     copy_sidecar(&hashes, &dir, sleep)?;
                 }
             }
         }
-        let height = write_bytes_atomic(
-            &self.root().join(COPY_HEIGHT_FILE),
-            selected.height.to_string().as_bytes(),
-        );
+        // 0x422f320 serializes the extensionless leaf as decimal digits and
+        // prepares its parent. Its "/dev/null" and rmp arms cannot match.
+        let path = self.copy_height_path();
+        let height = ensure_dirs(&path).and_then(|()| {
+            staging.write_bytes_to_file(selected.height.to_string().as_bytes(), &path, &mut publish)
+        });
         Ok(RestoreWrites { marker, height })
+    }
+
+    /// Template 0x43aa84 joins the displayed home and the leaf with one slash.
+    fn copy_height_path(&self) -> PathBuf {
+        match self.root().to_str() {
+            Some(home) if !home.is_empty() => format!("{home}/{COPY_HEIGHT_FILE}").into(),
+            _ => self.root().join(COPY_HEIGHT_FILE),
+        }
     }
 }
 

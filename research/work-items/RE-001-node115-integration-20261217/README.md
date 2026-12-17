@@ -43,7 +43,14 @@ for code is the full ELF `.text` size. Module byte counts exclude
 dependencies and have no known full-component denominator. Deltas
 use the `baseline` revision in the same record. The Linux test totals
 are pinned separately. Commit counts record publication activity only.
+The `changes_since_previous` object uses the preceding snapshot as the
+comparison point. The last two TSV columns use this same interval.
+The [five-lockfile replay](lock-replay/README.md) addresses the original
+unlocked manifests. The [registry replay](registry-11149/README.md)
+documents the selection and compiler comparisons for 103 additional
+equal-length records, including four previously unequal extents.
 
 | UTC | Revision | Supported milestones | Compared code bytes | Raw-equal code bytes | First-party bytes compared | Per module |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | 2026-12-17 03:05 UTC | [`32a7970cd`](hourly/20261217-0305/snapshot.json) | 10 / 102 (9.80%) | 30,220,811 | 29,757,141 | 1,863,751 | [TSV](hourly/20261217-0305/modules.tsv) |
+| 2026-12-17 04:05 UTC | [`357d1decb`](hourly/20261217-0405/snapshot.json) | 10 / 102 (9.80%) | 30,433,948 | 29,946,591 | 2,070,174 | [TSV](hourly/20261217-0405/modules.tsv) |

@@ -304,12 +304,13 @@ fn run_driver(args: &[&str], stdin_bytes: &[u8]) -> (Option<i32>, Vec<u8>, Vec<u
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn fee-point-driver");
-    child
-        .stdin
-        .as_mut()
-        .expect("stdin")
-        .write_all(stdin_bytes)
-        .expect("write stdin");
+    if let Some(mut stdin) = child.stdin.take() {
+        match stdin.write_all(stdin_bytes) {
+            Ok(()) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::BrokenPipe => {}
+            Err(err) => panic!("write stdin: {err}"),
+        }
+    }
     let output = child.wait_with_output().expect("wait output");
     (output.status.code(), output.stdout, output.stderr)
 }

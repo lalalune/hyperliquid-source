@@ -4,8 +4,225 @@ use super::{
     write_str, write_u64, ContainerMode, FourFieldAction,
 };
 
+fn write_array_len(out: &mut Vec<u8>, len: u32) {
+    match len {
+        0..=15 => out.push(0x90 | len as u8),
+        16..=65535 => {
+            out.push(0xdc);
+            out.extend_from_slice(&(len as u16).to_be_bytes());
+        }
+        _ => {
+            out.push(0xdd);
+            out.extend_from_slice(&len.to_be_bytes());
+        }
+    }
+}
+
+// The two iterators have eleven key slots, then parent index and length.
+// A null root suppresses both the height and total length loads in this adapter.
+fn write_vault_set(
+    out: &mut Vec<u8>,
+    descriptor: &[u8],
+    width: usize,
+    base: u64,
+    snapshot: &[u8],
+) -> Option<()> {
+    let word = |at: usize| {
+        Some(u64::from_le_bytes(
+            descriptor.get(at..at + 8)?.try_into().ok()?,
+        ))
+    };
+    let root = word(0)?;
+    if root == 0 {
+        write_array_len(out, 0);
+        return Some(());
+    }
+    let count = u32::try_from(word(16)?).ok()?;
+    let height = word(8)?;
+    // Each internal node has at least two children. Bound recursion even
+    // for cyclic snapshots before following any edge.
+    if height > u64::from(count.saturating_add(1).ilog2()) {
+        return None;
+    }
+    write_array_len(out, count);
+    let mut tree = VaultSet {
+        width,
+        base,
+        snapshot,
+        remaining: count,
+    };
+    tree.visit(out, root, height, None)?;
+    (tree.remaining == 0).then_some(())
+}
+
+struct VaultSet<'a> {
+    width: usize,
+    base: u64,
+    snapshot: &'a [u8],
+    remaining: u32,
+}
+
+impl VaultSet<'_> {
+    // 0x2387b20 and 0x23885b0 climb from an exhausted child to
+    // its separator, then descend through the next edge. Emit that
+    // same order recursively and validate the back-links on descent.
+    fn visit(
+        &mut self,
+        out: &mut Vec<u8>,
+        ptr: u64,
+        height: u64,
+        parent: Option<(u64, usize)>,
+    ) -> Option<()> {
+        let head = 12 + 11 * self.width;
+        let offset = usize::try_from(ptr.checked_sub(self.base)?).ok()?;
+        let bytes = self.snapshot.get(offset..)?;
+        let node = bytes.get(..head)?;
+        let count = usize::from(u16::from_le_bytes(node[head - 2..].try_into().ok()?));
+        if count > 11 || (count == 0 && (height != 0 || parent.is_some())) {
+            return None;
+        }
+        let used = if height == 0 {
+            head
+        } else {
+            head + 8 * (count + 1)
+        };
+        ptr.checked_add(used as u64)?;
+        let bytes = bytes.get(..used)?;
+        if let Some((ancestor, index)) = parent {
+            if node[..8] != ancestor.to_le_bytes()
+                || node[head - 4..head - 2] != (index as u16).to_le_bytes()
+            {
+                return None;
+            }
+        }
+        self.remaining = self.remaining.checked_sub(count as u32)?;
+        for i in 0..=count {
+            if height != 0 {
+                let edge = head + 8 * i;
+                let child = u64::from_le_bytes(bytes[edge..edge + 8].try_into().ok()?);
+                if child == 0 {
+                    return None;
+                }
+                self.visit(out, child, height - 1, Some((ptr, i)))?;
+            }
+            if i < count {
+                let start = 8 + self.width * i;
+                let key = &node[start..start + self.width];
+                if self.width == 20 {
+                    write_str(out, &address_hex(key.try_into().ok()?));
+                } else {
+                    write_u64(out, u32::from_le_bytes(key.try_into().ok()?).into());
+                }
+            }
+        }
+        Some(())
+    }
+}
+
+fn cancel_batch(
+    prefix: &[u8],
+    mode: ContainerMode,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
+    // Vec capacity is not consulted by 0x2271a40. The next byte after
+    // the descriptor selects whether the trailing f field exists.
+    let flag = *record.get(32)?;
+    if flag > 1 {
+        return None;
+    }
+    let count = u32::try_from(u64::from_le_bytes(record[24..32].try_into().ok()?)).ok()?;
+    // 0x22784d0 advances by 20 for client IDs, with no tail padding.
+    let client = record[0] == 0x8a;
+    let stride = if client { 20 } else { 16 };
+    let entries = if count == 0 {
+        &[][..]
+    } else {
+        let ptr = u64::from_le_bytes(record[16..24].try_into().ok()?);
+        let bytes = (count as usize).checked_mul(stride)?;
+        ptr.checked_add(bytes as u64)?;
+        let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+        snapshot.get(offset..)?.get(..bytes)?
+    };
+    let map = mode == ContainerMode::Map;
+    let pair = if map { 0x82 } else { 0x92 };
+    let mut out = prefix.to_vec();
+    out.push(pair + flag);
+    field_str(
+        &mut out,
+        mode,
+        "type",
+        if client { b"cancelByCloid" } else { b"cancel" },
+    );
+    if map {
+        write_str(&mut out, b"cancels");
+    }
+    write_array_len(&mut out, count);
+    for item in entries.chunks_exact(stride) {
+        out.push(pair);
+        if client {
+            let asset = u32::from_le_bytes(item[16..20].try_into().ok()?);
+            field_u64(&mut out, mode, "asset", asset.into());
+            // 0x25e2bf8 requests fixed-width hex in memory order.
+            let mut id = [0; 34];
+            id[..2].copy_from_slice(b"0x");
+            for (pair, byte) in id[2..].chunks_exact_mut(2).zip(&item[..16]) {
+                pair[0] = hex_digit(byte >> 4);
+                pair[1] = hex_digit(byte & 15);
+            }
+            field_str(&mut out, mode, "cloid", &id);
+        } else {
+            let asset = u32::from_le_bytes(item[8..12].try_into().ok()?);
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(
+                &mut out,
+                mode,
+                "o",
+                u64::from_le_bytes(item[..8].try_into().ok()?),
+            );
+        }
+    }
+    if flag != 0 {
+        if map {
+            write_str(&mut out, b"f");
+        }
+        out.push(0xc3);
+    }
+    Some(out)
+}
+
+// 0x22781fb tests human readability independently of named fields.
+fn write_bytes(out: &mut Vec<u8>, data: &[u8], human: bool) -> Option<()> {
+    if human {
+        let length = data.len().checked_mul(2)?.checked_add(2)?;
+        u32::try_from(length).ok()?;
+        let mut text = Vec::with_capacity(length);
+        text.extend_from_slice(b"0x");
+        for &byte in data {
+            text.extend_from_slice(&[hex_digit(byte >> 4), hex_digit(byte & 15)]);
+        }
+        write_str(out, &text);
+    } else {
+        match u32::try_from(data.len()).ok()? {
+            n @ 0..=255 => out.extend_from_slice(&[0xc4, n as u8]),
+            n @ 256..=65535 => {
+                out.push(0xc5);
+                out.extend_from_slice(&(n as u16).to_be_bytes());
+            }
+            n => {
+                out.push(0xc6);
+                out.extend_from_slice(&n.to_be_bytes());
+            }
+        }
+        out.extend_from_slice(data);
+    }
+    Some(())
+}
+
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
+/// Byte payloads use binary mode.
 /// Snapshot bounds and selector checks are adapter policy.
 pub fn encode_action_record(
     prefix: &[u8],
@@ -14,13 +231,157 @@ pub fn encode_action_record(
     snapshot_base: u64,
     snapshot: &[u8],
 ) -> Option<Vec<u8>> {
+    action_with_format(prefix, mode, false, record, snapshot_base, snapshot)
+}
+
+fn action_with_format(
+    prefix: &[u8],
+    mode: ContainerMode,
+    human: bool,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
     let word = |at: usize| Some(u64::from_le_bytes(record.get(at..at + 8)?.try_into().ok()?));
     let tag = word(0)?;
     let name: &[u8] = match tag {
         0x86 => b"noop",
+        0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
+        0x8e | 0xd1 => {
+            let span = |at: usize| {
+                let length = u32::try_from(word(at + 16)?).ok()?;
+                if length == 0 {
+                    return Some(&[][..]);
+                }
+                let ptr = word(at + 8)?;
+                ptr.checked_add(length.into())?;
+                let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+                snapshot.get(offset..)?.get(..length as usize)
+            };
+            let mut out = prefix.to_vec();
+            let map = mode == ContainerMode::Map;
+            let send = tag == 0xd1;
+            let fields = if send { 12 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            if send {
+                // 0x240f270 reads the chain and encoding from adjacent bytes
+                // after the destination id. The data descriptor precedes the U256.
+                let chain = super::HyperliquidChain::from_byte(*record.get(189)?)?;
+                let encoding: &[u8] = match *record.get(188)? {
+                    0 => b"hex",
+                    1 => b"base58",
+                    _ => return None,
+                };
+                let destination = u32::from_le_bytes(record.get(184..188)?.try_into().ok()?);
+                field_str(&mut out, mode, "type", b"sendToEvmWithData");
+                field_str(
+                    &mut out,
+                    mode,
+                    "signatureChainId",
+                    &super::u256_hex(record[136..168].try_into().ok()?),
+                );
+                field_str(
+                    &mut out,
+                    mode,
+                    "hyperliquidChain",
+                    chain.as_str().as_bytes(),
+                );
+                field_str(&mut out, mode, "token", span(8)?);
+                field_str(&mut out, mode, "amount", span(32)?);
+                field_str(&mut out, mode, "sourceDex", span(56)?);
+                field_str(&mut out, mode, "destinationRecipient", span(80)?);
+                field_str(&mut out, mode, "addressEncoding", encoding);
+                field_u64(&mut out, mode, "destinationChainId", destination.into());
+                field_u64(&mut out, mode, "gasLimit", word(168)?);
+            } else {
+                field_str(&mut out, mode, "type", b"evmRawTx");
+            }
+            if map {
+                write_str(&mut out, b"data");
+            }
+            write_bytes(&mut out, span(if send { 104 } else { 8 })?, human)?;
+            if send {
+                field_u64(&mut out, mode, "nonce", word(176)?);
+            }
+            return Some(out);
+        }
+        0x93 => {
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            out.push(if map { 0x83 } else { 0x93 });
+            field_str(&mut out, mode, "type", b"NetChildVaultPositionsAction");
+            for (at, width, name) in [(8, 20, "childVaultAddresses"), (32, 4, "assets")] {
+                if map {
+                    write_str(&mut out, name.as_bytes());
+                }
+                write_vault_set(&mut out, record.get(at..)?, width, snapshot_base, snapshot)?;
+            }
+            return Some(out);
+        }
         0x98 => b"scheduleCancel",
+        0xa9 => {
+            // 0x29ab270 emits the trailing asset before the leading TWAP id.
+            let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);
+            let mut out = prefix.to_vec();
+            out.push(if mode == ContainerMode::Map {
+                0x83
+            } else {
+                0x93
+            });
+            field_str(&mut out, mode, "type", b"twapCancel");
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(&mut out, mode, "t", word(8)?);
+            return Some(out);
+        }
+        0xbf | 0xc0 => {
+            // The address follows one or two u64s in memory, but leads on wire.
+            let (name, key, at, fields) = if tag == 0xbf {
+                ("SystemSpotSendAction", "destination", 24, 4)
+            } else {
+                ("deployerSendToEvmForFrozenUser", "frozenUser", 16, 3)
+            };
+            let address = address_hex(record.get(at..at + 20)?.try_into().ok()?);
+            let mut out = prefix.to_vec();
+            out.push(
+                if mode == ContainerMode::Map {
+                    0x80
+                } else {
+                    0x90
+                } | fields,
+            );
+            field_str(&mut out, mode, "type", name.as_bytes());
+            field_str(&mut out, mode, key, &address);
+            field_u64(&mut out, mode, "token", word(8)?);
+            if tag == 0xbf {
+                field_u64(&mut out, mode, "wei", word(16)?);
+            }
+            return Some(out);
+        }
         0xc6 => b"reassessFees",
+        0xc8 => {
+            // 0x291876d counts the optional destination, whose data
+            // begins immediately after its selector at body offset 9.
+            let present = *record.get(16)?;
+            if present > 1 {
+                return None;
+            }
+            let mut out = prefix.to_vec();
+            out.push(
+                if mode == ContainerMode::Map {
+                    0x82
+                } else {
+                    0x92
+                } + present,
+            );
+            field_str(&mut out, mode, "type", b"reserveRequestWeight");
+            field_u64(&mut out, mode, "weight", word(8)?);
+            if present == 1 {
+                let address = address_hex(record.get(17..37)?.try_into().ok()?);
+                field_str(&mut out, mode, "destination", &address);
+            }
+            return Some(out);
+        }
         0xce => b"agentEnableDexAbstraction",
         _ => {
             return match FourFieldAction::from_record(record) {
@@ -84,7 +445,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, b"action");
     }
     let inner = &record[0x10..0x100];
-    out = encode_action_record(&out, mode, inner, snapshot_base, snapshot)?;
+    out = action_with_format(&out, mode, human_readable, inner, snapshot_base, snapshot)?;
     if map {
         write_str(&mut out, b"id");
     }
@@ -113,18 +474,7 @@ pub fn encode_delayed_record(
         write_str(&mut out, &address_hex(data.try_into().ok()?));
     } else {
         write_str(&mut out, b"Evm");
-        if human_readable {
-            let mut text = [0; 66];
-            text[..2].copy_from_slice(b"0x");
-            for (pair, byte) in text[2..].chunks_exact_mut(2).zip(data) {
-                pair[0] = hex_digit(byte >> 4);
-                pair[1] = hex_digit(byte & 15);
-            }
-            write_str(&mut out, &text);
-        } else {
-            out.extend_from_slice(&[0xc4, 32]);
-            out.extend_from_slice(data);
-        }
+        write_bytes(&mut out, data, human_readable)?;
     }
     Some(out)
 }
@@ -132,6 +482,186 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spot_and_frozen_addresses_end_at_different_offsets() {
+        // Frozen tuple records 57 and 58 from delayed-action-wire/records.tsv.
+        for (tag, len, expected) in [
+            (0xbf, 44, &b"\x94\xb4SystemSpotSendAction\xd9\x2a0x0000000000000000000000000000000000000000\0\0"[..]),
+            (0xc0, 36, &b"\x93\xbedeployerSendToEvmForFrozenUser\xd9\x2a0x0000000000000000000000000000000000000000\0"[..]),
+        ] {
+            let mut record = vec![0; len];
+            record[0] = tag;
+            let encode = |r: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            assert_eq!(encode(&record).as_deref(), Some(expected));
+            assert_eq!(encode(&record[..len - 1]), None);
+        }
+    }
+
+    #[test]
+    fn asset_separator_follows_left_leaf_and_precedes_right_leaf() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        r[32] = 8;
+        r[40] = 1;
+        r[48] = 11;
+        let mut pool = [0u8; 264];
+        pool[8] = 6;
+        pool[54] = 1;
+        for (index, start) in [152, 208].into_iter().enumerate() {
+            pool[56 + 8 * index] = 8 + start as u8;
+            pool[start] = 8;
+            pool[start + 52] = index as u8;
+            pool[start + 54] = 5;
+            for i in 0..5 {
+                pool[start + 8 + 4 * i] = (1 + 6 * index + i) as u8;
+            }
+        }
+        let encode = |pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r, 8, pool);
+        assert_eq!(
+            &encode(&pool).unwrap()[31..],
+            &[0x9b, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        );
+        pool[208 + 52] = 0;
+        assert_eq!(encode(&pool), None);
+        pool[208 + 52] = 1;
+        pool[56] = 8;
+        assert_eq!(encode(&pool), None);
+    }
+
+    #[test]
+    fn vault_sets_distinguish_absent_roots_and_initialized_leaves() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        let encode =
+            |r: &[u8], pool: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 1, pool);
+        let empty = b"\x93\xbcNetChildVaultPositionsAction\x90\x90";
+        assert_eq!(encode(&r[..40], &[]).unwrap(), empty);
+        r[32] = 1;
+        let mut leaf = [0; 56];
+        assert_eq!(encode(&r, &leaf).unwrap(), empty);
+        leaf[54] = 1;
+        assert_eq!(encode(&r, &leaf), None);
+        r[48] = 1;
+        leaf[8] = 128;
+        assert_eq!(&encode(&r, &leaf).unwrap()[30..], b"\x90\x91\xcc\x80");
+        leaf[54] = 12;
+        r[48] = 12;
+        assert_eq!(encode(&r, &leaf), None);
+    }
+
+    #[test]
+    fn send_to_evm_data_precedes_nonce_in_tuple() {
+        let mut r = [0u8; 190];
+        r[0] = 0xd1;
+        r[120] = 2;
+        r[176] = 128;
+        r[188] = 1;
+        let encode = |record: &[u8]| {
+            action_with_format(&[], ContainerMode::Array, true, record, 0, &[0, 175])
+        };
+        assert_eq!(encode(&r[..189]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x9c\xb1sendToEvmWithData\xa30x0\xa5Local\xa0\xa0\xa0\xa0\xa6base58\0\0\xa60x00af\xcc\x80"
+        );
+        r[188] = 2;
+        assert_eq!(encode(&r), None);
+    }
+
+    #[test]
+    fn raw_tx_length_and_format_are_independent_of_field_names() {
+        let mut r = [0; 32];
+        r[0] = 142;
+        for (len, header) in [
+            (255u64, &[0xc4, 255][..]),
+            (256, &[0xc5, 1, 0]),
+            (65535, &[0xc5, 255, 255]),
+            (65536, &[0xc6, 0, 1, 0, 0]),
+        ] {
+            r[24..].copy_from_slice(&len.to_le_bytes());
+            let pool = vec![0xaf; len as usize];
+            let out = encode_action_record(&[], ContainerMode::Array, &r, 0, &pool).unwrap();
+            assert_eq!(&out[10..out.len() - pool.len()], header);
+            assert_eq!(&out[out.len() - pool.len()..], pool);
+        }
+        r[24..].copy_from_slice(&2u64.to_le_bytes());
+        let out = action_with_format(&[], ContainerMode::Map, true, &r, 0, &[0, 175]).unwrap();
+        assert_eq!(out, b"\x82\xa4type\xa8evmRawTx\xa4data\xa60x00af");
+    }
+
+    #[test]
+    fn weight_destination_has_no_alignment_gap() {
+        let mut r = [0u8; 37];
+        r[0] = 200;
+        let encode = |r: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(encode(&r[..17]).unwrap(), b"\x92\xb4reserveRequestWeight\0");
+        r[16] = 1;
+        r[36] = 0xaf;
+        assert_eq!(encode(&r[..36]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb4reserveRequestWeight\0\xd9\x2a0x00000000000000000000000000000000000000af"
+        );
+        r[16] = 2;
+        assert_eq!(encode(&r), None);
+    }
+
+    #[test]
+    fn client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset() {
+        let mut r = [0u8; 33];
+        r[0] = 0x8a;
+        r[24] = 1;
+        r[32] = 1;
+        let mut item = [0u8; 20];
+        item[15] = 0xaf;
+        item[16] = 7;
+        let encode = |end| encode_action_record(&[], ContainerMode::Array, &r, 0, &item[..end]);
+        assert_eq!(encode(19), None);
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x93\xadcancelByCloid\x91\x92\x07\xd9\x220x000000000000000000000000000000af\xc3"
+        );
+    }
+
+    #[test]
+    fn cancellation_lengths_and_last_initialized_byte() {
+        for (n, marker) in [
+            (15, vec![0x9f]),
+            (16, vec![0xdc, 0, 16]),
+            (65535, vec![0xdc, 255, 255]),
+            (65536, vec![0xdd, 0, 1, 0, 0]),
+        ] {
+            let mut out = vec![];
+            write_array_len(&mut out, n);
+            assert_eq!(out, marker);
+        }
+        let mut r = [0u8; 33];
+        r[0] = 0x89;
+        r[24] = 1;
+        let encode =
+            |end, pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r[..end], 0, pool);
+        assert_eq!(encode(32, &[0; 16]), None);
+        assert_eq!(encode(33, &[0; 15]), None);
+        assert_eq!(encode(33, &[0; 16]).unwrap(), b"\x92\xa6cancel\x91\x92\0\0");
+    }
+
+    #[test]
+    fn twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits() {
+        let mut r = [0xff; 24];
+        r[..8].copy_from_slice(&0xa9u64.to_le_bytes());
+        r[8..16].copy_from_slice(&(1u64 << 32).to_le_bytes());
+        r[16..20].copy_from_slice(&128u32.to_le_bytes());
+        let encode = |end| encode_action_record(&[1], ContainerMode::Map, &r[..end], 0, &[]);
+        for end in 0..20 {
+            assert!(encode(end).is_none());
+        }
+        assert_eq!(encode(20), encode(24));
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x01\x83\xa4type\xaatwapCancel\xa1a\xcc\x80\xa1t\xcf\0\0\0\x01\0\0\0\0"
+        );
+    }
 
     #[test]
     fn broadcaster_selects_extent_and_expiry_ignores_padding() {

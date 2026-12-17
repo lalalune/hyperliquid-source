@@ -24,6 +24,91 @@ impl PartialEq for Tag56<'_> {
 
 impl Eq for Tag56<'_> {}
 
+/// Exit from the search following a local match at 0x53786c0.
+/// All addresses are offsets in the supplied offline image.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Search {
+    /// 0x537890a, before the next two calls.
+    Found(usize),
+    /// 0x53787e0, including a null tree root.
+    Miss,
+    /// Non-tree representation. Pass this header and the query to 0x57fa7e0.
+    Alternate(usize),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SearchError {
+    Image,
+    MissingPayload(usize),
+}
+
+/// Look up the retained tag 95 query. The image starts at the tracker
+/// record (R13). Resolve initialized tag 95 keys by record offset only
+/// when ordered comparison needs them. The query remains caller-owned.
+pub fn search_retained<'a>(
+    image: &[u8],
+    query: &super::tag95_order::Ordered,
+    mut resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+) -> Result<Search, SearchError> {
+    use SearchError::Image;
+    use core::cmp::Ordering;
+    let word = |i: usize| {
+        image
+            .get(i..)?
+            .get(..8)?
+            .try_into()
+            .ok()
+            .map(u64::from_le_bytes)
+    };
+    const HEADER: usize = 0xf0;
+    if word(HEADER).ok_or(Image)? != 1 << 63 {
+        return Ok(Search::Alternate(HEADER));
+    }
+    let mut node = word(HEADER + 8).ok_or(Image)? as usize;
+    if node == 0 {
+        return Ok(Search::Miss);
+    }
+    let mut height = word(HEADER + 16).ok_or(Image)?;
+    // Valid nodes occupy distinct storage. Bound cycles in corrupt images.
+    for _ in 0..=image.len() / 0xd1c {
+        let length = image
+            .get(node..)
+            .and_then(|n| n.get(0xd1a..0xd1c))
+            .ok_or(Image)?;
+        let count = usize::from(u16::from_le_bytes(length.try_into().unwrap()));
+        if count > 11 {
+            return Err(Image);
+        }
+        let mut slot = 0;
+        while slot < count {
+            let key = node + 0x2c0 + slot * 0xf0;
+            let tag = word(key).ok_or(Image)?;
+            // The outer comparator uses signed order after unsigned subtraction.
+            let rank = tag.checked_sub(20).unwrap_or(77) as i64;
+            let order = (95_i64 - 20).cmp(&rank);
+            let order = if order == Ordering::Equal {
+                query.cmp(resolve(key).ok_or(SearchError::MissingPayload(key))?)
+            } else {
+                order
+            };
+            match order {
+                Ordering::Equal => return Ok(Search::Found(key)),
+                Ordering::Greater => slot += 1,
+                Ordering::Less => break,
+            }
+        }
+        if height == 0 {
+            return Ok(Search::Miss);
+        }
+        height -= 1;
+        node = word(node + 0xd20 + slot * 8).ok_or(Image)? as usize;
+        if node == 0 {
+            return Err(Image);
+        }
+    }
+    Err(Image)
+}
+
 #[cfg(test)]
 mod tests {
     use super::Tag56;

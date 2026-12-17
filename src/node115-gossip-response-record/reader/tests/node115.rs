@@ -1,4 +1,4 @@
-use node115_u64_reader_state::{Error, Reader};
+use node115_gossip_response_record_reader::{Error, Reader};
 // RE-005-node115-u64-reader-state, 0x5821250 and slow helper 0x58225c0.
 #[test]
 fn invalid_marker_has_path_specific_constructor_and_cursor() {

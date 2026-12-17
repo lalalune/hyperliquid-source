@@ -1,0 +1,77 @@
+=== target sha256 ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+=== audit.py --self-test ===
+{
+  "summary": {
+    "cgu_range": "0x1772f80..0x1778ad7",
+    "cgu_span_bytes": 23383,
+    "cgu_fde_count": 40,
+    "cgu_fde_bytes": 23050,
+    "cgu_int3_padding_gaps": 39,
+    "cgu_int3_padding_bytes": 333,
+    "cgu_unaccounted_bytes": 0,
+    "cgu_residual_third_party_fdes": 2,
+    "cgu_residual_third_party_bytes": 173,
+    "total_constants_scope_fdes": 72,
+    "total_constants_scope_fde_bytes": 42141,
+    "lsdas_verified": 25,
+    "lsda_call_sites_verified": 104,
+    "lsda_landing_pads_verified": 55,
+    "pic_jump_tables_verified": 27,
+    "cgu_relro_range": "0x6410ce8..0x6411450",
+    "cgu_relro_bytes_accounted": 1896,
+    "cgu_relro_unaccounted_bytes": 0,
+    "cgu_relro_segments": 25,
+    "cgu_vtables_verified": 6,
+    "cgu_first_party_locations_verified": 5,
+    "cross_cgu_relro_str_tables_verified": 9,
+    "got_slots_verified": 9,
+    "static_config_data_bytes": 88,
+    "static_config_bss_bytes": 0,
+    "static_config_got_caller_fdes": 188,
+    "factor_table_rodata_bytes": 632,
+    "factor_table_caller_fdes": 1
+  },
+  "negative_controls": {
+    "controls_run": 6,
+    "controls_rejected": 6,
+    "details": [
+      {
+        "control": "rodata_factor_table_bitflip",
+        "file_offset": "0x4671d0",
+        "rejected": true,
+        "error": "79-entry f64 scheduled-factor table mismatch at 0x4671d0"
+      },
+      {
+        "control": "relro_aws_table_len_bitflip",
+        "file_offset": "0x640ecf0",
+        "rejected": true,
+        "error": "string len mismatch at 0x6410ce8: 3 != 2"
+      },
+      {
+        "control": "data_static_config_state_bitflip",
+        "file_offset": "0x64ed710",
+        "rejected": true,
+        "error": "STATIC_CONFIG raw .data bytes mismatch: 00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "control": "rodata_chain_fmt_jump_table_corrupt",
+        "file_offset": "0x4820f4",
+        "rejected": true,
+        "error": "jump table at 0x4820f4 for 0x1778c60 has <2 valid entries"
+      },
+      {
+        "control": "lsda_call_site_landing_pad_corrupt",
+        "file_offset": "0x19e9e6",
+        "rejected": true,
+        "error": "LSDA landing pad 0x177304b not an instruction boundary in 0x1772fa0"
+      },
+      {
+        "control": "cgu_int3_padding_corrupt",
+        "file_offset": "0x1772069",
+        "rejected": true,
+        "error": "non-INT3 gap in CGU at 0x1773069..0x1773070"
+      }
+    ]
+  }
+}

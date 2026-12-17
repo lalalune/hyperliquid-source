@@ -1,8 +1,13 @@
-//! Node #115 `vaultSummaries` response body.
+//! Node #115 `vaultSummaries` response body and the small-vault summary cache behind it.
 //!
 //! The handler arm hands the summary vector straight to the response builder (there is no
 //! error variant). The builder writes one JSON array of objects with seven fields in a fixed
 //! order. Evidence: `research/work-items/RE-012-node115-vault-summaries-response/`.
+//!
+//! The vector comes from a cache of 0x78-byte records. The handler compares the vault count
+//! with the cached record count and rebuilds the cache only when they differ, then reads it
+//! under its shared lock through a filter and a field-by-field clone. Evidence:
+//! `research/work-items/RE-012-node115-vault-summaries-cache-read/`.
 use std::collections::BTreeSet;
 use std::io::{self, Write};
 
@@ -105,6 +110,121 @@ pub fn write_vault_summaries(out: &mut impl Write, summaries: &[VaultSummary]) -
         summary.write_json(out)?;
     }
     out.write_all(b"]")
+}
+
+/// Milliseconds subtracted from the request time before the leader-less creation filter
+/// (`sub rcx, 0x6ddd00` at `0x29696c8`).
+pub const RECENT_CREATION_WINDOW_MILLIS: u64 = 7_200_000;
+
+/// Divisor that turns the signed vault equity into `tvl` when the cache is built (`divsd` at
+/// `0x2ed7a4c` reads the f64 at `0x4599a0`).
+pub const TVL_SCALE: f64 = 1_000_000.0;
+
+/// Creation cutoff for a request without `leader`.
+///
+/// `now_unix_millis` is the wall clock in whole Unix milliseconds floored at zero: the handler
+/// reads `Utc::now` through `0x1629690` and inlines the base `unix_millis` conversion
+/// (`0x2969629..0x29696c4`). Subtracting the window saturates at zero (`cmovb` at `0x29696cf`).
+pub fn creation_cutoff(now_unix_millis: u64) -> u64 {
+    now_unix_millis.saturating_sub(RECENT_CREATION_WINDOW_MILLIS)
+}
+
+/// `tvl` of a cache record: the signed vault equity rounded to f64, divided by one million.
+pub fn tvl_from_equity(equity: i64) -> f64 {
+    equity as f64 / TVL_SCALE
+}
+
+/// The vault fields the cache builder (`0x2ed78c0`) reads for one record.
+#[derive(Clone, Copy, Debug)]
+pub struct VaultSummarySource<'a> {
+    pub name: &'a str,
+    pub vault_address: [u8; 20],
+    pub leader: [u8; 20],
+    pub is_closed: bool,
+    pub relationship: &'a VaultRelationship,
+    /// Creation time in whole Unix milliseconds floored at zero: the base `unix_millis`
+    /// conversion, inlined at `0x2ed79a0..0x2ed7a47`.
+    pub create_time_millis: u64,
+}
+
+impl VaultSummary {
+    /// Build one cache record. Every field is copied or cloned except `tvl`, which comes from
+    /// the equity the builder computes for this vault (`0x44aad40` through GOT `0x64e7920`).
+    pub fn from_source(source: &VaultSummarySource<'_>, equity: i64) -> Self {
+        Self {
+            name: source.name.to_owned(),
+            vault_address: source.vault_address,
+            leader: source.leader,
+            tvl: tvl_from_equity(equity),
+            is_closed: source.is_closed,
+            relationship: source.relationship.clone(),
+            create_time_millis: source.create_time_millis,
+        }
+    }
+}
+
+/// The records a `vaultSummaries` request returns from the cache, in cache order.
+///
+/// With a leader, a record is kept when its 20-byte leader equals the requested address; its
+/// creation time is not checked. Without one, a record is kept when its creation time is at
+/// least `cutoff_millis` (unsigned). Kept records are cloned; no field is recomputed.
+pub fn select_vault_summaries(
+    cache: &[VaultSummary],
+    leader: Option<&[u8; 20]>,
+    cutoff_millis: u64,
+) -> Vec<VaultSummary> {
+    cache
+        .iter()
+        .filter(|summary| match leader {
+            Some(leader) => summary.leader == *leader,
+            None => summary.create_time_millis >= cutoff_millis,
+        })
+        .cloned()
+        .collect()
+}
+
+/// The small-vault summary cache: one record vector, replaced as a whole.
+///
+/// A request runs `num_vaults`, `small_vault_summaries_get_len`, and on a count mismatch
+/// `compute_small_vault_summaries` and `small_vault_summaries_update`, then reads the clock and
+/// runs `small_vault_summaries_get`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct VaultSummaryCache {
+    summaries: Vec<VaultSummary>,
+}
+
+impl VaultSummaryCache {
+    pub fn summaries(&self) -> &[VaultSummary] {
+        &self.summaries
+    }
+
+    pub fn len(&self) -> usize {
+        self.summaries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.summaries.is_empty()
+    }
+
+    /// Rebuild only when `vault_count` differs from the cached record count (`cmp rax, r12; je`
+    /// at `0x29694b4`). An equal count keeps the old records, including their `tvl`. Returns
+    /// whether the cache was rebuilt.
+    pub fn refresh(
+        &mut self,
+        vault_count: usize,
+        build: impl FnOnce() -> Vec<VaultSummary>,
+    ) -> bool {
+        if self.summaries.len() == vault_count {
+            return false;
+        }
+        self.summaries = build();
+        true
+    }
+
+    /// The filtered clone of the cached records (`0x2a4a560`).
+    pub fn get(&self, leader: Option<&[u8; 20]>, cutoff_millis: u64) -> Vec<VaultSummary> {
+        select_vault_summaries(&self.summaries, leader, cutoff_millis)
+    }
 }
 
 #[cfg(test)]
@@ -228,6 +348,83 @@ mod tests {
         assert!(
             text.starts_with("[{\"name\":\"q\\\"b\\\\n\\n\\u001f\u{7f}\u{e9}\",\"vaultAddress\"")
         );
+    }
+
+    fn cached(leader: [u8; 20], create_time_millis: u64) -> VaultSummary {
+        VaultSummary {
+            leader,
+            create_time_millis,
+            ..summary("v", 1.0, VaultRelationship::Normal)
+        }
+    }
+
+    #[test]
+    fn creation_cutoff_saturates_at_zero() {
+        assert_eq!(creation_cutoff(0), 0);
+        assert_eq!(creation_cutoff(RECENT_CREATION_WINDOW_MILLIS), 0);
+        assert_eq!(creation_cutoff(RECENT_CREATION_WINDOW_MILLIS + 1), 1);
+        assert_eq!(creation_cutoff(u64::MAX), u64::MAX - 7_200_000);
+    }
+
+    #[test]
+    fn leader_filter_ignores_creation_time() {
+        let cache = [
+            cached([1; 20], 0),
+            cached([2; 20], u64::MAX),
+            cached([1; 20], 5),
+        ];
+        let kept = select_vault_summaries(&cache, Some(&[1; 20]), u64::MAX);
+        assert_eq!(kept, [cache[0].clone(), cache[2].clone()]);
+        assert!(select_vault_summaries(&cache, Some(&[3; 20]), 0).is_empty());
+    }
+
+    #[test]
+    fn leaderless_filter_keeps_records_at_or_after_the_cutoff() {
+        let cache = [cached([1; 20], 9), cached([1; 20], 10), cached([1; 20], 11)];
+        assert_eq!(
+            select_vault_summaries(&cache, None, 10),
+            cache[1..].to_vec()
+        );
+        assert_eq!(select_vault_summaries(&cache, None, 0), cache.to_vec());
+        assert!(select_vault_summaries(&[], None, 0).is_empty());
+    }
+
+    #[test]
+    fn equal_vault_count_keeps_stale_records() {
+        let mut cache = VaultSummaryCache::default();
+        assert!(cache.is_empty());
+        assert!(!cache.refresh(0, || unreachable!()));
+        assert!(cache.refresh(2, || vec![cached([1; 20], 1), cached([2; 20], 2)]));
+        assert!(!cache.refresh(2, || unreachable!()));
+        assert_eq!(cache.len(), 2);
+        assert!(cache.refresh(1, || vec![cached([3; 20], 3)]));
+        assert_eq!(cache.get(None, 0), cache.summaries().to_vec());
+    }
+
+    #[test]
+    fn builder_copies_fields_and_scales_equity() {
+        let relationship = VaultRelationship::Parent {
+            child_addresses: BTreeSet::from([[9; 20]]),
+        };
+        let source = VaultSummarySource {
+            name: "Vault",
+            vault_address: [4; 20],
+            leader: [5; 20],
+            is_closed: true,
+            relationship: &relationship,
+            create_time_millis: 42,
+        };
+        let record = VaultSummary::from_source(&source, -2_500_000);
+        assert_eq!(record.tvl, -2.5);
+        assert_eq!(
+            (record.name.as_str(), record.vault_address, record.leader),
+            ("Vault", [4; 20], [5; 20])
+        );
+        assert!(record.is_closed);
+        assert_eq!(record.relationship, relationship);
+        assert_eq!(record.create_time_millis, 42);
+        // Emulated builder vector for i64::MIN (cache-read packet records.json).
+        assert_eq!(tvl_from_equity(i64::MIN).to_bits(), 0xc2a0_c6f7_a0b5_ed8d);
     }
 
     #[test]

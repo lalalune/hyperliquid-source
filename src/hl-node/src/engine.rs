@@ -15,6 +15,7 @@ use bincode_fork::{
     ByteVec, Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl, Reader, Writer,
     decode_from_slice, encode_to_vec, standard,
 };
+use bridge::Bridge2State;
 use bridge::contracts::{canonical_bridge2_address, canonical_usdc2_address};
 use clearinghouse::liquidation::{
     BackstopPositionAllocation, LiquidationAction, backstop_liquidate_position_allocation,
@@ -27,6 +28,13 @@ use clearinghouse::spot_clearinghouse::{
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
 };
+use evm::{
+    EvmStateAdapter, HyperEvmBlockEnv, HyperEvmSpecId, ReadPrecompileOutput,
+    ReadPrecompileProvider, TxAdmissionError, dispatch_read_precompile,
+};
+use info_api::handler::{InfoStateSnapshot, OpenOrderSummary, SpotBalanceSummary};
+use info_api::response::DelegatorSummary;
+use info_api::response::spot_meta::{SpotMetadata, SpotToken};
 use exchange::bole_liquidation::{
     BeginBlockPhase, BoleLiquidationCrossOrder, SpotPairMeta, build_bole_liquidation_spot_order,
 };
@@ -70,7 +78,8 @@ use node115_fees::tiers::{BuilderFeeRegistry, FeeSchedule};
 use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
 use node115_orderbook::matching::L2Level;
-use node115_orderbook::trigger::TriggerBook;
+use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::StakingChain;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
@@ -489,6 +498,8 @@ pub struct NodeEngine {
     spot_clearinghouse: SpotClearinghouse,
     builder_fee_registry: BuilderFeeRegistry,
     user_nonces: L1Map<[u8; 20], u64>,
+    bridge2_state: Bridge2State,
+    evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
 }
@@ -534,6 +545,15 @@ impl NodeEngine {
                     spot_clearinghouse: SpotClearinghouse::new(),
                     builder_fee_registry: BuilderFeeRegistry::default(),
                     user_nonces: L1Map::new(),
+                    bridge2_state: Bridge2State::new(
+                        chain,
+                        canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
+                    ),
+                    evm_state: {
+                        let mut adapter = EvmStateAdapter::new();
+                        adapter.install_system_contract_markers();
+                        adapter
+                    },
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
                 };
@@ -636,6 +656,15 @@ impl NodeEngine {
             spot_clearinghouse: SpotClearinghouse::new(),
             builder_fee_registry: BuilderFeeRegistry::default(),
             user_nonces: L1Map::new(),
+            bridge2_state: Bridge2State::new(
+                chain,
+                canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
+            ),
+            evm_state: {
+                let mut adapter = EvmStateAdapter::new();
+                adapter.install_system_contract_markers();
+                adapter
+            },
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
@@ -742,6 +771,30 @@ impl NodeEngine {
                 EngineError::CheckpointLoad(format!("{}: invalid builder address", path.display()))
             })?;
             self.builder_fee_registry.approvals.insert((user, builder), rate);
+        }
+        for trig in snap.trigger_orders {
+            let user = parse_hex_20(&trig.user).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid trigger user address", path.display()))
+            })?;
+            let side = if trig.is_bid { Side::Bid } else { Side::Ask };
+            let tpsl = if trig.is_tp { Tpsl::Tp } else { Tpsl::Sl };
+            self.trigger_book.insert(TriggerOrder {
+                oid: trig.oid,
+                user,
+                side,
+                limit_px: Px(trig.limit_px),
+                sz: Sz(trig.sz),
+                reduce_only: trig.reduce_only,
+                is_position_tpsl: trig.is_position_tpsl,
+                trigger: TriggerCondition {
+                    is_market: trig.is_market,
+                    trigger_px: Px(trig.trigger_px),
+                    tpsl,
+                },
+                timestamp: trig.timestamp,
+                cloid: None,
+                peer_oid: trig.peer_oid,
+            });
         }
         Ok(())
     }
@@ -1211,10 +1264,63 @@ impl NodeEngine {
     }
 
     pub fn spot_user_balances(&self, user: &[u8; 20]) -> Vec<(usize, SpotBalance)> {
-        self.spot_clearinghouse
-            .user_states
-            .get(user)
-            .map(|m| m.iter().map(|(&tok, &bal)| (tok, bal)).collect())
+        self.spot_clearinghouse.user_balances(user)
+    }
+
+    pub fn spot_hold_fits_total(&self, user: &[u8; 20], token: usize, wei: u64) -> bool {
+        self.spot_clearinghouse.spot_hold_fits_total(user, token, wei)
+    }
+
+    pub fn spot_available_covering(
+        &self,
+        user: &[u8; 20],
+        token: usize,
+        wei: u64,
+    ) -> Result<u64, u8> {
+        self.spot_clearinghouse.spot_available_covering(user, token, wei)
+    }
+
+    pub fn books(&self) -> &Books<u32> {
+        &self.books
+    }
+
+    pub fn books_mut(&mut self) -> &mut Books<u32> {
+        &mut self.books
+    }
+
+    pub fn open_orders_for_user(&self, user: &[u8; 20]) -> Vec<(u32, &OrderRecord)> {
+        self.books
+            .open_orders_for_user(user)
+            .into_iter()
+            .map(|(&asset, rec)| (asset, rec))
+            .collect()
+    }
+
+    pub fn trigger_orders_for_user(&self, user: &[u8; 20]) -> Vec<&TriggerOrder> {
+        self.trigger_book.orders_for_user(user)
+    }
+
+    pub fn book_bbo(&self, asset: u32) -> (Option<Px>, Option<Px>) {
+        self.books.bbo(&asset)
+    }
+
+    pub fn all_book_mids(&self) -> Vec<(u32, Px)> {
+        self.books
+            .iter()
+            .filter_map(|(&asset, book)| book.mid_px().map(|mid| (asset, mid)))
+            .collect()
+    }
+
+    pub fn book_l2_snapshot(
+        &self,
+        asset: u32,
+        n_sig_figs: Option<u32>,
+        mantissa: Option<u64>,
+        max_levels: usize,
+    ) -> (Vec<L2Level>, Vec<L2Level>) {
+        self.books
+            .get(&asset)
+            .map(|book| book.l2_snapshot_aggregated(n_sig_figs, mantissa, max_levels))
             .unwrap_or_default()
     }
 
@@ -1231,6 +1337,14 @@ impl NodeEngine {
             .pending_by_user
             .get(user)
             .map_or(0, |v| v.pending_count)
+    }
+
+    pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<([u8; 20], f64)> {
+        self.builder_fee_registry
+            .approvals
+            .iter()
+            .filter_map(|((u, b), &rate)| if u == user { Some((*b, rate)) } else { None })
+            .collect()
     }
 
     pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
@@ -1285,11 +1399,17 @@ impl NodeEngine {
             u64::from_be_bytes(slot[0..8].try_into().unwrap()),
         ];
         let key = evm_rpc::build_storage_key(b"stor:", &addr, limbs);
-        let bytes = self.evm_kvs.get(&key)?;
-        if bytes.len() == 32 {
-            let mut out = [0u8; 32];
-            out.copy_from_slice(bytes);
-            Some(out)
+        if let Some(bytes) = self.evm_kvs.get(&key) {
+            if bytes.len() == 32 {
+                let mut out = [0u8; 32];
+                out.copy_from_slice(bytes);
+                return Some(out);
+            }
+            return None;
+        }
+        let adapted = self.evm_state.storage_peek(&addr, &slot);
+        if adapted != [0u8; 32] {
+            Some(adapted)
         } else {
             None
         }
@@ -1309,7 +1429,179 @@ impl NodeEngine {
         let mut key = Vec::with_capacity(5 + 20);
         key.extend_from_slice(b"code:");
         key.extend_from_slice(&addr);
-        self.evm_kvs.get(&key).map(Vec::as_slice)
+        self.evm_kvs
+            .get(&key)
+            .map(Vec::as_slice)
+            .or_else(|| self.evm_state.code_at(&addr))
+    }
+
+    /// Borrow the integrated node #115 `Bridge2State` validator quorum/deposit/withdrawal engine.
+    pub fn bridge2_state(&self) -> &Bridge2State {
+        &self.bridge2_state
+    }
+
+    /// Mutably borrow the integrated node #115 `Bridge2State` engine.
+    pub fn bridge2_state_mut(&mut self) -> &mut Bridge2State {
+        &mut self.bridge2_state
+    }
+
+    /// Borrow the integrated 3-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter.
+    pub fn evm_state(&self) -> &EvmStateAdapter {
+        &self.evm_state
+    }
+
+    /// Mutably borrow the integrated HyperEVM state adapter.
+    pub fn evm_state_mut(&mut self) -> &mut EvmStateAdapter {
+        &mut self.evm_state
+    }
+
+    /// Construct a validated node #115 `HyperEvmBlockEnv` (`0x433dc40..0x433e79c`)
+    /// honoring active dual-block mode, hardfork spec, and `0.1 gwei` base-fee floor.
+    pub fn evm_block_env(
+        &self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+    ) -> HyperEvmBlockEnv {
+        HyperEvmBlockEnv::build(
+            self.latest_height(),
+            timestamp,
+            EvmBlockKind::from_using_big_blocks(self.using_big_blocks),
+            raw_base_fee_wei,
+            spec_id,
+            0,
+            self.latest_height(),
+            0,
+        )
+    }
+
+    /// Admit an EVM transaction against the active node #115 `HyperEvmBlockEnv`
+    /// (Osaka `16,777,216` tx gas cap, block gas limit, and `0.1 gwei` base-fee floor).
+    pub fn admit_evm_tx(
+        &self,
+        timestamp: u64,
+        raw_base_fee_wei: u64,
+        spec_id: HyperEvmSpecId,
+        gas_limit: u64,
+        max_fee_wei: u64,
+    ) -> Result<(), TxAdmissionError> {
+        self.evm_block_env(timestamp, raw_base_fee_wei, spec_id)
+            .admit_tx(gas_limit, max_fee_wei)
+    }
+
+    /// Dispatch any of the 21 node #115 HyperEVM read precompiles (`0x0800..=0x0814`).
+    pub fn call_read_precompile(
+        &self,
+        suffix: u16,
+        input: &[u8],
+        gas_limit: u64,
+        provider: &impl ReadPrecompileProvider,
+    ) -> ReadPrecompileOutput {
+        dispatch_read_precompile(suffix, input, gas_limit, provider)
+    }
+
+    /// Materialize a read-only `InfoStateSnapshot` for `info_api::handler::InfoApiServer`
+    /// directly from live `NodeEngine` spot, orderbook, staking, and builder-fee state.
+    pub fn info_state_snapshot(&self, exchange_time_ms: u64) -> InfoStateSnapshot {
+        let mut snap = InfoStateSnapshot::new(self.chain, self.latest_height(), exchange_time_ms);
+
+        let tokens: Vec<SpotToken<'_>> = self
+            .spot_clearinghouse
+            .tokens
+            .iter()
+            .enumerate()
+            .map(|(index, spec)| SpotToken {
+                name: spec.name.as_str(),
+                sz_decimals: spec.sz_decimals,
+                wei_decimals: spec.wei_decimals,
+                index: index as u64,
+                token_id: [0u8; 16],
+                is_canonical: index == 0,
+                evm_contract: None,
+                full_name: Some(spec.name.as_str()),
+                deployer_trading_fee_share: 0.0,
+                deployer_label: None,
+            })
+            .collect();
+        let mut meta_buf = Vec::new();
+        let meta = SpotMetadata {
+            universe: &[],
+            tokens: &tokens,
+        };
+        if meta
+        .write_json(&mut meta_buf)
+        .is_ok()
+            && let Ok(json) = String::from_utf8(meta_buf)
+        {
+            snap.spot_meta_json = json;
+        }
+
+        for (&user, balances) in &self.spot_clearinghouse.user_states {
+            let entries = balances
+                .iter()
+                .map(|(&tok_idx, bal)| {
+                    let coin = self
+                        .spot_clearinghouse
+                        .tokens
+                        .get(tok_idx)
+                        .map_or_else(|| format!("TOK{tok_idx}"), |s| s.name.clone());
+                    SpotBalanceSummary {
+                        coin,
+                        token: tok_idx as u32,
+                        total: bal.total.to_string(),
+                        hold: bal.hold.to_string(),
+                    }
+                })
+                .collect();
+            snap.spot_balances.insert(user, entries);
+        }
+
+        for (&asset, book) in self.books.iter() {
+            let coin = format!("@{asset}");
+            for rec in book.open_orders() {
+                snap.open_orders
+                    .entry(rec.user)
+                    .or_default()
+                    .push(OpenOrderSummary {
+                        coin: coin.clone(),
+                        side: match rec.side {
+                            Side::Bid => "B".to_string(),
+                            Side::Ask => "A".to_string(),
+                        },
+                        limit_px: rec.limit_px.raw().to_string(),
+                        sz: rec.sz.raw().to_string(),
+                        oid: rec.oid,
+                        timestamp: rec.timestamp,
+                    });
+            }
+        }
+
+        for (&user, &undelegated) in &self.withdrawal_queue.user_balances {
+            let n_pending = self
+                .withdrawal_queue
+                .pending_by_user
+                .get(&user)
+                .map_or(0, |v| v.pending_count);
+            snap.delegator_summaries.insert(
+                user,
+                DelegatorSummary {
+                    delegated: 0.0,
+                    undelegated: undelegated as f64,
+                    total_pending_withdrawal: 0.0,
+                    n_pending_withdrawals: n_pending,
+                },
+            );
+        }
+
+        let mut builders = BTreeSet::new();
+        for (&(user, builder), &rate) in &self.builder_fee_registry.approvals {
+            let bps_tenths = (rate.max(0.0) * 100_000.0).round() as u64;
+            snap.max_builder_fees.insert((user, builder), bps_tenths);
+            builders.insert(builder);
+        }
+        snap.approved_builders = builders.into_iter().collect();
+
+        snap
     }
 
     pub fn state_summary_json(&self) -> String {
@@ -1380,6 +1672,24 @@ impl NodeEngine {
             .iter()
             .map(|((u, b), &rate)| (format_hex_20(u), format_hex_20(b), rate))
             .collect();
+        let trigger_orders = self
+            .trigger_book
+            .iter()
+            .map(|o| PersistedTriggerOrder {
+                oid: o.oid,
+                user: format_hex_20(&o.user),
+                is_bid: o.side == Side::Bid,
+                limit_px: o.limit_px.0,
+                sz: o.sz.0,
+                reduce_only: o.reduce_only,
+                is_position_tpsl: o.is_position_tpsl,
+                is_market: o.trigger.is_market,
+                trigger_px: o.trigger.trigger_px.0,
+                is_tp: o.trigger.tpsl == Tpsl::Tp,
+                timestamp: o.timestamp,
+                peer_oid: o.peer_oid,
+            })
+            .collect();
         DomainStateSnapshot {
             using_big_blocks: self.using_big_blocks,
             spot_tokens,
@@ -1387,6 +1697,7 @@ impl NodeEngine {
             user_nonces,
             staking_balances,
             builder_fees,
+            trigger_orders,
         }
     }
 
@@ -1681,6 +1992,24 @@ struct DomainStateSnapshot {
     staking_balances: Vec<(String, u64)>,
     #[serde(default)]
     builder_fees: Vec<(String, String, f64)>,
+    #[serde(default)]
+    trigger_orders: Vec<PersistedTriggerOrder>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct PersistedTriggerOrder {
+    oid: u64,
+    user: String,
+    is_bid: bool,
+    limit_px: u64,
+    sz: u64,
+    reduce_only: bool,
+    is_position_tpsl: bool,
+    is_market: bool,
+    trigger_px: u64,
+    is_tp: bool,
+    timestamp: u64,
+    peer_oid: Option<u64>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]

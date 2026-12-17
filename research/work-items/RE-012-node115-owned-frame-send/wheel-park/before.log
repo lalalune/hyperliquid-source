@@ -1,0 +1,11 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0432]: unresolved imports `node115_owned_frame_send::TimerWheel`, `node115_owned_frame_send::WheelError`
+ --> tests/wheel.rs:1:32
+  |
+1 | use node115_owned_frame_send::{TimerWheel, WheelError, park_io, park_timer};
+  |                                ^^^^^^^^^^  ^^^^^^^^^^ no `WheelError` in the root
+  |                                |
+  |                                no `TimerWheel` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-owned-frame-send` (test "wheel") due to 1 previous error

@@ -110,6 +110,65 @@ pub struct SignatureTrackerRootInput {
     pub h_digest: Option<[u8; 32]>,
 }
 
+/// Word 0 of a tracker map field whose entries live in the tree arm.
+pub const NATIVE_MAP_TREE_TAG: u64 = 1 << 63;
+
+/// Physical layout of one tracker map field. All nine map visitors under root
+/// slots 32, 56 and 57 read the same four words: the ring capacity (or
+/// [`NATIVE_MAP_TREE_TAG`]), the buffer pointer (or tree root), the head (or
+/// tree height) and the entry count. Evidence:
+/// `research/work-items/RE-009-node115-tracker-map-traversal`.
+#[derive(Clone, Copy, Debug)]
+pub enum NativeMap<'a, E> {
+    /// Ring arm: every backing slot (`slots.len()` is the capacity word),
+    /// the head word and the count word.
+    Ring { slots: &'a [E], head: u64, len: u64 },
+    /// Tree arm: entries in the order the map's tree iterator yields them.
+    Tree(&'a [E]),
+}
+
+/// Backing slots a map visitor reads from a ring arm, in visit order. The head
+/// is reduced by the capacity at most once; the first span runs to the end of
+/// the backing and the second restarts at slot 0. `None` where the native spans
+/// would leave the backing or repeat a slot: a count above the capacity, or a
+/// head still beyond the capacity after the one reduction. An empty map reads
+/// nothing and ignores the head.
+pub fn ring_visit_indices(capacity: usize, head: u64, len: u64) -> Option<Vec<usize>> {
+    if len == 0 {
+        return Some(Vec::new());
+    }
+    let capacity = u64::try_from(capacity).ok()?;
+    if len > capacity {
+        return None;
+    }
+    let first = if head >= capacity {
+        head - capacity
+    } else {
+        head
+    };
+    if first > capacity {
+        return None;
+    }
+    (0..len)
+        .map(|i| usize::try_from((first + i) % capacity).ok())
+        .collect()
+}
+
+impl<E: Clone> NativeMap<'_, E> {
+    /// Entries in the order the visitor hands them to its collector runner.
+    pub fn visit_order(&self) -> Option<Vec<E>> {
+        match *self {
+            NativeMap::Tree(entries) => Some(entries.to_vec()),
+            NativeMap::Ring { slots, head, len } => Some(
+                ring_visit_indices(slots.len(), head, len)?
+                    .into_iter()
+                    .map(|index| slots[index].clone())
+                    .collect(),
+            ),
+        }
+    }
+}
+
 enum Node {
     Absent,
     Leaf(Vec<u8>),

@@ -1,0 +1,16 @@
+[package]
+name = "node115-ipv6-groups"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+build = false
+
+[lib]
+path = "lib.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

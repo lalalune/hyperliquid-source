@@ -1,0 +1,7 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: `WriteReadiness` is not a future
+  --> tests/writable.rs:36:65
+   |
+36 |             let (tag, bits, generation) = match WriteReadiness::poll(&word, &slot, current) {
+   |                                                                 ^^^^ `WriteReadiness` is not a future
+   |

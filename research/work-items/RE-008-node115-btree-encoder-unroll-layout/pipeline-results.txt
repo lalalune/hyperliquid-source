@@ -1,0 +1,6 @@
+opt: Ubuntu LLVM version 22.1.8
+P1 default<O3>: map 761 B ratio 0.9494 shape []; set 701 B ratio 0.9444 shape []; map flag tests 1; weighted prolog guards 0
+P5 thinlto-pre-link<O3>: map 512 B ratio 0.7803 shape []; set 456 B ratio 0.7619 shape []; map flag tests 1; weighted prolog guards 0
+P2 pre-link + thinlto<O3>: map 732 B ratio 0.9143 shape [624]; set 673 B ratio 0.9057 shape []; map flag tests 0; weighted prolog guards 0
+P2-noipsccp: map 732 B ratio 0.9143 shape [624]; set 673 B ratio 0.9057 shape []; map flag tests 0; weighted prolog guards 0
+first thinlto<O3> bisect index without the flag test: 5 (ipsccp on [module])

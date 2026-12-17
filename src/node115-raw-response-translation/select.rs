@@ -7,6 +7,7 @@ use crate::{Data, Decoded, Finished, finish_decoded};
 pub enum SelectionError {
     Collect(Halt),
     NoVariant,
+    /// The inner RawValue parser reached an unmodeled decimal length.
     BeforeDataObject,
     OutsideUtf8,
 }
@@ -78,10 +79,47 @@ fn data_value(value: &Content<'_>) -> Result<Data, SelectionError> {
         Content::Array(items) => {
             Data::Array(items.iter().map(data_value).collect::<Result<_, _>>()?)
         }
-        // The projection in encode_selected requires storage iteration
-        // order. Wire order is insufficient evidence for that order.
-        Content::Object(_) => return Err(SelectionError::BeforeDataObject),
+        Content::Object(entries) => return data_object(entries),
     })
+}
+
+fn data_object(entries: &Entries<'_>) -> Result<Data, SelectionError> {
+    // Only the first key goes through 0x16fe4e0. Later keys use the
+    // ordinary string converter even when the spelling is identical.
+    if let Some((key, child)) = entries.first()
+        && key.as_ref() == b"$serde_json::private::RawValue"
+    {
+        let Content::Scalar(Value::Bytes(text)) = child else {
+            return Err(SelectionError::NoVariant);
+        };
+        let inner = crate::collect::raw_document(text).map_err(|stop| match stop {
+            Halt::BeforeFloat { .. } => SelectionError::BeforeDataObject,
+            _ => SelectionError::NoVariant,
+        })?;
+        // The visitor consumes one pair. The parent rejects a remainder
+        // at 0x16fd42a after the inner value has been decoded.
+        let decoded = data_value(&inner)?;
+        if entries.len() != 1 {
+            return Err(SelectionError::NoVariant);
+        }
+        return Ok(decoded);
+    }
+
+    // 0x172dbca replaces the payload at +24 without moving the row.
+    // The serializer walks the dense rows, never the lookup index.
+    let mut positions = std::collections::BTreeMap::new();
+    let mut rows: Vec<(String, Data)> = Vec::new();
+    for (key, child) in entries {
+        let name = std::str::from_utf8(key).map_err(|_| SelectionError::OutsideUtf8)?;
+        let value = data_value(child)?;
+        let index = *positions.entry(name).or_insert(rows.len());
+        if index == rows.len() {
+            rows.push((name.to_owned(), value));
+        } else {
+            rows[index].1 = value;
+        }
+    }
+    Ok(Data::ObjectEntries(rows))
 }
 
 fn optional_data(value: &Content<'_>) -> Result<Option<Data>, SelectionError> {
@@ -264,9 +302,53 @@ mod tests {
                 data: Some(br#"[null,[-0.0,"\n"]]"#.to_vec())
             })
         );
+    }
+
+    #[test]
+    fn object_order_survives_replacement_and_nested_arrays() {
+        let wire = br#"{"error":[1,"",[{},{"z":1,"a":null,"\u007a":{"b":2,"b":3},"$serde_json::private::RawValue":"[]"}]]}"#;
+        let Finished::Response(Response::Error { data, .. }) = forwarded(wire) else {
+            panic!("expected selected error");
+        };
         assert_eq!(
-            forwarded(br#"{"error":[1,"",[{}]]}"#),
-            Finished::DecodeError(SelectionError::BeforeDataObject)
+            data.unwrap(),
+            br#"[{},{"z":{"b":3},"a":null,"$serde_json::private::RawValue":"[]"}]"#
         );
+    }
+
+    #[test]
+    fn raw_null_is_present_and_inner_errors_precede_outer_trailing_bytes() {
+        let raw = br#"{"error":[1,"",{"\u0024serde_json::private::RawValue":" \tnull\r\n"}]}"#;
+        assert!(
+            matches!(forwarded(raw), Finished::Response(Response::Error {
+            tag: 1, data: Some(bytes), ..
+        }) if bytes == b"null")
+        );
+        for raw in [
+            br#"{"error":[1,"",{"$serde_json::private::RawValue":"null!"}]}!"#.as_slice(),
+            br#"{"error":[1,"",{"$serde_json::private::RawValue":"null","x":0}]}"#,
+            br#"{"error":[1,"",{"$serde_json::private::RawValue":null}]}"#,
+            br#"{"error":[1,"",{"a":{"$serde_json::private::RawValue":"["},"a":1}]}"#,
+        ] {
+            assert_eq!(
+                forwarded(raw),
+                Finished::DecodeError(SelectionError::NoVariant)
+            );
+        }
+    }
+
+    #[test]
+    fn raw_depth_is_local_to_each_document() {
+        for n in [127, 128] {
+            let raw = format!(
+                r#"{{"error":[1,"",[{{"$serde_json::private::RawValue":"{}0{}"}}]]}}"#,
+                "[".repeat(n),
+                "]".repeat(n)
+            );
+            assert_eq!(
+                matches!(forwarded(raw.as_bytes()), Finished::Response(_)),
+                n == 127
+            );
+        }
     }
 }

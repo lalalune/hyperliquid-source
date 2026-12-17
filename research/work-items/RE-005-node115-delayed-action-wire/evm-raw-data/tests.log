@@ -1,0 +1,99 @@
+   Compiling node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/debug/deps/node115_signed_action_four_field-2d3c555d06f24cc3)
+
+running 36 tests
+test delayed::tests::broadcaster_selects_extent_and_expiry_ignores_padding ... ok
+test delayed::tests::cancellation_lengths_and_last_initialized_byte ... ok
+test delayed::tests::client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset ... ok
+test delayed::tests::nested_send_asset_requires_its_own_snapshot ... ok
+test delayed::tests::raw_tx_length_and_format_are_independent_of_field_names ... ok
+test delayed::tests::schedule_time_absent_and_zero ... ok
+test delayed::tests::twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits ... ok
+test delayed::tests::unit_and_empty_struct_have_distinct_tuple_forms ... ok
+test delayed::tests::weight_destination_has_no_alignment_gap ... ok
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::agent_name_absence_skips_span_and_preserves_key ... ok
+test string_record::tests::agent_has_only_an_abstraction_byte ... ok
+test string_record::tests::account_records_end_at_the_last_address_or_direction_byte ... ok
+test string_record::tests::agent_transfer_ends_at_nonce_without_chain_fields ... ok
+test string_record::tests::builder_preserves_leading_zeroes_and_nonce_width ... ok
+test string_record::tests::delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::names_and_codes_require_the_length_word_even_for_empty_values ... ok
+test string_record::tests::margin_records_require_distinct_initialized_extents ... ok
+test string_record::tests::send_asset_keeps_all_six_spans_even_when_empty ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::abstraction_uses_one_byte_before_chain ... ok
+test string_record::tests::spot_send_three_descriptors_and_time_width ... ok
+test string_record::tests::twap_order_absent_details_skip_both_poisoned_spans ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test string_record::tests::string_marker_widths ... ok
+test string_record::tests::vault_options_are_independent_and_keep_both_positions ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test string_record::tests::vault_fee_omission_and_zero_have_distinct_counts ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test string_record::tests::enabled_follows_chain_for_both_user_variants ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+    Finished `release` profile [optimized] target(s) in 0.48s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/release/deps/node115_signed_action_four_field-65bbe7510c464b0e)
+
+running 36 tests
+test delayed::tests::broadcaster_selects_extent_and_expiry_ignores_padding ... ok
+test delayed::tests::cancellation_lengths_and_last_initialized_byte ... ok
+test delayed::tests::client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset ... ok
+test delayed::tests::nested_send_asset_requires_its_own_snapshot ... ok
+test delayed::tests::schedule_time_absent_and_zero ... ok
+test delayed::tests::twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits ... ok
+test delayed::tests::raw_tx_length_and_format_are_independent_of_field_names ... ok
+test delayed::tests::unit_and_empty_struct_have_distinct_tuple_forms ... ok
+test delayed::tests::weight_destination_has_no_alignment_gap ... ok
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::account_records_end_at_the_last_address_or_direction_byte ... ok
+test string_record::tests::abstraction_uses_one_byte_before_chain ... ok
+test string_record::tests::agent_has_only_an_abstraction_byte ... ok
+test string_record::tests::agent_name_absence_skips_span_and_preserves_key ... ok
+test string_record::tests::agent_transfer_ends_at_nonce_without_chain_fields ... ok
+test string_record::tests::builder_preserves_leading_zeroes_and_nonce_width ... ok
+test string_record::tests::delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::margin_records_require_distinct_initialized_extents ... ok
+test string_record::tests::enabled_follows_chain_for_both_user_variants ... ok
+test string_record::tests::names_and_codes_require_the_length_word_even_for_empty_values ... ok
+test string_record::tests::send_asset_keeps_all_six_spans_even_when_empty ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::spot_send_three_descriptors_and_time_width ... ok
+test string_record::tests::twap_order_absent_details_skip_both_poisoned_spans ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test string_record::tests::string_marker_widths ... ok
+test string_record::tests::vault_fee_omission_and_zero_have_distinct_counts ... ok
+test string_record::tests::vault_options_are_independent_and_keep_both_positions ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

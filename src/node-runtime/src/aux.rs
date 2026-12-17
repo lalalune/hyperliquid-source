@@ -1,7 +1,6 @@
-//! Auxiliary output streams, biased priority channel, group/sequence latency sampler,
+//! Auxiliary output streams, group/sequence latency sampler,
 //! and sync runtime guard matching node #115:
 //! - `node/src/aux.rs` (`0x51cf360..0x51d0f70`, `Location 0x64a3660` L262:13)
-//! - `node/src/channel.rs` (`0x2e071c0..0x2e075e8`, `0x5a71040..0x5a7172a`)
 //! - `node/src/group_and_seq_sampler.rs` (`0x5b298d0..0x5b2a121`, `0x5b2a130..0x5b2aa61`)
 //! - `node/src/utils.rs` (`0x2ae1690..0x2ae27b2`)
 
@@ -57,8 +56,8 @@ impl AuxStreamConfig {
     }
 }
 
-/// Biased dual-priority queue matching `node/src/channel.rs` (`0x2e071c0..0x2e075e8`):
-/// always drains high-priority messages before normal-priority messages.
+/// Local two-queue utility retained for existing callers. The #115 workers
+/// at 0x2e071c0 and 0x5a71040 use [crate::channel::forward_scheduled].
 #[derive(Clone, Debug)]
 pub struct PriorityChannel<T> {
     high: VecDeque<T>,

@@ -13,6 +13,7 @@
 
 pub mod cache_control;
 pub mod family;
+pub mod lifecycle;
 pub mod retention;
 pub mod resources;
 pub mod unwind;

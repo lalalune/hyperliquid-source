@@ -16,7 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 use crate::delegation::StakingChain;
-use crate::jailing::{Address, JailingTime};
+use crate::jailing::{Address, JailingAction, JailingError, JailingTime, record_jail, submit_vote};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
 pub const TAG_ACTION_DISABLED_ON_CHAIN: u16 = 0x092; // 146
@@ -240,6 +241,8 @@ pub struct ValidatorLifecycleState {
     pub missing_time_rows: BTreeSet<Address>,
     /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
     pub protected_validators: BTreeSet<Address>,
+    /// Pending +0x98 votes by target signer, then voting signer.
+    pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
     /// State +0x180, checked against current signers and written on retirement.
     pub jailed_signers: BTreeSet<Address>,
     /// State +0x1a8, retained on successful manual unjail.
@@ -250,6 +253,8 @@ pub struct ValidatorLifecycleState {
     pub retired_signers: BTreeSet<Address>,
     /// The owner at value +8 for imported full records and every retirement made here.
     pub retired_signer_owners: BTreeMap<Address, Address>,
+    /// First word of +0x1e8 values. Missing for undated legacy inputs.
+    pub retired_signer_rounds: BTreeMap<Address, u64>,
 }
 
 // 0x15ed960 converts representable nonnegative seconds to nearest-even
@@ -281,13 +286,53 @@ impl ValidatorLifecycleState {
         self.global_change_cooldown_nanos = global.subsec_nanos();
     }
 
-    /// Manual action inside 0x3c3c260, after caller admission. The
-    /// protected set contains owners, whereas both time maps use signers.
-    pub fn manual_unjail(
+    // Current profiles enforce signer uniqueness.
+    fn signer_owner(&self, signer: Address) -> Option<&Address> {
+        self.validators
+            .iter()
+            .find_map(|(owner, v)| (v.profile.signer == signer).then_some(owner))
+    }
+
+    /// Admitted action at 0x3c3c260. Weights are the effective signer
+    /// map from 0x4224b30. Missing snapshot skips only the vote arm.
+    pub fn apply_jailing_action(
         &mut self,
         signer: Address,
         now: JailingTime,
-    ) -> Result<(), crate::jailing::JailingError> {
+        action: JailingAction,
+        weights: Option<&BTreeMap<Address, u64>>,
+    ) -> Result<(), JailingError> {
+        match action {
+            JailingAction::ManualUnjail => return self.manual_unjail(signer, now),
+            JailingAction::SelfJail => {
+                // 0x3c35ddd receives the owner key after the signer match.
+                let blocked = self
+                    .signer_owner(signer)
+                    .is_some_and(|owner| !self.permits_signer_change(owner));
+                if !blocked {
+                    record_jail(
+                        &mut self.jailed_signers,
+                        &mut self.jailed_until,
+                        signer,
+                        None,
+                    );
+                }
+            }
+            JailingAction::VoteToJail { target, jail_until } => {
+                // 0x3c3c401 compares the profile signer, not the map key.
+                if let Some(weights) = weights
+                    && self.is_peer_target(target)
+                {
+                    self.apply_peer_vote(signer, target, jail_until, weights);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Manual action inside 0x3c3c260, after caller admission. The
+    /// protected set contains owners, whereas both time maps use signers.
+    pub fn manual_unjail(&mut self, signer: Address, now: JailingTime) -> Result<(), JailingError> {
         crate::jailing::manual_unjail(
             signer,
             now,
@@ -331,7 +376,18 @@ impl ValidatorLifecycleState {
         }
     }
 
-    fn retire_signer(&mut self, signer: Address, owner: Address) {
+    fn retire_signer(
+        &mut self,
+        signer: Address,
+        owner: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) {
+        if let Some(history) = history {
+            self.retired_signer_rounds
+                .insert(signer, history.latest_round().unwrap_or(0));
+        } else {
+            self.retired_signer_rounds.remove(&signer);
+        }
         self.jailed_signers.insert(signer);
         self.retired_signers.insert(signer);
         self.retired_signer_owners.insert(signer, owner);
@@ -482,6 +538,19 @@ impl ValidatorLifecycleState {
         patch: ValidatorProfilePatch,
         skip_jail: bool,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile_with_history(now, validator, patch, skip_jail, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn patch_profile_with_history(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -563,13 +632,26 @@ impl ValidatorLifecycleState {
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
         if signer_changed {
-            self.retire_signer(old_signer, validator);
+            self.retire_signer(old_signer, validator, history);
         }
         Ok(())
     }
 
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
-    pub fn unregister_validator(&mut self, validator: Address) -> Result<(), ValidatorLifecycleError> {
+    pub fn unregister_validator(
+        &mut self,
+        validator: Address,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.unregister_validator_with_history(validator, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn unregister_validator_with_history(
+        &mut self,
+        validator: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         let entry = self
             .validators
             .get(&validator)
@@ -584,8 +666,87 @@ impl ValidatorLifecycleState {
         self.missing_time_rows.remove(&validator);
         // The native unregister arm calls the same retirement writer at
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
-        self.retire_signer(signer, validator);
+        self.retire_signer(signer, validator, history);
         Ok(())
+    }
+}
+
+// 0x3d99000 swaps equal adjacent rows before compacting the vector.
+// The last occurrence supplies the entire weight, never a sum.
+#[inline(never)]
+fn keep_last_signer_weight(rows: &mut Vec<(Address, u64)>) {
+    rows.dedup_by(|next, prev| {
+        if next.0 != prev.0 {
+            return false;
+        }
+        std::mem::swap(next, prev);
+        true
+    });
+}
+
+impl ValidatorLifecycleState {
+    /// Final projection in 0x4224b30 via 0x3dbfff0. A missing profile
+    /// preserves the owner address, including newly added protected keys.
+    pub fn signer_weights(
+        &self,
+        selected: &crate::snapshot::SelectedOwners,
+    ) -> BTreeMap<Address, u64> {
+        let mut rows: Vec<_> = selected
+            .voting_weights(&self.protected_validators)
+            .into_iter()
+            .map(|(owner, weight)| {
+                let signer = self
+                    .validators
+                    .get(&owner)
+                    .map_or(owner, |v| v.profile.signer);
+                (signer, weight)
+            })
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        keep_last_signer_weight(&mut rows);
+        rows.into_iter().collect()
+    }
+
+    /// Peer vote at 0x3c3c552 after admission. Supply the selected rows
+    /// of the exact epoch, or None for the missing lookup edge.
+    pub fn vote_to_jail_from_snapshot(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        selected: Option<&crate::snapshot::SelectedOwners>,
+    ) {
+        let Some(selected) = selected else {
+            return;
+        };
+        if !self.is_peer_target(target) {
+            return;
+        }
+        let weights = self.signer_weights(selected);
+        self.apply_peer_vote(voter, target, jail_until, &weights);
+    }
+
+    fn is_peer_target(&self, target: Address) -> bool {
+        self.signer_owner(target)
+            .is_some_and(|owner| !self.protected_validators.contains(owner))
+    }
+
+    fn apply_peer_vote(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        weights: &BTreeMap<Address, u64>,
+    ) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, voter, target, jail_until, weights)
+        {
+            record_jail(
+                &mut self.jailed_signers,
+                &mut self.jailed_until,
+                target,
+                Some(median),
+            );
+        }
     }
 }
 
@@ -721,5 +882,47 @@ mod tests {
         st.validators.get_mut(&addr(1)).unwrap().total_delegated = 0;
         st.unregister_validator(addr(1)).unwrap();
         assert!(!st.validators.contains_key(&addr(1)));
+    }
+}
+
+impl crate::DelegationState {
+    /// Active map removal called at 0x3c3df4e. Absence is tolerated.
+    #[inline(never)]
+    fn remove_active_stake(&mut self, owner: &Address) -> Option<crate::ActiveValidatorStake> {
+        self.active_stakes.remove(owner)
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// Unregister against live TokenDelegate state. The cached registration
+    /// amount can be stale in either direction. The +0x110 row is read only.
+    pub fn unregister_live(
+        &mut self,
+        owner: Address,
+        live: &mut crate::DelegationState,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let total = live
+            .validator_total_delegated
+            .get(&owner)
+            .copied()
+            .unwrap_or(0);
+        if total != 0 {
+            return Err(ValidatorLifecycleError::CannotUnregisterWithDelegations {
+                total_delegated: total,
+            });
+        }
+        let signer = self
+            .validators
+            .get(&owner)
+            .ok_or(ValidatorLifecycleError::UnknownValidator)?
+            .profile
+            .signer;
+        live.remove_active_stake(&owner);
+        self.validators.remove(&owner);
+        live.validators.remove(&owner);
+        self.missing_time_rows.remove(&owner);
+        self.retire_signer(signer, owner, Some(history));
+        Ok(())
     }
 }

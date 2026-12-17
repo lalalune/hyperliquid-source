@@ -1,0 +1,173 @@
+{
+  "bodies": [
+    {
+      "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "component": "action-dispatch",
+      "dependency": null,
+      "label": "resolve",
+      "va": 44608368,
+      "end": 44609109,
+      "size": 741,
+      "target_body_sha256": "e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519",
+      "source_path": "src/action-dispatch/tests/override_admission/native.rs",
+      "source_sha256": "961a63783fd1720a4cedfcb55dc2131059de23134ac472a3f343272417a050d1",
+      "source": "compiler.hex",
+      "offset": 0,
+      "length": 742,
+      "body_sha256": "75a9d5388ac28532e52d665229728e0687dba33bfd1a95976d2872b009c57975",
+      "symbol": "_ZN7resolve7resolve17h6015b57cf5fb6878E",
+      "relocations": [
+        [
+          95,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          275,
+          4,
+          -4,
+          ".text._ZN7resolve3Map6locate17h46ead28dac79ec6aE"
+        ],
+        [
+          618,
+          4,
+          -4,
+          ".text._ZN7resolve3Map6locate17h46ead28dac79ec6aE"
+        ]
+      ],
+      "target_fields": [
+        [
+          91,
+          105773904
+        ],
+        [
+          279,
+          38589520
+        ],
+        [
+          611,
+          38589520
+        ]
+      ],
+      "raw_equal": false,
+      "mutations_rejected": [
+        91,
+        279,
+        611,
+        710,
+        717
+      ],
+      "comparison_mode": "extent-mismatch",
+      "raw_equal_bytes": null
+    },
+    {
+      "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "component": "action-dispatch",
+      "dependency": "rust-alloc",
+      "label": "locate",
+      "va": 38589520,
+      "end": 38589997,
+      "size": 477,
+      "target_body_sha256": "25246a0c353e3f5c8d7e5c50bf4bc14c49ce6c5959de70fc50b9b8cd9865d1a3",
+      "source_path": "src/action-dispatch/tests/override_admission/native.rs",
+      "source_sha256": "961a63783fd1720a4cedfcb55dc2131059de23134ac472a3f343272417a050d1",
+      "source": "compiler.hex",
+      "offset": 742,
+      "length": 477,
+      "body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1",
+      "symbol": "_ZN7resolve3Map6locate17h46ead28dac79ec6aE",
+      "relocations": [
+        [
+          68,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          227,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          272,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          384,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          430,
+          9,
+          -4,
+          "memcmp"
+        ]
+      ],
+      "target_fields": [
+        [
+          68,
+          105773904
+        ],
+        [
+          227,
+          105773904
+        ],
+        [
+          272,
+          105773904
+        ],
+        [
+          384,
+          105773904
+        ],
+        [
+          430,
+          105773904
+        ]
+      ],
+      "raw_equal": false,
+      "mutations_rejected": [
+        68,
+        227,
+        272,
+        384,
+        430,
+        0
+      ],
+      "comparison_mode": "relocation-only",
+      "raw_equal_bytes": 457
+    }
+  ],
+  "callers": [
+    {
+      "arm": 35,
+      "start": 46179891,
+      "hex": "e83805e8ff803c240175168b44241189842490000000f30f6f442401e9e1000000",
+      "miss": 46179924,
+      "join": 46180149,
+      "mutations_rejected": [
+        1,
+        4,
+        32
+      ]
+    },
+    {
+      "arm": 37,
+      "start": 46218898,
+      "hex": "e8d96ce7ff807c24400175138b44245189442410f30f6f442441e9cb000000",
+      "miss": 46218929,
+      "join": 46219132,
+      "mutations_rejected": [
+        1,
+        4,
+        30
+      ]
+    }
+  ]
+}

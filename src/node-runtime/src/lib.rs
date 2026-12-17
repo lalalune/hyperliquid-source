@@ -11,6 +11,7 @@
 
 pub mod artifact;
 pub mod aux;
+pub mod channel;
 pub mod cli;
 pub mod connections;
 pub mod error;

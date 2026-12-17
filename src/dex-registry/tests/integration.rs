@@ -6,7 +6,9 @@ use dex_registry::{
     disabled_state_codec::DisabledState,
     format_address_hex,
     registry::{AssetRegistration, DexRegistry, Pdi, RegistryError},
-    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, WireMode},
+    schema::{
+        DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, RecentOiBucketGuard, WireMode,
+    },
     sub_deployers::{encode_sub_deployer_element, Hip3DeployAction, SubDeployers},
 };
 
@@ -145,10 +147,10 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 
     let mut reg: DexRegistry<u64> = DexRegistry::new();
     let main = DexMetadata::Main {
-        asset_to_recent_oi: vec![0x80],
-        override_max_oi_per_second: vec![0xc0],
-        reset_recent_oi_bucket_guard: vec![0xc0],
-        assets_at_open_interest_cap: vec![0x90],
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard::default(),
+        assets_at_open_interest_cap: BTreeSet::new(),
     };
     assert_eq!(reg.register_main(main, 100).unwrap(), Pdi::MAIN);
 
@@ -187,6 +189,14 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let pdi1 = reg.register_hip3(hip3.clone(), 200).unwrap();
     assert_eq!(pdi1, Pdi(1));
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
+    for symbol in ["", "abc", ":abc", "abc：BTC"] {
+        assert_eq!(reg.pdi_by_symbol(symbol), Some(Pdi::MAIN));
+    }
+    for symbol in ["abc:", "abc:BTC", "abc:α:β"] {
+        assert_eq!(reg.pdi_by_symbol(symbol), Some(pdi1));
+    }
+    assert_eq!(reg.pdi_by_symbol("ABC:BTC"), None);
+    assert_eq!(reg.pdi_by_symbol("x:abc:BTC"), None);
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
     use dex_registry::registry::AssetRegistrationRoute::{Existing, PrepareNew};
@@ -745,7 +755,7 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 /// uint value), not as a MessagePack map.
 #[test]
 fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
-    let schema = |caps: BTreeMap<u32, u64>| Hip3Schema {
+    let schema = |caps: BTreeMap<u64, u64>| Hip3Schema {
         name: String::new(),
         full_name: String::new(),
         deployer: [0; 20],
@@ -783,7 +793,7 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
         (2, 0x80),
         (0x100, 0xffff),
         (0x1_0000, 0x1_0000_0000),
-        (u32::MAX, u64::MAX),
+        (u64::from(u32::MAX), u64::MAX),
     ]);
     let mut oi = vec![0x95];
     oi.extend_from_slice(&[0x92, 0x01, 0x7f]);
@@ -796,8 +806,8 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
     assert_eq!(encode(&schema(widths), WireMode::Array), array_bytes(&oi));
 
     // Header boundary at 16 entries: 0x9f, then 0xdc with a big-endian u16.
-    for (n, header) in [(15_u32, vec![0x9f]), (16, vec![0xdc, 0x00, 0x10])] {
-        let caps: BTreeMap<u32, u64> = (0..n).map(|k| (k, 0)).collect();
+    for (n, header) in [(15_u64, vec![0x9f]), (16, vec![0xdc, 0x00, 0x10])] {
+        let caps: BTreeMap<u64, u64> = (0..n).map(|k| (k, 0)).collect();
         let mut oi = header;
         for k in 0..n {
             oi.extend_from_slice(&[0x92, k as u8, 0x00]);
@@ -815,4 +825,138 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
         + key.len();
     assert_eq!(&map[at..at + 4], &[0x91, 0x92, 0x07, 0x09]);
     assert_eq!(&map[at + 4..], b"\xadsub_deployers\x90");
+}
+
+/// RE-007-node115-main-oi-state-fields: the four `Main` fields as the #115
+/// helpers `0x21f4f80`, `0x21f3d10`, `0x2c7dea0` and `0x2246990` write them.
+#[test]
+fn main_oi_state_fields_match_node115_helpers() {
+    let main = DexMetadata::Main {
+        asset_to_recent_oi: vec![
+            (0, 0),
+            (1, -1),
+            (2, -32),
+            (3, -33),
+            (4, -128),
+            (5, -129),
+            (6, -32_768),
+            (7, -32_769),
+            (8, i64::from(i32::MIN)),
+            (9, i64::from(i32::MIN) - 1),
+            (10, i64::MIN),
+            (11, 127),
+            (12, 128),
+            (13, i64::MAX),
+        ],
+        override_max_oi_per_second: vec![(0x100, 0xffff), (1, 1)],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard {
+            last_bucket: 0x1_0000_0000,
+            bucket_millis: 60_000,
+        },
+        assets_at_open_interest_cap: BTreeSet::from([0x80, 5, 0]),
+    };
+    // Signed widths of `0x25e8e80`: negative fixint, 0xd0..0xd3, and the
+    // unsigned forms for values from 0 up.
+    #[rustfmt::skip]
+    let recent: &[u8] = &[
+        0x9e,
+        0x92, 0x00, 0x00,
+        0x92, 0x01, 0xff,
+        0x92, 0x02, 0xe0,
+        0x92, 0x03, 0xd0, 0xdf,
+        0x92, 0x04, 0xd0, 0x80,
+        0x92, 0x05, 0xd1, 0xff, 0x7f,
+        0x92, 0x06, 0xd1, 0x80, 0x00,
+        0x92, 0x07, 0xd2, 0xff, 0xff, 0x7f, 0xff,
+        0x92, 0x08, 0xd2, 0x80, 0x00, 0x00, 0x00,
+        0x92, 0x09, 0xd3, 0xff, 0xff, 0xff, 0xff, 0x7f, 0xff, 0xff, 0xff,
+        0x92, 0x0a, 0xd3, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x92, 0x0b, 0x7f,
+        0x92, 0x0c, 0xcc, 0x80,
+        0x92, 0x0d, 0xcf, 0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+    ];
+    // Entries keep the given container order; they are not re-sorted.
+    #[rustfmt::skip]
+    let overrides: &[u8] = &[
+        0x92,
+        0x92, 0xcd, 0x01, 0x00, 0xcd, 0xff, 0xff,
+        0x92, 0x01, 0x01,
+    ];
+    let last_bucket: &[u8] = &[0xcf, 0, 0, 0, 1, 0, 0, 0, 0];
+    let bucket_millis: &[u8] = &[0xcd, 0xea, 0x60];
+    // The set is written in ascending key order.
+    let set: &[u8] = &[0x93, 0x00, 0x05, 0xcc, 0x80];
+
+    let mut want = b"\x81\xa4Main\x94".to_vec();
+    want.extend_from_slice(recent);
+    want.extend_from_slice(overrides);
+    want.push(0x92);
+    want.extend_from_slice(last_bucket);
+    want.extend_from_slice(bucket_millis);
+    want.extend_from_slice(set);
+    let mut got = Vec::new();
+    main.encode_msgpack(WireMode::Array, &mut got);
+    assert_eq!(hex_of(&got), hex_of(&want));
+
+    let mut want = b"\x81\xa4Main\x84\xb2asset_to_recent_oi".to_vec();
+    want.extend_from_slice(recent);
+    want.extend_from_slice(b"\xbaoverride_max_oi_per_second");
+    want.extend_from_slice(overrides);
+    want.extend_from_slice(b"\xbcreset_recent_oi_bucket_guard\x82\xablast_bucket");
+    want.extend_from_slice(last_bucket);
+    want.extend_from_slice(b"\xadbucket_millis");
+    want.extend_from_slice(bucket_millis);
+    want.extend_from_slice(b"\xbbassets_at_open_interest_cap");
+    want.extend_from_slice(set);
+    let mut got = Vec::new();
+    main.encode_msgpack(WireMode::Map, &mut got);
+    assert_eq!(hex_of(&got), hex_of(&want));
+
+    // Empty containers are empty arrays, never the map header 0x80 or nil.
+    let empty = DexMetadata::Main {
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard::default(),
+        assets_at_open_interest_cap: BTreeSet::new(),
+    };
+    let mut got = Vec::new();
+    empty.encode_msgpack(WireMode::Array, &mut got);
+    assert_eq!(got, b"\x81\xa4Main\x94\x90\x90\x92\x00\x00\x90");
+}
+
+#[test]
+fn permissions_use_outer_variant_order_before_star_subtags() {
+    // #115 0x35bf6cd..0x35bf6e4, 0x35bf750 and 0x4552da8..0x4552df6.
+    let mut permissions = SubDeployers::default();
+    for action in Hip3DeployAction::ALL.into_iter().rev() {
+        permissions.grant(action, [action as u8; 20]);
+    }
+    let tags: Vec<_> = permissions.permissions.keys().map(|&a| a as u8).collect();
+    assert_eq!(tags, (8..=22).chain(0..8).collect::<Vec<_>>());
+
+    let mut wire = Vec::new();
+    permissions.encode_msgpack(&mut wire);
+    let mut expected = vec![0xdc, 0, 23];
+    for tag in (8..=22).chain(0..8) {
+        let action = Hip3DeployAction::from_tag(tag).unwrap();
+        encode_sub_deployer_element(&mut expected, action, &permissions.permissions[&action]);
+    }
+    assert_eq!(wire, expected);
+}
+
+#[test]
+fn pending_tuple_uses_hint_and_unsigned_markers_only_once() {
+    use dex_registry::sub_deployers::encode_address_field;
+    let users = std::collections::BTreeSet::new();
+    let mut pending = Some(vec![0, 127, 128, 255]);
+    let mut out = Vec::new();
+    encode_address_field(&mut out, &mut pending, 5, &users);
+    assert_eq!(out, [0x95, 0, 127, 0xcc, 128, 0xcc, 255, 0x90]);
+    assert!(pending.is_none());
+    out.clear();
+    encode_address_field(&mut out, &mut pending, 16, &users);
+    assert_eq!(out, [0x90]);
+    out.clear();
+    encode_address_field(&mut out, &mut Some(Vec::new()), 16, &users);
+    assert_eq!(out, [0xdc, 0, 16, 0x90]);
 }

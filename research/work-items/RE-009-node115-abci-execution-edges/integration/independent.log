@@ -1,0 +1,13 @@
+Static read-only data comparison for Linux x86-64 #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 GNU readelf (GNU Binutils) 2.47.20260726 GNU objdump (GNU Binutils) 2.47.20260726
+RE-009-node115-abci-execution-edges 13 manifest file hashes verified
+Captured 40 distinct requested FDE extents from ELF .eh_frame via GNU readelf
+GNU objdump decoded 14739 instructions across 34 distinct caller, helper and address path FDEs. Boundaries cross-checked against .eh_frame_hdr.
+16 original open callers (71,218 bytes), 2 intermediate lookups, 44 selected call sites; 2 replay roots pass visor_abci_state + engine.rs:316:46.
+GNU independently decoded 103 TLS guard observations and 119 address observations across 10 paths.
+first-party {'windows': 5, 'raw': 440, 'total': 539, 'outside': 432, 'equal_outside': 432}
+dependency {'windows': 10, 'raw': 1108, 'total': 1197, 'outside': 1098, 'equal_outside': 1098}
+Operand counts 50 {9: 28, 2: 11, 4: 9, 22: 2} GOT 9 reference locations 3 literals 5 vtable 1
+Negative controls rejected 109 {'redirected caller': 44, 'redirected helper': 48, 'altered non-relocation byte': 15, 'wrong TLS displacement': 2}
+All seven unsuccessful comparisons reproduced from retained bytes. Four unequal instruction bodies and three unequal lengths remain rejected.
+Local static verification of retained Linux excerpts, no fresh x86-64 compilation or captured execution. No registry changes or additional coverage claimed.

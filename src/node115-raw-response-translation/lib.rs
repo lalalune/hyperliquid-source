@@ -117,7 +117,7 @@ pub enum Decoded {
         data: Option<Data>,
     },
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Response {
     Success {
         tag: u64,
@@ -131,6 +131,22 @@ pub enum Response {
         data: Option<Vec<u8>>,
     },
 }
+/// 0x173f9b0 forwards positioned parser diagnostics to 0x17024e0.
+/// The consumed prefix starts at the first byte of the params value.
+pub fn invalid_params_at(detail: &str, consumed: &[u8]) -> Response {
+    let (line, column) = node115_json_error_position::position(consumed, consumed.len())
+        .expect("end of prefix is in bounds");
+    let text = format!("{detail} at line {line} column {column}");
+    let data = encode_selected(&Data::String(text)).expect("string is a supported scalar");
+    Response::Error {
+        tag: 1,
+        category: category(-32602),
+        code: -32602,
+        message: b"Invalid params".to_vec(),
+        data: Some(data),
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Finished<E> {
     Response(Response),

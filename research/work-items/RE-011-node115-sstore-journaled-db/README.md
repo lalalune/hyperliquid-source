@@ -1,23 +1,30 @@
-# RE-011: Join the node #115 SSTORE path to its storage databases and journal undo
+# RE-011: Join the node #115 SSTORE and SLOAD paths to their storage databases and journal undo
 
 - Component ID: `evm` (HyperEVM execution, issue #3918, task RE-011).
 - Target release and full SHA-256: node #115, `artifacts/node/115/hl-node`,
   105,896,032 bytes, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Coordinates are ELF virtual addresses; window ends are exclusive.
 - Source commit / reference commit: verified on origin/main
-  `d0c7f02711601759ed75c3f90ad8613edb18efcb`. No upstream source was used; revm-like
-  names come from the embedded panic path and are labels only.
+  `d0c7f02711601759ed75c3f90ad8613edb18efcb`; the executed-code validation on
+  origin/main `5773ecec3ceb128afa2cc183d01a81c2bc13e678`. No upstream source was
+  used; revm-like names come from the embedded panic path and are labels only.
 - Claim status: **observation** for every address, instruction, relocation,
   table entry, Location record and literal below (re-derived by `verify.py`);
   **reconstruction compared with retained real-code rows** for the loaders,
-  stores and handlers; **observation without a real-code comparison** for the
-  cache database, the folding reads and the undo arms, which are implemented
-  from their instructions and covered by owned unit and mutation tests;
-  **inference** for role names (cache database, account state names, "spec >= 3").
+  stores and handlers; **reconstruction compared with executed #115 code**
+  (interpreted by `tools/x86_115.py` with stubbed callees, see "Executed-code
+  validation") for the cache database `0x5441fe0` with its account
+  constructors, the folding reads `0x43c89a0`/`0x43c8f80`, the undo arms
+  of `0x5be3400` for tags 2, 8 and 9 (the first version of this packet
+  implemented them from their instructions only) and the SLOAD handlers
+  `0x2993ff0`/`0x2993bd0`; **inference** for role names (SLOAD, cache
+  database, account state names, "spec >= 3", "cold", "skip").
 - Scope included: both native SSTORE families from opcode table to database,
-  cold and missing slots, skip, store failure, the database read behind a miss
-  and the undo of the three journal tags the path writes. Excluded: SLOAD,
-  physical hashbrown layout and growth, allocation failure, the state backend
+  cold and missing slots, skip, store failure, the database read behind a miss,
+  the undo of the three journal tags the path writes, and the SLOAD handlers of
+  both tables (status, gas and stack effects, composed with loader A over its
+  retained rows). Excluded: the static (warm) SLOAD and SSTORE gas charged
+  outside the handlers, physical hashbrown layout and growth, allocation failure, the state backend
   reads `0x3d48970`/`0x3d48700` themselves, account and code handling in
   `0x5be5c20`/`0x5be5980` beyond the state byte and code hash, other journal
   tags, and the log, depth and watermark parts of the checkpoint revert.
@@ -43,6 +50,7 @@ Linux x86-64, Python 3.12.3, Capstone 5.0.7, Rust 1.95.0, from the repository ro
 
 ```sh
 python3 research/work-items/RE-011-node115-sstore-journaled-db/verify.py
+python3 research/work-items/RE-011-node115-sstore-journaled-db/emulate.py --check
 python3 research/work-items/RE-011-node115-sstore-journaled-db/mutation_controls.py --check
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-sstore-journaled/Cargo.toml
 cargo +1.95.0 test --offline --release --locked --manifest-path src/node115-sstore-journaled/Cargo.toml
@@ -51,15 +59,19 @@ cargo +1.95.0 fmt --manifest-path src/node115-sstore-journaled/Cargo.toml -- --c
 sha256sum -c research/work-items/RE-011-node115-sstore-journaled-db/MANIFEST.sha256
 ```
 
-`verify.py` (about 20 s) authenticates the digest, 11 windows (3,182 bytes, 733
+`verify.py` (about 45 s) authenticates the digest, 11 windows (3,182 bytes, 733
 rows) decoded from their FDE starts, 167 facts and 26 corruption controls, checks
-the Rust `KECCAK_EMPTY` bytes against the binary, regenerates the four vector
-files and rejects 3 retained-row corruptions. `--binary-only` skips the vectors.
-`project_vectors.py` rewrites the vectors (`--check` compares). The node binary
-is never executed and no captured instruction is emulated: the vectors come
-from the pure model functions of `tools/re11_storage_warm115.py`,
-`tools/re11_storage_cache_load115.py` and `tools/re11_sstore_gas115.py`, each
-case bound to its retained row.
+the Rust `KECCAK_EMPTY` bytes against the binary, regenerates the four projected
+vector files and rejects 3 retained-row corruptions, then regenerates the five
+emulated vector files and requires 18 code-byte controls to change them or to
+fail a generator check.
+`--binary-only` skips the vectors. `project_vectors.py` rewrites the projected
+vectors (`--check` compares); they come from the pure model functions of
+`tools/re11_storage_warm115.py`, `tools/re11_storage_cache_load115.py` and
+`tools/re11_sstore_gas115.py`, each case bound to its retained row.
+`emulate.py` rewrites the emulated vectors (`--check` compares and runs the
+controls). The node binary is never executed: `emulate.py` interprets #115
+instruction bytes from the authenticated ELF with `tools/x86_115.py`.
 
 ## Evidence
 
@@ -124,11 +136,33 @@ maps tag 2 -> `0x5be358e`, 8 -> `0x5be3915`, 9 -> `0x5be3536`.
 The Location file string at `0x44eb67` (89 bytes) is
 `/home/ubuntu/hl/code_Mainnet/z_vendor/revm-context-interface/src/journaled_state/entry.rs`.
 
+**SLOAD handlers.** Slot `+0x54*8` of table `0x6441210` (`0x64414b0`) is
+`0x2993ff0..0x2994402` and of table `0x6441f00` (`0x64421a0`) is
+`0x2993bd0..0x2993fe2`, each 1,042 bytes and 236 instructions from its FDE
+start. The two are byte-identical except for 8 bytes in four RIP
+displacements: `+0x93` and `+0x1c0` both name the seed slot `0x64dfa78`;
+`+0x30e` and `+0x374` call loader slot `0x64e6d90` (A, `0x29942fe`,
+`0x2994364`) or `0x64e6d98` (B, `0x2993ede`, `0x2993f44`). Observed rules
+(A addresses):
+
+| Condition | Result |
+| --- | --- |
+| stack length `+0x30` is 0 | `0x2c` (`0x29943ff`), nothing else read |
+| spec byte `+0x1a9` <= 6 (`0x2994025`) | no gas read; account absent from map `+0x338` (items `+0x350`) -> `0x36`; loader with skip 0 (`0x2994362`); `dl` 2 -> `0x36`; else top = slot `+0x20` (`0x29943b3`) |
+| spec > 6 | price = `[[host+0x250]+0xc8]`, gas = `+0x188`; account absent -> `0x20`; skip = gas < price (`setb` `0x29942ac`); `dl` 2 -> `0x20`; `dl` bit 0 (`0x2994389`): gas -= price, borrow -> `0x20` with nothing written (`0x2994391`), else gas stored (`0x2994397`); top = slot `+0x20` |
+
+The loader block at `rsp+0x18` is the store's: {account = bucket `+0x18`,
+host `+0x288`, `+0x2e0`, `+0x398`, dword `+0x390`, interpreter address
+`+0x78`}, with the key copied from the stack top. The account probe uses the store's address
+hash and 0xa8-byte buckets. The handlers change only the top word and the gas
+word; the static part of the SLOAD price is charged elsewhere.
+
 ## Implementation and comparison
 
 `src/node115-sstore-journaled` (MIT, edition 2024, no dependencies, Cargo.lock
-from cargo 1.95.0) provides `load`, `store`, `execute_with`, `execute`, `CacheDb`,
-`StateDb`, `state_storage`, `state_basic`, `revert_entry` and `revert_to` over
+from cargo 1.95.0) provides `load`, `store`, `execute_with`, `execute`,
+`sload_with`, `sload`, `CacheDb`, `StateDb`, `state_storage`, `state_basic`,
+`revert_entry` and `revert_to` over
 `BTreeMap` accounts and slots. Store writes are not undone by later handler
 failures, as natively.
 
@@ -149,23 +183,107 @@ parameters from stream `re11-node115-sstore-journaled-compose` (skip consistent
 with the store case). Vector outcomes: family A loads dl 0/1/2 = 580/534/586,
 stores 637 failed and 1,063 stored (558 cold); family B dl = 1,319/1,611/1,270;
 handler statuses `0x00` 1,703, `0x20` 1,284, `0x25` 704, `0x28` 195, `0x2c` 396,
-`0x36` 711, panics 207; composed 1,157 store runs. All 8 tests pass in debug and
-release. `mutation_controls.py` applies 21 binary-derived rule changes (original
+`0x36` 711, panics 207; composed 1,157 store runs. These 8 tests, the SLOAD
+row composition and the 4 emulated replays below pass in debug and release.
+`mutation_controls.py` applies 31 binary-derived rule changes (original
 refresh, created-account zero, skip, tags 2/8/9, skip gate, failure status,
 modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
-revert flag and order, address exemption); each fails at least one test
-(`mutations.json`).
+revert flag and order, address exemption, not-existing balance, basic-read
+nonce, tag-8 target field; SLOAD failure status, cutoff, skip gate, cold charge
+before spec 7, warm charge, skipped push, pushed field); each fails at least one
+of the 13 tests (`mutations.json`).
+
+## Executed-code validation
+
+`emulate.py` runs #115 code with `tools/x86_115.py` over synthetic memory
+images and records every effect; `tests/emulated.rs` replays the records
+against the crate.
+
+- Real code: `0x5441fe0` with its map entries `0x4ef7ce0` (accounts) and
+  `0x4ef7a20` (slots) and constructors `0x5be5980`/`0x5be5c20`; `0x43c89a0`,
+  `0x43c8f80`; `0x5be3400` through jump table `0x942248` with lookups
+  `0x5be2230`/`0x5be2350`; the SLOAD handlers `0x2993ff0` and `0x2993bd0`. The four `fs:[-0x578]` instructions of the
+  constructors (`0x5be5a36`, `0x5be5a4d`, `0x5be5c8b`, `0x5be5ca7`), which the
+  shared decoder does not accept, are bound to their bytes and pre-decoded as
+  accesses to a synthetic TLS word.
+- Stubs, arguments checked: state reads `0x3d48970` (receiver reader `+0x20`)
+  and `0x3d48700` (reader `+0x1230`, argument {key, address}) return scripted
+  results, logged in call order; slot insert `0x4ef8600` (only into the fresh
+  empty map), reserves `0x4efcfc0`/`0x5be4ac0` (only at growth 0), `memcpy`
+  (GLOB_DAT `0x64df508`, lengths 0x88/0x8c), `sdallocx` `0x635de30`, the boxed
+  error drop and panic entry `0x1680c10` (Location decoded); behind the SLOAD
+  handlers the loaders `0x4e33680`/`0x433bcf0` (argument block, key and a
+  zero-extended skip byte checked; scripted `dl` with clobbered upper `rdx`
+  bits and a slot pointer, unmapped when `dl` is 2). Seed init
+  `0x1770b40`, lazy init `0x5be5ffa` and Arc drop `0x5bde820` must not run.
+- Memory: hashbrown tables built with the binary's folded-multiply hashes
+  (`fold(fold(a1^g, a0^s)^a2, g)`, `fold(fold(k1^g, k0^s)^k2, k3^g)`) over a
+  synthetic `.bss` seed `0x64ffe90`; GOT slots from `.rela.dyn`; small, full,
+  tombstoned and dense 32-bucket tables, the latter ordered so the probed key's
+  first group holds no EMPTY byte; pool addresses and keys that differ in one
+  byte with equal control bytes force full-key compares.
+- Checks inside the generator: decoded tables (mirror bytes, h2, items,
+  growth), error-payload drops (sub-tag 2 calls the boxed drop, sub-tags >= 3
+  free a nonzero capacity), the default-code Arc count (+1 per not-existing
+  account), database bytes outside the account map, for the undo arms a heap
+  diff that allows only the status byte, present value and cold byte, and for
+  the SLOAD handlers one that allows only the gas word and the stack top.
+
+| Vector file | Cases | Target result |
+| --- | --- | --- |
+| `emulated-reads.txt` | 234 storage, 13 basic | value or Option, read order, drops |
+| `emulated-cache.txt` | 1,580 caches, 3,475 calls, 3,365 reads | value per call, reads with arguments, final cache |
+| `emulated-undo.txt` | 1,580 entries | status/slots after undo or panic Location |
+| `emulated-sload.txt` | 3,000 (1,500 per table) | loader call with key and skip, status, gas, top |
+| `emulated-sload-rows.txt` | 1,700 family-A load rows | handler A with the row's loader result: status, gas, top |
+
+Cache read paths per call: none 1,217, `A` 1,450, `AS` 386, `AA` 123,
+`AAS` 299. Undo outcomes: tag 2 ok 356 / `326:41` 164; tag 8 ok 198 /
+`408:22` 157 / `411:22` 154; tag 9 ok 207 / `395:22` 173 / `398:22` 171.
+Instructions executed: `0x43c89a0` 96/96, `0x43c8f80` 68/68, `0x4ef7a20` 96/96,
+`0x4ef7ce0` 97/97, `0x5be2230` 70/70, `0x5be2350` 71/71, `0x5441fe0` 208/220
+(not: third-group jumps `0x544233f`/`0x5442376` and the unwind pads
+`0x544238d..0x54423b4`), `0x5be5980` 99/129 and `0x5be5c20` 61/81 (not: lazy
+and seed initialisation, refcount abort, last-reference drop, unwind pads),
+`0x5be3400` 94/416 (dispatch and arms 2, 8, 9 only), `0x2993ff0` and
+`0x2993bd0` 236/236 each. SLOAD outcomes (spec <= 6 / > 6): success
+802 (loader byte 0 or 1, no charge) / 728 (117 with skip set and byte 0);
+`0x2c` 185 / 206; account absent `0x36` 384 / `0x20` 468; byte 2 `0x36` 39 /
+`0x20` 174. Byte 2 without skip (86 cases) and a cold byte with skip (14, the
+borrow exit) are outside the native loaders' contract; they are scripted to
+reach those branches. For the rows, the generator
+chooses spec, gas and price so the handler's skip flag must equal the row's
+(checked at the call); results: success 580 (byte 0) and 534 (byte 1,
+charged), `0x20` 586 (byte 2). `tests/journaled.rs` runs the whole model
+(`sload` over the row's host and database) and compares the handler outputs
+with the executed handler and the loader effects with the row.
+
+All replays pass in debug and release: the model needed no change, and
+`sload_with`/`sload` matched the executed handlers on their first run.
+The 18 code-byte controls of `emulate.py` (state-bit test, constructor state
+bytes 3 and 0, occupied-slot branch, storage odd-tag test, basic-read tag,
+account-absent branch, touch mask, precompile literal, cold byte, tag-8
+destination; SLOAD spec cutoff, `setb`->`setbe`, cold test bit, old failure
+status, pushed half, B underflow status, B skip flag) each change the
+emulated vectors or fail a generator check;
+`mutation_controls.py` regenerates the vectors from each patched binary and
+the unchanged crate fails on every one (3 are rejected by the generator).
 
 ## Results and limitations
 
-12,800/12,800 projected rows and 1,700/1,700 composed cases match; 167/167 facts;
-26/26 binary and 3/3 row controls rejected; 21/21 mutations caught.
+12,800/12,800 projected rows, 1,700/1,700 composed cases, 247 + 1,580 +
+1,580 emulated cases and 3,000 + 1,700 executed SLOAD cases match; 167/167
+facts; 26/26 binary, 3/3 row and 18/18 code-byte controls rejected; 31/31
+mutations caught.
 
-- The cache database, folding reads and undo arms have no real-code row
-  comparison; their tests are owned. `Read` keeps only tags 0, 1 and 2. Family B
-  vectors map raw tags above 2 with the inline predicates (nonzero account tag
-  found, odd storage tag found), as its retained rows confirm, but `0x43c8f80`
-  treats such account tags as absent, so `CacheDb` does not cover them.
+- The cache database, folding reads and undo arms are compared with executed
+  #115 code under stubbed callees: the state backends, slot insert, reserves
+  and allocator are models, and the scripted reads use only tags 0, 1 and 2.
+  `Read` keeps only those tags. Family B vectors map raw tags above 2 with the
+  inline predicates (nonzero account tag found, odd storage tag found), as its
+  retained rows confirm, but `0x43c8f80` treats such account tags as absent,
+  so `CacheDb` does not cover them. Undo arms other than 2, 8 and 9, and the
+  revert loop `0x29710e0` itself, were not executed here.
 - Composed cases join two validated models; the twin and call facts bind the
   boundary, but no single evaluation covers handler and store together.
 - For the 207 panic rows the retained result confirms a panic with the same
@@ -173,7 +291,9 @@ revert flag and order, address exemption); each fails at least one test
 - The `+0x78` dword's meaning and the spec numbering are unknown.
 - No component gate is requested.
 
-Next question: the SLOAD handlers in slot `+0x54*8` of both tables, `0x2993ff0`
-(A, calling loader slot `0x64e6d90` at `0x29942fe` and `0x2994364`) and
-`0x2993bd0` (B), are both 1,042-byte FDEs; what are their gas and stack effects,
-and do they reproduce the 1,700 retained family-A SLOAD rows through this crate?
+Next question: neither SLOAD nor SSTORE handler charges the static price
+(the warm read), and several RE-011 packets exclude "the dispatcher that charges
+the static gas". Which loop in drivers `0x2962aa0` (`0x2962fd5` loads table
+`0x6441210`) and `0x29a1290` (`0x29a1535`, table `0x6441f00`) indexes the
+tables and charges a per-opcode price before the call, and what price does it
+charge for opcodes 0x54 and 0x55 by spec byte `+0x1a9`?

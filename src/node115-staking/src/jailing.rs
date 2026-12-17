@@ -228,12 +228,12 @@ impl JailingState {
         if guard_blocks_exempt && self.exempt_validators.contains(&validator) {
             return false;
         }
-        self.jailed_validators.insert(validator);
-        if let Some(t) = until {
-            // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
-            let deadline = self.jailed_until.entry(validator).or_insert(t);
-            *deadline = (*deadline).max(t);
-        }
+        record_jail(
+            &mut self.jailed_validators,
+            &mut self.jailed_until,
+            validator,
+            until,
+        );
         true
     }
 
@@ -277,38 +277,11 @@ impl JailingState {
         weights: Option<&BTreeMap<Address, u64>>,
     ) {
         let weights = weights.unwrap_or(&self.active_validators);
-        if !self.active_validators.contains_key(&target)
-            || self.exempt_validators.contains(&target)
-            || !weights.contains_key(&signer)
+        if !self.active_validators.contains_key(&target) || self.exempt_validators.contains(&target)
         {
             return;
         }
-        // The unit-key tracker counts this signer's pending votes when
-        // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
-        if self.jail_votes.get(&target).is_none_or(BTreeMap::is_empty)
-            && self
-                .jail_votes
-                .values()
-                .filter(|v| v.contains_key(&signer))
-                .count()
-                > 0x897
-        {
-            return;
-        }
-        let votes = self.jail_votes.entry(target).or_default();
-        let had_quorum = quorum(weights, votes);
-        votes.insert(signer, until);
-        if had_quorum || !quorum(weights, votes) {
-            return;
-        }
-        // 0x3676a30 drains this target on the first crossing. 0x3d6f520
-        // walks the submitted timestamps, skipping keys absent from weights.
-        let votes = self.jail_votes.remove(&target).unwrap();
-        let weighted: Vec<_> = votes
-            .into_iter()
-            .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
-            .collect();
-        if let Some(median) = weighted_median_jail_until(&weighted) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, signer, target, until, weights) {
             self.jail_validator(target, Some(median), false);
         }
     }
@@ -323,6 +296,53 @@ impl JailingState {
         }
         self.jailed_until.retain(|_, until| *until > now);
     }
+}
+
+pub(crate) fn record_jail(
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    validator: Address,
+    until: Option<JailingTime>,
+) {
+    jailed.insert(validator);
+    if let Some(t) = until {
+        // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
+        let deadline = deadlines.entry(validator).or_insert(t);
+        *deadline = (*deadline).max(t);
+    }
+}
+
+pub(crate) fn submit_vote(
+    pending: &mut BTreeMap<Address, BTreeMap<Address, JailingTime>>,
+    signer: Address,
+    target: Address,
+    until: JailingTime,
+    weights: &BTreeMap<Address, u64>,
+) -> Option<JailingTime> {
+    if !weights.contains_key(&signer) {
+        return None;
+    }
+    // The unit-key tracker counts this signer's pending votes when
+    // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
+    if pending.get(&target).is_none_or(BTreeMap::is_empty)
+        && pending.values().filter(|v| v.contains_key(&signer)).count() > 0x897
+    {
+        return None;
+    }
+    let votes = pending.entry(target).or_default();
+    let had_quorum = quorum(weights, votes);
+    votes.insert(signer, until);
+    if had_quorum || !quorum(weights, votes) {
+        return None;
+    }
+    // 0x3676a30 drains this target on the first crossing. 0x3d6f520
+    // walks the submitted timestamps, skipping keys absent from weights.
+    let votes = pending.remove(&target).unwrap();
+    let weighted: Vec<_> = votes
+        .into_iter()
+        .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
+        .collect();
+    weighted_median_jail_until(&weighted)
 }
 
 // 0x43516d0 and 0x422e280 use checked sums and compare widened products.

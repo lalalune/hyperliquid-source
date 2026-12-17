@@ -1,0 +1,154 @@
+{
+ "clock": {
+  "cases": 2048,
+  "coverage": {
+   "clamped": 1078,
+   "nonpositive_years_all_zero": 1020
+  },
+  "mutant_effects": {
+   "no_clamp": 1078,
+   "round_nanos": 419,
+   "signed_seconds": 363,
+   "unsigned_year": 1012
+  },
+  "patch_effects": {
+   "cmovg -> cmovne": 1078,
+   "sar 0xd -> sar 0xc": 986
+  },
+  "vectors_sha256": "b379c4bfbb050e1c7898779d0d08aa8f0be51c719be23f0cfba7fd651606e413"
+ },
+ "event": {
+  "cases": 2048,
+  "coverage": {
+   "changed_destinations": 346,
+   "negative_word_bypass": 257,
+   "negative_word_convert": 72,
+   "ring_wrapped_hits": 199,
+   "saturated_destinations": 300,
+   "tree_hits_by_height": {
+    "0": 258,
+    "1": 309,
+    "2": 157
+   }
+  },
+  "diagnostic_calls": {
+   "0x642d228": 549,
+   "0x642d3e0": 555,
+   "0x6432f40": 257,
+   "0x64374f8": 232
+  },
+  "mutant_effects": {
+   "bt32": 87,
+   "ignore_key": 118,
+   "inclusive": 197,
+   "no_sign": 58,
+   "per_row": 100,
+   "wrapping": 172
+  },
+  "patch_effects": {
+   "cmovs -> cmovns": 130,
+   "destination saturation cmovae -> cmovb": 232,
+   "ja -> jae (amount == fixed)": 197,
+   "mask bit 0 cleared": 3,
+   "ring cmovae -> cmovb": 313,
+   "row key jne -> je": 130
+  },
+  "routes": {
+   "ring/accumulate": 294,
+   "ring/bypass": 215,
+   "ring/convert": 161,
+   "ring/missing": 354,
+   "tree/accumulate": 339,
+   "tree/bypass": 213,
+   "tree/convert": 172,
+   "tree/missing": 300
+  },
+  "vectors_sha256": "b24ebde9579ba832f36c77cfff4315adef22770d27093d2dd4568a5eb34854d1"
+ },
+ "seed": 3908,
+ "static": {
+  "anchors": 39,
+  "calls": {
+   "0x2d301ee": "0x2dba200",
+   "0x2d301f6": "0x2423d30",
+   "0x2d3027f": "0x24cd630",
+   "0x2d3042c": "0x2d30eb0",
+   "0x2d30443": "0x25f77a0",
+   "0x2d30479": "0x2a81550"
+  },
+  "diagnostic_locations": {
+   "0x642d228": [
+    "l1/src/qtys/mod.rs",
+    831,
+    1
+   ],
+   "0x642d3e0": [
+    "l1/src/qtys/mod.rs",
+    833,
+    1
+   ],
+   "0x6432f40": [
+    "l1/src/qtys/mod.rs",
+    833,
+    1
+   ],
+   "0x64374f8": [
+    "l1/src/qtys/mod.rs",
+    831,
+    1
+   ]
+  },
+  "fde": {
+   "0x2423d30": [
+    "0x2423e7c",
+    332,
+    "a3a7264c05c6fd2c447720f9816adb9cb17f7279dcda6454aaf9fd74318cdf8c"
+   ],
+   "0x24cd630": [
+    "0x24cd74b",
+    283,
+    "531a199a1b545b7f692c53b26b2cccebeaed0dfd4e557b6a56ff4e455f124e71"
+   ],
+   "0x25f77a0": [
+    "0x25f79ea",
+    586,
+    "455229a927825e93cb411a0d174f2257d80fd257ce15209c7b47b67aa2345051"
+   ],
+   "0x2a81550": [
+    "0x2a81a68",
+    1304,
+    "08964ac5d24502675f295c39fa98d821957d2e32abbb2b42928e218105f242c7"
+   ],
+   "0x2d301b0": [
+    "0x2d3082e",
+    1662,
+    "bcefb0ff1bf5675ab968775abc7c4b58da0ac7e8bb48607ec577ef3ac1723396"
+   ],
+   "0x2d30eb0": [
+    "0x2d3152e",
+    1662,
+    "e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75"
+   ],
+   "0x2d36860": [
+    "0x2d3764c",
+    3564,
+    "e9f40d654ba054939e6d90fc432e74f9bf6921499d1cf6826dbb9a4c5d582348"
+   ],
+   "0x2dba200": [
+    "0x2dba5d8",
+    984,
+    "0d6aff95415528a8fc8622548465b77f8fc53099355791afbb864e330256de7e"
+   ]
+  },
+  "rbx_preserved_range": [
+   "0x2d36a51",
+   "0x2d36b2d"
+  ],
+  "slots": {
+   "0x64df6a0": "0x1680c30",
+   "0x64e4ea8": "0x4524e40",
+   "0x64e80f0": "0x41c9b70"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

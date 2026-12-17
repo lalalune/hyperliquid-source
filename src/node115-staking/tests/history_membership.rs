@@ -1,0 +1,225 @@
+use node115_staking::snapshot::{
+    history::{HistoryRows, StakeHistory},
+    membership::{SignerError, StakeRow, StakingView},
+};
+use node115_staking::{
+    ActiveValidatorStake, DelegationState, JailingAction, JailingError, JailingTime,
+    RegisteredValidator, ValidatorLifecycleState, ValidatorProfileInput,
+};
+
+const NOW: JailingTime = JailingTime::new(719164, 123, 0);
+const PEER: JailingAction = JailingAction::VoteToJail {
+    target: [13; 20],
+    jail_until: NOW,
+};
+
+fn profiles() -> ValidatorLifecycleState {
+    let mut state = ValidatorLifecycleState {
+        permissionless: true,
+        ..Default::default()
+    };
+    for id in 1..=3 {
+        state.validators.insert(
+            [id; 20],
+            RegisteredValidator {
+                profile: ValidatorProfileInput {
+                    signer: [10 + id; 20],
+                    node_ip: [8, 8, 8, id],
+                    name: "v".into(),
+                    description: "test".into(),
+                    commission_bps: 0,
+                    disable_delegations: false,
+                },
+                registered_at: NOW,
+                last_signer_or_ip_change: NOW,
+                total_delegated: 0,
+            },
+        );
+    }
+    state
+}
+
+fn stake(amount: u64) -> ActiveValidatorStake {
+    ActiveValidatorStake {
+        epoch_min_stake: amount,
+        current_stake: 100,
+    }
+}
+
+#[test]
+fn fallback_admits_self_but_cannot_manufacture_a_peer_vote() {
+    let mut state = profiles();
+    let d = DelegationState {
+        active_stakes: [([1; 20], stake(7))].into(),
+        ..Default::default()
+    };
+    let history = StakeHistory {
+        anchor: 1,
+        rows: HistoryRows::Ring([(1801, StakeRow::default())].into()),
+    };
+    let mut view = StakingView {
+        history: &history,
+        clock: 2000,
+        delegations: &d,
+        live_limit: Some(1),
+    };
+    let original = state.clone();
+    view.apply_signer_action(&mut state, [11; 20], NOW, PEER)
+        .unwrap();
+    assert_eq!(state, original);
+    view.apply_signer_action(&mut state, [11; 20], NOW, JailingAction::SelfJail)
+        .unwrap();
+    assert!(state.jailed_signers.contains(&[11; 20]));
+    view.clock = 2001;
+    let before = state.clone();
+    assert_eq!(
+        view.apply_signer_action(&mut state, [11; 20], NOW, JailingAction::ManualUnjail),
+        Err(SignerError::NotMember)
+    );
+    assert_eq!(before, state);
+}
+
+#[test]
+fn historical_limit_overrides_live_and_zero_weight_is_a_member() {
+    let mut state = profiles();
+    let d = DelegationState::default();
+    let row = |limit| StakeRow {
+        limit,
+        active: [([1; 20], stake(5)), ([2; 20], stake(0))].into(),
+    };
+    let history = StakeHistory {
+        anchor: 0,
+        rows: HistoryRows::Tree(
+            [(0, row(Some(0))), (1800, row(Some(1))), (1801, row(None))].into(),
+        ),
+    };
+    let mut view = StakingView {
+        history: &history,
+        clock: 1999,
+        delegations: &d,
+        live_limit: Some(0),
+    };
+    assert!(!view.contains_signer(&state, &[11; 20]));
+    view.clock = 2000;
+    assert!(view.contains_signer(&state, &[11; 20]));
+    assert!(!view.contains_signer(&state, &[12; 20]));
+    view.clock += 1;
+    view.apply_signer_action(&mut state, [12; 20], NOW, PEER)
+        .unwrap();
+    assert_eq!(state.jail_votes[&[13; 20]][&[12; 20]], NOW);
+    view.apply_signer_action(&mut state, [11; 20], NOW, PEER)
+        .unwrap();
+    assert_eq!(state.jailed_until[&[13; 20]], NOW);
+    assert!(state.jail_votes.is_empty());
+}
+
+#[test]
+fn allowlist_names_owners_and_resolves_current_signer_before_manual_errors() {
+    let mut state = profiles();
+    state.permissionless = false;
+    state.allowlist = [[0; 20], [1; 20]].into();
+    let history = StakeHistory {
+        anchor: 0,
+        rows: HistoryRows::Tree(Default::default()),
+    };
+    let d = DelegationState::default();
+    let view = StakingView {
+        history: &history,
+        clock: 0,
+        delegations: &d,
+        live_limit: None,
+    };
+    let mut changed = [11; 20];
+    changed[19] ^= 1;
+    state.validators.get_mut(&[1; 20]).unwrap().profile.signer = changed;
+    state.retired_signers.extend([changed, [11; 20]]);
+    for signer in [[0; 20], [1; 20], [11; 20], [12; 20]] {
+        let err = view
+            .apply_signer_action(&mut state, signer, NOW, JailingAction::ManualUnjail)
+            .unwrap_err();
+        assert_eq!(err, SignerError::NotMember);
+        assert_eq!(err.status_code(), 0x99);
+    }
+    assert_eq!(
+        view.apply_signer_action(&mut state, changed, NOW, JailingAction::ManualUnjail),
+        Err(SignerError::Action(JailingError::Disabled))
+    );
+}
+
+#[test]
+fn captured_minima_and_limit_drive_admission_until_replacement_or_eviction() {
+    let state = profiles();
+    let mut live = DelegationState {
+        active_stakes: [([1; 20], stake(7)), ([2; 20], stake(3))].into(),
+        ..Default::default()
+    };
+    let mut history = StakeHistory {
+        anchor: 5,
+        rows: HistoryRows::Ring(Default::default()),
+    };
+    history.capture(5, Some(1), &live, 1);
+    live.active_stakes.remove(&[1; 20]);
+    let admitted = |history: &StakeHistory<StakeRow>, id| {
+        StakingView {
+            history,
+            clock: 5,
+            delegations: &live,
+            live_limit: None,
+        }
+        .contains_signer(&state, &[id; 20])
+    };
+    assert!(admitted(&history, 11));
+    assert!(!admitted(&history, 12));
+    history.capture(5, Some(0), &live, 1);
+    assert!(!admitted(&history, 11));
+    assert!(!admitted(&history, 12));
+    history.capture(6, Some(0), &live, 1);
+    assert!(admitted(&history, 12));
+}
+
+#[test]
+fn rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key() {
+    use node115_staking::snapshot::membership::HistoryPolicy;
+    let mut state = profiles();
+    let live = DelegationState::default();
+    let mut history = StakeHistory {
+        anchor: 1,
+        rows: HistoryRows::Tree(Default::default()),
+    };
+    state
+        .unregister_validator_with_history([1; 20], Some(&history))
+        .unwrap();
+    assert_eq!(state.retired_signer_rounds[&[11; 20]], 0);
+    history.capture(1, None, &live, 4);
+    history.capture(1801, None, &live, 4);
+    let mut profile = state.validators[&[2; 20]].profile.clone();
+    profile.signer = [22; 20];
+    state
+        .patch_profile_with_history(NOW, [2; 20], profile.clone().into(), true, Some(&history))
+        .unwrap();
+    assert_eq!(state.retired_signer_rounds[&[12; 20]], 1801);
+    state.jailed_until.insert([12; 20], NOW);
+    let tick =
+        |history: &mut StakeHistory<StakeRow>, state: &mut ValidatorLifecycleState, clock| {
+            history.tick_retirements(
+                state,
+                HistoryPolicy {
+                    interval: 1,
+                    capacity: 4,
+                },
+                1802,
+                clock,
+                None,
+                &live,
+            );
+        };
+    tick(&mut history, &mut state, 2001);
+    assert!(!state.jailed_signers.contains(&[11; 20]));
+    assert!(state.jailed_signers.contains(&[12; 20]));
+    profile.signer = [12; 20];
+    assert!(state.change_profile(NOW, [2; 20], profile.clone()).is_err());
+    tick(&mut history, &mut state, 2002);
+    assert!(!state.jailed_signers.contains(&[12; 20]));
+    assert_eq!(state.jailed_until[&[12; 20]], NOW);
+    state.change_profile(NOW, [2; 20], profile).unwrap();
+}

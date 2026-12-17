@@ -170,8 +170,9 @@ impl PerIp {
         )
     }
 
-    // #115 records wait and hold times, then samples after unlocking.
-    // The admission caller consumes only the result.
+    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
+    // checked_duration_since with backwards clock and +inf clamped to 0.0),
+    // then samples after unlocking. The admission caller consumes only the result.
     #[inline(never)]
     fn timed_acquire(
         &self,
@@ -183,10 +184,10 @@ impl PerIp {
         let start = Instant::now();
         let mut state = self.lock_registry();
         let acquired = Instant::now();
-        let wait = acquired.duration_since(start).as_secs_f64();
+        let wait = elapsed_secs(acquired, start);
         let result = state.acquire(*ip, utc_now());
         drop(state);
-        let held = acquired.elapsed().as_secs_f64();
+        let held = elapsed_secs(Instant::now(), acquired);
         #[cfg(feature = "tokio-permits")]
         self.finish_sample(_allow_sample, sample_one_in);
         (result, wait, held)
@@ -233,10 +234,35 @@ impl Registry {
         if self.cadence.tick(&now) {
             prune(&mut self.map, |_, s| s.available_permits() != self.limit);
         }
-        let entry = self.map.entry(ip);
-        let sem = entry.or_insert_with(|| Arc::new(Semaphore::new(self.limit)));
-        sem.clone().try_acquire_owned()
+        // Matches node #115 0x4784ae0 (0x476bf70) and 0x4784aee (0x476fb90)
+        // out-of-line entry lookup and permit acquisition boundaries.
+        let sem = get_or_insert_semaphore(&mut self.map, ip, self.limit);
+        acquire_owned_permit(sem)
     }
+}
+
+#[inline(always)]
+fn elapsed_secs(later: Instant, earlier: Instant) -> f64 {
+    let secs = later
+        .checked_duration_since(earlier)
+        .map_or(0.0, |d| d.as_secs_f64());
+    if secs == f64::INFINITY { 0.0 } else { secs }
+}
+
+#[inline(never)]
+fn get_or_insert_semaphore(
+    map: &mut L1Map<IpAddr, Arc<Semaphore>>,
+    ip: IpAddr,
+    limit: usize,
+) -> Arc<Semaphore> {
+    map.entry(ip)
+        .or_insert_with(|| Arc::new(Semaphore::new(limit)))
+        .clone()
+}
+
+#[inline(never)]
+fn acquire_owned_permit(sem: Arc<Semaphore>) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+    sem.try_acquire_owned()
 }
 
 // 0x476c260 borrows one predicate for the ring and passes it to

@@ -42,13 +42,15 @@ class TestAuditI8595SourceLicenseBom115(unittest.TestCase):
         self.assertEqual(live['target']['sha256'], audit.TARGET_SHA256)
         self.assertEqual(live['ownership_reconciliation']['unlisted_src_dirs'], [])
         self.assertEqual(live['hl_node_workspace']['lock_external_sources'], [])
+        self.assertEqual(
+            live['manifest_inventory']['first_party_missing_explicit_license'], [])
         self.assertEqual(live['proprietary_isolation']['prod_include_bytes_or_str'], [])
         self.assertEqual(live['proprietary_isolation']['prod_artifact_binary_refs'], [])
 
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_bom(REPO_ROOT)
         controls = audit.run_negative_controls(live)
-        self.assertEqual(len(controls), 6)
+        self.assertEqual(len(controls), 8)
 
 
 if __name__ == '__main__':

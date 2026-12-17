@@ -1,0 +1,154 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=pie",
+    "--crate-name=query",
+    "--emit=obj",
+    "-Clto=thin",
+    "-Ccodegen-units=16"
+  ],
+  "probes": [
+    {
+      "start": 81089408,
+      "end": 81089782,
+      "target_sha256": "2e530cde278dce97e6ca9f72949758e8b592d5e6150dfde8f6188c7dba8c0a4c",
+      "comparison_mode": "extent-mismatch",
+      "source_symbol": "_ZN5query4sort9normalize17h35350ff5696440f1E",
+      "source_hex": "4156534881ec880000004889fb0f1046500f294424700f1046400f294424600f10060f104e100f1056200f105e300f295c24500f295424400f294c24300f29442420488d7c2408488d742420e8000000004c8b742410488b742418488d44240748894424204883fe020f839b000000488d7c2408e800000000488b4424184883f8407643488b4c2408488b542410488d0480488d04c2488954242048894c243048895424284889442438488d7b08488d742420e80000000048b80000000000000080488903eb350f1044240848c74424300000000048894424380f11442420488d7c242031f6e8000000000f104424200f104c24300f114b100f11034889d84881c4880000005b415ec34883fe157317488d4c2420ba010000004c89f7e800000000e948ffffff488d5424204c89f7e800000000e936ffffff4889c3488b4424084885c07514eb254889c3488b4424204885c074184c8b74242848c1e003488d34804c89f731d2ff15000000004889dfe800000000",
+      "relocations": [
+        {
+          "offset": 77,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h51a29cc0dcafa532E",
+          "value": 0
+        },
+        {
+          "offset": 117,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h18e1a300c467cb35E",
+          "value": 0
+        },
+        {
+          "offset": 180,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf3adf38e7bee3f2eE",
+          "value": 0
+        },
+        {
+          "offset": 231,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h4e3b178c38f7a9c4E",
+          "value": 0
+        },
+        {
+          "offset": 286,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hc0c068e4016193cfE",
+          "value": 0
+        },
+        {
+          "offset": 304,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hd5cc2b3751c065acE",
+          "value": 0
+        },
+        {
+          "offset": 361,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "value": 0
+        },
+        {
+          "offset": 369,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "start": 85365024,
+      "end": 85365415,
+      "target_sha256": "7b6e567faa7bd2f86c763c73a2473599cd29c463e476cd6bc37c1a3d130ec6f2",
+      "comparison_mode": "extent-mismatch",
+      "source_symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf3adf38e7bee3f2eE",
+      "source_hex": "415741564154534881ec880000004889fb488d7c2418e8000000004c8b7c24284d85ff0f84a90000004c8b742420488d44240f48894424404983ff010f85d00000004c8b642418bf98010000ff15000000004885c00f84d700000048c780b00000000000000066c78096010000000048c744243800000000488944243048c7442410000000004b8d04bf498d04c64c897424404c897424484c89642450488944245848c744247804000000488d7c2430488d742440488d542410e8000000000f10442430488b4424100f110348894310eb2e48c7030000000048c7431000000000488b4424184885c07415488b7c242048c1e003488d348031d2ff15000000004889d84881c4880000005b415c415e415fc34983ff15732c488d4c2440ba010000004c89f74c89fee800000000e910ffffffbf08000000be98010000ff15000000000f0b488d5424404c89f74c89fee800000000e9e9feffff4889c34c8b642418eb034889c34d85e4741349c1e4034b8d34a44c89f731d2ff15000000004889dfe800000000",
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h3dd85f77cac981f4E",
+          "value": 0
+        },
+        {
+          "offset": 78,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "value": 0
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h7d67916df064a22eE",
+          "value": 0
+        },
+        {
+          "offset": 252,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "value": 0
+        },
+        {
+          "offset": 297,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h506a1ef71b703c71E",
+          "value": 0
+        },
+        {
+          "offset": 318,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "value": 0
+        },
+        {
+          "offset": 336,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h7b64cd189b342133E",
+          "value": 0
+        },
+        {
+          "offset": 378,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "value": 0
+        },
+        {
+          "offset": 386,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

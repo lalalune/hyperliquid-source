@@ -1,6 +1,8 @@
 //! Retained-row validator at 0x4fadcc0. Initialized synthetic snapshots only.
 //! Neither the owner nor descriptor pointer fields are dereferenced.
 
+use super::owners::release_then;
+
 const ABSENT: u64 = (1 << 63) + 1;
 
 fn word(bytes: &[u8], offset: usize) -> u64 {
@@ -153,18 +155,27 @@ pub enum Release {
 impl RetainedRow<'_> {
     /// Use as the event sink for AttachmentList::validate or adapt. Supply
     /// fully initialized snapshots of valid owners. Tree drains are separate
-    /// operations. Observers and destructors must return normally.
+    /// operations. If one tree handoff unwinds, visit the remaining fields
+    /// during cleanup. Storage callbacks and cleanup must return normally.
     pub fn expand_release(&self, event: super::OwnerEvent, mut emit: impl FnMut(Release)) {
         use super::OwnerEvent;
         match event {
             OwnerEvent::Storage { address, size } => emit(Release::Storage { address, size }),
             OwnerEvent::AttachmentContents => emit(Release::AttachmentContents),
             OwnerEvent::BlockContents => {
-                self.release_block(0x10, &mut emit);
-                if self.has_proof() {
-                    self.release_block(0x188, &mut emit);
-                    self.release_rows(0x300, false, &mut emit);
-                }
+                release_then(
+                    &mut emit,
+                    |sink| self.release_block(0x10, sink),
+                    |sink| {
+                        if self.has_proof() {
+                            release_then(
+                                sink,
+                                |sink| self.release_block(0x188, sink),
+                                |sink| self.release_rows(0x300, false, sink),
+                            );
+                        }
+                    },
+                );
             }
         }
     }
@@ -175,11 +186,21 @@ impl RetainedRow<'_> {
         if word(self.owner, parent) == ABSENT {
             self.release_rows(parent + 8, false, emit);
         } else {
-            self.release_rows(parent, false, emit);
-            self.release_rows(parent + 0x68, true, emit);
-            if word(self.owner, parent + 0x90) != ABSENT {
-                self.release_rows(parent + 0x90, false, emit);
-            }
+            release_then(
+                emit,
+                |sink| {
+                    release_then(
+                        sink,
+                        |sink| self.release_rows(parent, false, sink),
+                        |sink| self.release_rows(parent + 0x68, true, sink),
+                    );
+                },
+                |sink| {
+                    if word(self.owner, parent + 0x90) != ABSENT {
+                        self.release_rows(parent + 0x90, false, sink);
+                    }
+                },
+            );
         }
     }
 
@@ -204,5 +225,53 @@ impl RetainedRow<'_> {
                 size: capacity.wrapping_mul(stride),
             });
         }
+    }
+}
+
+impl RetainedRow<'_> {
+    /// Replay with the descriptor's state word at both signed calls and
+    /// the nested verifier. Supply initialized parent and child stack images.
+    /// The nested verifier overwrites the child's signed result in place.
+    /// The mismatch initializer state is separate from the descriptor.
+    #[allow(clippy::too_many_arguments)]
+    pub fn replay_admission(
+        &self,
+        out: &mut [u8; 72],
+        header: &[[u8; 32]],
+        attachments: &[Attachment<'_>],
+        scratch: [[u8; 72]; 2],
+        gates: &impl super::SignedGates,
+        nested: impl FnOnce(&mut [u8; 72], &[u8; 0x68], u64),
+        initializer_state: u32,
+        slow_path: impl FnOnce(),
+    ) -> Result<(), HeaderLengthMismatch> {
+        let state = word(self.descriptor, 8);
+        let [mut parent, child] = scratch;
+        let shared = std::cell::Cell::new(child);
+        self.replay(
+            out,
+            header,
+            attachments,
+            |block| {
+                let prefix = block[..0x178].try_into().unwrap();
+                if block.len() == 0x178 {
+                    super::replay_signed(&mut parent, prefix, state, gates);
+                    parent
+                } else {
+                    let mut record = shared.get();
+                    super::replay_signed(&mut record, prefix, state, gates);
+                    shared.set(record);
+                    record
+                }
+            },
+            |qc| {
+                let mut record = shared.get();
+                nested(&mut record, qc.try_into().unwrap(), state);
+                record
+            },
+            |block| gates.digest_zero(block[..0x178].try_into().unwrap()),
+            initializer_state,
+            slow_path,
+        )
     }
 }

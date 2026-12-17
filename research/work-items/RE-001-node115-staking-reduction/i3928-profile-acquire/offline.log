@@ -1,0 +1,1293 @@
+RE-008 #3928 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 3.12.3 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+profiles.rs 6e00477e8807beed2101b147d7aa8086c5e8d63aaf9f27d461c5a864ab4cbff8
+staking_validator_snapshot115.py 246adf653ed9306ca9697e40e7a31877a34efd95812f78d728ffad3b79da1895
+store.rs 30b6ed8335c84f15385d777d9641a38985a4819c832f6eddc7328cbaaa986c3e
+acquire.rs 919a81a7d718ceee895fa8cee827086b33f32939b328c997112192a001308510
+probe.rs d6b088132c8a64963293c085cc9838175fe4b41295e381450830de3b6a96094f
+0x368c02f 488d7c2440 lea rdi, [rsp + 0x40]
+0x368c034 488b742418 mov rsi, qword ptr [rsp + 0x18]
+0x368c039 488b542438 mov rdx, qword ptr [rsp + 0x38]
+0x368c03e e8ed2e6400 call 0x3ccef30
+0x368c043 488d7c2440 lea rdi, [rsp + 0x40]
+0x368c048 e8c3888800 call 0x3f14910
+0x368c04d 4889c5 mov rbp, rax
+0x368c050 488b4018 mov rax, qword ptr [rax + 0x18]
+0x368c054 4885c0 test rax, rax
+0x368c057 7446 je 0x368c09f
+0x368c059 488b4d00 mov rcx, qword ptr [rbp]
+0x368c05d 4c39f1 cmp rcx, r14
+0x368c060 743d je 0x368c09f
+0x368c062 4889ca mov rdx, rcx
+0x368c065 482b5510 sub rdx, qword ptr [rbp + 0x10]
+0x368c069 be00000000 mov esi, 0
+0x368c06e 480f46f1 cmovbe rsi, rcx
+0x368c072 4883f801 cmp rax, 1
+0x368c076 7427 je 0x368c09f
+0x368c078 488d0c32 lea rcx, [rdx + rsi]
+0x368c07c 4839c1 cmp rcx, rax
+0x368c07f 721e jb 0x368c09f
+0x368c081 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x368c090 4889c1 mov rcx, rax
+0x368c093 48d1e9 shr rcx, 1
+0x368c096 4829c8 sub rax, rcx
+0x368c099 4883f801 cmp rax, 1
+0x368c09d 77f1 ja 0x368c090
+0x368c09f 488d7c2440 lea rdi, [rsp + 0x40]
+0x368c0a4 4889ee mov rsi, rbp
+0x368c0a7 e8d4326400 call 0x3ccf380
+0x368c0ac 488d7c2440 lea rdi, [rsp + 0x40]
+0x368c0b1 e86abe8800 call 0x3f17f20
+0x368c0b6 4989c5 mov r13, rax
+0x3ccef30 55 push rbp
+0x3ccef31 4157 push r15
+0x3ccef33 4156 push r14
+0x3ccef35 4155 push r13
+0x3ccef37 4154 push r12
+0x3ccef39 53 push rbx
+0x3ccef3a 4881eca8000000 sub rsp, 0xa8
+0x3ccef41 4989d6 mov r14, rdx
+0x3ccef44 4989f7 mov r15, rsi
+0x3ccef47 4889fb mov rbx, rdi
+0x3ccef4a 4889542458 mov qword ptr [rsp + 0x58], rdx
+0x3ccef4f 488b2e mov rbp, qword ptr [rsi]
+0x3ccef52 488b4618 mov rax, qword ptr [rsi + 0x18]
+0x3ccef56 4889e9 mov rcx, rbp
+0x3ccef59 48f7d9 neg rcx
+0x3ccef5c 0f90c1 seto cl
+0x3ccef5f 4883f820 cmp rax, 0x20
+0x3ccef63 0f92c2 setb dl
+0x3ccef66 20ca and dl, cl
+0x3ccef68 80fa01 cmp dl, 1
+0x3ccef6b 0f85f2000000 jne 0x3ccf063
+0x3ccef71 498b4f08 mov rcx, qword ptr [r15 + 8]
+0x3ccef75 498b5710 mov rdx, qword ptr [r15 + 0x10]
+0x3ccef79 49c7470800000000 mov qword ptr [r15 + 8], 0
+0x3ccef81 49c7471800000000 mov qword ptr [r15 + 0x18], 0
+0x3ccef89 4885c9 test rcx, rcx
+0x3ccef8c 7436 je 0x3ccefc4
+0x3ccef8e 48c744246800000000 mov qword ptr [rsp + 0x68], 0
+0x3ccef97 48894c2470 mov qword ptr [rsp + 0x70], rcx
+0x3ccef9c 4889542478 mov qword ptr [rsp + 0x78], rdx
+0x3ccefa1 48c784248800000000000000 mov qword ptr [rsp + 0x88], 0
+0x3ccefad 48898c2490000000 mov qword ptr [rsp + 0x90], rcx
+0x3ccefb5 4889942498000000 mov qword ptr [rsp + 0x98], rdx
+0x3ccefbd b901000000 mov ecx, 1
+0x3ccefc2 eb04 jmp 0x3ccefc8
+0x3ccefc4 31c9 xor ecx, ecx
+0x3ccefc6 31c0 xor eax, eax
+0x3ccefc8 48894c2460 mov qword ptr [rsp + 0x60], rcx
+0x3ccefcd 48898c2480000000 mov qword ptr [rsp + 0x80], rcx
+0x3ccefd5 48898424a0000000 mov qword ptr [rsp + 0xa0], rax
+0x3ccefdd 4889e7 mov rdi, rsp
+0x3ccefe0 488d742460 lea rsi, [rsp + 0x60]
+0x3ccefe5 e836a60d00 call 0x3da9620
+0x3ccefea 4c8b6c2408 mov r13, qword ptr [rsp + 8]
+0x3ccefef 4c8b642410 mov r12, qword ptr [rsp + 0x10]
+0x3cceff4 498b4f08 mov rcx, qword ptr [r15 + 8]
+0x3cceff8 4885c9 test rcx, rcx
+0x3cceffb 7435 je 0x3ccf032
+0x3cceffd 498b5710 mov rdx, qword ptr [r15 + 0x10]
+0x3ccf001 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x3ccf005 48c744240800000000 mov qword ptr [rsp + 8], 0
+0x3ccf00e 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x3ccf013 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x3ccf018 48c744242800000000 mov qword ptr [rsp + 0x28], 0
+0x3ccf021 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x3ccf026 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x3ccf02b b901000000 mov ecx, 1
+0x3ccf030 eb04 jmp 0x3ccf036
+0x3ccf032 31c9 xor ecx, ecx
+0x3ccf034 31c0 xor eax, eax
+0x3ccf036 488b2c24 mov rbp, qword ptr [rsp]
+0x3ccf03a 48890c24 mov qword ptr [rsp], rcx
+0x3ccf03e 48894c2420 mov qword ptr [rsp + 0x20], rcx
+0x3ccf043 4889442440 mov qword ptr [rsp + 0x40], rax
+0x3ccf048 4889e7 mov rdi, rsp
+0x3ccf04b e8a005c7ff call 0x393f5f0
+0x3ccf050 49892f mov qword ptr [r15], rbp
+0x3ccf053 4d896f08 mov qword ptr [r15 + 8], r13
+0x3ccf057 49c7471000000000 mov qword ptr [r15 + 0x10], 0
+0x3ccf05f 4d896718 mov qword ptr [r15 + 0x18], r12
+0x3ccf063 48b80000000000000080 movabs rax, 0x8000000000000000
+0x3ccf06d 4839c5 cmp rbp, rax
+0x3ccf070 0f8497010000 je 0x3ccf20d
+0x3ccf076 4889c5 mov rbp, rax
+0x3ccf079 488d742458 lea rsi, [rsp + 0x58]
+0x3ccf07e 4c89ff mov rdi, r15
+0x3ccf081 e84aa68800 call 0x45596d0
+0x3ccf086 4885c0 test rax, rax
+0x3ccf089 0f8494000000 je 0x3ccf123
+0x3ccf08f 49837f183f cmp qword ptr [r15 + 0x18], 0x3f
+0x3ccf094 0f8689000000 jbe 0x3ccf123
+0x3ccf09a 410f1007 movups xmm0, xmmword ptr [r15]
+0x3ccf09e 410f104f10 movups xmm1, xmmword ptr [r15 + 0x10]
+0x3ccf0a3 0f294c2410 movaps xmmword ptr [rsp + 0x10], xmm1
+0x3ccf0a8 0f290424 movaps xmmword ptr [rsp], xmm0
+0x3ccf0ac 49c70700000000 mov qword ptr [r15], 0
+0x3ccf0b3 4d8d6708 lea r12, [r15 + 8]
+0x3ccf0b7 49c7470808000000 mov qword ptr [r15 + 8], 8
+0x3ccf0bf 0f57c0 xorps xmm0, xmm0
+0x3ccf0c2 410f114710 movups xmmword ptr [r15 + 0x10], xmm0
+0x3ccf0c7 488d7c2460 lea rdi, [rsp + 0x60]
+0x3ccf0cc 4889e6 mov rsi, rsp
+0x3ccf0cf e8ec82bbff call 0x38873c0
+0x3ccf0d4 498b37 mov rsi, qword ptr [r15]
+0x3ccf0d7 4839ee cmp rsi, rbp
+0x3ccf0da 4c89642450 mov qword ptr [rsp + 0x50], r12
+0x3ccf0df 7578 jne 0x3ccf159
+0x3ccf0e1 498b0c24 mov rcx, qword ptr [r12]
+0x3ccf0e5 4885c9 test rcx, rcx
+0x3ccf0e8 0f84a0000000 je 0x3ccf18e
+0x3ccf0ee 498b5710 mov rdx, qword ptr [r15 + 0x10]
+0x3ccf0f2 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x3ccf0f6 48c744240800000000 mov qword ptr [rsp + 8], 0
+0x3ccf0ff 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x3ccf104 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x3ccf109 48c744242800000000 mov qword ptr [rsp + 0x28], 0
+0x3ccf112 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x3ccf117 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x3ccf11c b901000000 mov ecx, 1
+0x3ccf121 eb6f jmp 0x3ccf192
+0x3ccf123 49392f cmp qword ptr [r15], rbp
+0x3ccf126 0f84e1000000 je 0x3ccf20d
+0x3ccf12c 48c7430800000000 mov qword ptr [rbx + 8], 0
+0x3ccf134 4c897b10 mov qword ptr [rbx + 0x10], r15
+0x3ccf138 48895318 mov qword ptr [rbx + 0x18], rdx
+0x3ccf13c 41b801000000 mov r8d, 1
+0x3ccf142 4883f801 cmp rax, 1
+0x3ccf146 0f8594010000 jne 0x3ccf2e0
+0x3ccf14c bf20000000 mov edi, 0x20
+0x3ccf151 4531c0 xor r8d, r8d
+0x3ccf154 e983010000 jmp 0x3ccf2dc
+0x3ccf159 498b4f18 mov rcx, qword ptr [r15 + 0x18]
+0x3ccf15d 4885c9 test rcx, rcx
+0x3ccf160 7448 je 0x3ccf1aa
+0x3ccf162 498d4710 lea rax, [r15 + 0x10]
+0x3ccf166 488b00 mov rax, qword ptr [rax]
+0x3ccf169 31d2 xor edx, edx
+0x3ccf16b 4839f0 cmp rax, rsi
+0x3ccf16e 480f43d6 cmovae rdx, rsi
+0x3ccf172 4829d0 sub rax, rdx
+0x3ccf175 4889f2 mov rdx, rsi
+0x3ccf178 4829c2 sub rdx, rax
+0x3ccf17b 4989cc mov r12, rcx
+0x3ccf17e 4929d4 sub r12, rdx
+0x3ccf181 772e ja 0x3ccf1b1
+0x3ccf183 4801c1 add rcx, rax
+0x3ccf186 4531e4 xor r12d, r12d
+0x3ccf189 4889ce mov rsi, rcx
+0x3ccf18c eb23 jmp 0x3ccf1b1
+0x3ccf18e 31c9 xor ecx, ecx
+0x3ccf190 31c0 xor eax, eax
+0x3ccf192 48890c24 mov qword ptr [rsp], rcx
+0x3ccf196 48894c2420 mov qword ptr [rsp + 0x20], rcx
+0x3ccf19b 4889442440 mov qword ptr [rsp + 0x40], rax
+0x3ccf1a0 4889e7 mov rdi, rsp
+0x3ccf1a3 e84804c7ff call 0x393f5f0
+0x3ccf1a8 eb4b jmp 0x3ccf1f5
+0x3ccf1aa 4531e4 xor r12d, r12d
+0x3ccf1ad 31f6 xor esi, esi
+0x3ccf1af 31c0 xor eax, eax
+0x3ccf1b1 498d4f08 lea rcx, [r15 + 8]
+0x3ccf1b5 4c8b29 mov r13, qword ptr [rcx]
+0x3ccf1b8 488d3c40 lea rdi, [rax + rax*2]
+0x3ccf1bc 48c1e704 shl rdi, 4
+0x3ccf1c0 4c01ef add rdi, r13
+0x3ccf1c3 4829c6 sub rsi, rax
+0x3ccf1c6 e8151e8600 call 0x4530fe0
+0x3ccf1cb 4c89ef mov rdi, r13
+0x3ccf1ce 4c89e6 mov rsi, r12
+0x3ccf1d1 e80a1e8600 call 0x4530fe0
+0x3ccf1d6 498b07 mov rax, qword ptr [r15]
+0x3ccf1d9 4885c0 test rax, rax
+0x3ccf1dc 7417 je 0x3ccf1f5
+0x3ccf1de 498d4f08 lea rcx, [r15 + 8]
+0x3ccf1e2 488b39 mov rdi, qword ptr [rcx]
+0x3ccf1e5 48c1e004 shl rax, 4
+0x3ccf1e9 488d3440 lea rsi, [rax + rax*2]
+0x3ccf1ed 31d2 xor edx, edx
+0x3ccf1ef ff15ab028102 call qword ptr [rip + 0x28102ab]
+0x3ccf1f5 49892f mov qword ptr [r15], rbp
+0x3ccf1f8 488b442470 mov rax, qword ptr [rsp + 0x70]
+0x3ccf1fd 498d4f08 lea rcx, [r15 + 8]
+0x3ccf201 48894110 mov qword ptr [rcx + 0x10], rax
+0x3ccf205 0f10442460 movups xmm0, xmmword ptr [rsp + 0x60]
+0x3ccf20a 0f1101 movups xmmword ptr [rcx], xmm0
+0x3ccf20d 498d5708 lea rdx, [r15 + 8]
+0x3ccf211 498b7708 mov rsi, qword ptr [r15 + 8]
+0x3ccf215 4885f6 test rsi, rsi
+0x3ccf218 0f848a000000 je 0x3ccf2a8
+0x3ccf21e 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x3ccf222 0fb7be1a020000 movzx edi, word ptr [rsi + 0x21a]
+0x3ccf229 4189f8 mov r8d, edi
+0x3ccf22c 41c1e003 shl r8d, 3
+0x3ccf230 48c7c1ffffffff mov rcx, 0xffffffffffffffff
+0x3ccf237 660f1f840000000000 nop word ptr [rax + rax]
+0x3ccf240 4d85c0 test r8, r8
+0x3ccf243 742b je 0x3ccf270
+0x3ccf245 4c3b74ce10 cmp r14, qword ptr [rsi + rcx*8 + 0x10]
+0x3ccf24a 410f97c1 seta r9b
+0x3ccf24e 4180d900 sbb r9b, 0
+0x3ccf252 48ffc1 inc rcx
+0x3ccf255 4983c0f8 add r8, -8
+0x3ccf259 4180f901 cmp r9b, 1
+0x3ccf25d 74e1 je 0x3ccf240
+0x3ccf25f 410fb6f9 movzx edi, r9b
+0x3ccf263 85ff test edi, edi
+0x3ccf265 741c je 0x3ccf283
+0x3ccf267 eb0a jmp 0x3ccf273
+0x3ccf269 0f1f8000000000 nop dword ptr [rax]
+0x3ccf270 4889f9 mov rcx, rdi
+0x3ccf273 4883e801 sub rax, 1
+0x3ccf277 727f jb 0x3ccf2f8
+0x3ccf279 488bb4ce20020000 mov rsi, qword ptr [rsi + rcx*8 + 0x220]
+0x3ccf281 eb9f jmp 0x3ccf222
+0x3ccf283 41b801000000 mov r8d, 1
+0x3ccf289 bf20000000 mov edi, 0x20
+0x3ccf28e 41b918000000 mov r9d, 0x18
+0x3ccf294 41ba10000000 mov r10d, 0x10
+0x3ccf29a 41bb08000000 mov r11d, 8
+0x3ccf2a0 4989f6 mov r14, rsi
+0x3ccf2a3 4889d6 mov rsi, rdx
+0x3ccf2a6 eb25 jmp 0x3ccf2cd
+0x3ccf2a8 31c0 xor eax, eax
+0x3ccf2aa 4889ce mov rsi, rcx
+0x3ccf2ad 48895308 mov qword ptr [rbx + 8], rdx
+0x3ccf2b1 bf28000000 mov edi, 0x28
+0x3ccf2b6 41b920000000 mov r9d, 0x20
+0x3ccf2bc 41ba18000000 mov r10d, 0x18
+0x3ccf2c2 41bb10000000 mov r11d, 0x10
+0x3ccf2c8 31c9 xor ecx, ecx
+0x3ccf2ca 4531c0 xor r8d, r8d
+0x3ccf2cd 4e89341b mov qword ptr [rbx + r11], r14
+0x3ccf2d1 4a890413 mov qword ptr [rbx + r10], rax
+0x3ccf2d5 4a890c0b mov qword ptr [rbx + r9], rcx
+0x3ccf2d9 4989f6 mov r14, rsi
+0x3ccf2dc 4c89343b mov qword ptr [rbx + rdi], r14
+0x3ccf2e0 4c8903 mov qword ptr [rbx], r8
+0x3ccf2e3 4889d8 mov rax, rbx
+0x3ccf2e6 4881c4a8000000 add rsp, 0xa8
+0x3ccf2ed 5b pop rbx
+0x3ccf2ee 415c pop r12
+0x3ccf2f0 415d pop r13
+0x3ccf2f2 415e pop r14
+0x3ccf2f4 415f pop r15
+0x3ccf2f6 5d pop rbp
+0x3ccf2f7 c3 ret -
+0x3ccf2f8 4889f0 mov rax, rsi
+0x3ccf2fb ebad jmp 0x3ccf2aa
+0x3ccf2fd 4889c3 mov rbx, rax
+0x3ccf300 eb0e jmp 0x3ccf310
+0x3ccf302 4889c3 mov rbx, rax
+0x3ccf305 4c89ef mov rdi, r13
+0x3ccf308 4c89e6 mov rsi, r12
+0x3ccf30b e8d01c8600 call 0x4530fe0
+0x3ccf310 498b07 mov rax, qword ptr [r15]
+0x3ccf313 4885c0 test rax, rax
+0x3ccf316 7422 je 0x3ccf33a
+0x3ccf318 498d4f08 lea rcx, [r15 + 8]
+0x3ccf31c 488b39 mov rdi, qword ptr [rcx]
+0x3ccf31f 48c1e004 shl rax, 4
+0x3ccf323 488d3440 lea rsi, [rax + rax*2]
+0x3ccf327 31d2 xor edx, edx
+0x3ccf329 ff1571018102 call qword ptr [rip + 0x2810171]
+0x3ccf32f eb09 jmp 0x3ccf33a
+0x3ccf331 ff1589018102 call qword ptr [rip + 0x2810189]
+0x3ccf337 4889c3 mov rbx, rax
+0x3ccf33a 49892f mov qword ptr [r15], rbp
+0x3ccf33d 488b442470 mov rax, qword ptr [rsp + 0x70]
+0x3ccf342 488b4c2450 mov rcx, qword ptr [rsp + 0x50]
+0x3ccf347 48894110 mov qword ptr [rcx + 0x10], rax
+0x3ccf34b 0f10442460 movups xmm0, xmmword ptr [rsp + 0x60]
+0x3ccf350 0f1101 movups xmmword ptr [rcx], xmm0
+0x3ccf353 4889df mov rdi, rbx
+0x3ccf356 e8f5167202 call 0x63f0a50
+0x3ccf35b 49892f mov qword ptr [r15], rbp
+0x3ccf35e 4d896f08 mov qword ptr [r15 + 8], r13
+0x3ccf362 49c7471000000000 mov qword ptr [r15 + 0x10], 0
+0x3ccf36a 4d896718 mov qword ptr [r15 + 0x18], r12
+0x3ccf36e 4889c7 mov rdi, rax
+0x3ccf371 e8da167202 call 0x63f0a50
+0x3f14910 4156 push r14
+0x3f14912 53 push rbx
+0x3f14913 4881ec88000000 sub rsp, 0x88
+0x3f1491a 488b4708 mov rax, qword ptr [rdi + 8]
+0x3f1491e 4c8b7710 mov r14, qword ptr [rdi + 0x10]
+0x3f14922 488b5f18 mov rbx, qword ptr [rdi + 0x18]
+0x3f14926 833f01 cmp dword ptr [rdi], 1
+0x3f14929 750a jne 0x3f14935
+0x3f1492b 4885c0 test rax, rax
+0x3f1492e 756c jne 0x3f1499c
+0x3f14930 e9bb000000 jmp 0x3f149f0
+0x3f14935 0f104720 movups xmm0, xmmword ptr [rdi + 0x20]
+0x3f14939 488b4f20 mov rcx, qword ptr [rdi + 0x20]
+0x3f1493d c644242801 mov byte ptr [rsp + 0x28], 1
+0x3f14942 48c744240800000000 mov qword ptr [rsp + 8], 0
+0x3f1494b 48c744241008000000 mov qword ptr [rsp + 0x10], 8
+0x3f14954 0f57c9 xorps xmm1, xmm1
+0x3f14957 0f114c2418 movups xmmword ptr [rsp + 0x18], xmm1
+0x3f1495c 4885c0 test rax, rax
+0x3f1495f 7452 je 0x3f149b3
+0x3f14961 4889442460 mov qword ptr [rsp + 0x60], rax
+0x3f14966 4c89742468 mov qword ptr [rsp + 0x68], r14
+0x3f1496b 48895c2470 mov qword ptr [rsp + 0x70], rbx
+0x3f14970 0f11442478 movups xmmword ptr [rsp + 0x78], xmm0
+0x3f14975 488d7c2430 lea rdi, [rsp + 0x30]
+0x3f1497a 488d742460 lea rsi, [rsp + 0x60]
+0x3f1497f 488d542408 lea rdx, [rsp + 8]
+0x3f14984 e8b7aa7fff call 0x370f440
+0x3f14989 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x3f1498e 488b5c2440 mov rbx, qword ptr [rsp + 0x40]
+0x3f14993 4885c0 test rax, rax
+0x3f14996 0f848b000000 je 0x3f14a27
+0x3f1499c 488d0c9b lea rcx, [rbx + rbx*4]
+0x3f149a0 488d04c8 lea rax, [rax + rcx*8]
+0x3f149a4 4883c060 add rax, 0x60
+0x3f149a8 4881c488000000 add rsp, 0x88
+0x3f149af 5b pop rbx
+0x3f149b0 415e pop r14
+0x3f149b2 c3 ret -
+0x3f149b3 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x3f149b8 488b442408 mov rax, qword ptr [rsp + 8]
+0x3f149bd 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+0x3f149c2 0f10442418 movups xmm0, xmmword ptr [rsp + 0x18]
+0x3f149c7 4889442438 mov qword ptr [rsp + 0x38], rax
+0x3f149cc 48894c2440 mov qword ptr [rsp + 0x40], rcx
+0x3f149d1 0f11442448 movups xmmword ptr [rsp + 0x48], xmm0
+0x3f149d6 488b442428 mov rax, qword ptr [rsp + 0x28]
+0x3f149db 4889442458 mov qword ptr [rsp + 0x58], rax
+0x3f149e0 488d542430 lea rdx, [rsp + 0x30]
+0x3f149e5 4c89f7 mov rdi, r14
+0x3f149e8 4889de mov rsi, rbx
+0x3f149eb e8c0256300 call 0x4546fb0
+0x3f149f0 493b5e18 cmp rbx, qword ptr [r14 + 0x18]
+0x3f149f4 733c jae 0x3f14a32
+0x3f149f6 49035e10 add rbx, qword ptr [r14 + 0x10]
+0x3f149fa 498b06 mov rax, qword ptr [r14]
+0x3f149fd 498b4e08 mov rcx, qword ptr [r14 + 8]
+0x3f14a01 31d2 xor edx, edx
+0x3f14a03 4839c3 cmp rbx, rax
+0x3f14a06 480f43d0 cmovae rdx, rax
+0x3f14a0a 4829d3 sub rbx, rdx
+0x3f14a0d 488d045b lea rax, [rbx + rbx*2]
+0x3f14a11 48c1e004 shl rax, 4
+0x3f14a15 4801c8 add rax, rcx
+0x3f14a18 4883c008 add rax, 8
+0x3f14a1c 4881c488000000 add rsp, 0x88
+0x3f14a23 5b pop rbx
+0x3f14a24 415e pop r14
+0x3f14a26 c3 ret -
+0x3f14a27 4c8b742438 mov r14, qword ptr [rsp + 0x38]
+0x3f14a2c 493b5e18 cmp rbx, qword ptr [r14 + 0x18]
+0x3f14a30 72c4 jb 0x3f149f6
+0x3f14a32 488d3d14188bfc lea rdi, [rip - 0x374e7ec]
+0x3f14a39 488d1548925602 lea rdx, [rip + 0x2569248]
+0x3f14a40 be14000000 mov esi, 0x14
+0x3f14a45 ff1525ad5c02 call qword ptr [rip + 0x25cad25]
+0x3ccf380 4157 push r15
+0x3ccf382 4156 push r14
+0x3ccf384 4155 push r13
+0x3ccf386 4154 push r12
+0x3ccf388 53 push rbx
+0x3ccf389 4881ec90000000 sub rsp, 0x90
+0x3ccf390 4989f6 mov r14, rsi
+0x3ccf393 4889fb mov rbx, rdi
+0x3ccf396 4c8b26 mov r12, qword ptr [rsi]
+0x3ccf399 4c8b7e18 mov r15, qword ptr [rsi + 0x18]
+0x3ccf39d 4c89e0 mov rax, r12
+0x3ccf3a0 48f7d8 neg rax
+0x3ccf3a3 0f90c0 seto al
+0x3ccf3a6 4983ff20 cmp r15, 0x20
+0x3ccf3aa 0f92c1 setb cl
+0x3ccf3ad 20c1 and cl, al
+0x3ccf3af 80f901 cmp cl, 1
+0x3ccf3b2 0f85ea000000 jne 0x3ccf4a2
+0x3ccf3b8 498b4608 mov rax, qword ptr [r14 + 8]
+0x3ccf3bc 498b4e10 mov rcx, qword ptr [r14 + 0x10]
+0x3ccf3c0 49c7460800000000 mov qword ptr [r14 + 8], 0
+0x3ccf3c8 49c7461800000000 mov qword ptr [r14 + 0x18], 0
+0x3ccf3d0 4885c0 test rax, rax
+0x3ccf3d3 7430 je 0x3ccf405
+0x3ccf3d5 48c744245000000000 mov qword ptr [rsp + 0x50], 0
+0x3ccf3de 4889442458 mov qword ptr [rsp + 0x58], rax
+0x3ccf3e3 48894c2460 mov qword ptr [rsp + 0x60], rcx
+0x3ccf3e8 48c744247000000000 mov qword ptr [rsp + 0x70], 0
+0x3ccf3f1 4889442478 mov qword ptr [rsp + 0x78], rax
+0x3ccf3f6 48898c2480000000 mov qword ptr [rsp + 0x80], rcx
+0x3ccf3fe b801000000 mov eax, 1
+0x3ccf403 eb05 jmp 0x3ccf40a
+0x3ccf405 31c0 xor eax, eax
+0x3ccf407 4531ff xor r15d, r15d
+0x3ccf40a 4889442448 mov qword ptr [rsp + 0x48], rax
+0x3ccf40f 4889442468 mov qword ptr [rsp + 0x68], rax
+0x3ccf414 4c89bc2488000000 mov qword ptr [rsp + 0x88], r15
+0x3ccf41c 4889e7 mov rdi, rsp
+0x3ccf41f 488d742448 lea rsi, [rsp + 0x48]
+0x3ccf424 e847c20d00 call 0x3dab670
+0x3ccf429 4c8b6c2408 mov r13, qword ptr [rsp + 8]
+0x3ccf42e 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]
+0x3ccf433 498b4e08 mov rcx, qword ptr [r14 + 8]
+0x3ccf437 4885c9 test rcx, rcx
+0x3ccf43a 7435 je 0x3ccf471
+0x3ccf43c 498b5610 mov rdx, qword ptr [r14 + 0x10]
+0x3ccf440 498b4618 mov rax, qword ptr [r14 + 0x18]
+0x3ccf444 48c744240800000000 mov qword ptr [rsp + 8], 0
+0x3ccf44d 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x3ccf452 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x3ccf457 48c744242800000000 mov qword ptr [rsp + 0x28], 0
+0x3ccf460 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x3ccf465 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x3ccf46a b901000000 mov ecx, 1
+0x3ccf46f eb04 jmp 0x3ccf475
+0x3ccf471 31c9 xor ecx, ecx
+0x3ccf473 31c0 xor eax, eax
+0x3ccf475 4c8b2424 mov r12, qword ptr [rsp]
+0x3ccf479 48890c24 mov qword ptr [rsp], rcx
+0x3ccf47d 48894c2420 mov qword ptr [rsp + 0x20], rcx
+0x3ccf482 4889442440 mov qword ptr [rsp + 0x40], rax
+0x3ccf487 4889e7 mov rdi, rsp
+0x3ccf48a e881a2c6ff call 0x3939710
+0x3ccf48f 4d8926 mov qword ptr [r14], r12
+0x3ccf492 4d896e08 mov qword ptr [r14 + 8], r13
+0x3ccf496 49c7461000000000 mov qword ptr [r14 + 0x10], 0
+0x3ccf49e 4d897e18 mov qword ptr [r14 + 0x18], r15
+0x3ccf4a2 48b80000000000000080 movabs rax, 0x8000000000000000
+0x3ccf4ac 4939c4 cmp r12, rax
+0x3ccf4af 7554 jne 0x3ccf505
+0x3ccf4b1 498d4608 lea rax, [r14 + 8]
+0x3ccf4b5 498b7608 mov rsi, qword ptr [r14 + 8]
+0x3ccf4b9 4885f6 test rsi, rsi
+0x3ccf4bc 0f8497000000 je 0x3ccf559
+0x3ccf4c2 498b5610 mov rdx, qword ptr [r14 + 0x10]
+0x3ccf4c6 b901000000 mov ecx, 1
+0x3ccf4cb 6683beca02000000 cmp word ptr [rsi + 0x2ca], 0
+0x3ccf4d3 7528 jne 0x3ccf4fd
+0x3ccf4d5 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x3ccf4e0 4885d2 test rdx, rdx
+0x3ccf4e3 0f848c000000 je 0x3ccf575
+0x3ccf4e9 488bb6d0020000 mov rsi, qword ptr [rsi + 0x2d0]
+0x3ccf4f0 48ffca dec rdx
+0x3ccf4f3 6683beca02000000 cmp word ptr [rsi + 0x2ca], 0
+0x3ccf4fb 74e3 je 0x3ccf4e0
+0x3ccf4fd 4889c7 mov rdi, rax
+0x3ccf500 4889f0 mov rax, rsi
+0x3ccf503 eb77 jmp 0x3ccf57c
+0x3ccf505 4d85ff test r15, r15
+0x3ccf508 7453 je 0x3ccf55d
+0x3ccf50a 498b4e10 mov rcx, qword ptr [r14 + 0x10]
+0x3ccf50e 31c0 xor eax, eax
+0x3ccf510 4c39e1 cmp rcx, r12
+0x3ccf513 490f43c4 cmovae rax, r12
+0x3ccf517 4829c8 sub rax, rcx
+0x3ccf51a 4c01e0 add rax, r12
+0x3ccf51d 4c39f8 cmp rax, r15
+0x3ccf520 7220 jb 0x3ccf542
+0x3ccf522 31c0 xor eax, eax
+0x3ccf524 4983ff01 cmp r15, 1
+0x3ccf528 7418 je 0x3ccf542
+0x3ccf52a 660f1f440000 nop word ptr [rax + rax]
+0x3ccf530 4c89f9 mov rcx, r15
+0x3ccf533 48d1e9 shr rcx, 1
+0x3ccf536 4801c8 add rax, rcx
+0x3ccf539 4929cf sub r15, rcx
+0x3ccf53c 4983ff01 cmp r15, 1
+0x3ccf540 77ee ja 0x3ccf530
+0x3ccf542 48c7430800000000 mov qword ptr [rbx + 8], 0
+0x3ccf54a 4c897310 mov qword ptr [rbx + 0x10], r14
+0x3ccf54e 48894318 mov qword ptr [rbx + 0x18], rax
+0x3ccf552 b901000000 mov ecx, 1
+0x3ccf557 eb37 jmp 0x3ccf590
+0x3ccf559 31d2 xor edx, edx
+0x3ccf55b eb1d jmp 0x3ccf57a
+0x3ccf55d 48c7430800000000 mov qword ptr [rbx + 8], 0
+0x3ccf565 4c897310 mov qword ptr [rbx + 0x10], r14
+0x3ccf569 48c7431800000000 mov qword ptr [rbx + 0x18], 0
+0x3ccf571 31c9 xor ecx, ecx
+0x3ccf573 eb1b jmp 0x3ccf590
+0x3ccf575 31ff xor edi, edi
+0x3ccf577 4889f2 mov rdx, rsi
+0x3ccf57a 31c9 xor ecx, ecx
+0x3ccf57c 48894308 mov qword ptr [rbx + 8], rax
+0x3ccf580 48895310 mov qword ptr [rbx + 0x10], rdx
+0x3ccf584 48c7431800000000 mov qword ptr [rbx + 0x18], 0
+0x3ccf58c 48897b20 mov qword ptr [rbx + 0x20], rdi
+0x3ccf590 48890b mov qword ptr [rbx], rcx
+0x3ccf593 4889d8 mov rax, rbx
+0x3ccf596 4881c490000000 add rsp, 0x90
+0x3ccf59d 5b pop rbx
+0x3ccf59e 415c pop r12
+0x3ccf5a0 415d pop r13
+0x3ccf5a2 415e pop r14
+0x3ccf5a4 415f pop r15
+0x3ccf5a6 c3 ret -
+0x3ccf5a7 4d8926 mov qword ptr [r14], r12
+0x3ccf5aa 4d896e08 mov qword ptr [r14 + 8], r13
+0x3ccf5ae 49c7461000000000 mov qword ptr [r14 + 0x10], 0
+0x3ccf5b6 4d897e18 mov qword ptr [r14 + 0x18], r15
+0x3ccf5ba 4889c7 mov rdi, rax
+0x3ccf5bd e88e147202 call 0x63f0a50
+0x3f17f20 4156 push r14
+0x3f17f22 53 push rbx
+0x3f17f23 4881eca8000000 sub rsp, 0xa8
+0x3f17f2a 488b4708 mov rax, qword ptr [rdi + 8]
+0x3f17f2e 4c8b7710 mov r14, qword ptr [rdi + 0x10]
+0x3f17f32 488b5f18 mov rbx, qword ptr [rdi + 0x18]
+0x3f17f36 833f01 cmp dword ptr [rdi], 1
+0x3f17f39 750e jne 0x3f17f49
+0x3f17f3b 4885c0 test rax, rax
+0x3f17f3e 0f8586000000 jne 0x3f17fca
+0x3f17f44 e9de000000 jmp 0x3f18027
+0x3f17f49 488b4f20 mov rcx, qword ptr [rdi + 0x20]
+0x3f17f4d 48c7042400000000 mov qword ptr [rsp], 0
+0x3f17f55 48c744240801000000 mov qword ptr [rsp + 8], 1
+0x3f17f5e 0f57c0 xorps xmm0, xmm0
+0x3f17f61 0f11442410 movups xmmword ptr [rsp + 0x10], xmm0
+0x3f17f66 48c744242000000000 mov qword ptr [rsp + 0x20], 0
+0x3f17f6f 48c744242801000000 mov qword ptr [rsp + 0x28], 1
+0x3f17f78 0f11442430 movups xmmword ptr [rsp + 0x30], xmm0
+0x3f17f7d 4885c0 test rax, rax
+0x3f17f80 745a je 0x3f17fdc
+0x3f17f82 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x3f17f8a 4c89b42490000000 mov qword ptr [rsp + 0x90], r14
+0x3f17f92 48899c2498000000 mov qword ptr [rsp + 0x98], rbx
+0x3f17f9a 48898c24a0000000 mov qword ptr [rsp + 0xa0], rcx
+0x3f17fa2 488d7c2440 lea rdi, [rsp + 0x40]
+0x3f17fa7 488db42488000000 lea rsi, [rsp + 0x88]
+0x3f17faf 4889e2 mov rdx, rsp
+0x3f17fb2 e879027fff call 0x3708230
+0x3f17fb7 488b442440 mov rax, qword ptr [rsp + 0x40]
+0x3f17fbc 488b5c2450 mov rbx, qword ptr [rsp + 0x50]
+0x3f17fc1 4885c0 test rax, rax
+0x3f17fc4 0f848c000000 je 0x3f18056
+0x3f17fca 48c1e306 shl rbx, 6
+0x3f17fce 4801d8 add rax, rbx
+0x3f17fd1 4881c4a8000000 add rsp, 0xa8
+0x3f17fd8 5b pop rbx
+0x3f17fd9 415e pop r14
+0x3f17fdb c3 ret -
+0x3f17fdc 488b0424 mov rax, qword ptr [rsp]
+0x3f17fe0 488b4c2408 mov rcx, qword ptr [rsp + 8]
+0x3f17fe5 0f10442410 movups xmm0, xmmword ptr [rsp + 0x10]
+0x3f17fea 488b542420 mov rdx, qword ptr [rsp + 0x20]
+0x3f17fef 488b742428 mov rsi, qword ptr [rsp + 0x28]
+0x3f17ff4 0f104c2430 movups xmm1, xmmword ptr [rsp + 0x30]
+0x3f17ff9 0f294c2470 movaps xmmword ptr [rsp + 0x70], xmm1
+0x3f17ffe 4889542460 mov qword ptr [rsp + 0x60], rdx
+0x3f18003 4889742468 mov qword ptr [rsp + 0x68], rsi
+0x3f18008 0f29442450 movaps xmmword ptr [rsp + 0x50], xmm0
+0x3f1800d 4889442440 mov qword ptr [rsp + 0x40], rax
+0x3f18012 48894c2448 mov qword ptr [rsp + 0x48], rcx
+0x3f18017 488d542440 lea rdx, [rsp + 0x40]
+0x3f1801c 4c89f7 mov rdi, r14
+0x3f1801f 4889de mov rsi, rbx
+0x3f18022 e8395e6300 call 0x454de60
+0x3f18027 493b5e18 cmp rbx, qword ptr [r14 + 0x18]
+0x3f1802b 7334 jae 0x3f18061
+0x3f1802d 49035e10 add rbx, qword ptr [r14 + 0x10]
+0x3f18031 498b06 mov rax, qword ptr [r14]
+0x3f18034 31c9 xor ecx, ecx
+0x3f18036 4839c3 cmp rbx, rax
+0x3f18039 480f43c8 cmovae rcx, rax
+0x3f1803d 4829cb sub rbx, rcx
+0x3f18040 48c1e306 shl rbx, 6
+0x3f18044 49035e08 add rbx, qword ptr [r14 + 8]
+0x3f18048 4889d8 mov rax, rbx
+0x3f1804b 4881c4a8000000 add rsp, 0xa8
+0x3f18052 5b pop rbx
+0x3f18053 415e pop r14
+0x3f18055 c3 ret -
+0x3f18056 4c8b742448 mov r14, qword ptr [rsp + 0x48]
+0x3f1805b 493b5e18 cmp rbx, qword ptr [r14 + 0x18]
+0x3f1805f 72cc jb 0x3f1802d
+0x3f18061 488d3de5e18afc lea rdi, [rip - 0x3751e1b]
+0x3f18068 488d15195c5602 lea rdx, [rip + 0x2565c19]
+0x3f1806f be14000000 mov esi, 0x14
+0x3f18074 ff15f6765c02 call qword ptr [rip + 0x25c76f6]
+0x45596d0 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x45596d4 4885c0 test rax, rax
+0x45596d7 0f8499000000 je 0x4559776
+0x45596dd 488b17 mov rdx, qword ptr [rdi]
+0x45596e0 4c8b4f10 mov r9, qword ptr [rdi + 0x10]
+0x45596e4 31c9 xor ecx, ecx
+0x45596e6 4939d1 cmp r9, rdx
+0x45596e9 480f43ca cmovae rcx, rdx
+0x45596ed 4929c9 sub r9, rcx
+0x45596f0 4c29ca sub rdx, r9
+0x45596f3 4989c0 mov r8, rax
+0x45596f6 4929d0 sub r8, rdx
+0x45596f9 0f867e000000 jbe 0x455977d
+0x45596ff 488b4f08 mov rcx, qword ptr [rdi + 8]
+0x4559703 4c8b11 mov r10, qword ptr [rcx]
+0x4559706 488b3e mov rdi, qword ptr [rsi]
+0x4559709 4939fa cmp r10, rdi
+0x455970c 0f97c0 seta al
+0x455970f 1c00 sbb al, 0
+0x4559711 0fb6c0 movzx eax, al
+0x4559714 84c0 test al, al
+0x4559716 0f84d2000000 je 0x45597ee
+0x455971c 3dff000000 cmp eax, 0xff
+0x4559721 0f85c8000000 jne 0x45597ef
+0x4559727 31f6 xor esi, esi
+0x4559729 4983f801 cmp r8, 1
+0x455972d 7432 je 0x4559761
+0x455972f 90 nop -
+0x4559730 4889f0 mov rax, rsi
+0x4559733 4d89c1 mov r9, r8
+0x4559736 49d1e9 shr r9, 1
+0x4559739 4c01ce add rsi, r9
+0x455973c 4c8d1476 lea r10, [rsi + rsi*2]
+0x4559740 49c1e204 shl r10, 4
+0x4559744 4a393c11 cmp qword ptr [rcx + r10], rdi
+0x4559748 480f47f0 cmova rsi, rax
+0x455974c 4d29c8 sub r8, r9
+0x455974f 4983f801 cmp r8, 1
+0x4559753 77db ja 0x4559730
+0x4559755 488d0476 lea rax, [rsi + rsi*2]
+0x4559759 48c1e004 shl rax, 4
+0x455975d 4c8b1401 mov r10, qword ptr [rcx + rax]
+0x4559761 4939fa cmp r10, rdi
+0x4559764 7404 je 0x455976a
+0x4559766 4883d600 adc rsi, 0
+0x455976a 31c0 xor eax, eax
+0x455976c 4939fa cmp r10, rdi
+0x455976f 0f95c0 setne al
+0x4559772 4801f2 add rdx, rsi
+0x4559775 c3 ret -
+0x4559776 31d2 xor edx, edx
+0x4559778 4531c9 xor r9d, r9d
+0x455977b eb06 jmp 0x4559783
+0x455977d 4c01c8 add rax, r9
+0x4559780 4889c2 mov rdx, rax
+0x4559783 4b8d0c49 lea rcx, [r9 + r9*2]
+0x4559787 48c1e104 shl rcx, 4
+0x455978b 48034f08 add rcx, qword ptr [rdi + 8]
+0x455978f 4c29ca sub rdx, r9
+0x4559792 b801000000 mov eax, 1
+0x4559797 4885d2 test rdx, rdx
+0x455979a 7468 je 0x4559804
+0x455979c 488b36 mov rsi, qword ptr [rsi]
+0x455979f 31ff xor edi, edi
+0x45597a1 4883fa01 cmp rdx, 1
+0x45597a5 742e je 0x45597d5
+0x45597a7 660f1f840000000000 nop word ptr [rax + rax]
+0x45597b0 4989f8 mov r8, rdi
+0x45597b3 4989d1 mov r9, rdx
+0x45597b6 49d1e9 shr r9, 1
+0x45597b9 4c01cf add rdi, r9
+0x45597bc 4c8d147f lea r10, [rdi + rdi*2]
+0x45597c0 49c1e204 shl r10, 4
+0x45597c4 4a393411 cmp qword ptr [rcx + r10], rsi
+0x45597c8 490f47f8 cmova rdi, r8
+0x45597cc 4c29ca sub rdx, r9
+0x45597cf 4883fa01 cmp rdx, 1
+0x45597d3 77db ja 0x45597b0
+0x45597d5 488d147f lea rdx, [rdi + rdi*2]
+0x45597d9 48c1e204 shl rdx, 4
+0x45597dd 48393411 cmp qword ptr [rcx + rdx], rsi
+0x45597e1 7504 jne 0x45597e7
+0x45597e3 31c0 xor eax, eax
+0x45597e5 eb04 jmp 0x45597eb
+0x45597e7 4883d700 adc rdi, 0
+0x45597eb 4889fa mov rdx, rdi
+0x45597ee c3 ret -
+0x45597ef 4b8d0449 lea rax, [r9 + r9*2]
+0x45597f3 48c1e004 shl rax, 4
+0x45597f7 4801c1 add rcx, rax
+0x45597fa b801000000 mov eax, 1
+0x45597ff 4885d2 test rdx, rdx
+0x4559802 7598 jne 0x455979c
+0x4559804 31d2 xor edx, edx
+0x4559806 c3 ret -
+0000000000 1 0 1 0 0 0 1 0 0 0 1 0
+0000000001 1 0 1 0 0 0 1 0 0 0 1 0
+0000000002 1 0 1 0 0 0 1 0 0 0 1 0
+0000000003 1 0 1 0 0 0 1 0 0 0 1 0
+0000000100 1 0 1 0 0 0 1 0 0 0 1 0
+0000000101 1 0 1 0 0 0 1 0 0 0 1 0
+0000000102 1 0 1 0 0 0 1 0 0 0 1 0
+0000000103 1 0 1 0 0 0 1 0 0 0 1 0
+000000ff00 1 0 1 0 0 0 1 0 0 0 1 0
+000000ff01 1 0 1 0 0 0 1 0 0 0 1 0
+000000ff02 1 0 1 0 0 0 1 0 0 0 1 0
+000000ff03 1 0 1 0 0 0 1 0 0 0 1 0
+0000250000 1 0 1 0 0 0 1 0 0 0 1 0
+0000250001 1 0 1 0 0 0 1 0 0 0 1 0
+0000250002 1 0 1 0 0 0 1 0 0 0 1 0
+0000250003 1 0 1 0 0 0 1 0 0 0 1 0
+0000250100 1 0 1 0 0 0 1 0 0 0 1 0
+0000250101 1 0 1 0 0 0 1 0 0 0 1 0
+0000250102 1 0 1 0 0 0 1 0 0 0 1 0
+0000250103 1 0 1 0 0 0 1 0 0 0 1 0
+000025ff00 1 0 1 0 0 0 1 0 0 0 1 0
+000025ff01 1 0 1 0 0 0 1 0 0 0 1 0
+000025ff02 1 0 1 0 0 0 1 0 0 0 1 0
+000025ff03 1 0 1 0 0 0 1 0 0 0 1 0
+0000430000 1 0 1 0 0 0 1 0 0 0 1 0
+0000430001 1 0 1 0 0 0 1 0 0 0 1 0
+0000430002 1 0 1 0 0 0 1 0 0 0 1 0
+0000430003 1 0 1 0 0 0 1 0 0 0 1 0
+0000430100 1 0 1 0 0 0 1 0 0 0 1 0
+0000430101 1 0 1 0 0 0 1 0 0 0 1 0
+0000430102 1 0 1 0 0 0 1 0 0 0 1 0
+0000430103 1 0 1 0 0 0 1 0 0 0 1 0
+000043ff00 1 0 1 0 0 0 1 0 0 0 1 0
+000043ff01 1 0 1 0 0 0 1 0 0 0 1 0
+000043ff02 1 0 1 0 0 0 1 0 0 0 1 0
+000043ff03 1 0 1 0 0 0 1 0 0 0 1 0
+0001000000 0 0 1 0 0 0 1 0 0 0 1 0
+0001000001 1 0 1 0 0 0 1 0 0 0 1 0
+0001000002 0 8 5000 0 1 8 5000 0 1 0 1 0
+0001000003 1 8 5000 0 1 8 5000 0 1 0 1 0
+0001000100 1 0 1 0 0 0 1 0 0 0 2 1
+0001000101 1 0 1 0 0 0 1 0 0 0 2 1
+0001000102 1 0 1 0 0 0 1 0 0 0 2 1
+0001000103 1 0 1 0 0 0 1 0 0 0 2 1
+0001000200 1 0 1 0 0 0 1 0 0 0 2 1
+0001000201 1 0 1 0 0 0 1 0 0 0 2 1
+0001000202 1 0 1 0 0 0 1 0 0 0 2 1
+0001000203 1 0 1 0 0 0 1 0 0 0 2 1
+000100ff00 1 0 1 0 0 0 1 0 0 0 2 1
+000100ff01 1 0 1 0 0 0 1 0 0 0 2 1
+000100ff02 1 0 1 0 0 0 1 0 0 0 2 1
+000100ff03 1 0 1 0 0 0 1 0 0 0 2 1
+0001250000 0 0 1 0 0 0 1 0 0 0 1 0
+0001250001 1 0 1 0 0 0 1 0 0 0 1 0
+0001250002 0 8 5000 0 1 8 5000 0 1 0 1 0
+0001250003 1 8 5000 0 1 8 5000 0 1 0 1 0
+0001250100 1 0 1 0 0 0 1 0 0 0 2 1
+0001250101 1 0 1 0 0 0 1 0 0 0 2 1
+0001250102 1 0 1 0 0 0 1 0 0 0 2 1
+0001250103 1 0 1 0 0 0 1 0 0 0 2 1
+0001250200 1 0 1 0 0 0 1 0 0 0 2 1
+0001250201 1 0 1 0 0 0 1 0 0 0 2 1
+0001250202 1 0 1 0 0 0 1 0 0 0 2 1
+0001250203 1 0 1 0 0 0 1 0 0 0 2 1
+000125ff00 1 0 1 0 0 0 1 0 0 0 2 1
+000125ff01 1 0 1 0 0 0 1 0 0 0 2 1
+000125ff02 1 0 1 0 0 0 1 0 0 0 2 1
+000125ff03 1 0 1 0 0 0 1 0 0 0 2 1
+0001430000 0 0 1 0 0 0 1 0 0 0 1 0
+0001430001 1 0 1 0 0 0 1 0 0 0 1 0
+0001430002 0 8 5000 0 1 8 5000 0 1 0 1 0
+0001430003 1 8 5000 0 1 8 5000 0 1 0 1 0
+0001430100 1 0 1 0 0 0 1 0 0 0 2 1
+0001430101 1 0 1 0 0 0 1 0 0 0 2 1
+0001430102 1 0 1 0 0 0 1 0 0 0 2 1
+0001430103 1 0 1 0 0 0 1 0 0 0 2 1
+0001430200 1 0 1 0 0 0 1 0 0 0 2 1
+0001430201 1 0 1 0 0 0 1 0 0 0 2 1
+0001430202 1 0 1 0 0 0 1 0 0 0 2 1
+0001430203 1 0 1 0 0 0 1 0 0 0 2 1
+000143ff00 1 0 1 0 0 0 1 0 0 0 2 1
+000143ff01 1 0 1 0 0 0 1 0 0 0 2 1
+000143ff02 1 0 1 0 0 0 1 0 0 0 2 1
+000143ff03 1 0 1 0 0 0 1 0 0 0 2 1
+001f000000 0 0 1 0 0 0 1 0 0 0 31 0
+001f000001 1 0 1 0 0 0 1 0 0 0 31 0
+001f000002 0 8 5000 0 1 8 5000 0 1 0 31 0
+001f000003 1 8 5000 0 1 8 5000 0 1 0 31 0
+001f000100 1 0 1 0 0 0 1 0 0 0 32 1
+001f000101 1 0 1 0 0 0 1 0 0 0 32 1
+001f000102 1 0 1 0 0 0 1 0 0 0 32 1
+001f000103 1 0 1 0 0 0 1 0 0 0 32 1
+001f001f00 1 0 1 0 0 0 1 0 0 0 32 16
+001f001f01 1 0 1 0 0 0 1 0 0 0 32 16
+001f001f02 1 0 1 0 0 0 1 0 0 0 32 16
+001f001f03 1 0 1 0 0 0 1 0 0 0 32 16
+001f003c00 0 0 1 0 0 0 1 0 0 0 31 30
+001f003c01 1 0 1 0 0 0 1 0 0 0 31 30
+001f003c02 0 8 5030 0 1 8 5030 0 1 0 31 30
+001f003c03 1 8 5030 0 1 8 5030 0 1 0 31 30
+001f003e00 1 0 1 0 0 0 1 0 0 0 32 31
+001f003e01 1 0 1 0 0 0 1 0 0 0 32 31
+001f003e02 1 0 1 0 0 0 1 0 0 0 32 31
+001f003e03 1 0 1 0 0 0 1 0 0 0 32 31
+001f00ff00 1 0 1 0 0 0 1 0 0 0 32 31
+001f00ff01 1 0 1 0 0 0 1 0 0 0 32 31
+001f00ff02 1 0 1 0 0 0 1 0 0 0 32 31
+001f00ff03 1 0 1 0 0 0 1 0 0 0 32 31
+001f250000 0 0 1 0 0 0 1 0 0 0 31 0
+001f250001 1 0 1 0 0 0 1 0 0 0 31 0
+001f250002 0 8 5000 0 1 8 5000 0 1 0 31 0
+001f250003 1 8 5000 0 1 8 5000 0 1 0 31 0
+001f250100 1 0 1 0 0 0 1 0 0 0 32 1
+001f250101 1 0 1 0 0 0 1 0 0 0 32 1
+001f250102 1 0 1 0 0 0 1 0 0 0 32 1
+001f250103 1 0 1 0 0 0 1 0 0 0 32 1
+001f251f00 1 0 1 0 0 0 1 0 0 0 32 16
+001f251f01 1 0 1 0 0 0 1 0 0 0 32 16
+001f251f02 1 0 1 0 0 0 1 0 0 0 32 16
+001f251f03 1 0 1 0 0 0 1 0 0 0 32 16
+001f253c00 0 0 1 0 0 0 1 0 0 0 31 30
+001f253c01 1 0 1 0 0 0 1 0 0 0 31 30
+001f253c02 0 8 5030 0 1 8 5030 0 1 0 31 30
+001f253c03 1 8 5030 0 1 8 5030 0 1 0 31 30
+001f253e00 1 0 1 0 0 0 1 0 0 0 32 31
+001f253e01 1 0 1 0 0 0 1 0 0 0 32 31
+001f253e02 1 0 1 0 0 0 1 0 0 0 32 31
+001f253e03 1 0 1 0 0 0 1 0 0 0 32 31
+001f25ff00 1 0 1 0 0 0 1 0 0 0 32 31
+001f25ff01 1 0 1 0 0 0 1 0 0 0 32 31
+001f25ff02 1 0 1 0 0 0 1 0 0 0 32 31
+001f25ff03 1 0 1 0 0 0 1 0 0 0 32 31
+001f430000 0 0 1 0 0 0 1 0 0 0 31 0
+001f430001 1 0 1 0 0 0 1 0 0 0 31 0
+001f430002 0 8 5000 0 1 8 5000 0 1 0 31 0
+001f430003 1 8 5000 0 1 8 5000 0 1 0 31 0
+001f430100 1 0 1 0 0 0 1 0 0 0 32 1
+001f430101 1 0 1 0 0 0 1 0 0 0 32 1
+001f430102 1 0 1 0 0 0 1 0 0 0 32 1
+001f430103 1 0 1 0 0 0 1 0 0 0 32 1
+001f431f00 1 0 1 0 0 0 1 0 0 0 32 16
+001f431f01 1 0 1 0 0 0 1 0 0 0 32 16
+001f431f02 1 0 1 0 0 0 1 0 0 0 32 16
+001f431f03 1 0 1 0 0 0 1 0 0 0 32 16
+001f433c00 0 0 1 0 0 0 1 0 0 0 31 30
+001f433c01 1 0 1 0 0 0 1 0 0 0 31 30
+001f433c02 0 8 5030 0 1 8 5030 0 1 0 31 30
+001f433c03 1 8 5030 0 1 8 5030 0 1 0 31 30
+001f433e00 1 0 1 0 0 0 1 0 0 0 32 31
+001f433e01 1 0 1 0 0 0 1 0 0 0 32 31
+001f433e02 1 0 1 0 0 0 1 0 0 0 32 31
+001f433e03 1 0 1 0 0 0 1 0 0 0 32 31
+001f43ff00 1 0 1 0 0 0 1 0 0 0 32 31
+001f43ff01 1 0 1 0 0 0 1 0 0 0 32 31
+001f43ff02 1 0 1 0 0 0 1 0 0 0 32 31
+001f43ff03 1 0 1 0 0 0 1 0 0 0 32 31
+0020000000 0 0 1 0 0 0 1 0 0 0 32 0
+0020000001 1 0 1 0 0 0 1 0 0 0 32 0
+0020000002 0 8 5000 0 1 8 5000 0 1 0 32 0
+0020000003 1 8 5000 0 1 8 5000 0 1 0 32 0
+0020000100 1 0 1 0 0 0 1 0 0 0 33 1
+0020000101 1 0 1 0 0 0 1 0 0 0 33 1
+0020000102 1 0 1 0 0 0 1 0 0 0 33 1
+0020000103 1 0 1 0 0 0 1 0 0 0 33 1
+0020002000 0 0 1 0 0 0 1 0 0 0 32 16
+0020002001 1 0 1 0 0 0 1 0 0 0 32 16
+0020002002 0 8 5016 0 1 8 5016 0 1 0 32 16
+0020002003 1 8 5016 0 1 8 5016 0 1 0 32 16
+0020003e00 0 0 1 0 0 0 1 0 0 0 32 31
+0020003e01 1 0 1 0 0 0 1 0 0 0 32 31
+0020003e02 0 8 5031 0 1 8 5031 0 1 0 32 31
+0020003e03 1 8 5031 0 1 8 5031 0 1 0 32 31
+0020004000 1 0 1 0 0 0 1 0 0 0 33 32
+0020004001 1 0 1 0 0 0 1 0 0 0 33 32
+0020004002 1 0 1 0 0 0 1 0 0 0 33 32
+0020004003 1 0 1 0 0 0 1 0 0 0 33 32
+002000ff00 1 0 1 0 0 0 1 0 0 0 33 32
+002000ff01 1 0 1 0 0 0 1 0 0 0 33 32
+002000ff02 1 0 1 0 0 0 1 0 0 0 33 32
+002000ff03 1 0 1 0 0 0 1 0 0 0 33 32
+0020250000 0 0 1 0 0 0 1 0 0 0 32 0
+0020250001 1 0 1 0 0 0 1 0 0 0 32 0
+0020250002 0 8 5000 0 1 8 5000 0 1 0 32 0
+0020250003 1 8 5000 0 1 8 5000 0 1 0 32 0
+0020250100 1 0 1 0 0 0 1 0 0 0 33 1
+0020250101 1 0 1 0 0 0 1 0 0 0 33 1
+0020250102 1 0 1 0 0 0 1 0 0 0 33 1
+0020250103 1 0 1 0 0 0 1 0 0 0 33 1
+0020252000 0 0 1 0 0 0 1 0 0 0 32 16
+0020252001 1 0 1 0 0 0 1 0 0 0 32 16
+0020252002 0 8 5016 0 1 8 5016 0 1 0 32 16
+0020252003 1 8 5016 0 1 8 5016 0 1 0 32 16
+0020253e00 0 0 1 0 0 0 1 0 0 0 32 31
+0020253e01 1 0 1 0 0 0 1 0 0 0 32 31
+0020253e02 0 8 5031 0 1 8 5031 0 1 0 32 31
+0020253e03 1 8 5031 0 1 8 5031 0 1 0 32 31
+0020254000 1 0 1 0 0 0 1 0 0 0 33 32
+0020254001 1 0 1 0 0 0 1 0 0 0 33 32
+0020254002 1 0 1 0 0 0 1 0 0 0 33 32
+0020254003 1 0 1 0 0 0 1 0 0 0 33 32
+002025ff00 1 0 1 0 0 0 1 0 0 0 33 32
+002025ff01 1 0 1 0 0 0 1 0 0 0 33 32
+002025ff02 1 0 1 0 0 0 1 0 0 0 33 32
+002025ff03 1 0 1 0 0 0 1 0 0 0 33 32
+0020430000 0 0 1 0 0 0 1 0 0 0 32 0
+0020430001 1 0 1 0 0 0 1 0 0 0 32 0
+0020430002 0 8 5000 0 1 8 5000 0 1 0 32 0
+0020430003 1 8 5000 0 1 8 5000 0 1 0 32 0
+0020430100 1 0 1 0 0 0 1 0 0 0 33 1
+0020430101 1 0 1 0 0 0 1 0 0 0 33 1
+0020430102 1 0 1 0 0 0 1 0 0 0 33 1
+0020430103 1 0 1 0 0 0 1 0 0 0 33 1
+0020432000 0 0 1 0 0 0 1 0 0 0 32 16
+0020432001 1 0 1 0 0 0 1 0 0 0 32 16
+0020432002 0 8 5016 0 1 8 5016 0 1 0 32 16
+0020432003 1 8 5016 0 1 8 5016 0 1 0 32 16
+0020433e00 0 0 1 0 0 0 1 0 0 0 32 31
+0020433e01 1 0 1 0 0 0 1 0 0 0 32 31
+0020433e02 0 8 5031 0 1 8 5031 0 1 0 32 31
+0020433e03 1 8 5031 0 1 8 5031 0 1 0 32 31
+0020434000 1 0 1 0 0 0 1 0 0 0 33 32
+0020434001 1 0 1 0 0 0 1 0 0 0 33 32
+0020434002 1 0 1 0 0 0 1 0 0 0 33 32
+0020434003 1 0 1 0 0 0 1 0 0 0 33 32
+002043ff00 1 0 1 0 0 0 1 0 0 0 33 32
+002043ff01 1 0 1 0 0 0 1 0 0 0 33 32
+002043ff02 1 0 1 0 0 0 1 0 0 0 33 32
+002043ff03 1 0 1 0 0 0 1 0 0 0 33 32
+003f000000 0 0 1 0 0 0 1 0 0 0 63 0
+003f000001 1 0 1 0 0 0 1 0 0 0 63 0
+003f000002 0 8 5000 0 1 8 5000 0 1 0 63 0
+003f000003 1 8 5000 0 1 8 5000 0 1 0 63 0
+003f000100 1 0 1 0 0 0 1 0 0 0 64 1
+003f000101 1 0 1 0 0 0 1 0 0 0 64 1
+003f000102 1 0 1 0 0 0 1 0 0 0 64 1
+003f000103 1 0 1 0 0 0 1 0 0 0 64 1
+003f003f00 1 0 1 0 0 0 1 0 0 0 64 32
+003f003f01 1 0 1 0 0 0 1 0 0 0 64 32
+003f003f02 1 0 1 0 0 0 1 0 0 0 64 32
+003f003f03 1 0 1 0 0 0 1 0 0 0 64 32
+003f007c00 0 0 1 0 0 0 1 0 0 0 63 62
+003f007c01 1 0 1 0 0 0 1 0 0 0 63 62
+003f007c02 0 8 5062 0 1 8 5062 0 1 0 63 62
+003f007c03 1 8 5062 0 1 8 5062 0 1 0 63 62
+003f007e00 1 0 1 0 0 0 1 0 0 0 64 63
+003f007e01 1 0 1 0 0 0 1 0 0 0 64 63
+003f007e02 1 0 1 0 0 0 1 0 0 0 64 63
+003f007e03 1 0 1 0 0 0 1 0 0 0 64 63
+003f00ff00 1 0 1 0 0 0 1 0 0 0 64 63
+003f00ff01 1 0 1 0 0 0 1 0 0 0 64 63
+003f00ff02 1 0 1 0 0 0 1 0 0 0 64 63
+003f00ff03 1 0 1 0 0 0 1 0 0 0 64 63
+003f250000 0 0 1 0 0 0 1 0 0 0 63 0
+003f250001 1 0 1 0 0 0 1 0 0 0 63 0
+003f250002 0 8 5000 0 1 8 5000 0 1 0 63 0
+003f250003 1 8 5000 0 1 8 5000 0 1 0 63 0
+003f250100 1 0 1 0 0 0 1 0 0 0 64 1
+003f250101 1 0 1 0 0 0 1 0 0 0 64 1
+003f250102 1 0 1 0 0 0 1 0 0 0 64 1
+003f250103 1 0 1 0 0 0 1 0 0 0 64 1
+003f253f00 1 0 1 0 0 0 1 0 0 0 64 32
+003f253f01 1 0 1 0 0 0 1 0 0 0 64 32
+003f253f02 1 0 1 0 0 0 1 0 0 0 64 32
+003f253f03 1 0 1 0 0 0 1 0 0 0 64 32
+003f257c00 0 0 1 0 0 0 1 0 0 0 63 62
+003f257c01 1 0 1 0 0 0 1 0 0 0 63 62
+003f257c02 0 8 5062 0 1 8 5062 0 1 0 63 62
+003f257c03 1 8 5062 0 1 8 5062 0 1 0 63 62
+003f257e00 1 0 1 0 0 0 1 0 0 0 64 63
+003f257e01 1 0 1 0 0 0 1 0 0 0 64 63
+003f257e02 1 0 1 0 0 0 1 0 0 0 64 63
+003f257e03 1 0 1 0 0 0 1 0 0 0 64 63
+003f25ff00 1 0 1 0 0 0 1 0 0 0 64 63
+003f25ff01 1 0 1 0 0 0 1 0 0 0 64 63
+003f25ff02 1 0 1 0 0 0 1 0 0 0 64 63
+003f25ff03 1 0 1 0 0 0 1 0 0 0 64 63
+003f430000 0 0 1 0 0 0 1 0 0 0 63 0
+003f430001 1 0 1 0 0 0 1 0 0 0 63 0
+003f430002 0 8 5000 0 1 8 5000 0 1 0 63 0
+003f430003 1 8 5000 0 1 8 5000 0 1 0 63 0
+003f430100 1 0 1 0 0 0 1 0 0 0 64 1
+003f430101 1 0 1 0 0 0 1 0 0 0 64 1
+003f430102 1 0 1 0 0 0 1 0 0 0 64 1
+003f430103 1 0 1 0 0 0 1 0 0 0 64 1
+003f433f00 1 0 1 0 0 0 1 0 0 0 64 32
+003f433f01 1 0 1 0 0 0 1 0 0 0 64 32
+003f433f02 1 0 1 0 0 0 1 0 0 0 64 32
+003f433f03 1 0 1 0 0 0 1 0 0 0 64 32
+003f437c00 0 0 1 0 0 0 1 0 0 0 63 62
+003f437c01 1 0 1 0 0 0 1 0 0 0 63 62
+003f437c02 0 8 5062 0 1 8 5062 0 1 0 63 62
+003f437c03 1 8 5062 0 1 8 5062 0 1 0 63 62
+003f437e00 1 0 1 0 0 0 1 0 0 0 64 63
+003f437e01 1 0 1 0 0 0 1 0 0 0 64 63
+003f437e02 1 0 1 0 0 0 1 0 0 0 64 63
+003f437e03 1 0 1 0 0 0 1 0 0 0 64 63
+003f43ff00 1 0 1 0 0 0 1 0 0 0 64 63
+003f43ff01 1 0 1 0 0 0 1 0 0 0 64 63
+003f43ff02 1 0 1 0 0 0 1 0 0 0 64 63
+003f43ff03 1 0 1 0 0 0 1 0 0 0 64 63
+0040000000 0 0 1 0 0 0 1 0 0 0 64 0
+0040000001 1 0 1 0 0 0 1 0 0 0 64 0
+0040000002 0 8 5000 0 1 8 5000 0 1 0 64 0
+0040000003 1 8 5000 0 1 8 5000 0 1 0 64 0
+0040000100 1 0 1 0 0 0 1 0 0 1 65 1
+0040000101 1 0 1 0 0 0 1 0 0 1 65 1
+0040000102 1 0 1 0 0 0 1 0 0 1 65 1
+0040000103 1 0 1 0 0 0 1 0 0 1 65 1
+0040004000 0 0 1 0 0 0 1 0 0 0 64 32
+0040004001 1 0 1 0 0 0 1 0 0 0 64 32
+0040004002 0 8 5032 0 1 8 5032 0 1 0 64 32
+0040004003 1 8 5032 0 1 8 5032 0 1 0 64 32
+0040007e00 0 0 1 0 0 0 1 0 0 0 64 63
+0040007e01 1 0 1 0 0 0 1 0 0 0 64 63
+0040007e02 0 8 5063 0 1 8 5063 0 1 0 64 63
+0040007e03 1 8 5063 0 1 8 5063 0 1 0 64 63
+0040008000 1 0 1 0 0 0 1 0 0 1 65 64
+0040008001 1 0 1 0 0 0 1 0 0 1 65 64
+0040008002 1 0 1 0 0 0 1 0 0 1 65 64
+0040008003 1 0 1 0 0 0 1 0 0 1 65 64
+004000ff00 1 0 1 0 0 0 1 0 0 1 65 64
+004000ff01 1 0 1 0 0 0 1 0 0 1 65 64
+004000ff02 1 0 1 0 0 0 1 0 0 1 65 64
+004000ff03 1 0 1 0 0 0 1 0 0 1 65 64
+0040250000 0 0 1 0 0 0 1 0 0 0 64 0
+0040250001 1 0 1 0 0 0 1 0 0 0 64 0
+0040250002 0 8 5000 0 1 8 5000 0 1 0 64 0
+0040250003 1 8 5000 0 1 8 5000 0 1 0 64 0
+0040250100 1 0 1 0 0 0 1 0 0 1 65 1
+0040250101 1 0 1 0 0 0 1 0 0 1 65 1
+0040250102 1 0 1 0 0 0 1 0 0 1 65 1
+0040250103 1 0 1 0 0 0 1 0 0 1 65 1
+0040254000 0 0 1 0 0 0 1 0 0 0 64 32
+0040254001 1 0 1 0 0 0 1 0 0 0 64 32
+0040254002 0 8 5032 0 1 8 5032 0 1 0 64 32
+0040254003 1 8 5032 0 1 8 5032 0 1 0 64 32
+0040257e00 0 0 1 0 0 0 1 0 0 0 64 63
+0040257e01 1 0 1 0 0 0 1 0 0 0 64 63
+0040257e02 0 8 5063 0 1 8 5063 0 1 0 64 63
+0040257e03 1 8 5063 0 1 8 5063 0 1 0 64 63
+0040258000 1 0 1 0 0 0 1 0 0 1 65 64
+0040258001 1 0 1 0 0 0 1 0 0 1 65 64
+0040258002 1 0 1 0 0 0 1 0 0 1 65 64
+0040258003 1 0 1 0 0 0 1 0 0 1 65 64
+004025ff00 1 0 1 0 0 0 1 0 0 1 65 64
+004025ff01 1 0 1 0 0 0 1 0 0 1 65 64
+004025ff02 1 0 1 0 0 0 1 0 0 1 65 64
+004025ff03 1 0 1 0 0 0 1 0 0 1 65 64
+0040430000 0 0 1 0 0 0 1 0 0 0 64 0
+0040430001 1 0 1 0 0 0 1 0 0 0 64 0
+0040430002 0 8 5000 0 1 8 5000 0 1 0 64 0
+0040430003 1 8 5000 0 1 8 5000 0 1 0 64 0
+0040430100 1 0 1 0 0 0 1 0 0 1 65 1
+0040430101 1 0 1 0 0 0 1 0 0 1 65 1
+0040430102 1 0 1 0 0 0 1 0 0 1 65 1
+0040430103 1 0 1 0 0 0 1 0 0 1 65 1
+0040434000 0 0 1 0 0 0 1 0 0 0 64 32
+0040434001 1 0 1 0 0 0 1 0 0 0 64 32
+0040434002 0 8 5032 0 1 8 5032 0 1 0 64 32
+0040434003 1 8 5032 0 1 8 5032 0 1 0 64 32
+0040437e00 0 0 1 0 0 0 1 0 0 0 64 63
+0040437e01 1 0 1 0 0 0 1 0 0 0 64 63
+0040437e02 0 8 5063 0 1 8 5063 0 1 0 64 63
+0040437e03 1 8 5063 0 1 8 5063 0 1 0 64 63
+0040438000 1 0 1 0 0 0 1 0 0 1 65 64
+0040438001 1 0 1 0 0 0 1 0 0 1 65 64
+0040438002 1 0 1 0 0 0 1 0 0 1 65 64
+0040438003 1 0 1 0 0 0 1 0 0 1 65 64
+004043ff00 1 0 1 0 0 0 1 0 0 1 65 64
+004043ff01 1 0 1 0 0 0 1 0 0 1 65 64
+004043ff02 1 0 1 0 0 0 1 0 0 1 65 64
+004043ff03 1 0 1 0 0 0 1 0 0 1 65 64
+0041000000 0 0 1 0 0 0 1 0 0 0 65 0
+0041000001 1 0 1 0 0 0 1 0 0 0 65 0
+0041000002 0 8 5000 0 1 8 5000 0 1 0 65 0
+0041000003 1 8 5000 0 1 8 5000 0 1 0 65 0
+0041000100 1 0 1 0 0 0 1 0 0 1 66 1
+0041000101 1 0 1 0 0 0 1 0 0 1 66 1
+0041000102 1 0 1 0 0 0 1 0 0 1 66 1
+0041000103 1 0 1 0 0 0 1 0 0 1 66 1
+0041004100 1 0 1 0 0 0 1 0 0 1 66 33
+0041004101 1 0 1 0 0 0 1 0 0 1 66 33
+0041004102 1 0 1 0 0 0 1 0 0 1 66 33
+0041004103 1 0 1 0 0 0 1 0 0 1 66 33
+0041008000 0 0 1 0 0 0 1 0 0 0 65 64
+0041008001 1 0 1 0 0 0 1 0 0 0 65 64
+0041008002 0 8 5064 0 1 8 5064 0 1 0 65 64
+0041008003 1 8 5064 0 1 8 5064 0 1 0 65 64
+0041008200 1 0 1 0 0 0 1 0 0 1 66 65
+0041008201 1 0 1 0 0 0 1 0 0 1 66 65
+0041008202 1 0 1 0 0 0 1 0 0 1 66 65
+0041008203 1 0 1 0 0 0 1 0 0 1 66 65
+004100ff00 1 0 1 0 0 0 1 0 0 1 66 65
+004100ff01 1 0 1 0 0 0 1 0 0 1 66 65
+004100ff02 1 0 1 0 0 0 1 0 0 1 66 65
+004100ff03 1 0 1 0 0 0 1 0 0 1 66 65
+0041250000 0 0 1 0 0 0 1 0 0 0 65 0
+0041250001 1 0 1 0 0 0 1 0 0 0 65 0
+0041250002 0 8 5000 0 1 8 5000 0 1 0 65 0
+0041250003 1 8 5000 0 1 8 5000 0 1 0 65 0
+0041250100 1 0 1 0 0 0 1 0 0 1 66 1
+0041250101 1 0 1 0 0 0 1 0 0 1 66 1
+0041250102 1 0 1 0 0 0 1 0 0 1 66 1
+0041250103 1 0 1 0 0 0 1 0 0 1 66 1
+0041254100 1 0 1 0 0 0 1 0 0 1 66 33
+0041254101 1 0 1 0 0 0 1 0 0 1 66 33
+0041254102 1 0 1 0 0 0 1 0 0 1 66 33
+0041254103 1 0 1 0 0 0 1 0 0 1 66 33
+0041258000 0 0 1 0 0 0 1 0 0 0 65 64
+0041258001 1 0 1 0 0 0 1 0 0 0 65 64
+0041258002 0 8 5064 0 1 8 5064 0 1 0 65 64
+0041258003 1 8 5064 0 1 8 5064 0 1 0 65 64
+0041258200 1 0 1 0 0 0 1 0 0 1 66 65
+0041258201 1 0 1 0 0 0 1 0 0 1 66 65
+0041258202 1 0 1 0 0 0 1 0 0 1 66 65
+0041258203 1 0 1 0 0 0 1 0 0 1 66 65
+004125ff00 1 0 1 0 0 0 1 0 0 1 66 65
+004125ff01 1 0 1 0 0 0 1 0 0 1 66 65
+004125ff02 1 0 1 0 0 0 1 0 0 1 66 65
+004125ff03 1 0 1 0 0 0 1 0 0 1 66 65
+0041430000 0 0 1 0 0 0 1 0 0 0 65 0
+0041430001 1 0 1 0 0 0 1 0 0 0 65 0
+0041430002 0 8 5000 0 1 8 5000 0 1 0 65 0
+0041430003 1 8 5000 0 1 8 5000 0 1 0 65 0
+0041430100 1 0 1 0 0 0 1 0 0 1 66 1
+0041430101 1 0 1 0 0 0 1 0 0 1 66 1
+0041430102 1 0 1 0 0 0 1 0 0 1 66 1
+0041430103 1 0 1 0 0 0 1 0 0 1 66 1
+0041434100 1 0 1 0 0 0 1 0 0 1 66 33
+0041434101 1 0 1 0 0 0 1 0 0 1 66 33
+0041434102 1 0 1 0 0 0 1 0 0 1 66 33
+0041434103 1 0 1 0 0 0 1 0 0 1 66 33
+0041438000 0 0 1 0 0 0 1 0 0 0 65 64
+0041438001 1 0 1 0 0 0 1 0 0 0 65 64
+0041438002 0 8 5064 0 1 8 5064 0 1 0 65 64
+0041438003 1 8 5064 0 1 8 5064 0 1 0 65 64
+0041438200 1 0 1 0 0 0 1 0 0 1 66 65
+0041438201 1 0 1 0 0 0 1 0 0 1 66 65
+0041438202 1 0 1 0 0 0 1 0 0 1 66 65
+0041438203 1 0 1 0 0 0 1 0 0 1 66 65
+004143ff00 1 0 1 0 0 0 1 0 0 1 66 65
+004143ff01 1 0 1 0 0 0 1 0 0 1 66 65
+004143ff02 1 0 1 0 0 0 1 0 0 1 66 65
+004143ff03 1 0 1 0 0 0 1 0 0 1 66 65
+011f000000 0 0 1 0 0 0 1 0 0 0 31 0
+011f000001 1 0 1 0 0 0 1 0 0 0 31 0
+011f000002 0 8 5000 0 1 8 5000 0 1 0 31 0
+011f000003 1 8 5000 0 1 8 5000 0 1 0 31 0
+011f000100 1 0 1 0 0 0 1 0 0 0 32 1
+011f000101 1 0 1 0 0 0 1 0 0 0 32 1
+011f000102 1 0 1 0 0 0 1 0 0 0 32 1
+011f000103 1 0 1 0 0 0 1 0 0 0 32 1
+011f001f00 1 0 1 0 0 0 1 0 0 0 32 16
+011f001f01 1 0 1 0 0 0 1 0 0 0 32 16
+011f001f02 1 0 1 0 0 0 1 0 0 0 32 16
+011f001f03 1 0 1 0 0 0 1 0 0 0 32 16
+011f003c00 0 0 1 0 0 0 1 0 0 0 31 30
+011f003c01 1 0 1 0 0 0 1 0 0 0 31 30
+011f003c02 0 8 5030 0 1 8 5030 0 1 0 31 30
+011f003c03 1 8 5030 0 1 8 5030 0 1 0 31 30
+011f003e00 1 0 1 0 0 0 1 0 0 0 32 31
+011f003e01 1 0 1 0 0 0 1 0 0 0 32 31
+011f003e02 1 0 1 0 0 0 1 0 0 0 32 31
+011f003e03 1 0 1 0 0 0 1 0 0 0 32 31
+011f00ff00 1 0 1 0 0 0 1 0 0 0 32 31
+011f00ff01 1 0 1 0 0 0 1 0 0 0 32 31
+011f00ff02 1 0 1 0 0 0 1 0 0 0 32 31
+011f00ff03 1 0 1 0 0 0 1 0 0 0 32 31
+0120000000 0 0 1 0 0 0 1 0 0 1 32 0
+0120000001 1 0 1 0 0 0 1 0 0 1 32 0
+0120000002 0 8 5000 0 1 8 5000 0 1 1 32 0
+0120000003 1 8 5000 0 1 8 5000 0 1 1 32 0
+0120000100 1 0 1 0 0 0 1 0 0 1 33 1
+0120000101 1 0 1 0 0 0 1 0 0 1 33 1
+0120000102 1 0 1 0 0 0 1 0 0 1 33 1
+0120000103 1 0 1 0 0 0 1 0 0 1 33 1
+0120002000 0 0 1 0 0 0 1 0 0 1 32 16
+0120002001 1 0 1 0 0 0 1 0 0 1 32 16
+0120002002 0 8 5016 0 1 8 5016 0 1 1 32 16
+0120002003 1 8 5016 0 1 8 5016 0 1 1 32 16
+0120003e00 0 0 1 0 0 0 1 0 0 1 32 31
+0120003e01 1 0 1 0 0 0 1 0 0 1 32 31
+0120003e02 0 8 5031 0 1 8 5031 0 1 1 32 31
+0120003e03 1 8 5031 0 1 8 5031 0 1 1 32 31
+0120004000 1 0 1 0 0 0 1 0 0 1 33 32
+0120004001 1 0 1 0 0 0 1 0 0 1 33 32
+0120004002 1 0 1 0 0 0 1 0 0 1 33 32
+0120004003 1 0 1 0 0 0 1 0 0 1 33 32
+012000ff00 1 0 1 0 0 0 1 0 0 1 33 32
+012000ff01 1 0 1 0 0 0 1 0 0 1 33 32
+012000ff02 1 0 1 0 0 0 1 0 0 1 33 32
+012000ff03 1 0 1 0 0 0 1 0 0 1 33 32
+0121000000 0 0 1 0 0 0 1 0 0 1 33 0
+0121000001 1 0 1 0 0 0 1 0 0 1 33 0
+0121000002 0 8 5000 0 1 8 5000 0 1 1 33 0
+0121000003 1 8 5000 0 1 8 5000 0 1 1 33 0
+0121000100 1 0 1 0 0 0 1 0 0 1 34 1
+0121000101 1 0 1 0 0 0 1 0 0 1 34 1
+0121000102 1 0 1 0 0 0 1 0 0 1 34 1
+0121000103 1 0 1 0 0 0 1 0 0 1 34 1
+0121002100 1 0 1 0 0 0 1 0 0 1 34 17
+0121002101 1 0 1 0 0 0 1 0 0 1 34 17
+0121002102 1 0 1 0 0 0 1 0 0 1 34 17
+0121002103 1 0 1 0 0 0 1 0 0 1 34 17
+0121004000 0 0 1 0 0 0 1 0 0 1 33 32
+0121004001 1 0 1 0 0 0 1 0 0 1 33 32
+0121004002 0 8 5032 0 1 8 5032 0 1 1 33 32
+0121004003 1 8 5032 0 1 8 5032 0 1 1 33 32
+0121004200 1 0 1 0 0 0 1 0 0 1 34 33
+0121004201 1 0 1 0 0 0 1 0 0 1 34 33
+0121004202 1 0 1 0 0 0 1 0 0 1 34 33
+0121004203 1 0 1 0 0 0 1 0 0 1 34 33
+012100ff00 1 0 1 0 0 0 1 0 0 1 34 33
+012100ff01 1 0 1 0 0 0 1 0 0 1 34 33
+012100ff02 1 0 1 0 0 0 1 0 0 1 34 33
+012100ff03 1 0 1 0 0 0 1 0 0 1 34 33
+013f000000 0 0 1 0 0 0 1 0 0 1 63 0
+013f000001 1 0 1 0 0 0 1 0 0 1 63 0
+013f000002 0 8 5000 0 1 8 5000 0 1 1 63 0
+013f000003 1 8 5000 0 1 8 5000 0 1 1 63 0
+013f000100 1 0 1 0 0 0 1 0 0 1 64 1
+013f000101 1 0 1 0 0 0 1 0 0 1 64 1
+013f000102 1 0 1 0 0 0 1 0 0 1 64 1
+013f000103 1 0 1 0 0 0 1 0 0 1 64 1
+013f003f00 1 0 1 0 0 0 1 0 0 1 64 32
+013f003f01 1 0 1 0 0 0 1 0 0 1 64 32
+013f003f02 1 0 1 0 0 0 1 0 0 1 64 32
+013f003f03 1 0 1 0 0 0 1 0 0 1 64 32
+013f007c00 0 0 1 0 0 0 1 0 0 1 63 62
+013f007c01 1 0 1 0 0 0 1 0 0 1 63 62
+013f007c02 0 8 5062 0 1 8 5062 0 1 1 63 62
+013f007c03 1 8 5062 0 1 8 5062 0 1 1 63 62
+013f007e00 1 0 1 0 0 0 1 0 0 1 64 63
+013f007e01 1 0 1 0 0 0 1 0 0 1 64 63
+013f007e02 1 0 1 0 0 0 1 0 0 1 64 63
+013f007e03 1 0 1 0 0 0 1 0 0 1 64 63
+013f00ff00 1 0 1 0 0 0 1 0 0 1 64 63
+013f00ff01 1 0 1 0 0 0 1 0 0 1 64 63
+013f00ff02 1 0 1 0 0 0 1 0 0 1 64 63
+013f00ff03 1 0 1 0 0 0 1 0 0 1 64 63
+0140000000 0 0 1 0 0 0 1 0 0 1 64 0
+0140000001 1 0 1 0 0 0 1 0 0 1 64 0
+0140000002 0 8 5000 0 1 8 5000 0 1 1 64 0
+0140000003 1 8 5000 0 1 8 5000 0 1 1 64 0
+0140000100 1 0 1 0 0 0 1 0 0 1 65 1
+0140000101 1 0 1 0 0 0 1 0 0 1 65 1
+0140000102 1 0 1 0 0 0 1 0 0 1 65 1
+0140000103 1 0 1 0 0 0 1 0 0 1 65 1
+0140004000 0 0 1 0 0 0 1 0 0 1 64 32
+0140004001 1 0 1 0 0 0 1 0 0 1 64 32
+0140004002 0 8 5032 0 1 8 5032 0 1 1 64 32
+0140004003 1 8 5032 0 1 8 5032 0 1 1 64 32
+0140007e00 0 0 1 0 0 0 1 0 0 1 64 63
+0140007e01 1 0 1 0 0 0 1 0 0 1 64 63
+0140007e02 0 8 5063 0 1 8 5063 0 1 1 64 63
+0140007e03 1 8 5063 0 1 8 5063 0 1 1 64 63
+0140008000 1 0 1 0 0 0 1 0 0 1 65 64
+0140008001 1 0 1 0 0 0 1 0 0 1 65 64
+0140008002 1 0 1 0 0 0 1 0 0 1 65 64
+0140008003 1 0 1 0 0 0 1 0 0 1 65 64
+014000ff00 1 0 1 0 0 0 1 0 0 1 65 64
+014000ff01 1 0 1 0 0 0 1 0 0 1 65 64
+014000ff02 1 0 1 0 0 0 1 0 0 1 65 64
+014000ff03 1 0 1 0 0 0 1 0 0 1 65 64
+0141000000 0 0 1 0 0 0 1 0 0 1 65 0
+0141000001 1 0 1 0 0 0 1 0 0 1 65 0
+0141000002 0 8 5000 0 1 8 5000 0 1 1 65 0
+0141000003 1 8 5000 0 1 8 5000 0 1 1 65 0
+0141000100 1 0 1 0 0 0 1 0 0 1 66 1
+0141000101 1 0 1 0 0 0 1 0 0 1 66 1
+0141000102 1 0 1 0 0 0 1 0 0 1 66 1
+0141000103 1 0 1 0 0 0 1 0 0 1 66 1
+0141004100 1 0 1 0 0 0 1 0 0 1 66 33
+0141004101 1 0 1 0 0 0 1 0 0 1 66 33
+0141004102 1 0 1 0 0 0 1 0 0 1 66 33
+0141004103 1 0 1 0 0 0 1 0 0 1 66 33
+0141008000 0 0 1 0 0 0 1 0 0 1 65 64
+0141008001 1 0 1 0 0 0 1 0 0 1 65 64
+0141008002 0 8 5064 0 1 8 5064 0 1 1 65 64
+0141008003 1 8 5064 0 1 8 5064 0 1 1 65 64
+0141008200 1 0 1 0 0 0 1 0 0 1 66 65
+0141008201 1 0 1 0 0 0 1 0 0 1 66 65
+0141008202 1 0 1 0 0 0 1 0 0 1 66 65
+0141008203 1 0 1 0 0 0 1 0 0 1 66 65
+014100ff00 1 0 1 0 0 0 1 0 0 1 66 65
+014100ff01 1 0 1 0 0 0 1 0 0 1 66 65
+014100ff02 1 0 1 0 0 0 1 0 0 1 66 65
+014100ff03 1 0 1 0 0 0 1 0 0 1 66 65
+detected 0x3ccef62 31 [1, 31, 0, 0, 0] 0 0 1 0 0 0 1 0 0 1 31 0
+detected 0x3ccf093 64 [0, 64, 0, 1, 0] 1 0 1 0 0 0 1 0 0 0 65 1
+detected 0x3f14941 0 [0, 0, 0, 0, 0] 0 0 1 0 0 0 1 0 0 0 1 0
+detected 0x3f17f5a 2 [0, 0, 0, 0, 0] 1 0 2 0 0 0 1 0 0 0 1 0
+matched 588

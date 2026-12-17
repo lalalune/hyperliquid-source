@@ -1,0 +1,78 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6fe4cfc58c4fcd912427c3bf23933601d4ebcea34669163cb2e010006c07946  src/node115-twap-advance/lib.rs
+28c172e2cc7eb8df7458de8f746e1e57ea0f100b272a4496bfcf2a58b08719fb  src/node115-twap-advance/tests/start.rs
+cbcc30058547615b3e34298d8b2485a2f4126a2566f4cab282f1dbae9cdbe34f  src/node115-orderbook/src/twap.rs
+5d77a11489ece42dbec68b751f5b0c7f4c4434ae0632d1e6d994365d3189a125  src/node115-orderbook/tests/integration.rs
+e657c101da96c8bad872d406a63dfa558790eee46fc192cc174bc5bf162d43ad  src/node115-orderbook/tests/twap_drain.rs
+8ac729234731e0c1f91ad252dd42d1aac3741eaa7a91ece99616c3c07fb3689a  src/node115-orderbook/tests/twap_reference.rs
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test duration_counter_and_invalid_moments ... ok
+test heap_orders_due_then_user_then_order ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test independent_calendar_and_float_cases ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test initial_step_counts_toward_finish ... ok
+test replace_after_promotion_and_advance ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test duration_counter_and_invalid_moments ... ok
+test heap_orders_due_then_user_then_order ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test independent_calendar_and_float_cases ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test initial_step_counts_toward_finish ... ok
+test replace_after_promotion_and_advance ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  "selected_windows": 8,
+  "selected_bytes": 4388,
+  "selected_instructions": 1083,
+  "semantic_facts": 66,
+6000 synthetic calendar and binary64 cases; sha256 6dfbf7116d830d665a40db1310e6708eec018f591b2e772064b2e068cc1d64c3

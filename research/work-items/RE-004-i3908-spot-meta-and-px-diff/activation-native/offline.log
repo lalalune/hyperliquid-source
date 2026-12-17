@@ -1,0 +1,137 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU nm (GNU Binutils for Ubuntu) 2.42
+incoming 0x3d1a200
+0x6476678 000000000000000013000000000000004e02000019000000 l1/src/spot_meta.rs
+0x6493b30 00000000000000003900000000000000fa0200001a000000 indexmap/src/map.rs
+0x647a850 00000000000000003e000000000000003b00000023000000 indexmap/src/map/core.rs
+0x647a958 000000000000000045000000000000005900000009000000 hashbrown-0.15.2/src/raw/mod.rs
+0x647a970 000000000000000045000000000000005e0700001d000000 hashbrown-0.15.2/src/raw/mod.rs
+0x647a940 000000000000000045000000000000005800000009000000 hashbrown-0.15.2/src/raw/mod.rs
+capstone 5.0.7
+sealed 88744406c22f558845eac5d3d6223e4947927d5b80b33c2ec9e72c70f199c6ab fedd92852934fddb4b4cd1459bc34ec8f2a1def6e4879c96f49144756c9c6a0a
+leaf.rs 64d53829eda6334bf13fc5c484cf328f4208acfd77d0bb6647f6f7e800e1bf8e
+run.rs 56de4a750ccdc8657974a7ae0f4851c86ba11c7d875c4f2346f3ca436ae9f9a6
+baseline.rs cc0434b4b57cbe1720a3594023d96b4a46a9aea4ee7a466e01b7f3699e0a6121
+rustc -O --edition=2024 --crate-type lib --emit=obj,link baseline.rs
+baseline extent mismatch 87 8b47603b87944200000f9cc0751a8b47643b87984200000f92c0750c8b47683b879c4200000f92c0488b4f2884c0750cb002483b8f284200007201c3b8881300004803471048c7c2ffffffff480f43d04839d10f93c0c3
+rustc -O --edition=2024 --crate-type lib --emit=obj,link leaf.rs
+object f1aef091885f84963f37f0583a7fe46db2e11b449cd54a501c9e342f742a5ec7 {'compact': (0, 88), 'extended': (0, 88)}
+compact 88 8b4760488b4f283b87944200000f9cc0751b8b47643b87984200000f92c0750d8b47683b879c4200007306eb1084c0750cb002483b8f284200007201c3b8881300004803471048c7c2ffffffff480f43d04839d10f93c0c3
+extended 88 8b4760488b4f283b87044e00000f9cc0751b8b47643b87084e00000f92c0750d8b47683b870c4e00007306eb1084c0750cb002483b8f984d00007201c3b8881300004803471048c7c2ffffffff480f43d04839d10f93c0c3
+rustc -O --edition=2024 --crate-type lib --emit=obj,link leaf.rs -Cno-prepopulate-passes -Cpasses=function(lower-expect,sroa,early-cse),inline,function(lower-expect,sroa,early-cse) -Cllvm-args=-disable-machine-sink
+object 6cb4f1284ca4cc1fabfcbc5d7d73a197ebb1f166e3db33108a178232b904f85b {'compact': (0, 100), 'extended': (0, 100)}
+compact 100 8b4760488b4f283b87944200000f9cc0750e8b47643b87984200000f92c0740684c0740deb168b47683b879c420000720bb002483b8f284200007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+extended 100 8b4760488b4f283b87044e00000f9cc0750e8b47643b87084e00000f92c0740684c0740deb168b47683b870c4e0000720bb002483b8f984d00007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+rustc -O --edition=2024 --crate-type lib --emit=obj,link leaf.rs -Cno-prepopulate-passes -Cpasses=function(lower-expect,sroa,early-cse),inline,function(lower-expect,sroa,early-cse) -Cllvm-args=-disable-machine-sink -Cllvm-args=-enable-ext-tsp-block-placement
+object fc8add4a01b22a87ed1b4144e4a8c0571f4c55d44e805bd5f6460135e0e8126e {'compact': (0, 100), 'extended': (0, 100)}
+compact 100 8b4760488b4f283b87944200000f9cc0751b8b47643b87984200000f92c0750d8b47683b879c4200007306eb0f84c0750bb002483b8f284200007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+extended 100 8b4760488b4f283b87044e00000f9cc0751b8b47643b87084e00000f92c0750d8b47683b870c4e00007306eb0f84c0750bb002483b8f984d00007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+rustc -O --edition=2024 --crate-type lib --emit=obj,link leaf.rs -Cno-prepopulate-passes -Cpasses=function(lower-expect,sroa,early-cse),inline,function(lower-expect,sroa,early-cse) -Cllvm-args=-disable-machine-sink -Cllvm-args=-enable-ext-tsp-block-placement
+object fc8add4a01b22a87ed1b4144e4a8c0571f4c55d44e805bd5f6460135e0e8126e {'compact': (0, 100), 'extended': (0, 100)}
+compact 100 8b4760488b4f283b87944200000f9cc0751b8b47643b87984200000f92c0750d8b47683b879c4200007306eb0f84c0750bb002483b8f284200007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+extended 100 8b4760488b4f283b87044e00000f9cc0751b8b47643b87084e00000f92c0750d8b47683b870c4e00007306eb0f84c0750bb002483b8f984d00007327488b47104889c24881ea78ecffff721148058813000048c7c2ffffffff480f43d04839d10f93c0c3
+FDE 0x517a670 0x517af4d f099f3dcaee2944a072a3fe9edbabda5eda8b13d652c424ce31bb51919efbed6
+xref 0x517adc5 e8164c4800 0x55ff9e0
+FDE 0x55ff9e0 0x55ffa44 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+0x55ff9e0 8b4760 mov eax, dword ptr [rdi + 0x60]
+0x55ff9e3 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x55ff9e7 3b8794420000 cmp eax, dword ptr [rdi + 0x4294]
+0x55ff9ed 0f9cc0 setl al
+0x55ff9f0 751b jne 0x55ffa0d
+0x55ff9f2 8b4764 mov eax, dword ptr [rdi + 0x64]
+0x55ff9f5 3b8798420000 cmp eax, dword ptr [rdi + 0x4298]
+0x55ff9fb 0f92c0 setb al
+0x55ff9fe 750d jne 0x55ffa0d
+0x55ffa00 8b4768 mov eax, dword ptr [rdi + 0x68]
+0x55ffa03 3b879c420000 cmp eax, dword ptr [rdi + 0x429c]
+0x55ffa09 7306 jae 0x55ffa11
+0x55ffa0b eb0f jmp 0x55ffa1c
+0x55ffa0d 84c0 test al, al
+0x55ffa0f 750b jne 0x55ffa1c
+0x55ffa11 b002 mov al, 2
+0x55ffa13 483b8f28420000 cmp rcx, qword ptr [rdi + 0x4228]
+0x55ffa1a 7327 jae 0x55ffa43
+0x55ffa1c 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x55ffa20 4889c2 mov rdx, rax
+0x55ffa23 4881ea78ecffff sub rdx, -0x1388
+0x55ffa2a 7211 jb 0x55ffa3d
+0x55ffa2c 480588130000 add rax, 0x1388
+0x55ffa32 48c7c2ffffffff mov rdx, 0xffffffffffffffff
+0x55ffa39 480f43d0 cmovae rdx, rax
+0x55ffa3d 4839d1 cmp rcx, rdx
+0x55ffa40 0f93c0 setae al
+0x55ffa43 c3 ret
+ordinary extent mismatch 88 vs 100, prior unequal offsets [17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+raw 100/100, byte mutants 100 rejected, short/long rejected, wrong layout offsets [9, 10, 23, 24, 37, 38, 54, 55]
+FDE 0x28946b0 0x2894f94 ed1d3d6b31a5fde8727650467259488d30505923eb42d31309780e85d06a6745
+xref 0x2894df8 e893a43d00 0x2c6f290
+FDE 0x2c6f290 0x2c6f2f4 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+0x2c6f290 8b4760 mov eax, dword ptr [rdi + 0x60]
+0x2c6f293 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x2c6f297 3b8794420000 cmp eax, dword ptr [rdi + 0x4294]
+0x2c6f29d 0f9cc0 setl al
+0x2c6f2a0 751b jne 0x2c6f2bd
+0x2c6f2a2 8b4764 mov eax, dword ptr [rdi + 0x64]
+0x2c6f2a5 3b8798420000 cmp eax, dword ptr [rdi + 0x4298]
+0x2c6f2ab 0f92c0 setb al
+0x2c6f2ae 750d jne 0x2c6f2bd
+0x2c6f2b0 8b4768 mov eax, dword ptr [rdi + 0x68]
+0x2c6f2b3 3b879c420000 cmp eax, dword ptr [rdi + 0x429c]
+0x2c6f2b9 7306 jae 0x2c6f2c1
+0x2c6f2bb eb0f jmp 0x2c6f2cc
+0x2c6f2bd 84c0 test al, al
+0x2c6f2bf 750b jne 0x2c6f2cc
+0x2c6f2c1 b002 mov al, 2
+0x2c6f2c3 483b8f28420000 cmp rcx, qword ptr [rdi + 0x4228]
+0x2c6f2ca 7327 jae 0x2c6f2f3
+0x2c6f2cc 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x2c6f2d0 4889c2 mov rdx, rax
+0x2c6f2d3 4881ea78ecffff sub rdx, -0x1388
+0x2c6f2da 7211 jb 0x2c6f2ed
+0x2c6f2dc 480588130000 add rax, 0x1388
+0x2c6f2e2 48c7c2ffffffff mov rdx, 0xffffffffffffffff
+0x2c6f2e9 480f43d0 cmovae rdx, rax
+0x2c6f2ed 4839d1 cmp rcx, rdx
+0x2c6f2f0 0f93c0 setae al
+0x2c6f2f3 c3 ret
+ordinary extent mismatch 88 vs 100, prior unequal offsets [17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+raw 100/100, byte mutants 100 rejected, short/long rejected, wrong layout offsets [9, 10, 23, 24, 37, 38, 54, 55]
+FDE 0x517b760 0x517c03d 221eb58d4129597fa53a57bcc202460ce6ad872b33a62a442822b5b9bcf05634
+xref 0x517beb5 e8b63a4800 0x55ff970
+FDE 0x55ff970 0x55ff9d4 4c12e5b827ccfc72a9854dc6ab8218e48651833d2e57df6929619a564ae9e850
+0x55ff970 8b4760 mov eax, dword ptr [rdi + 0x60]
+0x55ff973 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x55ff977 3b87044e0000 cmp eax, dword ptr [rdi + 0x4e04]
+0x55ff97d 0f9cc0 setl al
+0x55ff980 751b jne 0x55ff99d
+0x55ff982 8b4764 mov eax, dword ptr [rdi + 0x64]
+0x55ff985 3b87084e0000 cmp eax, dword ptr [rdi + 0x4e08]
+0x55ff98b 0f92c0 setb al
+0x55ff98e 750d jne 0x55ff99d
+0x55ff990 8b4768 mov eax, dword ptr [rdi + 0x68]
+0x55ff993 3b870c4e0000 cmp eax, dword ptr [rdi + 0x4e0c]
+0x55ff999 7306 jae 0x55ff9a1
+0x55ff99b eb0f jmp 0x55ff9ac
+0x55ff99d 84c0 test al, al
+0x55ff99f 750b jne 0x55ff9ac
+0x55ff9a1 b002 mov al, 2
+0x55ff9a3 483b8f984d0000 cmp rcx, qword ptr [rdi + 0x4d98]
+0x55ff9aa 7327 jae 0x55ff9d3
+0x55ff9ac 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x55ff9b0 4889c2 mov rdx, rax
+0x55ff9b3 4881ea78ecffff sub rdx, -0x1388
+0x55ff9ba 7211 jb 0x55ff9cd
+0x55ff9bc 480588130000 add rax, 0x1388
+0x55ff9c2 48c7c2ffffffff mov rdx, 0xffffffffffffffff
+0x55ff9c9 480f43d0 cmovae rdx, rax
+0x55ff9cd 4839d1 cmp rcx, rdx
+0x55ff9d0 0f93c0 setae al
+0x55ff9d3 c3 ret
+ordinary extent mismatch 88 vs 100, prior unequal offsets [17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+raw 100/100, byte mutants 100 rejected, short/long rejected, wrong layout offsets [9, 10, 23, 24, 37, 38, 54, 55]
+rustc -O --edition=2024 run.rs --extern leaf=libleaf.rlib -o run
+linked compact 100 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+linked extended 100 4c12e5b827ccfc72a9854dc6ab8218e48651833d2e57df6929619a564ae9e850
+sealed cases 17847 [((0, 0), 2259), ((0, 1), 1502), ((0, 2), 2188), ((1, 0), 2259), ((1, 1), 1502), ((1, 2), 2188), ((2, 0), 2259), ((2, 1), 1502), ((2, 2), 2188)] fedd92852934fddb4b4cd1459bc34ec8f2a1def6e4879c96f49144756c9c6a0a

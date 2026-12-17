@@ -169,6 +169,7 @@ dependencies = [
  "evm",
  "global-constants",
  "node115-block-number-text",
+ "node115-raw-response-translation",
  "node115-storage-key-builder",
  "zmij",
 ]
@@ -230,10 +231,14 @@ dependencies = [
  "node-runtime",
  "node115-abci",
  "node115-abci-checkpoint-replay-fixture",
+ "node115-abstraction-kind-decoder",
+ "node115-adjacent-last",
+ "node115-asset-metadata-encoder",
  "node115-assets",
  "node115-base",
  "node115-bole-entry-prefix",
  "node115-book-order-unlink",
+ "node115-bulk-path-tree",
  "node115-checked-read32-projection",
  "node115-cli-validators",
  "node115-client-blocks-error",
@@ -243,7 +248,10 @@ dependencies = [
  "node115-evm-rpc-field-identifier-expecting",
  "node115-evm-scaled-precompile-selector",
  "node115-execution-publication",
+ "node115-fee-active-scaling",
+ "node115-fee-window-scan",
  "node115-fees",
+ "node115-finite-ratio-clamp",
  "node115-first-party-byte-census",
  "node115-fixed20-record-encoder",
  "node115-gossip-response-composed",
@@ -254,7 +262,9 @@ dependencies = [
  "node115-latency-pair",
  "node115-link-staking-logical-state",
  "node115-liquidity-bucket",
+ "node115-mixed-tuple-threshold",
  "node115-msgpack-number-identifier",
+ "node115-noop-preimage",
  "node115-octet-record-encoder",
  "node115-orderbook",
  "node115-packed-date-difference",
@@ -269,12 +279,14 @@ dependencies = [
  "node115-replay-forward-frame",
  "node115-ring-span",
  "node115-rlp-flag-pair",
+ "node115-rmp-ring-slices",
  "node115-rpc-flat-materializer",
  "node115-scale-zero-caller",
  "node115-scheduled-factor",
  "node115-signed-bound-kernel",
  "node115-slice20-equal",
  "node115-sponge-permutation",
+ "node115-sstore-journaled",
  "node115-stake-count-gate",
  "node115-stake-cursor",
  "node115-staking",
@@ -284,6 +296,7 @@ dependencies = [
  "node115-tree-next",
  "node115-user-admission-prefix",
  "node115-varint-size-state",
+ "node115-wrapped-u64-search",
  "serde",
  "serde_json",
  "vaults",
@@ -408,6 +421,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-abstraction-kind-decoder"
+version = "0.1.0"
+
+[[package]]
 name = "node115-action-admission-binding"
 version = "0.1.0"
 
@@ -424,10 +441,21 @@ name = "node115-action-msgpack-identifier"
 version = "0.1.0"
 
 [[package]]
+name = "node115-adjacent-last"
+version = "0.1.0"
+
+[[package]]
 name = "node115-agent-erase-state"
 version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-asset-metadata-encoder"
+version = "0.1.0"
+dependencies = [
+ "node115-context-encoder",
 ]
 
 [[package]]
@@ -590,6 +618,10 @@ name = "node115-builder-approval"
 version = "0.1.0"
 
 [[package]]
+name = "node115-bulk-path-tree"
+version = "0.1.0"
+
+[[package]]
 name = "node115-bulk-record-decoder"
 version = "0.1.0"
 dependencies = [
@@ -694,6 +726,7 @@ dependencies = [
  "node115-execution-order",
  "node115-nested-certificate-decision",
  "node115-stake-predicate",
+ "node115-time-producer",
  "node115-u64-reader-state",
  "node115-varint-buffer-writer",
  "node115-vote-eligibility",
@@ -824,6 +857,10 @@ name = "node115-f64-powi-leaf"
 version = "0.1.0"
 
 [[package]]
+name = "node115-fee-active-scaling"
+version = "0.1.0"
+
+[[package]]
 name = "node115-fee-failure-selection"
 version = "0.1.0"
 dependencies = [
@@ -858,6 +895,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-fee-window-scan"
+version = "0.1.0"
+
+[[package]]
 name = "node115-fees"
 version = "0.1.0"
 dependencies = [
@@ -877,6 +918,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-file-write-lifecycle"
+version = "0.1.0"
+
+[[package]]
+name = "node115-finite-ratio-clamp"
 version = "0.1.0"
 
 [[package]]
@@ -1121,6 +1166,10 @@ name = "node115-mid-market-plan"
 version = "0.1.0"
 
 [[package]]
+name = "node115-mixed-tuple-threshold"
+version = "0.1.0"
+
+[[package]]
 name = "node115-modify-window-admission"
 version = "0.1.0"
 
@@ -1154,6 +1203,17 @@ name = "node115-nonce-text"
 version = "0.1.0"
 dependencies = [
  "node115-nonce-ring",
+]
+
+[[package]]
+name = "node115-noop-permutation-adapter"
+version = "0.1.0"
+
+[[package]]
+name = "node115-noop-preimage"
+version = "0.1.0"
+dependencies = [
+ "node115-noop-permutation-adapter",
 ]
 
 [[package]]
@@ -1290,6 +1350,7 @@ version = "0.1.0"
 name = "node115-peer-queue"
 version = "0.1.0"
 dependencies = [
+ "node115-owned-frame-send",
  "node115-peers-response-set",
 ]
 
@@ -1464,6 +1525,10 @@ name = "node115-rlp-flag-pair"
 version = "0.1.0"
 
 [[package]]
+name = "node115-rmp-ring-slices"
+version = "0.1.0"
+
+[[package]]
 name = "node115-rng-buffer-selection"
 version = "0.1.0"
 dependencies = [
@@ -1542,6 +1607,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-spot-scalar-conversions"
+version = "0.1.0"
+
+[[package]]
+name = "node115-sstore-journaled"
 version = "0.1.0"
 
 [[package]]
@@ -1819,6 +1888,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-wide-byte-select"
+version = "0.1.0"
+
+[[package]]
+name = "node115-wrapped-u64-search"
 version = "0.1.0"
 
 [[package]]

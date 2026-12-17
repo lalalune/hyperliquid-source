@@ -2,6 +2,7 @@
 //! word, including in the selector at 0x2bdb5b0. The caller supplies borrowed
 //! referents for pointer fields. No integer from an action is dereferenced.
 
+mod preflight;
 use crate::{
     admission::{MULTISIG_ARM_INDEX, PRIOR_KEY_REJECT_CODE},
     aliases::{AliasError, AliasTable, Overrides},
@@ -33,6 +34,10 @@ pub enum DispatchError {
     TrialDateOverflow,
     /// Error 0xe7, including the colliding address at +2.
     DuplicateSubAccount(Address),
+    /// Schedule cancel error 0x11d carries the binary64 volume at +8.
+    ScheduleCancelVolume {
+        reported_bits: u64,
+    },
     /// Error 0xec, binary64 volume divided by 100 at +8.
     SubAccountVolume {
         reported_bits: u64,

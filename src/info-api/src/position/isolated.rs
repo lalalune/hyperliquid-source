@@ -1,4 +1,4 @@
-//! Nonzero mode of the available-margin call at #115 0x2f06639.
+//! Account selection and isolated mode of the available-margin call at #115 0x2f06639.
 use super::{
     context::word, descriptor::selected_rows, position_margin, CallerStop, PositionContext,
     PositionScan,
@@ -6,10 +6,7 @@ use super::{
 use CallerStop::*;
 
 impl PositionContext {
-    /// Resolve an empty or singleton account map and the stored position,
-    /// independently of the caller's position. Supply the guard at 0x64fdaf8
-    /// and the relocated default account at 0x64fda80. Sorted unique keys and
-    /// normally returning saturation diagnostics are assumed.
+    /// Isolated-only entry point. See project_account for snapshot requirements.
     pub fn project_isolated<'a>(
         &self,
         position: &[u8; 60],
@@ -24,29 +21,72 @@ impl PositionContext {
         if position[..4] == [0; 4] {
             return Err(CrossMode);
         }
+        self.project_account(
+            position,
+            asset,
+            resolve,
+            account_guard,
+            default_account,
+            |_, _, _, _| unreachable!(),
+        )
+    }
+
+    /// Resolve the stored account independently of the displayed position.
+    /// Supply the guard at 0x64fdaf8 and relocated default at 0x64fda80.
+    /// Requires sorted unique keys, addressable bucket words and controls,
+    /// and normally returning saturation diagnostics. As in project(), mode_zero
+    /// supplies the earlier caller word, independently of available margin.
+    pub fn project_account<'a>(
+        &self,
+        position: &[u8; 60],
+        asset: u64,
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+        account_guard: u32,
+        default_account: u64,
+        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
+    ) -> Result<Option<PositionScan>, CallerStop> {
+        self.with_account(
+            position,
+            asset,
+            resolve,
+            account_guard,
+            default_account,
+            |s, d, g, u| Ok(mode_zero(s, d, g, u)),
+        )
+    }
+
+    pub(super) fn with_account<'a>(
+        &self,
+        position: &[u8; 60],
+        asset: u64,
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+        account_guard: u32,
+        default_account: u64,
+        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> Result<i64, CallerStop>,
+    ) -> Result<Option<PositionScan>, CallerStop> {
         self.with_available(
             position,
             asset,
             &resolve,
-            |_, _, _, _| unreachable!(),
+            mode_zero,
             |store, address, user, mark| {
                 let read = |addr| resolve(addr).ok_or(ContextSnapshot);
                 let context = read(address)?;
-                let hit = match word(context, 0x70)? {
-                    0 => None,
-                    1 => {
-                        let entry = read(word(context, 0x68)?)?;
-                        (entry.get(128..148).ok_or(ContextSnapshot)? == user).then_some(entry)
-                    }
-                    _ => return Err(AccountIndex),
-                };
-                if account_guard != 0 {
-                    return Err(AccountInitialization);
+                let account = super::account::select(
+                    context,
+                    user,
+                    &resolve,
+                    account_guard,
+                    default_account,
+                )?;
+                if position[..4] == [0; 4] {
+                    return super::cross::available(
+                        account,
+                        context,
+                        super::cross::Requirement::Tiers(store),
+                        &resolve,
+                    );
                 }
-                let account = match hit {
-                    Some(a) => a,
-                    None => read(default_account)?,
-                };
                 let Some(saved) = lookup(account, asset, &resolve)? else {
                     return Ok(0);
                 };

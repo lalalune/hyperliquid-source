@@ -31,6 +31,7 @@
 
 pub mod admission;
 pub mod block_rules;
+pub mod certificate_decode;
 pub mod commit;
 pub mod heartbeat;
 pub mod proposer;
@@ -70,8 +71,13 @@ pub use commit::{
     TwoChainCommitOutcome, TwoChainCommitStore, block_round_from_parent_cert,
     has_strict_two_thirds_quorum_u128,
 };
+pub use certificate_decode::{
+    CertificateRead, OptionalCertificateError, OptionalCertificateRead, TimeoutCertificateRead,
+    decode_certificate_prefix, decode_optional_certificate_prefix, decode_timeout_certificate_prefix,
+};
 pub use heartbeat::{
-    HEARTBEAT_WINDOW_SECS, HeartbeatTracker, VALIDATOR_LATENCY_EMA_KEY, ValidatorHeartbeatRecord,
+    HEARTBEAT_WINDOW_SECS, HeartbeatClass, HeartbeatError, HeartbeatRows, HeartbeatSample,
+    HeartbeatTracker, VALIDATOR_LATENCY_EMA_KEY, ValidatorHeartbeatRecord, query_heartbeat_rows,
 };
 pub use nested_certificate::{
     Certificate, Context, Output as CertificateDecisionOutput, Rejection as CertificateRejection,

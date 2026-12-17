@@ -1,0 +1,61 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-dispatch-switches-aligned/verify.py
+
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+central target 2661 source 2661 raw_equal 2355 non_reloc 2261/2261 relocations 100
+direct target 4293 source 4293 raw_equal 3916 non_reloc 3896/3901 relocations 98
+timed target 4297 source 4297 raw_equal 3942 non_reloc 3900/3905 relocations 98
+$ python3 -m unittest -v tests.test_action_dispatch_switches_aligned_115 tests.test_action_dispatch_switches_115
+test_masked_operand_mutation_rejected_on_all_three_switches (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_masked_operand_mutation_rejected_on_all_three_switches) ... ok
+test_mid_instruction_arm_rejected (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_mid_instruction_arm_rejected) ... ok
+test_native_stack_slots_and_spot_user_byte_without_translation (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_native_stack_slots_and_spot_user_byte_without_translation) ... ok
+test_opcode_mutation_detected_on_all_three_switches (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_opcode_mutation_detected_on_all_three_switches) ... ok
+test_rebuild_and_trace_all_three_aligned_switches (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_rebuild_and_trace_all_three_aligned_switches) ... 
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+test_recursion_destination_mutation_rejected (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_recursion_destination_mutation_rejected) ... ok
+test_target_identity_rejects_wrong_digest (tests.test_action_dispatch_switches_aligned_115.DispatchSwitchesAligned.test_target_identity_rejects_wrong_digest) ... ok
+test_mid_instruction_arm_rejected (tests.test_action_dispatch_switches_115.DispatchSwitches.test_mid_instruction_arm_rejected) ... ok
+test_rebuild_and_trace_all_tables (tests.test_action_dispatch_switches_115.DispatchSwitches.test_rebuild_and_trace_all_tables) ... 
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+test_spot_user_low_byte_is_significant (tests.test_action_dispatch_switches_115.DispatchSwitches.test_spot_user_low_byte_is_significant) ... ok
+test_target_identity (tests.test_action_dispatch_switches_115.DispatchSwitches.test_target_identity) ... ok
+test_wrong_masked_call_still_fails_operand_check (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_masked_call_still_fails_operand_check) ... ok
+test_wrong_opcode_fails_even_with_all_relocations (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_opcode_fails_even_with_all_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 17.464s
+
+OK
+central target 2661 source 2661 raw_equal 2355 non_reloc 2261/2261 relocations 100
+direct target 4293 source 4293 raw_equal 3916 non_reloc 3896/3901 relocations 98
+timed target 4297 source 4297 raw_equal 3942 non_reloc 3900/3905 relocations 98
+central target 2661 source 2661 arms 92 relocations 100
+direct target 4293 source 4173 arms 92 relocations 98
+timed target 4297 source 4177 arms 92 relocations 98

@@ -1,0 +1,24 @@
+[package]
+name = "hl_i3929_h2_lib"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full"] }
+h2 = "=0.3.26"
+http = "=0.2.12"
+hyper = { version = "=0.14.29", features = ["full"] }
+hyper-tls = "=0.5.0"
+native-tls = "=0.2.14"
+tokio-native-tls = "=0.3.1"
+bytes = "=1.11.1"
+futures-util = { version = "=0.3.31", features = ["io", "sink", "channel"] }
+futures-channel = { version = "=0.3.31", features = ["sink"] }
+want = "=0.3.1"
+axum = { version = "=0.6.20", features = ["http1", "http2", "json", "ws", "query", "matched-path", "original-uri", "tokio", "tower-log"] }
+matchit = "=0.7.3"
+tower = { version = "=0.4.13", features = ["util"] }
+jsonrpsee-core = { version = "=0.26.1", features = ["server", "client"] }
+jsonrpsee-types = "=0.26.1"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"

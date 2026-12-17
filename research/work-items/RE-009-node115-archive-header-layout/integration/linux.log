@@ -1,0 +1,275 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0, archive source aa3f809232a9bc21b84802f8733004e7b913e34c, selected dependency files on fce9f91c7e1c2e364a0d7f9bfc61334400cebed1.
+
+old (original layout or reused control artifact)
+Running tests/admission.rs (<work>/target/debug/deps/admission-ace297b457954fbc)
+test archive_header_and_body_boundaries ... FAILED
+  left: 768
+ right: 816
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+patched-debug-shared (original layout or reused control artifact)
+Running tests/admission.rs (<work>/target/debug/deps/admission-ace297b457954fbc)
+test archive_header_and_body_boundaries ... FAILED
+  left: 768
+ right: 816
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+patched-exclusive
+Finished `test` profile [unoptimized] target(s) in 41.04s
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test archive_header_and_body_boundaries ... ok
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test legacy_map_alias_and_missing_price ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+features-debug
+Finished `test` profile [unoptimized] target(s) in 18.55s
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test archive_header_and_body_boundaries ... ok
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+features-release
+Finished `release` profile [optimized] target(s) in 4m 26s
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test archive_header_and_body_boundaries ... ok
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+join-synthetic
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+
+admission-synthetic
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+
+Original report comparison before replay support
+Capstone 5.0.7
+Original comparison failed joins
+ValueError: records.json
+Fresh export available joins
+Lines differing 406
+Raw objects identical
+Original comparison failed task-ownership
+ValueError: records.json
+Fresh export available task-ownership
+Lines differing 315
+Raw objects identical
+Original comparison failed header-layout
+ValueError: records.json
+Fresh export available header-layout
+Lines differing 47
+Raw objects identical
+Original comparison failed admission
+ValueError: records.json
+Fresh export available admission
+Lines differing 182
+Raw objects identical
+
+reproof-driver
+Thu Dec 17 04:00:38 AM UTC 2026
+563806c0fae1301fb373f79a4585dbb440dd5e5564cf79be275aa86adeb7f39b  <work>/reproof/release/block-join
+70b13042475e61e51b0dc18cf349d2a4afd796e8b32f5ee731b074a9f3358bae  <work>/reproof/release/archive-admission
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+Second independent offline build finished Thu Dec 17 04:02:08 AM UTC 2026
+exit 0
+
+review-checks
+Thu Dec 17 04:02:30 AM UTC 2026
+Replay 563806c0fae1301fb373f79a4585dbb440dd5e5564cf79be275aa86adeb7f39b  <work>/reproof/release/block-join
+Thu Dec 17 04:02:30 AM UTC 2026
+pass joins
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+pass task-ownership
+0x2a99020 Range poll vector release 206 182 raw equal, 6 operands, all byte mutations rejected
+0x2aa2690 Range worker result release 307 283 raw equal, 6 operands, all byte mutations rejected
+pass header-layout
+0x2315060 Archive receipt vector release 192 168 raw equal, 6 operands, all byte mutations rejected
+0x2312560 Archive system transaction vector release 94 79 raw equal, 4 operands, all byte mutations rejected
+Replay 953b4923803762e24b5c719277d062fe3981c789dacf4be4727eb77c15bee111  <work>/release-native/release/block-join
+Thu Dec 17 04:02:33 AM UTC 2026
+pass joins
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+pass task-ownership
+0x2a99020 Range poll vector release 206 182 raw equal, 6 operands, all byte mutations rejected
+0x2aa2690 Range worker result release 307 283 raw equal, 6 operands, all byte mutations rejected
+pass header-layout
+0x2315060 Archive receipt vector release 192 168 raw equal, 6 operands, all byte mutations rejected
+0x2312560 Archive system transaction vector release 94 79 raw equal, 4 operands, all byte mutations rejected
+exit 0
+
+isolated
+PASS fresh network namespace has loopback only and no IPv4 routes.
+release-native
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+reproof
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+
+checked-reproof-join
+PASS 11 caller guards and 276 changed table/string bytes rejected
+RE-009-node115-archive-joins retained bytes and compared fields verified across builds
+0x2a191e0 BlockReader point future 967 28 relocations, all positions challenged
+0x29e6c90 Drop point future 235 7 relocations, all positions challenged
+0x29e7380 Drop range future 235 7 relocations, all positions challenged
+0x29ec2f0 Drop point join future 95 2 relocations, all positions challenged
+0x29ec150 Drop range join future 95 2 relocations, all positions challenged
+0x29f5570 Drop archive reader 50 2 relocations, all positions challenged
+0x2a02770 Format blocking task diagnostic 58 3 relocations, all positions challenged
+0x2a02070 Wrap literal blocking task diagnostic 51 2 relocations, all positions challenged
+0x16940b0 BlockReaderError display recheck 297 16 relocations, all positions challenged
+0x2b3ddb0 unmatched 720 vs 747
+0x2e4b3d0 unmatched 339 vs 354
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+
+checked-reproof-task
+RE-009-node115-archive-task-ownership retained bytes and compared fields verified across builds
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Two task tables, 20 field controls and two linked result copies verified
+0x2ac5080 BlockReader release from spawn 50 42 raw equal, 2 operands, all byte mutations rejected
+0x2ab7290 Point task cell release 209 171 raw equal, 10 operands, all byte mutations rejected
+0x2ab6390 Range task cell release 266 220 raw equal, 12 operands, all byte mutations rejected
+0x2b16880 Range task take output 226 190 raw equal, 9 operands, all byte mutations rejected
+0x2ab3c40 Point task stage release 236 212 raw equal, 6 operands, all byte mutations rejected
+0x2ab3bf0 Range task core stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2ab3a40 Range task stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2a99020 Range poll vector release 206 182 raw equal, 6 operands, all byte mutations rejected
+0x2aa2690 Range worker result release 307 283 raw equal, 6 operands, all byte mutations rejected
+
+checked-reproof-layout
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 467 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 257 394 None
+0x2698000 typed scan 1405 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+admission retained bytes and compared fields verified across builds
+RE-009-node115-archive-header-layout retained bytes and compared fields verified across builds
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+9 constructor stores, 8 release operands, 23 field changes, 22 mutation controls
+0x2315060 Archive receipt vector release 192 168 raw equal, 6 operands, all byte mutations rejected
+0x2312560 Archive system transaction vector release 94 79 raw equal, 4 operands, all byte mutations rejected
+
+replay-controls
+rejected RE-009-node115-archive-joins source_body_sha256
+rejected RE-009-node115-archive-joins target_body_sha256
+rejected RE-009-node115-archive-joins symbol
+rejected RE-009-node115-archive-joins role
+rejected RE-009-node115-archive-joins offset
+rejected RE-009-node115-archive-joins width
+rejected RE-009-node115-archive-joins start
+rejected RE-009-node115-archive-joins unmatched opcode 0
+rejected RE-009-node115-archive-joins unmatched length 0
+rejected RE-009-node115-archive-joins unmatched opcode 1
+rejected RE-009-node115-archive-joins unmatched length 1
+rejected RE-009-node115-archive-joins unmatched opcode 2
+rejected RE-009-node115-archive-joins unmatched length 2
+rejected RE-009-node115-archive-header-layout source_body_sha256
+rejected RE-009-node115-archive-header-layout target_body_sha256
+rejected RE-009-node115-archive-header-layout symbol
+rejected RE-009-node115-archive-header-layout role
+rejected RE-009-node115-archive-header-layout offset
+rejected RE-009-node115-archive-header-layout width
+rejected RE-009-node115-archive-header-layout start
+rejected RE-009-node115-archive-task-ownership source_body_sha256
+rejected RE-009-node115-archive-task-ownership target_body_sha256
+rejected RE-009-node115-archive-task-ownership symbol
+rejected RE-009-node115-archive-task-ownership role
+rejected RE-009-node115-archive-task-ownership offset
+rejected RE-009-node115-archive-task-ownership width
+rejected RE-009-node115-archive-task-ownership start
+rejected RE-009-node115-archive-task-ownership unmatched opcode 0
+rejected RE-009-node115-archive-task-ownership unmatched length 0
+rejected RE-009-node115-archive-task-ownership unmatched opcode 1
+rejected RE-009-node115-archive-task-ownership unmatched length 1
+rejected admission source_body_sha256
+rejected admission target_body_sha256
+rejected admission symbol
+rejected admission role
+rejected admission offset
+rejected admission width
+rejected admission start
+PASS 42 replay corruption controls

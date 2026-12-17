@@ -1,0 +1,201 @@
+RE-008 node #115 consensus integration
+Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 6db0590d1e0349cead3be882449011d09258651d
+PR #11149 aa3f809232a9bc21b84802f8733004e7b913e34c
+Consensus sources and tests from 224d1a3020521d27d75dfd5ea79575ed3e97e55c
+MIT, Shaw Walters. No captured code executed. No chain or public network.
+Offline Rust 1.95.0 and Cargo 1.95.0. Python 3.12.3, Capstone 5.0.7.
+New source results on the integrated tree follow. The original validation.txt
+records the earlier, smaller checkouts. Build warnings include unexpected
+cfg(secp256k1_fuzz) in the unchanged vendored dependencies.
+
+Darwin arm64 Rust 1.95.0 and Cargo 1.95.0, baseline 67 and integrated 81.
+cargo test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+cargo test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml
+Both integrated runs passed all 81 tests. The baseline ran in debug only.
+cargo test --offline --locked --lib --manifest-path src/node115-time-producer/Cargo.toml
+All four passed, including 1025 frozen classifier vectors.
+
+Linux x86-64, results selected from Cargo test output, 81 per profile.
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+artifacts/node/115/hl-node: OK
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+     Running tests/certificate_decode.rs (work/target/debug/deps/certificate_decode-2726a4067aed7284)
+test malformed_limbs_preserve_marker_specific_state ... ok
+test optional_certificate_consumes_exactly_one_discriminant ... ok
+test storage_and_last_row_depend_on_distinct_voters ... ok
+test huge_counts_and_overflow_do_not_consume_a_row ... ok
+test nested_certificate_keeps_a_suffix_and_round_trips_through_the_block_writer ... ok
+test vector_precharge_and_partial_row_refunds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/heartbeat_rows.rs (work/target/debug/deps/heartbeat_rows-a8f7e484203932ee)
+test invalid_denominator_fails_before_aggregation ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timeout_certificate.rs (work/target/debug/deps/timeout_certificate-8cad467ca464fe1f)
+test invalid_round_and_huge_counts_leave_error_state ... ok
+test composite_parent_preserves_following_qc_and_wide_fields ... ok
+test transient_row_charge_and_short_input ... ok
+test retains_last_complete_vote_across_sort_and_storage_thresholds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test proposal_order_uses_unsigned_ties_and_preserves_equal_keys ... ok
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml
+     Running tests/certificate_decode.rs (work/target/release/deps/certificate_decode-0112e4fcc9672c99)
+test huge_counts_and_overflow_do_not_consume_a_row ... ok
+test malformed_limbs_preserve_marker_specific_state ... ok
+test nested_certificate_keeps_a_suffix_and_round_trips_through_the_block_writer ... ok
+test optional_certificate_consumes_exactly_one_discriminant ... ok
+test storage_and_last_row_depend_on_distinct_voters ... ok
+test vector_precharge_and_partial_row_refunds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/heartbeat_rows.rs (work/target/release/deps/heartbeat_rows-ee49f95eda0a28a4)
+test invalid_denominator_fails_before_aggregation ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timeout_certificate.rs (work/target/release/deps/timeout_certificate-c84142beb80eee9f)
+test composite_parent_preserves_following_qc_and_wide_fields ... ok
+test invalid_round_and_huge_counts_leave_error_state ... ok
+test transient_row_charge_and_short_input ... ok
+test retains_last_complete_vote_across_sort_and_storage_thresholds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test proposal_order_uses_unsigned_ties_and_preserves_equal_keys ... ok
+cargo +1.95.0 test --offline --locked --lib --manifest-path src/node115-time-producer/Cargo.toml
+test heartbeat::tests::denominator_and_sanitize_boundaries ... ok
+test heartbeat::tests::threshold_configuration_and_age_order ... ok
+test heartbeat::tests::missing_ignores_invalid_denominator_and_age ... ok
+test heartbeat::tests::frozen_heartbeat_vectors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Linux certificate replays, selected output with unequal comparisons retained.
+python3 -B research/work-items/RE-008-node115-consensus-qc-reader/replay_qc.py
+exit 0
+test discriminants_and_short_payloads ... ok
+test every_limit_and_truncation ... ok
+test normalization_and_overflow ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json b0a851db92b8c5f39660d3f4275bfec3bdae86553f75f3e9e988973e54f586b2
+75 instructions across 7 FDEs
+QC comparison, excluded from registry {'bytes': 494, 'raw_equal_bytes': 433, 'relocation_bytes': 28, 'non_relocation_bytes': 466, 'equal_non_relocation_bytes': 433, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [13, 29, 30, 31, 32, 60, 61, 62, 63, 91, 92, 93, 94, 122, 123, 124, 125, 153, 154, 155, 156, 175, 185, 186, 187, 188, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 376, 377, 378, 379, 393, 403, 413, 418, 433, 438, 484], 'non_relocation_difference_offsets': [13, 175, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 393, 403, 413, 418, 433, 438, 484]}
+python3 -B research/work-items/RE-008-node115-consensus-timeout-reader/replay_timeout.py
+exit 0
+test marked_integers_and_overflows ... ok
+test prefixes_and_limits ... ok
+test short_long_and_repeated_keys ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+0x5968f10 qc7timeout source 576 target 886 excluded
+0x58258f0 qc12timed_vector source 747 target 693 excluded
+0x5820c70 qc9timed_row source 419 target 469 excluded
+0x542c290 qc11timed_value source 462 target 617 excluded
+0x4dbf950 qc9from_rows source 5771 target 289 excluded
+Six helper slot and one Location pointer mutations rejected
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json 80fb658cdb1ac7ca2d19b2f09b3c61ee9346d99bd6ea91d4acf4b33d6d3d4983
+
+Original heartbeat replay on main, before reconciliation
+TypeError in load_registry at ref["path"] for a null relocations field.
+After the linked-byte checks, comparing records.json as bytes raised
+ValueError for records.json. The five Rust symbol pairs had changed suffixes.
+
+Corrected replay and unchanged negative layout probe on Linux x86-64
+python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/replay_heartbeat.py
+exit 0
+test invalid_denominator_fails_before_aggregation ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Archived records.json 8ddbc99677519b69e893d13c03ebefb8b801dadf46630cadc9b2692f65dc51bc
+Rebuilt records.json 9b3522a416da4d9afc7c435ac4a1c6cbdff3bc62a025d836782800a4ce357f0a
+bodies.bin 8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+63 instructions in 11 FDEs
+PASS 5 production callers, 357/357 raw bytes at 0x5b2cf00, no masks, 4 mutation controls
+python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/probe.py
+exit 0
+Unequal sort 373/374 and tree 390/391, dedup raw match be2d93c3951d296129dbeb05962654ae74e0da8a257cb5c1214845937d5d7a27
+
+Rebuilt symbols from this Linux comparison. All offsets, types and
+addends agree with the archived sites. No instruction bytes are masked.
+"_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h49ec919026c14725E": {
+"caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h80c13e08b522626dE",
+"_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h5781c2bc6cf09d1bE": {
+"caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h9fe95bf990c28a1aE",
+"_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h58e2213d8053094fE": {
+"caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h1475deb048b28c3cE",
+"_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h6f8481e8145f579aE": {
+"caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17hea3b56d24858817eE",
+"_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h921507f4f5fca5daE": {
+"caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h676c8cc3481bb39eE",
+
+Corruption controls on copies of the decoded results, from the root.
+x=research/work-items/RE-008-node115-consensus-heartbeat-rows
+python3 -B - "$x" <<'PY'
+from pathlib import Path
+import sys, json
+sys.path.insert(0,sys.argv[1])
+from replay_heartbeat import *
+p=HERE/"records.json"
+base=call_shape(p.read_bytes())
+def alter(field):
+    doc=json.loads(p.read_bytes())
+    record=doc["records"][0]
+    edges=record["local_calls"]
+    key=next(iter(edges))
+    edge=edges[key]
+    if field=="caller": edge["caller"]=edge["caller"].replace("query_","other_")
+    elif field=="callee": edges[key.replace("dedup","Dedup")]=edges.pop(key)
+    elif field=="reused": edge["caller"]=list(edges.values())[1]["caller"]
+    elif field=="missing": edges.pop(key)
+    elif field=="instruction": doc["chain"][0]["instructions"][0][1]="00"
+    elif field=="mask": record["relocations"].append({"offset":0,"width":1})
+    elif field=="unexpected": edge["other"]=1
+    else: edge[field]^=1
+    return json.dumps(doc).encode()
+for field in ("caller","callee","reused","missing","instruction","mask","unexpected","offset","type","addend"):
+    try:
+        check(call_shape(alter(field))==base,"changed data")
+    except ValueError:
+        print("Rejected",field)
+    else:
+        raise SystemExit('bad mutation '+field)
+PY
+Rejected caller
+Rejected callee
+Rejected reused
+Rejected missing
+Rejected instruction
+Rejected mask
+Rejected unexpected
+Rejected offset
+Rejected type
+Rejected addend
+x=research/work-items/RE-008-node115-consensus-heartbeat-rows
+python3 -B - "$x" <<'PY'
+import sys
+from types import SimpleNamespace
+sys.path.insert(0,sys.argv[1])
+from replay_heartbeat import Target, registered_helpers, ITER, INSERT, DRIFT, LONG
+target=Target()
+for bad in (ITER,INSERT,DRIFT,LONG):
+    def body(va):
+        b=target.body(va)
+        return bytes([b[0]^1])+b[1:] if va==bad else b
+    try:
+        registered_helpers(SimpleNamespace(ends=target.ends, body=body))
+    except ValueError as e:
+        if e.args!=(("linked helper",hex(bad)),): raise
+        print("Rejected changed linked helper",hex(bad))
+    else: raise ValueError('accepted mutation')
+PY
+Rejected changed linked helper 0x5138730
+Rejected changed linked helper 0x53eb8e0
+Rejected changed linked helper 0x4f3ca90
+Rejected changed linked helper 0x4f4b0f0

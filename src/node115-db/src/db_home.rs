@@ -22,6 +22,7 @@ pub use node115_replica_end_height::{
 pub use node115_restore_copy::prepare_first_copy;
 
 mod checkpoint;
+mod exact;
 pub use checkpoint::CheckpointHome;
 
 mod maintenance;
@@ -30,6 +31,9 @@ pub use retention::checkpoint_removal_paths;
 
 mod restore;
 pub use restore::{COPY_HEIGHT_FILE, RestoreWrites};
+
+pub mod publish;
+pub use publish::Staging;
 
 /// Subdirectory name checked at `0x4469a72` (`rodata 0x459a58`) and `node115-restore-copy`.
 pub const EVM_STATE_SUBDIR: &str = "EvmState";
@@ -155,7 +159,11 @@ impl DbHome {
     }
 
     pub fn find_checkpoint_at(&self, height: u64) -> Option<CheckpointCandidate> {
-        find_checkpoint(&self.checkpoint_subdir(), height)
+        exact::select(
+            || node115_checkpoint_discovery::scan_message(&self.checkpoint_subdir()),
+            height,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     pub fn prepare_evm_restore_command(

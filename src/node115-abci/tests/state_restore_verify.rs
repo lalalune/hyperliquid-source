@@ -836,3 +836,328 @@ fn checkpoint_snapshot_dispatch_and_failure_boundaries() {
         );
     }
 }
+
+#[test]
+fn checkpoint_prefix_preserves_backing_and_routes_read_failures() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, left, expected) in [
+        (&[0xde, 0x12, 0x34, 42][..], 1, Ok(Map(0x1234))),
+        (&[0x91, 42], 1, Ok(Array(1))),
+        (&[0xc7], 1, Ok(Deferred)),
+        (&[0xc1, 42], 1, Err(DecoderError::Rmp([0xc102, 0, 0, 0]))),
+        (&[], 0, Err(DecoderError::Rmp([0, 0x64622f0, 0, 0]))),
+        (&[0xdd, 1, 2, 3], 0, Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]))),
+    ] {
+        CheckpointFormat::Rmp.decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(input.read_prefix(), expected);
+            let DecoderInput::Rmp { span_00, span_10, .. } = input else { unreachable!() };
+            assert_eq!(span_00, bytes);
+            assert_eq!(span_10, &bytes[bytes.len() - left..]);
+            Ok(())
+        }).unwrap();
+    }
+}
+
+#[test]
+fn checkpoint_body_shortage_keeps_bytes_and_uses_inline_error() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, expected, left) in [
+        (&[0xc4, 2, 0xff, 0, 42][..], Ok(Binary(&[0xff, 0])), 1),
+        (&[0xa1, 0xff, 42], Ok(Str(&[0xff])), 1),
+        (&[0xda, 1], Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])), 0),
+        (
+            &[0xda, 0, 2, 1],
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            1,
+        ),
+    ] {
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+                let result = input.read_prefix();
+                assert_eq!(result, expected);
+                if let (Err(error), 1) = (result, left) {
+                    assert_eq!(
+                        error.checkpoint_detail(|_| unreachable!()).as_deref(),
+                        Some("IO error while reading data: unexpected end of file")
+                    );
+                }
+                let DecoderInput::Rmp { span_10, .. } = input else {
+                    unreachable!()
+                };
+                assert_eq!(span_10, &bytes[bytes.len() - left..]);
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn scalar_reads_keep_visitor_width_and_drain_short_fields() {
+    use node115_abci::state::restore::{CheckpointPrefix::Scalar, CheckpointScalar::*};
+    let bytes = vec![
+        0xc0, 0xc3, 127, 0xe0, 0xd1, 0x80, 0, 0xca, 0xff, 0xc0, 0, 1, 0xcf, 1, 2,
+    ];
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+            for value in [
+                Null, Bool(true), U8(127), I8(-32), I16(i16::MIN), F32Bits(0xffc00001),
+            ] {
+                assert_eq!(input.read_prefix(), Ok(Scalar(value)));
+            }
+            for stage in [1, 0] {
+                assert_eq!(
+                    input.read_prefix(),
+                    Err(DecoderError::Rmp([stage, 0x64622f0, 0, 0]))
+                );
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn state_string_rejection_owns_only_valid_text_diagnostics() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    let mut stored = String::new();
+    let error = Str(b"x\"\n").string_rejection(|s| {
+        stored = s;
+        42
+    }).unwrap();
+    assert_eq!(stored, r#"invalid type: string "x\"\n", expected struct AbciStateDe"#);
+    assert_eq!(
+        error,
+        DecoderError::Rmp([6, stored.capacity() as u64, 42, stored.len() as u64])
+    );
+    assert_eq!(Binary(b"x").string_rejection(|_| panic!()), None);
+    for (bytes, reason, detail) in [
+        (&b"x\xf0\x90"[..], 0, "incomplete utf-8 byte sequence from index 1"),
+        (&b"x\xf0\x90\x80!"[..], 769, "invalid utf-8 sequence of 3 bytes from index 1"),
+    ] {
+        let error = Str(bytes).string_rejection(|_| panic!()).unwrap();
+        assert_eq!(error, DecoderError::Rmp([7, 1, reason, 0]));
+        assert_eq!(
+            error.checkpoint_detail(|_| panic!()),
+            Some(format!("string found to be invalid utf8: {detail}"))
+        );
+    }
+}
+
+#[test]
+fn binary_checkpoint_rejects_at_first_field_or_missing_element() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    for (body, expected) in [
+        (&[][..], "invalid length 0, expected struct AbciStateDe with 1 element"),
+        (&[255, 0x80], "invalid type: integer `255`, expected struct Exchange"),
+    ] {
+        let mut text = String::new();
+        let error = Binary(body).binary_rejection(|s| {
+            text = s;
+            17
+        });
+        assert_eq!(text, expected);
+        assert_eq!(
+            error,
+            Some(DecoderError::Rmp([6, text.capacity() as u64, 17, text.len() as u64]))
+        );
+    }
+    assert_eq!(Str(b"").binary_rejection(|_| panic!()), None);
+}
+
+#[test]
+fn root_depth_precedes_empty_container_errors() {
+    for (marker, expected) in [
+        (0x80, "missing field `exchange`"),
+        (0x90, "invalid length 0, expected struct AbciStateDe with 1 element"),
+    ] {
+        for depth in [1, 2, 32] {
+            let bytes = [marker, 0xc0];
+            let mut input = DecoderInput::Rmp {
+                span_00: &bytes,
+                span_10: &bytes,
+                byte_20: 1,
+                word_22: depth,
+                byte_24: 0,
+                argument: 0,
+            };
+            let error = input.read_root_prefix(|text| {
+                assert_ne!(depth, 1);
+                assert_eq!(text, expected);
+                42
+            }).unwrap_err();
+            if depth == 1 {
+                assert_eq!(error, DecoderError::Rmp([8, 0, 0, 0]));
+            } else {
+                assert!(matches!(error, DecoderError::Rmp([6, _, 42, _])));
+            }
+            let DecoderInput::Rmp { span_10, word_22, .. } = input else { unreachable!() };
+            assert_eq!(span_10, &[0xc0]);
+            assert_eq!(word_22, depth - 1);
+        }
+    }
+}
+
+#[test]
+fn root_keys_preserve_the_value_and_defer_container_keys() {
+    use node115_abci::state::restore::{CheckpointPrefix, RootKey};
+    let bytes = b"\x83\xa8exchang\xff\x00\xc4\x08exchange\x01\x80\x03";
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(
+                input.read_root_prefix(|_| panic!()),
+                Ok(CheckpointPrefix::Map(3))
+            );
+            assert_eq!(input.read_root_key(), Ok(RootKey::Unknown));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Exchange));
+            input.read_prefix().unwrap();
+            assert_eq!(input.read_root_key(), Ok(RootKey::Deferred));
+            assert!(matches!(
+                input,
+                DecoderInput::Rmp {
+                    span_10: [0x80, 3],
+                    word_22: 31,
+                    ..
+                }
+            ));
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
+    use node115_abci::state::restore::RootDispatch::*;
+    for (bytes, expected, tail) in [
+        (
+            &b"\x83\xa1x\xa1\xff\xa8exchange\x90"[..],
+            Ok(MapExchange { remaining: 1 }),
+            &[0x90][..],
+        ),
+        (
+            b"\x81\xa1x\xcd\x01",
+            Err(DecoderError::Rmp([1, 0x63f8470, 0, 0])),
+            &[],
+        ),
+        (
+            b"\x81\xa1x\xda\x01",
+            Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])),
+            &[],
+        ),
+        (
+            b"\x82\xa1x\xc7\x00\xff\xa8exchange!",
+            Ok(MapExchange { remaining: 0 }),
+            b"!",
+        ),
+        (
+            b"\x81\xa1x\xd5\xff!",
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            b"!",
+        ),
+        (
+            b"\x82\xa1x\x92\x81\x90\x01\x80\xa8exchange!",
+            Ok(MapExchange { remaining: 0 }),
+            b"!",
+        ),
+        (b"\x81\xc0", Ok(DeferredKey { pairs: 1 }), &[0xc0]),
+        (b"\x81\xc1!", Err(DecoderError::Rmp([0xc102, 0, 0, 0])), b"!"),
+        (b"\x81\x00!", Ok(MapExchange { remaining: 0 }), b"!"),
+        (
+            b"\x83\x01\xc0\xcd\x00\x00!",
+            Ok(MapExchange { remaining: 1 }),
+            b"!",
+        ),
+        (
+            b"\x81\xcf\x01",
+            Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])),
+            &[],
+        ),
+    ] {
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+                assert_eq!(input.seek_exchange(|_| panic!()), expected);
+                let DecoderInput::Rmp {
+                    span_10, word_22, ..
+                } = input
+                else {
+                    unreachable!()
+                };
+                assert_eq!((span_10, word_22), (tail, 31));
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn ignored_child_failure_keeps_only_open_depth_charges() {
+    for (value, depth, error, tail) in [
+        (
+            &b"\x92\x90\x81\x01\xcd!"[..],
+            29,
+            [1, 0x63f8470, 0, 0],
+            &b""[..],
+        ),
+        (b"\x91\x81\xd5\xff!", 29, [1, 0x25_0000_0003, 0, 0], b"!"),
+        (b"\xdf\x80\x00\x00\x00", 30, [0, 0x64622f0, 0, 0], b""),
+    ] {
+        let bytes = [b"\x81\xa1x".as_slice(), value].concat();
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                assert_eq!(
+                    input.seek_exchange(|_| panic!()),
+                    Err(DecoderError::Rmp(error))
+                );
+                let DecoderInput::Rmp {
+                    span_10, word_22, ..
+                } = input
+                else {
+                    unreachable!()
+                };
+                assert_eq!((span_10, word_22), (tail, depth));
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn container_keys_fail_before_children_and_keep_the_depth_charge() {
+    for (key, kind) in [(&[0x81][..], "map"), (&[0xdc, 0, 1][..], "sequence")] {
+        for depth in [2, 3] {
+            let bytes = [&[0x82, 1, 0xc0][..], key, &[0xc1]].concat();
+            CheckpointFormat::Rmp
+                .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                    let DecoderInput::Rmp { word_22, .. } = &mut input else {
+                        unreachable!()
+                    };
+                    *word_22 = depth;
+                    let mut message = None;
+                    let error = input
+                        .seek_exchange(|text| {
+                            message = Some(text);
+                            41
+                        })
+                        .unwrap_err();
+                    if depth == 2 {
+                        assert_eq!(error, DecoderError::Rmp([8, 0, 0, 0]));
+                        assert!(message.is_none());
+                    } else {
+                        assert!(matches!(error, DecoderError::Rmp([6, _, 41, _])));
+                        assert_eq!(
+                            message.unwrap(),
+                            format!("invalid type: {kind}, expected field identifier")
+                        );
+                    }
+                    let DecoderInput::Rmp {
+                        span_10, word_22, ..
+                    } = input
+                    else {
+                        unreachable!()
+                    };
+                    assert_eq!((span_10, word_22), (&[0xc1][..], depth - 2));
+                    Ok(())
+                })
+                .unwrap();
+        }
+    }
+}

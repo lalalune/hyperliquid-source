@@ -1,0 +1,86 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "staking",
+  "dependency": "rust-core",
+  "label": "insert_tail with protected owner ranking",
+  "va": "0x4362d10",
+  "file_offset": "0x4361d10",
+  "size": 1427,
+  "target_body_sha256": "1ccbc72051ba99b4a8e2e98cffdc8a47a3278e914383439943f4f10dbff9184f",
+  "source": "src/node115-staking/src/snapshot/rank.rs",
+  "source_sha256": "329d0cc94eb600fb6b6ee83dfab28e76ef7896dc0763e61c72b38cad27899d7c",
+  "masks": [],
+  "builds": [
+    {
+      "lto": "off",
+      "section": ".text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E",
+      "offset": 0,
+      "object_offset": "0x810",
+      "size": 1297,
+      "sha256": "482d71b3a2cb2a8bca07a1b593cbb92fdf926fc777c983219864b767d9e4334d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch",
+      "relocations": [
+        "[.text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000049 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "000000000000023a R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "0000000000000335 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "0000000000000423 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "00000000000004db R_X86_64_GOTPCREL  memcmp-0x0000000000000004"
+      ],
+      "caller": [
+        "[.text._ZN4rank11rank_owners17hc667795303b865d6E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000052 R_X86_64_PLT32    .text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E-0x0000000000000004",
+        "000000000000006e R_X86_64_GOTPCREL  _ZN4core5slice4sort6stable14driftsort_main17h89551d919f193e4aE-0x0000000000000004"
+      ]
+    },
+    {
+      "lto": "thin",
+      "section": ".text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E",
+      "offset": 0,
+      "object_offset": "0x7f0",
+      "size": 1342,
+      "sha256": "27ad4c129fbcb54bf3578dfa56a69364973965e0a6972fb09156d8a4f1c39c6d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch",
+      "relocations": [
+        "[.text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000049 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "0000000000000225 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "000000000000027a R_X86_64_GOTPCREL  memcmp-0x0000000000000004"
+      ],
+      "caller": [
+        "[.text._ZN4rank11rank_owners17hc667795303b865d6E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000052 R_X86_64_PLT32    .text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E-0x0000000000000004",
+        "000000000000006e R_X86_64_GOTPCREL  _ZN4core5slice4sort6stable14driftsort_main17h89551d919f193e4aE-0x0000000000000004"
+      ]
+    },
+    {
+      "lto": "thin_repeat",
+      "section": ".text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E",
+      "offset": 0,
+      "object_offset": "0x7f0",
+      "size": 1342,
+      "sha256": "27ad4c129fbcb54bf3578dfa56a69364973965e0a6972fb09156d8a4f1c39c6d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch",
+      "relocations": [
+        "[.text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000049 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "0000000000000225 R_X86_64_GOTPCREL  memcmp-0x0000000000000004",
+        "000000000000027a R_X86_64_GOTPCREL  memcmp-0x0000000000000004"
+      ],
+      "caller": [
+        "[.text._ZN4rank11rank_owners17hc667795303b865d6E]:",
+        "OFFSET           TYPE              VALUE",
+        "0000000000000052 R_X86_64_PLT32    .text._ZN4core5slice4sort6shared9smallsort11insert_tail17h363f7a7efd3e9998E-0x0000000000000004",
+        "000000000000006e R_X86_64_GOTPCREL  _ZN4core5slice4sort6stable14driftsort_main17h89551d919f193e4aE-0x0000000000000004"
+      ]
+    }
+  ]
+}

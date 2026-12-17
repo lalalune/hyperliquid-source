@@ -262,3 +262,196 @@ fn direct_map_miss_does_not_need_memberships() {
     put(&mut image, 0xd10, 0);
     assert_eq!(native(&image, 0, 3111), None);
 }
+
+#[test]
+fn encoded_misses_precede_reverse_membership_and_price() {
+    let mut image = fixture();
+    image.resize(0xc30, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0x68, u64::MAX);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    for count in 0..=2 {
+        put(&mut image, 0xf8, count);
+        assert_eq!(native(&image, 100_000_041, 2056), invalid);
+        assert_eq!(run(&image, &[], 100_000_040), invalid);
+    }
+    assert_eq!(
+        native(&image, 100_000_041, 2055),
+        Some(ReadPrecompileOutput::OutOfGas)
+    );
+    assert_eq!(native(&image, 100_000_031, 3112), None);
+    put(&mut image, 0xf8, 1);
+    put(&mut image, 0xf0, 0);
+    assert_eq!(native(&image, 100_000_041, 3112), None);
+    put(&mut image, 0xf8, 0);
+    assert_eq!(native(&image, 100_000_041, 3112), invalid);
+}
+
+#[test]
+fn encoded_membership_checks_only_selected_count_before_reverse() {
+    let mut image = fixture();
+    image.resize(0xc30, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0x60, 0);
+    put(&mut image, 0x5b0, 0);
+    put(&mut image, 0x5b8, 1 << 32 | 1);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(native(&image, 100_000_030, 2056), invalid);
+    assert_eq!(native(&image, 100_000_031, 2056), None);
+    put(&mut image, 0xab8, 3);
+    assert_eq!(native(&image, 100_000_030, 2056), None);
+    put(&mut image, 0xab8, 1);
+    put(&mut image, 0x30, BASE + 0xc30 - 0x158 - 0x68);
+    // The selected count ends exactly at the image boundary.
+    assert_eq!(native(&image, 100_000_030, 2056), invalid);
+    assert_eq!(run(&image[..0xc2f], &[], 100_000_030), None);
+    put(&mut image, 0xc28, 1);
+    assert_eq!(native(&image, 100_000_030, 2056), None);
+}
+
+#[test]
+fn stored_identity_precedes_unrelated_memberships_and_books() {
+    let mut image = fixture();
+    put(&mut image, 0x460, 1); // missing payload for unused token zero
+    put(&mut image, 0x300, 2);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    put(&mut image, 0x880, 2); // resolved spot is out of bounds
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x880, 0);
+    put(&mut image, 0x300, 1);
+    put(&mut image, 0x68, 1);
+    put(&mut image, 0x60, BASE + 0xbf0);
+    put(&mut image, 0xbf8, 2); // missing reverse value on a key miss
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    put(&mut image, 0xbf8, 1);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+}
+
+#[test]
+fn encoded_tree_hit_requires_identity_but_only_local_book() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let mut image = context_image(&books);
+    put(&mut image, 0x210, BASE + 0x2200);
+    put(&mut image, 0x2208, 1);
+    image[0x2262] = 1;
+    put(&mut image, 0x708, 0); // unavailable token two membership
+    put(&mut image, 0xd10, 1);
+    let expected = run(&image, &books[..1], 0);
+    assert!(matches!(expected, Some(ReadPrecompileOutput::Ok { .. })));
+    assert_eq!(native(&image, 100_000_030, 3112), expected);
+    put(&mut image, 0x910, 4);
+    assert_eq!(
+        native(&image, 100_000_030, 3112),
+        Some(ReadPrecompileOutput::Error("Invalid spot".into()))
+    );
+}
+
+#[test]
+fn paired_price_needs_only_selected_rows_and_complement_inputs() {
+    let books = [
+        SpotBook {
+            first_levels: [-10, 90],
+            last_price: 50,
+        },
+        SpotBook {
+            first_levels: [-99_999_970, 99_999_980],
+            last_price: 99_999_975,
+        },
+    ];
+    let mut image = context_image(&books);
+    let expected = native(&image, 0, 3112);
+    assert!(matches!(&expected, Some(ReadPrecompileOutput::Ok { bytes, .. }) if bytes[31] == 27));
+    put(&mut image, 0x460, 1);
+    for id in [0, 100_000_030] {
+        assert_eq!(native(&image, id, 3112), expected);
+        assert_eq!(run(&image, &books, id), expected);
+        assert_eq!(run(&image, &books[..1], id), None);
+        let mut incomplete = image.clone();
+        put(&mut incomplete, 0x708, 0);
+        assert_eq!(native(&incomplete, id, 3112), None);
+        put(&mut incomplete, 0x710, 2);
+        assert!(matches!(native(&incomplete, id, 3112),
+            Some(ReadPrecompileOutput::Ok { bytes, .. }) if bytes[31] == 50));
+        // Complement conversion reads the second spot's token.
+        put(&mut incomplete, 0x710, 1);
+        put(&mut incomplete, 0x708, BASE + 0x888);
+        put(&mut incomplete, 0x18, BASE + 0x23e0);
+        put(&mut incomplete, 0x23e0, 1);
+        assert_eq!(native(&incomplete, id, 3112), None);
+    }
+    put(&mut image, 0x5b8, 0);
+    put(&mut image, 0x708, 0);
+    // Both members are visited before the first status is tested.
+    assert_eq!(native(&image, 0, 3112), None);
+}
+
+#[test]
+fn pricing_accepts_partial_arrays_at_the_capture_boundary() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let original = context_image(&books);
+    let expected = native(&original, 100_000_030, 3112);
+    assert!(matches!(expected, Some(ReadPrecompileOutput::Ok { .. })));
+    // Relocate one array at a time. Only through the final selected
+    // qword is captured, but the native array has many more entries.
+    for (header, start, stop) in [(0x18, 0x300, 0x328), (0x30, 0x400, 0x718)] {
+        let mut image = original.clone();
+        put(&mut image, header, BASE + original.len() as u64);
+        put(&mut image, header + 8, 4096);
+        image.extend_from_slice(&original[start..stop]);
+        for id in [0, 100_000_030] {
+            assert_eq!(native(&image, id, 3112), expected);
+            assert_eq!(native(&image[..image.len() - 1], id, 3112), None);
+        }
+    }
+}
+
+#[test]
+fn reverse_probe_checks_candidates_before_empty_and_stops_on_corruption() {
+    let mut image = fixture();
+    put(&mut image, 0x70, BASE + 0x2c0);
+    put(&mut image, 0x78, 15);
+    // Zero seeds, token one hashes to bucket nine with tag 15.
+    image[0x2c0..0x2e0].fill(255);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    image[0x2d2] = 15; // wrapped lane for bucket two
+    put(&mut image, 0x2a8, 2);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x2a8, 1); // same tag, wrong token
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    image[0x2c0..0x2e0].fill(128); // no empty and no matches
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x78, 14);
+    image[0x2c0..0x2e0].fill(255);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+}
+
+#[test]
+fn encoded_identity_probes_the_stored_pair_separately() {
+    let mut image = fixture();
+    put(&mut image, 0x100, BASE + 0x2c0);
+    put(&mut image, 0x108, 15);
+    image[0x2c0..0x2e0].fill(255);
+    // Zero seeds. Pair three is in bucket ten, dense slot one.
+    image[0x2ca] = 126;
+    image[0x2da] = 126;
+    put(&mut image, 0x268, 1);
+    put(&mut image, 0x910, 9);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    // Pair nine starts at bucket zero. A corrupt candidate encountered
+    // on the second lookup is distinct from a readable identity mismatch.
+    image[0x2c0] = 90;
+    image[0x2d0] = 90;
+    put(&mut image, 0x2b8, 2);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x2b8, 0);
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+}

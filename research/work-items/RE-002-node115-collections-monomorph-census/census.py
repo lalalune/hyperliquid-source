@@ -232,6 +232,12 @@ def raw_length_mismatch(packet, row, owner):
             and hashlib.sha256(source).hexdigest() == row.get('source_sha256'))
 
 
+def repeats_btree_drop(owner, row):
+    # RE-006 records the ELF digest, not the digest of its unlinked compiler section.
+    return (owner is not None and row.get('size') == owner['end'] - owner['start'] == 139
+            and row.get('sha256') == owner['target_body_sha256'] == owner['source']['body_sha256'])
+
+
 def load_occupied_intervals():
     intervals = []
     owned = {}
@@ -263,6 +269,8 @@ def load_occupied_intervals():
         if not rows:
             continue
         same_target = isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
+        mutation = (same_target and p == wi_root / 'RE-006-node115-btree-mutation-byte-matches/records.json'
+                    and sha(p.read_bytes()) == '406f1c0858507f544ebf8b6bdf1f3506a2d8bb4d983f31b953fa5caadc75ef3f')
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -279,6 +287,8 @@ def load_occupied_intervals():
                 if (p, w.get('id'), s, e, digest) in placements:
                     continue
                 owner = owned.get((s, e))
+                if mutation and repeats_btree_drop(owner, w):
+                    continue
                 if ((same_target and repeats_owned_comparison(w, owner))
                         or raw_length_mismatch(d, w, owner)):
                     continue

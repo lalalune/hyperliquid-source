@@ -43,6 +43,7 @@ class TestAuditI8595ComponentGatesScorecard115(unittest.TestCase):
         live = audit.build_scorecard(REPO_ROOT)
         audit.assert_scorecard_invariants(committed)
         audit.assert_scorecard_invariants(live)
+        audit.assert_no_lock_regression(live, committed)
         self.assertGreaterEqual(
             live['component_gates']['passed_gates'],
             committed['component_gates']['passed_gates'],
@@ -55,7 +56,7 @@ class TestAuditI8595ComponentGatesScorecard115(unittest.TestCase):
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_scorecard(REPO_ROOT)
         controls = audit.run_negative_controls(live)
-        self.assertEqual(len(controls), 6)
+        self.assertEqual(len(controls), 7)
 
 
 if __name__ == '__main__':

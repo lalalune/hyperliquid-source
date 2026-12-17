@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rejected 1 clipped false
+rejected 4 clipped false
+rejected 5 clipped false
+rejected 8 clipped false
+rejected 9 clipped false
+rejected 16 clipped false
+rejected 17 clipped false
+rejected 33 clipped false
+rejected 65 clipped false
+rejected 129 clipped true
+mixed 129 1 1, miss 128
+rejected 1 clipped false
+rejected 4 clipped false
+rejected 5 clipped false
+rejected 8 clipped false
+rejected 9 clipped false
+rejected 16 clipped false
+rejected 17 clipped false
+rejected 33 clipped false
+rejected 65 clipped false
+rejected 129 clipped true
+mixed 129 1 1, miss 128
+8574862c0b58b67d7a34b0eb3837e6b3620e04b065c620b50e79ebf094e06a9b  src/node115-checkpoint-discovery/src/lib.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+.text._ZN4main5probe9discovery12scan_message17h2b50057bd7833c45E 531 0x44694bd 488d05cc5593ff 0x3d9ea90
+0x64821a0 0000000000000000080000000000000008000000000000000000000000000000 0x44dbc00
+0x3d9ea90 205 {'bytes': 205, 'raw_equal_bytes': 190, 'relocation_bytes': 16, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 41, 42, 84, 85, 86, 87, 99, 100, 101, 102, 175, 176, 177, 178], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+0x44dbc00 20 {'bytes': 20, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 16, 'equal_non_relocation_bytes': 16, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 19], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+.text._ZN4main5probe9discovery12scan_message17h2b50057bd7833c45E 559 0x44694ce 488d05eb5493ff 0x3d9e9c0
+0x6482240 0000000000000000080000000000000008000000000000000000000000000000 0x44dbb60
+0x3d9e9c0 205 {'bytes': 205, 'raw_equal_bytes': 190, 'relocation_bytes': 16, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 41, 42, 79, 80, 81, 82, 94, 95, 96, 97, 175, 176, 177, 178], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+0x44dbb60 23 {'bytes': 23, 'raw_equal_bytes': 20, 'relocation_bytes': 4, 'non_relocation_bytes': 19, 'equal_non_relocation_bytes': 19, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [19, 20, 22], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+.text._ZN4main5probe9discovery12scan_message17h2b50057bd7833c45E 531 0x44694bd 488d05cc5593ff 0x3d9ea90
+0x64821a0 0000000000000000080000000000000008000000000000000000000000000000 0x44dbc00
+0x3d9ea90 205 {'bytes': 205, 'raw_equal_bytes': 190, 'relocation_bytes': 16, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 41, 42, 84, 85, 86, 87, 99, 100, 101, 102, 175, 176, 177, 178], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+0x44dbc00 20 {'bytes': 20, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 16, 'equal_non_relocation_bytes': 16, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 19], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+.text._ZN4main5probe9discovery12scan_message17h2b50057bd7833c45E 559 0x44694ce 488d05eb5493ff 0x3d9e9c0
+0x6482240 0000000000000000080000000000000008000000000000000000000000000000 0x44dbb60
+0x3d9e9c0 205 {'bytes': 205, 'raw_equal_bytes': 190, 'relocation_bytes': 16, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 41, 42, 79, 80, 81, 82, 94, 95, 96, 97, 175, 176, 177, 178], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation
+0x44dbb60 23 {'bytes': 23, 'raw_equal_bytes': 20, 'relocation_bytes': 4, 'non_relocation_bytes': 19, 'equal_non_relocation_bytes': 19, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [19, 20, 22], 'non_relocation_difference_offsets': []} rejected byte mutations and truncation

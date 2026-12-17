@@ -1,0 +1,10 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+error[E0599]: no method named `apply_selected` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+  --> tests/batch.rs:73:23
+   |
+73 |                 state.apply_selected(&mut history, 5, now, rows.iter().map(|r| r.height)),
+   |                       ^^^^^^^^^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingProducer`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-digest-vote-admission` (test "batch") due to 1 previous error

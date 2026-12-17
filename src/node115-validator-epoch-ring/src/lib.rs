@@ -5,6 +5,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod membership;
+pub use membership::Admission;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Search {
     Found { logical_index: usize },

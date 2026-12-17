@@ -1,0 +1,142 @@
+RE-001 #3906 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+src/node115-base/src/time.rs 50951d7c8648c0531e9be550810218bd2382579ebefa0feefed82ff0a40f992c
+src/node115-base/Cargo.lock e8de0745a464a95217321db90a09d904926a53298b534c263b9fce46782c0c7b
+src/node115-base/vendor/chrono-0.4.38/src/offset/utc.rs 4b5449427cebf609cb5bbcc07ae70faeb3eab4f742d5a6a521e9118227d6eb2d
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [23] .data.rel.ro      PROGBITS        00000000063f3c20 63f1c20 0eb628 00  WA  0   0 32
+0000000006405558  0000000000000008 R_X86_64_RELATIVE                         1629420
+0000000006407910  0000000000000008 R_X86_64_RELATIVE                         1686bd0
+0000000006407918  0000000000000008 R_X86_64_RELATIVE                         1686b70
+0000000006407920  0000000000000008 R_X86_64_RELATIVE                         168aa10
+00000000064e1598  0000000000000008 R_X86_64_RELATIVE                         16892a0
+00017fe4 0000000000000040 00017fe8 FDE cie=00000000 pc=0000000001629420..0000000001629545
+00018080 0000000000000038 00018084 FDE cie=00000000 pc=0000000001629690..0000000001629795
+00018114 0000000000000010 00018118 FDE cie=00000000 pc=0000000001629a20..0000000001629a29
+0001ccfc 000000000000001c 0001cd00 FDE cie=00000000 pc=00000000016892a0..0000000001689364
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ 1629765:	48 8d 3d 8f 2e e4 fe 	lea    rdi,[rip+0xfffffffffee42e8f]        # 46c5fb
+ 162976c:	48 8d 0d cd bd dd 04 	lea    rcx,[rip+0x4ddbdcd]        # 6405540
+ 1629773:	4c 8d 05 e6 bd dd 04 	lea    r8,[rip+0x4ddbde6]        # 6405560
+ 162977a:	48 89 e2             	mov    rdx,rsp
+ 162977d:	be 1d 00 00 00       	mov    esi,0x1d
+ 1629782:	ff 15 18 5f eb 04    	call   QWORD PTR [rip+0x4eb5f18]        # 64df6a0
+ 1629420:	41 57                	push   r15
+ 1629422:	41 56                	push   r14
+ 1629424:	41 55                	push   r13
+ 1629426:	41 54                	push   r12
+ 1629428:	53                   	push   rbx
+ 1629429:	48 83 ec 40          	sub    rsp,0x40
+ 162942d:	49 89 f7             	mov    r15,rsi
+ 1629430:	48 89 7c 24 08       	mov    QWORD PTR [rsp+0x8],rdi
+ 1629435:	4c 8b 36             	mov    r14,QWORD PTR [rsi]
+ 1629438:	4c 8b 6e 08          	mov    r13,QWORD PTR [rsi+0x8]
+ 162943c:	4d 8b 65 18          	mov    r12,QWORD PTR [r13+0x18]
+ 1629440:	48 8d 35 a2 31 e4 fe 	lea    rsi,[rip+0xfffffffffee431a2]        # 46c5e9
+ 1629447:	ba 0f 00 00 00       	mov    edx,0xf
+ 162944c:	4c 89 f7             	mov    rdi,r14
+ 162944f:	41 ff d4             	call   r12
+ 1629452:	b3 01                	mov    bl,0x1
+ 1629454:	84 c0                	test   al,al
+ 1629456:	74 10                	je     1629468
+ 1629458:	89 d8                	mov    eax,ebx
+ 162945a:	48 83 c4 40          	add    rsp,0x40
+ 162945e:	5b                   	pop    rbx
+ 162945f:	41 5c                	pop    r12
+ 1629461:	41 5d                	pop    r13
+ 1629463:	41 5e                	pop    r14
+ 1629465:	41 5f                	pop    r15
+ 1629467:	c3                   	ret
+ 1629468:	41 f6 47 12 80       	test   BYTE PTR [r15+0x12],0x80
+ 162946d:	75 37                	jne    16294a6
+ 162946f:	48 8d 35 4e 53 e4 fe 	lea    rsi,[rip+0xfffffffffee4534e]        # 46e7c4
+ 1629476:	ba 01 00 00 00       	mov    edx,0x1
+ 162947b:	4c 89 f7             	mov    rdi,r14
+ 162947e:	41 ff d4             	call   r12
+ 1629481:	84 c0                	test   al,al
+ 1629483:	75 d3                	jne    1629458
+ 1629485:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 162948a:	4c 89 fe             	mov    rsi,r15
+ 162948d:	e8 8e 05 00 00       	call   1629a20
+ 1629492:	84 c0                	test   al,al
+ 1629494:	75 c2                	jne    1629458
+ 1629496:	4d 8b 37             	mov    r14,QWORD PTR [r15]
+ 1629499:	49 8b 47 08          	mov    rax,QWORD PTR [r15+0x8]
+ 162949d:	4c 8b 60 18          	mov    r12,QWORD PTR [rax+0x18]
+ 16294a1:	e9 86 00 00 00       	jmp    162952c
+ 16294a6:	48 8d 35 18 53 e4 fe 	lea    rsi,[rip+0xfffffffffee45318]        # 46e7c5
+ 16294ad:	ba 02 00 00 00       	mov    edx,0x2
+ 16294b2:	4c 89 f7             	mov    rdi,r14
+ 16294b5:	41 ff d4             	call   r12
+ 16294b8:	84 c0                	test   al,al
+ 16294ba:	75 9c                	jne    1629458
+ 16294bc:	c6 44 24 07 01       	mov    BYTE PTR [rsp+0x7],0x1
+ 16294c1:	4c 89 74 24 28       	mov    QWORD PTR [rsp+0x28],r14
+ 16294c6:	4c 89 6c 24 30       	mov    QWORD PTR [rsp+0x30],r13
+ 16294cb:	48 8d 44 24 07       	lea    rax,[rsp+0x7]
+ 16294d0:	48 89 44 24 38       	mov    QWORD PTR [rsp+0x38],rax
+ 16294d5:	49 8b 47 10          	mov    rax,QWORD PTR [r15+0x10]
+ 16294d9:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 16294de:	48 8d 44 24 28       	lea    rax,[rsp+0x28]
+ 16294e3:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 16294e8:	48 8d 05 09 e4 dd 04 	lea    rax,[rip+0x4dde409]        # 64078f8
+ 16294ef:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 16294f4:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 16294f9:	48 8d 74 24 10       	lea    rsi,[rsp+0x10]
+ 16294fe:	e8 1d 05 00 00       	call   1629a20
+ 1629503:	84 c0                	test   al,al
+ 1629505:	0f 85 4d ff ff ff    	jne    1629458
+ 162950b:	48 8b 7c 24 10       	mov    rdi,QWORD PTR [rsp+0x10]
+ 1629510:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 1629515:	48 8d 35 a6 52 e4 fe 	lea    rsi,[rip+0xfffffffffee452a6]        # 46e7c2
+ 162951c:	ba 02 00 00 00       	mov    edx,0x2
+ 1629521:	ff 50 18             	call   QWORD PTR [rax+0x18]
+ 1629524:	84 c0                	test   al,al
+ 1629526:	0f 85 2c ff ff ff    	jne    1629458
+ 162952c:	48 8d 35 1a 53 e4 fe 	lea    rsi,[rip+0xfffffffffee4531a]        # 46e84d
+ 1629533:	ba 01 00 00 00       	mov    edx,0x1
+ 1629538:	4c 89 f7             	mov    rdi,r14
+ 162953b:	41 ff d4             	call   r12
+ 162953e:	89 c3                	mov    ebx,eax
+ 1629540:	e9 13 ff ff ff       	jmp    1629458
+ 1629a20:	48 8b 3f             	mov    rdi,QWORD PTR [rdi]
+ 1629a23:	ff 25 6f 7b eb 04    	jmp    QWORD PTR [rip+0x4eb7b6f]        # 64e1598
+16 CGU UTC caller (unmatched) 264 659d2361964812d5f0ace56a4a4140a177cd0356e4729041a80c6851fbdf23b8
+0000000000000018 R_X86_64_64       _RNvXsz_NtCsjrHSEGnQ3l9_3std4timeNtB5_15SystemTimeErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt.llvm.6778189668985041127
+0x46c5e9 53797374656d54696d654572726f72
+0x46e7c4 28
+0x46e7c5 280a
+0000000000000018 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+0000000000000020 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+0000000000000028 R_X86_64_64       _RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_.llvm.5844774155465566772
+0x64078f8 000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000
+0x46e7c2 2c0a
+0x46e84d 29
+16 CGU UTC caller (unmatched) 264 659d2361964812d5f0ace56a4a4140a177cd0356e4729041a80c6851fbdf23b8
+0000000000000018 R_X86_64_64       _RNvXsz_NtCsjrHSEGnQ3l9_3std4timeNtB5_15SystemTimeErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt.llvm.6778189668985041127
+0x46c5e9 53797374656d54696d654572726f72
+0x46e7c4 28
+0x46e7c5 280a
+0000000000000018 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+0000000000000020 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+0000000000000028 R_X86_64_64       _RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_.llvm.5844774155465566772
+0x64078f8 000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000
+0x46e7c2 2c0a
+0x46e84d 29
+_RNvXsz_NtCsjrHSEGnQ3l9_3std4timeNtB5_15SystemTimeErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt.llvm.6778189668985041127 0x1629420 293 ddcec87db7e59bbf4bc450a75387df7550476a92a2e68c9ff32d972cfc91cc4b
+target 4157415641554154534883ec404989f748897c24084c8b364c8b6e084d8b6518488d35a231e4feba0f0000004c89f741ffd4b30184c0741089d84883c4405b415c415d415e415fc341f64712807537488d354e53e4feba010000004c89f741ffd484c075d3488d7c24084c89fee88e05000084c075c24d8b37498b47084c8b6018e986000000488d351853e4feba020000004c89f741ffd484c0759cc6442407014c897424284c896c2430488d4424074889442438498b47104889442420488d4424284889442410488d0509e4dd044889442418488d7c2408488d742410e81d05000084c00f854dffffff488b7c2410488b442418488d35a652e4feba02000000ff501884c00f852cffffff488d351a53e4feba010000004c89f741ffd489c3e913ffffff
+differences []
+raw 265 placed 293 rejected mutations 9
+_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hd03eb36896d92a7dE 0x1629a20 9 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153
+target 488b3fff256f7beb04
+differences []
+raw 5 placed 9 rejected mutations 2
+2 CGU formatter unmatched 279 eb10f807bcf535528d9d8f176f2d43d662e4bd2416ec9478979248fa0c153e55 554157415641554154534883ec384989f74989fe488b1e4c8b6e084d8b6518488d3500000000ba0f0000004889df41ffd440b50184c0741189e84883c4385b415c415d415e415f5dc341f6471280752b488d3500000000ba010000004889df41ffd484c075d24c89f74c89feff150000000084c075c2e983000000488d3500000000ba020000004889df41ffd484c075a7c64424070148895c24084c896c2410488d4424074889442418498b47104889442430488d4424084889442420488d05000000004889442428488d7424204c89f7ff150000000084c00f8559ffffff488d3500000000488d7c2408ba02000000ff150000000084c00f853affffff488d3500000000ba010000004889df41ffd489c5e921ffffff
+running 1 test
+test epoch_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;

@@ -1,0 +1,25 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+time::unix_millis 00010d70 0000000000000010 00010d74 FDE cie=00000000 pc=0000000001567990..0000000001567a38
+  GOT 00000000064e1268 -> 0x1567990
+  call [GOT] sites 59 0x1806907 0x18122ee 0x1826e0b 0x183b4c1 0x183b654 0x185cd20 0x186192d 0x19a1003 0x1a5e27b 0x1a5e7bf 0x1a74486 0x1a74788 0x1b1e1b7 0x1b1ec12 0x1d8fbd0 0x1e664d4 0x1e66ece 0x1eec1d4 0x1eec2ac 0x1f2dd51 0x1f51ba6 0x1f52cee 0x2e14da3 0x2e14db4 0x2f8b197 0x2f97415 0x2fab6eb 0x2fc110b 0x2fc12a4 0x2fe3dbb 0x2fe8cad 0x309124b 0x309178f 0x3106840 0x3106b3b 0x32cf113 0x330b6b7 0x330c112 0x3f0b6f7 0x400e52d 0x400edb3 0x402fd34 0x402fe0c 0x4080d82 0x4081ece 0x409291d 0x47dded7 0x47e9bce 0x47febbb 0x4813701 0x4813894 0x4834590 0x490f066 0x490f368 0x495db67 0x495e5c2 0x49de5c3 0x4a23a0b 0x4a23f4f
+time::unix_millis (second copy) 001b7384 0000000000000010 001b7388 FDE cie=00000000 pc=0000000003d4f3e0..0000000003d4f488
+  GOT 00000000064e8100 -> 0x3d4f3e0
+  call [GOT] sites 3 0x2d3a8bd 0x5a21c4e 0x5a2260e
+bucket_guard::BucketGuard::restart 0024c474 0000000000000010 0024c478 FDE cie=00000000 pc=000000000469b7e0..000000000469b8b9
+  GOT 00000000064e6b70 -> 0x469b7e0
+  call [GOT] sites 3 0x28d33f3 0x53924bb 0x539d2db
+src/node115-base/src/time.rs 348ec80d81e63b27d1026143f5140b97046dfbb63e9e25f3a4b75ddcac8f185d
+src/node115-base/src/bucket_guard.rs 24b5a8bd0e0c1d507c1e6cc0a961d2e494fd82fd428b7571e914582e787e0b31
+cargo rustc --release --offline --lib (overflow-checks=true, codegen-units=1) -- --emit=obj
+time::unix_millis _ZN12node115_base4time11unix_millis17h7455537ad319544aE source 168 target 168 raw equal 168 relocations 0
+  all 1344 single-bit source mutations rejected
+  sha256 3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f
+time::unix_millis (second copy) _ZN12node115_base4time11unix_millis17h7455537ad319544aE source 168 target 168 raw equal 168 relocations 0
+  all 1344 single-bit source mutations rejected
+  sha256 3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f
+bucket_guard::BucketGuard::restart _ZN12node115_base12bucket_guard11BucketGuard7restart17h78640eb4e9fda3b0E source 217 target 217 raw equal 217 relocations 0
+  all 1736 single-bit source mutations rejected
+  sha256 9684dfc502bd2435046441d6cff45b9df9ba11b3ad7d6a704651fc3f0851166e
+bodies.bin eb88c0566818c5246e4711f66fd6c12c3bf6a5374231b938b679a6485b6e063e windows.json 755ae4f57ab244b8bd36886e9bade96ed453c18ed75e494d30f0bb96e19b85e2
+3 FDEs, 553 target bytes, 553 raw equal, 0 relocations, 0 masks

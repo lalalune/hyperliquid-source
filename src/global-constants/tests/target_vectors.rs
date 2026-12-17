@@ -23,6 +23,33 @@ fn fresh_temp_dir(label: &str) -> PathBuf {
 }
 
 #[test]
+fn raw_name_bytes_have_no_trim_or_lossy_aliases() {
+    for name in AwsName::ALL {
+        let bytes = name.as_str().as_bytes();
+        assert_eq!(AwsName::classify_bytes(bytes), name.discriminant());
+        for suffix in [0, b' ', 0xff] {
+            let mut malformed = bytes.to_vec();
+            malformed.push(suffix);
+            assert_eq!(AwsName::classify_bytes(&malformed), AwsName::UNKNOWN_SENTINEL);
+        }
+    }
+    for bad in [b"".as_slice(), b"\xffEc", b"\xc0\x80", b"ec", b" Ec"] {
+        assert_eq!(AwsName::classify_bytes(bad), AwsName::UNKNOWN_SENTINEL);
+    }
+}
+
+#[test]
+fn aws_name_display_applies_formatter_padding_and_precision() {
+    // All 79 branches of 0x1774e60 tail-call Formatter::pad via 0x64df720.
+    for name in AwsName::ALL {
+        let wire = name.as_str();
+        assert_eq!(format!("{name:*>16}"), format!("{wire:*>16}"));
+        assert_eq!(format!("{name:^12.3}"), format!("{wire:^12.3}"));
+        assert_eq!(format!("{name:.0}"), "");
+    }
+}
+
+#[test]
 fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
     assert_eq!(AwsName::COUNT, 79);
     assert_eq!(AwsName::ALL.len(), 79);

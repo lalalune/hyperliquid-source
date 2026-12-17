@@ -1,0 +1,179 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+35cda9eca47de1f93ec182e70efb6d36aa4711db91ea93ecd5e3aa7d35a7f5e3  src/node115-vault-weight-update/lib.rs
+942bde85d0766515518756d7c579c9e8c6897eb9395fa6685c084488e68a74ec  src/node115-vault-weight-update/amount.rs
+9fac1fb02480c043da80e9fc8af9246c920369707973b9dd007249acf124c001  src/node115-vault-weight-update/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+   Compiling node115-vault-weight-update v0.1.0 (/home/user/project/src/node115-vault-weight-update)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests lib.rs (src/node115-vault-weight-update/target/debug/deps/node115_vault_weight_update-8c57fcfa747dc51e)
+
+running 16 tests
+test admitted_record_effects_require_nonnegative_delta ... ok
+test amount::address_hash_uses_both_index_seeds ... ok
+test amount::base_fallback_starts_at_zero_without_rows ... ok
+test amount::address_row_offsets_and_shortcuts ... ok
+test amount::held_fallback_is_empty ... ok
+test amount::third_tests::first_hit_initializes_shared_fallback ... ok
+test amount::third_tests::initial_value_layout_and_absent_zero_key ... ok
+test prepass_effects_precede_snapshot_but_aggregate_is_discarded ... ok
+test prepass_skips_nonpositive_delta_and_gates_children ... ok
+test tests::exceptional_numerators_and_zero_denominator_become_positive_zero ... ok
+test tests::minimum_numerator_is_inclusive_and_infinite_quotient_is_zeroed ... ok
+test tests::snapshot_seed_and_writeback_preserve_old_metadata ... ok
+test tests::stop_paths_do_not_mutate ... ok
+test tests::vacancy_has_repeated_seed_and_snapshot_uses_prior_values ... ok
+test returning_diagnostic_preserves_original_operands ... ok
+test transfer_reports_unsigned_before_signed_and_keeps_first_stamp ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/extra_term_vectors.rs (src/node115-vault-weight-update/target/debug/deps/extra_term_vectors-9e7b30c98e45e944)
+
+running 2 tests
+test finish_matches_node115_0x44a9430 ... ok
+test convert_matches_node115_0x3694920 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_vault_weight_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-vault-weight-update v0.1.0 (/home/user/project/src/node115-vault-weight-update)
+    Finished `release` profile [optimized] target(s) in 2.24s
+     Running unittests lib.rs (src/node115-vault-weight-update/target/release/deps/node115_vault_weight_update-ceb7550c4dd892cc)
+
+running 16 tests
+test amount::base_fallback_starts_at_zero_without_rows ... ok
+test amount::address_hash_uses_both_index_seeds ... ok
+test admitted_record_effects_require_nonnegative_delta ... ok
+test amount::address_row_offsets_and_shortcuts ... ok
+test amount::held_fallback_is_empty ... ok
+test amount::third_tests::initial_value_layout_and_absent_zero_key ... ok
+test prepass_effects_precede_snapshot_but_aggregate_is_discarded ... ok
+test prepass_skips_nonpositive_delta_and_gates_children ... ok
+test returning_diagnostic_preserves_original_operands ... ok
+test tests::exceptional_numerators_and_zero_denominator_become_positive_zero ... ok
+test amount::third_tests::first_hit_initializes_shared_fallback ... ok
+test tests::minimum_numerator_is_inclusive_and_infinite_quotient_is_zeroed ... ok
+test tests::snapshot_seed_and_writeback_preserve_old_metadata ... ok
+test tests::stop_paths_do_not_mutate ... ok
+test transfer_reports_unsigned_before_signed_and_keeps_first_stamp ... ok
+test tests::vacancy_has_repeated_seed_and_snapshot_uses_prior_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/extra_term_vectors.rs (src/node115-vault-weight-update/target/release/deps/extra_term_vectors-31bb75bd5de3eb1b)
+
+running 2 tests
+test finish_matches_node115_0x44a9430 ... ok
+test convert_matches_node115_0x3694920 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_vault_weight_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "issue": 3925,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 15,
+  "selected_bytes": 2993,
+  "selected_instructions": 711,
+  "semantic_facts": 120,
+  "semantic_corruptions_rejected": [
+    "alter 0x44ada05",
+    "alter 0x44ada53",
+    "alter 0x44ada58",
+    "alter 0x44adc67",
+    "alter 0x44add18",
+    "alter 0x44add34",
+    "alter 0x44ade1e",
+    "alter 0x44ade30",
+    "alter 0x44ade3a",
+    "alter 0x44ade4f",
+    "alter 0x44ade53",
+    "alter 0x44adfb3",
+    "alter 0x44ae005",
+    "alter 0x44ae01d",
+    "alter 0x44ae031",
+    "alter 0x44ae041",
+    "alter 0x44ae056",
+    "alter 0x44ae068",
+    "alter 0x44ae078",
+    "alter 0x44ae086",
+    "alter 0x44ae097",
+    "alter 0x44ae0a2",
+    "alter 0x3bcc480",
+    "alter 0x3cd3f51",
+    "alter 0x3cd36d1",
+    "alter 0x45525da",
+    "alter 0x455791a",
+    "alter 0x3dda272",
+    "alter 0x3dda373",
+    "alter 0x3dda392",
+    "alter 0x3dda42a",
+    "alter 0x3dda49a",
+    "alter 0x3f17165",
+    "alter 0x3f171a0",
+    "alter 0x3f19cdb",
+    "alter 0x3f19d15",
+    "alter float constant 0x459920",
+    "alter float constant 0x459010",
+    "alter float constant 0x459ba0",
+    "alter float constant 0x4599a0",
+    "child collection branch target",
+    "prepass accumulator reset / collection tag"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+Initial child replay diff without stderr
+1a2,11
+> warning: unused variable: `held`
+>    --> amount.rs:479:13
+>     |
+> 479 |         let held = self.held.lookup(&key).balances.held();
+>     |             ^^^^ help: if this is intentional, prefix it with an underscore: `_held`
+>     |
+>     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+>
+> warning: 1 warning emitted
+>
+773c783,803
+< 20 [9223372036854775807, 100, 9223372036854775807, 100000000000000, 0, 2, 333, 9223372036854775807, 1, 10002] 9223372036854775807 -SST 111 [('init', 105896696), ('overflow', 105342392), ('overflow', 105342392), ('init', 105896360), ('once',), ('overflow', 71997297)]
+---
+> 20 [9223372036854775807, 100, 9223372036854775807, 100000000000000, 0, 2, 333, 9223372036854775807, 1, 10002]warning: unused variable: `totals`
+>    --> amount.rs:602:13
+>     |
+> 602 |         let totals = cell.convert_rows(parameters, |e| report(IndexedOv...
+>     |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_totals`
+>     |
+>     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+>
+> warning: 1 warning emitted
+>
+> warning: unused variable: `held`
+>    --> amount.rs:603:13
+>     |
+> 603 |         let held = self.held.lookup(&key).balances.held();
+>     |             ^^^^ help: if this is intentional, prefix it with an underscore: `_held`
+>     |
+>     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+>
+> warning: 1 warning emitted
+>
+>  9223372036854775807 -SST 111 [('init', 105896696), ('overflow', 105342392), ('overflow', 105342392), ('init', 105896360), ('once',), ('overflow', 71997297)]
+Combined streams child-parameters replay diff passed

@@ -1,0 +1,181 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (./src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (./src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (./src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.47s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling libc v0.2.191
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-hip3-disabled-record v0.1.0 (./src/node115-hip3-disabled-record)
+   Compiling cc v1.12.0
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (./src/node115-hip3-disabled-state-codec)
+   Compiling dex-registry v0.1.0 (./src/dex-registry)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling stage v0.1.0 (./research/work-items/RE-007-node115-dex-registry-identity-batch-2)
+    Finished `release` profile [optimized] target(s) in 18.28s
+     Running unittests stage.rs (./work/tmp9316q8t8/one/stages/release/deps/stage-b878affb8bbb578c)
+
+running 3 tests
+test pending_bytes ... ok
+test element_modes ... ok
+test pending_on_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling stage v0.1.0 (./research/work-items/RE-007-node115-dex-registry-identity-batch-2)
+    Finished `release` profile [optimized] target(s) in 2.14s
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (./src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (./src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (./src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.49s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-hip3-disabled-record v0.1.0 (./src/node115-hip3-disabled-record)
+   Compiling cc v1.12.0
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (./src/node115-hip3-disabled-state-codec)
+   Compiling dex-registry v0.1.0 (./src/dex-registry)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling stage v0.1.0 (./research/work-items/RE-007-node115-dex-registry-identity-batch-2)
+    Finished `release` profile [optimized] target(s) in 17.82s
+     Running unittests stage.rs (./work/tmp9316q8t8/two/stages/release/deps/stage-b878affb8bbb578c)
+
+running 3 tests
+test pending_bytes ... ok
+test element_modes ... ok
+test pending_on_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling stage v0.1.0 (./research/work-items/RE-007-node115-dex-registry-identity-batch-2)
+    Finished `release` profile [optimized] target(s) in 2.33s
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 6075, 'raw_equal_bytes': 5833, 'relocation_bytes': 268, 'non_relocation_bytes': 5807, 'equal_non_relocation_bytes': 5807, 'windows': 17, 'raw_equal_windows': 2, 'relocation_qualified_windows': 17} 101 controls rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (./src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-c0b58bbfa77174af)
+
+running 3 tests
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+test permissions::tests::empty_table_and_empty_set_deny ... ok
+test permissions::tests::split_ring_and_tree_match_explicit_grants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/dex-registry/target/debug/deps/adversarial-5ee60f9df4c71c3c)
+
+running 4 tests
+test observed_node115_strides_and_pdi_bounds ... ok
+test duplicate_names_and_disabled_state_transitions_enforced ... ok
+test register_asset_helper_prefix_stake_and_creation_class_gates ... ok
+test sub_deployers_grant_revoke_and_dex_kind_rejections ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authorization_emulated.rs (src/dex-registry/target/debug/deps/authorization_emulated-ff545b50b95964c4)
+
+running 1 test
+test authorization_matches_node115_dispatcher ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-b36274f68e60fce5)
+
+running 8 tests
+test pending_tuple_uses_hint_and_unsigned_markers_only_once ... ok
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test main_oi_state_fields_match_node115_helpers ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oi_state_emulated.rs (src/dex-registry/target/debug/deps/oi_state_emulated-37f4359539dc3f15)
+
+running 3 tests
+test primitive_writers_match_node115 ... ok
+test hip3_asset_to_oi_cap_matches_node115_field_helper ... ok
+test main_envelope_matches_node115_arm ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-fd2bd347ae21a93d)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration_pair.rs (src/dex-registry/target/debug/deps/registration_pair-75841ec015218754)
+
+running 4 tests
+test admission_before_metadata_for_staged_and_existing_pairs ... ok
+test asset_step_precedes_new_pair_commit ... ok
+test existing_pair_uses_stored_index_without_append ... ok
+test oracle_and_perp_consume_the_same_asset_result ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/table_keys.rs (src/dex-registry/target/debug/deps/table_keys-95eaf00e72261446)
+
+running 1 test
+test unsigned_table_membership_and_error_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 273) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 284) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Default branch folding control
+cargo +1.95.0 build --offline --locked --release --target-dir work/member --manifest-path src/dex-registry/Cargo.toml
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C relocation-model=pie --emit=obj --out-dir=work/member research/work-items/RE-007-node115-dex-registry-identity-batch-2/member.rs -C codegen-units=16 --extern dex_registry=work/member/release/libdex_registry.rlib -L dependency=work/member/release/deps
+nm -S work/member/*.o |grep 15subdep_contains
+0000000000000000 0000000000000172 t _ZN6member15subdep_contains17h4e5fa6a8aee1d046E
+readelf -rW artifacts/node/115/hl-node |grep 00000000064dfb50
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0

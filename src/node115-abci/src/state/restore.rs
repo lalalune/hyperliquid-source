@@ -66,6 +66,405 @@ pub enum DecoderInput<'a> {
     },
 }
 
+/// Arguments to the scalar visitors at 0x341ff00. Reading the argument
+/// does not imply acceptance by the checkpoint visitor. Preserve float bits.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointScalar {
+    Null,
+    Bool(bool),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    F32Bits(u32),
+    F64Bits(u64),
+}
+
+/// First dispatch in the checkpoint Rmp decoder, before visiting any elements.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointPrefix<'a> {
+    /// Raw bytes before the string validation call at 0x3267467.
+    Str(&'a [u8]),
+    Binary(&'a [u8]),
+    Scalar(CheckpointScalar),
+    Map(u32),
+    Array(u32),
+    /// Unsupported dispatch. The caller still owns the entire input.
+    Deferred,
+}
+
+/// Root map dispatch before any Exchange has been installed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootKey {
+    Exchange,
+    Unknown,
+    /// Other marker families or a cached marker. Cursor unchanged.
+    Deferred,
+}
+
+/// Position reached while seeking the first Exchange. Counts exclude
+/// the current pair or array element unless the key itself is deferred.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootDispatch<'a> {
+    MapExchange { remaining: u32 },
+    ArrayExchange { remaining: u32 },
+    DeferredKey { pairs: u32 },
+    Other(CheckpointPrefix<'a>),
+}
+
+const MISSING_EXCHANGE: &str = "missing field `exchange`";
+const EMPTY_STATE: &str = "invalid length 0, expected struct AbciStateDe with 1 element";
+
+impl CheckpointPrefix<'_> {
+    /// 0x2f909a0 receives the entire binary body as a sequence. The
+    /// first field expects Exchange, so even a single byte fails there.
+    pub fn binary_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Binary(body) = self else {
+            return None;
+        };
+        let message = match body.first() {
+            None => EMPTY_STATE.to_owned(),
+            Some(byte) => format!("invalid type: integer `{byte}`, expected struct Exchange"),
+        };
+        Some(DecoderError::owned_rmp(message, store))
+    }
+
+    /// The top-level AbciStateDe visitor rejects even valid strings.
+    /// Return an offline handle from store for the owned tag-6 diagnostic.
+    /// Invalid UTF-8 replaces the temporary byte-array rejection at
+    /// 0x3267579, so no text allocation needs to escape in that case.
+    pub fn string_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Str(bytes) = self else {
+            return None;
+        };
+        let words = match std::str::from_utf8(bytes) {
+            Ok(text) => {
+                let message = format!("invalid type: string {text:?}, expected struct AbciStateDe");
+                return Some(DecoderError::owned_rmp(message, store));
+            }
+            Err(error) => {
+                let reason = error.error_len().map_or(0, |n| 1 | ((n as u64) << 8));
+                [7, error.valid_up_to() as u64, reason, 0]
+            }
+        };
+        Some(DecoderError::Rmp(words))
+    }
+}
+
+impl<'a> DecoderInput<'a> {
+    /// Enter the root visitor. Nonempty containers stop before the first
+    /// key (0x3266718) or Exchange call (0x3266e6b), with depth charged.
+    /// Scalar arguments and deferred markers still need further dispatch.
+    /// The store callback retains owned diagnostics using offline handles.
+    pub fn read_root_prefix(
+        &mut self,
+        store: impl FnOnce(String) -> u64,
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let prefix = self.read_prefix()?;
+        let error = match &prefix {
+            Str(_) => prefix.string_rejection(store),
+            Binary(_) => prefix.binary_rejection(store),
+            Array(count) | Map(count) => {
+                self.enter_container()?;
+                if *count != 0 {
+                    return Ok(prefix);
+                }
+                let message = match prefix {
+                    Map(_) => MISSING_EXCHANGE,
+                    _ => EMPTY_STATE,
+                };
+                Some(DecoderError::owned_rmp(message.to_owned(), store))
+            }
+            Scalar(_) | Deferred => None,
+        };
+        error.map_or(Ok(prefix), Err)
+    }
+
+    /// Follow the root loop at 0x326670d up to the first Exchange value.
+    /// Consume each unknown field with the ignored-value rules at 0x31d5e50.
+    pub fn seek_exchange(
+        &mut self,
+        mut store: impl FnMut(String) -> u64,
+    ) -> Result<RootDispatch<'a>, DecoderError> {
+        use RootDispatch::*;
+        let root = self.read_root_prefix(&mut store)?;
+        let pairs = match root {
+            CheckpointPrefix::Array(n) => {
+                return Ok(ArrayExchange { remaining: n - 1 });
+            }
+            CheckpointPrefix::Map(n) => n,
+            other => return Ok(Other(other)),
+        };
+        for remaining in (0..pairs).rev() {
+            match self.read_root_key()? {
+                RootKey::Exchange => return Ok(MapExchange { remaining }),
+                RootKey::Deferred => {
+                    // Container keys require the caller's diagnostic store.
+                    // Both visitors reject before reading any children.
+                    if matches!(
+                        self,
+                        Self::Rmp {
+                            byte_20: 1,
+                            argument: 0,
+                            span_10: [0x80..=0x9f | 0xdc..=0xdf, ..],
+                            ..
+                        }
+                    ) {
+                        let kind = match self.read_prefix()? {
+                            CheckpointPrefix::Map(_) => "map",
+                            CheckpointPrefix::Array(_) => "sequence",
+                            _ => unreachable!(),
+                        };
+                        self.enter_container()?;
+                        return Err(DecoderError::owned_rmp(
+                            format!("invalid type: {kind}, expected field identifier"),
+                            store,
+                        ));
+                    }
+                    return Ok(DeferredKey {
+                        pairs: remaining + 1,
+                    });
+                }
+                RootKey::Unknown => self.skip_ignored()?,
+            }
+        }
+        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
+    }
+
+    // Simulate the recursive calls with one counter per open container.
+    // A map reads two arbitrary values per pair, including the key.
+    fn skip_ignored(&mut self) -> Result<(), DecoderError> {
+        use CheckpointPrefix::*;
+        let mut parents = Vec::new();
+        let mut pending = 1u64;
+        loop {
+            if pending == 0 {
+                let Some(outer) = parents.pop() else {
+                    return Ok(());
+                };
+                // Only a completed loop restores depth (0x31d6031).
+                let Self::Rmp { word_22, .. } = self else {
+                    unreachable!()
+                };
+                *word_22 += 1;
+                pending = outer;
+                continue;
+            }
+            pending -= 1;
+            if let Self::Rmp {
+                span_10: [0xc7..=0xc9 | 0xd4..=0xd8, ..],
+                ..
+            } = self
+            {
+                self.skip_extension()?;
+                continue;
+            }
+            // Truncated scalar arguments in 0x14ba530 use a distinct
+            // static IO descriptor, even though its text is identical.
+            let numeric = matches!(
+                self,
+                Self::Rmp {
+                    span_10: [0xca..=0xd3, ..],
+                    ..
+                }
+            );
+            let eof = if numeric { 0x63f8470 } else { 0x64622f0 };
+            let children = match self.read_prefix_with_eof(eof)? {
+                Map(n) => 2 * u64::from(n),
+                Array(n) => u64::from(n),
+                Str(_) | Binary(_) | Scalar(_) => continue,
+                Deferred => unreachable!("uncached RMP marker after extension dispatch"),
+            };
+            self.enter_container()?;
+            parents.push(pending);
+            pending = children;
+        }
+    }
+
+    fn enter_container(&mut self) -> Result<(), DecoderError> {
+        let Self::Rmp { word_22, .. } = self else {
+            unreachable!()
+        };
+        *word_22 = word_22.checked_sub(1).expect("checkpoint depth underflow");
+        if *word_22 == 0 {
+            return Err(DecoderError::Rmp([8, 0, 0, 0]));
+        }
+        Ok(())
+    }
+
+    // 0x31d63be charges depth after the length but before the type byte.
+    // The type and body errors both restore it at 0x31d6420.
+    fn skip_extension(&mut self) -> Result<(), DecoderError> {
+        let Self::Rmp { span_10, .. } = self else {
+            unreachable!()
+        };
+        let (&marker, rest) = span_10.split_first().unwrap();
+        *span_10 = rest;
+        let size = match marker {
+            0xd4..=0xd8 => 1usize << (marker - 0xd4),
+            0xc7..=0xc9 => {
+                let width = 1usize << (marker - 0xc7);
+                let Some((length, tail)) = rest.split_at_checked(width) else {
+                    *span_10 = &rest[rest.len()..];
+                    return Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]));
+                };
+                *span_10 = tail;
+                length.iter().fold(0usize, |n, &b| n << 8 | usize::from(b))
+            }
+            _ => unreachable!(),
+        };
+        self.enter_container()?;
+        let Self::Rmp {
+            span_10, word_22, ..
+        } = self
+        else {
+            unreachable!()
+        };
+        *word_22 += 1;
+        let (_, payload) = span_10
+            .split_first()
+            .ok_or(DecoderError::Rmp([1, 0x64622f0, 0, 0]))?;
+        *span_10 = payload;
+        *span_10 = payload
+            .get(size..)
+            .ok_or(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0]))?;
+        Ok(())
+    }
+
+    /// Read the next key of a nonempty root map (0x3266718). Leave the
+    /// value for Exchange (0x32caf70) or the ignored-value reader (0x31d5e50).
+    pub fn read_root_key(&mut self) -> Result<RootKey, DecoderError> {
+        let Self::Rmp {
+            byte_20: 1,
+            argument: 0,
+            span_10,
+            ..
+        } = self
+        else {
+            return Ok(RootKey::Deferred);
+        };
+        if !matches!(
+            span_10.first(),
+            None | Some(0x00..=0x7f | 0xa0..=0xbf | 0xc1 | 0xc4..=0xc6 | 0xcc..=0xcf | 0xd9..=0xdb)
+        ) {
+            return Ok(RootKey::Deferred);
+        }
+        // Invalid UTF-8 takes the byte comparison at 0x3266a49. Valid
+        // strings and binary keys compare against the same eight bytes.
+        use CheckpointScalar::{U8, U16, U32, U64};
+        match self.read_prefix()? {
+            // 0x33e4c40 sets the unknown-field flag for any nonzero index.
+            CheckpointPrefix::Scalar(U8(0) | U16(0) | U32(0) | U64(0)) => Ok(RootKey::Exchange),
+            CheckpointPrefix::Scalar(_) => Ok(RootKey::Unknown),
+            CheckpointPrefix::Str(key) | CheckpointPrefix::Binary(key) => {
+                Ok(if key == b"exchange" {
+                    RootKey::Exchange
+                } else {
+                    RootKey::Unknown
+                })
+            }
+            _ => unreachable!(),
+        }
+    }
+
+    /// Read one fresh marker at 0x3266520. Only the second span advances.
+    /// The error image zeros unused padding and retains ELF descriptor VAs.
+    pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        self.read_prefix_with_eof(0x64622f0)
+    }
+
+    fn read_prefix_with_eof(
+        &mut self,
+        descriptor: u64,
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let Self::Rmp {
+            span_10: cursor,
+            byte_20: 1,
+            argument: 0,
+            ..
+        } = self
+        else {
+            return Ok(Deferred);
+        };
+        let eof = |stage| DecoderError::Rmp([stage, descriptor, 0, 0]);
+        let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
+        let width = match marker {
+            0x00..=0xc3 | 0xe0..=0xff => 0,
+            0xc4 | 0xcc | 0xd0 | 0xd9 => 1,
+            0xc5 | 0xcd | 0xd1 | 0xda | 0xdc | 0xde => 2,
+            0xc6 | 0xca | 0xce | 0xd2 | 0xdb | 0xdd | 0xdf => 4,
+            0xcb | 0xcf | 0xd3 => 8,
+            _ => return Ok(Deferred),
+        };
+        let Some((field, tail)) = rest.split_at_checked(width) else {
+            // The short length read drains even an incomplete field.
+            *cursor = &rest[rest.len()..];
+            return Err(eof(1));
+        };
+        *cursor = tail;
+        use CheckpointScalar as S;
+        let scalar = match marker {
+            0x00..=0x7f => S::U8(marker),
+            0xe0..=0xff => S::I8(marker as i8),
+            0xc0 => S::Null,
+            0xc2 | 0xc3 => S::Bool(marker == 0xc3),
+            0xca => S::F32Bits(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcb => S::F64Bits(u64::from_be_bytes(field.try_into().unwrap())),
+            0xcc => S::U8(field[0]),
+            0xcd => S::U16(u16::from_be_bytes(field.try_into().unwrap())),
+            0xce => S::U32(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcf => S::U64(u64::from_be_bytes(field.try_into().unwrap())),
+            0xd0 => S::I8(field[0] as i8),
+            0xd1 => S::I16(i16::from_be_bytes(field.try_into().unwrap())),
+            0xd2 => S::I32(i32::from_be_bytes(field.try_into().unwrap())),
+            0xd3 => S::I64(i64::from_be_bytes(field.try_into().unwrap())),
+            _ => return Self::read_compound(marker, field, cursor),
+        };
+        Ok(Scalar(scalar))
+    }
+
+    fn read_compound(
+        marker: u8,
+        field: &[u8],
+        cursor: &mut &'a [u8],
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let tail = *cursor;
+        let count = field.iter().fold(0u32, |n, &b| (n << 8) | u32::from(b));
+        match marker {
+            0x80..=0x8f => Ok(Map(u32::from(marker & 15))),
+            0x90..=0x9f => Ok(Array(u32::from(marker & 15))),
+            0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb => {
+                let len = if marker < 0xc0 {
+                    usize::from(marker & 31)
+                } else {
+                    count as usize
+                };
+                // A short body leaves its bytes unread (0x3267287).
+                let (body, remaining) = tail
+                    .split_at_checked(len)
+                    .ok_or(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0]))?;
+                *cursor = remaining;
+                if (0xc4..=0xc6).contains(&marker) {
+                    Ok(Binary(body))
+                } else {
+                    Ok(Str(body))
+                }
+            }
+            0xde | 0xdf => Ok(Map(count)),
+            0xdc | 0xdd => Ok(Array(count)),
+            0xc1 => Err(DecoderError::Rmp([0xc102, 0, 0, 0])),
+            _ => unreachable!(),
+        }
+    }
+}
+
 /// Initialized offline images of decoder outputs. Words are opaque handles,
 /// never native pointers to dereference or a promise about Rust enum layout.
 #[derive(Debug, PartialEq, Eq)]
@@ -286,6 +685,12 @@ const IO_KINDS: [&str; 42] = [
 ];
 
 impl DecoderError {
+    fn owned_rmp(message: String, store: impl FnOnce(String) -> u64) -> Self {
+        let capacity = message.capacity() as u64;
+        let len = message.len() as u64;
+        Self::Rmp([6, capacity, store(message), len])
+    }
+
     /// Resolve markers and inline I/O kinds locally, leaving other I/O and
     /// text handles to the caller. Reject invalid marker and kind records.
     pub fn checkpoint_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {

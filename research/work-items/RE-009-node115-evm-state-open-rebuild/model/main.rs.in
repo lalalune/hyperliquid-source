@@ -1,0 +1,13 @@
+use tikv_jemallocator::Jemalloc;
+@[global_allocator]
+static GLOBAL: Jemalloc = Jemalloc;
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let mut dirs = std::collections::BTreeMap::new();
+    let k = if a.len() > 2 { dbt::Kind::K3 } else { dbt::Kind::K27 };
+    dirs.insert(k, std::sync::Arc::new(std::path::PathBuf::from(&a[0])));
+    let home = dbt::DbHome { root: a[0].clone().into(), dirs };
+    let db = dbt::open_evm(&home, k, if a.len() > 3 { Some(a.len() as u64) } else { None });
+    println!("{:?}", db.dir);
+}

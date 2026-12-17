@@ -1,0 +1,127 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rows 1 capacity 4 bytes 128
+rows 5 capacity 8 bytes 256
+rows 9 capacity 16 bytes 512
+rows 17 capacity 32 bytes 1024
+rows 33 capacity 64 bytes 2048
+rows 1 capacity 4 bytes 128
+rows 5 capacity 8 bytes 256
+rows 9 capacity 16 bytes 512
+rows 17 capacity 32 bytes 1024
+rows 33 capacity 64 bytes 2048
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+_rjem_rallocx 0x64df580 0x635a790 0x635a79b f24617622135ee6fbf50878b38f9528deb1f4f136238ddcdd93379afbb130c66
+_rjem_realloc 0x64df588 0x635a7a0 0x635c6c7 6b5a96317e55871400a859fb0185014ab4bc0b6b20ebe3fc7a7c5db40f68f1c1
+_rjem_mallocx 0x64df590 0x63577f0 0x635a786 8d5095266cd5f4c816c4d98169550b6a710d1be77505495626e92147c7f90509
+_rjem_malloc 0x64df480 0x6355830 0x63558f2 72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af
+.text._ZN4main5probe9discovery4scan17h2116c3a6e201ec08E 0x141b .text.unlikely._ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfca761570bfccc69E
+.text._ZN4main5probe9discovery4scan17h2116c3a6e201ec08E 0x141b .text.unlikely._ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfca761570bfccc69E
+0x43bbe20 2d4aef57c539f456e792d18d87f1961043e5195563fc3ffcb48a39ae02cad7e0 {'bytes': 100, 'raw_equal_bytes': 94, 'relocation_bytes': 8, 'non_relocation_bytes': 92, 'equal_non_relocation_bytes': 92, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [54, 55, 96, 97, 98, 99], 'non_relocation_difference_offsets': []} rejected 100 mutations and truncation
+0x43bbe20 4156 push r14
+0x43bbe22 53 push rbx
+0x43bbe23 4883ec18 sub rsp, 0x18
+0x43bbe27 4889fb mov rbx, rdi
+0x43bbe2a 488b37 mov rsi, qword ptr [rdi]
+0x43bbe2d 488d0436 lea rax, [rsi + rsi]
+0x43bbe31 4883f805 cmp rax, 5
+0x43bbe35 41be04000000 mov r14d, 4
+0x43bbe3b 4c0f43f0 cmovae r14, rax
+0x43bbe3f 488b5708 mov rdx, qword ptr [rdi + 8]
+0x43bbe43 4889e7 mov rdi, rsp
+0x43bbe46 41b808000000 mov r8d, 8
+0x43bbe4c 41b920000000 mov r9d, 0x20
+0x43bbe52 4c89f1 mov rcx, r14
+0x43bbe55 e8f6160000 call 0x43bd550
+0x43bbe5a 833c2401 cmp dword ptr [rsp], 1
+0x43bbe5e 7414 je 0x43bbe74
+0x43bbe60 488b442408 mov rax, qword ptr [rsp + 8]
+0x43bbe65 48894308 mov qword ptr [rbx + 8], rax
+0x43bbe69 4c8933 mov qword ptr [rbx], r14
+0x43bbe6c 4883c418 add rsp, 0x18
+0x43bbe70 5b pop rbx
+0x43bbe71 415e pop r14
+0x43bbe73 c3 ret -
+0x43bbe74 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x43bbe79 488b742410 mov rsi, qword ptr [rsp + 0x10]
+0x43bbe7e ff1514361202 call qword ptr [rip + 0x2123614]
+0x43bd550 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd {'bytes': 233, 'raw_equal_bytes': 217, 'relocation_bytes': 16, 'non_relocation_bytes': 217, 'equal_non_relocation_bytes': 217, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [111, 112, 113, 114, 125, 126, 127, 128, 168, 169, 170, 171, 179, 180, 181, 182], 'non_relocation_difference_offsets': []} rejected 233 mutations and truncation
+0x43bd550 4157 push r15
+0x43bd552 4156 push r14
+0x43bd554 4154 push r12
+0x43bd556 53 push rbx
+0x43bd557 50 push rax
+0x43bd558 4c89c8 mov rax, r9
+0x43bd55b 4d89c7 mov r15, r8
+0x43bd55e 4989d0 mov r8, rdx
+0x43bd561 4889fb mov rbx, rdi
+0x43bd564 48f7e1 mul rcx
+0x43bd567 4989c6 mov r14, rax
+0x43bd56a 0f90c0 seto al
+0x43bd56d 48b90000000000000080 movabs rcx, 0x8000000000000000
+0x43bd577 4c29f9 sub rcx, r15
+0x43bd57a 4939ce cmp r14, rcx
+0x43bd57d 0f97c1 seta cl
+0x43bd580 08c1 or cl, al
+0x43bd582 41bc01000000 mov r12d, 1
+0x43bd588 740d je 0x43bd597
+0x43bd58a b808000000 mov eax, 8
+0x43bd58f 4531f6 xor r14d, r14d
+0x43bd592 e98f000000 jmp 0x43bd626
+0x43bd597 4885f6 test rsi, rsi
+0x43bd59a 7437 je 0x43bd5d3
+0x43bd59c 4983ff11 cmp r15, 0x11
+0x43bd5a0 0f92c0 setb al
+0x43bd5a3 4d39f7 cmp r15, r14
+0x43bd5a6 0f96c1 setbe cl
+0x43bd5a9 84c8 test al, cl
+0x43bd5ab 7518 jne 0x43bd5c5
+0x43bd5ad f3490fbcd7 tzcnt rdx, r15
+0x43bd5b2 4885d2 test rdx, rdx
+0x43bd5b5 740e je 0x43bd5c5
+0x43bd5b7 4c89c7 mov rdi, r8
+0x43bd5ba 4c89f6 mov rsi, r14
+0x43bd5bd ff15bd1f1202 call qword ptr [rip + 0x2121fbd]
+0x43bd5c3 eb42 jmp 0x43bd607
+0x43bd5c5 4c89c7 mov rdi, r8
+0x43bd5c8 4c89f6 mov rsi, r14
+0x43bd5cb ff15b71f1202 call qword ptr [rip + 0x2121fb7]
+0x43bd5d1 eb34 jmp 0x43bd607
+0x43bd5d3 4d85f6 test r14, r14
+0x43bd5d6 743f je 0x43bd617
+0x43bd5d8 4983ff11 cmp r15, 0x11
+0x43bd5dc 0f92c0 setb al
+0x43bd5df 4d39f7 cmp r15, r14
+0x43bd5e2 0f96c1 setbe cl
+0x43bd5e5 84c8 test al, cl
+0x43bd5e7 7515 jne 0x43bd5fe
+0x43bd5e9 f3490fbcf7 tzcnt rsi, r15
+0x43bd5ee 4885f6 test rsi, rsi
+0x43bd5f1 740b je 0x43bd5fe
+0x43bd5f3 4c89f7 mov rdi, r14
+0x43bd5f6 ff15941f1202 call qword ptr [rip + 0x2121f94]
+0x43bd5fc eb09 jmp 0x43bd607
+0x43bd5fe 4c89f7 mov rdi, r14
+0x43bd601 ff15791e1202 call qword ptr [rip + 0x2121e79]
+0x43bd607 4885c0 test rax, rax
+0x43bd60a 750e jne 0x43bd61a
+0x43bd60c 4c897b08 mov qword ptr [rbx + 8], r15
+0x43bd610 b810000000 mov eax, 0x10
+0x43bd615 eb0f jmp 0x43bd626
+0x43bd617 4c89f8 mov rax, r15
+0x43bd61a 48894308 mov qword ptr [rbx + 8], rax
+0x43bd61e b810000000 mov eax, 0x10
+0x43bd623 4531e4 xor r12d, r12d
+0x43bd626 4c893403 mov qword ptr [rbx + rax], r14
+0x43bd62a 4c8923 mov qword ptr [rbx], r12
+0x43bd62d 4883c408 add rsp, 8
+0x43bd631 5b pop rbx
+0x43bd632 415c pop r12
+0x43bd634 415e pop r14
+0x43bd636 415f pop r15
+0x43bd638 c3 ret -

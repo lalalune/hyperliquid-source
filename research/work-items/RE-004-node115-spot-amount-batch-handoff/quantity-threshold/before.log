@@ -1,0 +1,45 @@
+warning: unused import: `node115_spot_scalar_conversions::*`
+ --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-threshold/check.rs:1:5
+  |
+1 | use node115_spot_scalar_conversions::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0425]: cannot find function `advance_side_two` in this scope
+   --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-threshold/check.rs:17:22
+    |
+ 17 |           let action = advance_side_two(&mut value, v[4], time, account);
+    |                        ^^^^^^^^^^^^^^^^
+    |
+   ::: src/node115-spot-scalar-conversions/src/lib.rs:247:1
+    |
+247 | / pub fn batch_side_two(
+248 | |     record: &[u8; 64],
+249 | |     pairs: &[[u64; 2]],
+250 | |     tokens: &[Decimals],
+251 | | ) -> Result<Option<SideTwoScalars>, Stop> {
+    | |_________________________________________- similarly named function `batch_side_two` defined here
+    |
+help: a function with a similar name exists
+    |
+ 17 -         let action = advance_side_two(&mut value, v[4], time, account);
+ 17 +         let action = batch_side_two(&mut value, v[4], time, account);
+    |
+
+error[E0433]: cannot find type `SideTwoAction` in this scope
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-threshold/check.rs:21:13
+   |
+21 |             SideTwoAction::Signal(tag) => tag.to_le_bytes().to_vec(),
+   |             ^^^^^^^^^^^^^ use of undeclared type `SideTwoAction`
+
+error[E0433]: cannot find type `SideTwoAction` in this scope
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-threshold/check.rs:22:13
+   |
+22 |             SideTwoAction::Queue(bytes) => bytes.to_vec(),
+   |             ^^^^^^^^^^^^^ use of undeclared type `SideTwoAction`
+
+error: aborting due to 3 previous errors; 1 warning emitted
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.

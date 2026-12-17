@@ -1,0 +1,14 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-012-node115-transport-peer-placement/rebuild.py --target-dir work/transport3911/build
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4784e20 94 -> 110
+python3 -B research/work-items/RE-012-node115-transport-peer-placement/rebuild.py --target-dir work/transport3911/independent
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4784e20 94 -> 110
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_entire_peer_address_fde (tests.test_transport_peer_placement_115.PeerPlacement.test_entire_peer_address_fde) ... ok
+test_other_candidates_and_redirects (tests.test_transport_peer_placement_115.PeerPlacement.test_other_candidates_and_redirects) ... ok
+test_wrong_field_or_extent (tests.test_transport_peer_placement_115.PeerPlacement.test_wrong_field_or_extent) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.411s
+
+OK

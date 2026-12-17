@@ -4,6 +4,9 @@ use super::{AbstractionKind, Field, MultiSigPayload, UserSignedAction};
 pub use crate::signed_action_four_field::ContainerMode;
 use crate::{eip712, recover, rmp_signable, ActionContext};
 
+mod governance;
+pub use governance::{GovernanceBody, GovernanceValue};
+
 /// The serializer's human-readable flag is independent of struct-map mode.
 /// 0x226b6e6 selects the representation of the EVM data newtype.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +26,11 @@ impl UserSignedAction<'_> {
         mode: ContainerMode,
         data_mode: DataMode,
     ) -> Result<Vec<u8>, LengthOverflow> {
+        if let Some(body) = self.governance() {
+            let mut bytes = Vec::new();
+            body.try_append(&mut bytes, mode, |out, value| value.append(out))?;
+            return Ok(bytes);
+        }
         let fields = self.action.fields();
         let count = 3 + fields.len() as u8;
         let header = match mode {
@@ -81,6 +89,14 @@ pub(super) fn prefixed_hex(bytes: &[u8]) -> Result<String, LengthOverflow> {
     Ok(hex)
 }
 
+fn uint_hex(mut id: [u8; 32]) -> String {
+    id.reverse();
+    let mut hex = prefixed_hex(&id).expect("fixed 32-byte integer");
+    let zeros = hex[2..].bytes().take_while(|&b| b == b'0').count();
+    hex.drain(2..2 + zeros.min(63));
+    hex
+}
+
 pub(super) struct Writer {
     pub(super) bytes: Vec<u8>,
     pub(super) mode: ContainerMode,
@@ -120,12 +136,8 @@ impl Writer {
         Ok(())
     }
 
-    fn u256(&mut self, mut id: [u8; 32]) -> Result<(), LengthOverflow> {
-        id.reverse();
-        let mut hex = prefixed_hex(&id)?;
-        let zeros = hex[2..].bytes().take_while(|&b| b == b'0').count();
-        hex.drain(2..2 + zeros.min(63));
-        self.string(&hex)
+    fn u256(&mut self, id: [u8; 32]) -> Result<(), LengthOverflow> {
+        self.string(&uint_hex(id))
     }
 
     fn uint(&mut self, n: u64) {
@@ -347,50 +359,213 @@ impl AgentSendAsset<'_> {
     }
 }
 
-impl rmp_signable::DelayedActionRecord<'_> {
-    /// Emit the six-field envelope. The caller supplies the nested action in
-    /// the intended serializer mode. Check its framing and keep its bytes.
-    pub fn encode(&self, mode: ContainerMode, data_mode: DataMode) -> Option<Vec<u8>> {
-        use rmp_signable::Broadcaster;
-        self.action_variant(mode)?;
-        let (record, id) = match mode {
-            ContainerMode::Map => (0x86, 0x82),
-            ContainerMode::Array => (0x96, 0x92),
-        };
+/// Fallible calls below the borrowed field writer at #115 VA 0x282f570.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BroadcasterWrite<'a> {
+    Name(&'static str),
+    MapOne,
+    Evm(&'a [u8; 32]),
+    Address(&'a crate::Address),
+}
+
+impl BroadcasterWrite<'_> {
+    pub fn append(self, bytes: &mut Vec<u8>, data: DataMode) {
         let mut out = Writer {
-            bytes: vec![record],
+            bytes: std::mem::take(bytes),
+            mode: ContainerMode::Map,
+        };
+        match self {
+            Self::Name(name) => out.string(name).expect("fixed broadcaster name"),
+            Self::MapOne => out.bytes.push(0x81),
+            Self::Evm(id) => out.value(Field::Bytes(id), data).unwrap(),
+            Self::Address(a) => out.value(Field::Address(*a), data).unwrap(),
+        }
+        *bytes = out.bytes;
+    }
+}
+
+impl rmp_signable::Broadcaster {
+    /// The envelope mode controls only the field name. Both variants
+    /// always write a one-entry map, including in an array envelope.
+    pub fn try_append_field<'a, E>(
+        &'a self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, BroadcasterWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use BroadcasterWrite::*;
+        if mode == ContainerMode::Map {
+            write(out, Name("broadcaster"))?;
+        }
+        write(out, MapOne)?;
+        match self {
+            Self::Evm(id) => {
+                write(out, Name("Evm"))?;
+                write(out, Evm(id))
+            }
+            Self::Broadcaster(a) => {
+                write(out, Name("Broadcaster"))?;
+                write(out, Address(a))
+            }
+        }
+    }
+}
+
+/// Direct fallible calls from the inline #115 delayed serializer.
+/// The broadcaster helper includes the field key in named mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DelayedWrite<'a> {
+    User(crate::Address),
+    Action(&'a [u8]),
+    Key(&'static str),
+    Unsigned(u64),
+    Frontend(bool),
+    Nil,
+    Broadcaster(rmp_signable::Broadcaster),
+}
+
+impl DelayedWrite<'_> {
+    /// Perform one call using an already framed action. All other fields
+    /// have fixed or bounded sizes that fit MessagePack lengths.
+    pub fn append(self, bytes: &mut Vec<u8>, mode: ContainerMode, data: DataMode) {
+        let mut out = Writer {
+            bytes: std::mem::take(bytes),
             mode,
         };
-        out.key("user").ok()?;
-        out.value(Field::Address(self.user), data_mode).ok()?;
-        out.key("action").ok()?;
-        out.bytes.extend_from_slice(self.action);
-        out.key("id").ok()?;
-        out.bytes.push(id);
-        out.key("height").ok()?;
-        out.uint(self.id.height);
-        out.key("tx_index").ok()?;
-        out.uint(self.id.tx_index);
-        out.key("is_frontend").ok()?;
-        out.value(Field::Bool(self.is_frontend), data_mode).ok()?;
-        out.key("expires_after").ok()?;
-        match self.expires_after {
-            Some(deadline) => out.uint(deadline),
-            None => out.bytes.push(0xc0),
+        match self {
+            Self::User(a) => out.value(Field::Address(a), data).unwrap(),
+            Self::Action(action) => out.bytes.extend_from_slice(action),
+            Self::Key(s) => out.string(s).expect("fixed delayed key"),
+            Self::Unsigned(n) => out.uint(n),
+            Self::Frontend(b) => out.value(Field::Bool(b), data).unwrap(),
+            Self::Nil => out.bytes.push(0xc0),
+            Self::Broadcaster(value) => value
+                .try_append_field(&mut out.bytes, mode, |buf, op| {
+                    op.append(buf, data);
+                    Ok::<_, std::convert::Infallible>(())
+                })
+                .unwrap(),
         }
-        out.key("broadcaster").ok()?;
-        out.bytes.push(0x81);
-        match self.broadcaster {
-            Broadcaster::Evm(bytes) => {
-                out.string("Evm").ok()?;
-                out.value(Field::Bytes(&bytes), data_mode).ok()?;
+        *bytes = out.bytes;
+    }
+}
+
+/// Calls made by the borrowed serializer at #115 VA 0x2755900.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BorrowedWrite<'a> {
+    /// Fixed container size, six fields for the envelope or two for its id.
+    Header(u8),
+    Field(DelayedWrite<'a>),
+}
+
+impl BorrowedWrite<'_> {
+    pub fn append(self, out: &mut Vec<u8>, mode: ContainerMode, data: DataMode) {
+        match self {
+            Self::Header(n) => {
+                assert!(n < 16);
+                out.push(if mode == ContainerMode::Map {
+                    0x80 | n
+                } else {
+                    0x90 | n
+                });
             }
-            Broadcaster::Broadcaster(address) => {
-                out.string("Broadcaster").ok()?;
-                out.value(Field::Address(address), data_mode).ok()?;
-            }
+            Self::Field(field) => field.append(out, mode, data),
         }
-        Some(out.bytes)
+    }
+}
+
+impl<'a> rmp_signable::DelayedActionRecord<'a> {
+    /// Return None before writing if the nested framing is invalid.
+    /// Otherwise preserve the first helper error and all bytes written.
+    pub fn try_append<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        write: impl FnMut(&mut Vec<u8>, DelayedWrite<'a>) -> Result<(), E>,
+    ) -> Option<Result<(), E>> {
+        self.action_variant(mode)?;
+        Some(self.append_fields(out, mode, write))
+    }
+
+    fn append_fields<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, DelayedWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        self.borrowed_fields(out, mode, |buf, call| match call {
+            // The inline writer emits these bytes without a fallible call.
+            BorrowedWrite::Header(_)
+            | BorrowedWrite::Field(DelayedWrite::Key("user" | "action" | "id")) => {
+                call.append(buf, mode, DataMode::Binary);
+                Ok(())
+            }
+            BorrowedWrite::Field(field) => write(buf, field),
+        })
+    }
+
+    /// Like try_append, with fallible headers and all named keys.
+    pub fn try_append_borrowed<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        write: impl FnMut(&mut Vec<u8>, BorrowedWrite<'a>) -> Result<(), E>,
+    ) -> Option<Result<(), E>> {
+        self.action_variant(mode)?;
+        Some(self.borrowed_fields(out, mode, write))
+    }
+
+    fn borrowed_fields<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, BorrowedWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use BorrowedWrite::{Field, Header};
+        use DelayedWrite::*;
+        let named = mode == ContainerMode::Map;
+        write(out, Header(6))?;
+        if named {
+            write(out, Field(Key("user")))?;
+        }
+        write(out, Field(User(self.user)))?;
+        if named {
+            write(out, Field(Key("action")))?;
+        }
+        write(out, Field(Action(self.action)))?;
+        if named {
+            write(out, Field(Key("id")))?;
+        }
+        write(out, Header(2))?;
+        let mut write = |buf: &mut Vec<u8>, field| write(buf, Field(field));
+        if named {
+            write(out, Key("height"))?;
+        }
+        write(out, Unsigned(self.id.height))?;
+        if named {
+            write(out, Key("tx_index"))?;
+        }
+        write(out, Unsigned(self.id.tx_index))?;
+        if named {
+            write(out, Key("is_frontend"))?;
+        }
+        write(out, Frontend(self.is_frontend))?;
+        if named {
+            write(out, Key("expires_after"))?;
+        }
+        write(out, self.expires_after.map_or(Nil, Unsigned))?;
+        write(out, Broadcaster(self.broadcaster))
+    }
+
+    /// Emit the six-field envelope with a pre-encoded nested action.
+    pub fn encode(&self, mode: ContainerMode, data_mode: DataMode) -> Option<Vec<u8>> {
+        let mut bytes = Vec::new();
+        self.try_append(&mut bytes, mode, |buf, value| {
+            value.append(buf, mode, data_mode);
+            Ok::<_, std::convert::Infallible>(())
+        })?
+        .unwrap();
+        Some(bytes)
     }
 }
 

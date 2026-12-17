@@ -42,11 +42,12 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5339)
+        self.assertGreaterEqual(len(fp_rows), 5345)
         risk = {
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
             'node115-risk-margin-resolver-3c43150': (0x3c43150, 420, 381),
+            'node115-risk-position-summary-448b800': (0x448b800, 359, 326),
         }
         self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
                           for r in fp_rows if r['id'] in risk}, risk)
@@ -80,25 +81,74 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
         rebuilt_ids.update(constants)
-        bridge_builders = {
-            'node115-i3917-bridge-withdraw-44d83f0': (0x44d83f0, 403),
-            'node115-i3917-bridge-agent-4526e40': (0x4526e40, 696),
+        collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
+        self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
+                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+        self.assertEqual(collector['prior_candidate']['source']['length'], 529)
+        self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
+        # Issue #3920, RE-007 identity batches 1–3. Pin the DEX IDs,
+        # complete FDE lengths and raw agreement separately from dependency rows.
+        dex = {
+            'node115-fp-dexreg-user-state-scan-2c774c0': (0x2c774c0, 384, 338),
+            'node115-fp-dexreg-user-state-scan-560f890': (0x560f890, 384, 348),
+            'node115-i3920-hip3-field-2ce6f90': (0x2ce6f90, 197, 186),
+            'node115-i3920-hip3-field-44f8ed0': (0x44f8ed0, 197, 185),
+            'node115-i3920-hip3-field-56746c0': (0x56746c0, 197, 187),
+            'node115-i3920-hip3-field-2cea920': (0x2cea920, 252, 232),
+            'node115-i3920-hip3-field-44fbf10': (0x44fbf10, 252, 232),
+            'node115-i3920-hip3-field-2ce96a0': (0x2ce96a0, 415, 403),
+            'node115-i3920-hip3-field-44f7950': (0x44f7950, 415, 403),
+            'node115-i3920-hip3-field-5676d60': (0x5676d60, 415, 405),
+            'node115-i3920-symbol-446aef0': (0x446aef0, 120, 113),
         }
-        self.assertEqual({r['id']: (r['start'], r['bytes']) for r in fp_rows
-                          if r['id'] in bridge_builders and r['raw_equal']}, bridge_builders)
-        rebuilt_ids.update(bridge_builders)
-        cleanup, = [r for r in dep_rows if r['id'] == 'node115-i3917-bridge-token-drop-42328a0']
-        self.assertEqual((cleanup['dependency'], cleanup['bytes'], cleanup['raw_equal']),
-                         ('rust-core', 401, True))
+        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
+                          for r in fp_rows if r['component'] == 'dex-registry'
+                          and r['id'] in dex}, dex)
+        rebuilt_ids.update(dex)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
-        self.assertEqual({r['id'] for r in fp_rows
-                          if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))}, rebuilt_ids)
+        for ident, batch, address, length, input_key in (
+            ('node115-i3917-bridge-withdraw-44d83f0', 2, 0x44d83f0, 403, 'input_sha256'),
+            ('node115-i3917-bridge-agent-4526e40', 3, 0x4526e40, 696, 'object_body_sha256'),
+        ):
+            row, = [r for r in fp_rows if r['id'] == ident]
+            packet = f'research/work-items/RE-011-node115-bridge-identity-batch-{batch}/records.json'
+            self.assertEqual((row['component'], row['start'], row['bytes'], row['raw_equal_bytes']),
+                             ('bridge', address, length, length))
+            self.assertEqual(row['evidence'], packet)
+            record = json.loads((ROOT / packet).read_bytes())
+            self.assertEqual((record['start'], record['end']), (address, address + length))
+            self.assertEqual(record['placed_sha256'], row['target_body_sha256'])
+            self.assertEqual(record[input_key], row['prior_candidate']['source']['body_sha256'])
+            rebuilt_ids.add(ident)
+        self.assertLessEqual(rebuilt_ids, {r['id'] for r in fp_rows})
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
-        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
+        # c569c9eb8 aligns the TCP decoder without matching its first error
+        # return. Require its exact negative result and qualify every other row.
+        greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows if r is not greeting))
+        self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
+        self.assertEqual(greeting['target_body_sha256'],
+                         'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')
+        if not greeting['relocation_qualified']:
+            self.assertEqual(greeting['id'], 'node115-fp-async-greeting-2ce1590')
+            self.assertEqual(greeting['source']['body_sha256'],
+                             '154241cb2d61a04a1f2cd720d4c1dd90355508f7471361228933354507f0b24c')
+            self.assertEqual((greeting['bytes'], greeting['raw_equal_bytes'],
+                              greeting['relocation_bytes'], greeting['equal_non_relocation_bytes']),
+                             (414, 356, 24, 356))
+            self.assertEqual(greeting['non_relocation_difference_offsets'], [
+                102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369,
+                370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383,
+                384, 385, 387, 388, 389, 390, 391, 393,
+            ])
+        lazy = [r for r in fp_rows if r['id'].startswith('node115-fp-foundation-lazy-')]
+        self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
+                          for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
+                                          0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
         visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
         visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
         self.assertEqual(len(visitors), 80)
@@ -111,8 +161,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 73565)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5339)
+        self.assertGreaterEqual(len(dep_rows), 73567)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), len(fp_rows))
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

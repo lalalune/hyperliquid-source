@@ -1,0 +1,34 @@
+#!/bin/sh
+# RE-010-node115-set-oi-caps-apply: re-derive oracle.tsv by running the #115
+# setOpenInterestCaps apply step in tools/x86_115.py, then replay it against
+# DexRegistry::apply_open_interest_caps and run the whole dex-registry suite.
+# Run from the repository root with the packet staged. Only the offline
+# interpreter and independently built Rust run; the captured node never does.
+set -eu
+packet=research/work-items/RE-010-node115-set-oi-caps-apply
+sha256sum artifacts/node/115/hl-node
+python3 --version
+python3 "$packet/verify.py" --target artifacts/node/115/hl-node
+if python3 "$packet/verify.py" --target "$packet/replay.sh" > /dev/null 2>&1; then
+    echo 'digest control not detected'; exit 1
+fi
+echo 'digest control: verify.py refuses another input'
+mkdir -p work
+tmp=$(mktemp -d work/set-oi-caps-apply.XXXXXX)
+git ls-files -z src/dex-registry src/node115-date-time-display \
+    src/node115-hip3-disabled-record src/node115-hip3-disabled-state-codec \
+    'research/work-items/*/oracle.tsv' 'research/work-items/*/*/oracle.tsv' \
+    | xargs -0 tar cf - | tar xf - -C "$tmp"
+export CARGO_TERM_COLOR=never CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=1
+cargo --version
+cd "$tmp"
+if CARGO_TARGET_DIR=target cargo test --offline --locked -q \
+        --manifest-path src/dex-registry/Cargo.toml > suite.log 2>&1; then
+    grep -A1 'oi_caps_apply_emulated' suite.log | grep -E '^test result' || true
+    awk '/^test result/ {p += $4; f += $6} END {print "dex-registry: " p " passed, " f " failed"}' suite.log
+else
+    grep -E '^(error|test result)|FAILED|panicked|left|right' suite.log | head -8
+    echo 'dex-registry: cargo test FAILED'
+fi
+cd - > /dev/null
+rm -rf "$tmp"

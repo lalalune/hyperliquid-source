@@ -1,0 +1,60 @@
+GENERATED: 68 FDEs, 56,786 B (54,857 raw-equal, 5 full, 8 Location-proven, 36 unique bodies, rejected_non_sysroot_loc=0)
+{
+  "windows": 68,
+  "bytes": 56786,
+  "raw_equal_bytes": 54857,
+  "raw_equal_windows": 5,
+  "location_proven_windows": 8,
+  "rejected_non_sysroot_locations": 0,
+  "unique_bodies": 36,
+  "bodies_bin_bytes": 26670,
+  "bodies_bin_sha256": "ec69bd174c7d3f068204527171cedca1124615c29e4ee790cc36eeb00ee8cb18",
+  "by_dependency": {
+    "rust-alloc": {
+      "windows": 18,
+      "bytes": 5579,
+      "raw_equal_bytes": 5298
+    },
+    "rust-core": {
+      "windows": 50,
+      "bytes": 51207,
+      "raw_equal_bytes": 49559
+    }
+  },
+  "by_module": {
+    "sort_extra": 13,
+    "sort_key": 19,
+    "sort_vdq": 36
+  },
+  "by_family": {
+    "core::slice::sort::stable": {
+      "windows": 18,
+      "bytes": 32425
+    },
+    "core::slice::sort::shared": {
+      "windows": 28,
+      "bytes": 16053
+    },
+    "<alloc::collections::vec_deque::VecDeque<T,A> as core": {
+      "windows": 3,
+      "bytes": 3052
+    },
+    "core::slice::sort::unstable": {
+      "windows": 4,
+      "bytes": 2729
+    },
+    "<alloc::collections::vec_deque::VecDeque<T,A>": {
+      "windows": 6,
+      "bytes": 912
+    },
+    "alloc::collections::vec_deque::VecDeque<T,A>": {
+      "windows": 1,
+      "bytes": 815
+    },
+    "alloc::raw_vec::RawVec<T,A>::grow_one": {
+      "windows": 8,
+      "bytes": 800
+    }
+  }
+}
+VERIFIED: 68 FDEs, 56,786 B (54,857 raw-equal), 0 overlaps, 0 first-party leaks

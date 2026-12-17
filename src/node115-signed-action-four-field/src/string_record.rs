@@ -1,6 +1,26 @@
 use super::{field_str, field_u64, u256_hex, write_str, ContainerMode, HyperliquidChain};
+// 0x25e8e80 uses unsigned widths for nonnegative ntli.
+fn write_i64(out: &mut Vec<u8>, value: i64) {
+    match value {
+        0.. => super::write_u64(out, value as u64),
+        -32..=-1 => out.push(value as u8),
+        -128..=-33 => out.extend_from_slice(&[0xd0, value as u8]),
+        -32768..=-129 => {
+            out.push(0xd1);
+            out.extend_from_slice(&(value as i16).to_be_bytes());
+        }
+        -2147483648..=-32769 => {
+            out.push(0xd2);
+            out.extend_from_slice(&(value as i32).to_be_bytes());
+        }
+        _ => {
+            out.push(0xd3);
+            out.extend_from_slice(&value.to_be_bytes());
+        }
+    }
+}
 
-/// Encode the nested action at 0x2bcbbf0 for supported string and address bodies.
+/// Encode the nested action at 0x2bcbbf0 for supported native bodies.
 /// The record begins at the native action word.
 /// Resolve its strings against a supplied snapshot, never a process pointer.
 /// Preserve raw string bytes (no parsing of amounts, JSON or UTF-8).
@@ -25,6 +45,167 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xcc {
+        // 0x24110d0 reads the numeric rate before advancing to the builder.
+        let builder = address_hex(record.get(16..36)?.try_into().ok()?);
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x83
+        } else {
+            0x93
+        });
+        field_str(&mut out, mode, "type", b"SystemApproveBuilderFeeAction");
+        field_u64(&mut out, mode, "maxFeeRate", word(8)?);
+        field_str(&mut out, mode, "builder", &builder);
+        return Some(out);
+    }
+    if matches!(action, 0xc1 | 0xd8) {
+        // 0x2918c90 places the DEX string before the same (u64, bool)
+        // pair that 0x2410a50 reads directly after the action word.
+        let (name, direction, at, fields) = if action == 0xd8 {
+            ("hip3LiquidatorTransfer", "isDeposit", 32, 4)
+        } else {
+            ("SystemUsdClassTransferAction", "toPerp", 8, 3)
+        };
+        let flag = *record.get(at + 8)?;
+        if flag > 1 {
+            return None;
+        }
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        field_str(&mut out, mode, "type", name.as_bytes());
+        if action == 0xd8 {
+            field_str(&mut out, mode, "dex", span(8)?);
+        }
+        field_u64(&mut out, mode, "ntl", word(at)?);
+        if map {
+            write_str(&mut out, direction.as_bytes());
+        }
+        out.push(0xc2 | flag);
+        return Some(out);
+    }
+    if action == 0xaa {
+        // 0x28bd1a0 uses two adjacent String niches for nested options.
+        const NONE: u64 = 1 << 63;
+        let trigger = word(8)?;
+        let details = trigger != NONE + 1;
+        let raw = word(64)?;
+        if raw >= NONE {
+            return None;
+        }
+        let asset = u32::from_le_bytes(record.get(80..84)?.try_into().ok()?);
+        // Decimal quantity has eight fractional places before trimming.
+        let quantity = format!("{}.{:08}", raw / 100_000_000, raw % 100_000_000);
+        let size = quantity.trim_end_matches('0').trim_end_matches('.');
+        let map = mode == ContainerMode::Map;
+        let header = |n: u8| if map { 0x80 | n } else { 0x90 | n };
+        let key = |out: &mut Vec<u8>, name: &[u8]| {
+            if map {
+                write_str(out, name);
+            }
+        };
+        let flag = |out: &mut Vec<u8>, name: &[u8], at: usize| {
+            let b = *record.get(at)?;
+            if b > 1 {
+                return None;
+            }
+            key(out, name);
+            out.push(0xc2 | b);
+            Some(())
+        };
+        let mut out = prefix.to_vec();
+        out.push(header(2 + u8::from(details)));
+        field_str(&mut out, mode, "type", b"twapOrder");
+        key(&mut out, b"twap");
+        out.push(header(6));
+        field_u64(&mut out, mode, "a", asset.into());
+        flag(&mut out, b"b", 84)?;
+        field_str(&mut out, mode, "s", size.as_bytes());
+        flag(&mut out, b"r", 85)?;
+        field_u64(&mut out, mode, "m", word(72)?);
+        flag(&mut out, b"t", 86)?;
+        if details {
+            key(&mut out, b"details");
+            out.push(header(2));
+            key(&mut out, b"t");
+            if trigger == NONE {
+                out.push(0xc0);
+            } else {
+                out.push(header(2));
+                field_str(&mut out, mode, "p", span(8)?);
+                flag(&mut out, b"a", 32)?;
+            }
+            key(&mut out, b"s");
+            if word(40)? == NONE {
+                out.push(0xc0);
+            } else {
+                write_str(&mut out, span(40)?);
+            }
+        }
+        return Some(out);
+    }
+    if matches!(action, 0xab..=0xad) {
+        // The asset follows an i64, a String, or a u32 respectively.
+        let (variant, at, fields) = match action {
+            0xab => ("updateIsolatedMargin", 16, 4),
+            0xac => ("topUpIsolatedOnlyMargin", 32, 3),
+            _ => ("updateLeverage", 12, 4),
+        };
+        let integer =
+            |at: usize| Some(u32::from_le_bytes(record.get(at..at + 4)?.try_into().ok()?) as u64);
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        field_u64(&mut out, mode, "asset", integer(at)?);
+        if action == 0xac {
+            field_str(&mut out, mode, "leverage", span(8)?);
+        } else {
+            let flag = *record.get(at + 4)?;
+            if flag > 1 {
+                return None;
+            }
+            if map {
+                write_str(&mut out, if action == 0xab { b"isBuy" } else { b"isCross" });
+            }
+            out.push(0xc2 | flag);
+            if action == 0xab {
+                if map {
+                    write_str(&mut out, b"ntli");
+                }
+                write_i64(&mut out, word(8)? as i64);
+            } else {
+                field_u64(&mut out, mode, "leverage", integer(8)?);
+            }
+        }
+        return Some(out);
+    }
+    if action == 0x8d {
+        // 0x28fb700 counts the optional fee only when present. Its native
+        // option precedes both descriptors, but it is written after nonce.
+        let fee = match word(8)? {
+            0 => None,
+            1 => Some(word(16)?),
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        let header = if mode == ContainerMode::Map {
+            0x85
+        } else {
+            0x95
+        };
+        out.push(header + u8::from(fee.is_some()));
+        field_str(&mut out, mode, "type", b"createVault");
+        field_str(&mut out, mode, "name", span(24)?);
+        field_str(&mut out, mode, "description", span(48)?);
+        field_u64(&mut out, mode, "initialUsd", word(72)?);
+        field_u64(&mut out, mode, "nonce", word(80)?);
+        if let Some(value) = fee {
+            field_u64(&mut out, mode, "maxUsdcFee", value);
+        }
+        return Some(out);
+    }
     // Record offsets include the tag. The address follows the two option
     // bytes for vaultModify and both String descriptors for spot transfers.
     let account = match action {
@@ -116,21 +297,29 @@ pub fn encode_string_record(
         field_str(&mut out, mode, key, value);
         return Some(out);
     }
-    if action == 0xa8 {
-        // 0x2408af0 serializes the validator before both native integers.
-        let chain = HyperliquidChain::from_byte(*record.get(76)?)?;
-        let undelegate = *record.get(77)?;
-        if undelegate > 1 {
+    if matches!(action, 0x91 | 0xa8) {
+        // 0x2d3ea40 has no wei word. At 0x2408af0 it precedes nonce
+        // in memory but follows the validator address on the wire.
+        let (variant, address_key, flag_key, nonce_at, count) = match action {
+            0x91 => ("linkStakingUser", "user", "isFinalize", 40, 6),
+            _ => ("tokenDelegate", "validator", "isUndelegate", 48, 7),
+        };
+        let address_at = nonce_at + 8;
+        let chain_at = address_at + 20;
+        let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
+        let flag = *record.get(chain_at + 1)?;
+        if flag > 1 {
             return None;
         }
         let mut out = prefix.to_vec();
-        if mode == ContainerMode::Map {
-            out.push(0x87);
-            write_str(&mut out, b"type");
-        } else {
-            out.push(0x97);
-        }
-        write_str(&mut out, b"tokenDelegate");
+        out.push(
+            if mode == ContainerMode::Map {
+                0x80
+            } else {
+                0x90
+            } | count,
+        );
+        field_str(&mut out, mode, "type", variant.as_bytes());
         field_str(
             &mut out,
             mode,
@@ -146,15 +335,17 @@ pub fn encode_string_record(
         field_str(
             &mut out,
             mode,
-            "validator",
-            &address_hex(record[56..76].try_into().ok()?),
+            address_key,
+            &address_hex(record[address_at..chain_at].try_into().ok()?),
         );
-        field_u64(&mut out, mode, "wei", word(40)?);
-        if mode == ContainerMode::Map {
-            write_str(&mut out, b"isUndelegate");
+        if action == 0xa8 {
+            field_u64(&mut out, mode, "wei", word(40)?);
         }
-        out.push(0xc2 | undelegate);
-        field_u64(&mut out, mode, "nonce", word(48)?);
+        if mode == ContainerMode::Map {
+            write_str(&mut out, flag_key.as_bytes());
+        }
+        out.push(0xc2 | flag);
+        field_u64(&mut out, mode, "nonce", word(nonce_at)?);
         return Some(out);
     }
     if action == 0xd4 {
@@ -365,7 +556,125 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn twap_order_absent_details_skip_both_poisoned_spans() {
+        let mut r = [0xff; 87];
+        r[..8].copy_from_slice(&0xaau64.to_le_bytes());
+        r[8..16].copy_from_slice(&((1u64 << 63) + 1).to_le_bytes());
+        r[64..].fill(0);
+        r[64..72].copy_from_slice(&1_000_000_000u64.to_le_bytes());
+        let encode =
+            |bytes: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, bytes, 0, &[]);
+        for end in 0..87 {
+            assert!(encode(&r[..end]).is_none());
+        }
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x92\xa9twapOrder\x96\0\xc2\xa210\xc2\0\xc2"
+        );
+        r[8] = 0;
+        assert!(encode(&r).is_none());
+        r[40..48].copy_from_slice(&(1u64 << 63).to_le_bytes());
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xa9twapOrder\x96\0\xc2\xa210\xc2\0\xc2\x92\xc0\xc0"
+        );
+    }
+
+    #[test]
+    fn vault_fee_omission_and_zero_have_distinct_counts() {
+        let mut r = [0; 88];
+        r[0] = 0x8d;
+        r[16..24].fill(255);
+        r[32] = 1;
+        r[40] = 1;
+        r[64] = 1;
+        r[72] = 127;
+        r[80] = 128;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, b"DN");
+        for end in 0..88 {
+            assert!(encode(&r[..end]).is_none());
+        }
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x95\xabcreateVault\xa1N\xa1D\x7f\xcc\x80"
+        );
+        r[8] = 1;
+        r[16..24].fill(0);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x96\xabcreateVault\xa1N\xa1D\x7f\xcc\x80\x00"
+        );
+        r[15] = 1;
+        assert!(encode(&r).is_none());
+    }
+
     use super::*;
+
+    #[test]
+    fn system_builder_fee_uses_numeric_rate_and_fixed_address() {
+        let mut r = [0; 36];
+        r[0] = 0xcc;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        // Frozen delayed-action-wire slot 70, flags 24.
+        assert_eq!(encode(&r).unwrap(),
+            b"\x93\xbdSystemApproveBuilderFeeAction\0\xd9*0x0000000000000000000000000000000000000000");
+        for end in 0..36 {
+            assert_eq!(encode(&r[..end]), None);
+        }
+        r[8..16].fill(255);
+        r[16] = 0xab;
+        r[35] = 0xcd;
+        assert!(encode(&r).unwrap().ends_with(
+            b"\xcf\xff\xff\xff\xff\xff\xff\xff\xff\xd9*0xab000000000000000000000000000000000000cd"
+        ));
+    }
+
+    #[test]
+    fn transfer_direction_follows_the_full_unsigned_amount() {
+        // Tuple records 59 and 82 in delayed-action-wire/records.tsv.
+        for (tag, len, expected) in [
+            (0xc1, 17, &b"\x93\xbcSystemUsdClassTransferAction\0\xc2"[..]),
+            (0xd8, 41, &b"\x94\xb6hip3LiquidatorTransfer\xa0\0\xc2"[..]),
+        ] {
+            let mut r = vec![0; len];
+            r[0] = tag;
+            let encode =
+                |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            assert_eq!(encode(&r).as_deref(), Some(expected));
+            for end in 0..len {
+                assert_eq!(encode(&r[..end]), None);
+            }
+            r[len - 9..].fill(0xff);
+            assert_eq!(encode(&r), None);
+            r[len - 1] = 1;
+            assert!(encode(&r)
+                .unwrap()
+                .ends_with(&[0xcf, 255, 255, 255, 255, 255, 255, 255, 255, 0xc3]));
+        }
+    }
+    #[test]
+    fn margin_records_require_distinct_initialized_extents() {
+        for (tag, len) in [(0xab, 21), (0xac, 36), (0xad, 17)] {
+            let mut r = [0; 36];
+            r[0] = tag;
+            let encode = |n| crate::encode_action_record(&[], ContainerMode::Map, &r[..n], 0, &[]);
+            for end in 0..len {
+                assert!(encode(end).is_none());
+            }
+            assert!(encode(len).is_some());
+        }
+        let mut r = [0; 21];
+        r[0] = 0xab;
+        r[8..16].copy_from_slice(&(-33i64).to_le_bytes());
+        r[16] = 129;
+        r[20] = 1;
+        assert_eq!(
+            crate::encode_action_record(&[], ContainerMode::Map, &r, 0, &[]).unwrap(),
+            b"\x84\xa4type\xb4updateIsolatedMargin\xa5asset\xcc\x81\xa5isBuy\xc3\xa4ntli\xd0\xdf"
+        );
+    }
+
     #[test]
     fn account_records_end_at_the_last_address_or_direction_byte() {
         let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
@@ -455,6 +764,28 @@ mod tests {
         let out = encode(&record).unwrap();
         assert!(out.starts_with(b"\x9a\xa9sendAsset"));
         assert!(out.ends_with(b"\xa1a\xa1b\xa1c\xa1d\xa1e\xa1f\x7f"));
+    }
+
+    #[test]
+    fn staking_link_uses_shorter_address_and_flag_offsets() {
+        let mut r = [0; 70];
+        r[0] = 0x91;
+        r[40] = 128;
+        r[67] = 0xaf;
+        r[68] = 3;
+        r[69] = 1;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        for end in 0..70 {
+            assert_eq!(encode(&r[..end]), None);
+        }
+        let bytes = encode(&r).unwrap();
+        assert!(bytes.starts_with(b"\x96\xaflinkStakingUser\xa30x0\xa7Mainnet\xd9\x2a0x"));
+        assert!(bytes.ends_with(b"00af\xc3\xcc\x80"));
+        r[69] = 2;
+        assert_eq!(encode(&r), None);
+        r[69] = 0;
+        r[0] = 0xa8;
+        assert_eq!(encode(&r), None);
     }
 
     #[test]

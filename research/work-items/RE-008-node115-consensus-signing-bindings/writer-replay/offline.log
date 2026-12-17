@@ -1,0 +1,104 @@
+python3 -B research/work-items/RE-008-node115-consensus-timeout-writers/replay_timed.py
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58263c0 tc_buffer raw 511/525 RELA 4 full layout equal
+0x58267a0 tc_count raw 472/489 RELA 5 full layout equal
+0x5827c90 tc_borrow raw 463/480 RELA 5 full layout equal
+0x542c7d0 round_count raw 170/176 RELA 2 full layout equal
+0x542cb90 round_ref raw 170/176 RELA 2 full layout equal
+5 FDEs, 1846 bytes, 18 operands, 8 registered callees verified, opcode and displacement controls rejected
+Direct comparisons 279 / 300, 105816 / 121063 bytes
+python3 -B research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py
+
+running 4 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51ff790 write_tree raw 756/781 RELAs 7 full layout equal
+0x542d2c0 write_set raw 699/721 RELAs 6 full layout equal
+0x542d860 count_set raw 649/676 RELAs 7 full layout equal
+0x5200e60 timeout_ref raw 713/743 RELAs 8 full layout equal
+0x5200190 count_tree unequal extent 781/761
+0x51ffaa0 cert_write unequal extent 829/832
+0x5201150 cert_count unequal extent 829/927
+0x51ff410 cert_ref unequal extent 817/886
+0x51ffde0 timeout_write unequal extent 816/940
+0x5200810 timeout_count unequal extent 816/800
+2921 bytes, 7 registered callees, 3 Locations, opcode, displacement and pointer controls rejected
+{'total': 300, 'matched': 283, 'total_bytes': 121063, 'matched_bytes': 108737}
+python3 -B research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py --associated
+
+running 4 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51ff790 write_tree raw 756/781 RELAs 7 full layout equal
+0x542d2c0 write_set raw 699/721 RELAs 6 full layout equal
+0x542d860 count_set raw 649/676 RELAs 7 full layout equal
+0x5200e60 timeout_ref raw 713/743 RELAs 8 full layout equal
+0x5200190 count_tree raw 736/761 RELAs 7 full layout equal
+0x5200810 timeout_count raw 775/800 RELAs 7 full layout equal
+0x51ffaa0 cert_write unequal extent 829/832
+0x5201150 cert_count unequal extent 813/927
+0x51ff410 cert_ref unequal extent 817/886
+0x51ffde0 timeout_write unequal extent 816/940
+4482 bytes, 9 registered callees, 3 Locations, opcode, displacement and pointer controls rejected
+{'total': 300, 'matched': 285, 'total_bytes': 121063, 'matched_bytes': 110298}
+python3 -B research/work-items/RE-008-node115-consensus-timed-map/replay_map.py
+
+running 5 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test map_cases::timeout_after_removal_and_reinsertion ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control differing bytes outside relocations 196
+0x51ffde0 raw 920 / 940 6 RELAs, full layout equal, opcode, displacement and pointer controls rejected
+{'0x1680c10': 'node115-std-1680c10', '0x58221e0': 'node115-fp-w6-serialization-58221e0', '0x5822910': 'node115-fp-w6-serialization-5822910', '0x59681d0': 'node115-fp-consensus-signing-59681d0'}
+{'total': 300, 'matched': 286, 'total_bytes': 121063, 'matched_bytes': 111238}
+python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/references.py
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+python3 -B -m unittest discover -s tests -p test_consensus_timed_writers_115.py -v
+test_complete_sections_and_redirected_fields (test_consensus_timed_writers_115.TimedWriters.test_complete_sections_and_redirected_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.754s
+
+OK

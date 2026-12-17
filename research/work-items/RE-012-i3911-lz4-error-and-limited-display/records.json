@@ -1,0 +1,600 @@
+{
+  "work_item": "RE-012-i3911-lz4-error-and-limited-display",
+  "issue": 3911,
+  "component": "transport",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "fdes": 11,
+    "first_party_fdes": 1,
+    "dependency_fdes": 10,
+    "total_bytes": 1549,
+    "first_party_bytes": 120,
+    "dependency_bytes": 1429,
+    "raw_equal_bytes": 1317,
+    "relocation_count": 61,
+    "relocation_bytes": 244,
+    "non_relocation_bytes": 1305,
+    "equal_non_relocation_bytes": 1305,
+    "all_relocation_qualified": true,
+    "call_graph_proofs": {
+      "decompress_lz4_calls_from_format_err_msg": true,
+      "decompress_lz4_refs_limited_display_usize_0x4769ef0": true,
+      "format_err_calls_msg_string_and_msg_str": true,
+      "msg_and_from_call_construct_helpers": true
+    },
+    "negative_controls": {
+      "bitflips_tested": 1305,
+      "bitflips_rejected": 1305,
+      "bitflips_ok": true,
+      "shifts_tested": 61,
+      "shifts_rejected": 61,
+      "shifts_ok": true,
+      "truncations_tested": 11,
+      "truncations_rejected": 11,
+      "truncations_ok": true
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3911-limited-display-usize-4769ef0",
+      "label": "LimitedDisplay<&usize> Debug::fmt callee of decompress_lz4 (0x4769ef0)",
+      "component": "transport",
+      "dependency": null,
+      "start": 74882800,
+      "end": 74882920,
+      "start_hex": "0x4769ef0",
+      "end_hex": "0x4769f68",
+      "length": 120,
+      "source_offset": 0,
+      "source_symbol": "_ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h8ee7633d84d72d92E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "target_body_sha256": "ba2331be150d64ef581555313b69fde170ad78c647c37ad7468cbb9f92d095e2",
+      "raw_equal_bytes": 102,
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 100,
+      "equal_non_relocation_bytes": 100,
+      "relocations": [
+        {
+          "offset": 26,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-decompress-error-display-4753c10",
+      "label": "<lz4_flex::block::DecompressError as Display>::fmt (0x4753c10)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74791952,
+      "end": 74792160,
+      "start_hex": "0x4753c10",
+      "end_hex": "0x4753ce0",
+      "length": 208,
+      "source_offset": 120,
+      "source_symbol": "_ZN71_$LT$lz4_flex..block..DecompressError$u20$as$u20$core..fmt..Display$GT$3fmt17hcef59e49b3a6da10E",
+      "source_kind": "licensed vendored-crates rebuild (lz4_flex 0.11.6)",
+      "source_body_sha256": "95d0697630d8346bd3a4e0837465737f953ccbc5387fcdbddddce2253225e155",
+      "target_body_sha256": "ca13675b8d9e96a8fa2b9785dd7d8caa92dda243c478d5d4f675e8f01dae36d8",
+      "raw_equal_bytes": 176,
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 176,
+      "equal_non_relocation_bytes": 176,
+      "relocations": [
+        {
+          "offset": 6,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-decompress-error-debug-4775890",
+      "label": "<lz4_flex::block::DecompressError as Debug>::fmt (0x4775890)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74930320,
+      "end": 74930667,
+      "start_hex": "0x4775890",
+      "end_hex": "0x47759eb",
+      "length": 347,
+      "source_offset": 328,
+      "source_symbol": "_ZN69_$LT$lz4_flex..block..DecompressError$u20$as$u20$core..fmt..Debug$GT$3fmt17h5b1353a8447a5461E",
+      "source_kind": "licensed vendored-crates rebuild (lz4_flex 0.11.6)",
+      "source_body_sha256": "14fc7dea2f98b1fb92110c0c7c2a9a08a0b22131b737958119250b3baf12efe2",
+      "target_body_sha256": "360861a4ac5cb6e8ac3322e3ceef5e809c028167cc83e3c3ecbfe9486150af81",
+      "raw_equal_bytes": 295,
+      "relocation_count": 13,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 295,
+      "equal_non_relocation_bytes": 295,
+      "relocations": [
+        {
+          "offset": 6,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-format-err-477e770",
+      "label": "anyhow::__private::format_err for decompress_lz4 failure (0x477e770)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74966896,
+      "end": 74966962,
+      "start_hex": "0x477e770",
+      "end_hex": "0x477e7b2",
+      "length": 66,
+      "source_offset": 675,
+      "source_symbol": "_ZN6anyhow9__private10format_err17hc004f5d1c17add69E",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "6125bc534f1b80c016b7958aa95a3909c1db27c5ccc49aea0e0f66a7261d3905",
+      "target_body_sha256": "dd035264f5015edcb4fa7a873bfea78f772027cfa9fd2d472750c583ecb74ad6",
+      "raw_equal_bytes": 46,
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 46,
+      "equal_non_relocation_bytes": 46,
+      "relocations": [
+        {
+          "offset": 16,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-msg-string-4775b40",
+      "label": "anyhow::Error::msg<String> callee of decompress_lz4 (0x4775b40)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931008,
+      "end": 74931118,
+      "start_hex": "0x4775b40",
+      "end_hex": "0x4775bae",
+      "length": 110,
+      "source_offset": 741,
+      "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h1432807c64fe8715E",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88",
+      "target_body_sha256": "6eb2d9372d8b68db3a6f3bd26a54728bd6b52ff5c368f05b526a4e4d02a655c6",
+      "raw_equal_bytes": 96,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 94,
+      "equal_non_relocation_bytes": 94,
+      "relocations": [
+        {
+          "offset": 26,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 66,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-msg-str-4775bb0",
+      "label": "anyhow::Error::msg<&str> callee of 0x477e770 (0x4775bb0)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931120,
+      "end": 74931171,
+      "start_hex": "0x4775bb0",
+      "end_hex": "0x4775be3",
+      "length": 51,
+      "source_offset": 851,
+      "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h7cc73c06b3401288E",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "756fa5a418c7574194f55862b601fce200dbc526c430286d50bd02c6e57172a8",
+      "target_body_sha256": "b0cd58c79007feeed457d9d8e8326703024feceb7a2ebd14f219a2a46bde2bb1",
+      "raw_equal_bytes": 45,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 43,
+      "equal_non_relocation_bytes": 43,
+      "relocations": [
+        {
+          "offset": 23,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-from-decompress-err-4775f10",
+      "label": "From<DecompressError> for anyhow::Error callee of decompress_lz4 (0x4775f10)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931984,
+      "end": 74932027,
+      "start_hex": "0x4775f10",
+      "end_hex": "0x4775f3b",
+      "length": 43,
+      "source_offset": 902,
+      "source_symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from17hbd47bd665d421f8aE",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "2fe939bfd43ad23660e87253b52e29d4dba4f1bf661e58198fd4720483ae7857",
+      "target_body_sha256": "b396bd0b2818ce9f6d661976b79693575ac1498a48aa754eea7995052ae1d68b",
+      "raw_equal_bytes": 35,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 35,
+      "equal_non_relocation_bytes": 35,
+      "relocations": [
+        {
+          "offset": 20,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 31,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-construct-string-4775c90",
+      "label": "anyhow::Error::construct<MessageError<String>> callee of 0x4775b40 (0x4775c90)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931344,
+      "end": 74931511,
+      "start_hex": "0x4775c90",
+      "end_hex": "0x4775d37",
+      "length": 167,
+      "source_offset": 945,
+      "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17hf65f2c093fc1a6e1E.llvm.7028664285529678293",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2",
+      "target_body_sha256": "528c1022cc6d81fd92f2419836a13ac41324b2a9aaf248289c69a30bebd77e50",
+      "raw_equal_bytes": 143,
+      "relocation_count": 6,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 143,
+      "equal_non_relocation_bytes": 143,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 66,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-construct-decompress-err-4775d40",
+      "label": "anyhow::Error::construct<DecompressError> callee of 0x4775f10 (0x4775d40)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931520,
+      "end": 74931696,
+      "start_hex": "0x4775d40",
+      "end_hex": "0x4775df0",
+      "length": 176,
+      "source_offset": 1112,
+      "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17ha295af9899a262d9E.llvm.7028664285529678293",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "f4523f477a9a746cc3d32f64f100e38c6efafdd5bb7b6c526f6d9902998d5721",
+      "target_body_sha256": "4b46f3a24015f7a09bfdb6537d036867495ef1813b91b76b10ada019f2b783f6",
+      "raw_equal_bytes": 154,
+      "relocation_count": 6,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 152,
+      "equal_non_relocation_bytes": 152,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 66,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-construct-str-4775df0",
+      "label": "anyhow::Error::construct<MessageError<&str>> callee of 0x4775bb0 (0x4775df0)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74931696,
+      "end": 74931867,
+      "start_hex": "0x4775df0",
+      "end_hex": "0x4775e9b",
+      "length": 171,
+      "source_offset": 1288,
+      "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17h26cfd9d19af1b642E.llvm.7028664285529678293",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "82c9de96858975255bcdc312c3530683abf5d86334bc26e63edd809643b51991",
+      "target_body_sha256": "c681243155347e3445bd7e4e4f64bd5e3529a1547bdee3e863a741f2edc719ed",
+      "raw_equal_bytes": 149,
+      "relocation_count": 6,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 147,
+      "equal_non_relocation_bytes": 147,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-lz4-anyhow-drop-string-4775000",
+      "label": "drop_in_place::<ErrorImpl<MessageError<String>>> in net_utils CGU (0x4775000)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 74928128,
+      "end": 74928218,
+      "start_hex": "0x4775000",
+      "end_hex": "0x477505a",
+      "length": 90,
+      "source_offset": 1459,
+      "source_symbol": "_ZN4core3ptr111drop_in_place$LT$anyhow..error..ErrorImpl$LT$anyhow..wrapper..MessageError$LT$alloc..string..String$GT$$GT$$GT$17h8f2908c3d4be93e6E.llvm.7028664285529678293",
+      "source_kind": "licensed vendored-crates rebuild (anyhow 1.0.86)",
+      "source_body_sha256": "1ac2050120638f65cffecaf842ef97632c535fe3875dcdb7cda36d69019b4630",
+      "target_body_sha256": "d45d9eda7142baf2588ae626194efe794347b771966fa2b63dde6cff49b5e587",
+      "raw_equal_bytes": 76,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 74,
+      "equal_non_relocation_bytes": 74,
+      "relocations": [
+        {
+          "offset": 18,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

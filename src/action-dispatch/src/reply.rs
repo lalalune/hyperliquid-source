@@ -18,12 +18,22 @@
 //! result. Tag 14 writes only the tag. Tag 15 never reaches it: the callers
 //! store the converted error `String` under tag 15 instead.
 //! Evidence: `research/work-items/RE-010-node115-action-error-replies`.
+//!
+//! Tags 0 (order) and 1 (cancel) map item vectors. Each 0x70-byte item
+//! result is either the word 0x1a2 at +0 or a native error, which goes
+//! through copy `0x46de430` with the converter's flag byte. The serde_json
+//! writers `0x59227c0` (`FSignedActionResult`) and `0x4d8e0a0`
+//! (`FActionSuccess`) give the JSON form of a reply. Filled and resting
+//! items carry binary64 quantities, which the JSON writer turns into text
+//! through `0x44a61d0` (see [`quantity_text`]).
+//! Evidence: `research/work-items/RE-010-node115-order-cancel-replies`.
 
 use crate::selection::HandlerResult;
 use action_wire::{
     error_display::{arguments, known_wire_error_text, ERROR_TAG_COUNT},
     Address,
 };
+use serde::Serialize;
 
 /// The reply tag that carries a converted error (`mov byte [..], 0xf`).
 pub const ERROR_REPLY_TAG: u8 = 15;
@@ -32,6 +42,33 @@ pub const DEFAULT_REPLY_TAG: u8 = 14;
 /// Literal pieces of template `0x449bd4`, around one `u32` argument.
 pub const MASKED_PREFIX: &str = "Unexpected error (code=";
 pub const MASKED_SUFFIX: &str = ")";
+/// `FActionSuccess` variant names by success reply tag, from serde's
+/// `AdjacentlyTaggedEnumVariant` records at `0x649c4f8 + 0x28 * tag`.
+pub const SUCCESS_TYPE_NAMES: [&str; 15] = [
+    "order",
+    "cancel",
+    "createVault",
+    "liquidation",
+    "twapOrder",
+    "twapCancel",
+    "trailingStop",
+    "createSubAccount",
+    "token",
+    "spot",
+    "validatorVote",
+    "governanceProposal",
+    "setGlobal",
+    "delayed",
+    "default",
+];
+/// Order item names by item tag, from table `0x91d23c` of `0x51899c0`.
+pub const ORDER_STATUS_NAMES: [&str; 5] = [
+    "filled",
+    "resting",
+    "waitingForFill",
+    "waitingForTrigger",
+    "error",
+];
 
 /// The arm selected for one error tag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -165,11 +202,70 @@ pub fn static_error_reply(tag: u16, flag: u8) -> Option<ErrorReply> {
     })
 }
 
+/// The text `0x44a61d0` makes of a binary64 quantity. It formats the value
+/// with template `0x459898`, which is `{:.10}`, and then drops final `0`
+/// bytes while the text does not end in `.0`. A text that is then exactly
+/// `-0.0` becomes `0.0`. NaN gives `NaN` for either sign.
+pub fn quantity_text(value: f64) -> String {
+    let mut text = format!("{value:.10}");
+    while text.ends_with('0') && !text.ends_with(".0") {
+        text.pop();
+    }
+    if text == "-0.0" {
+        text.remove(0);
+    }
+    text
+}
+
+/// One order item reply, a 0x30-byte slot written by `0x420ca80`. The
+/// optional client order ID of tags 0 and 1 is the tag byte at +1 and 16
+/// bytes at +2, copied from +9 of the item result.
+#[derive(Clone, Debug, PartialEq)]
+pub enum OrderStatusReply {
+    /// Item tag 0. `0x420ca80` copies +0x20, +0x28 and +0x30 of the result
+    /// to +0x18 (`totalSz`), +0x20 (`avgPx`) and +0x28 (`oid`).
+    Filled {
+        total_size: f64,
+        average_price: f64,
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
+    /// Item tag 1. `0x420ca80` copies +0x20 of the result to +0x18 (`oid`).
+    Resting {
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
+    /// Item tag 2, copied from the byte at +8 of a successful item.
+    WaitingForFill,
+    /// Item tag 3, copied in the same way.
+    WaitingForTrigger,
+    /// Item tag 4: a failed item converted by copy `0x46de430`.
+    Error(ErrorReply),
+}
+
+impl OrderStatusReply {
+    /// The item tag at +0 of the 0x30-byte slot.
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::Filled { .. } => 0,
+            Self::Resting { .. } => 1,
+            Self::WaitingForFill => 2,
+            Self::WaitingForTrigger => 3,
+            Self::Error(_) => 4,
+        }
+    }
+}
+
 /// Success replies whose `0x36aec00` arm is established for a modelled
-/// handler result. Order statuses (tag 0) and TWAP order results (tag 4) go
-/// through callees that this module does not model.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// handler result. TWAP order results (tag 4) go through a callee that this
+/// module does not model.
+#[derive(Clone, Debug, PartialEq)]
 pub enum SuccessReply {
+    /// Tag 0, arm `0x36aed8e`: `0x3d72170` maps each item through `0x420ca80`.
+    Order(Vec<OrderStatusReply>),
+    /// Tag 1, arm `0x36aed20`: `0x3d3a360` maps a successful item to `None`
+    /// (capacity word `0x8000000000000000`) and a failed one to its reply.
+    Cancel(Vec<Option<ErrorReply>>),
     /// Tag 14, arm `0x36aef1f`: only the tag byte.
     Default,
     /// Tag 2, arm `0x36aec40`: the 20 bytes at +1.
@@ -190,6 +286,8 @@ impl SuccessReply {
     /// The reply tag `0x36aec00` stores at +0, equal to its input tag.
     pub const fn tag(&self) -> u8 {
         match self {
+            Self::Order(_) => 0,
+            Self::Cancel(_) => 1,
             Self::Default => DEFAULT_REPLY_TAG,
             Self::VaultCreated(_) => 2,
             Self::SubAccountCreated(_) => 7,
@@ -199,11 +297,19 @@ impl SuccessReply {
         }
     }
 
+    /// The `type` value of the JSON form.
+    pub fn type_name(&self) -> &'static str {
+        SUCCESS_TYPE_NAMES[self.tag() as usize]
+    }
+
     /// Project a handler result. Returns None for forwarded calls and for
     /// results whose arm is not modelled.
     pub fn from_result<R>(result: &HandlerResult<R>, flag: u8) -> Option<Self> {
         Some(match result {
             HandlerResult::Success => Self::Default,
+            HandlerResult::OrderRejected(tag) => Self::Order(vec![OrderStatusReply::Error(
+                static_error_reply(*tag, flag)?,
+            )]),
             HandlerResult::VaultCreated(address) => Self::VaultCreated(*address),
             HandlerResult::SubAccountCreated(address) => Self::SubAccountCreated(*address),
             HandlerResult::TwapCancelRejected(tag) => {
@@ -213,9 +319,142 @@ impl SuccessReply {
                 selected: *selected,
             },
             HandlerResult::ProposalCreated(id) => Self::ProposalCreated(*id),
-            HandlerResult::TwapOrderRejected(_)
-            | HandlerResult::OrderRejected(_)
-            | HandlerResult::Forwarded(_) => return None,
+            HandlerResult::TwapOrderRejected(_) | HandlerResult::Forwarded(_) => return None,
         })
     }
+}
+
+/// The JSON form of a reply, as written by the serde_json writer `0x59227c0`
+/// and the success writer `0x4d8e0a0`. Returns None for success replies whose
+/// data writer is not modelled (tags 2, 5, 7 and 11).
+pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String> {
+    let success = match reply {
+        Err(error) => return serde_json::to_string(&SignedActionResult::Err(&error.text)).ok(),
+        Ok(success) => success,
+    };
+    let body = match success {
+        SuccessReply::Default => ActionSuccess::Default,
+        SuccessReply::DigestVote { selected } => ActionSuccess::ValidatorVote(*selected),
+        SuccessReply::Order(items) => ActionSuccess::Order(Statuses {
+            statuses: items
+                .iter()
+                .map(|item| match *item {
+                    OrderStatusReply::Filled {
+                        total_size,
+                        average_price,
+                        order_id,
+                        client_order_id,
+                    } => OrderItem::Filled {
+                        total_sz: total_size,
+                        avg_px: average_price,
+                        oid: order_id,
+                        cloid: client_order_id,
+                    },
+                    OrderStatusReply::Resting {
+                        order_id,
+                        client_order_id,
+                    } => OrderItem::Resting {
+                        oid: order_id,
+                        cloid: client_order_id,
+                    },
+                    OrderStatusReply::WaitingForFill => OrderItem::WaitingForFill,
+                    OrderStatusReply::WaitingForTrigger => OrderItem::WaitingForTrigger,
+                    OrderStatusReply::Error(ref error) => OrderItem::Error(&error.text),
+                })
+                .collect(),
+        }),
+        SuccessReply::Cancel(items) => ActionSuccess::Cancel(Statuses {
+            statuses: items
+                .iter()
+                .map(|item| match item {
+                    None => CancelItem::Success,
+                    Some(error) => CancelItem::Error(&error.text),
+                })
+                .collect(),
+        }),
+        _ => return None,
+    };
+    serde_json::to_string(&SignedActionResult::Ok(body)).ok()
+}
+
+/// Records `0x64b6678` (`ok`, 0) and `0x64b66a0` (`err`, 1).
+#[derive(Serialize)]
+#[serde(tag = "status", content = "response", rename_all = "lowercase")]
+enum SignedActionResult<'a> {
+    Ok(ActionSuccess<'a>),
+    Err(&'a str),
+}
+
+/// The modelled subset of the 15 `FActionSuccess` variants.
+#[derive(Serialize)]
+#[serde(tag = "type", content = "data", rename_all = "camelCase")]
+enum ActionSuccess<'a> {
+    Order(Statuses<OrderItem<'a>>),
+    Cancel(Statuses<CancelItem<'a>>),
+    /// Tag 10: `0x5079cc0` writes `true` or `false` from bit 0 of the byte at +1.
+    ValidatorVote(bool),
+    Default,
+}
+
+/// `0x518a360` and `0x518a710`: one `statuses` field.
+#[derive(Serialize)]
+struct Statuses<T> {
+    statuses: Vec<T>,
+}
+
+/// `0x51899c0`. Filled writes `totalSz` and `avgPx` through `0x507efc0`,
+/// `oid` through `0x5077210` and, when the byte at +1 is set, `cloid`
+/// through `0x507edc0` as `0x` and 32 lowercase hex digits.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+enum OrderItem<'a> {
+    #[serde(rename_all = "camelCase")]
+    Filled {
+        #[serde(serialize_with = "quantity")]
+        total_sz: f64,
+        #[serde(serialize_with = "quantity")]
+        avg_px: f64,
+        oid: u64,
+        #[serde(skip_serializing_if = "Option::is_none", serialize_with = "cloid_hex")]
+        cloid: Option<[u8; 16]>,
+    },
+    Resting {
+        oid: u64,
+        #[serde(skip_serializing_if = "Option::is_none", serialize_with = "cloid_hex")]
+        cloid: Option<[u8; 16]>,
+    },
+    WaitingForFill,
+    WaitingForTrigger,
+    Error(&'a str),
+}
+
+/// `0x57cdcf0`: the text of `0x44a61d0` as a JSON string.
+fn quantity<S: serde::Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(&quantity_text(*value))
+}
+
+/// `0x507edc0`: `null` for an absent ID, which the item writer never reaches.
+fn cloid_hex<S: serde::Serializer>(
+    value: &Option<[u8; 16]>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let Some(bytes) = value else {
+        return serializer.serialize_none();
+    };
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut text = String::with_capacity(34);
+    text.push_str("0x");
+    for byte in bytes {
+        text.push(char::from(HEX[usize::from(byte >> 4)]));
+        text.push(char::from(HEX[usize::from(byte & 15)]));
+    }
+    serializer.serialize_str(&text)
+}
+
+/// `0x51837d0`: `"success"` for the capacity niche, else `{"error":..}`.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+enum CancelItem<'a> {
+    Success,
+    Error(&'a str),
 }

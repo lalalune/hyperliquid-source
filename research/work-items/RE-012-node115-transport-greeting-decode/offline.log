@@ -1,0 +1,70 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+probetest
+test specialization_agrees_with_shared_decoder ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+net-utils.log
+test gossip::greeting::tests::tag_errors_stop_at_the_offending_field ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+typed
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test_complete_comparison_is_still_unequal (tests.test_transport_greeting_decode_115.GreetingDecode.test_complete_comparison_is_still_unequal) ... ok
+test_every_matching_instruction_byte_is_observable (tests.test_transport_greeting_decode_115.GreetingDecode.test_every_matching_instruction_byte_is_observable) ... ok
+test_no_extra_mask_or_redirected_operand (tests.test_transport_greeting_decode_115.GreetingDecode.test_no_extra_mask_or_redirected_operand) ... ok
+OK
+
+Offline rebuild on 61a87d112 after the latency-ema JSON dependency update
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+--
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+test specialization_agrees_with_shared_decoder ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Offline replay on fd5e66ec0 with the moved path dependency
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+--
+python3 -B research/work-items/RE-012-node115-transport-greeting-decode/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-greeting-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"bytes": 414, "raw_equal_bytes": 356, "relocation_bytes": 24, "non_relocation_bytes": 390, "equal_non_relocation_bytes": 356, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [96, 97, 98, 99, 102, 106, 111, 115, 119, 164, 170, 174, 189, 211, 212, 213, 214, 243, 244, 245, 246, 252, 253, 254, 255, 347, 352, 353, 354, 355, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393], "non_relocation_difference_offsets": [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]}
+test specialization_agrees_with_shared_decoder ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test_complete_comparison_is_still_unequal (tests.test_transport_greeting_decode_115.GreetingDecode.test_complete_comparison_is_still_unequal) ... ok
+test_every_matching_instruction_byte_is_observable (tests.test_transport_greeting_decode_115.GreetingDecode.test_every_matching_instruction_byte_is_observable) ... ok
+test_no_extra_mask_or_redirected_operand (tests.test_transport_greeting_decode_115.GreetingDecode.test_no_extra_mask_or_redirected_operand) ... ok
+test_only_the_terminal_symbol_hash_can_vary (tests.test_transport_greeting_decode_115.GreetingDecode.test_only_the_terminal_symbol_hash_can_vary) ... ok

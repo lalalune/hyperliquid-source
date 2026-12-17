@@ -241,16 +241,6 @@ fn integer_unit_boundaries() {
             format!("invalid type: integer `{token}`, expected unit")
         );
     }
-    for token in [
-        "-0",
-        "-9223372036854775809",
-        "18446744073709551616",
-        "1.2",
-        "1E2",
-    ] {
-        let data = format!("{{\"Mainnet\":{token}");
-        assert!(read(data.as_bytes(), 0, None).is_none());
-    }
 }
 
 #[test]
@@ -258,6 +248,10 @@ fn fraction_peeks_exponent_consumes_and_overflow_stops() {
     use node115_chain_name_codec::{read_chain_value, JsonKeyError};
     let head = "{\"Local\":\n";
     for (token, used, code, column) in [
+        ("18446744073709551616.", 21, 5, 21),
+        ("18446744073709551616.!", 21, 13, 22),
+        ("18446744073709551616.2e-", 24, 5, 24),
+        ("18446744073709551616E290", 24, 14, 24),
         ("1.", 2, 5, 2),
         ("1.!", 2, 13, 3),
         ("1.0E-!", 6, 13, 6),
@@ -278,10 +272,113 @@ fn fraction_peeks_exponent_consumes_and_overflow_stops() {
             })
         );
     }
-    for token in ["1e308", "0e99999999999", "-1e-99999999999", "0.1e309"] {
-        let data = format!("{head}{token}");
-        assert!(
-            node115_chain_name_codec::read_chain_value_detailed(data.as_bytes(), 0, None).is_none()
+}
+
+#[test]
+fn finite_unit_diagnostics() {
+    use node115_chain_name_codec::{read_chain_value_detailed, JsonValueRead};
+    for (token, text) in [
+        ("18446744073709551616", "1.8446744073709552e+19"),
+        ("18446744073709553669", "1.8446744073709552e+19"),
+        ("18446744073709553669.95E-1", "1.8446744073709553e+18"),
+        ("-18446744073709551615.0e-9999", "-0.0"),
+        ("-0", "-0.0"),
+        ("-9223372036854775809", "-9.223372036854776e+18"),
+        ("1.2", "1.2"),
+        ("1E2", "100.0"),
+        ("1e308", "1e+308"),
+        ("0e99999999999", "0.0"),
+        ("-1e-99999999999", "-0.0"),
+        ("0.1e309", "1e+308"),
+        ("5e-324", "5e-324"),
+        ("1e-5", "0.00001"),
+        ("1e-6", "1e-6"),
+        ("1e16", "1e+16"),
+        ("1e15", "1000000000000000.0"),
+        ("-0.1e-2147483647", "-0.0"),
+    ] {
+        let data = format!("{{\"Local\":\n{token}!");
+        let Some(JsonValueRead::InvalidType { cursor, error }) =
+            read_chain_value_detailed(data.as_bytes(), 0, None)
+        else {
+            panic!("{token}")
+        };
+        assert_eq!(
+            (cursor, error.line, error.column),
+            (data.len() - 1, 2, token.len())
         );
+        assert_eq!(
+            &*error.message,
+            format!("invalid type: floating point `{text}`, expected unit")
+        );
+    }
+}
+
+#[test]
+fn limit_exit_keeps_brace_and_spends_last_depth_unit() {
+    use node115_chain_name_codec::{read_next_chain_value, JsonKeyError, JsonValueRead};
+    let data = b"\"Local\" {\"Mainnet\":null}\n {}";
+    let (mut cursor, mut depth) = (0, Some(2));
+    for expected in [ChainName::Local, ChainName::Mainnet] {
+        let Some(JsonValueRead::Chain(key)) = read_next_chain_value(data, &mut cursor, &mut depth)
+        else {
+            panic!()
+        };
+        assert_eq!(key.result, Ok(expected));
+        assert_eq!(depth, Some(2));
+    }
+    depth = Some(1);
+    let Some(JsonValueRead::Chain(key)) = read_next_chain_value(data, &mut cursor, &mut depth)
+    else {
+        panic!()
+    };
+    assert_eq!(
+        key.result,
+        Err(JsonKeyError::Syntax {
+            code: 24,
+            line: 2,
+            column: 2
+        })
+    );
+    assert_eq!((&data[cursor..], depth), (&b"{}"[..], Some(0)));
+    assert!(read_next_chain_value(data, &mut cursor, &mut depth).is_none());
+}
+
+#[test]
+fn chn_map_slot_commits_once() {
+    use node115_chain_name_codec::{read_chain_field, ChainFieldRead, JsonValueRead};
+    let data = br#""chn" : {"M\u0061innet":null},"chn" ?"#;
+    let (mut at, mut depth, mut slot) = (5, Some(2), None);
+    assert!(matches!(
+        read_chain_field("chn", data, &mut at, &mut depth, &mut slot),
+        Some(ChainFieldRead::Value(JsonValueRead::Chain(_)))
+    ));
+    assert_eq!(
+        (slot, depth, data[at]),
+        (Some(ChainName::Mainnet), Some(2), b',')
+    );
+    at += 6;
+    assert_eq!(
+        read_chain_field("chn", data, &mut at, &mut depth, &mut slot),
+        Some(ChainFieldRead::Duplicate("duplicate field `chn`"))
+    );
+    assert_eq!(&data[at..], b" ?");
+    assert_eq!(slot, Some(ChainName::Mainnet));
+}
+
+#[test]
+fn locus_field_writes_both_result_bytes() {
+    use node115_chain_name_codec::locus_field;
+    let mut out = [255; 2];
+    for (key, tag) in [
+        ("chn", 5),
+        ("uaR", 7),
+        ("uar", 16),
+        ("msc", 15),
+        ("ctx", 0),
+        ("chn\0", 16),
+    ] {
+        out.fill(255);
+        assert_eq!(locus_field(&mut out, key), &[0, tag]);
     }
 }

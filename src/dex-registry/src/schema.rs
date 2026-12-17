@@ -7,7 +7,7 @@
 //! - `src/node115-hip3-disabled-record` (`0x2bc06a0`)
 //! - `src/node115-hip3-disabled-state-codec`
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use node115_hip3_disabled_record::{
     encode as encode_state_record, DisabledState as RecordDisabledState, Mode as RecordMode,
@@ -120,7 +120,10 @@ pub struct Hip3Schema {
     pub deployer: Address,
     pub oracle_updater: Option<Address>,
     pub fee_recipient: Option<Address>,
-    pub asset_to_oi_cap: BTreeMap<u32, u64>,
+    /// Asset key to open-interest cap. #115 holds both as qwords: 16-byte
+    /// ring slots read at +0 and +8, B-tree keys at stride 8 (see
+    /// `research/work-items/RE-007-node115-oi-state-emulation`).
+    pub asset_to_oi_cap: BTreeMap<u64, u64>,
     pub sub_deployers: SubDeployers,
 }
 
@@ -172,13 +175,58 @@ impl Hip3Schema {
 /// `0x22877f0` emits `0x92` followed by the key and the value, each an unsigned
 /// integer read as a full qword. Entries are written in ascending key order here;
 /// the native ring-buffer form keeps its own order. See
-/// `research/work-items/RE-007-node115-hip3-oi-cap-pairs`.
-fn encode_oi_cap_pairs(caps: &BTreeMap<u32, u64>, out: &mut Vec<u8>) {
-    msgpack::write_array_len(out, caps.len());
-    for (&asset, &cap) in caps {
+/// `research/work-items/RE-007-node115-hip3-oi-cap-pairs` and, for the emulated
+/// bytes of `0x2ce96a0` with keys up to 2^64 - 1,
+/// `research/work-items/RE-007-node115-oi-state-emulation`.
+fn encode_oi_cap_pairs(caps: &BTreeMap<u64, u64>, out: &mut Vec<u8>) {
+    encode_uint_pairs(caps.iter().map(|(&asset, &cap)| (asset, cap)), out);
+}
+
+/// The pair loop `0x2202220` with entry writer `0x22877f0`: an array header,
+/// then `0x92`, the key and the value of each entry, both unsigned integers.
+pub fn encode_uint_pairs(pairs: impl ExactSizeIterator<Item = (u64, u64)>, out: &mut Vec<u8>) {
+    msgpack::write_array_len(out, pairs.len());
+    for (key, value) in pairs {
         msgpack::write_array_len(out, 2);
-        msgpack::write_u64(out, u64::from(asset));
-        msgpack::write_u64(out, cap);
+        msgpack::write_u64(out, key);
+        msgpack::write_u64(out, value);
+    }
+}
+
+/// The pair loop `0x2251960` (the code of `0x2202220` with another entry
+/// writer) and entry writer `0x22896e0`: `0x92`, the key as an unsigned
+/// integer, then the value through the signed writer `0x25e8e80`.
+fn encode_uint_int_pairs(pairs: &[(u64, i64)], out: &mut Vec<u8>) {
+    msgpack::write_array_len(out, pairs.len());
+    for &(key, value) in pairs {
+        msgpack::write_array_len(out, 2);
+        msgpack::write_u64(out, key);
+        msgpack::write_i64(out, value);
+    }
+}
+
+/// `reset_recent_oi_bucket_guard` of the `Main` arm (value+0x48), written by
+/// `0x2c7dea0` as a two-field struct: `last_bucket` from guard+0x8, then
+/// `bucket_millis` from guard+0x0, each an unsigned integer. The header byte is
+/// `0x82` in map mode and `0x92` in array mode.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RecentOiBucketGuard {
+    pub last_bucket: u64,
+    pub bucket_millis: u64,
+}
+
+impl RecentOiBucketGuard {
+    pub fn encode_msgpack(&self, mode: WireMode, out: &mut Vec<u8>) {
+        let map = mode.is_map();
+        out.push(if map { 0x82 } else { 0x92 });
+        if map {
+            msgpack::write_str(out, b"last_bucket");
+        }
+        msgpack::write_u64(out, self.last_bucket);
+        if map {
+            msgpack::write_str(out, b"bucket_millis");
+        }
+        msgpack::write_u64(out, self.bucket_millis);
     }
 }
 
@@ -305,14 +353,22 @@ impl Hip3State {
 ///
 /// The optional trailing HIP-3 fields (`hip3_backstop_liquidator_state`, `ss`,
 /// `df`) are represented as raw opaque MessagePack byte slices until their
-/// inner payload layouts are individually closed.
+/// inner payload layouts are individually closed. The four `Main` fields are
+/// typed after `research/work-items/RE-007-node115-main-oi-state-fields`.
 #[derive(Clone, Debug)]
 pub enum DexMetadata {
     Main {
-        asset_to_recent_oi: Vec<u8>,
-        override_max_oi_per_second: Vec<u8>,
-        reset_recent_oi_bucket_guard: Vec<u8>,
-        assets_at_open_interest_cap: Vec<u8>,
+        /// `(asset, recent OI)` entries in the order the native container
+        /// yields them (ring-buffer order, or ascending keys in its B-tree
+        /// form); written as an array of `[uint, int]` pairs.
+        asset_to_recent_oi: Vec<(u64, i64)>,
+        /// `(asset, max OI per second)` entries in container order; written as
+        /// an array of `[uint, uint]` pairs by the `asset_to_oi_cap` loop.
+        override_max_oi_per_second: Vec<(u64, u64)>,
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard,
+        /// A B-tree set of 8-byte keys, written as an array of unsigned
+        /// integers in ascending order.
+        assets_at_open_interest_cap: BTreeSet<u64>,
     },
     Hip3 {
         limits: Hip3Limits,
@@ -366,19 +422,24 @@ impl DexMetadata {
                 if map {
                     msgpack::write_str(out, b"asset_to_recent_oi");
                 }
-                out.extend_from_slice(asset_to_recent_oi);
+                encode_uint_int_pairs(asset_to_recent_oi, out);
                 if map {
                     msgpack::write_str(out, b"override_max_oi_per_second");
                 }
-                out.extend_from_slice(override_max_oi_per_second);
+                encode_uint_pairs(override_max_oi_per_second.iter().copied(), out);
                 if map {
                     msgpack::write_str(out, b"reset_recent_oi_bucket_guard");
                 }
-                out.extend_from_slice(reset_recent_oi_bucket_guard);
+                reset_recent_oi_bucket_guard.encode_msgpack(mode, out);
                 if map {
                     msgpack::write_str(out, b"assets_at_open_interest_cap");
                 }
-                out.extend_from_slice(assets_at_open_interest_cap);
+                // `0x2246990`: array header with the set length, then one
+                // unsigned integer per key in B-tree (ascending) order.
+                msgpack::write_array_len(out, assets_at_open_interest_cap.len());
+                for &asset in assets_at_open_interest_cap {
+                    msgpack::write_u64(out, asset);
+                }
             }
             Self::Hip3 {
                 limits,

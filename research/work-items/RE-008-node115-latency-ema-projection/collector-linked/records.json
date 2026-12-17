@@ -1,0 +1,41 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "dependency": null,
+  "label": "Latency collector producer with linked Rust helpers",
+  "start": 94838160,
+  "end": 94838301,
+  "size": 141,
+  "target_body_sha256": "9cbb57aae7bc74ecb4e00225028d1b3b3c4ca2129974a47feea3b608c47e1121",
+  "source_file_sha256": "142d181702c5822e9292ca2793b143bfb18bbabc6b1a5c763bd2f2a49e4246fd",
+  "raw_equal": 133,
+  "source": {
+    "path": "research/work-items/RE-008-node115-latency-ema-projection/collector-linked/compiler.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "4dfd8fb2bb8e2840d6eeef7d5a2af3776f783e8629f31d8e26994a8b9fe4a7d1"
+  },
+  "placed_equal": 141,
+  "relocations": [
+    {
+      "offset": 113,
+      "symbol": "build_latency",
+      "type": "R_X86_64_PLT32",
+      "addend": -4,
+      "destination": 81091408,
+      "helper_size": 3593,
+      "target_size": 354,
+      "helper_identity": false
+    },
+    {
+      "offset": 129,
+      "symbol": "consume_latency",
+      "type": "R_X86_64_PLT32",
+      "addend": -4,
+      "destination": 82042800,
+      "helper_size": 103,
+      "target_size": 630,
+      "helper_identity": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+error[E0432]: unresolved import `node_runtime::firewall::TimeLockInput`
+   --> tests/nonvalidator_startup.rs:247:9
+error[E0432]: unresolved import `node_runtime::firewall::TimeLockInput`
+   --> tests/nonvalidator_startup.rs:312:9
+error[E0599]: no method named `bind_with_alerter_inputs` found for struct `NonValidatorStartup` in the current scope
+   --> tests/nonvalidator_startup.rs:256:21
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `hl-node` (test "nonvalidator_startup") due to 3 previous errors

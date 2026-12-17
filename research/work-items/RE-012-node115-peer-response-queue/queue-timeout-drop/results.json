@@ -1,0 +1,150 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies": [
+    {
+      "label": "Queue drop glue",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "already_registered": false,
+      "start": "0x2c870b0",
+      "end": "0x2c8712c",
+      "size": 124,
+      "offset": 0,
+      "source_sha256": "a06c66142c757e34b4a08150721f40215b8da105c80997969c5c8b400bee574e",
+      "object_section_sha256": "095b9dd2ba017a6a86c8b6e78c37926b4ac152613cc6937449d0f1b3f4922658",
+      "raw_equal": 93,
+      "relocations": [
+        {
+          "offset": 12,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_inner",
+          "destination": "0x2ca4090",
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "other",
+          "destination": "0x64dfdc8",
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "zero",
+          "destination": "0x64dfdb8",
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "kind": "R_X86_64_PLT32",
+          "label": "..Deadline$",
+          "destination": "0x2c8b730",
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "kind": "R_X86_64_PLT32",
+          "label": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "addend": -4
+        }
+      ],
+      "placed_equal": 124,
+      "placed_sha256": "aba5524df5ca6c21a101cf2c8579127104966ba7edc17dd154d6fea32405f7bb",
+      "target_body_sha256": "aba5524df5ca6c21a101cf2c8579127104966ba7edc17dd154d6fea32405f7bb",
+      "masks": [],
+      "file": "Queue.hex"
+    },
+    {
+      "label": "Deadline drop glue",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "already_registered": true,
+      "start": "0x2c8b730",
+      "end": "0x2c8b790",
+      "size": 96,
+      "offset": 0,
+      "source_sha256": "a06c66142c757e34b4a08150721f40215b8da105c80997969c5c8b400bee574e",
+      "object_section_sha256": "3400d53016e5a465325803dece70c24ed2bcd58c5031b650ce806a602c869a95",
+      "raw_equal": 74,
+      "relocations": [
+        {
+          "offset": 27,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "other",
+          "destination": "0x64dfdc8",
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "zero",
+          "destination": "0x64dfdb8",
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "kind": "R_X86_64_PLT32",
+          "label": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "addend": -4
+        }
+      ],
+      "placed_equal": 96,
+      "placed_sha256": "9343155299e5f716ca9cb61108a788657f1b371d42adf4cfe4df47ddb12adac1",
+      "target_body_sha256": "9343155299e5f716ca9cb61108a788657f1b371d42adf4cfe4df47ddb12adac1",
+      "masks": [],
+      "file": "Deadline.hex"
+    }
+  ]
+}

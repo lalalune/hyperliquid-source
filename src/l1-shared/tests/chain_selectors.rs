@@ -7,9 +7,10 @@
 use std::collections::BTreeSet;
 
 use l1_shared::chain_ext::{
-    chain_addresses, chain_wrapper_addresses, is_chain_privileged_address, is_chain_wrapper_address,
-    ChainKind, GATED_TAG3_ADDRESSES, GATED_TAG3_EXTRA, INVALID_CHAIN_ERROR, MAINNET_ADDRESSES,
-    MAINNET_WRAPPER_ADDRESSES, MAINNET_WRAPPER_EXTRA, SANDBOX_ADDRESSES, TESTNET_ADDRESSES,
+    chain_addresses, chain_wrapper_addresses, gated_tag3_addresses, is_chain_privileged_address,
+    is_chain_wrapper_address, is_gated_tag3_address, ChainKind, GATED_TAG3_ADDRESSES,
+    GATED_TAG3_EXTRA, INVALID_CHAIN_ERROR, MAINNET_ADDRESSES, MAINNET_WRAPPER_ADDRESSES,
+    MAINNET_WRAPPER_EXTRA, SANDBOX_ADDRESSES, TESTNET_ADDRESSES,
 };
 use l1_shared::Address;
 
@@ -88,4 +89,23 @@ fn gated_static_0x64fdbb0_is_sorted_and_extends_the_mainnet_set() {
     let mainnet: BTreeSet<Address> = MAINNET_ADDRESSES.iter().copied().collect();
     assert_eq!(gated.difference(&mainnet).copied().collect::<Vec<_>>(), vec![GATED_TAG3_EXTRA]);
     assert!(!gated.contains(&MAINNET_WRAPPER_EXTRA));
+}
+
+#[test]
+fn gated_tag3_selector_fires_only_for_mainnet() {
+    // The `+0x72` gate (`cmp byte [rbx+0x72], 3`) reaches static 0x64fdbb0 only for the Mainnet
+    // discriminant; every other chain takes the ungated path and never reads this set.
+    assert_eq!(gated_tag3_addresses(ChainKind::Mainnet), Some(&GATED_TAG3_ADDRESSES));
+    for chain in [ChainKind::Local, ChainKind::Sandbox, ChainKind::Testnet] {
+        assert_eq!(gated_tag3_addresses(chain), None);
+        assert_eq!(is_gated_tag3_address(chain, &GATED_TAG3_EXTRA), None);
+    }
+    assert_eq!(is_gated_tag3_address(ChainKind::Mainnet, &GATED_TAG3_EXTRA), Some(true));
+    for a in MAINNET_ADDRESSES {
+        assert_eq!(is_gated_tag3_address(ChainKind::Mainnet, &a), Some(true));
+    }
+    // The gated set is distinct from the tag-3 wrapper set: the wrapper's extra key is not gated,
+    // and the gated extra key is not in the wrapper set.
+    assert_eq!(is_gated_tag3_address(ChainKind::Mainnet, &MAINNET_WRAPPER_EXTRA), Some(false));
+    assert_eq!(is_chain_wrapper_address(ChainKind::Mainnet, &GATED_TAG3_EXTRA), Ok(false));
 }

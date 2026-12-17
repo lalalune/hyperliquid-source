@@ -76,8 +76,12 @@ impl<'a> EntropyRequest<'a> {
     /// Resume after entropy acquisition and any normal error-box cleanup.
     /// Successful seed installation and the epoch write precede the checked
     /// budget subtraction; an overflow preserves those earlier state writes.
+    /// A successful seed first stores the base budget as the remaining budget
+    /// (`0x5bb9969..0x5bb9971`), so an overflow after success leaves
+    /// `remaining == base_budget`; after entropy failure it keeps its old value.
     pub fn resume(self, outcome: EntropyOutcome) -> Result<RefillRequest<'a>, BudgetOverflow> {
         if let EntropyOutcome::Seed(seed) = outcome {
+            self.state.remaining = self.state.base_budget;
             self.state.key_state[..32].copy_from_slice(&seed);
             self.state.key_state[32..].fill(0);
         }
@@ -111,10 +115,12 @@ impl RefillRequest<'_> {
         self.state.buffer[0]
     }
 
-    /// Run the selected six-double-round four-block fallback and resume the
-    /// buffer. The caller must already have established that node #115's CPU
-    /// dispatch selected this fallback; accelerated alternatives are not
-    /// inferred or selected here.
+    /// Run the six-double-round four-block refill and resume the buffer. CPU
+    /// features are not inferred or selected here. On 24 emulated vectors, all
+    /// five node #115 dispatch arms of `0x5bba800` returned these words and this
+    /// state, with every arm instruction executed and no data-dependent branch
+    /// (RE-001-node115-rng-refill-emulation). That is vector evidence of arm
+    /// equivalence, not a proof.
     pub fn complete_four_block_fallback(self) -> u32 {
         let mut core = node115_rng_refill::State {
             key: [0; 8],

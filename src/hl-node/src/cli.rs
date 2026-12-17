@@ -258,6 +258,7 @@ where
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
+    let mut missing_value = None;
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
 
@@ -341,14 +342,17 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    // At 0x162ce1d a new long option ends the pending value.
-                    let run_value = sub.uses_common_run_options()
-                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
-                    items
-                        .get(idx)
-                        .filter(|value| !run_value || !value.starts_with("--"))
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
-                        .clone()
+                    // The classifier returns the next long name to the scanner
+                    // (0x162ce1d). Its error or action precedes finalization.
+                    let next = items.get(idx)
+                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let captured = !sub.uses_common_run_options()
+                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && next.starts_with("--") {
+                        missing_value.get_or_insert(name);
+                        continue;
+                    }
+                    next.clone()
                 }
             };
             if let Some(previous) = values.insert(name.to_string(), val)
@@ -364,6 +368,10 @@ where
     }
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
+
+    if let Some(name) = missing_value {
+        return Err(CliError::MissingOptionValue(name.to_string()));
+    }
 
     for req in required_options_for(sub) {
         if !values.contains_key(*req) {
@@ -555,4 +563,222 @@ pub fn command_help_text(sub: Subcommand) -> String {
         writeln!(out, "    --{arg} <VALUE>").unwrap();
     }
     out
+}
+
+/// Non-validator state at the first listener poll (node #115, 0x2aebdfb).
+/// No socket has been opened. Keep the policy alive across that boundary.
+#[derive(Debug)]
+pub struct NonValidatorStartup {
+    chain: node_runtime::Chain,
+    artifacts: node_runtime::GossipArtifacts,
+}
+
+impl NonValidatorStartup {
+    pub fn artifacts(&self) -> &node_runtime::GossipArtifacts {
+        &self.artifacts
+    }
+
+    pub fn chain(&self) -> node_runtime::Chain {
+        self.chain
+    }
+
+    pub fn listen_address(&self) -> std::net::SocketAddr {
+        // 0x2aebddb initializes both the port selector and poll state to zero.
+        node_runtime::NodePort::Gossip.listen_address()
+    }
+}
+
+impl ParsedCommand {
+    /// Project tag 2 through the chain guard and artifact loader. The caller
+    /// supplies an authenticated policy when the selected chain requires it.
+    pub fn prepare_non_validator(
+        &self,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+    ) -> Result<Option<NonValidatorStartup>, node_runtime::NodeError> {
+        use node_runtime::{Chain, GossipArtifacts, NodeError};
+
+        if self.subcommand != Subcommand::RunNonValidator {
+            return Ok(None);
+        }
+        let chain = Chain::from(self.chain);
+        if chain == Chain::Local {
+            return Err(NodeError::Config("unsupported chain".into()));
+        }
+        let artifacts = GossipArtifacts::load(chain, verified)?;
+        Ok(Some(NonValidatorStartup { chain, artifacts }))
+    }
+}
+
+/// Owned inputs for the next stage of mode-2 startup. The artifact
+/// policy and selected roots are separate inputs, even on cache hits.
+#[cfg(unix)]
+pub struct NonValidatorGossip<L> {
+    pub listener: L,
+    pub artifacts: node_runtime::GossipArtifacts,
+    pub gossip: node_runtime::gossip_config::GossipStartup,
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project the successful bind route through gossip config selection.
+    /// The caller owns retries and supplies the completed listener. This
+    /// convenience path assumes an absent alerter override.
+    pub async fn bind_and_resolve<L, F>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        self.bind_with_time_locks(directory, bind, |_| Ok::<_, ()>(None), |_| {})
+            .await
+    }
+
+    /// Mode 2 at 0x2aebe8a. Supply the decoded optional setting under
+    /// hyperliquid_data and a synchronous visitor for each selected directory.
+    /// Neither the listener nor these callbacks require live system access.
+    pub async fn bind_with_time_locks<L, F, E>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut visit: impl FnMut(&'static str),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        // 0x2aebe02 suspends on tag 2. Do not consult the override yet.
+        let listener = bind(self.listen_address()).await;
+        // Both absent and failed reads reach the mode check on Mainnet.
+        // Tag 2 suppresses the default there as well (0x5a69f02).
+        if let Ok(Some(true)) = setting(&directory.join("spawn_visor_time_lock_alerter")) {
+            visit(node_runtime::VISOR_TIME_LOCK_DIR);
+            visit(node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR);
+        }
+        // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
+        // supplied vector would take a different path at 0x5644ffc.
+        let gossip =
+            node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
+        Ok(NonValidatorGossip {
+            listener,
+            artifacts: self.artifacts,
+            gossip,
+        })
+    }
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project each enabled alerter through the record handoff at 0x5a6a45d.
+    /// Inject already converted candidate names and the bytes returned by
+    /// the active-file helper. A failed read of either input leaves the
+    /// other live. The receiver substitutes for native thread creation.
+    pub async fn bind_with_alerter_inputs<L, F, E, I, B>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut names: impl FnMut(&std::path::Path) -> Option<I>,
+        mut active: impl FnMut(&std::path::Path) -> Option<B>,
+        mut receive: impl FnMut(node_runtime::firewall::TimeLockInput),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+        I: IntoIterator,
+        I::Item: AsRef<[u8]>,
+        B: AsRef<[u8]>,
+    {
+        let chain = self.chain;
+        self.bind_with_time_locks(directory, bind, setting, |name| {
+            let path = directory.join(name);
+            let candidates = names(&path).into_iter().flatten();
+            receive(node_runtime::firewall::TimeLockInput::from_candidates(
+                chain,
+                name == node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR,
+                candidates,
+                || active(&path.join("active")),
+            ));
+        })
+        .await
+    }
+}
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    /// Admit a successfully materialized checkpoint. At #115 0x2af4772
+    /// the local-state future receives the selected gossip configuration,
+    /// even though mode 2 supplied no explicit roots to the selector.
+    /// Query and wait are offline boundaries. The plan captures the roots
+    /// once, after the freeze check and before any retries.
+    pub fn check_checkpoint(
+        &self,
+        checkpoint: &mut node_runtime::LocalAbciCheckpoint,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<node_runtime::LocalStateDecision, node_runtime::NodeError> {
+        let config = self.current_config();
+        let plan = checkpoint.prepare(age, Some(&config.root_node_ips), || {
+            unreachable!("mode 2 always supplies a gossip configuration")
+        });
+        plan.resolve(query, wait)
+    }
+}
+
+/// Input to the next mode-2 stage, before any catch-up poll. Stale and
+/// missing both carry a snapshot independent of the status reply map.
+#[cfg(unix)]
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointHandoff {
+    Fresh(node_runtime::LocalAbciCheckpoint),
+    Stale(node_runtime::GossipConfigInner),
+    Missing(node_runtime::GossipConfigInner),
+}
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    fn current_config(&self) -> &node_runtime::GossipConfigInner {
+        use node_runtime::gossip_config::GossipStartup;
+        match &self.gossip {
+            GossipStartup::Fixed(config) => config,
+            GossipStartup::Override(file) => file.current(),
+        }
+    }
+
+    /// None is the decoded missing outcome (H+3), including lookup misses.
+    /// The caller supplies the chain byte separately from the restored
+    /// checkpoint fields. A failed chain assertion becomes an offline error.
+    pub fn select_checkpoint(
+        &self,
+        restored: Option<(node_runtime::Chain, node_runtime::LocalAbciCheckpoint)>,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<CheckpointHandoff, node_runtime::NodeError> {
+        use node_runtime::LocalStateDecision::*;
+        let Some((chain, mut state)) = restored else {
+            return Ok(CheckpointHandoff::Missing(self.current_config().clone()));
+        };
+        match self.check_checkpoint(&mut state, age, query, wait)? {
+            // 0x2af4a67 bypasses the catch-up child. Only this arm has a
+            // restored state to compare at 0x2af5265 or 0x2af536c.
+            UseLocal if chain != self.current_config().chain => Err(node_runtime::NodeError::Chain),
+            UseLocal => Ok(CheckpointHandoff::Fresh(state)),
+            // 0x2af49c9 reloads the configuration even for a vector result.
+            StaleTooFarBehind | StaleHardfork => {
+                Ok(CheckpointHandoff::Stale(self.current_config().clone()))
+            }
+            InitializeForUpgrade => unreachable!("requires validator addresses"),
+            InsufficientRpcStatuses => unreachable!("resolve retries insufficient rounds"),
+        }
+    }
 }

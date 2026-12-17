@@ -3,7 +3,8 @@
 Owned Rust source for the complete node #115 SSTORE path: handler, host store,
 cold storage load with its access-list check, the eth_call cache database and
 folding state reads behind a storage miss, and the journal undo of the entries
-the path writes. Unlike `node115-sstore-warm`, slots may be missing or cold.
+the path writes; and for the SLOAD handlers that share its loaders. Unlike
+`node115-sstore-warm`, slots may be missing or cold.
 
 See [the evidence packet](../../research/work-items/RE-011-node115-sstore-journaled-db/README.md)
 for addresses, the target-validated vectors, exclusions and reproducible

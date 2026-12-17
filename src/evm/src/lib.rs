@@ -4,7 +4,9 @@
 //! Target: Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
+pub mod address_reads;
 pub mod archive;
+pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
 pub mod precompiles;
@@ -48,4 +50,13 @@ pub use precompiles::{
     run_scaled_precompile, scaled_precompile_divisor, ReadPrecompileOutput, ScaledPrecompileError,
     READ_PRECOMPILE_BASE_GAS, READ_PRECOMPILE_GAS_PER_BYTE, READ_PRECOMPILE_MAX_INPUT_LEN,
     READ_PRECOMPILE_SUFFIXES, SCALED_PRECOMPILES,
+};
+
+pub use fork_state::{
+    clamp_base_fee_wei, dispatch_read_precompile, EvmAccountRecord, EvmStateAdapter,
+    EvmStateCheckpoint, HyperEvmBlockEnv, HyperEvmSpecId, ReadPrecompileProvider,
+    TxAdmissionError, BIG_BLOCK_FEE_STATE_OFFSET, CORE_WRITER_JUMP_TABLE_TARGETS,
+    EVM_DB_ACCOUNTS_SELECTOR, EVM_DB_CONTRACTS_SELECTOR, EVM_DB_STORAGE_SELECTOR,
+    HYPER_EVM_HARDFORK_NAMES, LT_HASHES_FILENAME, MIN_BASE_FEE_WEI, OSAKA_TX_GAS_LIMIT_CAP,
+    SMALL_BLOCK_FEE_STATE_OFFSET,
 };

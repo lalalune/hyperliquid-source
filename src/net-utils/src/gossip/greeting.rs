@@ -49,42 +49,41 @@ impl Encode for TcpGreeting {
     }
 }
 
-impl Decode for BroadcastGroup {
-    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        // Matches node #115 0x2ce15ef: delegates to u32::decode so even a
-        // single-byte varint claims four bytes from the bincode budget.
-        match u32::decode(decoder)? {
-            0 => Ok(Self::Default),
-            1 => Ok(Self::SplitClientBlocks),
-            found => Err(DecodeError::UnexpectedVariant {
-                type_name: "BroadcastGroup",
-                allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
-                found,
-            }),
-        }
-    }
-}
+mod decode;
 
-impl Decode for TcpId {
-    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        // Matches node #115 0x2ce1662: second independent u32::decode call.
-        match u32::decode(decoder)? {
-            0 => Ok(Self::Live),
-            found => Err(DecodeError::UnexpectedVariant {
-                type_name: "TcpId",
-                allowed: &AllowedEnumVariants::Range { min: 0, max: 0 },
-                found,
-            }),
-        }
-    }
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bincode_fork::{SliceReader, standard};
 
-impl Decode for TcpGreeting {
-    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        Ok(Self {
-            send_abci: Decode::decode(decoder)?,
-            broadcast_group: Decode::decode(decoder)?,
-            id: Decode::decode(decoder)?,
-        })
+    #[test]
+    fn tag_errors_stop_at_the_offending_field() {
+        for (wire, name, max, found, charge, consumed) in [
+            (&[0, 2, 0][..], "BroadcastGroup", 1, 2, 5, 2),
+            (&[1, 1, 251, 1, 0, 99][..], "TcpId", 0, 1, 9, 5),
+            (
+                &[1, 252, 1, 2, 3, 4, 0][..],
+                "BroadcastGroup",
+                1,
+                0x04030201,
+                5,
+                6,
+            ),
+        ] {
+            let mut reader =
+                DecoderImpl::new(SliceReader::new(wire), standard().with_limit_bytes(9));
+            let Err(DecodeError::UnexpectedVariant {
+                type_name,
+                allowed,
+                found: actual,
+            }) = TcpGreeting::decode(&mut reader)
+            else {
+                panic!("expected invalid {name}");
+            };
+            assert_eq!((type_name, actual), (name, found));
+            assert_eq!(*allowed, AllowedEnumVariants::Range { min: 0, max });
+            assert_eq!(reader.bytes_read(), charge);
+            assert_eq!(reader.reader().remaining(), &wire[consumed..]);
+        }
     }
 }

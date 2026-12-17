@@ -317,3 +317,152 @@ fn proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark() {
         }
     );
 }
+
+#[test]
+fn zero_hash_compares_both_state_rounds() {
+    use AncestorChainOutcome::*;
+    for (committed, anchor, ok) in [
+        (0, 0, true),
+        (0, 1, false),
+        (8, 7, false),
+        (8, 8, true),
+        (8, 9, false),
+        (u64::MAX, u64::MAX, true),
+    ] {
+        let votes = HotStuffVoteState {
+            committed_round: committed,
+            zero_hash_round: anchor,
+            ..Default::default()
+        };
+        assert_eq!(
+            votes.collect_uncommitted_ancestors([0; 32]),
+            if ok {
+                Complete {
+                    ancestor_tx_hashes: vec![],
+                }
+            } else {
+                MissingBlock([0; 32])
+            }
+        );
+    }
+}
+
+#[test]
+fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
+    use node115_consensus::voting::ProposalStep::*;
+    let f = Fixture::new();
+    let schedule = Schedule(501, 250, Ok(A));
+    let mut rounds = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let first = votes
+        .handle_timeout_and_proposal(&mut rounds, input(A, 501), &CTX, &f, &f, &schedule, 0)
+        .unwrap();
+    assert_eq!(first.1, NotScheduled);
+    let mut retained = input(A, 500).high_qc;
+    retained.f30 = 400;
+    retained.hash = [7; 32];
+    votes.process_certificate(&mut rounds, &schedule, retained.clone());
+    let mut missing = [0; 32];
+    missing[31] = 1;
+    votes.pending_blocks.insert(
+        retained.hash,
+        PendingBlockHeader {
+            block_hash: retained.hash,
+            parent_hash: missing,
+            parent_round: 399,
+            block_round: 400,
+            validator_set_round: 250,
+            timestamp_nanos: 1,
+            tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
+        },
+    );
+    for (last, parent, expected) in [
+        (
+            501,
+            missing,
+            GuardRejected(TryProposeDecision::AlreadyProposedForRound {
+                last_proposed_round: 501,
+            }),
+        ),
+        (
+            500,
+            missing,
+            RequestAncestor {
+                hash: missing,
+                argument: 5,
+            },
+        ),
+        (
+            500,
+            [0; 32],
+            AncestorsReady {
+                excluded: [[8; 32], [9; 32]].into(),
+            },
+        ),
+    ] {
+        let mut v = votes.clone();
+        v.pending_blocks
+            .get_mut(&retained.hash)
+            .unwrap()
+            .parent_hash = parent;
+        let mut r = rounds.clone();
+        let (_, step) = v
+            .handle_timeout_and_proposal(&mut r, input(B, 900), &CTX, &f, &f, &schedule, last)
+            .unwrap();
+        v.excluded_batches.insert([10; 32]);
+        let mut mark = last;
+        let rows = [([8; 32], u64::MAX), ([10; 32], u64::MAX), ([11; 32], 5_000_000)];
+        use node115_consensus::voting::proposal_order::{ProposalBatch, ProposalOrderKey};
+        let mut batches = vec![ProposalBatch {
+            size: 1,
+            auxiliary: 0,
+            hash: [12; 32],
+            key: ProposalOrderKey(0, 0, 0),
+        }];
+        batches.extend(rows.map(|(hash, size)| ProposalBatch {
+            hash,
+            size,
+            auxiliary: u64::MAX,
+            key: ProposalOrderKey(-1, u32::MAX, 0),
+        }));
+        let result = step.select_batches(&v, batches, r.round, &mut mark, 1);
+        if matches!(expected, AncestorsReady { .. }) {
+            assert_eq!(result, Some(vec![[11; 32]]));
+            assert_eq!(mark, 501);
+        } else {
+            assert_eq!(result, None);
+            assert_eq!(mark, last);
+        }
+        assert_eq!(step, expected);
+        assert_eq!(r.round, 501);
+        assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
+    }
+}
+
+#[test]
+fn proposal_order_uses_unsigned_ties_and_preserves_equal_keys() {
+    use node115_consensus::voting::proposal_order::{
+        ProposalBatch, ProposalOrderKey, order_proposal_batches,
+    };
+    for len in [2, 20, 21, 65, 101] {
+        let mut rows = (0..len)
+            .map(|id| ProposalBatch {
+                hash: [id; 32],
+                size: u64::from(255 - id),
+                auxiliary: u64::from(id),
+                key: match id % 4 {
+                    0 => ProposalOrderKey(1, u32::MAX, 0),
+                    1 => ProposalOrderKey(1, 0, u32::MAX),
+                    2 => ProposalOrderKey(i32::MIN, u32::MAX, u32::MAX),
+                    _ => ProposalOrderKey(1, 0, 1),
+                },
+            })
+            .collect::<Vec<_>>();
+        let expected = [2, 3, 1, 0]
+            .into_iter()
+            .flat_map(|start| rows.iter().skip(start).step_by(4).cloned())
+            .collect::<Vec<_>>();
+        order_proposal_batches(&mut rows);
+        assert_eq!(rows, expected);
+    }
+}

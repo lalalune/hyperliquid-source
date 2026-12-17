@@ -772,3 +772,250 @@ fn greeting_encoder_state_matches_both_passes() {
         }
     }
 }
+
+// #115 0x58241f0 uses the same request for the size and vector passes.
+impl Encode for crate::de::GossipRpcRequest {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::ClientBlocks { first, second } => {
+                encoder.write_u32(0)?;
+                encoder.write_u64(*first)?;
+                encoder.write_u64(*second)
+            }
+            Self::Peers => encoder.write_u32(1),
+            Self::Status => encoder.write_u32(2),
+        }
+    }
+}
+
+// #115 0x5aa9710 / 0x5aa9850. The optional round is last on the wire.
+impl Encode for crate::de::GossipStatusWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        self.round.encode(encoder)
+    }
+}
+
+/// Borrowed response branches supported by both #115 writer passes.
+#[derive(Clone, Copy)]
+pub enum GossipResponseRef<'a> {
+    ClientBlocks(&'a [crate::de::ClientWire]),
+    ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
+    Addresses(&'a crate::peers::PeerSet),
+    Status(Option<&'a crate::de::GossipStatusWire>),
+}
+
+impl Encode for GossipResponseRef<'_> {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::ClientBlocks(rows) => {
+                encoder.write_u32(0)?;
+                encoder.write_u32(0)?;
+                encoder.write_usize(rows.len())?;
+                for row in *rows {
+                    row.encode(encoder)?;
+                }
+                Ok(())
+            }
+            Self::ClientBlocksError(error) => {
+                use crate::de::ClientBlocksErrorWire::{Pair, Unit};
+
+                // Tables 0x939ef0 and 0x939f0c agree. Reject shapes that
+                // cannot represent a target variant before writing the prefix.
+                let (tag, fields) = match error {
+                    Unit(tag @ (0 | 2..=4)) => (*tag, None),
+                    Pair {
+                        index: tag @ (1 | 5 | 6),
+                        fields,
+                    } => (*tag, Some(fields)),
+                    _ => return Err(EncodeError::Other("invalid ClientBlocksError shape")),
+                };
+                encoder.write_u32(0)?;
+                encoder.write_u32(1)?;
+                encoder.write_u32(tag)?;
+                if let Some(fields) = fields {
+                    fields.encode(encoder)?;
+                }
+                Ok(())
+            }
+            Self::Addresses(peers) => {
+                encoder.write_u32(1)?;
+                peers.encode(encoder)
+            }
+            Self::Status(status) => {
+                encoder.write_u32(2)?;
+                status.encode(encoder)
+            }
+        }
+    }
+}
+
+// #115 0x5aaa630 and the inline tree row at 0x5200688.
+impl Encode for crate::peers::Peer {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u32(0)?;
+        // The sizing pass checks room for the entire key before adding four.
+        encoder.write_bytes(&self.key)?;
+        self.flag.encode(encoder)?;
+        encoder.write_u64(self.value)
+    }
+}
+
+impl Encode for crate::peers::PeerSet {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Small(rows) => {
+                encoder.write_usize(rows.len())?;
+                for row in rows {
+                    row.encode(encoder)?;
+                }
+            }
+            Self::Tree(rows) => {
+                encoder.write_usize(rows.len())?;
+                for (&key, &(value, flag)) in rows {
+                    crate::peers::Peer { key, value, flag }.encode(encoder)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+// #115 0x5b56e10 / 0x5b56f70. Vec supplies the outer count.
+impl Encode for node115_attachment_reader::Attachment {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_bytes(&self.id)?;
+        self.bytes.as_ref().encode(encoder)
+    }
+}
+
+// #115 0x59681d0 dereferences the recovery byte after eight compact words.
+impl Encode for crate::de::BlockSignature {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.limbs.encode(encoder)?;
+        encoder.write_u8(self.recovery)
+    }
+}
+
+// Votes are already in traversal order in these wire projections. The
+// fixed digest and signer each take one checked step in the sizing pass.
+impl Encode for crate::de::QuorumWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        encoder.write_bytes(&self.hash)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+impl Encode for crate::de::TimeoutWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u64(self.field)?;
+        self.quorum.encode(encoder)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, value, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            encoder.write_u64(*value)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+// #115 0x5967060 and 0x5967290 use a compact variant, then a raw
+// presence byte for the trailing quorum only on the timeout arm.
+impl Encode for crate::de::BlockParentWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Quorum(quorum) => {
+                encoder.write_u32(0)?;
+                quorum.encode(encoder)
+            }
+            Self::Timeout { certificate, extra } => {
+                encoder.write_u32(1)?;
+                certificate.encode(encoder)?;
+                extra.encode(encoder)
+            }
+        }
+    }
+}
+
+// #115 0x4ecaba0 / 0x4ecacb0. Use the admitted calendar word directly.
+// Euclidean division counts complete Gregorian cycles even before year one.
+fn header_seconds(packed_date: u32, second_of_day: u32) -> i64 {
+    let years = i64::from((packed_date as i32) >> 13) - 1;
+    let ordinal = i64::from((packed_date >> 4) & 511);
+    let days =
+        365 * years + years.div_euclid(4) - years.div_euclid(100) + years.div_euclid(400) + ordinal;
+    (days - 719_163) * 86_400 + i64::from(second_of_day)
+}
+
+impl Encode for crate::de::BlockHeaderWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_bytes(&self.address)?;
+        encoder.write_usize(self.hashes.len())?;
+        for hash in &self.hashes {
+            encoder.write_bytes(hash)?;
+        }
+        encoder.write_i64(header_seconds(self.packed_date, self.second_of_day))?;
+        encoder.write_u32(self.nanoseconds)?;
+        self.parent.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::CommitProofWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.signature.encode(encoder)?;
+        self.header.encode(encoder)?;
+        self.quorum.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::BlockWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.signature.encode(encoder)?;
+        self.header.encode(encoder)?;
+        self.commit_proof.encode(encoder)
+    }
+}
+
+// Unlike replay, the client row always includes the attachment count.
+impl Encode for crate::de::ClientWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.block.encode(encoder)?;
+        self.attachments.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::GossipResponse {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        let response = match self {
+            Self::ClientBlocks(Ok(rows)) => GossipResponseRef::ClientBlocks(rows),
+            Self::ClientBlocks(Err(error)) => GossipResponseRef::ClientBlocksError(error),
+            Self::Addresses(peers) => GossipResponseRef::Addresses(peers),
+            Self::Status(status) => GossipResponseRef::Status(status.as_ref()),
+        };
+        response.encode(encoder)
+    }
+}
+
+/// Replay payload writer at #115 0x4fb5ce0, before transport framing.
+impl Encode for crate::de::ReplayWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Block { block, attachments } => {
+                encoder.write_u32(0)?;
+                block.encode(encoder)?;
+                attachments.encode(encoder)
+            }
+            Self::Tx(bytes) => {
+                encoder.write_u32(1)?;
+                bytes.as_slice().encode(encoder)
+            }
+        }
+    }
+}

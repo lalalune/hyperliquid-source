@@ -1,0 +1,120 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+00332f2c 0000000000000010 00332f30 FDE cie=00000000 pc=0000000005be0fe0..0000000005be1017
+0x5be177d e82ef5ffff call 0x5be0cb0
+0x5be0fc4 e857000000 call 0x5be1020
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be0fe0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x167450>:
+ 5be0fe0:	48 8b 77 20          	mov    rsi,QWORD PTR [rdi+0x20]
+ 5be0fe4:	48 85 f6             	test   rsi,rsi
+ 5be0fe7:	74 2d                	je     5be1016 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16741a>
+ 5be0fe9:	48 89 f0             	mov    rax,rsi
+ 5be0fec:	48 c1 e0 06          	shl    rax,0x6
+ 5be0ff0:	48 01 c6             	add    rsi,rax
+ 5be0ff3:	48 83 c6 51          	add    rsi,0x51
+ 5be0ff7:	74 1d                	je     5be1016 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16741a>
+ 5be0ff9:	48 8b 7f 18          	mov    rdi,QWORD PTR [rdi+0x18]
+ 5be0ffd:	48 29 c7             	sub    rdi,rax
+ 5be1000:	48 83 c7 c0          	add    rdi,0xffffffffffffffc0
+ 5be1004:	31 d2                	xor    edx,edx
+ 5be1006:	48 83 fe 10          	cmp    rsi,0x10
+ 5be100a:	0f 92 c2             	setb   dl
+ 5be100d:	c1 e2 02             	shl    edx,0x2
+ 5be1010:	ff 25 8a e4 8f 00    	jmp    QWORD PTR [rip+0x8fe48a]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5be1016:	c3                   	ret
+
+0x5be1771 488d0d68f8ffff
+0x5be1096 41ffd6
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+_rjem_sdallocx 0x635de30 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+Disassembly of section .text.release:
+
+0000000000000000 <release>:
+   0:	48 8b 77 20          	mov    rsi,QWORD PTR [rdi+0x20]
+   4:	48 85 f6             	test   rsi,rsi
+   7:	74 2d                	je     36 <release+0x36>
+   9:	48 89 f0             	mov    rax,rsi
+   c:	48 c1 e0 06          	shl    rax,0x6
+  10:	48 01 c6             	add    rsi,rax
+  13:	48 83 c6 51          	add    rsi,0x51
+  17:	74 1d                	je     36 <release+0x36>
+  19:	48 8b 7f 18          	mov    rdi,QWORD PTR [rdi+0x18]
+  1d:	48 29 c7             	sub    rdi,rax
+  20:	48 83 c7 c0          	add    rdi,0xffffffffffffffc0
+  24:	31 d2                	xor    edx,edx
+  26:	48 83 fe 10          	cmp    rsi,0x10
+  2a:	0f 92 c2             	setb   dl
+  2d:	c1 e2 02             	shl    edx,0x2
+  30:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 36 <release+0x36>
+			32: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  36:	c3                   	ret
+rejected single-bit changes 55 extent changes 2
+wrong GOT rejected
+requested=0 mask=0 release=None
+requested=1 mask=3 release=Some((276, 0))
+requested=3 mask=3 release=Some((276, 0))
+requested=4 mask=7 release=Some((536, 0))
+requested=7 mask=7 release=Some((536, 0))
+requested=8 mask=15 release=Some((1056, 0))
+requested=14 mask=15 release=Some((1056, 0))
+requested=15 mask=31 release=Some((2096, 0))
+requested=28 mask=31 release=Some((2096, 0))
+requested=29 mask=63 release=Some((4176, 0))
+requested=56 mask=63 release=Some((4176, 0))
+requested=57 mask=127 release=Some((8336, 0))
+requested=112 mask=127 release=Some((8336, 0))
+requested=113 mask=255 release=Some((16656, 0))
+requested=1024 mask=2047 release=Some((133136, 0))
+18 synthetic size boundaries passed
+
+Disassembly of section .text.release:
+
+0000000000000000 <release>:
+   0:	48 8b 77 20          	mov    rsi,QWORD PTR [rdi+0x20]
+   4:	48 85 f6             	test   rsi,rsi
+   7:	74 2d                	je     36 <release+0x36>
+   9:	48 89 f0             	mov    rax,rsi
+   c:	48 c1 e0 06          	shl    rax,0x6
+  10:	48 01 c6             	add    rsi,rax
+  13:	48 83 c6 51          	add    rsi,0x51
+  17:	74 1d                	je     36 <release+0x36>
+  19:	48 8b 7f 18          	mov    rdi,QWORD PTR [rdi+0x18]
+  1d:	48 29 c7             	sub    rdi,rax
+  20:	48 83 c7 c0          	add    rdi,0xffffffffffffffc0
+  24:	31 d2                	xor    edx,edx
+  26:	48 83 fe 10          	cmp    rsi,0x10
+  2a:	0f 92 c2             	setb   dl
+  2d:	c1 e2 02             	shl    edx,0x2
+  30:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 36 <release+0x36>
+			32: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  36:	c3                   	ret
+rejected single-bit changes 55 extent changes 2
+wrong GOT rejected
+requested=0 mask=0 release=None
+requested=1 mask=3 release=Some((276, 0))
+requested=3 mask=3 release=Some((276, 0))
+requested=4 mask=7 release=Some((536, 0))
+requested=7 mask=7 release=Some((536, 0))
+requested=8 mask=15 release=Some((1056, 0))
+requested=14 mask=15 release=Some((1056, 0))
+requested=15 mask=31 release=Some((2096, 0))
+requested=28 mask=31 release=Some((2096, 0))
+requested=29 mask=63 release=Some((4176, 0))
+requested=56 mask=63 release=Some((4176, 0))
+requested=57 mask=127 release=Some((8336, 0))
+requested=112 mask=127 release=Some((8336, 0))
+requested=113 mask=255 release=Some((16656, 0))
+requested=1024 mask=2047 release=Some((133136, 0))
+18 synthetic size boundaries passed
+
+{"compiler_hex": "488b77204885f6742d4889f048c1e0064801c64883c651741d488b7f184829c74883c7c031d24883fe100f92c2c1e202ff2500000000c3", "component": "evm", "dependency": "rust-core", "label": "transient address bucket drop", "offset": 0, "placed_equal": 55, "raw_equal": 52, "relocations": [{"addend": -4, "destination": "0x635de30", "got": "0x64df4a0", "kind": "R_X86_64_GOTPCREL", "offset": 50, "symbol": "_rjem_sdallocx", "width": 4}], "size": 55, "source_sha256": "23d2fbfb70d0a68c5a323e2bfae8203ccc911e6746af16a6edd7513484f686dc", "target_body_sha256": "d36510c1497131e9c4bcb7ede8aa4135fa161054f884b38928ec596503489933", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "va": "0x5be0fe0"}

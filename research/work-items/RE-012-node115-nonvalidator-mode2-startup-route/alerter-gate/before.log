@@ -1,0 +1,5 @@
+error: cannot update the lock file ./src/hl-node/Cargo.lock because --locked was passed to prevent this
+error[E0599]: no method named `bind_with_time_locks` found for struct `NonValidatorStartup` in the current scope
+   --> tests/nonvalidator_startup.rs:207:33
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `hl-node` (test "nonvalidator_startup") due to 1 previous error

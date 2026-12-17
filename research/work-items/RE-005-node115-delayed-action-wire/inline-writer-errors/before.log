@@ -1,0 +1,24 @@
+   Compiling l1-shared v0.1.0 (src/l1-shared)
+   Compiling node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+   Compiling action-wire v0.1.0 (src/action-wire)
+error[E0432]: unresolved import `action_wire::user::DelayedWrite`
+ --> tests/inline_delayed.rs:3:37
+  |
+3 |     user::{ContainerMode, DataMode, DelayedWrite},
+  |                                     ^^^^^^^^^^^^ no `DelayedWrite` in `user`
+
+error[E0599]: no method named `try_append` found for struct `DelayedActionRecord<'a>` in the current scope
+  --> tests/inline_delayed.rs:29:33
+   |
+29 |             let result = record.try_append(&mut out,mode,|buf,v|{
+   |                          -------^^^^^^^^^^ method not found in `DelayedActionRecord<'_>`
+
+error[E0599]: no method named `try_append` found for struct `DelayedActionRecord<'a>` in the current scope
+  --> tests/inline_delayed.rs:60:27
+   |
+60 |         assert_eq!(record.try_append(&mut prefix,wrong,|_,_|Ok::<_,()>(())),None);
+   |                           ^^^^^^^^^^ method not found in `DelayedActionRecord<'_>`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `action-wire` (test "inline_delayed") due to 3 previous errors

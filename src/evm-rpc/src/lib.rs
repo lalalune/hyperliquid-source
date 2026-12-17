@@ -5,12 +5,15 @@
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
 mod block_id;
+pub mod block_read;
 pub mod fee_history;
 mod fee_history_result;
 pub mod forwarder;
 pub mod gas_price;
+pub mod handlers;
 pub mod limiter;
 pub mod method_router;
+pub mod permit_pools;
 pub mod store;
 pub mod transaction;
 
@@ -40,3 +43,10 @@ pub use node115_storage_key_builder::{
     build_storage_key, storage_key_suffix, ADDRESS_BYTES, SLOT_BYTES, STORAGE_KEY_SUFFIX_BYTES,
 };
 pub use store::{build_block_height_key, decode_block_height_suffix, SYSTEM_TXS_BY_BLOCK_TABLE};
+
+pub use handlers::{
+    evm_chain_id_for, parse_json, EvmRpcServer, InMemoryEvmRpcBackend, JsonVal, ResolvedBlock,
+    RpcBlock, RpcError, RpcLog, RpcReceipt, RpcTransaction, EVM_RPC_MAX_BODY_BYTES,
+    HYPER_EVM_MAINNET_CHAIN_ID, HYPER_EVM_TESTNET_CHAIN_ID, MSG_INTERNAL_ERROR, MSG_INVALID_PARAMS,
+    MSG_INVALID_REQUEST, MSG_METHOD_NOT_FOUND, MSG_PARSE_ERROR,
+};

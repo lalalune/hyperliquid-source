@@ -393,6 +393,8 @@ fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
 /// this path passes the side amounts directly, without multiplying by 100.
 #[derive(Debug, PartialEq, Eq)]
 pub struct FillDistribution {
+    /// Active bytes of the RCX argument. None excludes padding and inactive payload.
+    pub argument: [Option<u8>; 120],
     pub gross: u64,
     pub rebate: u64,
     pub protocol: u64,
@@ -418,6 +420,22 @@ pub fn fill_distribution(
     let release = rows
         .as_ref()
         .and_then(|h| (h.length != 0).then_some(release(h.length, h.address)));
+    // At 0x3c10b3f the caller packs a normalized tag and a cloned
+    // header even when the distributor will skip a zero remainder.
+    let mut argument = [None; 120];
+    put(&mut argument, 0, kind & 1);
+    if kind & 1 != 0 {
+        copy(&mut argument, 8, &side[0x40..0x5c]);
+    }
+    if let Some(h) = &rows {
+        put(&mut argument, 40, h.length);
+        put(&mut argument, 48, h.address);
+        put(&mut argument, 56, h.length);
+        copy(&mut argument, 64, &side[0x78..0x94]);
+    } else {
+        put(&mut argument, 40, 1 << 63);
+    }
+    copy(&mut argument, 96, &side[0x98..0xb0]);
     let secondary = rows.and_then(|h| {
         let remaining = side_word(side, 0x78);
         (remaining != 0).then(|| SecondaryEntry {
@@ -428,6 +446,7 @@ pub fn fill_distribution(
         })
     });
     Ok(Some(FillDistribution {
+        argument,
         gross: side_word(side, 0x98),
         rebate: side_word(side, 0xa0),
         protocol: side_word(side, 0xa8),
@@ -671,6 +690,19 @@ impl FillMarket<'_> {
         base: u64,
         probe: &mut impl FillProbe,
     ) -> Result<(FillAmount, Option<FillRoute<'a>>), FillStop> {
+        let (amount, _, route) =
+            self.prepare_classified(pair, select_second, index, base, probe)?;
+        Ok((amount, route))
+    }
+
+    fn prepare_classified<'a>(
+        &self,
+        pair: &'a [[u8; 0x128]; 2],
+        select_second: u8,
+        index: u64,
+        base: u64,
+        probe: &mut impl FillProbe,
+    ) -> Result<(FillAmount, bool, Option<FillRoute<'a>>), FillStop> {
         let row = self
             .table
             .get(index as usize)
@@ -691,11 +723,19 @@ impl FillMarket<'_> {
             2
         };
         let amount = fill_amount(base, mode, self.factor).ok_or(FillStop::SignedConversion)?;
-        let route = self
+        let current_only = self
             .classification
-            .route(pair, select_second, self.table, index, probe)
+            .current_only(key, probe)
             .map_err(FillStop::Classification)?;
-        Ok((amount, route))
+        let route = fill_route(
+            pair,
+            select_second,
+            u8::from(current_only),
+            self.table,
+            index,
+        )
+        .map_err(FillStop::Classification)?;
+        Ok((amount, current_only, route))
     }
 }
 
@@ -786,5 +826,423 @@ impl FillPricing<'_> {
             .map(|n| n / divisor)
             .or_else(|| (original / divisor).checked_mul(value));
         Ok(fill_base(original, candidate.map(|n| (1, n))))
+    }
+}
+
+/// The RSI, low DL and RCX inputs to 0x3c10000. Context is an opaque
+/// address used only for checking the handoff to 0x3c1ae50.
+pub struct FillInput<'a> {
+    pub pair: &'a [[u8; 296]; 2],
+    pub header: FillHeader,
+    pub select_second: u8,
+    pub context: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillCall<'a> {
+    pub context: u64,
+    pub user: &'a [u8; 20],
+    pub key: u64,
+    pub distribution: FillDistribution,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchStop<T> {
+    Pricing(PricingStop),
+    Preparation(FillStop),
+    CreditOrClone(FillFailure<T>),
+}
+
+impl<'a> FillInput<'a> {
+    /// Stop at the distribution call or the kind-2 join. The selected
+    /// identity is passed even if neither ledger word was requested.
+    pub fn dispatch<L: FillLedger>(
+        &self,
+        pricing: &FillPricing<'_>,
+        market: &FillMarket<'_>,
+        probe: &mut impl FillProbe,
+        ledger: &mut L,
+        overflow: impl FnMut(&[u8; 20], u64) -> Result<(), L::Stop>,
+        (allocate, copy_rows): (impl FnOnce(u64) -> u64, impl FnOnce(u64, u64, u64)),
+    ) -> Result<(FillVolume<'a>, Option<FillCall<'a>>), DispatchStop<L::Stop>> {
+        let raw = pricing
+            .price_fill(&self.header, market.table)
+            .map_err(DispatchStop::Pricing)?;
+        let (amount, current_only, route) = market
+            .prepare_classified(self.pair, self.select_second, self.header.index, raw, probe)
+            .map_err(DispatchStop::Preparation)?;
+        let selected = usize::from(self.select_second != 0);
+        let user = |i: usize| self.pair[i][256..276].try_into().unwrap();
+        // A kind-2 skip loses the route, but still reaches the
+        // single-user volume loop when classification set the flag.
+        let both = route.as_ref().is_some_and(|r| r.peer.is_some());
+        let volume = FillVolume {
+            scaled: amount.scaled,
+            credit: amount.credit,
+            raw_credit: raw / 1_000_000,
+            select_second: self.select_second,
+            current: (current_only || both).then(|| user(selected)),
+            peer: both.then(|| user(1 - selected)),
+            aggregate: both || (current_only && selected != 0),
+        };
+        let Some(route) = route else {
+            return Ok((volume, None));
+        };
+        let key = route.key;
+        let user = user(selected);
+        let distribution = route
+            .credit_then_distribute(ledger, amount.credit, overflow, allocate, copy_rows)
+            .map_err(DispatchStop::CreditOrClone)?;
+        Ok((
+            volume,
+            distribution.map(|distribution| FillCall {
+                context: self.context,
+                user,
+                key,
+                distribution,
+            }),
+        ))
+    }
+}
+
+/// Continuation at 0x3c10bed after normal distribution and release,
+/// or directly on bypass. Assumes the fill record was not modified.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillVolume<'a> {
+    pub scaled: u64,
+    pub credit: u64,
+    pub raw_credit: u64,
+    select_second: u8,
+    current: Option<&'a [u8; 20]>,
+    peer: Option<&'a [u8; 20]>,
+    aggregate: bool,
+}
+
+/// Distinct map lookups in the volume tail. Totals are [scaled, raw].
+/// Per-key words are indexed by the match byte at record offset 20.
+pub trait VolumeLedger {
+    type Stop;
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop>;
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VolumeWord {
+    UserScaled,
+    UserRaw,
+    Key(usize),
+    AggregateScaled,
+    AggregateRaw,
+}
+
+impl FillVolume<'_> {
+    /// Key and match byte come from fill offsets 0x278 and 0x284.
+    /// Returning diagnostics saturate one word. A stop preserves every
+    /// preceding write, even within the same user or aggregate pair.
+    pub fn apply<L: VolumeLedger>(
+        &self,
+        key: u32,
+        marker: u8,
+        ledger: &mut L,
+        mut overflow: impl FnMut(VolumeWord, u64) -> Result<(), L::Stop>,
+    ) -> Result<(), L::Stop> {
+        let mut add = |word: &mut u64, delta: u64, kind| {
+            *word = match word.checked_add(delta) {
+                Some(n) => n,
+                None => {
+                    overflow(kind, *word)?;
+                    u64::MAX
+                }
+            };
+            Ok(())
+        };
+        let matched = marker == self.select_second;
+        for (user, lane) in [(self.current, matched), (self.peer, !matched)] {
+            let Some(user) = user else { continue };
+            let totals = ledger.user_totals(user)?;
+            if self.scaled >= 1_000_000 {
+                add(&mut totals[0], self.credit, VolumeWord::UserScaled)?;
+            }
+            add(&mut totals[1], self.raw_credit, VolumeWord::UserRaw)?;
+            if self.scaled >= 1_000_000 {
+                let pair = ledger.by_key(user, key)?;
+                let index = usize::from(lane);
+                add(&mut pair[index], self.credit, VolumeWord::Key(index))?;
+            }
+        }
+        if self.aggregate {
+            let totals = ledger.aggregate(key)?;
+            add(&mut totals[0], self.credit, VolumeWord::AggregateScaled)?;
+            add(&mut totals[1], self.raw_credit, VolumeWord::AggregateRaw)?;
+        }
+        Ok(())
+    }
+}
+
+extern crate alloc;
+use alloc::collections::VecDeque;
+
+/// Compact volume rows at the two fill call sites. The key is signed
+/// even though FillVolume transports its raw 32 bits.
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VolumeRow {
+    pub key: i32,
+    pub words: [u64; 2],
+}
+
+/// Shared search at 0x4551c20. Requires strictly increasing logical keys.
+pub fn volume_search(rows: &VecDeque<VolumeRow>, key: &i32) -> Result<usize, usize> {
+    rows.binary_search_by(|row| row.key.cmp(key))
+}
+
+/// Return the selected words, or None at the promotion boundary before
+/// any insertion. A hit at length 64 still uses the compact representation.
+pub fn compact_volume(rows: &mut VecDeque<VolumeRow>, bits: u32) -> Option<&mut [u64; 2]> {
+    let key = bits as i32;
+    let index = match volume_search(rows, &key) {
+        Ok(found) => found,
+        Err(_) if rows.len() >= 64 => return None,
+        Err(slot) => {
+            rows.insert(slot, VolumeRow { key, words: [0; 2] });
+            slot
+        }
+    };
+    Some(&mut rows[index].words)
+}
+
+/// Existing user volume state. The two totals are scaled then raw.
+#[derive(Default)]
+pub struct UserVolume<R = VecDeque<VolumeRow>> {
+    pub totals: [u64; 2],
+    pub rows: R,
+}
+
+/// Projection boundaries, not errors reported by the node.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CompactStop {
+    ResolveUser([u8; 20]),
+    PromoteUser([u8; 20], u32),
+    PromoteAggregate(u32),
+}
+
+/// Compact portion of the fill ledger. Supply unique resolved identities
+/// and signed-key ordered rows. The outer user index is fixture-independent
+/// and makes no claim about hash table layout or missing-user allocation.
+#[derive(Default)]
+pub struct CompactVolumes {
+    pub users: alloc::collections::BTreeMap<[u8; 20], UserVolume>,
+    pub aggregate: VecDeque<VolumeRow>,
+}
+
+impl CompactVolumes {
+    fn resolved(&mut self, user: &[u8; 20]) -> Result<&mut UserVolume, CompactStop> {
+        self.users
+            .get_mut(user)
+            .ok_or(CompactStop::ResolveUser(*user))
+    }
+}
+
+impl VolumeLedger for CompactVolumes {
+    type Stop = CompactStop;
+
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(&mut self.resolved(user)?.totals)
+    }
+
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        compact_volume(&mut self.resolved(user)?.rows, key)
+            .ok_or(CompactStop::PromoteUser(*user, key))
+    }
+
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        compact_volume(&mut self.aggregate, key).ok_or(CompactStop::PromoteAggregate(key))
+    }
+}
+
+use alloc::collections::BTreeMap;
+use core::num::NonZeroI32;
+
+/// Signed volume index for the two fill paths. Bulk loading at 0x354ed5f
+/// treats a zero key as end of input. Only nonzero keys are modeled here.
+/// Start with at most 64 strictly increasing rows. No removals are modeled.
+pub enum VolumeIndex {
+    Ring(VecDeque<(NonZeroI32, [u64; 2])>),
+    Tree(BTreeMap<NonZeroI32, [u64; 2]>),
+}
+
+impl Default for VolumeIndex {
+    fn default() -> Self {
+        Self::Ring(VecDeque::new())
+    }
+}
+
+impl VolumeIndex {
+    /// Trees below 32 rows return to signed deque order before the search.
+    /// A hit at capacity keeps the deque. A miss moves all rows before
+    /// looking up the vacant entry, including when the deque wraps.
+    pub fn entry(&mut self, key: NonZeroI32) -> &mut [u64; 2] {
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(core::mem::take(tree).into_iter().collect());
+            }
+        }
+        let mut slot = 0;
+        if let Self::Ring(rows) = self {
+            match rows.binary_search_by_key(&key, |row| row.0) {
+                Ok(i) => slot = i,
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (key, [0; 2]));
+                    slot = i;
+                }
+                Err(_) => {
+                    *self = Self::Tree(core::mem::take(rows).into_iter().collect());
+                }
+            }
+        }
+        match self {
+            Self::Ring(rows) => &mut rows[slot].1,
+            Self::Tree(tree) => tree.entry(key).or_default(),
+        }
+    }
+}
+
+/// Retained volume state for resolved fill identities, including promoted rows.
+#[derive(Default)]
+pub struct IndexedVolumes {
+    pub users: BTreeMap<[u8; 20], UserVolume<VolumeIndex>>,
+    pub aggregate: VolumeIndex,
+}
+
+/// Input boundaries of the projection. Zero is reserved during bulk loading.
+/// An unsupported key stops at the lookup and leaves earlier totals visible.
+#[derive(Debug, PartialEq, Eq)]
+pub enum IndexStop {
+    ResolveUser([u8; 20]),
+    ZeroKey,
+    /// The supplied diagnostic stopped before writing this word.
+    Diagnostic(VolumeWord),
+}
+
+impl IndexedVolumes {
+    fn resolved(&mut self, user: &[u8; 20]) -> Result<&mut UserVolume<VolumeIndex>, IndexStop> {
+        self.users
+            .get_mut(user)
+            .ok_or(IndexStop::ResolveUser(*user))
+    }
+
+    fn key(bits: u32) -> Result<NonZeroI32, IndexStop> {
+        NonZeroI32::new(bits as i32).ok_or(IndexStop::ZeroKey)
+    }
+}
+
+impl VolumeLedger for IndexedVolumes {
+    type Stop = IndexStop;
+
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(&mut self.resolved(user)?.totals)
+    }
+
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(self.resolved(user)?.rows.entry(Self::key(key)?))
+    }
+
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(self.aggregate.entry(Self::key(key)?))
+    }
+}
+
+/// Physical user map at fill state +0x370. Keep the hash supplied by
+/// 0x4717440 distinct from the 20-byte identity compared by 0x3ee69c0.
+pub struct VolumeBucketRow {
+    pub hash: u64,
+    pub user: [u8; 20],
+    pub volume: UserVolume<VolumeIndex>,
+}
+
+/// Borrowed table in slot order (bucket i lives at ctrl - 8*(i+1)).
+/// Controls include the trailing 16-byte mirror. Row storage must have
+/// spare capacity for a miss. Allocation and rehash are separate boundaries.
+pub struct VolumeTable<'a> {
+    pub controls: &'a mut [u8],
+    pub buckets: &'a mut [usize],
+    pub growth: usize,
+    pub items: usize,
+    pub rows: &'a mut alloc::vec::Vec<VolumeBucketRow>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TableStop {
+    Layout,
+    ProbeBounds(usize),
+    Rehash,
+    ItemOverflow,
+    GrowRows,
+    EntryBounds(usize),
+}
+
+impl VolumeTable<'_> {
+    /// Probe, then complete the occupied or vacant entry (0x4717fb0).
+    /// Returns the index in the 0x70-byte target vector. A boundary
+    /// after a partial write is terminal for this snapshot.
+    pub fn resolve(&mut self, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
+        let n = self.buckets.len();
+        if n < 4 || !n.is_power_of_two() || self.controls.len() != n + 16 {
+            return Err(TableStop::Layout);
+        }
+        let mask = n - 1;
+        let tag = (hash >> 57) as u8;
+        let mut start = hash as usize & mask;
+        let mut vacant = None;
+        for group in 1..=n.div_ceil(16) {
+            let block = &self.controls[start..start + 16];
+            for (bit, &byte) in block.iter().enumerate() {
+                if byte == tag {
+                    let index = self.buckets[(start + bit) & mask];
+                    let row = self.rows.get(index).ok_or(TableStop::ProbeBounds(index))?;
+                    if row.user == user {
+                        return Ok(index);
+                    }
+                }
+            }
+            // Push probes from the same hash, retaining the first deleted
+            // slot even if lookup must visit later groups to exclude a hit.
+            if vacant.is_none() {
+                vacant = block
+                    .iter()
+                    .position(|&b| b >= 128)
+                    .map(|i| (start + i) & mask);
+            }
+            if block.contains(&255) {
+                let mut slot = vacant.ok_or(TableStop::Layout)?;
+                if self.controls[slot] < 128 {
+                    slot = self.controls[..n]
+                        .iter()
+                        .position(|&c| c >= 128)
+                        .ok_or(TableStop::Layout)?;
+                }
+                let cost = usize::from(self.controls[slot] & 1);
+                self.growth = self.growth.checked_sub(cost).ok_or(TableStop::Rehash)?;
+                self.controls[slot] = tag;
+                self.controls[(slot.wrapping_sub(16) & mask) + 16] = tag;
+                let index = self.items;
+                self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
+                self.buckets[slot] = index;
+                if self.rows.len() == self.rows.capacity() {
+                    return Err(TableStop::GrowRows);
+                }
+                self.rows.push(VolumeBucketRow {
+                    user,
+                    hash,
+                    volume: UserVolume::default(),
+                });
+                return (index < self.rows.len())
+                    .then_some(index)
+                    .ok_or(TableStop::EntryBounds(index));
+            }
+            start = (start + group * 16) & mask;
+        }
+        Err(TableStop::Layout)
     }
 }

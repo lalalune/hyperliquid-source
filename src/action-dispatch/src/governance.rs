@@ -18,7 +18,9 @@ pub struct ProposalSupply {
     /// Values at the selected key of spot +0x510 and +0x530, zero on miss.
     pub issued: u64,
     pub removed: u64,
-    /// Each address and its spot component at 0x3c48243 or 0x3c48267.
+    /// Ordered rows after the spot lookups. The token's address tree,
+    /// two fixed entries and an optional token-specific entry feed one
+    /// loop at 0x3c48018. Preserve multiplicity across those sources.
     pub excluded: Vec<(Address, u64)>,
     /// Staking +0x90 if +0x88 is set, otherwise zero.
     pub staking_deduction: u64,
@@ -193,5 +195,35 @@ impl AccountState {
             .votes
             .insert(original, RecordedVote { weight, choice });
         Ok(HandlerResult::Success)
+    }
+}
+
+#[cfg(test)]
+mod supply_projection {
+    use super::*;
+
+    #[test]
+    fn checks_each_emitted_amount_even_after_a_repeated_key() {
+        let mut state = AccountState::default();
+        let user = [1; 20];
+        state.staking.user_balances.insert(user, 30);
+        let mut supply = ProposalSupply {
+            issued: 1000,
+            excluded: vec![(user, 50), ([2; 20], 10), ([3; 20], 0)],
+            ..ProposalSupply::default()
+        };
+        assert_eq!(state.proposal_base(&supply), Ok(910));
+
+        // Synthetic iterator output at this private projection boundary.
+        // The native running sum at 0x3c48304 has no address lookup.
+        supply.excluded.push((user, 50));
+        assert_eq!(state.proposal_base(&supply), Ok(830));
+
+        let half = ([4; 20], 1u64 << 63);
+        supply.excluded = vec![half, half];
+        assert_eq!(
+            state.proposal_base(&supply),
+            Err(DispatchError::Rejected(0xc3))
+        );
     }
 }
