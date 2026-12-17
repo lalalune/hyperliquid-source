@@ -26,6 +26,14 @@ WRONG = [
 ]
 
 
+# The three-block writer also calls write_u64, so each writer mutation
+# must disagree with both sets of target rows.
+EXPECTED_FAILURES = {
+    WRITER: ("bytes_capacity_and_refusals_match_target_rows", "three_block_growth_boundaries"),
+    CSTRING: ("conversion_matches_target_rows_at_every_alignment",),
+}
+
+
 def cargo_test(crate, target):
     return subprocess.run(
         ["cargo", "+1.95.0", "test", "--offline", "--locked", "--test", "target_emulation",
@@ -59,7 +67,10 @@ class VarintCstringEmulation(unittest.TestCase):
                     (copy / name).write_text(source.replace(old, new))
                     run = cargo_test(copy, scratch / "target")
                     self.assertNotEqual(run.returncode, 0)
-                    self.assertIn("test result: FAILED. 0 passed; 1 failed", run.stdout, run.stderr)
+                    expected = EXPECTED_FAILURES[crate]
+                    for test in expected:
+                        self.assertIn(f"test {test} ... FAILED", run.stdout, run.stderr)
+                    self.assertIn(f"test result: FAILED. 0 passed; {len(expected)} failed", run.stdout, run.stderr)
 
 
 if __name__ == "__main__":
