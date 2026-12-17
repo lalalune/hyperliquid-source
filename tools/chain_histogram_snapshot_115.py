@@ -255,13 +255,16 @@ class Histogram:
                         self.percentile(99.0), self.percentile(99.9),
                         self.percentile(99.99)))
         lines.append("-" * 54 + "\n")
+        # 0x606b93b computes the scale once. Moving the division past
+        # either multiply changes the last bit at rounding boundaries.
+        scale = 100.0 / self.count if self.count else 0.0
         cum = 0
         for i, c in enumerate(self.buckets):
             if c == 0:
                 continue
-            pct = 100.0 * c / self.count
+            pct = c * scale
             cum += c
-            cum_pct = 100.0 * cum / self.count
+            cum_pct = cum * scale
             lo = 0 if i == 0 else BOUNDARIES[i - 1]
             # The renderer (0x606b6f0) rounds the bar half up --
             # int(pct / 5 + 0.5), with the 0.5 constant at .rodata

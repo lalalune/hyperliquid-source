@@ -127,6 +127,22 @@ for v in (0, 1, 2, 3, 4, 5, 6, 100):
 check("12.5 percent bucket bar is three hashes",
       "100.000% ###\n" in h8.render())
 
+# 0x606b93b divides before multiplying at 0x606b996. Both orders
+# print 62.500%, but the native product falls just below the bar tie.
+h232 = Histogram()
+for v in [0] * 145 + [2] * 87:
+    h232.record(v)
+first_bucket = h232.render().splitlines()[-2]
+check("145 of 232 stays below the 12.5-bar tie",
+      "62.500%" in first_bucket and first_bucket.count("#") == 12)
+
+# Cumulative 15/192 is just above the three-digit formatting tie.
+h192 = Histogram()
+for v in [0] * 10 + [2] * 5 + [3] * 177:
+    h192.record(v)
+check("15 of 192 cumulative rounds up",
+      "  2.604%   7.813% " in h192.render().splitlines()[-2])
+
 # --- log gate (0x5fcef60) ---------------------------------------------------
 def make_gate(level):
     seen = []
