@@ -22,6 +22,7 @@ mod reserve_accumulators;
 mod ring_maps;
 mod risk_settings;
 mod signature_trackers;
+mod spot_books;
 mod spot_twap;
 mod staking;
 mod sub_accounts;
@@ -203,6 +204,7 @@ impl Node115RootReport {
             .chain(exchange_msc::rows(image, allocations))
             .chain(action_delayer::rows(image, allocations))
             .chain(validator_votes::rows(image, allocations))
+            .chain(spot_books::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
