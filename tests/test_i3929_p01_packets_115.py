@@ -25,7 +25,10 @@ class P01Packets(unittest.TestCase):
         self.assertTrue(self.packets)
         for packet in self.packets:
             with self.subTest(packet.name):
-                doc = self.match.verify(packet, self.target)
+                spec = importlib.util.spec_from_file_location("p01_" + packet.name.replace("-", "_"), packet / "match.py")
+                own = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(own)
+                doc = own.verify(packet, self.target)
                 for r in doc["records"]:
                     w = self.windows[r["id"]]
                     self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
