@@ -432,3 +432,21 @@ impl WithdrawalRows {
         Ok(false)
     }
 }
+
+impl WithdrawalRows {
+    /// Defined qwords of the normal 32-byte return at 0x3689fd0 / 0x36898b0.
+    /// None means unspecified, even when the wrapper copies stack bytes.
+    /// The caller drops the payload only for tag one. Its zero root makes
+    /// 0x3935fe0 return before inspecting the unspecified middle word.
+    pub fn take_result(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        storage: &[[u8; 96]],
+    ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
+        Ok(if self.take_selected(key, storage)? {
+            [Some(1), Some(0), None, Some(0)]
+        } else {
+            [Some(0), None, None, None]
+        })
+    }
+}

@@ -92,3 +92,29 @@ fn skip_miss_and_stops_keep_outer_removal() {
         assert_eq!(outer(side, |_| {}).take_selected(&key(), &slots), Err(Tree));
     }
 }
+
+#[test]
+fn payload_is_rootless_only_on_selection() {
+    for side in [At80, AtB8] {
+        let mut rows = outer(side, |_| {});
+        let mut storage = [[0; 96]; 3];
+        storage[0][8] = 1;
+        storage[2][32..64].fill(255);
+        assert_eq!(
+            rows.take_result(&key(), &storage),
+            Ok([Some(1), Some(0), None, Some(0)])
+        );
+        let absent = Ok([Some(0), None, None, None]);
+        assert_eq!(rows.take_result(&key(), &storage), absent);
+        storage[2][8] = 2;
+        storage[0][8] = 3;
+        assert_eq!(outer(side, |_| {}).take_result(&key(), &storage), absent);
+        storage[2][8] = 0;
+        storage[2][64] = 1;
+        storage[2][88] = 1;
+        assert_eq!(
+            outer(side, |_| {}).take_result(&key(), &storage),
+            Err(Nonempty)
+        );
+    }
+}
