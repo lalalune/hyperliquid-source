@@ -13,7 +13,7 @@ use bridge::raw_signature_tracker::OUTSTANDING_VOTE_LIMIT;
 use bridge::{
     Bridge2State, BridgeMachineError, BridgeRequestKey, BridgeTime, BridgeVoteOutcome,
     DepositElectorate, DepositVotePayload, DepositVoter, EthEventId, Node115BridgeEvent,
-    ValidatorSetSnapshot, ValidatorStake, BRIDGE2_MAINNET_ADDRESS,
+    ValidatorKey, ValidatorSetSnapshot, ValidatorStake, BRIDGE2_MAINNET_ADDRESS,
 };
 use global_constants::ChainName;
 
@@ -39,13 +39,9 @@ fn key(key: &BridgeRequestKey) -> String {
     format!("{}.{}", key.address[0], key.word)
 }
 
-/// #115 stores the position of a validator, and the model its signer. With
-/// two positions for one signer, the last votes.
-fn state_text(state: &Bridge2State, set: &ValidatorSetSnapshot) -> Vec<String> {
-    let position = |signer: &Address| {
-        let found = set.validators.iter().rposition(|v| v.hot_address == *signer);
-        (found.unwrap() + 1).to_string()
-    };
+/// #115 stores a 32-byte validator key (position here).
+fn state_text(state: &Bridge2State) -> Vec<String> {
+    let position = |key: &ValidatorKey| key[0].to_string();
     assert!(state.withdrawal_signatures.keys().eq(state.pending_withdrawals.keys()));
     let pending = joined(&state.pending_withdrawals, " ", |(k, request)| {
         let terms = format!("{}:{}", request.usd, request.destination[0]);
@@ -147,15 +143,20 @@ fn every_interpreted_step_is_reproduced() {
             state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
             state.bal = 10u64.pow(18);
         }
-        let validators = cells[1].split(',').filter(|cell| *cell != "-").map(|cell| {
+        let validators = cells[1].split(',').filter(|cell| *cell != "-").enumerate().map(|(i, cell)| {
             let (power, signer) = cell.split_once(':').unwrap();
             let hot_address = address(signer.parse().unwrap());
-            ValidatorStake { hot_address, cold_address: [0; 20], power: power.parse().unwrap() }
+            ValidatorStake {
+                key: [(i + 1) as u8; 32],
+                hot_address,
+                cold_address: [0; 20],
+                power: power.parse().unwrap(),
+            }
         });
         let set = ValidatorSetSnapshot { epoch: 7, validators: validators.collect() };
         let result = step(&mut state, &set, cells[2]);
         assert_eq!(result, cells[3], "{line}");
-        assert_eq!(state_text(&state, &set), cells[4..], "{line}");
+        assert_eq!(state_text(&state), cells[4..], "{line}");
         rows += 1;
     }
     assert_eq!(rows, 1184);
@@ -165,7 +166,7 @@ fn every_interpreted_step_is_reproduced() {
 /// target code with the limit patched to 3.
 #[test]
 fn a_voter_has_a_bounded_number_of_open_reports() {
-    let stake = |byte| ValidatorStake { hot_address: address(byte), cold_address: [0; 20], power: 1 };
+    let stake = |byte| ValidatorStake { key: [byte as u8; 32], hot_address: address(byte), cold_address: [0; 20], power: 1 };
     let set = ValidatorSetSnapshot { epoch: 7, validators: vec![stake(1), stake(2), stake(3)] };
     let mut state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
     let full = OUTSTANDING_VOTE_LIMIT + 1;

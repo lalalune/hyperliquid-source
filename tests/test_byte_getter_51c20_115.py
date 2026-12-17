@@ -128,6 +128,26 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    # Exact vector type only: a bytearray subclass whose __bool__
+    # lies returned the default byte for a non-empty vector, and
+    # one whose __getitem__ lies returned a byte that is not in
+    # the vector. Refuse both at construction and after mutation.
+    class LyingVector(bytearray):
+        def __bool__(self):
+            return False
+
+        def __getitem__(self, index):
+            return 0x99
+
+    expect_raises(lambda: ByteSource(0, 0, LyingVector(b"\x41"), 0x77),
+                  "subclass vector raises at construction")
+    src = ByteSource(0, 0, b"\x41", 0x77)
+    src.vector = LyingVector(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass vector raises")
+    check(byte_getter(ByteSource(0, 0, bytearray(b"\x41"), 0x77)) == 0x41,
+          "exact bytearray vector still reads its first byte")
+
     print("%d checks pass" % CHECKS[0])
 
 
