@@ -747,3 +747,24 @@ fn packed_os_error_uses_signed_code_and_bounded_c_message() {
         "IO error while reading marker: entity not found"
     );
 }
+
+#[test]
+fn checkpoint_borrowed_messages_respect_lengths_and_tags() {
+    use node115_abci::state::restore::RmpArgument::{Io, Text};
+    let header = [16u64.to_le_bytes(), 4u64.to_le_bytes()].concat();
+    let lookup = |addr| match addr {
+        8 => Some(header.as_slice()),
+        16 => Some(&b"a\0\xc3\xa9\xff"[..]),
+        _ => None,
+    };
+    assert_eq!(Io(8).borrowed_text(lookup), Some("a\0é"));
+    for len in [3, 5, 6, u64::MAX] {
+        assert_eq!(Text { handle: 16, len }.borrowed_text(lookup), None);
+    }
+    assert_eq!(Text { handle: 0, len: 0 }.borrowed_text(|_| unreachable!()), Some(""));
+    for word in 9..12 {
+        assert_eq!(Io(word).borrowed_text(|_| unreachable!()), None);
+    }
+    assert_eq!(Io(8).borrowed_text(|_| Some(&header[..15])), None);
+    assert_eq!(Io(8).borrowed_text(|_| None), None);
+}

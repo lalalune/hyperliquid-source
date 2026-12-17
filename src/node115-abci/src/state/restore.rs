@@ -211,6 +211,33 @@ pub enum RmpArgument {
     Text { handle: u64, len: u64 },
 }
 
+impl RmpArgument {
+    /// Resolve an inline text slice or a tag-zero I/O message from relocated
+    /// little-endian snapshots. Each lookup returns bytes starting at that
+    /// handle. No native addresses are dereferenced.
+    pub fn borrowed_text<'a>(&self, lookup: impl Fn(u64) -> Option<&'a [u8]>) -> Option<&'a str> {
+        let (handle, len) = match *self {
+            Self::Text { handle, len } => (handle, len),
+            Self::Io(word) if word & 3 == 0 => {
+                let header = lookup(word)?;
+                (snapshot_word(header, 0)?, snapshot_word(header, 8)?)
+            }
+            _ => return None,
+        };
+        if len == 0 {
+            return Some("");
+        }
+        let bytes = lookup(handle)?.get(..usize::try_from(len).ok()?)?;
+        std::str::from_utf8(bytes).ok()
+    }
+}
+
+fn snapshot_word(bytes: &[u8], offset: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(
+        bytes.get(offset..offset + 8)?.try_into().ok()?,
+    ))
+}
+
 // High dword order in the #115 Display tables at 0x94a580 and 0x94a6d0.
 // Do not transmute fixture data into the host's non-exhaustive ErrorKind.
 const IO_KINDS: [&str; 42] = [
