@@ -669,7 +669,60 @@ pub mod frame {
         Proceed = 3,
     }
 
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum AccountFault {
+        Missing(crate::Address),
+        Unsupported(u8),
+    }
+
+    /// Account projection of the 0x5be3400 callback. Supply unique resolved
+    /// rows. A missing key projects the native failure edge at that lookup.
+    pub fn revert_account(
+        accounts: &mut [&mut Account],
+        row: &[u8; 88],
+        modern: bool,
+    ) -> Result<(), AccountFault> {
+        fn lookup<'a>(
+            accounts: &'a mut [&mut Account],
+            key: crate::Address,
+        ) -> Result<&'a mut Account, AccountFault> {
+            accounts
+                .iter_mut()
+                .find(|a| a.address == key)
+                .map(|a| &mut **a)
+                .ok_or(AccountFault::Missing(key))
+        }
+        let first: crate::Address = row[1..21].try_into().unwrap();
+        match row[0] {
+            2 => {
+                if !(modern && first[..19] == [0; 19] && first[19] == 3) {
+                    lookup(accounts, first)?.flags &= !4;
+                }
+            }
+            4 => {
+                let second = row[21..41].try_into().unwrap();
+                let amount = core::array::from_fn(|i| {
+                    let offset = 48 + i * 8;
+                    u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap())
+                });
+                // Both arithmetic chains discard the final carry. The first
+                // write is visible even if the second lookup fails.
+                let from = lookup(accounts, first)?;
+                from.balance = arithmetic(from.balance, amount, false).0;
+                let to = lookup(accounts, second)?;
+                to.balance = arithmetic(to.balance, amount, true).0;
+            }
+            tag => return Err(AccountFault::Unsupported(tag)),
+        }
+        Ok(())
+    }
+
     fn adjust(balance: [u64; 4], amount: [u64; 4], debit: bool) -> Option<[u64; 4]> {
+        let (result, carry) = arithmetic(balance, amount, debit);
+        (!carry).then_some(result)
+    }
+
+    fn arithmetic(balance: [u64; 4], amount: [u64; 4], debit: bool) -> ([u64; 4], bool) {
         let op = if debit {
             u64::overflowing_sub
         } else {
@@ -682,7 +735,7 @@ pub mod frame {
             carry = first || second;
             word
         });
-        (!carry).then_some(result)
+        (result, carry)
     }
 
     fn touch(account: &mut Account, rows: &mut [[u8; 88]], len: &mut usize) {
