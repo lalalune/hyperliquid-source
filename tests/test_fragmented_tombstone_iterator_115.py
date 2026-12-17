@@ -432,6 +432,27 @@ def main():
     trace_c = it13c.destroy()
     check("free_key_cache_heap" in trace_c, "D1 frees the heap key cache")
 
+    # -- null-qword pointer spellings ----------------------------------------------
+    for null in (0, 1 << 64):
+        itn = m.FragmentedRangeTombstoneIterator(null, bw, 100, from_cache=True)
+        check(itn.seq_idx == 0 and itn.valid() is False,
+              "null-qword frag_list ctor/valid read as null")
+        itv = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
+        itv.seek_to_first()
+        itv.frag_list = null
+        check(itv.valid() is False,
+              "null-qword frag_list is invalid even at a live frag")
+        itu = m.FragmentedRangeTombstoneIterator(
+            fl6, m.TimestampedComparator(), 100, upper_bound=null)
+        itu.seek_to_covering_tombstone(b"b")
+        check((itu.frag, itu.seq_idx) == (0, 0),
+              "null-qword upper bound skips the clamp like None")
+        itd = m.FragmentedRangeTombstoneIterator(
+            fl6, bw, 100, cache_ptr=null, second_ptr=null)
+        check(itd.destroy() == ["reset_vtable", "reset_base_vtable",
+                                "cleanable_do_cleanup"],
+              "null-qword cache/second shared_ptrs release nothing")
+
     # -- layout constants ---------------------------------------------------------------
     check(m.TYPE_RANGE_DELETION == 0x0F, "kTypeRangeDeletion is 0x0f")
     check(m.pack_sequence_and_type(0x1234, 0x0F) == bytes.fromhex("0f34120000000000"),
