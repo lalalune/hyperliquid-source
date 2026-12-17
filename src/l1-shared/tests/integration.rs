@@ -156,6 +156,33 @@ fn nonce_ring_enforces_precedence_bounds_pending_eviction_and_19_expanded_addres
 }
 
 #[test]
+fn nonce_admit_returns_index_in_trimmed_ring() {
+    let regular = [0xaa; 20];
+    let now = 1_000_000_u64;
+    let mut ring = NonceRing::new();
+    for i in 0..DEFAULT_WINDOW as u64 {
+        ring.admit(&regular, now - 10_000 + i, now, None).unwrap();
+    }
+    assert_eq!(ring.len(), DEFAULT_WINDOW);
+
+    // Appending to the full ring evicts the oldest entry. The admitted
+    // nonce is the last element (index 99), not the pre-trim slot 100,
+    // which equals the trimmed ring's length.
+    let pos = ring.admit(&regular, now, now, None).unwrap();
+    assert_eq!(ring.len(), DEFAULT_WINDOW);
+    assert_eq!(pos, DEFAULT_WINDOW - 1);
+    assert_eq!(ring.iter().nth(pos), Some(now));
+
+    // An insertion into a full ring shifts by the eviction too:
+    // now - 9_899 takes pre-trim slot 99 (after the 99 retained
+    // now - 9_999 ..= now - 9_901 entries, before `now`), then the
+    // eviction of now - 9_999 moves it to index 98.
+    let pos = ring.admit(&regular, now - 9_899, now, None).unwrap();
+    assert_eq!(pos, DEFAULT_WINDOW - 2);
+    assert_eq!(ring.iter().nth(pos), Some(now - 9_899));
+}
+
+#[test]
 fn hyperliquidity_tick_ladder_cost_and_seed_validation() {
     assert_eq!(price_tick(50_000, 8, false), 1);
     assert_eq!(price_tick(100_000, 8, false), 10);
