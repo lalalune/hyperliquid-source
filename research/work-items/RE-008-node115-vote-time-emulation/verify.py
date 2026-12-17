@@ -12,8 +12,10 @@ signed vote wrapper 0x2786530, the queue push 0x2e223f0 and the pending ring sea
 by a byte comparison. The state starts from the constructor values of 0x2e1b6b0: earliest
 vote time (+0xb90) and clock (+0xb9c) at 1970-01-01 00:00:00 (0xf6401a, 0, 0) unless a vector
 overrides them. Vectors V47..V70 add ancestors to the pending ring, so the parent time order
-at 0x2e07eeb..0x2e07f48 runs on real lookups. The default mode re-derives facts.tsv, vote.tsv
-and controls.tsv and fails on any difference; --write regenerates them.
+at 0x2e07eeb..0x2e07f48 runs on real lookups; V71..V74 put the genesis bound (its own date
+comparison at 0x2e07e93) on a negative date and on out-of-range second and nanosecond fields.
+The default mode re-derives facts.tsv, vote.tsv and controls.tsv and fails on any difference;
+--write regenerates them.
 """
 from __future__ import annotations
 
@@ -394,6 +396,14 @@ def cases():
         ("V69", dict(committed=7, zero=7, chain=(anc(), anc(key=0x22, qc=(7, 6, 5), time=(d16, 99, 0))))),
         # The committed parent ends the walk; its own parent is never looked up.
         ("V70", dict(committed=9, zero=9, chain=(anc(), anc(key=0x22, absent=True)))),
+        # Genesis bound (review fix): its date has its own signed setle at 0x2e07e93, so year -1
+        # is before 1970 for the candidate (V71) and for an ancestor above the committed round
+        # (V72). Its second and nanosecond use the parent order's 0x2e07f14 and 0x2e07f2f, so
+        # 0x80000000 in either compares unsigned and passes (V73, V74; the stake error stops).
+        ("V71", dict(min=m1, clock=m1, time=m1)),
+        ("V72", dict(min=m1, clock=(D_YEAR_M1, 1, 0), time=(D_YEAR_M1, 1, 0), chain=(anc(time=m1),))),
+        ("V73", dict(time=(EPOCH, 0x8000_0000, 0), stake=False)),
+        ("V74", dict(time=(EPOCH, 0, 0x8000_0000), stake=False)),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
@@ -594,6 +604,7 @@ CONTROLS = [
     ("C15", 0x2E07F2F, "77", "7f", "ja->jg: signed nanosecond order in the time comparison"),
     ("C16", 0x2E07EAD, "0f85", "0f84", "the ring search result read inverted: found parents missing"),
     ("C17", 0x24C5C8F, "4d0f4fec", "4d0f4cec", "cmovg->cmovl: the ring binary search halves the wrong way"),
+    ("C18", 0x2E07E93, "400f9ec6", "400f96c6", "setle->setbe: unsigned date in the genesis bound"),
 ]
 
 

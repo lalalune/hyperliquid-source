@@ -257,9 +257,14 @@ def test_bool_counts_raise_and_decrement_wraps():
     assert ptr.use_count == 0xFFFFFFFF
 
 
-def test_whitespace_only_key_after_separator_is_empty_key():
-    for text in ("a=1; =2", "a=1;\t=2", "{a=1; =2}"):
-        status, entries, message = parse_kv_text(text)
-        assert status == INVALID_ARGUMENT, text
-        assert message == "Empty key found", text
-        assert entries == {}, text
+def test_whitespace_key_after_separator_is_kept():
+    # The trim 0x61d11f0 keeps the last character of whitespace.
+    for text, key in (("a=1; =2", " "), ("a=1;\t=2", "\t"), ("{a=1; =2}", " ")):
+        assert parse_kv_text(text) == (OK, {"a": "1", key: "2"}, ""), text
+    assert parse_kv_text("a=1;=2") == (INVALID_ARGUMENT, {}, "Empty key found")
+
+
+def test_braced_value_keeps_its_separators():
+    assert parse_kv_text("a={x=1;y=2};b=3") == (OK, {"a": "x=1;y=2", "b": "3"}, "")
+    assert parse_kv_text("a={x")[2] == "Mismatched curly braces for nested options"
+    assert parse_kv_text("a={x}y")[2] == "Unexpected chars after nested options"

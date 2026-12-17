@@ -47,6 +47,7 @@ use crate::agents::Agents;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::leverage;
+use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
@@ -110,6 +111,7 @@ enum Step {
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
     Leverage(leverage::Request),
+    Modify(modify::Request),
 }
 
 #[derive(Debug)]
@@ -273,6 +275,12 @@ pub(crate) fn plan(
                         .map_err(|reason| refuse(reason))?,
                 )
             }
+            (_, Some(OrderAction::Modify { modification, a })) if !ledgers.perps.markets.is_empty() => {
+                Step::Modify(modify::Request::new(&[modification], a, false).map_err(refuse)?)
+            }
+            (_, Some(OrderAction::BatchModify { modifies, a })) if !ledgers.perps.markets.is_empty() => {
+                Step::Modify(modify::Request::new(&modifies, a, true).map_err(refuse)?)
+            }
             _ => return Err(refuse(&format!("{name} is not implemented"))),
         };
         if record.vault_address.is_some() {
@@ -286,6 +294,9 @@ pub(crate) fn plan(
         };
         if matches!(&step, Step::Cancel(rows) if rows.iter().any(|(_, id)| is_trigger(id))) {
             return Err(refuse("cancelling a trigger order is not implemented"));
+        }
+        if matches!(&step, Step::Modify(request) if request.ids().any(is_trigger)) {
+            return Err(refuse("modifying a trigger order is not implemented"));
         }
         let signer = match record.recover_named_signer(selector(chain), &*CURVE) {
             Ok(signer) => Ok(signer),
@@ -545,6 +556,8 @@ impl Planned {
             | Step::Leverage(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
+            // 1 for a `modify`.
+            Step::Modify(request) => ActionWeight::from_count(request.len() as u64),
         };
         let replay = &mut *state.replay;
         let mut usage = replay.usage.get(&signer).copied().unwrap_or_default();
@@ -623,6 +636,17 @@ impl Planned {
                     (_, true) => ActionResult::Applied,
                     (true, false) => ActionResult::Rejected(TAG_DUSTING_ALREADY_OFF),
                     (false, false) => ActionResult::Rejected(TAG_DUSTING_ALREADY_ON),
+                }
+            }
+            Step::Modify(request) => {
+                let results = modify::run(state.ex, state.perps, signer, state.time_ms, &request)?;
+                match results {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(rows) if request.is_batch => ActionResult::Placed(rows),
+                    Ok(rows) => match rows[0] {
+                        Ok(_) => ActionResult::Applied,
+                        Err(error) => ActionResult::Rejected(error.status().ok_or("an error without a tag")?),
+                    },
                 }
             }
             Step::Order(batch) => {
@@ -745,6 +769,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use action_wire::user::orders::{Modification, Order, OrderType, Quantity, TimeInForce};
     use clearinghouse::spot_clearinghouse::SpotBalance;
 
     const USER: Address = [7; 20];
@@ -847,6 +872,35 @@ mod tests {
         let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
         assert_eq!(plan.run(&mut ledgers).unwrap(), [ActionResult::Rejected(0xd0)]);
         assert_eq!(ledgers.replay.usage.keys().copied().collect::<Vec<_>>(), [OWNER]);
+    }
+
+    #[test]
+    fn a_batch_weighs_as_much_as_its_rows() {
+        let order = Order {
+            asset: 0,
+            is_buy: true,
+            price: Quantity::from_atoms(1).unwrap(),
+            size: Quantity::from_atoms(1).unwrap(),
+            reduce_only: false,
+            order_type: OrderType::Limit(TimeInForce::Gtc),
+            cloid: None,
+        };
+        let row = Modification { oid: OrderId::Numeric(1), order };
+        for (rows, is_batch, weight) in [(1, false, 1), (0, true, 1), (3, true, 3)] {
+            let mut ledgers = with_owner();
+            let context = ActionContext {
+                chain: ChainSelector::Testnet,
+                nonce: START,
+                vault_address: None,
+                expires_after: Some(START - 1),
+            };
+            let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
+            let expired = Planned { context, signer: Ok(OWNER), known_user: true, step };
+            let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+            assert_eq!(plan.run(&mut ledgers).unwrap(), [ActionResult::Rejected(0xd0)]);
+            // An expired action is charged five times its weight.
+            assert_eq!(ledgers.replay.usage[&OWNER].weight, 5 * weight);
+        }
     }
 
     #[test]

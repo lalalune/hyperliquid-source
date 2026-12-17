@@ -97,6 +97,21 @@ class Wave20Consolidation115(unittest.TestCase):
                          '73ec10cb29e313c03c99c2d745122d384cf4a81c412dc66c962be2808163f569')
         self.assertEqual(rows, {w['id']: w for w in self.registry['windows'] if w['id'] in rows})
 
+    def test_assets_preserve_unwind_call_and_prior_candidate(self):
+        merged = self.mod.plan(self.registry)[1]
+        selected = {w['start']: w for w in merged if w['start'] in (0x2c579f0, 0x55ccf60, 0x55cd070)}
+        self.assertEqual(len(selected), 3)
+        prior = copy.deepcopy(selected)
+        self.mod.asset_references(merged, {})
+        live = {w['start']: w for w in self.registry['windows']}
+        for start, row in selected.items():
+            self.assertEqual(row, live[start])
+            self.assertEqual(row['prior_candidate'], prior[start])
+            self.assertEqual(row['source']['length'], 270)
+        prior[0x2c579f0]['source']['body_sha256'] = '0' * 64
+        with self.assertRaises(AssertionError):
+            self.mod.asset_references(list(prior.values()), {})
+
     def test_verify_passes(self):
         self.mod.main(['--verify'])
 

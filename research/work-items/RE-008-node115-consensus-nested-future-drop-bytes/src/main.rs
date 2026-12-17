@@ -14,6 +14,8 @@
 //! (distinct so rustc does not merge the two identical drop functions).
 //! 0x2aa2190 / 0x2c8e090: drops of Sx / Sx2 = { (&u64, u64, u64), Arc<W>, U (upstream type with a Drop impl), Z
 //! (out-of-line drop, niche hidden by UnsafeCell) }; the leading reference keeps the niche at offset 0.
+//! 0x2aaa060 / 0x2c928c0: drops of Sy / Sy2 = { (&u64, u64, u64), HashMap with 40-byte Copy entries and a zero-size
+//! hasher, U, Z }.
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -78,8 +80,15 @@ pub struct Zt2 { pub g: G, pub g2: G, pub e: E, pub e2: E, pub e3: E }
 pub struct Sx2 { pub p: (&'static u64, u64, u64), pub a: Arc<W>, pub u: U, pub z: std::cell::UnsafeCell<Zt2> }
 #[inline(never)] pub fn eats2(s: Sx2) -> usize { let r = black_box(&s) as *const Sx2 as usize; if black_box(r) == 7 { panic!("s2") } r }
 #[inline(never)] pub fn eatz2(s: Zt2) -> usize { let r = black_box(&s) as *const Zt2 as usize; if black_box(r) == 7 { panic!("z2") } r }
+#[derive(Default)] pub struct Hz(u64);
+impl std::hash::Hasher for Hz { fn finish(&self) -> u64 { self.0 } fn write(&mut self, b: &[u8]) { for x in b { self.0 = self.0.rotate_left(5) ^ *x as u64; } } }
+pub type Mz = HashMap<u64, [u64; 4], std::hash::BuildHasherDefault<Hz>>;
+pub struct Sy { pub p: (&'static u64, u64, u64), pub m: Mz, pub u: U, pub z: std::cell::UnsafeCell<Zt> }
+pub struct Sy2 { pub p: (&'static u64, u64, u64), pub m: Mz, pub u: U, pub z: std::cell::UnsafeCell<Zt2> }
+#[inline(never)] pub fn eaty<Q>(s: Q) -> usize { let r = black_box(&s) as *const Q as usize; if black_box(r) == 7 { panic!("y") } r }
 static NN: u64 = 5;
 fn main() {
+    let ny = black_box(12u64); let mut mz = Mz::default(); mz.insert(ny, [ny; 4]); black_box(eaty(Sy { p: (&NN, ny, ny), m: mz.clone(), u: U { v: [ny; 5] }, z: Zt { g: mg(ny), g2: mg(ny), g3: mg(ny), e: me(ny), e2: me(ny) }.into() })); black_box(eaty(Sy2 { p: (&NN, ny, ny), m: mz, u: U { v: [ny; 5] }, z: Zt2 { g: mg(ny), g2: mg(ny), e: me(ny), e2: me(ny), e3: me(ny) }.into() }));
     let nt = black_box(11u64); black_box(eats2(Sx2 { p: (&NN, nt, nt), a: Arc::new(W { f: Box::new(nt) }), u: U { v: [nt; 5] }, z: Zt2 { g: mg(nt), g2: mg(nt), e: me(nt), e2: me(nt), e3: me(nt) }.into() })); black_box(eatz2(Zt2 { g: mg(nt), g2: mg(nt), e: me(nt), e2: me(nt), e3: me(nt) }));
     let ns = black_box(10u64); black_box(eats(Sx { p: (&NN, ns, ns), a: Arc::new(W { f: Box::new(ns) }), u: U { v: [ns; 5] }, z: Zt { g: mg(ns), g2: mg(ns), g3: mg(ns), e: me(ns), e2: me(ns) }.into() })); black_box(eatz(Zt { g: mg(ns), g2: mg(ns), g3: mg(ns), e: me(ns), e2: me(ns) })); black_box(ku(U { v: [ns; 5] }));
     let nc = black_box(9u64); black_box(eatb2(Box::new(Bg2 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), e: me(nc), e2: me(nc), pad: [nc; 360] }))); black_box(eatb2(Box::new(Bg3 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), g4: mg(nc), e: me(nc), pad: [nc; 350] })));

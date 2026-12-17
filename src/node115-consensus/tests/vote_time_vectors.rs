@@ -173,7 +173,7 @@ fn chain(cell: &str) -> Vec<([u8; 32], Option<(&str, PackedDateTime)>)> {
 #[test]
 fn try_vote_matches_emulated_target() {
     let vectors = table(VOTE);
-    assert_eq!(vectors.len(), 70);
+    assert_eq!(vectors.len(), 74);
     for v in &vectors {
         let id = v["id"];
         let (clock, block_time) = (time(v["clock"]), time(v["time"]));
