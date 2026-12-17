@@ -25,6 +25,14 @@ Cross-check (`offline.log`): `objdump -d` of 0x17c8e20 and 0x17c97f0 (2,511 B ea
 
 `followups.py` (at `9f462a3c4`, logged, not pinned): since the census, 640 twin classes have every member registered. 155 classes have a member registered with an exact extent while other members have no window starting at them: 766 members, 110,789 B. Those are candidates for the FDE-twin procedure used in [RE-001-node115-foundation-fde-twins](../RE-001-node115-foundation-fde-twins/README.md). Nothing is registered here.
 
+## Open classes: dated work list (`priorities.py`)
+
+`priorities.py --write` (at `b926ab00ff`) ranks twin classes with no member overlapped by any registered node #115 window, by member count times size, and writes the top 100 to `priorities.json` with the commit. Like `followups.py`, it depends on the registry, so it is a dated work list and not pinned evidence.
+
+At `b926ab00ff`: 8,222 of 9,816 classes are open (29,122 extents, 25,206,733 B). The top 100 open classes hold 3,301,891 B. By the Location label of the first member, 2,217,190 B reference `rmp-serde` `decode.rs`, 717,579 B other vendored crates, 342,970 B no `.rs` path, and 24,152 B first-party paths. The largest are an rmp-serde decode pair of 60,709 B (0x1850600, 0x4827e70) and an alloy-trie hash-builder triple of 21,668 B (0x141ff10). The class with the most members among the top 100 has 69 members of 666 B (first 0x211e860, no Location path).
+
+Inference: the largest single block of repeated residual code is rmp-serde `Deserialize` monomorphizations of large node structs. One harness that rebuilds a struct decoder could close every member of its class, with relocation proofs for each member. This belongs to the RE-002 dependency-replay lane.
+
 ## Inferences
 
 - About 40% of the residual bytes (19.95 MB) repeat another residual body apart from masked operands. Once one member of a class matches compiler output, its siblings can be closed by relocation proofs alone. A source-level reconstruction is not needed again for each sibling.

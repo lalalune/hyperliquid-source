@@ -1,0 +1,24 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base 6a7fa4ae8b5c8bc1f70e23fabf06130fa6524e05. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/t3911/ld-a
+RE-012-node115-transport-limited-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2700010 0x27005d1
+object raw 1281 placed {'bytes': 1473, 'raw_equal_bytes': 1473, 'relocation_bytes': 0, 'non_relocation_bytes': 1473, 'equal_non_relocation_bytes': 1473, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ rebuild.py --target-dir work/t3911/ld-b
+RE-012-node115-transport-limited-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2700010 0x27005d1
+object raw 1281 placed {'bytes': 1473, 'raw_equal_bytes': 1473, 'relocation_bytes': 0, 'non_relocation_bytes': 1473, 'equal_non_relocation_bytes': 1473, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ cargo +1.95.0 test --offline --locked
+test tests::trailing_bytes_are_accepted ... ok
+test tests::direct_matches_the_shared_codec ... ok
+test tests::blocking_outside_a_runtime_matches ... ok
+test tests::blocking_on_a_worker_matches ... ok
+test tests::blocking_on_a_current_thread_runtime_panics - should panic ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ python3 -B -m unittest -v tests.test_transport_limited_decode_115
+test_every_operand_matters (tests.test_transport_limited_decode_115.LimitedDecode.test_every_operand_matters) ... ok
+test_replay_without_reading_the_wrapper (tests.test_transport_limited_decode_115.LimitedDecode.test_replay_without_reading_the_wrapper) ... ok
+test_shape_and_operation_checks (tests.test_transport_limited_decode_115.LimitedDecode.test_shape_and_operation_checks) ... ok
+test_source_corruption (tests.test_transport_limited_decode_115.LimitedDecode.test_source_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.043s
+
+OK

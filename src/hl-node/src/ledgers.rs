@@ -77,6 +77,8 @@ pub(crate) struct Ledgers {
     /// `begin_block_logic_guard`. #115 reads its period from the state. Without
     /// one, blocks do no begin-block work.
     pub begin_block: BucketGuard,
+    /// Time of the last `usdSend` of each user, in units of 0.001 ms.
+    pub usd_sends: BTreeMap<Address, u64>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -322,6 +324,7 @@ impl Ledgers {
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
             begin_block: BucketGuard::new(0),
+            usd_sends: BTreeMap::new(),
         }
     }
 
@@ -405,6 +408,8 @@ impl Ledgers {
         put(&mut markets, self.bole_orders);
         let mut guard = Vec::new();
         put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
+        let mut usd_sends = Vec::new();
+        put(&mut usd_sends, rows(&self.usd_sends));
         let mut sections = vec![
             out,
             markets,
@@ -413,6 +418,7 @@ impl Ledgers {
             self.replay.encode(),
             self.perps.encode(),
             guard,
+            usd_sends,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -509,6 +515,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             (out.begin_block.bucket_millis, out.begin_block.last_bucket) = take(input)?;
+        }
+        if !input.is_empty() {
+            out.usd_sends = take::<Amounts>(input)?.into_iter().collect();
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -637,6 +646,7 @@ mod tests {
         l.replay = ReplayLedger::sample();
         l.perps = PerpLedger::sample();
         l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
+        l.usd_sends = [([79; 20], 80), ([81; 20], 82)].into();
         l
     }
 
@@ -676,9 +686,14 @@ mod tests {
         b
     }
 
+    /// The state before the times of `usdSend` were stored.
+    fn without_usd_sends() -> Ledgers {
+        Ledgers { usd_sends: BTreeMap::new(), ..full() }
+    }
+
     /// The state before the begin-block guard was stored.
     fn without_guard() -> Ledgers {
-        Ledgers { begin_block: BucketGuard::new(0), ..full() }
+        Ledgers { begin_block: BucketGuard::new(0), ..without_usd_sends() }
     }
 
     /// The state before perpetual markets were stored.
@@ -740,6 +755,7 @@ mod tests {
         assert_eq!(after.replay, before.replay);
         assert_eq!(after.perps, before.perps);
         assert_eq!(after.begin_block, before.begin_block);
+        assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -764,6 +780,7 @@ mod tests {
             without_replay(),
             without_perps(),
             without_guard(),
+            without_usd_sends(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

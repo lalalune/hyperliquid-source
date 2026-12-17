@@ -1,7 +1,7 @@
 RE-010-i3919-exchange-begin-block-keyset-collect
 ================================================
 
-Status: two exchange begin-block functions are relocation-qualified against node #115. This is a
+Status: three exchange begin-block functions are relocation-qualified against node #115. This is a
 partial step toward the exchange identity gate (#3919); it does not close it.
 
 Target: Linux x86-64 hl-node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
@@ -13,11 +13,12 @@ Observations (from verify.py; raw output in offline.log)
 | --- | ---: | ---: | ---: | --- |
 | 0x22c06b0 | 568 | 528 / 528 | 10 | 0x2be0c2b (begin-block 0x2bdf8f0) |
 | 0x294c650 | 301 | 297 / 297 | 1 | 0x22c06fa, 0x22c07c6 (both in 0x22c06b0) |
+| 0x26d2df0 | 114 | 114 / 114 | 0 | 0x22c0885 (in 0x22c06b0) |
 
-Total 869 bytes, two new windows in research/byte-windows/fp-exchange.json; neither extent
+Total 983 bytes, three new windows in research/byte-windows/fp-exchange.json; no extent
 overlapped a registered window (overlaps.py printed nothing). Two clean builds agree. Relocations
 are bound to their linked destinations: 0x294c650, the RawVec grow 0x231e050, the btree bulk build
-0x243c5e0, the insertion sort 0x26d2df0, btree Iter::next 0x2388170, _Unwind_Resume 0x63f0a50 and
+0x243c5e0, the insertion sort 0x26d2df0 (rebuilt here), btree Iter::next 0x2388170, _Unwind_Resume 0x63f0a50 and
 GOT slots whose RELATIVE values are _rjem_malloc 0x6355830, alloc::raw_vec::handle_error 0x141e264,
 driftsort_main 0x4f3a3e0 and _rjem_sdallocx 0x635de30. The registered callee windows are named in
 bindings.json. Every 1-bit flip of the linked bytes and every renamed source symbol is rejected.
@@ -32,6 +33,7 @@ Inferences
   key and value stand-ins.
 - 0x294c650 is the filter's find, compiled as Map::try_fold over the L1Map iterator: tag 2 walks
   the two VecDeque slices, any other tag calls btree Iter::next.
+- 0x26d2df0 is insertion_sort_shift_left for the collected references, byte for byte.
 - driftsort_main for `&u64` is reached through the GOT, so another crate instantiates the same sort.
   The probe's base crate does this with `upstream_ref_set`, the mechanism described in
   RE-008-node115-lifecycle-btreemap-from-vecdeque.
@@ -44,7 +46,7 @@ Unknowns
 --------
 
 The real key and value types, what the mode byte is, the meaning of keys 125 and 135, and what
-begin-block does with the set. The insertion sort 0x26d2df0 is not matched or measured here.
+begin-block does with the set.
 
 Reproduction
 ------------

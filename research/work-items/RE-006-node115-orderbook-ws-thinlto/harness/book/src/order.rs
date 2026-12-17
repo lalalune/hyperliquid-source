@@ -1,6 +1,8 @@
-//! `l1/src/book/book/mod.rs` 1148-1149: copy of the first order resting on the opposite side.
+//! Order record, slab, book and per-side values.
 use hl_re006_ob_ext::Side;
+use std::num::NonZeroI64;
 use crate::l1_map::L1Map;
+use crate::level::Level;
 
 /// Parent link of a triggered order.
 #[derive(Clone)]
@@ -45,9 +47,6 @@ impl Clone for Terms {
         }
     }
 }
-/// A second owner of `Terms` keeps its drop glue out of line.
-#[inline(never)]
-pub fn consume_terms(t: Terms) -> i64 { t.limit_px }
 const _: [(); 0xb8] = [(); std::mem::size_of::<Terms>()];
 /// 20-byte account address.
 #[derive(Clone, Copy)]
@@ -93,16 +92,11 @@ impl<T> Slab<T> {
         }
     }
 }
-#[repr(C)]
-pub struct Level {
-    pub head: Option<usize>,
-    _p: [u64; 14],
-}
 /// Price levels of both sides.
-pub struct Sides([L1Map<i64, Level>; 2]);
+pub struct Sides([L1Map<NonZeroI64, Level>; 2]);
 impl Sides {
     #[inline]
-    pub fn get(&self, side: Side) -> &L1Map<i64, Level> {
+    pub fn get(&self, side: Side) -> &L1Map<NonZeroI64, Level> {
         match side {
             Side::A => &self.0[0],
             Side::B => &self.0[1],
@@ -114,22 +108,9 @@ pub struct Book {
     _p0: [u64; 16],
     pub slab: Slab<BookOrder>,
     pub sides: Sides,
+    _p1: [u64; 7],
 }
+const _: [(); 0x120] = [(); std::mem::size_of::<Book>()];
 const _: [(); 0xa8] = [(); std::mem::offset_of!(Book, sides)];
-/// One value per side.
-pub struct Pair<T>(pub [T; 2]);
 #[inline]
-fn flip(s: Side) -> Side { match s { Side::A => Side::B, Side::B => Side::A } }
-impl Book {
-    #[inline(never)]
-    pub fn top_orders(&self) -> Pair<BookOrder> {
-        let a = self.first_opposite_t50bcc80(Side::A);
-        let b = self.first_opposite_t50bcc80(Side::B);
-        Pair([a, b])
-    }
-    #[inline(never)]
-    fn first_opposite_t50bcc80(&self, side: Side) -> BookOrder {
-        let (_, level) = self.sides.get(flip(side)).iter().next().unwrap();
-        self.slab.get(level.head.unwrap()).unwrap().clone()
-    }
-}
+pub fn flip(s: Side) -> Side { match s { Side::A => Side::B, Side::B => Side::A } }

@@ -1,0 +1,254 @@
+{
+  "work_item": "RE-012-i3911-net-utils-maybe-block-in-place-wave2",
+  "issue": "#3911",
+  "component": "transport",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "unlinked_bin_sha256": "2e5384a909b54f6ac6d2035cff6d954c478f9b339f8464755be4b406d69fe61e",
+  "placed_bin_sha256": "e59c1e910e2d434880c0f55272ad6cc7885e38a6fa0bb37bceb16c7aaf8b9843",
+  "zero_peeking_oracles": {
+    "held_out_foundation_packet": "research/work-items/RE-001-node115-blocking-references/comparison.json",
+    "held_out_foundation_sha256": "19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b",
+    "held_out_foundation_start": 82074160,
+    "rwlock_location_query": [
+      "net_utils/src/rw_lock.rs",
+      125,
+      37
+    ],
+    "rwlock_location_address": 105508408,
+    "resolved_roles": {
+      "access_error": 105777576,
+      "access_location": 105666768,
+      "accessor": 97502960,
+      "cleanup": 105772224,
+      "destroy": 97383440,
+      "display": 90268448,
+      "format": 4438103,
+      "panic_fmt": 105772728,
+      "register": 105776400,
+      "reset_location": 105512056,
+      "reset_message": 9542185,
+      "runtime_drop": 105800152,
+      "runtime_location": 105667520,
+      "runtime_message": 9751853,
+      "rwlock_location": 105508408,
+      "scoped": 97495504,
+      "site": 105503488,
+      "std_location": 105511000,
+      "tls": -4400,
+      "unwind": 104794704,
+      "worker_drop": 105800160
+    },
+    "memcpy_got": {
+      "symbol": "memcpy",
+      "section": ".rela.dyn",
+      "r_type": "R_X86_64_GLOB_DAT",
+      "got_va": 105772296
+    }
+  },
+  "summary": {
+    "windows": 4,
+    "bytes": 3485,
+    "total_relocations": 133,
+    "placed_relocations": 118,
+    "masked_relocations": 15,
+    "unlinked_raw_equal_bytes": 2956,
+    "placed_raw_equal_bytes": 3440,
+    "placement_gain_bytes": 484,
+    "all_relocation_qualified": true,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": true,
+    "shifted_va_rejections": 4,
+    "non_reloc_bitflip_rejections": 3425
+  },
+  "records": [
+    {
+      "id": "node115-i3911-net-utils-bip-4e45700",
+      "component": "transport",
+      "label": "transport net_utils/src/rw_lock.rs maybe_block_in_place (24B arg sret, 0x4e45700)",
+      "shape": "802",
+      "start": 82073344,
+      "end": 82074146,
+      "bytes": 802,
+      "source_offset": 0,
+      "source_body_sha256": "95fcad9b403f9376c635a6de9e323d6980fcedda1a605c083c263dd81f596c77",
+      "unlinked_body_sha256": "a2671510b9cc4c4d29afd49261237c6896a9c7e50429f3d9b6cefd7b1e1616e6",
+      "target_body_sha256": "efa53d7bb44e7d941d5f8a05031939ed2362ab09789b9099dd48f8d74993d18a",
+      "total_relocations": 34,
+      "placed_relocations": 31,
+      "masked_relocations": 3,
+      "unlinked_raw_equal_bytes": 666,
+      "placed_raw_equal_bytes": 793,
+      "placement_gain_bytes": 127,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e47570",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (24B, 0x4e47570)",
+      "shape": "897",
+      "start": 82081136,
+      "end": 82082033,
+      "bytes": 897,
+      "source_offset": 802,
+      "source_body_sha256": "26fe3367da0c84742681f286ead8732aa5621ba295d24432fc3c3ed0499740f9",
+      "unlinked_body_sha256": "94871b5a1a1f91897bc0578619442b3a8c68d5f3069a530c47e6a6ae7f30e28e",
+      "target_body_sha256": "3ab5a6b6732206a6b5ea2e2b671dd788416e8b59c21045551c82cd46cd6b1bb8",
+      "total_relocations": 32,
+      "placed_relocations": 28,
+      "masked_relocations": 4,
+      "unlinked_raw_equal_bytes": 770,
+      "placed_raw_equal_bytes": 885,
+      "placement_gain_bytes": 115,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 565,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e483d0",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (160B enum, 0x4e483d0)",
+      "shape": "898",
+      "start": 82084816,
+      "end": 82085714,
+      "bytes": 898,
+      "source_offset": 1699,
+      "source_body_sha256": "d1a1207a9f68e81533f37f0b0f86f51e539a0f2fc7288c3a1358ec768c63d801",
+      "unlinked_body_sha256": "5b1cd861154eaf0ad77cba11d6a56da47d6d1e97eef40b0d2d904b7883099b75",
+      "target_body_sha256": "9593d1542d322337de47ae62409503eb0ed325fcad84bdcb3e49bf2902922959",
+      "total_relocations": 35,
+      "placed_relocations": 31,
+      "masked_relocations": 4,
+      "unlinked_raw_equal_bytes": 759,
+      "placed_raw_equal_bytes": 886,
+      "placement_gain_bytes": 127,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e49110",
+      "component": "transport",
+      "label": "transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (40B, 0x4e49110)",
+      "shape": "888",
+      "start": 82088208,
+      "end": 82089096,
+      "bytes": 888,
+      "source_offset": 2597,
+      "source_body_sha256": "3455c2374dcaedee43ccfae4706362ac6f38508c07eff78e25475233207839ae",
+      "unlinked_body_sha256": "8715e5d51c148ffe88716e7909526e5fddb66acbe299904a8476be395dc4ca82",
+      "target_body_sha256": "059f6e908b0b6c6eaf5d8a61ef9e9a0a2ee91344ab979f835ff94227329d1757",
+      "total_relocations": 32,
+      "placed_relocations": 28,
+      "masked_relocations": 4,
+      "unlinked_raw_equal_bytes": 761,
+      "placed_raw_equal_bytes": 876,
+      "placement_gain_bytes": 115,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

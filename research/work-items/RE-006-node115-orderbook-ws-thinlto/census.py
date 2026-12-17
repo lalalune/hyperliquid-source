@@ -31,7 +31,7 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 CLOSURE = 'research/work-items/RE-006-node115-orderbook-closure/records.json'
 PREFIX = 'node115-re006-obws-'
 COMPONENT = 'orderbook'
-CRATES = ('hl_re006_ob_l1', 'hl_re006_ob_book')
+CRATES = ('hl_re006_ob_l1', 'hl_re006_ob_book', 'hl_re006_ob_top')
 TOOLCHAIN = 'rustc 1.95.0 (59807616e 2026-04-14)'
 TRIPLE = 'x86_64-unknown-linux-gnu'
 KINDS = {2, 4, 9, 41, 42}  # PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX
@@ -39,7 +39,7 @@ MIN_BYTES, MIN_UNMASKED = 64, 48
 PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
 # target FDE -> symbol pattern, label, sysroot dependency or None, and for a helper that is not
-# itself a closure FDE the closure FDE that calls it and the address of that call
+# itself a closure FDE the closure FDE, or other target here, that calls it and the call address
 TARGETS = json.loads((HERE / 'targets.json').read_text())
 
 
@@ -69,12 +69,16 @@ def closure_fdes():
     return {int(r['start'], 16): int(r['end'], 16) for r in rows}
 
 
-def in_scope(data, text, closure, t, s, e):
-    """A closure FDE, or the target of a verified direct call inside the named closure FDE."""
+def in_scope(data, text, ends, closure, t, s):
+    """A closure FDE, or the target of a verified direct call inside the named in-scope FDE."""
     if 'caller' not in t:
-        return closure.get(s) == e
+        return closure.get(s) == ends.get(s)
     fde, site = (int(x, 16) for x in t['caller'])
-    if not fde <= site <= closure.get(fde, 0) - 5:
+    end = closure.get(fde, 0)
+    up = TARGETS.get(f'{fde:#x}')
+    if not end and fde != s and up and 'caller' in up:
+        end = ends[fde] if in_scope(data, text, ends, closure, up, fde) else 0
+    if not fde <= site <= end - 5:
         return False
     ins = tbytes(data, text, site, site + 5)
     return ins[0] == 0xe8 and site + 5 + struct.unpack('<i', ins[1:])[0] == s
@@ -167,7 +171,7 @@ def generate():
     for key in sorted(TARGETS, key=lambda k: int(k, 16)):
         s, t = int(key, 16), TARGETS[key]
         e = ends.get(s)
-        if e is None or not in_scope(data, text, closure, t, s, e) or overlaps(occ, s, e):
+        if e is None or not in_scope(data, text, ends, closure, t, s) or overlaps(occ, s, e):
             raise SystemExit(f'{key}: not an uncovered complete FDE in scope')
         tgt = tbytes(data, text, s, e)
         hit = pick(fns, t['symbol'], tgt)
@@ -235,7 +239,7 @@ def verify(rebuild=False, doc=None, bodies=None, quiet=False):
             raise ValueError(f'{wid}: bad ownership')
         if not re.search(t['symbol'], rec['compiled_symbol']):
             raise ValueError(f'{wid}: compiled symbol does not belong to this target')
-        if ends.get(s) != e or not in_scope(data, text, closure, t, s, e) or overlaps(occ, s, e):
+        if ends.get(s) != e or not in_scope(data, text, ends, closure, t, s) or overlaps(occ, s, e):
             raise ValueError(f'{wid}: not an otherwise uncovered complete FDE in scope')
         if w['relocations'] != {'path': f'{REL}/windows.json', 'pointer': ['relocations', i]}:
             raise ValueError(f'{wid}: relocation pointer mismatch')

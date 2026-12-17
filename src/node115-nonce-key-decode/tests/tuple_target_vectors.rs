@@ -15,7 +15,7 @@ use node115_nonce_key_decode::tuple::{read_tuple, Failure, Record, TupleError};
 use node115_nonce_key_decode::Error;
 use std::path::PathBuf;
 
-const ROWS: usize = 1893;
+const ROWS: usize = 1901;
 
 fn vectors() -> String {
     let dir = std::env::var_os("NONCE_TUPLE_TARGET_VECTORS")
@@ -99,10 +99,31 @@ fn guard_first(
     }
 }
 
+/// The tuple's guard checked after its first has-next: a tuple that ends or
+/// closes right after its `[` reports the has-next result, not the guard.
+fn guard_after_first_next(
+    model: Result<(Record, usize), TupleError>,
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+) -> Result<(Record, usize), TupleError> {
+    let blank = |b: &u8| matches!(b, 9 | 10 | 13 | 32);
+    let open = input.iter().position(|b| !blank(b));
+    let next = match open {
+        Some(at) if input[at] == b'[' => input[at + 1..].iter().find(|b| !blank(b)),
+        _ => return model,
+    };
+    match (mode, depth, next) {
+        (0, 0 | 1, None) => Err(TupleError::Separator),
+        (0, 0 | 1, Some(b']')) => Err(TupleError::Missing(0)),
+        _ => model,
+    }
+}
+
 #[test]
 fn read_tuple_matches_target_0x1ddf3b0() {
     let text = vectors();
-    let (mut rows, mut refuted) = (0, [0usize; 4]);
+    let (mut rows, mut refuted) = (0, [0usize; 5]);
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 6, "{line}");
@@ -133,6 +154,14 @@ fn read_tuple_matches_target_0x1ddf3b0() {
             );
             refuted[slot] += usize::from(!agrees(&early, c[3], cursor));
         }
+        // Alternative: the tuple's guard checked after its first has-next.
+        let late = guard_after_first_next(
+            read_tuple(&input, mode, depth, &mut Vec::new()),
+            &input,
+            mode,
+            depth,
+        );
+        refuted[4] += usize::from(!agrees(&late, c[3], cursor));
         rows += 1;
     }
     println!("rows {rows}, rows refuting each alteration {refuted:?}");

@@ -5,7 +5,8 @@ compare them with node #115.
 (mode 2 drops keys 125 and 135): the Vec collect is inlined, then stable sort (insertion sort
 0x26d2df0 below 21 rows, else driftsort_main through the GOT) and the bulk build 0x243c5e0.
 0x294c650 is the filter's find/try_fold over the L1Map iterator (VecDeque slices at tag 2, else
-btree Iter::next 0x2388170). Every direct call site is pinned.
+btree Iter::next 0x2388170). 0x26d2df0 is the insertion sort for the collected references.
+Every direct call site is pinned.
 """
 import argparse
 import json
@@ -36,7 +37,7 @@ CODE = {
     "filter_find": (0x294C650, None),
     "do_reserve": (0x231E050, "node115-coll-w12-231e050"),
     "bulk_build": (0x243C5E0, "node115-rsc-243c5e0"),
-    "insertion_sort": (0x26D2DF0, None),
+    "insertion_sort": (0x26D2DF0, "node115-exchange-begin-block-keyset-sort-26d2df0"),
     "driftsort_main": (0x4F3A3E0, "node115-coll-w12-4f3a3e0"),
     "btree_iter_next": (0x2388170, "node115-w20-sysroot-mono-2388170"),
     "_Unwind_Resume": (0x63F0A50, None),
@@ -64,6 +65,8 @@ FUNCS = [
                  0x234: (PLT, "_Unwind_Resume")}, callers=(0x2BE0C2B,)),
     dict(name="filter_find", start=0x294C650, end=0x294C77D, claim=True, marker="try_fold", by_length=True,
          fields={0xF4: (PLT, "btree_iter_next")}, callers=(0x22C06FA, 0x22C07C6)),
+    dict(name="insertion_sort", start=0x26D2DF0, end=0x26D2E62, claim=True, marker="insertion_sort_shift_left",
+         by_length=True, fields={}, callers=(0x22C0885,)),
 ]
 
 

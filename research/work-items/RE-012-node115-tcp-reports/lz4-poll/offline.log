@@ -1,47 +1,75 @@
 $ CARGO_TARGET_DIR=work/lpa cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-reports/lz4-poll/Cargo.toml --release --offline --locked
-    Finished `release` profile [optimized] target(s) in 12.20s
+    Finished `release` profile [optimized] target(s) in 13.43s
 $ CARGO_TARGET_DIR=work/lpb cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-reports/lz4-poll/Cargo.toml --release --offline --locked
-    Finished `release` profile [optimized] target(s) in 11.73s
+    Finished `release` profile [optimized] target(s) in 12.62s
 $ python3 -B research/work-items/RE-012-node115-tcp-reports/lz4-poll/replay.py work/lpa work/lpb
 RE-012 #3911 lz4 poll a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
 target 0x4784e90 size 1828 instructions 388 call-sites 20
 prior rebuild size 652 instructions 146 changed-lines 472 stackless 462
-work/lpa size 1794 instructions 384 changed-lines 110 stackless 10 same-mnemonics False prefix 13 call-sites 20
-  --- target
-  +++ rebuilt
-  @@ -7 +7 @@
-  -sub rsp,0x118
-  +sub rsp,0x128
-  @@ -246,4 +245,0 @@
-  -mov rax,QWORD PTR [rsp+N]
-  -mov QWORD PTR [rsp+N],rax
-  -movdqu xmm0,XMMWORD PTR [rsp+N]
-  -movdqa XMMWORD PTR [rsp+N],xmm0
-  @@ -256,0 +253 @@
-  +mov rcx,QWORD PTR [rsp+N]
-  @@ -272 +268,0 @@
-  -mov rcx,QWORD PTR [rsp+N]
-  @@ -300 +296 @@
-  -add rsp,0x118
-  +add rsp,0x128
-work/lpb size 1794 instructions 384 changed-lines 110 stackless 10 same-mnemonics False prefix 13 call-sites 20
-  --- target
-  +++ rebuilt
-  @@ -7 +7 @@
-  -sub rsp,0x118
-  +sub rsp,0x128
-  @@ -246,4 +245,0 @@
-  -mov rax,QWORD PTR [rsp+N]
-  -mov QWORD PTR [rsp+N],rax
-  -movdqu xmm0,XMMWORD PTR [rsp+N]
-  -movdqa XMMWORD PTR [rsp+N],xmm0
-  @@ -256,0 +253 @@
-  +mov rcx,QWORD PTR [rsp+N]
-  @@ -272 +268,0 @@
-  -mov rcx,QWORD PTR [rsp+N]
-  @@ -300 +296 @@
-  -add rsp,0x118
-  +add rsp,0x128
+work/lpa size 1828 instructions 388 changed-lines 0 stackless 0 same-mnemonics True prefix 72 call-sites 20
+work/lpb size 1828 instructions 388 changed-lines 0 stackless 0 same-mnemonics True prefix 72 call-sites 20
+LSDA call-site table equal: 20 rows
+placed 1828/1828 fields 59 distinct referents 41 raw-equal 1612
+  0x0045 rip    lea   0x7e1c08 -> anon.8cfae0649b24339a7c6ff37f2bd6b634.1589.llvm.13263554319387139704+0x2f0
+  0x0093 rip    lea   0x7e1c18 -> anon.8cfae0649b24339a7c6ff37f2bd6b634.1589.llvm.13263554319387139704+0x300
+  0x00be rip    lea   0x64976b8 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.10.llvm.9941475175318596494+0x20
+  0x00c5 rip    call  0x64e1360 -> GOT _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
+  0x00cb rip    lea   0x64975a8 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.15.llvm.9941475175318596494+0x48
+  0x00d2 rip    call  0x64e1360 -> GOT _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
+  0x00dd rip    lea   0x64975a8 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.15.llvm.9941475175318596494+0x48
+  0x00e4 rip    call  0x64e1368 -> GOT _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed
+  0x00ef rip    lea   0x64975d8 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.15.llvm.9941475175318596494+0x30
+  0x00f6 rip    call  0x64e1360 -> GOT _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
+  0x0101 rip    lea   0x64975d8 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.15.llvm.9941475175318596494+0x30
+  0x0108 rip    call  0x64e1368 -> GOT _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed
+  0x0123 branch call  0x4783e20 -> _ZN4core3ptr62drop_in_place$LT$model..delay..$u7b$$u7b$closure$u7d$$u7d$$GT$17h1f04b10a97dba42fE
+  0x02b1 rip    lea   0x64975c0 -> anon.4a80e79976c5d18a4f5db1ba1ad599ae.15.llvm.9941475175318596494+0x18
+  0x02bd rip    call  0x64e13a0 -> GOT start
+  0x036f rip    call  0x64e0858 -> GOT drive
+  0x0396 rip    call  0x64dfdc8 -> GOT _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb227ad17c91a6029E
+  0x03a7 rip    call  0x64dfdb8 -> GOT _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf289775804b1255eE
+  0x03b4 branch call  0x4783cf0 -> _ZN5model13release_timer17h590b3677bb89c554E.llvm.9941475175318596494
+  0x03dc rip    mov   0x64fdcf8 -> _ZN5model3LZ417haa22a300d79bb2d1E+0x38
+  0x03ee rip    lock  0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x03fc rip    mov   0x64fdcc8 -> _ZN5model3LZ417haa22a300d79bb2d1E+0x8
+  0x0403 rip    mov   0x64fdcd0 -> _ZN5model3LZ417haa22a300d79bb2d1E+0x10
+  0x041a rip    mov   0x64fdce0 -> _ZN5model3LZ417haa22a300d79bb2d1E+0x20
+  0x0469 branch call  0x477d970 -> _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_i
+  0x0472 rip    lock  0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x04b6 branch call  0x476f4a0 -> _ZN5model10write_rows17h2af91c66fc42f0c0E
+  0x04cb rip    movsd 0x451210 -> anon.58baeeae7d5fe476157d296c9f08f803.346.llvm.5844774155465566772+0x40
+  0x04d6 rip    movapd 0x450170 -> anon.eb89d4395b0ead844ef0b45b8b54da85.151.llvm.3643936799275306673+0x14f
+  0x052d branch call  0x476f710 -> _ZN5model11write_total17hc233335b45c93f2aE
+  0x0552 rip    call  0x64df4a0 -> GOT _rjem_sdallocx
+  0x056d rip    movaps 0x450d70 -> anon.58baeeae7d5fe476157d296c9f08f803.346.llvm.5844774155465566772+0x10
+  0x057b rip    movsd 0x458f40 -> anon.58baeeae7d5fe476157d296c9f08f803.334.llvm.5844774155465566772+0x132
+  0x05b1 rip    lea   0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x05c7 rip    lea   0x64fdcf8 -> _ZN5model3LZ417haa22a300d79bb2d1E+0x38
+  0x05ce rip    lea   0x64974d8 -> anon.8cfae0649b24339a7c6ff37f2bd6b634.1766.llvm.13263554319387139704+0x408
+  0x05d5 rip    lea   0x6497500 -> anon.8cfae0649b24339a7c6ff37f2bd6b634.1766.llvm.13263554319387139704+0x430
+  0x05e6 rip    call  0x64df9f0 -> GOT _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  0x05f1 rip    lea   0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x05fd rip    call  0x64e01f8 -> GOT _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha2c0ba89a775f291E
+  0x0608 rip    lea   0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x0611 rip    call  0x64e0f38 -> GOT _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E
+  0x062c rip    mov   0x64e13a8 -> GOT _RNvXsb_NtCsgEmfK2I1SDS_4core4timeNtB5_21TryFromFloatSecsErrorNtNtB7_3fmt7Display3fmt
+  0x0638 rip    lea   0x43b857 -> anon.5e37b2a355f3f40f4a08b3a945a506d5.144.llvm.4687050193203398573
+  0x063f rip    lea   0x6497460 -> anon.8cfae0649b24339a7c6ff37f2bd6b634.1766.llvm.13263554319387139704+0x3f0
+  0x064b rip    call  0x64df6b8 -> GOT _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+  0x066a branch call  0x4783cf0 -> _ZN5model13release_timer17h590b3677bb89c554E.llvm.9941475175318596494
+  0x0674 rip    call  0x64df4c0 -> GOT _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x06a4 rip    call  0x64df4a0 -> GOT _rjem_sdallocx
+  0x06b7 branch call  0x4783910 -> _ZN4core3ptr35drop_in_place$LT$model..Waiting$GT$17hbe6d840752aa69c4E
+  0x06be rip    call  0x64df4c0 -> GOT _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x06cc rip    lock  0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x06d9 branch call  0x4783970 -> _ZN5model12close_writer17h8428c6227d57a46fE.llvm.9941475175318596494
+  0x06e9 branch call  0x63f0a50 -> PLT 0xb7f00
+  0x06ee rip    lea   0x64fdcc0 -> _ZN5model3LZ417haa22a300d79bb2d1E
+  0x06f7 rip    call  0x64e0f38 -> GOT _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17ha21491f6336c4d97E
+  0x070a branch call  0x4783ea0 -> _ZN4core3ptr61drop_in_place$LT$model..wait..$u7b$$u7b$closure$u7d$$u7d$$GT$17h54113734331eb28bE
+  0x0718 rip    call  0x64df4c0 -> GOT _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x071e rip    call  0x64df4c0 -> GOT _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+exit 0
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
 LLVM version: 22.1.2
 GNU objdump (GNU Binutils for Ubuntu) 2.42
