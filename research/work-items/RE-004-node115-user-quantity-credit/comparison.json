@@ -1,0 +1,291 @@
+{
+  "commands": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--edition=2024",
+      "-Coverflow-checks=yes",
+      "-Copt-level=3",
+      "--crate-type=rlib",
+      "-Ccodegen-units=256",
+      "-Cembed-bitcode=yes",
+      "probe.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--edition=2024",
+      "-Coverflow-checks=yes",
+      "-Copt-level=3",
+      "--extern",
+      "probe=libprobe.rlib",
+      "-Clto=thin",
+      "-Csave-temps=yes",
+      "-Ccodegen-units=3",
+      "main.rs"
+    ]
+  ],
+  "compiler": "554157415641554154534881ecf80000004d89c54889cb4989d64889f24889fd488db750050000488dbc2480000000e800000000488bb424880000004c8ba424900000004c8bbc249800000083bc24800000000175154885f60f842f01000049c1e7054c01fee954010000488b95e00500004885d27428488b8de80500004881c5b00500004889ef4889f54c89eeff15000000004889ee84c00f848f000000488d8424a000000048c74424080000000048c7442410080000000f57c00f114424184885f6746f488d8c24b400000048897424484c896424504c897c24580f10000f114424608b401089442470488b0148894424748b41088944247c488d7c2428488d742448488d542408e800000000488b7424284885f60f84ed000000488b44243848c1e0054801c6e99100000031c0e9c30000008b4810898c24d00000000f10000f298424c0000000488b442408488b4c24100f1044241848898424d800000048898c24e00000000f118424e8000000488d9424c00000004c89e74c89fee8000000004c896424304c897c24384d3b7c24180f83860000004d037c2410498b042431c94939c7480f43c8498b4424084929cf496bcf38488d34084883c6188b050000000085c0756f4c8dbc24800000004c89ff4c89f2e8000000004c89ffe8000000004c8b304c89f14801d90f8291000000488908b0014881c4f80000005b415c415d415e415f5dc34c8b6424304c8b7c24384d3b7c24180f827affffff488d3d00000000488d1500000000be14000000ff1500000000488d05000000004889442448488d4424484889842480000000488d3d00000000488d0d000000004c8d0500000000488d9424800000004989f7be01000000ff15000000004c89fee945ffffff488d350000000031ff4989c7ff15000000004c89f84901de48c7c1ffffffff490f43cee947ffffff",
+  "digest": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": {
+    "0x1680bd0": "0x1680c04",
+    "0x3710500": "0x3710689",
+    "0x3bfac10": "0x3bfaeba",
+    "0x3cd0da0": "0x3cd1183",
+    "0x3cd5840": "0x3cd5c18",
+    "0x3f14f20": "0x3f14fee",
+    "0x420bdc0": "0x420bfab",
+    "0x4524e40": "0x4524fb1",
+    "0x4548730": "0x4548858",
+    "0x5c87d50": "0x5c87f6c"
+  },
+  "locations": {
+    "0x63fe278": [
+      "library/std/src/sync/once.rs",
+      219,
+      20
+    ],
+    "0x647dc88": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+    ],
+    "0x6487460": [
+      "l1/src/qtys/mod.rs",
+      835,
+      1
+    ]
+  },
+  "metrics": {
+    "cases": 1348,
+    "equal_positions": 46,
+    "hashes": [
+      "55b0820884800439cf8474388ed4632eccb54299ec6950f32e8199fa6abe7507",
+      "a879758f7b7bc86ffb7645ffed8c0c61c271c6cd12e1909993ca6e17dc023412"
+    ],
+    "instructions": [
+      153,
+      150
+    ],
+    "sizes": [
+      682,
+      684
+    ],
+    "traces_sha256": "52429e7e5093dae82bcf0e981f663b9b6dda35d661d1497ab0a144d0c1addc86",
+    "unique_call_sequences": 24
+  },
+  "mutations": {
+    "0x3bfac40": [
+      117,
+      116,
+      0,
+      "AssertionError"
+    ],
+    "0x3bfac6c": [
+      116,
+      117,
+      0,
+      "AssertionError"
+    ],
+    "0x3bfac8c": [
+      132,
+      133,
+      28,
+      "AssertionError"
+    ],
+    "0x3bfad30": [
+      131,
+      135,
+      1347,
+      "AssertionError"
+    ],
+    "0x3bfad4f": [
+      56,
+      48,
+      728,
+      "AssertionError"
+    ],
+    "0x3bfade9": [
+      117,
+      116,
+      0,
+      "AssertionError"
+    ],
+    "0x3bfae0b": [
+      130,
+      131,
+      0,
+      "AssertionError"
+    ],
+    "0x3bfaeaf": [
+      255,
+      254,
+      4,
+      "AssertionError"
+    ]
+  },
+  "refs": {
+    "0x3bfac37": "0x3cd5840",
+    "0x3bfac83": "0x64e5130",
+    "0x3bfacfd": "0x3710500",
+    "0x3bfadaf": "0x4548730",
+    "0x3bfade1": "0x64f01d8",
+    "0x3bfadf4": "0x3cd0da0",
+    "0x3bfadfc": "0x3f14f20",
+    "0x3bfae30": "0x7c624d",
+    "0x3bfae37": "0x647dc88",
+    "0x3bfae43": "0x64df770",
+    "0x3bfae49": "0x64f01c0",
+    "0x3bfae64": "0x64f01d8",
+    "0x3bfae6b": "0x63fe250",
+    "0x3bfae72": "0x63fe278",
+    "0x3bfae84": "0x64df9f0",
+    "0x3bfae92": "0x6487460",
+    "0x3bfae9e": "0x64e4ea8"
+  },
+  "relocations": [
+    [
+      48,
+      4,
+      ".text._ZN5probe5outer17h396a669102ed1dbeE",
+      -4,
+      "0x3cd5840"
+    ],
+    [
+      144,
+      9,
+      "_ZN5probe4sink5admit17hcd986f977f832936E",
+      -4,
+      "0x64e5130"
+    ],
+    [
+      267,
+      4,
+      "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hb3dfae501356d807E",
+      -4,
+      "0x3710500"
+    ],
+    [
+      384,
+      4,
+      "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17he37fcdf5547a2190E",
+      -4,
+      "0x4548730"
+    ],
+    [
+      449,
+      2,
+      ".data._ZN5probe5START17h1a94fbd9e2f88d8bE",
+      20,
+      "0x64f01d8"
+    ],
+    [
+      472,
+      4,
+      ".text._ZN5probe5inner17hd12fc98dabe15fc1E",
+      -4,
+      "0x3cd0da0"
+    ],
+    [
+      480,
+      4,
+      ".text._ZN5probe7default17h1ce3066971c9f1c5E",
+      -4,
+      "0x3f14f20"
+    ],
+    [
+      546,
+      2,
+      ".rodata..Lanon.ae5b1fe7bdc86a69abcdb1935357a54f.4",
+      -4,
+      "0x7c624d"
+    ],
+    [
+      553,
+      2,
+      ".data.rel.ro..Lanon.ae5b1fe7bdc86a69abcdb1935357a54f.6",
+      -4,
+      "0x647dc88"
+    ],
+    [
+      564,
+      9,
+      "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+      -4,
+      "0x64df770"
+    ],
+    [
+      571,
+      2,
+      ".data._ZN5probe5START17h1a94fbd9e2f88d8bE",
+      -4,
+      "0x64f01c0"
+    ],
+    [
+      596,
+      2,
+      ".data._ZN5probe5START17h1a94fbd9e2f88d8bE",
+      20,
+      "0x64f01d8"
+    ],
+    [
+      603,
+      2,
+      ".data.rel.ro..Lanon.ae5b1fe7bdc86a69abcdb1935357a54f.0",
+      -4,
+      "0x63fe250"
+    ],
+    [
+      610,
+      2,
+      ".data.rel.ro..Lanon.ae5b1fe7bdc86a69abcdb1935357a54f.2",
+      -4,
+      "0x63fe278"
+    ],
+    [
+      632,
+      9,
+      "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+      -4,
+      "0x64df9f0"
+    ],
+    [
+      647,
+      2,
+      ".data.rel.ro..Lanon.ae5b1fe7bdc86a69abcdb1935357a54f.8",
+      -4,
+      "0x6487460"
+    ],
+    [
+      658,
+      9,
+      "_ZN5probe4sink5alert17h7b40e39847c11bbbE",
+      -4,
+      "0x64e4ea8"
+    ]
+  ],
+  "sites": {
+    "0x2c01c41": [
+      "0x2c01920",
+      "0x2c02dc9",
+      "ff15115e8e03"
+    ],
+    "0x54effc3": [
+      "0x54efca0",
+      "0x54f126d",
+      "ff158f7aff00"
+    ],
+    "0x54f1593": [
+      "0x54f1270",
+      "0x54f283d",
+      "ff15bf64ff00"
+    ]
+  },
+  "target": "415741564154534881ecd80000004d89c74889cb4989d64889f24989fc488db7500500004889e7e804ac0d00833c2401751f488b7424084885f60f84d1000000488b44241848c1e0054801c6e980010000498b9424e00500004885d27423498b8c24e80500004981c4b00500004c89e74c89feff15a7a48e0284c00f84cc00000048c74424400000000048c7442448080000000f57c00f1144245048837c2408000f84ad000000488d442408488b483048898c24d00000000f10000f1048100f1050200f299424c00000000f298c24b00000000f298424a0000000488d7c2460488db424a0000000488d542440e8fe57b1ff488b7424604c8b7c24704885f60f840f01000049c1e7054c01fee9c0000000488b4c2410488b442418483b41180f83fb00000048034110488b1131f64839d0480f43f2488b49084829f0486bc038488d34014883c618e98400000031c0e9b10000004c8b6424104c8b7c24188b442430894424700f104424200f29442460488b442440488b4c24480f10442450488944247848898c24800000000f11842488000000488d5424604c89e74c89fee87cd994004d3b7c241873754d037c2410498b042431c94939c7480f43c8498b4424084929cf496bcf38488d34084883c6188b05f1538f0285c0755e4989e74c89ff4c89f2e8a75f0d004c89ffe81fa131004c8b304c89f14801d90f8282000000488908b0014881c4d80000005b415c415e415fc34c8b6424684d3b7c2418728b488d3d16b4bcfc488d154a2e8802be14000000ff1527498e02488d0570538f0248898424a0000000488d8424a000000048890424488d3d6d538f02488d0dde3380024c8d05ff3380024889e24989f7be01000000ff15664b8e024c89fee959ffffff488d35c7c5880231ff4989c7ff1504a08e024c89f84901de48c7c1ffffffff490f43cee956ffffff",
+  "versions": [
+    "3.12.3",
+    "5.0.7",
+    "0.33",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ]
+}
