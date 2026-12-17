@@ -61,5 +61,27 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         self.assertEqual(sorted(ids), ['other', 'pkt-a'])
 
 
+    def test_inverted_delta_window_is_refused(self):
+        self.write_registry([{'id': 'other', 'target': 'node115',
+                              'start': 1000, 'end': 1100}])
+        self.write_packet([
+            {'id': 'pkt-a', 'target': 'node115', 'start': 200, 'end': 100}])
+        with self.assertRaisesRegex(SystemExit, 'malformed range'):
+            register_census_delta.register(self.packet)
+        registry = json.loads(
+            (self.root / 'research/byte-windows.json').read_text())
+        self.assertEqual([w['id'] for w in registry['windows']], ['other'])
+
+    def test_empty_delta_window_is_refused(self):
+        self.write_registry([])
+        self.write_packet([
+            {'id': 'pkt-a', 'target': 'node115', 'start': 100, 'end': 100}])
+        with self.assertRaisesRegex(SystemExit, 'malformed range'):
+            register_census_delta.register(self.packet)
+        registry = json.loads(
+            (self.root / 'research/byte-windows.json').read_text())
+        self.assertEqual(registry['windows'], [])
+
+
 if __name__ == '__main__':
     unittest.main()

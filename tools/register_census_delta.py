@@ -48,6 +48,15 @@ def register(packet):
     starts = [s for s, _, _ in spans]
     added = []
     for w in delta["windows"]:
+        # An empty or inverted window overlaps nothing in the checks
+        # below, so it would be registered as-is -- and then every
+        # later byte_window_overlaps run reports the whole registry
+        # as malformed. Refuse it here, at the writer, with the same
+        # exact-integer range rule the reader applies.
+        if (type(w["start"]) is not int or type(w["end"]) is not int
+                or w["end"] <= w["start"]):
+            raise SystemExit("%s has malformed range [%r, %r)"
+                             % (w["id"], w["start"], w["end"]))
         i = bisect.bisect_right(starts, w["start"])
         for s, e, other in spans[max(0, i - 1):i + 1]:
             if s < w["end"] and w["start"] < e:
