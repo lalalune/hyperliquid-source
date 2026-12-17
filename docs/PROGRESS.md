@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 318,703 | 422 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 204,288 | 632 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 208,987 | 638 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 268,298 | 443 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 171,407 | 241 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 97,286 | 209 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 53,068,306/83,719,936 bytes (63.38790%). Raw-equal positions: 51,196,276/83,719,936 (61.15183%). Whole ELF reproduced: no.
+Compared .text: 53,073,005/83,719,936 bytes (63.39351%). Raw-equal positions: 51,200,847/83,719,936 (61.15729%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 109,203 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 109,209 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -16561,6 +16561,12 @@ Of 135,313 node #115 unwind-index entries, 109,203 start at the address of a com
 | [<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_newtype_struct::<rmp_serde[47f5390e286b2be]::decode::E (0x5ac0100)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x5ac0100..0x5ac0173` | first-party clean-room rebuild | 97/115 (84.35%) |
 | [<<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde[47f5390e286b2be]::decode::Error> (0x5ac8ac0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x5ac8ac0..0x5ac8b3d` | first-party clean-room rebuild | 107/125 (85.60%) |
 | [<alt_state_decode::exch::Position as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde[47f5390e286b2be]::decode::Error>> (0x5aef770)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x5aef770..0x5aef7ec` | first-party clean-room rebuild | 106/124 (85.48%) |
+| [OutcomeTracker FieldVisitor::visit_str (21 short keys + Ignore, RMP error niche) (0x3bde060)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bde060..0x3bde2fa` | first-party clean-room rebuild | 662/666 (99.40%) |
+| [OutcomeTracker FieldVisitor::visit_str (21 short keys + Ignore, JSON error tag) (0x3bde300)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bde300..0x3bde59a` | first-party clean-room rebuild | 662/666 (99.40%) |
+| [SpotClearinghouse FieldVisitor::visit_bytes (14 fields + Ignore, RMP error niche) (0x3bde5a0)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bde5a0..0x3bdedda` | first-party clean-room rebuild | 2,102/2,106 (99.81%) |
+| [SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, JSON error tag) (0x3bdede0)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bdede0..0x3bdf04a` | first-party clean-room rebuild | 562/618 (90.94%) |
+| [SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, RMP error niche) (0x3bdf050)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x3bdf050..0x3bdf2ba` | first-party clean-room rebuild | 562/618 (90.94%) |
+| [LogData Expected::expecting (writes "struct LogData") (0x5b09390)](../research/work-items/RE-007-i3916-risk-serde-visitors-wave1/records.json) | `0x5b09390..0x5b093a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
