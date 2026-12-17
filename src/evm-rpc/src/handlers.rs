@@ -1414,12 +1414,43 @@ fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 
+// #115 Content U64 (tag 4) succeeds in the numeric arm at 0x21cfe6e.
+// The fixed arm also accepts exactly 32 integer bytes through 0x26935b0.
+// JSON decimals/exponents (including -0) produce floating content and fail both.
 fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
-    let Some(s) = val.and_then(JsonVal::as_str) else {
-        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-    };
-    storage_slot_text::decode_storage_slot_text(s)
-        .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))
+    let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+    match val {
+        Some(JsonVal::Str(text)) => storage_slot_text::decode_storage_slot_text(text)
+            .map_err(|_| invalid()),
+        Some(JsonVal::Number(text)) => {
+            let number = storage_slot_unsigned(text).ok_or_else(invalid)?;
+            let mut slot = [0; 32];
+            slot[24..].copy_from_slice(&number.to_be_bytes());
+            Ok(slot)
+        }
+        Some(JsonVal::Array(items)) if items.len() == 32 => {
+            let mut slot = [0; 32];
+            for (byte, item) in slot.iter_mut().zip(items) {
+                let JsonVal::Number(text) = item else { return Err(invalid()); };
+                *byte = storage_slot_unsigned(text)
+                    .and_then(|value| u8::try_from(value).ok())
+                    .ok_or_else(invalid)?;
+            }
+            Ok(slot)
+        }
+        _ => Err(invalid()),
+    }
+}
+
+// Preserve JSON number classification despite JsonVal retaining number text.
+// Strings deliberately use the separate, wider U256 grammar above.
+fn storage_slot_unsigned(text: &str) -> Option<u64> {
+    if text.is_empty() || (text.len() > 1 && text.starts_with('0'))
+        || !text.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return None;
+    }
+    text.parse().ok()
 }
 
 /// Zero-dependency strict RFC-8259 JSON parser (depth-limited to 64 to prevent stack abuse).
