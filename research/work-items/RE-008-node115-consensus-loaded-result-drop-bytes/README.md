@@ -63,7 +63,7 @@ Source
 messages/src/lib.rs is RE-008-node115-consensus-identity-batch-16/source/messages.rs with five added users,
 one::<Result<Option<Vec<Loaded>>, anyhow::Error>>, one::<Result<Option<Vec<Loaded>>, Ee>>, one::<std::io::Error>,
 one::<Result<Vec<Committed>, Eg>> and one::<Eg>, and the Ee and Eg stand-in enums. src/main.rs is that packet node.rs with
-extern crate tikv_jemallocator and a bin main. anyhow 1.0.105 is the real crate.
+extern crate tikv_jemallocator and a bin main. anyhow is the vendored 1.0.86 copy in src/node115-base/vendor, the version the other node115 packets use.
 
 Unknowns
 --------

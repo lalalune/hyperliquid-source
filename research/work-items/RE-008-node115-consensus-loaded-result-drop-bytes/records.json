@@ -2,18 +2,18 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "component": "consensus",
  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
- "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units 5 for the messages crate and 4 for node; messages/src/lib.rs is the types file of RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.105, global allocator SizedAlloc over tikv-jemallocator 0.6.0 symbols in node, -Wl,--emit-relocs link argument",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units 5 for the messages crate and 4 for node; messages/src/lib.rs is the types file of RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.86 (src/node115-base/vendor), global allocator SizedAlloc over tikv-jemallocator 0.6.0 symbols in node, -Wl,--emit-relocs link argument",
  "records": [
   {
    "name": "drop_in_place of Result<Option<Vec<Loaded>>, anyhow::Error> with Loaded the 400-byte consensus block record",
    "start": 95481648,
    "end": 95481771,
    "target_body_sha256": "6a84e9dee28cdfd32319c68f7e306ab84609fd763c6c71c760c1f3404e2e27a9",
-   "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h8272a166b35c99a8E",
+   "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h6957602cc9714c54E",
    "source_va": 193744,
    "source_offset": 0,
    "source_length": 123,
-   "source_body_sha256": "18a58d50a4b3be9bb858ffaad22fc02c7920971dc000bdf13fe2e37941f679c9",
+   "source_body_sha256": "988afe4b2022616f14fe5881ceb5d2ba8c722eb8af5cb9be1057fbd9aba7f167",
    "relocations": [
     {
      "offset": 49,
@@ -41,7 +41,7 @@
     }
    ],
    "source_relocation_symbols": [
-    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE",
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h840ec350bac16424E",
     "_rjem_sdallocx",
     "_rjem_sdallocx",
     "_Unwind_Resume"
@@ -110,10 +110,10 @@
    "controls": [
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h5c02c333432525fdE",
+     "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h3f3b5bb5e229c29dE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "075624bd5ffb66eeb2555ea56a30332afe34dc368931808ad44761dcf3461316",
+     "source_body_sha256": "2a6116e54452a48b0a0588414b7d1e4b8f0a0942ae7518dff1d598d2001d7857",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -142,10 +142,10 @@
     },
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17hb7c15451c54fc92cE",
+     "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17hbba488a441c0cf6aE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "d132a72dd245447e890c5d1b9c1c01c65647243789370b04954cdd7cf8445bef",
+     "source_body_sha256": "3e784663430cb72e036482fd0d21513be5f95c41edebd98b8f7ef5921d7965e8",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -193,11 +193,11 @@
    "start": 92117408,
    "end": 92117556,
    "target_body_sha256": "8e9719865b566e6bb0868f6e6b09a6040527b331c587de443d8fb959881dc0f3",
-   "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17he66247f2d153567eE",
+   "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17hf994cec66546ddc3E",
    "source_va": 193584,
    "source_offset": 123,
    "source_length": 148,
-   "source_body_sha256": "d48d6817a46b7b81ee16e8779f38edc8a7923cc253fcdd57434c7de2240e7e87",
+   "source_body_sha256": "55e70666141bd272dfede7015f8f5d2ff2ace25cb45986ebd911810565e851b3",
    "relocations": [
     {
      "offset": 33,
@@ -231,9 +231,9 @@
     }
    ],
    "source_relocation_symbols": [
-    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE",
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h840ec350bac16424E",
     "_rjem_sdallocx",
-    "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h7848b991bec58571E",
+    "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h360fda857e88dcaeE",
     "_rjem_sdallocx",
     "_Unwind_Resume"
    ],
@@ -307,10 +307,10 @@
    "controls": [
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17h7ee5dfe3ca8b8984E",
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17h9bec562d422c066bE",
      "source_length": 148,
      "same_length": true,
-     "source_body_sha256": "bacc35849d91b6d8410e7eded089489ae11d158e55b82674df632e6bd2ed6dad",
+     "source_body_sha256": "d4af25a8808cfe6021529da56f6a33e7d5c9fa5f99285c3f231e179df9938763",
      "comparison": {
       "bytes": 148,
       "raw_equal_bytes": 134,
@@ -341,10 +341,10 @@
     },
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17hef5b2442ce4fe626E",
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17hc484c02b0d3c04fbE",
      "source_length": 148,
      "same_length": true,
-     "source_body_sha256": "8d19b7eb4d001b23c724079badc3da0c0dabde2a265ca628323dd08ad08c828d",
+     "source_body_sha256": "28cbf7d55ab8ea0b84108aabfaadedb37c1db5bc7744bc1e173405ffdb060533",
      "comparison": {
       "bytes": 148,
       "raw_equal_bytes": 134,
@@ -394,11 +394,11 @@
    "start": 94640944,
    "end": 94641114,
    "target_body_sha256": "280293935b7a54669cb043a0514d88f10e7c9d569b564a0384064668c90f719f",
-   "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17he2d173ac1ddda775E",
+   "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17h912615802d0be5a6E",
    "source_va": 193408,
    "source_offset": 271,
    "source_length": 170,
-   "source_body_sha256": "9e496589c97aab1d340467488635e85d2987c888a6cddb009f8ac674336e22ef",
+   "source_body_sha256": "5cd8e0a6b560478ccd930569a888e29acdb05ff45a8b45dca8a52808072698d7",
    "relocations": [
     {
      "offset": 24,
@@ -432,7 +432,7 @@
     }
    ],
    "source_relocation_symbols": [
-    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb01722a6d1f162e2E",
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1b3c3d93c4169d8fE",
     "_rjem_sdallocx",
     "_rjem_sdallocx",
     "_rjem_sdallocx",
@@ -516,7 +516,7 @@
    "controls": [
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17heb376d6fc5bfad8bE",
+     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17h37a0995e230266fdE",
      "source_length": 170,
      "same_length": true,
      "source_body_sha256": "662f74d8b2a0d07bedad421c21117c63f64fbc77650d5b99fcf55cd051f90f9e",
@@ -551,10 +551,10 @@
     },
     {
      "present": true,
-     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17h5988978923af47a8E",
+     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17haddc2da654be7aa2E",
      "source_length": 170,
      "same_length": true,
-     "source_body_sha256": "9e496589c97aab1d340467488635e85d2987c888a6cddb009f8ac674336e22ef",
+     "source_body_sha256": "09f0beba5414e7b25e35e5585f1727ba6899efc456dae317a65b80b05a430000",
      "comparison": {
       "bytes": 170,
       "raw_equal_bytes": 155,
