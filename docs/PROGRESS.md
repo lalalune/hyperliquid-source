@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10340 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10343 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,393,561/83,719,936 | 76.91544% |
-| Target .text bytes raw-equal | 61,768,390/83,719,936 | 73.77979% |
-| Target .text bytes relocation-qualified | 64,249,085/83,719,936 | 76.74287% |
-| Whole-ELF bytes compared | 64,393,561/105,896,032 | 60.80829% |
-| Whole-ELF bytes raw-equal | 61,768,390/105,896,032 | 58.32928% |
+| Target .text bytes compared | 64,394,112/83,719,936 | 76.91610% |
+| Target .text bytes raw-equal | 61,768,926/83,719,936 | 73.78043% |
+| Target .text bytes relocation-qualified | 64,249,636/83,719,936 | 76.74353% |
+| Whole-ELF bytes compared | 64,394,112/105,896,032 | 60.80881% |
+| Whole-ELF bytes raw-equal | 61,768,926/105,896,032 | 58.32978% |
 | First-party .text bytes compared | 17,414,608/83,719,936 | 20.80103% |
-| Indexed unwind starts with a comparison window at the same address | 122,520/135,313 | 90.54562% |
+| Indexed unwind starts with a comparison window at the same address | 122,521/135,313 | 90.54636% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,213/10,340 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,216/10,343 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -80,7 +80,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,280,263/6,412,201 (97.94%) | 5,564/9,824 (56.64%) | 9,783/9,824 (99.58%) |
-| node115 | rust-core | 6,786,726/6,971,478 (97.35%) | 9,807/19,195 (51.09%) | 19,096/19,195 (99.48%) |
+| node115 | rust-core | 6,787,262/6,972,029 (97.35%) | 9,807/19,196 (51.09%) | 19,097/19,196 (99.48%) |
 | node115 | rust-std | 504,185/524,008 (96.22%) | 609/1,271 (47.92%) | 1,268/1,271 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,659,040/25,932,503 (95.09%) | 36,538/58,718 (62.23%) | 58,539/58,718 (99.70%) |
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,393,561/83,719,936 bytes (76.91544%). Raw-equal positions: 61,768,390/83,719,936 (73.77979%). Whole ELF reproduced: no.
+Compared .text: 64,394,112/83,719,936 bytes (76.91610%). Raw-equal positions: 61,768,926/83,719,936 (73.78043%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,521 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -36093,6 +36093,7 @@ Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a com
 | [core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>> (0x51b89b0)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x51b89b0..0x51b8ac4` | sysroot and published-crate rebuild | 250/276 (90.58%) |
 | [core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>> (0x57dad10)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x57dad10..0x57dae24` | sysroot and published-crate rebuild | 252/276 (91.30%) |
 | [core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>> (0x5b14c80)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x5b14c80..0x5b14d94` | sysroot and published-crate rebuild | 252/276 (91.30%) |
+| [Map::try_fold with vote_global String key length check](../research/work-items/RE-010-i3919-exchange-vote-fold/census.json) | `0x294c420..0x294c647` | Rust 1.95.0 core iterator with independent vote key validation | 536/551 (97.28%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
