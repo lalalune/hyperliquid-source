@@ -1,0 +1,49 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 117caa8 [2af7150,2af77ee) 1694B direct jumps=29
+FDE 117ca54 [2af6580,2af714c) 3020B direct jumps=81
+FDE 1116f9c [24b7700,24b7916) 534B direct jumps=10
+FDE 12a9fcc [451d9a0,451db49) 425B direct jumps=10
+FDE 126d938 [3dc9ec0,3dca231) 881B direct jumps=30
+FDE 121407c [37c8560,37c877c) 540B direct jumps=23
+2af7435 call 2af6580
+2af6ff9 call 24b7700
+24b7832 call 451d9a0
+451d9ea call 3dc9ec0
+3dc9f23 call 37c8560
+3dca103 call 37c8560
+24b789f call 22bd560
+24b773b 498b86580e0000 mov rax, qword ptr [r14 + 0xe58]
+24b7745 48f7d9 neg rcx
+24b7748 7151 jno 0x24b779b
+24b774a 498b86600e0000 mov rax, qword ptr [r14 + 0xe60]
+24b7756 4885c0 test rax, rax
+24b775d 7407 je 0x24b7766
+24b775f 498bb6700e0000 mov rsi, qword ptr [r14 + 0xe70]
+24b7766 498b96680e0000 mov rdx, qword ptr [r14 + 0xe68]
+24b7825 4889742440 mov qword ptr [rsp + 0x40], rsi
+3dc9ed7 833e02 cmp dword ptr [rsi], 2
+3dc9eda 7544 jne 0x3dc9f20
+3dc9f3a 8b424c mov eax, dword ptr [rdx + 0x4c]
+3dc9f44 0f10423c movups xmm0, xmmword ptr [rdx + 0x3c]
+3dca11a 8b424c mov eax, dword ptr [rdx + 0x4c]
+3dca124 0f10423c movups xmm0, xmmword ptr [rdx + 0x3c]
+37c8561 488b4740 mov rax, qword ptr [rdi + 0x40]
+37c8568 7439 je 0x37c85a3
+37c856d 48894740 mov qword ptr [rdi + 0x40], rax
+37c85d0 488b80b0040000 mov rax, qword ptr [rax + 0x4b0]
+37c8660 488b10 mov rdx, qword ptr [rax]
+37c866f 0fb788ac040000 movzx ecx, word ptr [rax + 0x4ac]
+37c8679 663b8aae040000 cmp cx, word ptr [rdx + 0x4ae]
+37c8680 73de jae 0x37c8660
+37c8687 488d04ca lea rax, [rdx + rcx*8]
+37c868b 4805b8040000 add rax, 0x4b8
+37c86c2 488d7101 lea rsi, [rcx + 1]
+37c8721 488d0489 lea rax, [rcx + rcx*4]
+37c8725 488d0482 lea rax, [rdx + rax*4]
+37c8729 4805d0030000 add rax, 0x3d0
+37c872f 486bc958 imul rcx, rcx, 0x58
+37c8733 4801ca add rdx, rcx
+37c8736 4883c208 add rdx, 8
+37c8746 48897718 mov qword ptr [rdi + 0x18], rsi
+reject stride 89: ordering array overlap/gap
+Rust leaf first=0x44 stride=88 220/220 bytes equal, truncated count rejected
