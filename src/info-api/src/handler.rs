@@ -47,14 +47,8 @@ use crate::response::extended::{
 use crate::response::DelegatorSummary;
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
-    HTTP_STATUS_OK,
+    HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_OK,
 };
-
-/// Tail of the node's log line for a skipped `fileSnapshot` write (`.rodata` `0x4359a1`).
-///
-/// This server answers such a request with status 403 and this text. The node does not: it logs the
-/// line and sends its normal reply, whose encoding is unresolved. See [`crate::service::file_snapshot`].
-pub const NOT_FROM_LOCALHOST_PREFIX: &str = "not from localhost: ";
 
 /// Perp universe asset descriptor served by `meta` / `allPerpMetas`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -422,14 +416,9 @@ impl InfoApiServer {
             }
         };
 
+        // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
         if check_request_access(kind, peer_ip) == RequestAccess::RejectedNotLocalhost {
-            return InfoHttpResponse {
-                status: 403,
-                body: format!(
-                    r#"{{"error":{}}}"#,
-                    json_quote(&format!("{NOT_FROM_LOCALHOST_PREFIX}{peer_ip}"))
-                ),
-            };
+            return InfoHttpResponse { status: HTTP_STATUS_OK, body: "null".to_string() };
         }
 
         // Acquire snapshot reader-count guard (mirrors S+0x6a8 in 0x2a52620 / 0x2a3ceb0)
@@ -447,16 +436,13 @@ impl InfoApiServer {
 
     fn dispatch_kind(&mut self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
         match kind {
-            InfoRequestKind::FileSnapshot => {
-                // Localhost gate already verified above.
-                let out_path = extract_top_level_string_field(body, "outPath")
-                    .unwrap_or_else(|| "snapshot.json".to_string());
+            // The file, and most members of the web data, need state that the snapshot does not have.
+            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
                 InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
+                    status: HTTP_STATUS_INTERNAL_ERROR,
                     body: format!(
-                        r#"{{"status":"ok","height":{},"outPath":{}}}"#,
-                        self.snapshot.height,
-                        json_quote(&out_path)
+                        r#"{{"error":"{} requires state that is not loaded"}}"#,
+                        kind.as_wire_name()
                     ),
                 }
             }
@@ -561,8 +547,8 @@ impl InfoApiServer {
             InfoRequestKind::ExchangeStatus => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: format!(
-                    r#"{{"time":{},"specialStatuses":null,"height":{}}}"#,
-                    self.snapshot.exchange_time_ms, self.snapshot.height
+                    r#"{{"specialStatuses":null,"time":{}}}"#,
+                    self.snapshot.exchange_time_ms
                 ),
             },
             InfoRequestKind::ClearinghouseState => {
@@ -755,27 +741,6 @@ impl InfoApiServer {
                     .range((user, [0; 20])..=(user, [u8::MAX; 20]))
                     .map(|(&(_, builder), _)| builder)
             }),
-            InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
-                let user = match extract_required_user_address(body) {
-                    Ok(u) => u,
-                    Err(resp) => return resp,
-                };
-                let n_open = self
-                    .snapshot
-                    .open_orders
-                    .get(&user)
-                    .map_or(0, Vec::len);
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: format!(
-                        r#"{{"type":{},"height":{},"openOrdersCount":{},"meta":{}}}"#,
-                        json_quote(kind.as_wire_name()),
-                        self.snapshot.height,
-                        n_open,
-                        self.format_perp_meta_json()
-                    ),
-                }
-            }
             // 32 remaining InfoRequestKind variants grounded in node #115 0x2f00c30 (jt 0x642598).
             InfoRequestKind::OutcomeMeta => InfoHttpResponse {
                 status: HTTP_STATUS_OK,

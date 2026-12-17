@@ -1,0 +1,70 @@
+$ python3 -B research/work-items/RE-012-i3929-delegations-reply/check.py
+name	decimals	rows	reply
+no native token	-	1,5,719163,0,0	[]
+no entry	8		[]
+one row	8	1,123456789,739252,3661,5999999	[{"validator":"0x0101010101010101010101010101010101010101","amount":"1.23456789","lockedUntilTimestamp":1735693261005}]
+wrapped ring	3	1,123,719163,1,0;2,500,719164,0,0;9,1,730485,86399,999999999	[{"validator":"0x0101010101010101010101010101010101010101","amount":"0.123","lockedUntilTimestamp":1000},{"validator":"0x0202020202020202020202020202020202020202","amount":"0.5","lockedUntilTimestamp":86400000},{"validator":"0x0909090909090909090909090909090909090909","amount":"0.001","lockedUntilTimestamp":978307199999}]
+before 1970	5	1,0,719162,86399,999000000;2,1,1,0,0;3,7,719163,0,0	[{"validator":"0x0101010101010101010101010101010101010101","amount":"0.0","lockedUntilTimestamp":0},{"validator":"0x0202020202020202020202020202020202020202","amount":"0.00001","lockedUntilTimestamp":0},{"validator":"0x0303030303030303030303030303030303030303","amount":"0.00007","lockedUntilTimestamp":0}]
+leap second	0	1,18446744073709551615,736329,86399,1500000000	[{"validator":"0x0101010101010101010101010101010101010101","amount":"18446744073709551616.0","lockedUntilTimestamp":1483228800500}]
+18 decimals	18	1,1000000000000000050,750001,1,1000000;2,1000000000000000500,750002,2,2000000;3,1000000000000005000,750003,3,3000000;4,1000000000000050000,750004,4,4000000;5,1000000000000500000,750005,5,5000000;6,1000000000005000000,750006,6,6000000;7,1000000000050000000,750007,7,7000000;8,1000000000500000000,750008,8,8000000	[{"validator":"0x0101010101010101010101010101010101010101","amount":"1.0","lockedUntilTimestamp":2664403201001},{"validator":"0x0202020202020202020202020202020202020202","amount":"1.0","lockedUntilTimestamp":2664489602002},{"validator":"0x0303030303030303030303030303030303030303","amount":"1.0","lockedUntilTimestamp":2664576003003},{"validator":"0x0404040404040404040404040404040404040404","amount":"1.0","lockedUntilTimestamp":2664662404004},{"validator":"0x0505050505050505050505050505050505050505","amount":"1.0","lockedUntilTimestamp":2664748805005},{"validator":"0x0606060606060606060606060606060606060606","amount":"1.0","lockedUntilTimestamp":2664835206006},{"validator":"0x0707070707070707070707070707070707070707","amount":"1.0000000001","lockedUntilTimestamp":2664921607007},{"validator":"0x0808080808080808080808080808080808080808","amount":"1.0000000005","lockedUntilTimestamp":2665008008008}]
+control 0x2b7c2c5: 5 of 7 replies change
+control 0x236478f: 4 of 7 replies change
+control 0x2364823: 5 of 7 replies change
+control 0x2364852: 5 of 7 replies change
+
+$ cargo test --test info_state --test e2e_node_runtime --lib info_route
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
+test delegations_are_answered_as_by_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test http_server::spot_meta_tests::info_route_enforces_user_ip_and_handle_request_rate_limiter ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.05s
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: stake.amount as f64 / unit -> stake.amount as f64
+test delegations_are_answered_as_by_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
+FAULT: (seconds * 1000 + i64::from(time.nanos / 1_000_000)) -> (seconds * 1000)
+test delegations_are_answered_as_by_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
+FAULT: 1_000_000)).max(0) as u64 -> 1_000_000)) as u64
+test delegations_are_answered_as_by_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
+FAULT: let seconds = days * 86_400 -> let seconds = (days + 1) * 86_400
+test delegations_are_answered_as_by_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
+FAULT: map_or_else(Vec::new, |unit| crate::delegation::rows -> or(Some(1.0)).map_or_else(Vec::new, |unit| crate::delegation::rows
+test delegations_are_answered_as_by_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
+FAULT: (200, "OK", "null".to_string()) -> (403, "OK", "null".to_string())
+test http_server::spot_meta_tests::info_route_enforces_user_ip_and_handle_request_rate_limiter ... FAILED
+test result: FAILED. 107 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+FAULT: if eng.spot_tokens().is_empty() => { -> => {
+test requests_without_backing_state_fail_instead_of_reporting_zero ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test info_state`
+error: 1 target failed:
