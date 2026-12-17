@@ -50,6 +50,15 @@ pub fn run() {
     keep::<Vec<E<2, 42>>>(); // drop field offset 0x10, element size 0x168
     keep::<Vec<E<3, 21>>>(); // drop field offset 0x18, element size 0xc8
     keep::<Vec<E<4, 46>>>(); // drop field offset 0x20, element size 0x198
+    keep::<Vec<E<0, 16>>>(); // drop field offset 0x0, element size 0x88
+    keep::<Vec<E<0, 17>>>(); // drop field offset 0x0, element size 0x90
+    keep::<Vec<E<0, 19>>>(); // drop field offset 0x0, element size 0xa0
+    keep::<Vec<E<0, 35>>>(); // drop field offset 0x0, element size 0x120
+    keep::<Vec<E<0, 47>>>(); // drop field offset 0x0, element size 0x180
+    keep::<Vec<E<1, 5>>>(); // drop field offset 0x8, element size 0x38
+    keep::<Vec<E<1, 11>>>(); // drop field offset 0x8, element size 0x68
+    keep::<Vec<E<6, 8>>>(); // drop field offset 0x30, element size 0x78
+    keep::<Vec<E<7, 1>>>(); // drop field offset 0x38, element size 0x48
 }
 
 #[global_allocator]

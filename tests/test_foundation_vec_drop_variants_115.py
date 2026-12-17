@@ -51,7 +51,7 @@ class VecDropVariants(unittest.TestCase):
         by_layout = {(b["field_offset"], b["element_size"]): b for b in self.bodies}
         self.assertEqual(len(by_layout), len(self.bodies))
         canon = self.reg[self.doc["canonical"]]
-        ref = next(b for b in self.bodies if b["field_offset"] == 0)
+        ref = next(b for b in self.bodies if b["field_offset"] == 0 and b["length"] == canon["end"] - canon["start"])
         binding = {}
         for rel in ref["relocations"]:
             if "hl_vecdrop_bin..D" not in rel["symbol"]:

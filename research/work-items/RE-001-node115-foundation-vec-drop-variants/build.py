@@ -49,7 +49,8 @@ def obj_functions(path, pattern):
 
 LAYOUTS = [(0, x) for x in (0x98, 0xa8, 0xb0, 0xc8, 0xd0, 0xe0, 0xf8, 0x110, 0x128, 0x130, 0x150, 0x158, 0x178,
                              0x210, 0x250, 0x278, 0x288, 0x2b8, 0x2c8, 0x3e0, 0x510)] + \
-          [(8, 0x268), (8, 0x3e8), (0x10, 0x148), (0x10, 0x160), (0x10, 0x168), (0x18, 0xc8), (0x20, 0x198)]
+          [(8, 0x268), (8, 0x3e8), (0x10, 0x148), (0x10, 0x160), (0x10, 0x168), (0x18, 0xc8), (0x20, 0x198)] + \
+          [(0, 0x88), (0, 0x90), (0, 0xa0), (0, 0x120), (0, 0x180), (8, 0x38), (8, 0x68), (0x30, 0x78), (0x38, 0x48)]
 
 
 def generate():
@@ -111,14 +112,13 @@ def match(register):
     def dest(va, r):
         P = va + r["offset"]; v, = struct.unpack("<i", rd(P, 4)); return P + v - r["addend"]
     records, rejected = [], {}
-    ref = next(b for b in bodies if b["field_offset"] == 0)  # same relocation geometry as the canonical window
+    ref = next(b for b in bodies if b["field_offset"] == 0 and b["length"] == canon["end"] - canon["start"])  # canonical geometry
     binding = {}
     for r in ref["relocations"]:
         if "hl_vecdrop_bin..D" not in r["symbol"]:
             assert binding.setdefault(r["symbol"], dest(canon["start"], r)) == dest(canon["start"], r)
     for b in bodies:
         src = blob[b["offset"]:b["offset"] + b["length"]]; n = b["length"]
-        assert n == canon["end"] - canon["start"]
         for s, e in fdes:
             if e - s != n or overlaps(s, e): continue
             res = compare(src, rd(s, n), b["relocations"])
@@ -144,7 +144,7 @@ def match(register):
     records.sort(key=lambda r: r["start"])
     summary = {"windows": len(records), "bytes": sum(r["end"] - r["start"] for r in records),
                "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in records),
-               "element_sizes": len({r["element_size"] for r in records}), "rejected_on_destination": len(rejected)}
+               "layouts": len({(r["field_offset"], r["element_size"]) for r in records}), "compiled_layouts": len(bodies), "rejected_on_destination": len(rejected)}
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "canonical": CANON,
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
     (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
