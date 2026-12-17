@@ -41,4 +41,5 @@ Reproduced hl-visor inventory.
 
 Pre-commit git fetch origin main succeeded; origin/main moved from 42a0081a4 to 5314014a39a990d727d798ec75f5d1102739ea9f. Remote reported a forced update; no local reset/rebase/merge or force operation was performed.
 The fetch controller returned 1 because the following rg found no ownership-commit/annotation packet name. Fetch itself completed successfully.
-git diff --name-only 42a0081a4 origin/main for *dex* and *3920* packets: empty. No README matches for 38b46a0/38b46b5.
+git diff --name-only 42a0081a4 origin/main for *dex* and *3920* packets: six files in RE-007-node115-whole-dex-registry-proof changed. Read its latest README and searched check.rs: it concerns destination-limit FDEs 0x2c03530 and 0x54f3710, not this slot commit. No README matches for 38b46a0/38b46b5.
+Correction: the initial recorded empty-diff summary was erroneous; the actual six-file diff was preserved in controller output and is accounted for here.
