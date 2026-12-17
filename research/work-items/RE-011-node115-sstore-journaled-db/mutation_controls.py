@@ -94,8 +94,10 @@ MUTATIONS = [
      [("    if loaded == Load::Skipped {\n        return failed;\n    }\n", "")]),
     ("sload: pushes the original value (rax + 0x20)",
      [("map_or(ZERO, |slot| slot.present)", "map_or(ZERO, |slot| slot.original)")]),
+    ("sload: absent account inserted and loaded (0x299419f/0x299428b -> 0x299436f, 0x2994072/0x299415e -> 0x2994309)",
+     [("let account = accounts.get_mut(&address)?;", "let account = accounts.entry(address).or_default();")]),
 ]
-TESTS = 13
+TESTS = 14
 
 
 def run_tests(cargo, crate, target):
