@@ -1,0 +1,16 @@
+PASS: 3 FDE hashes; 27 CFG anchors and corruption controls; 3 release-slot edges; 10 ownership cases at opt-level 0 and 2; target never executed
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+make doctor verify > work/worker43-delimiter/doctor-verify.log 2>&1: PASS (exit 0).
+make reproduce > work/worker43-delimiter/reproduce.log 2>&1: PASS (exit 0).
+Exploratory objdump artifacts/hl-node: FAILED (no such file); corrected to artifacts/node/115/hl-node.
+Full suite/catalogue: coordinator-owned, not run here.
+git diff --check: PASS.
+Initial git fetch origin main: PASS; inspected ref 42a0081a4.
+Precommit timeout 30s git fetch origin main: FAILED exit 124, no diagnostic output.
+An earlier unbounded precommit fetch had not returned when the bounded retry timed out.
+Last completed main reference: 42a0081a4 (full hash below).
+git grep -n -E '298e621|298e6cf|298e6de|298e2ba' origin/main -- 'research/work-items/*/README.md': no matches.
+No rebase, merge, push, source or registry edits.
+dfb4bfb5180253dd573c54ca06e655dfa1ee3083

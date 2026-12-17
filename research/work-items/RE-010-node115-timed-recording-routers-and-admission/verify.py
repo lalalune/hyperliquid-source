@@ -8,7 +8,7 @@ timed/recording outer routers and shared admission helpers in Linux x86-64 node 
   4. 0x5551540..0x5551914 (  980 B): timed user-class admission helper (jump table 0x926b40, 14 relocs)
   5. 0x5551920..0x5551cf4 (  980 B): recording user-class admission helper (jump table 0x926b54, +0xb70 shift, 14 relocs)
 
-All five compile offline from independently authored Rust with rustc 1.95.0 (0 crates.io registry deps),
+All five compile offline from independently authored Rust with rustc 1.95.0 using the locked harness,
 and match 100.0% of non-relocation bytes plus 100.0% of jump-table entries and relocation targets in node #115.
 
     python3 research/work-items/RE-010-node115-timed-recording-routers-and-admission/verify.py          # verify

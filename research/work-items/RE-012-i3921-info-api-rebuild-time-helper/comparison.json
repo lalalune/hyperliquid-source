@@ -1,0 +1,99 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x2ebf720",
+  "end": "0x2ebf8ac",
+  "source_sha256": "fbba7ac1403c4484429febda8e7fe277da7837199fe127f4d18caf0c2839f867",
+  "linked_sha256": "c42cd60471865207b0257a8fbaf70a52b34b0a93119c30954a0b76b926e9d942",
+  "raw_equal_before": 366,
+  "raw_equal_after": 396,
+  "relocations": [
+    {
+      "offset": 103,
+      "kind": 4,
+      "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h2d3726f9d6a35834E.llvm.2422789844629748869",
+      "destination": "0x2ecabd0"
+    },
+    {
+      "offset": 173,
+      "kind": 4,
+      "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417h25e05015a2ad8d93E.llvm.2422789844629748869",
+      "destination": "0x2eac1f0"
+    },
+    {
+      "offset": 197,
+      "kind": 2,
+      "symbol": "anon.fc6928a0d8012cb87a6633aeb71006e7.10.llvm.2422789844629748869",
+      "destination": "0x640901"
+    },
+    {
+      "offset": 204,
+      "kind": 2,
+      "symbol": "anon.fc6928a0d8012cb87a6633aeb71006e7.14.llvm.2422789844629748869",
+      "destination": "0x6460c08"
+    },
+    {
+      "offset": 215,
+      "kind": 9,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "destination": "0x64df730"
+    },
+    {
+      "offset": 248,
+      "kind": 4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hda5444242b06af7fE",
+      "destination": "0x2ef3770"
+    },
+    {
+      "offset": 287,
+      "kind": 4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hda5444242b06af7fE",
+      "destination": "0x2ef3770"
+    },
+    {
+      "offset": 326,
+      "kind": 4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hda5444242b06af7fE",
+      "destination": "0x2ef3770"
+    },
+    {
+      "offset": 374,
+      "kind": 4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hda5444242b06af7fE",
+      "destination": "0x2ef3770"
+    }
+  ],
+  "helpers": [
+    {
+      "id": "node115-conc-w17-2ecabd0",
+      "start": "0x2ecabd0",
+      "bytes": 552,
+      "raw_equal": true
+    },
+    {
+      "id": "node115-json-vec-integers-2eac1f0",
+      "start": "0x2eac1f0",
+      "bytes": 434,
+      "raw_equal": true
+    },
+    {
+      "id": "node115-coll-w12-2ef3770",
+      "start": "0x2ef3770",
+      "bytes": 142,
+      "raw_equal": true
+    }
+  ],
+  "panic_location": {
+    "va": "0x6460c08",
+    "filename": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+    "line": 641,
+    "column": 42
+  },
+  "controls": {
+    "byte_flips": 396,
+    "relocation_shifts": 9,
+    "boundary_shifts": 2,
+    "signed_substitution": 1,
+    "location_mutations": 16
+  },
+  "fresh_build": "blocked: missing offline cc 1.14.0; retained compiler artifact replay only"
+}
