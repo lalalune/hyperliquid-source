@@ -884,3 +884,45 @@ mod tests {
         assert!(!st.validators.contains_key(&addr(1)));
     }
 }
+
+impl crate::DelegationState {
+    /// Active map removal called at 0x3c3df4e. Absence is tolerated.
+    #[inline(never)]
+    fn remove_active_stake(&mut self, owner: &Address) -> Option<crate::ActiveValidatorStake> {
+        self.active_stakes.remove(owner)
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// Unregister against live TokenDelegate state. The cached registration
+    /// amount can be stale in either direction. The +0x110 row is read only.
+    pub fn unregister_live(
+        &mut self,
+        owner: Address,
+        live: &mut crate::DelegationState,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let total = live
+            .validator_total_delegated
+            .get(&owner)
+            .copied()
+            .unwrap_or(0);
+        if total != 0 {
+            return Err(ValidatorLifecycleError::CannotUnregisterWithDelegations {
+                total_delegated: total,
+            });
+        }
+        let signer = self
+            .validators
+            .get(&owner)
+            .ok_or(ValidatorLifecycleError::UnknownValidator)?
+            .profile
+            .signer;
+        live.remove_active_stake(&owner);
+        self.validators.remove(&owner);
+        live.validators.remove(&owner);
+        self.missing_time_rows.remove(&owner);
+        self.retire_signer(signer, owner, Some(history));
+        Ok(())
+    }
+}
