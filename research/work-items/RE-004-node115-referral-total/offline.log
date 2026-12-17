@@ -5,3 +5,7 @@ RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two
 $ (cd src/node115-fees && cargo test -q --offline --lib referral_total)
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
 $ overlaps.py  (node115 window overlaps; empty output = none)
+
+# audit follow-up 2026-12-17: the overlaps.py lines above ran an uncommitted local copy; it is now committed as tools/byte_window_overlaps.py (also catches non-adjacent overlaps). Rerun at 60c748e272:
+$ python3 tools/byte_window_overlaps.py
+[exit 0, no output]
