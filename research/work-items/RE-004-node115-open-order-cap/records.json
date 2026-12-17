@@ -1,7 +1,7 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "source": "src/node115-fees/src/open_order_cap.rs",
-  "source_sha256": "cd6f9717966880ef81efb651d5677657a96541ddcd04f5721ae547dd6045ceb5",
+  "source_sha256": "538c2526ce2c0153fd52a8ed4adc22ddb80e28afd2cd371a049d25cfb05ad2e2",
   "rustc_flags": [
     "--crate-type=lib",
     "--edition=2021",
@@ -15,7 +15,8 @@
     "0x64e4ea8": "0x4524e40",
     "0x64fda80": "0x44e9f40",
     "0x64fd958": "0x3d25c00",
-    "0x64e71a8": "0x64fd9b0"
+    "0x64e71a8": "0x64fd9b0",
+    "0x64e77d8": "0x64fd9f8"
   },
   "locations": {
     "0x648c4c0": [
@@ -47,6 +48,11 @@
       "l1/src/raw_vlm.rs",
       17,
       21
+    ],
+    "0x644da18": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      219,
+      20
     ]
   },
   "records": [
@@ -67,7 +73,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap8open_row17h89a2cf33b99e10b1E",
+          "symbol": ".text._ZN14open_order_cap8open_row17ha381576eb8a4fadfE",
           "symbol_va": 44607344,
           "source_section_bytes": 134
         },
@@ -76,7 +82,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".LCPI5_0",
+          "symbol": ".LCPI8_0",
           "symbol_va": 4537200,
           "source_section_bytes": 336
         },
@@ -94,7 +100,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap9perp_user17h9ef51d1f1cbd738eE",
+          "symbol": ".text._ZN14open_order_cap9perp_user17h6b9b44096e6325bfE",
           "symbol_va": 74542048,
           "source_section_bytes": 604
         },
@@ -103,7 +109,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -112,7 +118,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -121,7 +127,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -130,7 +136,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -139,7 +145,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.11",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.12",
           "symbol_va": 105432216,
           "source_section_bytes": 40
         },
@@ -148,7 +154,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105432256,
           "source_section_bytes": 24
         },
@@ -166,7 +172,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -184,7 +190,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -247,7 +253,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.8",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.9",
           "symbol_va": 105343776,
           "source_section_bytes": 40
         },
@@ -256,7 +262,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105343816,
           "source_section_bytes": 24
         },
@@ -274,7 +280,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.6",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.7",
           "symbol_va": 105459304,
           "source_section_bytes": 24
         },
@@ -292,7 +298,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.7",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.8",
           "symbol_va": 105398240,
           "source_section_bytes": 24
         },
@@ -443,7 +449,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap8CountMap3get17hc97062c0b8035906E",
+          "symbol": ".text._ZN14open_order_cap8CountMap3get17h24ccf7db07202de5E",
           "symbol_va": 82789504,
           "source_section_bytes": 256
         },
@@ -452,7 +458,7 @@
           "width": 4,
           "kind": 9,
           "addend": -4,
-          "symbol": "_ZN14open_order_cap13COUNT_DEFAULT17h9163825ba04ec55bE",
+          "symbol": "_ZN14open_order_cap13COUNT_DEFAULT17hbc4cbd143f091fd8E",
           "symbol_va": 105804200,
           "source_section_bytes": 72
         },
@@ -479,7 +485,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap9perp_user17h9ef51d1f1cbd738eE",
+          "symbol": ".text._ZN14open_order_cap9perp_user17h6b9b44096e6325bfE",
           "symbol_va": 74542048,
           "source_section_bytes": 604
         },
@@ -488,7 +494,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -497,7 +503,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -506,7 +512,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -515,7 +521,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -524,7 +530,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.11",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.12",
           "symbol_va": 105432216,
           "source_section_bytes": 40
         },
@@ -533,7 +539,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105432256,
           "source_section_bytes": 24
         },
@@ -551,7 +557,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -569,7 +575,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -614,7 +620,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.12",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.14",
           "symbol_va": 105555608,
           "source_section_bytes": 40
         },
@@ -623,7 +629,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105555648,
           "source_section_bytes": 24
         },
@@ -659,7 +665,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.8",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.9",
           "symbol_va": 105343776,
           "source_section_bytes": 40
         },
@@ -668,7 +674,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105343816,
           "source_section_bytes": 24
         },
@@ -686,7 +692,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.6",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.7",
           "symbol_va": 105459304,
           "source_section_bytes": 24
         },
@@ -704,7 +710,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.7",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.8",
           "symbol_va": 105398240,
           "source_section_bytes": 24
         },
@@ -865,7 +871,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap8CountMap3get17hc97062c0b8035906E",
+          "symbol": ".text._ZN14open_order_cap8CountMap3get17h24ccf7db07202de5E",
           "symbol_va": 82789504,
           "source_section_bytes": 256
         },
@@ -874,7 +880,7 @@
           "width": 4,
           "kind": 9,
           "addend": -4,
-          "symbol": "_ZN14open_order_cap13COUNT_DEFAULT17h9163825ba04ec55bE",
+          "symbol": "_ZN14open_order_cap13COUNT_DEFAULT17hbc4cbd143f091fd8E",
           "symbol_va": 105804200,
           "source_section_bytes": 72
         },
@@ -883,7 +889,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".LCPI2_0",
+          "symbol": ".LCPI3_0",
           "symbol_va": 4537200,
           "source_section_bytes": 336
         },
@@ -901,7 +907,7 @@
           "width": 4,
           "kind": 4,
           "addend": -4,
-          "symbol": ".text._ZN14open_order_cap9perp_user17h9ef51d1f1cbd738eE",
+          "symbol": ".text._ZN14open_order_cap9perp_user17h6b9b44096e6325bfE",
           "symbol_va": 74542048,
           "source_section_bytes": 604
         },
@@ -910,7 +916,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -919,7 +925,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -928,7 +934,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -937,7 +943,7 @@
           "width": 4,
           "kind": 2,
           "addend": 116,
-          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17hd4f299f6070de393E",
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
           "symbol_va": 105896576,
           "source_section_bytes": 128
         },
@@ -946,7 +952,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.11",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.12",
           "symbol_va": 105432216,
           "source_section_bytes": 40
         },
@@ -955,7 +961,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105432256,
           "source_section_bytes": 24
         },
@@ -973,7 +979,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -991,7 +997,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.5",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
           "symbol_va": 105462088,
           "source_section_bytes": 24
         },
@@ -1036,7 +1042,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.12",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.14",
           "symbol_va": 105555608,
           "source_section_bytes": 40
         },
@@ -1045,7 +1051,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105555648,
           "source_section_bytes": 24
         },
@@ -1081,7 +1087,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.8",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.9",
           "symbol_va": 105343776,
           "source_section_bytes": 40
         },
@@ -1090,7 +1096,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.10",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
           "symbol_va": 105343816,
           "source_section_bytes": 24
         },
@@ -1108,7 +1114,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.6",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.7",
           "symbol_va": 105459304,
           "source_section_bytes": 24
         },
@@ -1126,7 +1132,7 @@
           "width": 4,
           "kind": 2,
           "addend": -4,
-          "symbol": ".data.rel.ro..Lanon.b9782a9d688544536d0afe8a7aae12f3.7",
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.8",
           "symbol_va": 105398240,
           "source_section_bytes": 24
         },
@@ -1269,6 +1275,319 @@
         "non_relocation_difference_offsets": []
       },
       "mutations_rejected": 1121
+    },
+    {
+      "method": "rate_budget",
+      "symbol": "_ZN14open_order_cap11rate_budget17h317b7e1d450e7547E",
+      "start": 45685136,
+      "end": 45686178,
+      "fde": 14163204,
+      "target_hex": "554157415641554154534883ec684989d74889f348897c24588b4210894424100f10020f2904244889e64889dfe83e8cefff4889442428418b471089442410410f10070f2904244889e64889dfe8be96efff4889442430488b83401300004885c048895c24380f84d80000004c8bb3381300004c69e8100500004983c6604531e46666666666662e0f1f840000000000418b471089442410410f10070f2904244c89f74889e6e8a551b8014889c38b05b4c0960385c0752f4885db488d052ec09603480f44d8488b6b604889eb4c01e372524981c6100500004989dc4981c5f0faffff75abeb5f488d0502c096034889442440488d4424404889442418488d3d64c09603be01000000488d542418488d0df3a98f034c8d0514aa8f03ff153edf9403eb9431ff488d358b1e9003ff15e533950348c7c3ffffffff4c01e572934889ebeb8e31db4989dc4c8b7424304d01f40f8299020000488b542428488b6a08488b4a288b423889442420488b423048894424184c8b742438498b9e684b00004889d848f7d848894c24300f81e4000000498b86704b00004885c00f842c01000048896c24484c89642450498b8e784b000048894c2428488b1d02e09403488db0680100000fb7884602000048894424384c8d68e048894c24608d048d000000004c8d248049c7c6ffffffff0f1f40004d85e4744b488d6e14ba140000004c89ffffd348984885c00f98c10f9fc028c84983c52049ffc64983c4ec4889ee3c0174ce0fb6c085c04c8b642450488b6c24480f8499000000eb160f1f80000000004c8b7424604c8b642450488b6c2448488b4c24284883e901488b4424380f823c01000048894c24284a8b84f048020000e949ffffff498dbe684b00004c89fee8dc8893ff4531eda8017545493b96804b0000733c490396784b000031c04839da480f43c34829c2498b86704b0000486bca384c8d2c084983c518488b1d875b95038b432085c0741ae9e70000004531ed488b1d715b95038b432085c00f85d20000004d85ed75034989dd418b451889442408498b4510488904243b4424180f9cc075268b4424043b44241c0f92c075198b4424083b442420488b7424584889e74c8b4424307213eb1684c0488b7424584889e74c8b4424307405488d7c24184c89e048c1e80248b9c3f5285c8fc2f52848f7e148c1ea024881c21027000031c04c89c14829e9480f42c84c29c5480f42e88b4708894628488b07488946204c892648896e084889561048894e184889f04883c4685b415c415d415e415f5dc34531ed488b1d9f5a95038b432085c00f842effffff48895c2440488d44244048890424488d7b20488d0d93bc8b034c8d05b4bc8b034889e2be01000000ff157edc94034d85ed0f84fcfeffffe9fafeffff488d35e110900331ffff15193195034c01f349c7c4ffffffff4c0f43e3e945fdffff",
+      "target_body_sha256": "974621bdbb820a00a701c2287363c9edc6fe5210cdc59d0e6edc81ac247d46f5",
+      "source_offset": 3156,
+      "source_body_sha256": "534d2b42349db4384eabf1ae4828263112ed7b99b0a6d9d08f8ae55f580caac9",
+      "mask_constant": null,
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN14open_order_cap17open_row_extended17hdfabde001fc5e778E",
+          "symbol_va": 44606976,
+          "source_section_bytes": 15
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN14open_order_cap13fold_extended17h7758b0f381dbc66fE",
+          "symbol_va": 44609696,
+          "source_section_bytes": 570
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN14open_order_cap9perp_user17h6b9b44096e6325bfE",
+          "symbol_va": 74542048,
+          "source_section_bytes": 604
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN14open_order_cap10EMPTY_PERP17h33b1d6e45307fe6eE",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.12",
+          "symbol_va": 105432216,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
+          "symbol_va": 105432256,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.2",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14open_order_cap15report_overflow17hc46c8ad72b679903E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "symbol_va": 105773904,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN14open_order_cap6search17ha500344677eb0bdaE",
+          "symbol_va": 38577392,
+          "source_section_bytes": 455
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14open_order_cap13STAMP_DEFAULT17hab5024b19779393aE",
+          "symbol_va": 105805784,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14open_order_cap13STAMP_DEFAULT17hab5024b19779393aE",
+          "symbol_va": 105805784,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 933,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14open_order_cap13STAMP_DEFAULT17hab5024b19779393aE",
+          "symbol_va": 105805784,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.13",
+          "symbol_va": 105175536,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 976,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.11",
+          "symbol_va": 105175576,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 990,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.efa7dcf123d8ec85fd6aef8935890c67.3",
+          "symbol_va": 105459304,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 1019,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14open_order_cap15report_overflow17hc46c8ad72b679903E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        }
+      ],
+      "comparison": {
+        "bytes": 1042,
+        "raw_equal_bytes": 954,
+        "relocation_bytes": 88,
+        "non_relocation_bytes": 954,
+        "equal_non_relocation_bytes": 954,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          46,
+          47,
+          48,
+          49,
+          78,
+          79,
+          80,
+          81,
+          167,
+          168,
+          169,
+          170,
+          176,
+          177,
+          178,
+          179,
+          190,
+          191,
+          192,
+          193,
+          234,
+          235,
+          236,
+          237,
+          256,
+          257,
+          258,
+          259,
+          273,
+          274,
+          275,
+          276,
+          280,
+          281,
+          282,
+          283,
+          286,
+          287,
+          288,
+          289,
+          297,
+          298,
+          299,
+          300,
+          303,
+          304,
+          305,
+          306,
+          442,
+          443,
+          444,
+          445,
+          640,
+          641,
+          642,
+          643,
+          701,
+          702,
+          703,
+          704,
+          723,
+          724,
+          725,
+          726,
+          933,
+          934,
+          935,
+          936,
+          969,
+          970,
+          971,
+          972,
+          976,
+          977,
+          978,
+          979,
+          990,
+          991,
+          992,
+          993,
+          1011,
+          1012,
+          1013,
+          1014,
+          1019,
+          1020,
+          1021,
+          1022
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "mutations_rejected": 1042
     }
   ]
 }
