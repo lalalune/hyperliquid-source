@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,007 | 311 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,136 | 346 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 322,102 | 1,101 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 683,765 | 1,449 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,013,372/83,719,936 bytes (39.43311%). Raw-equal positions: 32,432,280/83,719,936 (38.73902%). Whole ELF reproduced: no.
+Compared .text: 33,020,501/83,719,936 bytes (39.44162%). Raw-equal positions: 32,438,418/83,719,936 (38.74635%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,957 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,992 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3498,6 +3498,41 @@ Of 135,313 node #115 unwind-index entries, 84,957 start at the address of a comp
 | [Consensus Vec<Address> from signature keys (0x5acc370)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x5acc370..0x5acc6c8` | first-party clean-room rebuild | 830/856 (96.96%) |
 | [Consensus BTreeSet<Address> from signature keys (0x53492e0)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53492e0..0x534947f` | first-party clean-room rebuild | 381/415 (91.81%) |
 | [Consensus address insertion sort (0x53e5830)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53e5830..0x53e5901` | first-party clean-room rebuild | 205/209 (98.09%) |
+| [Consensus channels: Arc<AtomicU64>::drop_slow (0x5a8c0f0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8c0f0..0x5a8c10e` | first-party clean-room rebuild | 27/30 (90.00%) |
+| [Consensus channels: Arc<Vec<Row>>::drop_slow (0x5a8b3e0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8b3e0..0x5a8b47b` | first-party clean-room rebuild | 146/155 (94.19%) |
+| [Consensus channels: Arc<Chan<Words>>::drop_slow (0x5a8b510)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8b510..0x5a8b622` | first-party clean-room rebuild | 255/274 (93.07%) |
+| [Consensus channels: Arc<Chan<Words>>::drop_slow, second copy (0x5a8d5b0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8d5b0..0x5a8d6c2` | first-party clean-room rebuild | 255/274 (93.07%) |
+| [Consensus channels: Arc<Chan<String>>::drop_slow (0x5a8d2f0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8d2f0..0x5a8d418` | first-party clean-room rebuild | 277/296 (93.58%) |
+| [Consensus channels: Arc<Chan<Frame>>::drop_slow (0x5a8ddf0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x5a8ddf0..0x5a8df83` | first-party clean-room rebuild | 372/403 (92.31%) |
+| [Consensus channels: drop Stored (0x4f33da0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x4f33da0..0x4f33e24` | first-party clean-room rebuild | 110/132 (83.33%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Frame>> (0x2a93270)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2a93270..0x2a932f9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Frame>> (0x2c821c0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2c821c0..0x2c82249` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<PeerView>> (0x2a93d90)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2a93d90..0x2a93e19` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<PeerView>> (0x2c82910)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2c82910..0x2c82999` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<String>> (0x2ac0360)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac0360..0x2ac03e9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<String>> (0x2ca3ef0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca3ef0..0x2ca3f79` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Task>> (0x2ac1e10)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac1e10..0x2ac1e99` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Task>> (0x2ca5680)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca5680..0x2ca5709` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Message>> (0x2ac2350)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac2350..0x2ac23d9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Message>> (0x2ca5ef0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca5ef0..0x2ca5f79` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<u64>> (0x2ab9630)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ab9630..0x2ab96b9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Words>> (0x2a96b10)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2a96b10..0x2a96b99` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Words>> (0x2c84ac0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2c84ac0..0x2c84b49` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Words/2>> (0x2ac6260)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac6260..0x2ac62e9` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedReceiver<Words/2>> (0x2ca8ca0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca8ca0..0x2ca8d29` | first-party clean-room rebuild | 106/137 (77.37%) |
+| [Consensus channels: drop Counted<UnboundedSender<PeerView>> (0x2a93e20)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2a93e20..0x2a93f2e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<PeerView>> (0x2c829a0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2c829a0..0x2c82aae` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<String>> (0x29f2580)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x29f2580..0x29f268e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<String>> (0x2ac03f0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac03f0..0x2ac04fe` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<String>> (0x2ca3f80)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca3f80..0x2ca408e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Task>> (0x29f2a90)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x29f2a90..0x29f2b9e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Task>> (0x2ac1ea0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac1ea0..0x2ac1fae` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Task>> (0x2ca5710)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca5710..0x2ca581e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Message>> (0x2ac23e0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac23e0..0x2ac24ee` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Message>> (0x2ca5f80)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca5f80..0x2ca608e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2ac3360)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac3360..0x2ac346e` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2ca6ba0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca6ba0..0x2ca6cae` | first-party clean-room rebuild | 239/270 (88.52%) |
+| [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2e02be0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2e02be0..0x2e02cee` | first-party clean-room rebuild | 238/270 (88.15%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild | 142/150 (94.67%) |
