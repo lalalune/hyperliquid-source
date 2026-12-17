@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-010-node115-exchange-state-serializers/verify.py
+equal_constants: 50
+rebuilt twice with identical bodies: 11 distinct functions
+packet: RE-010-node115-exchange-state-serializers
+functions: 19
+bytes: 12934
+relocation_fields: 334
+compared_bytes: 11598
+fields_reaching_a_function: 237
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 145
+rebuilt_callee_differs: 77
+rejected_byte_flips: 11598
+rejected_shifts: 19
+PASS
+$ python3 research/work-items/RE-010-node115-exchange-state-serializers/verify.py --static
+equal_constants: 50
+packet: RE-010-node115-exchange-state-serializers
+functions: 19
+bytes: 12934
+relocation_fields: 334
+compared_bytes: 11598
+fields_reaching_a_function: 237
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 145
+rebuilt_callee_differs: 77
+rejected_byte_flips: 11598
+rejected_shifts: 19
+PASS
