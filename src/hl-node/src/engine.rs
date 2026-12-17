@@ -68,7 +68,7 @@ use node115_consensus::commit::{
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
 use node115_db::rocks_db::{
-    DbWriteBatchOp, PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
+    DbWriteBatchOp, RocksDbShard, RocksDbTooLargeError, ShardKvStore, validate_tcp_rocksdb_size,
 };
 use node115_fees::lifecycle::is_zero_fee_system_address;
 use node115_fees::tiers::FeeSchedule;
@@ -467,30 +467,36 @@ fn new_abci_state(checkpoint_path: PathBuf, height: u64, round: u64) -> AbciStat
 /// before their checkpoint exists, so a kill leaves it ahead. Node #115 also
 /// rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
 fn reset_live_store(
-    db_home: &DbHome,
-    store: PersistentShardKvStore,
+    mut store: Box<dyn ShardKvStore>,
     expected: &BTreeMap<Vec<u8>, Vec<u8>>,
-) -> Result<PersistentShardKvStore, EngineError> {
-    if store.len_in_cf(EVM_KV_FAMILY) == expected.len()
-        && expected.iter().all(|(k, v)| store.get(EVM_KV_FAMILY, k) == Some(v.as_slice()))
-    {
+) -> Result<Box<dyn ShardKvStore>, EngineError> {
+    let keys = store.keys(EVM_KV_FAMILY)?;
+    let mut matches = keys.len() == expected.len();
+    for (key, value) in expected {
+        if !matches {
+            break;
+        }
+        matches = store.get(EVM_KV_FAMILY, key)?.as_ref() == Some(value);
+    }
+    if matches {
         return Ok(store);
     }
-    // A kill after the removal repeats this reset on the next start.
-    match fs::remove_file(store.root_dir().join(format!("{EVM_KV_FAMILY}.kv"))) {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
-        _ => {}
-    }
-    let mut store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
-    let puts: Vec<_> = expected
-        .iter()
-        .map(|(key, value)| DbWriteBatchOp::Put {
+    // RocksDB applies this batch atomically: stale post-checkpoint keys and
+    // altered values cannot survive while expected keys are being restored.
+    let mut ops: Vec<_> = keys
+        .into_iter()
+        .filter(|key| !expected.contains_key(key))
+        .map(|key| DbWriteBatchOp::Delete {
             cf: EVM_KV_FAMILY.to_string(),
-            key: key.clone(),
-            value: value.clone(),
+            key,
         })
         .collect();
-    store.write_batch(&puts)?;
+    ops.extend(expected.iter().map(|(key, value)| DbWriteBatchOp::Put {
+        cf: EVM_KV_FAMILY.to_string(),
+        key: key.clone(),
+        value: value.clone(),
+    }));
+    store.write_batch(&ops)?;
     Ok(store)
 }
 
@@ -530,7 +536,7 @@ pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
     /// Absent while blocks are replayed on a detached engine.
-    evm_kv_store: Option<PersistentShardKvStore>,
+    evm_kv_store: Option<Box<dyn ShardKvStore>>,
     abci_state: AbciState,
     binary_hardfork_version: u64,
     state_time: (u64, u64),
@@ -584,10 +590,12 @@ impl NodeEngine {
         let db_home = DbHome::new(data_dir)?;
         fs::create_dir_all(db_home.checkpoint_subdir())?;
         checkpoint_dir::recover(&db_home.checkpoint_subdir())?;
-        let store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+        let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
+            db_home.root(), RocksDbShard::EvmState,
+        )?;
         let mut engine = Self::load_checkpoint(chain, db_home)?;
         // Only a verified checkpoint may replace the live store.
-        engine.evm_kv_store = Some(reset_live_store(&engine.db_home, store, &engine.evm_kvs)?);
+        engine.evm_kv_store = Some(reset_live_store(Box::new(store), &engine.evm_kvs)?);
         Ok(engine)
     }
 
@@ -607,7 +615,7 @@ impl NodeEngine {
     /// After an error this engine has no live store and must not be used.
     pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
         if let Some(store) = self.evm_kv_store.take() {
-            next.evm_kv_store = Some(reset_live_store(&next.db_home, store, &next.evm_kvs)?);
+            next.evm_kv_store = Some(reset_live_store(store, &next.evm_kvs)?);
         }
         *self = next;
         Ok(())
@@ -1061,7 +1069,8 @@ impl NodeEngine {
 
     /// Both live state and gossip snapshots use the EVM shard's default family.
     pub fn persistent_evm_storage_get(&self, key: &[u8]) -> Option<&[u8]> {
-        self.evm_kv_store.as_ref()?.get(EVM_KV_FAMILY, key)
+        self.evm_kv_store.as_ref()?;
+        self.evm_kvs.get(key).map(Vec::as_slice)
     }
 
     /// Enforce node #115's 100 GB TCP-streamed RocksDB ceiling (`0x5a69415`).
@@ -1778,7 +1787,11 @@ impl NodeEngine {
             .storage_hash
             .replace(old_enc.as_deref(), &new_enc);
         if let Some(store) = &mut self.evm_kv_store {
-            store.put(EVM_KV_FAMILY, k.clone(), v.clone())?;
+            store.write_batch(&[DbWriteBatchOp::Put {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: k.clone(),
+                value: v.clone(),
+            }])?;
         }
         self.evm_kvs.insert(k, v);
         Ok(())

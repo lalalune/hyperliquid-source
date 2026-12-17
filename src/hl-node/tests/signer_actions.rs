@@ -98,6 +98,7 @@ fn votes_jail_a_signer_or_run_out() {
 
     let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
+    drop(engine);
     for (later, jailed) in [(59_999, true), (60_000, false)] {
         let mut engine = open();
         assert_eq!(engine.abci_state_root(), root);

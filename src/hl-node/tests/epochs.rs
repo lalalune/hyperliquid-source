@@ -31,6 +31,20 @@ impl Dir {
     }
 }
 
+
+fn copy_dir(source: &std::path::Path, destination: &std::path::Path) {
+    std::fs::create_dir(destination).unwrap();
+    for entry in std::fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        let target = destination.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
 /// No private key: the signature is fixed, and recovers to some address.
 fn signed(action: &[u8], nonce: u64) -> SignedAction<'_> {
     let mut signature = [1; 65];
@@ -98,7 +112,12 @@ fn epochs_go_on_after_a_restart() {
 
     let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
-    let mut again = dir.open();
+    drop(engine);
+    let restarted_dir = Dir(std::env::temp_dir().join(format!("hl-epochs-restarted-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&restarted_dir.0);
+    copy_dir(&dir.0, &restarted_dir.0);
+    let mut engine = dir.open();
+    let mut again = restarted_dir.open();
     for engine in [&mut engine, &mut again] {
         assert_eq!(engine.abci_state_root(), root);
         block(engine, 2010, vec![]).unwrap();

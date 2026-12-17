@@ -40,6 +40,20 @@ impl Drop for Dir {
     }
 }
 
+
+fn copy_dir(source: &std::path::Path, destination: &std::path::Path) {
+    std::fs::create_dir(destination).unwrap();
+    for entry in std::fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        let target = destination.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
 fn place(
     engine: &mut NodeEngine,
     (oid, user): (u64, [u8; 20]),
@@ -142,8 +156,11 @@ fn a_restarted_node_trades_like_one_that_kept_running() {
     prepare(&mut running);
     running.persist_checkpoint().unwrap();
     let root = running.abci_state_root();
-
-    let mut restarted = dir.open().unwrap();
+    drop(running);
+    let restarted_dir = Dir::new("restarted");
+    copy_dir(&dir.0, &restarted_dir.0);
+    let mut running = dir.open().unwrap();
+    let mut restarted = restarted_dir.open().unwrap();
     assert_eq!(restarted.abci_state_root(), root);
     assert_eq!(restarted.book_bbo(ASSET), (Some(Px(995)), Some(Px(1_010))));
     assert_eq!(restarted.active_twap_count(), 2);

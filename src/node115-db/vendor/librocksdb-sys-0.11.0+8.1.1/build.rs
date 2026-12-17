@@ -30,6 +30,21 @@ fn rocksdb_include_dir() -> String {
 }
 
 fn bindgen_rocksdb() {
+    let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
+    // The pinned offline Linux builder has C++ but no libclang. Reuse the
+    // bindgen 0.65.1 output from these exact vendored 8.1.1 headers only for
+    // their validated GNU target; custom headers and other targets still bindgen.
+    if env::var("TARGET").as_deref() == Ok("x86_64-unknown-linux-gnu")
+        && env::var_os("ROCKSDB_INCLUDE_DIR").is_none()
+    {
+        println!("cargo:rerun-if-changed=bindings-x86_64-unknown-linux-gnu.rs");
+        fs::copy(
+            "bindings-x86_64-unknown-linux-gnu.rs",
+            out_path.join("bindings.rs"),
+        )
+        .expect("unable to copy validated Linux x86-64 rocksdb bindings");
+        return;
+    }
     let bindings = bindgen::Builder::default()
         .header(rocksdb_include_dir() + "/rocksdb/c.h")
         .derive_debug(false)
@@ -39,7 +54,6 @@ fn bindgen_rocksdb() {
         .generate()
         .expect("unable to generate rocksdb bindings");
 
-    let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
     bindings
         .write_to_file(out_path.join("bindings.rs"))
         .expect("unable to write rocksdb bindings");

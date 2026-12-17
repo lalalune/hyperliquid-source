@@ -1,0 +1,162 @@
+=== storage reader linkage: node115-db debug and release ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+Diff in /home/user/hl115-kimi-11358/src/node115-owned-db-open/restore-copy/src/../../../node115-base/src/limited_display.rs:86:
+         struct Reject<'a>(&'a str);
+         impl Write for Reject<'_> {
+             fn write_str(&mut self, s: &str) -> fmt::Result {
+-                if s == self.0 {
+-                    Err(fmt::Error)
+-                } else {
+-                    Ok(())
+-                }
++                if s == self.0 { Err(fmt::Error) } else { Ok(()) }
+             }
+         }
+
+=== restore publication static replay ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+=== restore publication focused suites ===
+   Compiling node115-startup-admission v0.1.0 (/home/user/hl115-kimi-11358/src/node115-startup-admission)
+   Compiling snap v1.1.1 (/home/user/hl115-kimi-11358/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/hl115-kimi-11358/src/node115-reverse-path-components)
+   Compiling node115-db-hub-byte-key v0.1.0 (/home/user/hl115-kimi-11358/src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 (/home/user/hl115-kimi-11358/src/node115-owned-db-open/restore-copy)
+   Compiling node115-storage-value-decode v0.1.0 (/home/user/hl115-kimi-11358/src/node115-storage-value-decode)
+   Compiling node115-block-handle-codec v0.1.0 (/home/user/hl115-kimi-11358/src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 (/home/user/hl115-kimi-11358/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-indexed-artifact-variant v0.1.0 (/home/user/hl115-kimi-11358/src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 (/home/user/hl115-kimi-11358/src/node115-owned-db-open)
+   Compiling twox-hash v2.1.5 (/home/user/hl115-kimi-11358/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-numeric-selector v0.1.0 (/home/user/hl115-kimi-11358/src/node115-numeric-selector)
+   Compiling node115-replica-end-height v0.1.0 (/home/user/hl115-kimi-11358/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (/home/user/hl115-kimi-11358/src/node115-checkpoint-discovery)
+   Compiling node115-db v0.1.0 (/home/user/hl115-kimi-11358/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.47s
+     Running tests/file_publication.rs (target/debug/deps/file_publication-130b97cc0b4ca3d8)
+
+running 12 tests
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test the_configured_base_holds_the_staged_files ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/restore.rs (target/debug/deps/restore-7f4c1cc47103b06c)
+
+running 12 tests
+test copy_runner_failures_reach_the_parent_before_publication ... ok
+test copy_status_tests_the_entire_wait_word ... ok
+test both_directory_failures_stop_before_publication ... ok
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/restore_publication.rs (target/debug/deps/restore_publication-6d6a6e53961a08c9)
+
+running 5 tests
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+=== restore publication mutation controls ===
+M0 exit=0 passed=29 failed=[]
+M3 exit=101 passed=27 failed=['blocked_runner_parent_preserves_old_height_and_staged_decimal', 'staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=28 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=28 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=28 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=28 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+[
+ {
+  "mutation": "M0",
+  "fact": "unmodified source",
+  "exit": 0,
+  "passed": 29,
+  "failed": []
+ },
+ {
+  "mutation": "M3",
+  "fact": "0x150323b returns the primary after both preparations fail",
+  "exit": 101,
+  "passed": 27,
+  "failed": [
+   "blocked_runner_parent_preserves_old_height_and_staged_decimal",
+   "staging_returns_the_primary_when_both_preparations_fail"
+  ]
+ },
+ {
+  "mutation": "M4",
+  "fact": "0x1505add/0x15025e2: a non-UTF-8 parent selects the whole path",
+  "exit": 101,
+  "passed": 28,
+  "failed": [
+   "a_non_utf8_parent_prepares_the_whole_path"
+  ]
+ },
+ {
+  "mutation": "M5",
+  "fact": "0x1505b04/0x150260d/0x15030e7: DirBuilder mode 0x1ff",
+  "exit": 101,
+  "passed": 28,
+  "failed": [
+   "created_directories_use_mode_0777_under_the_umask"
+  ]
+ },
+ {
+  "mutation": "M8",
+  "fact": "0x1536403: a nonzero wait status is a runner error",
+  "exit": 101,
+  "passed": 28,
+  "failed": [
+   "a_failing_mv_is_an_error_and_keeps_the_staged_bytes"
+  ]
+ },
+ {
+  "mutation": "M9",
+  "fact": "0x1505b25: a parent creation error returns before 0x15024a0",
+  "exit": 101,
+  "passed": 28,
+  "failed": [
+   "a_touch_whose_parent_cannot_be_created_stages_nothing"
+  ]
+ }
+]
+mutations killed: 5/5
+=== native core collection ===
+error: no matching package named `rocksdb` found
+location searched: crates.io index
+required by package `core-hub-collection v0.1.0 (/home/user/hl115-kimi-11358/research/work-items/RE-009-node115-core-hub-collection)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+error: cannot update the lock file /home/user/hl115-kimi-11358/research/work-items/RE-009-node115-core-hub-collection/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+=== isolated native core replay final ===
+0x5165970 core collection 370 raw equal 326 relocations 12
+0x4f7dfc0 stable sort 1436 raw equal 1412 relocations 6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 helpers rechecked, 1806 changes rejected, 3 gaps retained
+Original records unchanged; regenerated replay comparison dictionaries matched exactly.
