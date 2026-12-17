@@ -53,7 +53,16 @@ impl AccountState {
     fn proposal_base(&self, supply: &ProposalSupply) -> Result<u64, DispatchError> {
         let overflow = DispatchError::Rejected(0xc3);
         let mut excluded = 0u64;
+        let mut seen = std::collections::BTreeSet::new();
         for (user, spot) in &supply.excluded {
+            // An excluded account is one account however many times it is
+            // listed: counting it again would subtract its vote amount,
+            // liquid balance, pending withdrawals and spot component
+            // repeatedly and shrink the base (and with it the proposal
+            // threshold) below the supply that is actually excluded.
+            if !seen.insert(*user) {
+                continue;
+            }
             let liquid = self.staking.user_balances.get(user).copied().unwrap_or(0);
             let pending = self
                 .staking
@@ -193,5 +202,46 @@ impl AccountState {
             .votes
             .insert(original, RecordedVote { weight, choice });
         Ok(HandlerResult::Success)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_excluded_address_is_subtracted_once() {
+        let mut state = AccountState::default();
+        let excluded_user = [0x42; 20];
+        state.staking.user_balances.insert(excluded_user, 300);
+        let supply = |excluded| ProposalSupply {
+            token: 0,
+            issued: 1_000,
+            removed: 0,
+            excluded,
+            staking_deduction: 0,
+        };
+        // One listing: base = 1000 - (spot 100 + liquid 300) = 600.
+        assert_eq!(
+            state
+                .proposal_base(&supply(vec![(excluded_user, 100)]))
+                .unwrap(),
+            600
+        );
+        // The same account listed twice must not be subtracted twice
+        // (that would give a base of 200 and a third of the threshold).
+        assert_eq!(
+            state
+                .proposal_base(&supply(vec![(excluded_user, 100), (excluded_user, 100)]))
+                .unwrap(),
+            600
+        );
+        // A distinct second excluded account still subtracts.
+        assert_eq!(
+            state
+                .proposal_base(&supply(vec![(excluded_user, 100), ([0x43; 20], 50)]))
+                .unwrap(),
+            550
+        );
     }
 }
