@@ -79,7 +79,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,335,114/83,719,936 bytes (58.92875%). Raw-equal positions: 47,694,270/83,719,936 (56.96883%). Whole ELF reproduced: no.
+Compared .text: 49,335,114/83,719,936 bytes (58.92875%). Raw-equal positions: 47,694,286/83,719,936 (56.96885%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 105,180 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -15830,7 +15830,7 @@ Of 135,313 node #115 unwind-index entries, 105,180 start at the address of a com
 | [Compression::get (0x4785a10)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4785a10..0x4785e0d` | first-party rebuild | 1,021/1,021 (100.00%) |
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x4770f40..0x47710d9` | first-party rebuild | 409/409 (100.00%) |
 | [IpSemaphore constructor Pool::new (0x47710e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47710e0..0x477165a` | first-party rebuild | 1,196/1,402 (85.31%) |
-| [IP admission lock-site wrapper, LockId::track instance (0x4774c50)](../research/work-items/RE-012-node115-lock-site-wrapper/records.json) | `0x4774c50..0x4774eab` | first-party rebuild | 504/603 (83.58%) |
+| [IP admission lock-site wrapper, LockId::track instance (0x4774c50)](../research/work-items/RE-012-node115-lock-site-wrapper/records.json) | `0x4774c50..0x4774eab` | first-party rebuild | 520/603 (86.24%) |
 | [Per-IP lock and acquisition, Profile::timed_acquire (0x47849c0)](../research/work-items/RE-012-node115-timed-attempt-placement/records.json) | `0x47849c0..0x4784cf9` | first-party clean-room rebuild (relocations placed) | 825/825 (100.00%) |
 | [IP registry prune (0x476c260)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x476c260..0x476c5b3` | first-party rebuild | 851/851 (100.00%) |
 | [IP registry UTC cadence (0x154ce40)](../research/work-items/RE-012-node115-utc-cadence-order/records.json) | `0x154ce40..0x154cfe0` | first-party clean-room rebuild (relocations placed) | 416/416 (100.00%) |

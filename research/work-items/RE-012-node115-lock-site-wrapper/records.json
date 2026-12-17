@@ -10,7 +10,7 @@
    "source_offset": 0,
    "source_size": 603,
    "target_size": 603,
-   "source_body_sha256": "ba20283609278902a92121594a5ad092434dd0be4899fa6d0ab56065a4f4c5e1",
+   "source_body_sha256": "ea92f00adc5a9bbbafa9002158b190b9330a9ef1a0f0c2221cf00d58be01145d",
    "target_body_sha256": "74d3aa58fe431e2fb6414c156199bae8cc589417483a2665b0155c8eebbe5d7f",
    "target": "554157415641554154534881ecc80000004989d64889fb4889742420807e20000f84ac01000089cd4d8b284d8b6008458b78104c89ac24980000004c89a424a00000004489bc24a8000000488d3d5619d201488d742420488d942498000000e8dc56ffff48894424284084ed0f851a01000048c7c078fbffff64488338000f8408010000488d351d19d2014889e54889efe8aa55ffff4c89ac24b00000004c89a424b80000004489bc24c0000000bf01000000e8d8f55001488dbc24b00000004889c6ff1577bdd6014883f8010f859f0000004889542430488d0592c806fc488984248800000048c78424900000003b000000488d442420488944243848896c2440488d8424880000004889442448488d050a52ffff4889442450488d4424384889442458488d057453ffff4889442460488d4424404889442468488d05de53ffff4889442470488d4424304889442478488b05f0bcd6014889842480000000488d3db9d8cbfb488d742448ff15f6a6d601488b04244885c07411488b7c2408486bf03831d2ff15c4a6d601498b16498b4e08488d7270498b4610488b781048897c24100f10000f290424488d7c24484989e041b901000000e8b2fb00000f104424480f1103488d7c2428e800310100eb3a498b16498b4e08488d7270498b4610488b781048897c24100f10000f290424488d7c24484989e041b901000000e86cfb00000f104424480f11034889d84881c4c80000005b415c415d415e415f5dc34889c3488b04244885c07416488b7c2408486bf03831d2ff1512a6d601eb034889c3488d7c2428e8833001004889dfe8abbbc701ff1515a6d601",
    "relocations": [
@@ -284,12 +284,12 @@
    ],
    "comparison": {
     "bytes": 603,
-    "raw_equal_bytes": 504,
+    "raw_equal_bytes": 520,
     "relocation_bytes": 91,
     "non_relocation_bytes": 512,
-    "equal_non_relocation_bytes": 496,
+    "equal_non_relocation_bytes": 512,
     "raw_equal": false,
-    "relocation_qualified": false,
+    "relocation_qualified": true,
     "raw_difference_offsets": [
      78,
      79,
@@ -353,26 +353,10 @@
      393,
      394,
      395,
-     403,
-     404,
-     405,
-     406,
-     407,
-     408,
-     409,
-     410,
      442,
      443,
      461,
      462,
-     473,
-     474,
-     475,
-     476,
-     477,
-     478,
-     479,
-     480,
      512,
      513,
      570,
@@ -391,36 +375,7 @@
      601,
      602
     ],
-    "non_relocation_difference_offsets": [
-     403,
-     404,
-     405,
-     406,
-     407,
-     408,
-     409,
-     410,
-     473,
-     474,
-     475,
-     476,
-     477,
-     478,
-     479,
-     480
-    ]
-   },
-   "residual": {
-    "exchanged_instruction_pairs": [
-     403,
-     473
-    ],
-    "instructions": [
-     "lea rsi,[rdx+0x70]",
-     "mov rax,[r14+0x10]"
-    ],
-    "differing_bytes": 16,
-    "relocation_qualified_after_exchange": true
+    "non_relocation_difference_offsets": []
    }
   }
  ],
