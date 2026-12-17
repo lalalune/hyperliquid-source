@@ -106,3 +106,4 @@ mod tests {
 }
 
 pub mod completion;
+pub mod deadline;
