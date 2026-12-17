@@ -9,6 +9,7 @@
 
 pub mod meta;
 pub mod pdi;
+pub mod perp_admission;
 pub mod perp_categories;
 pub mod perp_grid;
 pub mod perp_notional;
