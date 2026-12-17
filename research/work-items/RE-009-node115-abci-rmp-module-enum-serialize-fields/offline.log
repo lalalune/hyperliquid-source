@@ -1,0 +1,57 @@
+== 2026-12-17T11:36:34Z, tree 5d5cbe452f ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-rmp-module-enum-serialize-fields/record.py --out /tmp/merec --write
+    Finished `release` profile [optimized] target(s) in 14.45s
+207 | use hm_gone::HcmMode as _HmGone;
+285 | use ch_gone::Chain as _ChGone;
+    Finished `release` profile [optimized] target(s) in 15.57s
+    Finished `release` profile [optimized] target(s) in 14.39s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b70b60 rmp_hcm_mode_module_serialize_field_2b70b60 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h8c5bde83561d557eE 196 {'bytes': 196, 'raw_equal_bytes': 164, 'relocation_bytes': 32, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True}
+  link 34 anon.ece4e27150f4240afe498ead2ab79f97.77.llvm.9245539780014219248 0x604fdf
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 74 anon.ff47f74732dd22bf1d953073684f8a91.2.llvm.6507497281206209235 0x60c99c
+  link 87 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 102 anon.ff47f74732dd22bf1d953073684f8a91.1.llvm.6507497281206209235 0x459bf8
+  link 115 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 171 anon.ff47f74732dd22bf1d953073684f8a91.3.llvm.6507497281206209235 0x60c9a6
+  link 184 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  call sites [('0x2a8bb0d', ['node115-fp-i3923-abci-exloc-w6-2a8b860'])]
+  census 196 ['0x2b70b60', '0x3d2fa20']
+0x2b71080 rmp_chain_serialize_field_2b71080 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5e28de5bf731c423E 192 {'bytes': 192, 'raw_equal_bytes': 156, 'relocation_bytes': 36, 'non_relocation_bytes': 156, 'equal_non_relocation_bytes': 156, 'raw_equal': False, 'relocation_qualified': True}
+  link 34 anon.ece4e27150f4240afe498ead2ab79f97.15.llvm.9245539780014219248 0x604fc7
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 64 .rodata._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5e28de5bf731c423E 0x604bc0
+  link 80 anon.23f6cd229d83e97d9037e00708175390.1.llvm.11216075276600704882 0x5f3ef8
+  link 93 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 125 anon.23f6cd229d83e97d9037e00708175390.3.llvm.11216075276600704882 0x5f3f04
+  link 134 anon.23f6cd229d83e97d9037e00708175390.4.llvm.11216075276600704882 0x5f3f0b
+  link 143 anon.23f6cd229d83e97d9037e00708175390.2.llvm.11216075276600704882 0x5f3efd
+  link 156 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  call sites [('0x2a8ba2c', ['node115-fp-i3923-abci-exloc-w6-2a8b860'])]
+  census 192 ['0x2b71080', '0x3d2edf0', '0x56763f0']
+  jump table 0x604bc0 ['Local', 'Sandbox', 'Testnet', 'Mainnet']
+0x56763f0 rmp_chain_serialize_field_56763f0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5e28de5bf731c423E 192 {'bytes': 192, 'raw_equal_bytes': 159, 'relocation_bytes': 36, 'non_relocation_bytes': 156, 'equal_non_relocation_bytes': 156, 'raw_equal': False, 'relocation_qualified': True}
+  link 34 anon.ece4e27150f4240afe498ead2ab79f97.15.llvm.9245539780014219248 0x929379
+  link 47 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 64 .rodata._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5e28de5bf731c423E 0x928bdc
+  link 80 anon.23f6cd229d83e97d9037e00708175390.1.llvm.11216075276600704882 0x935ecd
+  link 93 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 125 anon.23f6cd229d83e97d9037e00708175390.3.llvm.11216075276600704882 0x935ed9
+  link 134 anon.23f6cd229d83e97d9037e00708175390.4.llvm.11216075276600704882 0x935ee0
+  link 143 anon.23f6cd229d83e97d9037e00708175390.2.llvm.11216075276600704882 0x935ed2
+  link 156 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  call sites [('0x5480bde', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481b8e', ['node115-fp-i3923-abci-large-w5-5481900'])]
+  census 192 ['0x2b71080', '0x3d2edf0', '0x56763f0']
+  jump table 0x928bdc ['Local', 'Sandbox', 'Testnet', 'Mainnet']
+control HcmMode and Chain declared in the callers module [212, 228] relocation_qualified False
+control fifth Chain variant Devnet [92, 230] relocation_qualified False
+bodies.bin dfb18d9b03831ae7d72b56cc366a6bf79873fbfb94e503c4f332640d0a68ab20
+compiled.json ea9d656ebe38075fe727311b8d3cfd867cccb27f28cb641fb9c2c78893efd584
+exit 0
