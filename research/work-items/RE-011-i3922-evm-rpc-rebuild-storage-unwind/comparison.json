@@ -1,0 +1,1177 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "parent_commit": "d8c5c8a31ed4ad535eeaea101e73c2d3cf2f1046",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "target": {
+    "start": 64257312,
+    "extent": 411,
+    "lsda_va": 3165688,
+    "lsda_hex": "ffff011600ee010000ee0117da0200ba0210ef0200ca02510000",
+    "sites": [
+      [
+        0,
+        238,
+        0,
+        0
+      ],
+      [
+        238,
+        23,
+        346,
+        0
+      ],
+      [
+        314,
+        16,
+        367,
+        0
+      ],
+      [
+        330,
+        81,
+        0,
+        0
+      ]
+    ],
+    "cfi": [
+      {
+        "offset": 0,
+        "cfa": [
+          7,
+          8
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 1,
+        "cfa": [
+          7,
+          16
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 3,
+        "cfa": [
+          7,
+          24
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 5,
+        "cfa": [
+          7,
+          32
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 7,
+        "cfa": [
+          7,
+          40
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 9,
+        "cfa": [
+          7,
+          48
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 10,
+        "cfa": [
+          7,
+          56
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 14,
+        "cfa": [
+          7,
+          128
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 303,
+        "cfa": [
+          7,
+          56
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 304,
+        "cfa": [
+          7,
+          48
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 306,
+        "cfa": [
+          7,
+          40
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 308,
+        "cfa": [
+          7,
+          32
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 310,
+        "cfa": [
+          7,
+          24
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 312,
+        "cfa": [
+          7,
+          16
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 313,
+        "cfa": [
+          7,
+          8
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 314,
+        "cfa": [
+          7,
+          128
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      }
+    ],
+    "fde_hex": "5000000038da2100e0ccae029b01000004af9d0aff410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020321010e38410e30420e28420e20420e18420e10410e08410e80010000",
+    "cie_hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000"
+  },
+  "source": {
+    "start": 317664,
+    "extent": 415,
+    "lsda_va": 42864,
+    "lsda_hex": "ffff011b00e7010000e70117de0200fe01400000be0210f30200ce02510000",
+    "sites": [
+      [
+        0,
+        231,
+        0,
+        0
+      ],
+      [
+        231,
+        23,
+        350,
+        0
+      ],
+      [
+        254,
+        64,
+        0,
+        0
+      ],
+      [
+        318,
+        16,
+        371,
+        0
+      ],
+      [
+        334,
+        81,
+        0,
+        0
+      ]
+    ],
+    "cfi": [
+      {
+        "offset": 0,
+        "cfa": [
+          7,
+          8
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 1,
+        "cfa": [
+          7,
+          16
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 3,
+        "cfa": [
+          7,
+          24
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 5,
+        "cfa": [
+          7,
+          32
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 7,
+        "cfa": [
+          7,
+          40
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 9,
+        "cfa": [
+          7,
+          48
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 10,
+        "cfa": [
+          7,
+          56
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ]
+        }
+      },
+      {
+        "offset": 14,
+        "cfa": [
+          7,
+          128
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 296,
+        "cfa": [
+          7,
+          56
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 297,
+        "cfa": [
+          7,
+          48
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 299,
+        "cfa": [
+          7,
+          40
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 301,
+        "cfa": [
+          7,
+          32
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 303,
+        "cfa": [
+          7,
+          24
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 305,
+        "cfa": [
+          7,
+          16
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 306,
+        "cfa": [
+          7,
+          8
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      },
+      {
+        "offset": 307,
+        "cfa": [
+          7,
+          128
+        ],
+        "registers": {
+          "16": [
+            "OFFSET",
+            -8
+          ],
+          "3": [
+            "OFFSET",
+            -56
+          ],
+          "12": [
+            "OFFSET",
+            -48
+          ],
+          "13": [
+            "OFFSET",
+            -40
+          ],
+          "14": [
+            "OFFSET",
+            -32
+          ],
+          "15": [
+            "OFFSET",
+            -24
+          ],
+          "6": [
+            "OFFSET",
+            -16
+          ]
+        }
+      }
+    ],
+    "fde_hex": "50000000a4150000bcd903009f0100000443a8ffff410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f038602031a010e38410e30420e28420e20420e18420e10410e08410e80010000",
+    "cie_hex": "1c00000000000000017a504c5200017810079b193804001b1b0c070890010000"
+  },
+  "calls": [
+    {
+      "target_va": "0x3d47d58",
+      "source_offset": 49,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47d74",
+      "source_offset": 77,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47d9a",
+      "source_offset": 115,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e20",
+      "source_offset": 249,
+      "target": [
+        "entry",
+        346
+      ],
+      "source": [
+        "entry",
+        350
+      ],
+      "mapped_source": [
+        "entry",
+        346
+      ]
+    },
+    {
+      "target_va": "0x3d47e32",
+      "source_offset": 267,
+      "target": [
+        "absent",
+        null
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e42",
+      "source_offset": 283,
+      "target": [
+        "absent",
+        null
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47d3c",
+      "source_offset": 312,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e64",
+      "source_offset": 328,
+      "target": [
+        "entry",
+        367
+      ],
+      "source": [
+        "entry",
+        371
+      ],
+      "mapped_source": [
+        "entry",
+        367
+      ]
+    },
+    {
+      "target_va": "0x3d47e74",
+      "source_offset": 344,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e82",
+      "source_offset": 358,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e8a",
+      "source_offset": 366,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47e9d",
+      "source_offset": 385,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47ead",
+      "source_offset": 401,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    },
+    {
+      "target_va": "0x3d47eb6",
+      "source_offset": 410,
+      "target": [
+        "entry",
+        0
+      ],
+      "source": [
+        "entry",
+        0
+      ],
+      "mapped_source": [
+        "entry",
+        0
+      ]
+    }
+  ],
+  "cfi_instruction_states_equal": 106,
+  "protected_call_edges_equal": 2,
+  "call_dispositions_equal": 12,
+  "call_disposition_mismatches": 2,
+  "controls_rejected": [
+    "landing pad",
+    "call-site start",
+    "action",
+    "truncation",
+    "CFA",
+    "saved register"
+  ],
+  "inputs": {
+    "research/work-items/RE-011-i3922-evm-rpc-rebuild-storage-key/candidate.rs": "7abef4b772edb22c1cd4961a6e98ecb386b949d883778873d7cdf471f45a5e78",
+    "research/work-items/RE-011-i3922-evm-rpc-rebuild-storage-key/check.py": "3708276c2073796880438fb450408586b985e761af448f519797d3f072740806",
+    "research/work-items/RE-011-i3922-evm-rpc-rebuild-storage-key/source-body.bin": "28b7764c20dab17043554da4be6f9aa9f67fe96a75811e23039cdc0d3c176d37",
+    "research/work-items/RE-009-i3910-storage-key-builders-wave1/jem_shim.rs": "0cf5fa5113e83d7257e55cf910aeee502beeac0e66aa2ddebdf0313ac3f40ef3"
+  }
+}
