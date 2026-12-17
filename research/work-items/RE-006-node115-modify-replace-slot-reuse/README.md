@@ -430,6 +430,13 @@ After the section (d) change, the same harness on the new `src/priority_level.rs
 assertion with `asset` = 10005: the `OrderSizeModified` push with `asset: asset ^ 1` or
 `asset: 0`, and `modify_order_sz` forwarding `asset ^ 1` to `modify_sz`.
 
+Merge #11149 (`ec8efcfac9`, landed while this was rebased) moved the `OrderInserted` push after a
+shared `link_resting`, so the current file (SHA-256 `c0a97be0…1c19`, 38 tests) has one insert
+push for both arms. On it the same harness kills all seven applicable mutants: the insert's
+`asset ^ 1` and `asset: 0` (`integration.rs:528`), its `insert_before_oid: None` and
+`link_resting` returning `None` for the priority arm (`:585`), the removal's `asset ^ 1` (`:626`),
+and the size-modify `asset ^ 1` and the forwarded `asset ^ 1` (`:605`).
+
 ## Results and limitations
 
 `verification.json` records the result. All facts pass, and each of the 41 corruption controls is
