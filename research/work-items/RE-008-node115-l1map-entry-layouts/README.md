@@ -1,7 +1,7 @@
-# RE-008 node 115: sixteen L1Map::entry instances and four callees from layout sweeps
+# RE-008 node 115: seventeen L1Map::entry instances and four callees from layout sweeps
 
-Status: **twenty functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces sixteen complete `L1Map<K, V>::entry` FDEs (nine layouts) and four complete std callees
+Status: **twenty-one functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces seventeen complete `L1Map<K, V>::entry` FDEs (ten layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -30,12 +30,13 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x2db9660..0x2db9a38` | 984 | same compiled body | 14 | 64 B equal |
 | `0x2dba200..0x2dba5d8` | 984 | same compiled body | 14 | 64 B equal |
 | `0x3cd5840..0x3cd5c18` | 984 | same compiled body | 14 | 64 B equal |
+| `0x3cc8af0..0x3cc8ea9` | 953 | `L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>::entry`, global instance (see below) | 14 | 64 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 | `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 18,543 bytes, 0 differences outside relocation fields in every row. None of the twenty starts had a
+* Total 19,496 bytes, 0 differences outside relocation fields in every row. None of the twenty-one starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -48,7 +49,7 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   which this packet does not match. offline.log shows which windows were registered at the recorded run. The
   registration state is reported only; it is not part of records.json, because other packets keep registering. The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
   here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
-* All entry symbols are local (`t`) in the build. The three callees are global (`T`).
+* All entry symbols are local (`t`) in the build, except `ka32_vm72` (`T`, see below). The three callees are global (`T`).
 
 ## Sweep driver and the 0x3cccb60 addition (review follow-up, issue #3906)
 
@@ -94,6 +95,26 @@ Observations (sweep.log, offline.log):
 Inferences: the inner row split (key/value sizes inside the 96-byte row) is not determined by the entry body. The
 context result suggests the node also uses the inner map type directly, but the build does not prove that.
 The registry labels say layout-equivalent and original node types unknown.
+
+## Global 72-byte nested-map value (0x3cc8af0, issue #3906)
+
+Observations (sweep.log, offline.log):
+
+* `0x3cc8af0` (953 B) frees its compact rows through `0x452bde0`: row stride 0x68 (`[u8; 32]` key, 72-byte value),
+  an `L1Map` at value offset 0 whose compact ring holds plain 32-byte rows (`shl 5`, no per-row drop), and no drop
+  for the other 40 value bytes.
+* `sweep.py n72bare` (that layout alone) builds 1030 bytes. `n72ctx` adds the inner map type as a direct `entry`
+  user (`k64_vq3`, already a matched layout here): 953 bytes, 31 bytes from `0x3cc8af0`. Every difference is the
+  register that holds the return pointer (`rsi` against `rax`), and the target ends with `mov rax, rbx`.
+  `n72ctxfar` adds one user of the layout in another module, which keeps `entry` global (binding `T`). It then
+  returns its sret pointer in `rax` and matches `0x3cc8af0` outside relocation fields. Four other 72-byte value
+  shapes (other inner row splits, tail field types and field orders) gave the same 31-byte gap without that user (scratch builds, not recorded).
+* verify.py builds this layout with the same far-module user in `l1map.rs` and asserts the body (0 non-relocation
+  differences, 64-byte LSDA equal) and its global binding.
+
+Inference: `0x3cc8af0` is a non-internalized instance (called from another codegen unit). The node types are unknown.
+The staking lane matches other global entries in
+[RE-008-node115-l1map-entry-global-layouts](../RE-008-node115-l1map-entry-global-layouts/README.md).
 
 ## Inferences
 

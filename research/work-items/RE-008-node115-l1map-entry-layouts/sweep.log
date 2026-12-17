@@ -443,3 +443,14 @@ sw_kp_vm96c (u64, u64) | L1Map<[u8; 20], [u64; 9]> len 1075 same-len-candidates 
 sw_kp_vm96d (u64, u64) | L1Map<u64, (u64, [u64; 10])> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
 sw_kp_vm96e (u64, u64) | L1Map<(u64, u64), [u64; 10]> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
 exit status 0
+== 72-byte nested value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py n72bare ==
+sw_ka32_vm72 [u8; 32] | (L1Map<u64, [u64; 3]>, [u64; 5]) len 1030 same-len-candidates 18 best (901, '0x4de2150') hits [] 
+exit status 0
+== 72-byte nested value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py n72ctx ==
+sw_ka32_vm72 [u8; 32] | (L1Map<u64, [u64; 3]>, [u64; 5]) len 953 same-len-candidates 15 best (31, '0x3cc8af0') hits [] 
+sw_k64_vq3 u64 | [u64; 3] len 985 same-len-candidates 38 best (0, '0x3ccabb0') hits ['0x3ccabb0'] 
+exit status 0
+== 72-byte nested value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py n72ctxfar ==
+sw_ka32_vm72 [u8; 32] | (L1Map<u64, [u64; 3]>, [u64; 5]) len 953 same-len-candidates 15 best (0, '0x3cc8af0') hits ['0x3cc8af0'] 
+sw_k64_vq3 u64 | [u64; 3] len 985 same-len-candidates 38 best (0, '0x3ccabb0') hits ['0x3ccabb0'] 
+exit status 0
