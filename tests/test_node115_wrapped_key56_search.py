@@ -248,3 +248,14 @@ class WrappedKey56Tests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WrappedKey56ShapeTests(unittest.TestCase):
+    def test_non_sequence_keys_refused(self):
+        # Physical keys are a sequence of u64 words: operands that
+        # merely iterate as integers (bytes, dict keys) are not key
+        # sequences, and a missing operand must fail closed.
+        for bad in (b'\x07\x09\x02\x04', {0: 7, 1: 9, 2: 2, 3: 4}, None, 4):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                n.search_model(4, 2, bad, 4, 7)
+        self.assertEqual(n.search_model(4, 2, (7, 9, 2, 4), 4, 7), (0, 2))

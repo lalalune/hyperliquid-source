@@ -265,6 +265,7 @@ def check_model_input(capacity, head, keys, length, needle):
     require(type(capacity) is int and 0 < capacity < 1 << 63, 'invalid capacity')
     require(type(head) is int and 0 <= head < 2*capacity, 'invalid head')
     require(type(length) is int and 0 <= length <= capacity, 'invalid length')
+    require(isinstance(keys, (tuple, list)), 'invalid keys')
     require(len(keys) == capacity and all(type(k) is int and 0 <= k <= U64 for k in keys), 'invalid keys')
     require(type(needle) is int and 0 <= needle <= U64, 'invalid needle')
     h = head % capacity
