@@ -768,3 +768,71 @@ fn checkpoint_borrowed_messages_respect_lengths_and_tags() {
     assert_eq!(Io(8).borrowed_text(|_| Some(&header[..15])), None);
     assert_eq!(Io(8).borrowed_text(|_| None), None);
 }
+
+#[test]
+fn checkpoint_snapshot_dispatch_and_failure_boundaries() {
+    let object = [16u64.to_le_bytes(), 24u64.to_le_bytes()].concat();
+    let mut table = [0x55; 40];
+    table[32..].copy_from_slice(&91u64.to_le_bytes());
+    let lookup = |addr| match addr {
+        8 => Some(object.as_slice()),
+        16 => Some(&b"abcdefghijklmnopqrstuvwx!"[..]),
+        24 => Some(table.as_slice()),
+        _ => None,
+    };
+    let run = |words| {
+        DecoderError::Rmp(words).checkpoint_detail_from_snapshot(
+            lookup,
+            |code, buf| {
+                assert_eq!(code, -1);
+                buf[0] = b'x';
+                0
+            },
+            |function, receiver| {
+                assert_eq!((function, receiver), (91, 16));
+                Some("custom".into())
+            },
+        )
+    };
+    assert_eq!(
+        run([0xff00, 9, 0, 0]).unwrap(),
+        "IO error while reading marker: custom"
+    );
+    assert_eq!(
+        run([1, 8, 0, 0]).unwrap(),
+        "IO error while reading data: abcdefghijklmnopqrstuvwx"
+    );
+    assert_eq!(
+        run([1, u64::MAX - 1, 0, 0]).unwrap(),
+        "IO error while reading data: x (os error -1)"
+    );
+    assert_eq!(
+        run([1, 3, 0, 0]).unwrap(),
+        "IO error while reading data: entity not found"
+    );
+    assert_eq!(run([5, 9, 16, 2]).unwrap(), "uncategorized error: ab");
+    assert_eq!(run([6, 9, 16, 2]).unwrap(), "ab");
+    for words in [[1, 17, 0, 0], [0, 33, 0, 0], [6, 9, 16, 26], [9, 9, 0, 0]] {
+        assert_eq!(run(words), None);
+    }
+    let error = DecoderError::Rmp([1, 9, 0, 0]);
+    assert_eq!(
+        error.checkpoint_detail_from_snapshot(lookup, |_, _| unreachable!(), |_, _| None),
+        None
+    );
+    for (a, b) in [(15, 40), (16, 39)] {
+        let short = |addr| match addr {
+            8 => Some(&object[..a]),
+            24 => Some(&table[..b]),
+            _ => None,
+        };
+        assert_eq!(
+            error.checkpoint_detail_from_snapshot(
+                short,
+                |_, _| unreachable!(),
+                |_, _| unreachable!()
+            ),
+            None
+        );
+    }
+}
