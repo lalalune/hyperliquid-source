@@ -31,7 +31,8 @@ An object is a dict with keys 'flag' (bool), 'pairs' (list of
 own +0x08 disposer is implicit),
 'capacity_bytes' (int, the +0x38 minus +0x28 delete size),
 'buffer_present' (bool, whether +0x28 is non-null), 'head'
-(disposer id or None), 'head_args' (two-tuple), 'chain' (list of
+(disposer id, or a null qword: None or a plain integer 0, or a
+wide spelling wrapping to it), 'head_args' (two-tuple), 'chain' (list of
 {'func': id, 'args': two-tuple} dicts). The tracker is a dict with
 'disposed' (list of (first, second) per disposed pair, in disposal
 order), 'head_calls'
@@ -46,6 +47,17 @@ dereferences the pointer with no check).
 
 class NullObjectError(ValueError):
     pass
+
+
+def _is_null_pointer(value):
+    """True when the +0x00 head function pointer reads as null.
+
+    It is a qword the binary tests before calling, so a plain
+    integer 0 (or a wide spelling wrapping to it) is the same
+    null as None; opaque disposer ids stay live.
+    """
+    return value is None or (type(value) is int
+                             and value & ((1 << 64) - 1) == 0)
 
 
 def _qword(value, name="pair field"):
@@ -83,7 +95,7 @@ def clear_container(obj, tracker):
         for first, second in kept:
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
-        if obj["head"] is not None:
+        if not _is_null_pointer(obj["head"]):
             a, b = obj["head_args"]
             tracker["head_calls"].append((obj["head"], a, b))
             # The chain walk runs only after a non-null head call.
