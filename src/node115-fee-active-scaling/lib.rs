@@ -437,3 +437,61 @@ pub fn fill_distribution(
         release,
     }))
 }
+
+/// Ledger work before the alternate distribution call. The selected side
+/// is also the source for fill_distribution, even with no ledger writes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillRoute<'a> {
+    pub side: &'a [u8; 0xb0],
+    pub key: u64,
+    pub peer: Option<&'a [u8; 20]>,
+    pub current: Option<&'a [u8; 20]>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillBounds {
+    pub index: u64,
+    pub count: u64,
+}
+
+/// Project from 0x3c105eb with the saved index, table and two flag bytes.
+/// Kind 2 exits before this table check. Earlier bounds checks are external.
+pub fn fill_route<'a>(
+    pair: &'a [[u8; 0x128]; 2],
+    select_second: u8,
+    current_only: u8,
+    table: &[[u64; 4]],
+    index: u64,
+) -> Result<Option<FillRoute<'a>>, FillBounds> {
+    let selected = usize::from(select_second != 0);
+    let side = pair[selected][..0xb0].try_into().unwrap();
+    let kind = side_word(side, 0x38);
+    if kind == 2 {
+        return Ok(None);
+    }
+    let key = table.get(index as usize).ok_or(FillBounds {
+        index,
+        count: table.len() as u64,
+    })?[1];
+    let both = current_only == 0 && {
+        let gross = side_word(side, 0x98);
+        let net = if kind & 1 != 0 {
+            gross.saturating_sub(side_word(side, 0x40))
+        } else {
+            gross
+        };
+        let threshold = if side_word(side, 0x60) == 1 << 63 {
+            0
+        } else {
+            side_word(side, 0x78)
+        };
+        net > threshold
+    };
+    let user = |i: usize| pair[i][0x100..0x114].try_into().unwrap();
+    Ok(Some(FillRoute {
+        side,
+        key,
+        peer: both.then(|| user(1 - selected)),
+        current: (both || current_only != 0).then(|| user(selected)),
+    }))
+}
