@@ -24282,6 +24282,110 @@
       "boundary_basis": "Complete #115 .eh_frame FDE called at 0x3061ec0. Rust 1.95.0 read_table, visitor 0x3349dc0 and conversion GOT 0x64e4ce8 separately verified."
     },
     {
+      "id": "node115-risk-margin-reader-274f2a0",
+      "component": "risk",
+      "target": "node115",
+      "label": "MarginTable MessagePack snapshot reader (0x274f2a0)",
+      "start": 41218720,
+      "end": 41218805,
+      "target_body_sha256": "96b62cafdfe6b8e89b7e647d2166ec2baeec877e3b3d51bd81bac07c1925fd45",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked reader, both calls verified",
+      "evidence": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 85,
+        "body_sha256": "e9b13d86580f641a37396d883fef13af6318344915a22b351c1625b919d7d5cc"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-raw-tier-2897b00",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier MessagePack Vec writer (0x2897b00)",
+      "start": 42564352,
+      "end": 42564889,
+      "target_body_sha256": "10a109bc0f21438884dfb5e970af5c30e4445b3a8a65f6959b9e1e4e7c2c9fd7",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked writer, seven calls and newtype name verified",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 537,
+        "body_sha256": "eda8a097d33c3cbfe3236ebe92209e3a3d9eeb764b4f6ca53685d0f54f1242c0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-tier-content-2897830",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier Content serializer with serde_json error (0x2897830)",
+      "start": 42563632,
+      "end": 42564018,
+      "target_body_sha256": "ab17565c1ea9b8741bfdb6784c5dd2c744833b0a4b1bd83e3d456b2737e8bf16",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, two rustc 1.95.0 builds, 15 verified operands",
+      "evidence": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 386,
+        "body_sha256": "95b70bc0183dfed0504c5d236e1a68df3279f14ae81c1946d7ba2c3776cefce6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+        "pointer": [
+          "windows",
+          "0x2897830",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-tier-content-2897d20",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier Content serializer with rmp-serde error (0x2897d20)",
+      "start": 42564896,
+      "end": 42565315,
+      "target_body_sha256": "dec32b924391ae293b582a45dea3f85a3447f5b536e8730ec1efe31c3cfb0d82",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, two rustc 1.95.0 builds, 15 verified operands",
+      "evidence": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/bodies.bin",
+        "encoding": "binary",
+        "offset": 386,
+        "length": 419,
+        "body_sha256": "3a0a1df01779901eeb5e2b3349201a77720f2a1884eafc0adf7440be1ed27ef1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+        "pointer": [
+          "windows",
+          "0x2897d20",
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-risk-spot-user-snapshot-3bf5fc0",
       "target": "node115",
       "component": "risk",

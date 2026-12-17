@@ -20,8 +20,8 @@ completion.
 
 The input slice is the unread cursor window, so its length represents the
 native remaining-byte count for this bounded projection. Both observed copies
-pass the slow helper's little-endian mode; the helper's unused big-endian path
-is outside this model.
+pass the slow helper's little-endian mode; the [standalone helper](../../research/work-items/RE-005-node115-part-serialization-16-proof/README.md)
+also models nonzero selectors and lengths above eight without charging.
 
 ```sh
 cargo test --offline --locked

@@ -37,3 +37,77 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   tests/test_audit_i3929_http_h2_hyper_tls_census_115.py
 ```
+
+## Replay overlap repair (#3929)
+
+At `ca525dd2bdd1548890075e17cafe9bb93f36adc2`, the scoped unittest
+reproduced `occupied overlap at 0x14765b0`. The test and census verifier
+were unchanged from the reported `7b56eb223` base. The occupancy scan
+counted later comparisons of this census as competing windows. The
+shared placement helper requires a registry promotion; these five Tokio
+link packets still have the original census entries in the registry.
+No registry or shared-tool changes are needed for this bounded repair.
+
+The verifier recognizes only the six exact evidence-file SHA-256 values
+in `REVIEWED_REPLAYS`, and only records with an original census extent
+and target-body digest (and the same ID when supplied). Other records,
+changed evidence, changed extents and changed target digests remain
+occupied. No target/source bytes, masks, historical counts, or original
+negative controls change. The RPC packet's seven other records are not
+exempted. This is duplicate evidence recognition, not new coverage.
+
+Static Linux x86-64 replay against the target digest above established:
+
+| Later evidence packet | Same-census FDEs | Bytes | Relocation-field controls | Alternate placements | Single-bit controls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RE-002-node115-tokio-h2-block-on-link | 1 | 624 | 24 | 90 | 624 |
+| RE-002-node115-tokio-h2-dealloc-link | 12 | 816 | 48 | 168 | 816 |
+| RE-002-node115-tokio-h2-task-handles-link | 25 | 8,384 | 335 | 1,546 | 8,384 |
+| RE-002-node115-tokio-h2-task-polls-link | 12 | 12,526 | 528 | 2,688 | 12,526 |
+| RE-002-node115-tokio-h2-vectored-write-link | 6 | 490 | 12 | 96 | 490 |
+
+Each packet's unchanged `verify.py` passed using the original registry:
+
+```sh
+mkdir -p work/replay-8-original
+git show 01575904e0c37539c0959ccd327fc97bebb8b0b6:research/byte-windows/deps-wave-3929.json > work/replay-8-original/windows.json
+for kind in block-on dealloc task-handles task-polls vectored-write; do
+  python3 -B research/work-items/RE-002-node115-tokio-h2-$kind-link/verify.py \
+    --registry work/replay-8-original/windows.json --input-root .
+done
+```
+
+The original `census.json` and `bodies.bin` are byte-identical to that
+Git pin. The scoped test still verifies all 105 original FDEs, 34,885
+bytes, 29,614 raw-equal bytes, exact FDE bounds, relocation qualification,
+location attribution, and packet manifest entries.
+
+The remaining overlap is `RE-011-node115-evm-rpc-identity-batch-8`'s
+explicit independent check of `0x2d10d80..0x2d10f23`: 419 bytes, 333
+raw-equal, 22 relocations. Its README assigns registration to this census.
+The added test compares its retained source body to authenticated #115
+bytes and rejects a changed body byte, a shortened extent and a missing
+relocation. It also checks all 56 linked bodies against the target and
+rejects evidence/path/extent/digest/attribution drift in the overlap rule.
+
+Running that RPC packet's unchanged `verify.py` rebuilt all eight source
+bodies identically and passed all target comparisons and negative controls,
+but exited with `rebuild drift: records.json`. Diagnostic comparison found
+only its `inputs` hash for `src/node115-block-number-text/src/lib.rs`
+changed, from `8c4b755cce51a8f675dfbf0f0959bb4e0564524862d2524e81f8f29559fb25d8`
+to `7092865758776c2d652f1b0856a95b0e84c63a9654708e53dd3847aa53cad21b`.
+Every record and all retained source-body bytes agreed with the fresh build.
+That separate packet failure is preserved and belongs to its owner.
+
+Environment: Python 3.12.3, GNU binutils 2.42, rustc 1.95.0
+(59807616e 2026-04-14). `make doctor` reported analysis ready; exact rebuild
+readiness remains false. `make verify` passed before repair; missing
+indexes were generated with `make index fde-index` (135,313 FDEs, target
+digest verified). No captured executable was run. Full-suite, catalogue
+and integration validation remain the coordinator's responsibility.
+
+Scoped validation: `python3 -B -m unittest discover -s tests -p
+test_audit_i3929_http_h2_hyper_tls_census_115.py -v` passed all four tests
+(31.101 seconds): 105 FDEs / 34,885 bytes / 29,614 raw-equal bytes,
+zero occupied overlaps, zero first-party leaks, and the existing 15
+same-extent supersessions. `git diff --check` passed.

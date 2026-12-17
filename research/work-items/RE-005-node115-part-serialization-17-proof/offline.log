@@ -1,0 +1,79 @@
+RE-005 #3907 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xfc60bc [0x5aac7c0,0x5aacc22) 262 instructions
+FDE 0xf9c404 [0x5821150,0x5821243) 73 instructions
+5aac7d5 call 0x5821150
+5aac7e6 mov eax, dword ptr [rsp + 4]
+5aac941 call 0x5821150
+5aac954 mov eax, dword ptr [rsp + 4]
+5aac9f2 call 0x5821150
+5aaca05 mov eax, dword ptr [rsp + 4]
+58211dc mov dword ptr [rdi + 4], edx
+58211df mov byte ptr [rdi], 0x12
+58211a9 lea r8, [rip - 0x4eeb5e4] -> 0x935bcc
+58211c5 mov edx, dword ptr [rcx + 1]
+58211c8 mov r8d, 5
+5aac7de cmp al, 0x12
+5aac94a cmp bpl, 0x12
+5aac9fb cmp sil, 0x12
+5aac7ea test eax, eax
+5aac964 test eax, eax
+5aac86f test edi, edi
+5aac871 je 0x5aaca51
+5aac7f2 cmp eax, 1
+5aac9c8 mov qword ptr [rbx + 0x10], rax
+5aaca9c mov qword ptr [rbx + 0x10], rdx
+5aacaa0 mov qword ptr [rbx + 0x18], rcx
+5aaca37 movq xmm0, rcx
+5aacb39 movq xmm0, rcx
+5aac7ec je 0x5aac93b
+5aac7f5 je 0x5aac8fb
+5aac7fe jne 0x5aac9ba
+5aac95e je 0x5aac9ec
+5aac966 jne 0x5aaca30
+5aaca0d ja 0x5aacb32
+5aac85e movzx edi, byte ptr [rsi]
+5aac87a jne 0x5aaca7f
+5aac9ba mov byte ptr [rbx + 8], 5
+5aac9be mov dword ptr [rbx + 0xc], eax
+5aac9db jmp 0x5aacaa4
+5aaca7f mov sil, 5
+5aaca99 mov dword ptr [rbx + 0xc], edi
+5aacaa4 mov qword ptr [rbx + 0x20], rax
+5aac958 mov bpl, 5
+5aaca4c jmp 0x5aacbed
+5aacb4e jmp 0x5aacbed
+5aacbed shl rax, 0x20
+5aacbfe mov qword ptr [rbx + 8], rax
+5aacc02 movupd xmmword ptr [rbx + 0x10], xmm0
+5aacc07 mov qword ptr [rbx + 0x20], rdx
+5aacc0b mov qword ptr [rbx], 5
+5aac9c1 lea rax, [rip - 0x5170457] -> 0x93c571
+5aac9d4 lea rax, [rip - 0x5655e2b] -> 0x456bb0
+5aaca82 lea rdx, [rip - 0x5195608] -> 0x917481
+5aac84a lea rax, [rip - 0x565b5e1] -> 0x451270
+5aaca30 lea rcx, [rip - 0x517060f] -> 0x93c428
+5aaca3c shufpd xmm0, xmmword ptr [rip - 0x565c3e5], 2 -> 0x450660
+5aaca45 lea rdx, [rip - 0x565b7dc] -> 0x451270
+5aacb32 lea rcx, [rip - 0x51705d9] -> 0x93c560
+5aacb3e shufpd xmm0, xmmword ptr [rip - 0x565b417], 2 -> 0x451730
+5aacb47 lea rdx, [rip - 0x565aeee] -> 0x451c60
+outer 00000000000000000000000002000000 17 bytes
+option 00000000000000000000000001000000 52 bytes
+result 00000000000000000000000001000000 156 bytes
+client 00000000000000000000000006000000 17 bytes
+4 descriptor mutations rejected independently of digest
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-gossip-response-composed/Cargo.toml -- --nocapture --test-threads=1
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+variant outer 3 0 2 GossipRpcResponse
+variant outer 4294967295 0 2 GossipRpcResponse
+variant result 2 0 1 core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>
+variant result 4294967295 0 1 core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>
+variant client 7 0 6 ClientBlocksError
+variant client 4294967295 0 6 ClientBlocksError
+variant option 2 0 1 core::option::Option<node::gossip_rpc::GossipStatus>
+variant option 255 0 1 core::option::Option<node::gossip_rpc::GossipStatus>
+8/8 Rust diagnostics match ELF fields

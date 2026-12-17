@@ -1,7 +1,10 @@
-//! Offline extraction of the selected #115 forwarded payload prefix.
+//! Offline encoding and extraction of the selected #115 forwarded payload prefix.
 #![no_std]
 #![forbid(unsafe_code)]
 
+extern crate alloc;
+
+use alloc::vec::Vec;
 pub use node115_u64_reader_state::Error as LengthError;
 use node115_u64_reader_state::Reader;
 
@@ -42,4 +45,38 @@ pub fn decode_prefix(input: &[u8]) -> Result<Frame<'_>, Error> {
         payload,
         remaining,
     })
+}
+
+/// Allocation stage in the offline adapter. Native allocation failure
+/// handling is outside the wire model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EncodeError {
+    Origin,
+    Tag,
+    Length(node115_varint_buffer_writer::Error),
+    Payload,
+}
+
+/// Append one opaque record in the order used by #115 at 0x581f160.
+/// On allocation failure, bytes already appended stay in the buffer.
+pub fn append_opaque(
+    output: &mut Vec<u8>,
+    origin: &[u8; 20],
+    payload: &[u8],
+) -> Result<(), EncodeError> {
+    output
+        .try_reserve(origin.len())
+        .map_err(|_| EncodeError::Origin)?;
+    output.extend_from_slice(origin);
+    output.try_reserve(1).map_err(|_| EncodeError::Tag)?;
+    output.push(0);
+    node115_varint_buffer_writer::write_u64(output, payload.len() as u64)
+        .map_err(EncodeError::Length)?;
+    if !payload.is_empty() {
+        output
+            .try_reserve(payload.len())
+            .map_err(|_| EncodeError::Payload)?;
+        output.extend_from_slice(payload);
+    }
+    Ok(())
 }

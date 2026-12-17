@@ -148,6 +148,36 @@ pub fn scan_bytes<'a>(
     scan_mode(input, cursor, scratch, Mode::Bytes)
 }
 
+/// Skip content after the opening quote without materializing a string (0x5c56dd0).
+/// Each Unicode escape is checked independently. Unlike `scan`, this leaves
+/// the cursor on an unescaped control byte.
+pub fn skip_string(input: &[u8], cursor: &mut usize) -> Result<(), Error> {
+    assert!(*cursor <= input.len(), "valid native cursor premise");
+    while let Some(&byte) = input.get(*cursor) {
+        match byte {
+            0..=31 => return Err(error(16)),
+            b'"' => {
+                *cursor += 1;
+                return Ok(());
+            }
+            b'\\' => {
+                *cursor += 1;
+                let escape = *input.get(*cursor).ok_or(error(4))?;
+                *cursor += 1;
+                match escape {
+                    b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't' => {}
+                    b'u' => {
+                        hex4(input, cursor)?;
+                    }
+                    _ => return Err(error(12)),
+                }
+            }
+            _ => *cursor += 1,
+        }
+    }
+    Err(error(4))
+}
+
 fn scan_mode<'a>(
     input: &'a [u8],
     cursor: &mut usize,

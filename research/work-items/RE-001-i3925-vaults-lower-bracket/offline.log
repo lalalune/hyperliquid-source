@@ -1,0 +1,62 @@
+$ python3 -Bu research/work-items/RE-001-i3925-vaults-lower-bracket/verify.py
+RE-001-i3925-vaults-lower-bracket a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Previously compared node115-i3925-b8-vaults-366b500
+mapped inventory lower bracket ['0x293cfd0', '0x366b500']
+parent 0x28b9990, call 0x28b9c41 -> 0x293c870
+parent 0x2927020, call 0x292728f -> 0x293cfd0
+parent 0x28b9e30, call 0x28ba0e8 -> 0x293d110
+key at 0x292715f -> 0x45a1e4 spec
+key at 0x292719d -> 0x5fea60 spots
+key at 0x29271db -> 0x5fea65 deploy_time
+key at 0x2927228 -> 0x5fea70 deploy_gas_wei
+key at 0x293cfea -> 0x5fea7e evm_contract
+three wrong fields rejected, target visitor [('deployer', 13), ('spec', 13), ('spots', 13), ('deploy_time', 13), ('deploy_gas_wei', 13), ('deploy_gas_token', 13), ('evm_contract', 13), ('full_name', 13), ('seeded_usdc', 13), ('non_circulating_users', 13), ('deployer_trading_fee_share', 13), ('frozen_users', 13), ('annotation', 13), ('relationship', 10), ('s', 12)]
+   Compiling node115-vaults-field-visitors v0.1.0 (<repo>/src/node115-vaults-field-visitors)
+    Finished `release` profile [optimized] target(s) in 0.30s
+     Running tests/bracket_115.rs (<fresh>/release/deps/bracket_115-c51dcff25f78138e)
+
+running 1 test
+test vault_visitor_matches_the_target_on_the_bracketed_schema ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-vaults-field-visitors v0.1.0 (<repo>/src/node115-vaults-field-visitors)
+    Finished `release` profile [optimized] target(s) in 0.33s
+     Running tests/bracket_115.rs (<fresh>/release/deps/bracket_115-c51dcff25f78138e)
+
+running 1 test
+test vault_visitor_matches_the_target_on_the_bracketed_schema ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-vaults-field-visitors/Cargo.toml
+   Compiling node115-vaults-field-visitors v0.1.0 (<repo>/src/node115-vaults-field-visitors)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/lib.rs (work/fields/debug/deps/node115_vaults_field_visitors-15c3e03afe5bf5be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/fields/debug/deps/adversarial_115-2cef702b511684b0)
+
+running 4 tests
+test every_key_and_the_pool_user_alias_select_their_field_in_all_forms ... ok
+test key_from_bytes_rmp_keeps_the_out_slot_when_the_length_overruns ... ok
+test near_misses_are_ignored_not_rejected ... ok
+test sub_account_tracker_raw_key_matcher_selects_both_maps_and_ignores_the_rest ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bracket_115.rs (work/fields/debug/deps/bracket_115-e241e608f18d5b68)
+
+running 1 test
+test vault_visitor_matches_the_target_on_the_bracketed_schema ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_vaults_field_visitors
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

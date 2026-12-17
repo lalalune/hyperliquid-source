@@ -122,6 +122,8 @@ class ExchangeThreeBodies(unittest.TestCase):
                     continue
                 for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
                     self.assertEqual(candidate[key], live[key])
+                self.assertEqual(candidate["target"], "node115")
+                self.assertEqual(candidate.get("dependency"), live.get("dependency"))
                 self.assertNotIn(live["start"], windows)
                 windows[live["start"]] = candidate
         self.assertEqual(sorted(windows), starts if registered else [])
@@ -142,6 +144,9 @@ class ExchangeThreeBodies(unittest.TestCase):
                     self.assertEqual(window["dependency"], row["dependency"])
                 self.assertEqual(window["end"], end)
                 self.assertEqual(window["component"], "exchange")
+                self.assertEqual(window["target_body_sha256"], hashlib.sha256(linked).hexdigest())
+                self.assertEqual(window["source"]["path"], str(packet.relative_to(ROOT) / "rebuilt.hex"))
+                self.assertEqual(window["source"]["offset"], row["source_offset"])
                 self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
             total += end - start
         self.assertEqual((len(records), total, len(code)), (len(starts), size, code_size or size))

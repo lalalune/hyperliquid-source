@@ -1,0 +1,40 @@
+python3 research/work-items/RE-006-i3915-user-slot-extend/verify.py
+RE-006-i3915-user-slot-extend a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling hashbrown v0.15.4 (src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling equivalent v1.0.2 (src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling indexmap v2.10.0 (src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling hl_i3908_b11_one v0.0.0 (research/work-items/RE-004-i3908-b11-spendable-freeze-and-collect/harness/one)
+   Compiling book-extend v0.1.0 (research/work-items/RE-006-i3915-user-slot-extend)
+    Finished `release` profile [optimized] target(s) in 4.54s
+   Compiling hashbrown v0.15.4 (src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling equivalent v1.0.2 (src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling indexmap v2.10.0 (src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling hl_i3908_b11_one v0.0.0 (research/work-items/RE-004-i3908-b11-spendable-freeze-and-collect/harness/one)
+   Compiling book-extend v0.1.0 (research/work-items/RE-006-i3915-user-slot-extend)
+    Finished `release` profile [optimized] target(s) in 3.57s
+two fresh builds agree _ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17hc6043b39097c8dbcE 447 bytes ('/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs', 762, 26)
+0x5594f60 0x5596480 -> 0x5b6d8f0
+0x55988f0 0x5599df9 -> 0x5b6d8f0
+0x5b6d8f0 0x5b6d90b -> 0x51e1590
+0x5b6d8f0 0x5b6d956 -> 0x51e1590
+0x5b6d8f0 0x5b6d98e -> 0x4ef4010
+0x5b6d8f0 0x5b6da6f -> 0x5963a10
+0x5b6d8f0 425 raw equal, 6 bindings, 450 controls rejected
+overlap check passed after
+CARGO_TARGET_DIR=work/extend-test cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-006-i3915-user-slot-extend/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests extend.rs (work/extend-test/debug/deps/extend-fc7016abc96a9a86)
+
+running 2 tests
+test tests::observed_layout ... ok
+test tests::selection_and_output_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

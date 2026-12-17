@@ -71,3 +71,70 @@ pub fn write_envelope(
     }
     writer.write_bytes(bytes)
 }
+
+/// Append the #115 result in binary mode (`human_readable = false`).
+/// The successful variant's fields may use an array or a map. Allocation
+/// failure follows `Vec`'s policy; this is not a native-layout or unwind claim.
+pub fn append_binary_result(
+    value: ReadPrecompileResult<'_>,
+    struct_as_map: bool,
+    output: &mut Vec<u8>,
+) {
+    struct BinaryWriter<'a>(&'a mut Vec<u8>);
+    impl BinaryWriter<'_> {
+        fn put(&mut self, bytes: &[u8]) {
+            if self.0.capacity() - self.0.len() < bytes.len() {
+                self.0.reserve(bytes.len());
+            }
+            self.0.extend_from_slice(bytes);
+        }
+    }
+    impl EnvelopeWriter for BinaryWriter<'_> {
+        fn remaining(&self) -> usize {
+            self.0.capacity() - self.0.len()
+        }
+        fn reserve(&mut self, additional: usize) {
+            self.0.reserve(additional);
+        }
+        fn append_reserved(&mut self, bytes: &[u8]) {
+            self.0.extend_from_slice(bytes);
+        }
+        fn write_gas(&mut self, value: u64) -> Result<(), [u64; 2]> {
+            if value < 0x80 {
+                self.put(&[value as u8]);
+            } else {
+                let (marker, width) = if value < 0x100 {
+                    (0xcc, 1)
+                } else if value < 0x10000 {
+                    (0xcd, 2)
+                } else if value < 0x1_0000_0000 {
+                    (0xce, 4)
+                } else {
+                    (0xcf, 8)
+                };
+                self.put(&[marker]);
+                self.put(&value.to_be_bytes()[8 - width..]);
+            }
+            Ok(())
+        }
+        fn write_bytes(&mut self, bytes: &[u8]) -> Result<(), [u64; 3]> {
+            // The adapter passes only EDX to the binary header, but copies the
+            // full-width payload length after the header returns successfully.
+            let length = bytes.len() as u32;
+            let (marker, width) = if length < 0x100 {
+                (0xc4, 1)
+            } else if length < 0x10000 {
+                (0xc5, 2)
+            } else {
+                (0xc6, 4)
+            };
+            self.put(&[marker]);
+            self.put(&length.to_be_bytes()[4 - width..]);
+            self.put(bytes);
+            Ok(())
+        }
+    }
+    // These concrete Vec-backed scalar writers have no recoverable error arm.
+    write_envelope(value, struct_as_map, &mut BinaryWriter(output))
+        .expect("binary Vec writers return success");
+}

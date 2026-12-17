@@ -1,0 +1,26 @@
+3.12.3 capstone 5.0.7 pyelftools 0.32
+R_X86_64_RELATIVE 64df4a0 -> 635de30
+R_X86_64_RELATIVE 64e4cb8 -> 5a8e7c0
+RE-008 #3926 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x131d924 304 bytes 84 instructions
+LSDA 0x38dd34 ff9b1d01170096010000960106db01009c0186010000a20206aa02017f00000000000000
+50f95f0..50f9686 pad=0 action=0
+50f9686..50f968c pad=50f96cb action=0
+50f968c..50f9712 pad=0 action=0
+50f9712..50f9718 pad=50f971a action=1
+rejected landing pads +0xd db->dc
+rejected disassembly +0x109 08->10
+rustc 1.95.0 (59807616e 2026-04-14)
+built rlib node115_rpc_flat_materializer
+built rlib flat_owned
+cargo +1.95.0 test --target-dir work/<temp> --offline --locked -j2 --manifest-path src/node115-rpc-flat-materializer/Cargo.toml --tests -- --nocapture --test-threads=1
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+26 release traces matched; n=5 fail=2 [0, 1, 2, 3, 4]
+cargo +1.95.0 test --target-dir work/<temp> --offline --locked -j2 --manifest-path src/node115-rpc-flat-materializer/Cargo.toml --release --tests -- --nocapture --test-threads=1
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+26 release traces matched; n=5 fail=2 [0, 1, 2, 3, 4]

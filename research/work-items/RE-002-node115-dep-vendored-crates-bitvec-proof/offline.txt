@@ -1,0 +1,90 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14) target LLD 22.1.2
+location 0x6444d38 src/vec/api.rs 447 3
+location 0x64ab310 src/vec/api.rs 447 3
+location 0x64bf060 src/vec.rs 596 3
+location 0x64bf078 src/vec/api.rs 447 3
+location 0x64bf0c8 src/slice.rs 1585 3
+location 0x64bf110 src/order.rs 153 12
+location 0x64bf128 src/domain.rs 455 5
+location 0x64bf140 src/domain.rs 474 32
+location 0x64bf158 src/domain.rs 416 34
+location 0x64bf170 src/domain.rs 420 5
+location 0x64bf1a8 src/slice/api.rs 2594 4
+location 0x64bfac0 src/vec/api.rs 447 3
+selector 0x5bdf68c r9 0x5bdf110
+selector 0x5bdf6a3 r9 0x5bdf210
+selector 0x5bdf6ae rcx 0x5bdf370
+selector 0x5bdf6b5 r9 0x5bdf1a0
+selector 0x5bdf6c2 rcx 0x5bdf310
+selector 0x5bdf6c9 r9 0x5bdf230
+caller 0x5bdf610 711 004d33b42800683c2de8e1e0f3e3bbeb4e8906298f814138133c4f5425ec4bde call r9 @0x5bdf6e8
+helper 0x1681e00 attempt to shift left with overflow
+helper 0x1681e40 attempt to subtract with overflow
+registry bitvec 1.0.1
+bounds src/slice.rs 1585 3 target 1585 3
+partial_head +0x62 -> 0x64bf128 src/domain.rs object=455:5 target=455:5
+partial_head +0x68 -> 0x64df848 sub -> 0x1681e40
+partial_head +0x6f -> 0x64bf110 src/order.rs object=153:12 target=153:12
+partial_head +0x75 -> 0x64df848 sub -> 0x1681e40
+partial_head +0x7c -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+partial_head +0x82 -> 0x64df840 shl -> 0x1681e00
+partial_head 0x5bdf110 134 298a2dfcd041acc42a6f8da380ae3a6a0c8b48755d12f157625ac902f5fb10fc raw_diff 98,99,100,104,105,106,111,112,113,117,118,119,124,125,126,130,131,132 field_bytes 24
+partial_tail +0x50 -> 0x64bf140 src/domain.rs object=474:32 target=474:32
+partial_tail +0x56 -> 0x64df848 sub -> 0x1681e40
+partial_tail +0x5d -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+partial_tail +0x63 -> 0x64df840 shl -> 0x1681e00
+partial_tail 0x5bdf1a0 103 2d97566bcba72386c318f504e2f9ef643638a5dbc9641eabf9c67f8fd2beb82c raw_diff 80,81,82,86,87,88,93,94,95,99,100,101 field_bytes 16
+empty 0x5bdf210 26 017aed82055804c0e0383e268dd0967fdad7feb3dcb2d9bca84ee5579528f0cb raw_diff - field_bytes 0
+major +0xa1 -> 0x64bf170 src/domain.rs object=420:5 target=420:5
+major +0xa7 -> 0x64df848 sub -> 0x1681e40
+major +0xae -> 0x64bf158 src/domain.rs object=416:34 target=416:34
+major +0xb4 -> 0x64df848 sub -> 0x1681e40
+major +0xbb -> 0x64bf110 src/order.rs object=153:12 target=153:12
+major +0xc1 -> 0x64df848 sub -> 0x1681e40
+major +0xc8 -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+major +0xce -> 0x64df840 shl -> 0x1681e00
+major 0x5bdf230 210 782a34586be6be86958b61956962c364526bc6f50b3dd649f501998ad46f3215 raw_diff 161,162,163,167,168,169,174,175,176,180,181,182,187,188,189,193,194,195,200,201,202,206,207,208 field_bytes 32
+minor +0x45 -> 0x64bf110 src/order.rs object=153:12 target=153:12
+minor +0x4b -> 0x64df848 sub -> 0x1681e40
+minor +0x52 -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+minor +0x58 -> 0x64df840 shl -> 0x1681e00
+minor 0x5bdf310 92 b8cce9d2fee74c46dbe3acb59e5e25ca537d9c4a3420c6a01a9ec519463096ce raw_diff 69,70,71,75,76,77,82,83,84,88,89,90 field_bytes 16
+rejected minor xor 1 at 0x11
+rejected minor xor 1 at 0x45
+spanning 0x5bdf370 27 2fc61e87d54f69e0e9f304e96b504f97e91f0eb668a4014916c3f648a21e235c raw_diff - field_bytes 0
+bytes 592 raw differences 66 relocation bytes 88 equal outside 504 coordinate differences []
+checkout bitvec 1.1.1
+bounds src/slice.rs 1601 3 target 1585 3
+partial_head +0x62 -> 0x64bf128 src/domain.rs object=456:5 target=455:5
+partial_head +0x68 -> 0x64df848 sub -> 0x1681e40
+partial_head +0x6f -> 0x64bf110 src/order.rs object=153:12 target=153:12
+partial_head +0x75 -> 0x64df848 sub -> 0x1681e40
+partial_head +0x7c -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+partial_head +0x82 -> 0x64df840 shl -> 0x1681e00
+partial_head 0x5bdf110 134 298a2dfcd041acc42a6f8da380ae3a6a0c8b48755d12f157625ac902f5fb10fc raw_diff 98,99,100,104,105,106,111,112,113,117,118,119,124,125,126,130,131,132 field_bytes 24
+partial_tail +0x50 -> 0x64bf140 src/domain.rs object=475:32 target=474:32
+partial_tail +0x56 -> 0x64df848 sub -> 0x1681e40
+partial_tail +0x5d -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+partial_tail +0x63 -> 0x64df840 shl -> 0x1681e00
+partial_tail 0x5bdf1a0 103 2d97566bcba72386c318f504e2f9ef643638a5dbc9641eabf9c67f8fd2beb82c raw_diff 80,81,82,86,87,88,93,94,95,99,100,101 field_bytes 16
+empty 0x5bdf210 26 017aed82055804c0e0383e268dd0967fdad7feb3dcb2d9bca84ee5579528f0cb raw_diff - field_bytes 0
+major +0xa1 -> 0x64bf170 src/domain.rs object=421:5 target=420:5
+major +0xa7 -> 0x64df848 sub -> 0x1681e40
+major +0xae -> 0x64bf158 src/domain.rs object=417:34 target=416:34
+major +0xb4 -> 0x64df848 sub -> 0x1681e40
+major +0xbb -> 0x64bf110 src/order.rs object=153:12 target=153:12
+major +0xc1 -> 0x64df848 sub -> 0x1681e40
+major +0xc8 -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+major +0xce -> 0x64df840 shl -> 0x1681e00
+major 0x5bdf230 210 782a34586be6be86958b61956962c364526bc6f50b3dd649f501998ad46f3215 raw_diff 161,162,163,167,168,169,174,175,176,180,181,182,187,188,189,193,194,195,200,201,202,206,207,208 field_bytes 32
+minor +0x45 -> 0x64bf110 src/order.rs object=153:12 target=153:12
+minor +0x4b -> 0x64df848 sub -> 0x1681e40
+minor +0x52 -> 0x64bf0f8 library/core/src/ops/bit.rs object=517:1 target=517:1
+minor +0x58 -> 0x64df840 shl -> 0x1681e00
+minor 0x5bdf310 92 b8cce9d2fee74c46dbe3acb59e5e25ca537d9c4a3420c6a01a9ec519463096ce raw_diff 69,70,71,75,76,77,82,83,84,88,89,90 field_bytes 16
+rejected minor xor 1 at 0x11
+rejected minor xor 1 at 0x45
+spanning 0x5bdf370 27 2fc61e87d54f69e0e9f304e96b504f97e91f0eb668a4014916c3f648a21e235c raw_diff - field_bytes 0
+bytes 592 raw differences 66 relocation bytes 88 equal outside 504 coordinate differences [('src/domain.rs', 456, 455), ('src/domain.rs', 475, 474), ('src/domain.rs', 421, 420), ('src/domain.rs', 417, 416)]
+PASS

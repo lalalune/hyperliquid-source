@@ -1,0 +1,9 @@
+First 8 diagnostic lines; complete stderr hash/count in measurements.json.
+descriptors.c:59:11: warning: ‘version_ctl’ used but never defined
+   59 | CTL_PROTO(version)
+      |           ^~~~~~~
+descriptors.c:52:17: note: in definition of macro ‘CTL_PROTO’
+   52 | static int      n##_ctl(tsd_t *tsd, const size_t *mib, size_t miblen,   \
+      |                 ^
+descriptors.c:60:11: warning: ‘epoch_ctl’ used but never defined
+   60 | CTL_PROTO(epoch)

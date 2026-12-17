@@ -1,0 +1,94 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 vendor paths, first 0x43dd97 rustc 1.95.0 LLD 22.1.2
+prior complete FDEs 23 21445
+0x2c06da0 1215 33ea965470e6aa686fa119f412c0a8d76d5bf2824f9f3363c618451167af2d59 normal CFG instructions 261
+0x36c8a10 2469 ae898c603bebc33ba8089878078b1d08413195b16b02d309dad14f6eae30a1f7 normal CFG instructions 415
+0x169bd50 467 369f4e13d807646e163c149ac731b32c388ca41bc1829259ab79a8a8449bfdf1 normal CFG instructions 107
+0x169bb20 550 683d67d19cf2e4b6b6ec07b128cf4aa1ac1da8bc5adbe3a1e98e961bbd8e719f normal CFG instructions 122
+0x5cae3f0 11 848da93d9594d13c3d269529b383398b6f3a9cbef8c1d7ca49e26e999824eb56 normal CFG instructions 3
+0x2c070bc ff15a6078e03 0x64e7868 -> 0x36c8a10
+0x36c8bee ff157494e102 0x64e2068 -> 0x1690c60
+0x36c8e3f ff15fb92e102 0x64e2140 -> 0x169bd50
+0x169bee7 e8543dffff direct -> 0x168fc40
+0x169befa e80135ffff direct -> 0x168f400
+0x169bf0c e80ffcffff direct -> 0x169bb20
+0x169bb41 ff15d964e404 0x64e2020 -> 0x168d450
+0x169bb9b ff15c764e404 0x64e2068 -> 0x1690c60
+0x169bc13 e8b822ffff direct -> 0x168ded0
+0x169bc29 ff154164e404 0x64e2070 -> 0x1690f30
+0x169bc3d ff151d64e404 0x64e2060 -> 0x1690a00
+0x169bd21 ff15e162e404 0x64e2008 -> 0x5cae3f0
+0x169bc9c 0x64e1fe0 -> 0x168be70 rbx 0x169bcb4 0x169bccc 0x169bcf6 0x169bd10
+0x169bcce 0x64e1ff8 -> 0x168c430 r15 0x169bcdb 0x169bd18
+0x36c8bf4 cmp byte ptr [rsp + 0x40], 0
+0x36c8bf9 je 0x36c90f2
+0x36c8e45 cmp al, 4
+0x36c8e47 mov rbx, qword ptr [rsp]
+0x36c8e4b jne 0x36c90fd
+0x36c90f2 mov rbx, qword ptr [rsp]
+0x36c90f6 mov word ptr [rbx], 0x98
+0x36c90fb jmp 0x36c9176
+0x36c90fd mov word ptr [rbx], 0x9a
+0x169bb31 mov rbx, rdx
+0x169bb34 mov r15, rsi
+0x169bb37 mov r14, rdi
+0x169bb3a add rsi, 0x20
+0x169bb3e mov rdi, rsp
+0x169bb41 call qword ptr [rip + 0x4e464d9]
+0x169bb47 cmp byte ptr [rsp], 1
+0x169bb4b jne 0x169bd32
+0x169bb77 movups xmm0, xmmword ptr [r15]
+0x169bb7b movups xmm1, xmmword ptr [r15 + 0x10]
+0x169bb80 movaps xmmword ptr [rsp + 0xe0], xmm1
+0x169bb88 movaps xmmword ptr [rsp + 0xd0], xmm0
+0x169bb90 mov rdi, rsp
+0x169bb93 lea rsi, [rsp + 0xd0]
+0x169bb9b call qword ptr [rip + 0x4e464c7]
+0x169bba1 cmp byte ptr [rsp], 0
+0x169bba5 je 0x169bd32
+0x169bc02 lea rcx, [rsp + 0xb0]
+0x169bc0a mov rdi, r12
+0x169bc0d mov rsi, rbx
+0x169bc10 mov rdx, r14
+0x169bc13 call 0x168ded0
+0x169bc18 lea rbx, [rsp + 0x220]
+0x169bc20 mov rdi, rbx
+0x169bc23 mov rsi, r15
+0x169bc26 mov rdx, r12
+0x169bc29 call qword ptr [rip + 0x4e46441]
+0x169bc2f lea r15, [rsp + 0x100]
+0x169bc37 mov rdi, r15
+0x169bc3a mov rsi, rbx
+0x169bc3d call qword ptr [rip + 0x4e4641d]
+0x169bcdb call r15
+0x169bcde mov ebp, eax
+0x169bd18 call r15
+0x169bd1b and al, bpl
+0x169bd1e movzx edi, al
+0x169bd21 call qword ptr [rip + 0x4e462e1]
+0x169bd27 cmp al, 1
+0x169bd29 sete al
+0x169bd2c add al, al
+0x169bd2e add al, 2
+0x169bd30 jmp 0x169bd34
+0x169bd32 mov al, 2
+0x169bd34 add rsp, 0x408
+0x169bd3b pop rbx
+0x169bd3c pop r12
+0x169bd3e pop r13
+0x169bd40 pop r14
+0x169bd42 pop r15
+0x169bd44 pop rbp
+0x169bd45 ret -
+0x169bf11 add rsp, 0x2e8
+0x169bf18 pop rbx
+0x169bf19 pop r12
+0x169bf1b pop r13
+0x169bf1d pop r14
+0x169bf1f pop r15
+0x169bf21 pop rbp
+0x169bf22 ret -
+0x5cae3f0 mov byte ptr [rsp - 1], dil
+0x5cae3f5 movzx eax, byte ptr [rsp - 1]
+0x5cae3fa ret -
+corrupt subtraction call rejected: wrong call 0x169bc29
