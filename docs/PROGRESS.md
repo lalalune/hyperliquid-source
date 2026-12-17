@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 682,812 | 1,447 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 59,481 | 293 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 126,203 | 456 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 122,505 | 555 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 64,374 | 283 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,902,878/4,957,198 (98.90%) | 4,962/7,379 (67.24%) | 7,379/7,379 (100.00%) |
+| node115 | rust-alloc | 4,902,861/4,957,178 (98.90%) | 4,962/7,378 (67.25%) | 7,378/7,378 (100.00%) |
 | node115 | rust-core | 5,013,970/5,073,283 (98.83%) | 8,153/11,985 (68.03%) | 11,985/11,985 (100.00%) |
 | node115 | rust-std | 443,015/455,942 (97.16%) | 559/1,056 (52.94%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,659,375/83,719,936 bytes (39.01027%). Raw-equal positions: 32,040,686/83,719,936 (38.27127%). Whole ELF reproduced: no.
+Compared .text: 32,661,641/83,719,936 bytes (39.01298%). Raw-equal positions: 32,042,799/83,719,936 (38.27380%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,032 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,034 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6231,11 +6231,14 @@ Of 135,313 node #115 unwind-index entries, 84,032 start at the address of a comp
 | [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
 | [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
 | [perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c3f390..0x2c3f5d9` | first-party rebuild | 519/585 (88.72%) |
+| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c53550..0x2c5384a` | first-party rebuild | 704/762 (92.39%) |
 | [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c55040..0x2c552e8` | first-party rebuild | 618/680 (90.88%) |
 | [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
 | [pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x46deb90..0x46decad` | first-party rebuild | 261/285 (91.58%) |
 | [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
 | [perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x559cb10..0x559cd59` | first-party rebuild | 531/585 (90.77%) |
+| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c46c0..0x55c49ba` | first-party rebuild | 713/762 (93.57%) |
+| [ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c49c0..0x55c4cba` | first-party rebuild | 713/762 (93.57%) |
 | [ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7b00..0x55c7e05` | first-party rebuild | 722/773 (93.40%) |
 | [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7e10..0x55c8115` | first-party rebuild | 722/773 (93.40%) |
 | [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
@@ -27025,7 +27028,6 @@ Of 135,313 node #115 unwind-index entries, 84,032 start at the address of a comp
 | [Vec buffer release, 512-byte elements (5967cd0)](../research/work-items/RE-008-node115-consensus-residual-glue/records.json) | `0x5967cd0..0x5967ce9` | rustc 1.95.0 compiler drop glue / alloc Debug forwarder with tikv-jemallocator 0.6 ABI model; element types unknown (size/align only) | 22/25 (88.00%) |
 | [Vec buffer release, 352-byte elements (5967cf0)](../research/work-items/RE-008-node115-consensus-residual-glue/records.json) | `0x5967cf0..0x5967d0c` | rustc 1.95.0 compiler drop glue / alloc Debug forwarder with tikv-jemallocator 0.6 ABI model; element types unknown (size/align only) | 25/28 (89.29%) |
 | [Vec buffer release, 328-byte elements (5967d10)](../research/work-items/RE-008-node115-consensus-residual-glue/records.json) | `0x5967d10..0x5967d2c` | rustc 1.95.0 compiler drop glue / alloc Debug forwarder with tikv-jemallocator 0.6 ABI model; element types unknown (size/align only) | 25/28 (89.29%) |
-| [<&String as Debug>::fmt forwarder (57d1590)](../research/work-items/RE-008-node115-consensus-residual-glue/records.json) | `0x57d1590..0x57d15a4` | rustc 1.95.0 compiler drop glue / alloc Debug forwarder with tikv-jemallocator 0.6 ABI model; element types unknown (size/align only) | 17/20 (85.00%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
