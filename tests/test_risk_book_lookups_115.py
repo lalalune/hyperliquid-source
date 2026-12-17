@@ -1,4 +1,4 @@
-"""Node #115 risk book lookups 0x3c07530 (matched) and 0x3c087b0 (extent mismatch): committed bodies still compare, and rebuild when possible."""
+"""Node #115 risk book lookups 0x3c07530 and 0x3c087b0: committed bodies still compare, and rebuild when possible."""
 import hashlib
 import json
 import shutil
@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-book-lookups"
-EXPECTED = ("1/2 complete FDEs relocation-qualified (0 raw-equal), 533 target bytes, "
-            "181 raw-equal bytes, 0 non-relocation differences, 1 unmatched, "
-            "3 negative controls rejected")
+EXPECTED = ("2/2 complete FDEs relocation-qualified (0 raw-equal), 533 target bytes, "
+            "491 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "6 negative controls rejected")
 
 
 def run(*args):
@@ -44,7 +44,7 @@ class RiskBookLookups115Test(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
                          [(0x3C07530, 0x3C075F3, "relocation-qualified"),
-                          (0x3C087B0, 0x3C08902, "unmatched-extent")])
+                          (0x3C087B0, 0x3C08902, "relocation-qualified")])
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):

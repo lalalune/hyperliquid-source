@@ -34,10 +34,10 @@
   "windows": 2,
   "target_bytes": 533,
   "raw_equal_windows": 0,
-  "relocation_qualified_windows": 1,
-  "unmatched_windows": 1,
-  "raw_equal_bytes": 181,
-  "relocation_bytes": 16,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 491,
+  "relocation_bytes": 48,
   "non_relocation_difference_bytes": 0
  },
  "records": [
@@ -63,7 +63,7 @@
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3328ed5746850468E",
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17ha52ad3452050057aE",
      "resolved": "0x47172c0"
     },
     {
@@ -71,7 +71,7 @@
      "width": 4,
      "kind": 4,
      "addend": -4,
-     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h4345de5fbe3ca0faE",
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17he61fd6ec94219818E",
      "resolved": "0x3ed2280"
     },
     {
@@ -79,7 +79,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".data.rel.ro..Lanon.4672d11772ee7b84ca06df75c0a63a17.2",
+     "symbol": ".data.rel.ro..Lanon.b007d1abfffbf74bc99e9a6182c31cbf.2",
      "resolved": "0x6493b30"
     },
     {
@@ -104,19 +104,92 @@
    "id": "node115-risk-book-side-of-3c087b0",
    "function": "side_of",
    "component": "risk",
-   "role": "id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B)",
+   "role": "id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key",
    "attribution": "Combines the id map shape of the registered 0x3c048f0 (24-byte bucket, value at +0x10, hasher at +0x38) at self+0 with the row map at self+0x90 of 0x3c068c0; placement next to the risk spot functions is the only risk attribution.",
    "start": 62949296,
    "end": 62949634,
    "start_hex": "0x3c087b0",
    "end_hex": "0x3c08902",
    "target_fde_bytes": 338,
-   "built_bytes": 341,
+   "built_bytes": 338,
    "source_offset": 195,
-   "source_body_sha256": "83bb452233bb10b90529b3df5c207de26cbcbb4ddc1121a04481981030996115",
+   "source_body_sha256": "21e26c4559ffca59cf5345d5e778ba18f8ae511e28e2a6c3b4179210578031ab",
    "target_body_sha256": "5a27ae0348eef21ec1ddb94b134c663820dee1842445f89a153c95743f187453",
-   "status": "unmatched-extent",
-   "relocations": null
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17ha52ad3452050057aE",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h3c70a7d7a98d44d6E",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 194,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17ha52ad3452050057aE",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17he61fd6ec94219818E",
+     "resolved": "0x3ed2280"
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.b007d1abfffbf74bc99e9a6182c31cbf.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    },
+    {
+     "offset": 319,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.b007d1abfffbf74bc99e9a6182c31cbf.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 338,
+   "raw_equal_bytes": 310,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 306,
+   "equal_non_relocation_bytes": 306,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
   }
  ]
 }

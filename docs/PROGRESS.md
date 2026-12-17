@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,816 | 246 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 78,992 | 338 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 133,665 | 470 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 131,607 | 577 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 132,901 | 580 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 92,933 | 353 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 59,486 | 173 |
@@ -69,13 +69,12 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP greeting limited decode wrapper (0x2700010) | transport | 1,473 | 563 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
-| node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 36,424,537/83,719,936 bytes (43.50760%). Raw-equal positions: 35,680,904/83,719,936 (42.61936%). Whole ELF reproduced: no.
+Compared .text: 36,425,831/83,719,936 bytes (43.50915%). Raw-equal positions: 35,682,068/83,719,936 (42.62075%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,404 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -89194,6 +89193,7 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error) (0x3c06b50)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c06b50..0x3c06c08` | first-party clean-room rebuild | 170/184 (92.39%) |
 | [rustc 1.95.0 std::env::home_dir (GOT 0x64e2410 from global_constants::static_config::home_dir)](../research/work-items/RE-015-node115-constants-cgu-reference-census/records.json) | `0x5c9abb0..0x5c9ad9a` | first-party clean-room rebuild (rustc 1.95.0 std, linked harness) | 447/490 (91.22%) |
 | [row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E> (0x3c07530)](../research/work-items/RE-007-node115-risk-book-lookups/records.json) | `0x3c07530..0x3c075f3` | first-party clean-room rebuild | 181/195 (92.82%) |
+| [id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (0x3c087b0)](../research/work-items/RE-007-node115-risk-book-lookups/records.json) | `0x3c087b0..0x3c08902` | first-party clean-room rebuild | 310/338 (91.72%) |
 | [bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a (0x3c09af0)](../research/work-items/RE-007-node115-risk-book-chain/records.json) | `0x3c09af0..0x3c09c8a` | first-party clean-room rebuild | 376/410 (91.71%) |
 | [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$12maybe_notify17h9afdbd28a1caf205E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x14dbf90..0x14dc411` | published-crate rebuild | 1,003/1,153 (86.99%) |
 | [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$13force_io_read17ha7fbe50e403907c1E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x14dc420..0x14dc5cf` | published-crate rebuild | 373/431 (86.54%) |
@@ -90499,5 +90499,7 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq) (0x3c03730)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c03730..0x3c038f1` | first-party clean-room rebuild | 403/449 (89.76%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60) (0x3c0bfe0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0bfe0..0x3c0c1db` | first-party clean-room rebuild | 451/507 (88.95%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
