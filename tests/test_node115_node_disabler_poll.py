@@ -24,6 +24,7 @@ class TestNodeDisablerPoll115(unittest.TestCase):
         self.assertEqual(row["bytes"], 389)
         self.assertEqual(row["body_sha256"], rec["body_sha256"])
         self.assertEqual((row["facts"], row["calls"]), (12, 5))
+        self.assertEqual(row["request_drop"], dict(bytes=156, relocation_fields=9, symbols=6, non_relocation_differences=0))
 
     def test_records_partial(self):
         rec = json.loads((PACKET / "records.json").read_text())
@@ -43,6 +44,7 @@ class TestNodeDisablerPoll115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertIn("verify.py", names)
         self.assertIn("model/lib.rs", names)
+        self.assertIn("request-drop.hex", names)
 
 
 if __name__ == "__main__":

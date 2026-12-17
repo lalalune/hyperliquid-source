@@ -35,9 +35,12 @@ impl Drop for Big2 {
 
 #[repr(u8)]
 pub enum Request {
-    Run { addr: [u8; 20], a: Arc<u64>, b: Arc<u32>, c: Big, d: Big2 },
+    Run { addr: [u8; 20], a: Arc<nrctx::A>, b: Arc<nrctx::B>, c: Cc, d: Dd },
     Skip,
 }
+
+pub struct Cc(pub std::collections::BTreeMap<u64, String>, pub u64, pub u64);
+pub struct Dd(pub std::collections::BTreeMap<u32, Vec<u8>>, pub u64, pub u64);
 
 pub use nrctx::{Ctx, Lock};
 

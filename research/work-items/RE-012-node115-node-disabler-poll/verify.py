@@ -1,5 +1,6 @@
 """Static checks and model comparison for node #115 poll 0x5a6d200 (node_disabler loop)."""
 import difflib
+import os
 import hashlib
 import json
 import re
@@ -72,6 +73,30 @@ def target_facts(path, data=None):
                       body_sha256=hashlib.sha256(body).hexdigest(), locations=locs, facts=len(FACTS), calls=len(CALLS))
 
 
+def request_drop(data, secs):
+    here = os.path.dirname(os.path.abspath(__file__))
+    rec = json.load(open(os.path.join(here, "records.json")))["records"][0]
+    src = bytes.fromhex(open(os.path.join(here, "request-drop.hex")).read().strip())
+    tgt = read_va(data, secs, rec["start"], rec["end"] - rec["start"])
+    if hashlib.sha256(src).hexdigest() != rec["source_body_sha256"] or hashlib.sha256(tgt).hexdigest() != rec["target_body_sha256"]:
+        raise SystemExit("request drop hashes")
+    masks = set()
+    for r in rec["relocations"]:
+        masks |= set(range(r["offset"], r["offset"] + r["width"]))
+    diffs = [i for i in range(len(tgt)) if i not in masks and src[i] != tgt[i]]
+    if len(src) != len(tgt) or diffs:
+        raise SystemExit("request drop differs at %r" % diffs[:8])
+    sym2dst, dst2sym = {}, {}
+    for b in rec["bindings"]:
+        rel = struct.unpack("<i", tgt[b["offset"]:b["offset"] + 4])[0]
+        dest = rec["start"] + b["offset"] + 4 + rel
+        if hex(dest) != b["target"]:
+            raise SystemExit("binding target %x" % dest)
+        if sym2dst.setdefault(b["model_symbol"], dest) != dest or dst2sym.setdefault(dest, b["model_symbol"]) != b["model_symbol"]:
+            raise SystemExit("inconsistent binding")
+    return dict(bytes=len(tgt), relocation_fields=len(masks) // 4, symbols=len(sym2dst), non_relocation_differences=0)
+
+
 def norm(lines):
     res = []
     for l in lines:
@@ -103,6 +128,7 @@ def main():
     path = sys.argv[1]
     data = open(path, "rb").read()
     body, row = target_facts(path, data)
+    row["request_drop"] = request_drop(data, sections(path))
     if "--self-test" in sys.argv:
         fails = 0
         for va, hx, what in FACTS[:4]:
