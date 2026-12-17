@@ -1,0 +1,55 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x103f668 0x14566a0 1073 013b68409e52ea1344a4d86bfd01c6e714b05b18d844dd6032c82f49f6e9f454
+FDE 0xcaac38 0x1455e50 16 7d59452019df1c63479ae8b55f0715ca22625a49722831fa0d49f6d274b7ea55
+FDE 0xcc2f48 0x1680500 448 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561
+debug anchors 0x1455e50 0x43b857 0x64df6f0 RELATIVE 0x1680500
+Location 0x63f7258 src/error.rs 939 14
+Location 0x63f7228 src/fmt.rs 54 31
+Location 0x63f7240 src/fmt.rs 60 27
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+src/node115-base/vendor/anyhow-1.0.86 Rust tree ad6ea8d21253fdab5c63b9f702da6c21a9f257c3fbcbfef0b85ae9947b24a3b2
+emitted [('src/error.rs', 939, 14), ('src/fmt.rs', 54, 31), ('src/fmt.rs', 60, 27)] missing []
+debug object size 951 target 1073
+0x30 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hfa12e1d2073e1c3fE 0x1455e50 3cf3ffff
+0x45 2 .Lanon.46d37c9b35095b268a9ff77e5b53e2d2.7 0x43b857 2e4dfefe
+0x54 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 b88b0805
+0xb7 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha3c95be7a459b619E 0x1455e50 b5f2ffff
+0xc3 2 .Lanon.46d37c9b35095b268a9ff77e5b53e2d2.18 0x430400 5998fdfe
+0xd2 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 3a8b0805
+0x100 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha3c95be7a459b619E 0x1455e50 6cf2ffff
+0x112 2 .Lanon.46d37c9b35095b268a9ff77e5b53e2d2.18 0x430400 0a98fdfe
+0x11b 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 f18a0805
+FDE 0xcaadd8 0x1456ae0 306 ab53cf14698c13212759a0630a0baee4018eab07611d8b35fa42f6950c5aaa72
+reachable 87 jumps [('0x1456b3e', '0x1456b4a'), ('0x1456b46', '0x1456b59'), ('0x1456b6b', '0x1456b48'), ('0x1456bb8', '0x1456c0b'), ('0x1456bbd', '0x1456b48'), ('0x1456c09', '0x1456bba'), ('0x1456c0d', '0x1456b4a')]
+raw 281e5ffab76e9804a70168abb35225a6232ec5291095957b63d03a3454d5344c equal 270 / 306 linked ab53cf14698c13212759a0630a0baee4018eab07611d8b35fa42f6950c5aaa72 diffs []
+REJECT corrupted +0x54 GOT displacement, destination 0x64df6f1
+0x4 4 _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17hcb9bbaa5715ee53aE 0x1456ae0 88faffff
+FDE 0xcaaec8 0x1457050 8 d83e4afd25f7b6cdbfbf9417f9f463d38865052465460b0530051a3180d93509
+reachable 2 jumps [('0x1457053', '0x1456ae0')]
+raw 9983257b04d48c329064b2944ade0249558039d7c51a99515d75a50e30045311 equal 4 / 8 linked d83e4afd25f7b6cdbfbf9417f9f463d38865052465460b0530051a3180d93509 diffs []
+research/work-items/RE-015-node115-info-api-identity-batch-10/harness/vendor/anyhow-1.0.104 Rust tree d5b97464e43208b3ea65edbc5a52f57781415e086421bcce6b3e07fcf931ca9a
+emitted [('src/error.rs', 972, 14), ('src/fmt.rs', 54, 31), ('src/fmt.rs', 60, 27)] missing [('src/error.rs', 939, 14)]
+debug object size 951 target 1073
+0x30 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hfa12e1d2073e1c3fE 0x1455e50 3cf3ffff
+0x45 2 .Lanon.03fbdc4f1033efc55511dc17f6ceb561.11 0x43b857 2e4dfefe
+0x54 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 b88b0805
+0xb7 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha3c95be7a459b619E 0x1455e50 b5f2ffff
+0xc3 2 .Lanon.03fbdc4f1033efc55511dc17f6ceb561.22 0x430400 5998fdfe
+0xd2 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 3a8b0805
+0x100 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha3c95be7a459b619E 0x1455e50 6cf2ffff
+0x112 2 .Lanon.03fbdc4f1033efc55511dc17f6ceb561.22 0x430400 0a98fdfe
+0x11b 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 f18a0805
+FDE 0xcaadd8 0x1456ae0 306 ab53cf14698c13212759a0630a0baee4018eab07611d8b35fa42f6950c5aaa72
+reachable 87 jumps [('0x1456b3e', '0x1456b4a'), ('0x1456b46', '0x1456b59'), ('0x1456b6b', '0x1456b48'), ('0x1456bb8', '0x1456c0b'), ('0x1456bbd', '0x1456b48'), ('0x1456c09', '0x1456bba'), ('0x1456c0d', '0x1456b4a')]
+raw 281e5ffab76e9804a70168abb35225a6232ec5291095957b63d03a3454d5344c equal 270 / 306 linked ab53cf14698c13212759a0630a0baee4018eab07611d8b35fa42f6950c5aaa72 diffs []
+REJECT corrupted +0x54 GOT displacement, destination 0x64df6f1
+0x4 4 _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17hcb9bbaa5715ee53aE 0x1456ae0 88faffff
+FDE 0xcaaec8 0x1457050 8 d83e4afd25f7b6cdbfbf9417f9f463d38865052465460b0530051a3180d93509
+reachable 2 jumps [('0x1457053', '0x1456ae0')]
+raw 9983257b04d48c329064b2944ade0249558039d7c51a99515d75a50e30045311 equal 4 / 8 linked d83e4afd25f7b6cdbfbf9417f9f463d38865052465460b0530051a3180d93509 diffs []
