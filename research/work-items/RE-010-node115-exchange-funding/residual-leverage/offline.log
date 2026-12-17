@@ -1,0 +1,387 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+5f7400d10bc702892e36848fb42b054f8c7bce8227ad02ab6e77c2b09a5b1ad7  src/exchange/Cargo.lock
+658c8141118d9001bd995eaab4f133cb8187dbaf93e6b79eae499297f52a43e2  src/exchange/src/funding_settlement.rs
+ca15c0ae8e315c00de41b1965ceaf9900d62794d32234b02445ea72e7716e24e  src/exchange/tests/funding_settlement.rs
+50b657be478021eb303711f27cc755334aed6e55065d8db524361a5de075ca91  src/node115-leverage-aggregate/lib.rs
+RE-010 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'start': '0x44770f0', 'end': '0x4477927', 'file_offset': '0x44760f0', 'body_sha256': '32ad8c9846bafcdee53774d5ffae5a1176093f861b5f83454c60c5291160472f'}
+{'start': '0x4203d00', 'end': '0x42040ea', 'file_offset': '0x4202d00', 'body_sha256': '877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b'}
+{'start': '0x4206f70', 'end': '0x4207104', 'file_offset': '0x4205f70', 'body_sha256': '9799297026888db041489e631d8fde81692c617bdd2d367f3b6b068a340596bc'}
+{'start': '0x44831a0', 'end': '0x44834f3', 'file_offset': '0x44821a0', 'body_sha256': '31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91'}
+{'at': '0x44776fd', 'bytes': 'e8fec5d8ff', 'caller': '0x44770f0', 'target': '0x4203d00'}
+{'at': '0x4203fdc', 'bytes': 'e88f2f0000', 'caller': '0x4203d00', 'target': '0x4206f70'}
+{'at': '0x4204018', 'bytes': 'e883f12700', 'caller': '0x4203d00', 'target': '0x44831a0'}
+{'at': '0x44831b8', 'bytes': 'e8a3462900', 'caller': '0x44831a0', 'target': '0x4717860'}
+side 1234 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832ef', 7), ('0x44833fd', 0)]
+side 4294967295 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832ef', 7), ('0x44833fd', 0)]
+side 4294967296 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832dc', 7), ('0x44833d6', 0)]
+side 9223372036854775808 VA/secondary leverage [('0x4206f70', 7), ('0x44831a0', 7), ('0x44832dc', 7), ('0x44833d6', 0)]
+{'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124}
+side 1234 VA/secondary leverage [('0x4206f70', 7)]
+inverted zero guard detected: leverage branch
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004203fc2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b4446e>:
+ 4203fc2:	49 8b 57 10          	mov    rdx,QWORD PTR [r15+0x10]
+ 4203fc6:	41 8b 6f 04          	mov    ebp,DWORD PTR [r15+0x4]
+ 4203fca:	49 83 c4 20          	add    r12,0x20
+ 4203fce:	48 89 df             	mov    rdi,rbx
+ 4203fd1:	4c 89 e1             	mov    rcx,r12
+ 4203fd4:	4c 8b 44 24 10       	mov    r8,QWORD PTR [rsp+0x10]
+ 4203fd9:	4d 89 f1             	mov    r9,r14
+ 4203fdc:	e8 8f 2f 00 00       	call   4206f70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b414c0>
+ 4203fe1:	49 8b 7e 18          	mov    rdi,QWORD PTR [r14+0x18]
+ 4203fe5:	48 85 ff             	test   rdi,rdi
+ 4203fe8:	74 33                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 4203fea:	41 8b 46 10          	mov    eax,DWORD PTR [r14+0x10]
+ 4203fee:	89 84 24 e0 00 00 00 	mov    DWORD PTR [rsp+0xe0],eax
+ 4203ff5:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 4203ff9:	0f 29 84 24 d0 00 00 	movaps XMMWORD PTR [rsp+0xd0],xmm0
+ 4204000:	00
+ 4204001:	45 85 ed             	test   r13d,r13d
+ 4204004:	74 05                	je     420400b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44425>
+ 4204006:	41 39 ed             	cmp    r13d,ebp
+ 4204009:	74 12                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 420400b:	48 8d b4 24 d0 00 00 	lea    rsi,[rsp+0xd0]
+ 4204012:	00
+ 4204013:	48 89 da             	mov    rdx,rbx
+ 4204016:	89 e9                	mov    ecx,ebp
+ 4204018:	e8 83 f1 27 00       	call   44831a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5290>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044832d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c515a>:
+ 44832d6:	49 f7 f6             	div    r14
+ 44832d9:	48 89 c6             	mov    rsi,rax
+ 44832dc:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+ 44832e1:	e9 e0 00 00 00       	jmp    44833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>
+ 44832e6:	89 f8                	mov    eax,edi
+ 44832e8:	31 d2                	xor    edx,edx
+ 44832ea:	41 f7 f6             	div    r14d
+ 44832ed:	89 c6                	mov    esi,eax
+ 44832ef:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>:
+ 44833c6:	89 e9                	mov    ecx,ebp
+ 44833c8:	48 89 f8             	mov    rax,rdi
+ 44833cb:	48 c1 e8 20          	shr    rax,0x20
+ 44833cf:	74 28                	je     44833f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5037>
+ 44833d1:	48 89 f8             	mov    rax,rdi
+ 44833d4:	31 d2                	xor    edx,edx
+ 44833d6:	48 f7 f1             	div    rcx
+ 44833d9:	49 89 c6             	mov    r14,rax
+ 44833dc:	4c 8b 7b 48          	mov    r15,QWORD PTR [rbx+0x48]
+ 44833e0:	49 29 f7             	sub    r15,rsi
+ 44833e3:	73 26                	jae    448340b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5025>
+ 44833e5:	48 8d 35 7c 86 00 02 	lea    rsi,[rip+0x200867c]        # 648ba68 <__register_atfork@plt+0x99ed8>
+ 44833ec:	31 ff                	xor    edi,edi
+ 44833ee:	ff 15 b4 1a 06 02    	call   QWORD PTR [rip+0x2061ab4]        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 44833f4:	4c 89 f0             	mov    rax,r14
+ 44833f7:	eb 1e                	jmp    4483417 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5019>
+ 44833f9:	89 f8                	mov    eax,edi
+ 44833fb:	31 d2                	xor    edx,edx
+ 44833fd:	f7 f1                	div    ecx
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+warning: enum `TextOutput` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 | ...his: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |         ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |         |
+    |         the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 | ...his: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |         ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |         |
+    |         the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability feature...
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/funding.rs (src/exchange/target/debug/deps/funding-3eaf61e956c280da)
+
+running 5 tests
+test only_normally_returning_rows_reset ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding_settlement.rs (src/exchange/target/debug/deps/funding_settlement-acf7277960f22e4d)
+
+running 6 tests
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

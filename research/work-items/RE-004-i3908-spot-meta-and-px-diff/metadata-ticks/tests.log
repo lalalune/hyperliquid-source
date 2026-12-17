@@ -1,0 +1,67 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+base with relative.rs tests only
+      1 error: could not compile `node115-assets` (test "relative") due to 22 previous errors
+      3 error[E0599]: no method named `price_divisor` found for struct `PerpMeta` in the current scope
+      5 error[E0599]: no method named `price_divisor` found for struct `SpotMeta` in the current scope
+     12 error[E0599]: no method named `relative_price` found for struct `PerpMeta` in the current scope
+      2 error[E0599]: no method named `relative_price` found for struct `SpotMeta` in the current scope
+after
+   Compiling node115-assets v0.1.0 (src/node115-assets)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (src/node115-assets/target/debug/deps/node115_assets-a566a40432d2f9be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-assets/target/debug/deps/integration-ac99e6073cd5d8d2)
+
+running 9 tests
+test pow10_table_matches_rodata_0x5ed748 ... ok
+test pdi_encoding_and_range_match_node115_0x22b3160 ... ok
+test saturating_quantities_report_and_clamp_like_node115 ... ok
+test spot_meta_dual_price_matches_node115_0x22f5de0 ... ok
+test meta_scaling_lookups_deployer_fee_share_and_clamped_f64_match_node115 ... ok
+test perp_meta_checks_match_node115_0x22e4810 ... ok
+test wire_qty_and_reexported_microcrates_interoperate ... ok
+test spot_prices_cover_all_byte_indexed_decimal_divisors ... ok
+test side_polarity_matches_node115_0x5911890 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_categories.rs (src/node115-assets/target/debug/deps/perp_categories-d6017cf39c36c4c0)
+
+running 4 tests
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_name_lookup.rs (src/node115-assets/target/debug/deps/perp_name_lookup-33f34e524af47bc7)
+
+running 3 tests
+test checked_index_follows_the_rows_actually_scanned ... ok
+test resolve_exchange_name_in_its_ordered_namespace ... ok
+test integrated_lookup_matches_the_retained_node115_results ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relative.rs (src/node115-assets/target/debug/deps/relative-0136d073d8986fac)
+
+running 5 tests
+test advance_always_adds_one_tick_even_on_exact_multiples ... ok
+test exponent_overflow_keeps_significant_digit_scale ... ok
+test override_uses_base_before_either_token_lookup ... ok
+test nonfinite_floor_and_saturated_tick_product ... ok
+test perp_validation_is_required_even_for_zero ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_assets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

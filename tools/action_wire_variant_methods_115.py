@@ -47,17 +47,22 @@ def load(path):
 
 
 def check_arm_classes(rows):
-    """Count arms by observed kind and enforce the recorded 20/72/0 classes.
+    """Check the recorded 20/72/0 classes and distinct call slots and addends.
 
     Counting distinct GOT slots instead would miscount arms whenever two arms
     call through one slot, and lumping zero-byte and other prefixes together
     would credit an inventory whose other-prefix count is nonzero.
     """
-    calls = sum(r[3] == 'indirect-call' for r in rows)
+    call_rows = [r for r in rows if r[3] == 'indirect-call']
+    calls = len(call_rows)
     zero = sum(r[3] == 'zero-byte-local-prefix' for r in rows)
     other = sum(r[3] == 'other-prefix' for r in rows)
     if calls != 20 or zero != 72 or other != 0:
         raise ValueError(f'unexpected arm classes: {calls} calls / {zero} zero-byte / {other} other')
+    slots = len({r[6] for r in call_rows})
+    targets = len({r[7] for r in call_rows})
+    if slots != calls or targets != calls:
+        raise ValueError(f'unexpected distinct call counts: {slots} slots / {targets} targets')
     return calls, zero, other
 
 

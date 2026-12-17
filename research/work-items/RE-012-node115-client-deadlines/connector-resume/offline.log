@@ -1,0 +1,94 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+caller 0x5a664eb e8a0d60400 ['0x5a64aa0', '0x5a69c05']
+caller 0x5a6b1cf e8bc890400 ['0x5a6a640', '0x5a6bfaa']
+caller 0x5ab2a85 e806110000 ['0x5ab2680', '0x5ab2e59']
+0x5ab3b90 raw 1790 placed 2038 fields 74 trials 7 hits [('0x5ab3b90', 0)]
+dispatch 17 entries 68 bytes, state 4 -> 0x5ab3cea
+0x5ab3bae 0fb686e8000000 movzx eax, byte ptr [rsi + 0xe8]
+0x5ab3bb5 488d0d2c64e8fa lea rcx, [rip - 0x5179bd4]
+0x5ab3bbc 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3bc0 4801c8 add rax, rcx
+0x5ab3bc3 ffe0 jmp rax
+0x5ab3bf6 488d4360 lea rax, [rbx + 0x60]
+0x5ab3bfa 4889442430 mov qword ptr [rsp + 0x30], rax
+0x5ab3bff 0fb64360 movzx eax, byte ptr [rbx + 0x60]
+0x5ab3c03 4c8d7b40 lea r15, [rbx + 0x40]
+0x5ab3c07 488d0dea63e8fa lea rcx, [rip - 0x5179c16]
+0x5ab3c0e 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3c12 4801c8 add rax, rcx
+0x5ab3c15 ffe0 jmp rax
+0x5ab3cea 4c8db3c0000000 lea r14, [rbx + 0xc0]
+0x5ab3cf1 0fb683c0000000 movzx eax, byte ptr [rbx + 0xc0]
+0x5ab3cf8 488d0d0d63e8fa lea rcx, [rip - 0x5179cf3]
+0x5ab3cff 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3d03 4801c8 add rax, rcx
+0x5ab3d06 ffe0 jmp rax
+0x5ab3d08 4c8da3bc000000 lea r12, [rbx + 0xbc]
+0x5ab3d0f 0fb683bc000000 movzx eax, byte ptr [rbx + 0xbc]
+0x5ab3d16 4c8dab90000000 lea r13, [rbx + 0x90]
+0x5ab3d1d 488d0df862e8fa lea rcx, [rip - 0x5179d08]
+0x5ab3d24 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3d28 4801c8 add rax, rcx
+0x5ab3d2b ffe0 jmp rax
+0x5ab3d38 488bb3b0000000 mov rsi, qword ptr [rbx + 0xb0]
+0x5ab3d3f e982020000 jmp 0x5ab3fc6
+0x5ab3fc6 488d7c2410 lea rdi, [rsp + 0x10]
+0x5ab3fcb 488b542478 mov rdx, qword ptr [rsp + 0x78]
+0x5ab3fd0 b901000000 mov ecx, 1
+0x5ab3fd5 ff15fdd4a200 call qword ptr [rip + 0xa2d4fd]
+0x5ab3fdb 0fb6442419 movzx eax, byte ptr [rsp + 0x19]
+0x5ab3fe0 3c03 cmp al, 3
+0x5ab3fe2 0f844a020000 je 0x5ab4232
+0x5ab4232 41c6042403 mov byte ptr [r12], 3
+0x5ab4237 41c60603 mov byte ptr [r14], 3
+0x5ab423b 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x5ab4240 c60004 mov byte ptr [rax], 4
+0x5ab4243 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x5ab4248 48c70003000000 mov qword ptr [rax], 3
+0x5ab424f b003 mov al, 3
+0x5ab4251 ebc7 jmp 0x5ab421a
+0x5ab3b90 raw 1790 placed 2038 fields 74 trials 7 hits [('0x5ab3b90', 0)]
+dispatch 17 entries 68 bytes, state 4 -> 0x5ab3cea
+0x5ab3bae 0fb686e8000000 movzx eax, byte ptr [rsi + 0xe8]
+0x5ab3bb5 488d0d2c64e8fa lea rcx, [rip - 0x5179bd4]
+0x5ab3bbc 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3bc0 4801c8 add rax, rcx
+0x5ab3bc3 ffe0 jmp rax
+0x5ab3bf6 488d4360 lea rax, [rbx + 0x60]
+0x5ab3bfa 4889442430 mov qword ptr [rsp + 0x30], rax
+0x5ab3bff 0fb64360 movzx eax, byte ptr [rbx + 0x60]
+0x5ab3c03 4c8d7b40 lea r15, [rbx + 0x40]
+0x5ab3c07 488d0dea63e8fa lea rcx, [rip - 0x5179c16]
+0x5ab3c0e 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3c12 4801c8 add rax, rcx
+0x5ab3c15 ffe0 jmp rax
+0x5ab3cea 4c8db3c0000000 lea r14, [rbx + 0xc0]
+0x5ab3cf1 0fb683c0000000 movzx eax, byte ptr [rbx + 0xc0]
+0x5ab3cf8 488d0d0d63e8fa lea rcx, [rip - 0x5179cf3]
+0x5ab3cff 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3d03 4801c8 add rax, rcx
+0x5ab3d06 ffe0 jmp rax
+0x5ab3d08 4c8da3bc000000 lea r12, [rbx + 0xbc]
+0x5ab3d0f 0fb683bc000000 movzx eax, byte ptr [rbx + 0xbc]
+0x5ab3d16 4c8dab90000000 lea r13, [rbx + 0x90]
+0x5ab3d1d 488d0df862e8fa lea rcx, [rip - 0x5179d08]
+0x5ab3d24 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3d28 4801c8 add rax, rcx
+0x5ab3d2b ffe0 jmp rax
+0x5ab3d38 488bb3b0000000 mov rsi, qword ptr [rbx + 0xb0]
+0x5ab3d3f e982020000 jmp 0x5ab3fc6
+0x5ab3fc6 488d7c2410 lea rdi, [rsp + 0x10]
+0x5ab3fcb 488b542478 mov rdx, qword ptr [rsp + 0x78]
+0x5ab3fd0 b901000000 mov ecx, 1
+0x5ab3fd5 ff15fdd4a200 call qword ptr [rip + 0xa2d4fd]
+0x5ab3fdb 0fb6442419 movzx eax, byte ptr [rsp + 0x19]
+0x5ab3fe0 3c03 cmp al, 3
+0x5ab3fe2 0f844a020000 je 0x5ab4232
+0x5ab4232 41c6042403 mov byte ptr [r12], 3
+0x5ab4237 41c60603 mov byte ptr [r14], 3
+0x5ab423b 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x5ab4240 c60004 mov byte ptr [rax], 4
+0x5ab4243 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x5ab4248 48c70003000000 mov qword ptr [rax], 3
+0x5ab424f b003 mov al, 3
+0x5ab4251 ebc7 jmp 0x5ab421a

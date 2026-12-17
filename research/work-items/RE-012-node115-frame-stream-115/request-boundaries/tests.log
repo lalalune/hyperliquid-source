@@ -1,0 +1,183 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+PASS: 11 selected windows and 1 relocation
+PASS: 4 corruption controls rejected
+{
+  "issue": 3911,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 9,
+  "selected_bytes": 15447,
+  "selected_instructions": 2877,
+  "semantic_facts": 2887,
+  "semantic_corruptions_rejected": [
+    "wrong selected LZ4 helper",
+    "listener polls configured frame reader wrong target",
+    "listener typed wrapper wrong target",
+    "typed wrapper body wrong target",
+    "identity first wrong target",
+    "u32 kind second wrong target",
+    "plain header reader wrong target",
+    "outer caller limit changed",
+    "typed caller limit changed",
+    "configured limit wrong state offset",
+    "frame copies wrong limit input",
+    "frame saves wrong limit offset",
+    "outer length wrong comparison bound",
+    "LZ4 argument wrong bound",
+    "typed mode unlimited",
+    "typed limit wrong field",
+    "typed count not reset",
+    "different wrapper mode",
+    "identity charge nineteen",
+    "identity availability nineteen",
+    "identity cursor advance nineteen",
+    "u32 charge five",
+    "header byte order wrong",
+    "compress flag two",
+    "LZ4 declared size wrong address",
+    "identity tail wrong destination",
+    "outer equality rejected",
+    "decoded equality rejected",
+    "typed identity equality rejected",
+    "typed u32 equality rejected"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (src/node115-frame-stream/target/debug/deps/node115_frame_stream-87887ed202f806c0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/requests.rs (src/node115-frame-stream/target/debug/deps/requests-db2e18b4f03870a7)
+
+running 2 tests
+test exact_read_survives_fragmentation ... ok
+test failure_keeps_only_started_requests ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/stream.rs (src/node115-frame-stream/target/debug/deps/stream-b298a897bf0b4403)
+
+running 11 tests
+test all_two_fragment_splits_and_empty_mid_body ... ok
+test body_crosses_native_chunk_boundary ... ok
+test coalesced_frames_leave_the_next_frame_unconsumed ... ok
+test compressed_capacity_limit_is_inclusive ... ok
+test compressed_frame_joins_the_actual_decoder ... ok
+test compressed_output_can_be_shorter_than_capacity ... ok
+test empty_frame_respects_the_transform_flag ... ok
+test explicit_eof_fails_partial_header_and_body_without_reuse ... ok
+test failed_decode_leaves_next_frame_unconsumed ... ok
+test fragmented_header_and_payload_at_exact_limit ... ok
+test over_limit_and_decoder_errors_are_terminal ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests node115_frame_stream
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-tcp-frame-plan v0.1.0 (src/node115-tcp-frame-plan)
+   Compiling node115-lz4-decode v0.1.0 (src/node115-lz4-decode)
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src/lib.rs (src/node115-frame-stream/target/release/deps/node115_frame_stream-f685979bb5128334)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/requests.rs (src/node115-frame-stream/target/release/deps/requests-9ec24a71c92ebadb)
+
+running 2 tests
+test exact_read_survives_fragmentation ... ok
+test failure_keeps_only_started_requests ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stream.rs (src/node115-frame-stream/target/release/deps/stream-262b14ddd9abccde)
+
+running 11 tests
+test all_two_fragment_splits_and_empty_mid_body ... ok
+test body_crosses_native_chunk_boundary ... ok
+test coalesced_frames_leave_the_next_frame_unconsumed ... ok
+test compressed_capacity_limit_is_inclusive ... ok
+test compressed_frame_joins_the_actual_decoder ... ok
+test compressed_output_can_be_shorter_than_capacity ... ok
+test empty_frame_respects_the_transform_flag ... ok
+test explicit_eof_fails_partial_header_and_body_without_reuse ... ok
+test failed_decode_leaves_next_frame_unconsumed ... ok
+test fragmented_header_and_payload_at_exact_limit ... ok
+test over_limit_and_decoder_errors_are_terminal ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_frame_stream
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-listener-prefix/target/debug/deps/node115_listener_prefix-3e74b8d048cf289d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-listener-prefix/target/debug/deps/contract-664fdbe10792079f)
+
+running 8 tests
+test accepted_full_limit_plain_payload_is_not_debited_from_typed_budget ... ok
+test declared_output_at_the_limit_reuses_the_same_native_caller_bound ... ok
+test outer_limit_is_payload_length_not_header_or_connection_total ... ok
+test real_plain_and_literal_compressed_frames_reach_the_same_fresh_typed_prefix ... ok
+test short_address_charges_twenty_without_cursor_commit ... ok
+test small_compressed_input_can_fail_the_separate_decoded_length_limit ... ok
+test split_input_and_unconsumed_next_frame_do_not_share_typed_charge ... ok
+test u32_kind_charges_four_regardless_of_encoded_width_and_body_is_untouched ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_listener_prefix
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-tcp-frame-plan v0.1.0 (src/node115-tcp-frame-plan)
+   Compiling node115-lz4-decode v0.1.0 (src/node115-lz4-decode)
+   Compiling node115-u32-varint v0.1.0 (src/node115-u32-varint)
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+   Compiling node115-listener-prefix v0.1.0 (src/node115-listener-prefix)
+    Finished `release` profile [optimized] target(s) in 0.61s
+     Running unittests lib.rs (src/node115-listener-prefix/target/release/deps/node115_listener_prefix-de2c1082fe515903)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-listener-prefix/target/release/deps/contract-58f0570b60d46bce)
+
+running 8 tests
+test accepted_full_limit_plain_payload_is_not_debited_from_typed_budget ... ok
+test declared_output_at_the_limit_reuses_the_same_native_caller_bound ... ok
+test outer_limit_is_payload_length_not_header_or_connection_total ... ok
+test real_plain_and_literal_compressed_frames_reach_the_same_fresh_typed_prefix ... ok
+test short_address_charges_twenty_without_cursor_commit ... ok
+test small_compressed_input_can_fail_the_separate_decoded_length_limit ... ok
+test split_input_and_unconsumed_next_frame_do_not_share_typed_charge ... ok
+test u32_kind_charges_four_regardless_of_encoded_width_and_body_is_untouched ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_listener_prefix
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

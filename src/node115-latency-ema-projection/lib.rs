@@ -38,6 +38,7 @@ pub struct DenominatorNotPositive;
 
 /// One collected row: the caller's key bytes and the sanitised quotient.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[repr(C)]
 pub struct Row {
     pub key: Key,
     pub value: f64,
@@ -108,6 +109,55 @@ where
         }
     }
     Ok(rows)
+}
+
+/// Compact adjacent runs in place after the collector's ordering step.
+/// The last row of each run survives, including its exact value bits.
+/// This helper itself neither sorts nor merges separated equal keys.
+#[inline(never)]
+pub fn compact_adjacent(rows: &mut Vec<Row>) {
+    rows.dedup_by(|current, previous| {
+        if current.key != previous.key {
+            return false;
+        }
+        core::mem::swap(current, previous);
+        true
+    });
+}
+
+/// Ordinary collector slot. Only the key and the two quotient lanes have
+/// established meanings here. The byte arrays preserve the intervening gaps.
+#[repr(C)]
+#[derive(Clone, Debug)]
+pub struct Slot {
+    pub key: Key,
+    pub opaque: [u8; 20],
+    pub numerator: f64,
+    pub denominator: f64,
+    pub tail: [u8; 72],
+}
+
+/// Search a logically sorted ordinary ring. The result is a logical index
+/// on success or the insertion index on a miss. At a wrapped boundary an
+/// equal pivot wins immediately, even if more copies follow it.
+#[inline(never)]
+pub fn locate(rows: &alloc::collections::VecDeque<Slot>, key: &Key) -> Result<usize, usize> {
+    rows.binary_search_by(|slot| slot.key.cmp(key))
+}
+
+/// Project the ordinary arm of the row closure, including missing keys.
+pub fn project_ordinary(
+    rows: &alloc::collections::VecDeque<Slot>,
+    key: &Key,
+) -> Result<Option<Row>, DenominatorNotPositive> {
+    let record = locate(rows, key)
+        .ok()
+        .and_then(|index| rows.get(index))
+        .map(|slot| Record {
+            num: slot.numerator,
+            denom: slot.denominator,
+        });
+    project_row(key, record)
 }
 
 #[cfg(test)]

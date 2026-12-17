@@ -85,3 +85,57 @@ pub fn scale(raw: &[u8; 120], seed: u8) -> Observation {
         output,
     }
 }
+
+/// Arguments observed at a sized release, with flags fixed at zero.
+/// No pointer is dereferenced and no allocation validity is implied.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Release {
+    pub address: u64,
+    pub bytes: u64,
+}
+
+fn release(count: u64, address: u64) -> Release {
+    Release {
+        address,
+        bytes: count.wrapping_mul(32),
+    }
+}
+
+/// Conditional release sites in the 0x4489d52 -> 0x4489d83 call sequence.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Cleanup {
+    /// The diagnostic unwinds out of the scaler. Distribution is unreachable.
+    ScaleUnwind(Option<Release>),
+    /// Only if distribution leaves the scaled +0x28/+0x30 header unchanged.
+    Distribution {
+        on_return: Option<Release>,
+        on_unwind: Option<Release>,
+    },
+}
+
+/// Project the caller's two exits using the header as read *after* distribution.
+pub fn distribution_cleanup(count: u64, address: u64) -> Cleanup {
+    let args = release(count, address);
+    Cleanup::Distribution {
+        on_return: (count != 0 && count != 1 << 63).then_some(args),
+        on_unwind: ((count as i64) > 0).then_some(args),
+    }
+}
+
+/// Predict conditional releases without invoking a diagnostic or distributor.
+/// For a modified header, recompute the success arm with distribution_cleanup.
+pub fn scale_with_cleanup(raw: &[u8; 120], seed: u8) -> (Observation, Cleanup) {
+    let observed = scale(raw, seed);
+    let count = word(raw, 0x28);
+    let address = word(raw, 0x30);
+    let cleanup = match observed.exit {
+        Exit::Returned => distribution_cleanup(count, address),
+        Exit::InnerDiagnostic => {
+            Cleanup::ScaleUnwind((count != 0).then_some(release(count, address)))
+        }
+        Exit::FirstDiagnostic | Exit::LastDiagnostic => {
+            Cleanup::ScaleUnwind((count << 1 != 0).then_some(release(count, address)))
+        }
+    };
+    (observed, cleanup)
+}

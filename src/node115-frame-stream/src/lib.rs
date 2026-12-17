@@ -41,17 +41,26 @@ enum State {
 pub struct FrameReader {
     maximum: u64,
     state: State,
+    requested: u64,
 }
 
 impl FrameReader {
     pub fn new(maximum: u64) -> Self {
         Self {
             maximum,
+            requested: 0,
             state: State::Header {
                 bytes: [0; 5],
                 used: 0,
             },
         }
+    }
+
+    /// Total wire bytes requested for this frame, including unfinished reads.
+    /// The first feed (even empty) or EOF represents the first header poll.
+    /// An admitted body starts immediately, including at a fragment boundary.
+    pub fn requested_bytes(&self) -> u64 {
+        self.requested
     }
 
     /// Supply bytes without implying EOF. An empty slice is a no-progress event.
@@ -67,6 +76,7 @@ impl FrameReader {
                     }
                 }
                 State::Header { bytes, used } => {
+                    self.requested = 5;
                     let take = (5 - *used).min(input.len() - consumed);
                     bytes[*used..*used + take].copy_from_slice(&input[consumed..consumed + take]);
                     *used += take;
@@ -98,11 +108,20 @@ impl FrameReader {
                     self.state = State::Body { plan, bytes: body };
                 }
                 State::Body { plan, bytes } => {
-                    if let Some((start, end)) = next_chunk(plan.payload_len, bytes.len() as u64) {
-                        let take = ((end - start) as usize).min(input.len() - consumed);
+                    let filled = bytes.len() as u64;
+                    // The end stays fixed across partial completions. Only a
+                    // completed exact read can start another timed operation.
+                    if self.requested == 5 + filled {
+                        if let Some((_, end)) = next_chunk(plan.payload_len, filled) {
+                            self.requested = 5 + end;
+                        }
+                    }
+                    let remaining = (self.requested - 5 - filled) as usize;
+                    if remaining != 0 {
+                        let take = remaining.min(input.len() - consumed);
                         bytes.extend_from_slice(&input[consumed..consumed + take]);
                         consumed += take;
-                        if bytes.len() < plan.payload_len as usize && consumed == input.len() {
+                        if take < remaining {
                             return Outcome {
                                 consumed,
                                 status: Status::Pending,
@@ -133,6 +152,7 @@ impl FrameReader {
         let error = if matches!(self.state, State::Terminal) {
             FrameError::AlreadyTerminal
         } else {
+            self.requested = self.requested.max(5);
             self.state = State::Terminal;
             FrameError::EarlyEof
         };

@@ -1,0 +1,10 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+error[E0432]: unresolved import `node115_spot_scalar_conversions::batch_scalars`
+ --> research/work-items/RE-004-node115-spot-amount-batch-handoff/dual-divisor-consumer/check.rs:1:55
+  |
+1 | use node115_spot_scalar_conversions::{Decimals, Stop, batch_scalars};
+  |                                                       ^^^^^^^^^^^^^ no `batch_scalars` in the root
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

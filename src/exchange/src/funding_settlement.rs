@@ -5,6 +5,7 @@ use crate::begin_block::{Bucket, FundingBatch, FundingRow, FundingStop};
 use crate::clock::ExchangeTime;
 use crate::orchestrator::{Exchange, PerpDexClearinghouse};
 use crate::Address;
+use clearinghouse::leverage_aggregate;
 use node115_funding_settlement_user::{settle, Fault, Largest, Position, Record, Timestamp};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -26,6 +27,11 @@ pub struct FundingLedger {
     pub touched: BTreeSet<Address>,
     /// Signed sum of absolute sizes per asset, rooted at +0xf0.
     pub absolute_sizes: BTreeMap<u64, i64>,
+    /// Live (user, asset) keys whose position +4 leverage word is zero.
+    /// Unlisted positions have unchanged nonzero leverage during settlement.
+    pub zero_leverage: BTreeSet<(Address, u64)>,
+    /// Secondary store at clearinghouse +0xa8, independent of live positions.
+    pub leverage_users: BTreeMap<Address, leverage_aggregate::User>,
 }
 
 #[derive(Debug, Default)]
@@ -43,8 +49,19 @@ pub struct Distribution {
 /// Earlier writes survive a later fault.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DistributionFault {
-    User { user: Address, cause: Fault },
-    AbsoluteSize { user: Address, asset: u64 },
+    User {
+        user: Address,
+        cause: Fault,
+    },
+    AbsoluteSize {
+        user: Address,
+        asset: u64,
+    },
+    Leverage {
+        user: Address,
+        asset: u64,
+        cause: leverage_aggregate::Fault,
+    },
 }
 
 fn subtract(balance: &mut i64, amount: i64, overflows: &mut usize) {
@@ -129,6 +146,12 @@ impl FundingLedger {
                 .ok_or(DistributionFault::AbsoluteSize { user, asset })?;
             subtract(total, size, &mut batch.saturations);
             add(total, size, &mut batch.saturations);
+            // Funding leaves the position leverage unchanged. Only a zero
+            // previous word reaches 0x4204018 after the size writes.
+            if self.zero_leverage.contains(&(user, asset)) {
+                leverage_aggregate::update(&mut self.leverage_users, &user, asset, 0)
+                    .map_err(|cause| DistributionFault::Leverage { user, asset, cause })?;
+            }
             batch.adjustment = Some(largest);
         }
         Ok(batch)

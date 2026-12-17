@@ -9,3 +9,9 @@ publish = false
 path = "lib.rs"
 
 [workspace]
+
+[features]
+quoted = ["dep:node115-json-string-scanner"]
+
+[dependencies]
+node115-json-string-scanner = { path = "../node115-json-string-scanner", optional = true }

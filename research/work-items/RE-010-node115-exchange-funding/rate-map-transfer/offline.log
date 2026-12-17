@@ -1,0 +1,98 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+379ebd3b57b73e790e44bfa63be4c2d30feb765d3ffff8daca4c54ec1eba70ee  src/node115-funding-read-reset/lib.rs
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+4574a73aba0e9b98bd0898af13d58fd039f2c834512c842c1e13699928b5968f  research/work-items/RE-010-node115-exchange-funding/rate-map-transfer/probe.rs
+fbbe6bce2196cdf779488f5e2167b15d60e011d429af2f1cb57ec086f3b2b4a8  research/work-items/RE-001-node115-foundation-map-float/records.json
+bd02e5469070400f58f0d44d2c03689dfc82130ad66d11e0ceb4ec9cc02936bc  research/work-items/RE-001-node115-foundation-map-float/rebuilt.hex
+0006fed0 0000000000000038 0006fed4 FDE cie=00000000 pc=00000000024bb830..00000000024bb93a
+00071028 0000000000000010 0007102c FDE cie=00000000 pc=00000000024c7360..00000000024c7481
+0009e594 0000000000000030 0009e598 FDE cie=00000000 pc=00000000026deb80..00000000026dec85
+00457bb4 0000000000000048 000c148c FDE cie=0039672c pc=0000000002378630..00000000023788b1
+0045e958 0000000000000040 000c8230 FDE cie=0039672c pc=00000000023b9ba0..00000000023b9d2d
+004662d4 000000000000004c 000cfbac FDE cie=0039672c pc=00000000024465c0..000000000244696a
+004e1594 0000000000000050 0014ae6c FDE cie=0039672c pc=0000000002bdf8f0..0000000002beafa1
+004fe0b8 0000000000000050 00167990 FDE cie=0039672c pc=0000000002dc13a0..0000000002dc17e2
+005fe1fc 0000000000000050 00267ad4 FDE cie=0039672c pc=00000000044770f0..0000000004477927
+000000000642faf0  0000000000000008 R_X86_64_RELATIVE                         4402cd
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df770  0000000000000008 R_X86_64_RELATIVE                         1680bd0
+00000000064e78a8  0000000000000008 R_X86_64_RELATIVE                         44770f0
+Capstone 5.0.7
+0x2bdfb9c 48c744246000000000 mov qword ptr [rsp + 0x60], 0
+0x2bdfba5 48c744246808000000 mov qword ptr [rsp + 0x68], 8
+0x2bdfbae 660f57c0 xorpd xmm0, xmm0
+0x2bdfbb2 660f11442470 movupd xmmword ptr [rsp + 0x70], xmm0
+0x2bdfca3 488d7c2460 lea rdi, [rsp + 0x60]
+0x2bdfca8 4889de mov rsi, rbx
+0x2bdfcab f20f10442430 movsd xmm0, qword ptr [rsp + 0x30]
+0x2bdfcb1 e8ea161e00 call 0x2dc13a0
+0x2bdfda9 660f10442460 movupd xmm0, xmmword ptr [rsp + 0x60]
+0x2bdfdaf 660f104c2470 movupd xmm1, xmmword ptr [rsp + 0x70]
+0x2bdfdb5 660f298c2400020000 movapd xmmword ptr [rsp + 0x200], xmm1
+0x2bdfdbe 660f298424f0010000 movapd xmmword ptr [rsp + 0x1f0], xmm0
+0x2bdfe51 4c8db424f0010000 lea r14, [rsp + 0x1f0]
+0x2bdfe59 eb0e jmp 0x2bdfe69
+0x2bdfe8b 488dbc24f0030000 lea rdi, [rsp + 0x3f0]
+0x2bdfe93 4489fa mov edx, r15d
+0x2bdfe96 488d4c2460 lea rcx, [rsp + 0x60]
+0x2bdfe9b 4d89f0 mov r8, r14
+0x2bdfe9e ff15047a9003 call qword ptr [rip + 0x3907a04]
+0x2dc1526 e8355e70ff call 0x24c7360
+0x2dc152b 4885c0 test rax, rax
+0x2dc152e 0f95c1 setne cl
+0x2dc1531 488b7318 mov rsi, qword ptr [rbx + 0x18]
+0x2dc1535 4883fe40 cmp rsi, 0x40
+0x2dc1539 400f93c7 setae dil
+0x2dc153d 4084f9 test cl, dil
+0x2dc1540 0f8484000000 je 0x2dc15ca
+source a7ec84f61f69a2eb7903647fa6d7f62877c1c87eb6d9854165724535ac169ba8
+target 17c5223b4062279dc45a233e1017005b4e3ca638bbb4cc6cc1e0bbc7d915b13d
+_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6insert17hd75c2bf64956ed6fE raw 1038 1090
+202 4 0x2378630 00000000 c2715bff
+327 4 0x24465c0 00000000 d55068ff
+391 4 0x24c7360 00000000 355e70ff
+476 4 0x23b9ba0 00000000 20865fff
+589 4 0x24bb830 00000000 3fa26fff
+618 9 0x64df4a0 00000000 92de7103
+711 4 0x24465c0 00000000 554f68ff
+946 4 0x26deb80 00000000 2ad491ff
+1006 2 0x5ee15f 00000000 cdc982fd
+1013 2 0x642faf0 00000000 57e36603
+1024 9 0x64df770 00000000 ccdf7103
+1054 4 0x63f0a50 00000000 8ef26203
+1086 4 0x63f0a50 00000000 6ef26203
+conditional placement 1090 equal, 13 shifted destinations and 2 sibling calls rejected
+step=1 key=62 write=0 len=63 tree=false
+step=1 key=62 write=1 len=63 tree=false
+step=1 key=62 write=2 len=63 tree=false
+step=1 key=63 write=0 len=64 tree=false
+step=1 key=63 write=1 len=64 tree=false
+step=1 key=63 write=2 len=64 tree=false
+step=1 key=64 write=0 len=65 tree=true
+step=1 key=64 write=1 len=65 tree=true
+step=1 key=64 write=2 len=65 tree=true
+step=1 writes=384 compared=24768
+step=127 key=66 write=0 len=63 tree=false
+step=127 key=66 write=1 len=63 tree=false
+step=127 key=66 write=2 len=63 tree=false
+step=127 key=65 write=0 len=64 tree=false
+step=127 key=65 write=1 len=64 tree=false
+step=127 key=65 write=2 len=64 tree=false
+step=127 key=64 write=0 len=65 tree=true
+step=127 key=64 write=1 len=65 tree=true
+step=127 key=64 write=2 len=65 tree=true
+step=127 writes=384 compared=24768
+step=53 key=86 write=0 len=63 tree=false
+step=53 key=86 write=1 len=63 tree=false
+step=53 key=86 write=2 len=63 tree=false
+step=53 key=11 write=0 len=64 tree=false
+step=53 key=11 write=1 len=64 tree=false
+step=53 key=11 write=2 len=64 tree=false
+step=53 key=64 write=0 len=65 tree=true
+step=53 key=64 write=1 len=65 tree=true
+step=53 key=64 write=2 len=65 tree=true
+step=53 writes=384 compared=24768

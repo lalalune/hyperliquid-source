@@ -3,8 +3,8 @@
 //! Bounded chain-name enum codec for the observed node #115 wire names.
 //!
 //! This models exact names, declaration tags, tagged visitor success words,
-//! and MessagePack fixstr output. It does not model serde errors or vector
-//! allocation and growth behavior.
+//! and MessagePack fixstr output and capacity requests. Allocator results
+//! and errors outside the selected visitor paths are outside this model.
 
 extern crate alloc;
 
@@ -18,7 +18,36 @@ pub enum ChainName {
     Mainnet = 3,
 }
 
+/// Requested byte capacities on successful growth, in write order.
+/// A missing request means the existing allocation suffices at that step.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FixstrGrowth {
+    pub marker: Option<usize>,
+    pub payload: Option<usize>,
+}
+
 impl ChainName {
+    /// Predict the two reserve sites without allocating. The marker is committed
+    /// before checking space for the name, so either or both sites can grow.
+    /// Returns None for invalid Vec metadata or a request beyond the byte layout
+    /// limit. This does not predict allocator failure or model a native panic.
+    pub fn fixstr_growth(self, len: usize, capacity: usize) -> Option<FixstrGrowth> {
+        if len > capacity || capacity > isize::MAX as usize {
+            return None;
+        }
+        let mut cap = capacity;
+        let mut reserve = |needed: usize| {
+            if needed <= cap {
+                return Some(None);
+            }
+            cap = needed.max(cap * 2).max(8);
+            (cap <= isize::MAX as usize).then_some(Some(cap))
+        };
+        let marker = reserve(len + 1)?;
+        let payload = reserve(len + 1 + self.name().len())?;
+        Some(FixstrGrowth { marker, payload })
+    }
+
     pub const ALL: [Self; 4] = [Self::Local, Self::Sandbox, Self::Testnet, Self::Mainnet];
 
     pub const fn tag(self) -> u8 {
@@ -45,11 +74,17 @@ impl ChainName {
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
+        Self::from_bytes(name.as_bytes())
+    }
+
+    /// Exact visitor comparison before error construction. Arbitrary bytes
+    /// here do not imply that a particular upstream decoder accepts them.
+    pub fn from_bytes(name: &[u8]) -> Option<Self> {
         match name {
-            "Local" => Some(Self::Local),
-            "Sandbox" => Some(Self::Sandbox),
-            "Testnet" => Some(Self::Testnet),
-            "Mainnet" => Some(Self::Mainnet),
+            b"Local" => Some(Self::Local),
+            b"Sandbox" => Some(Self::Sandbox),
+            b"Testnet" => Some(Self::Testnet),
+            b"Mainnet" => Some(Self::Mainnet),
             _ => None,
         }
     }
@@ -64,5 +99,49 @@ impl ChainName {
         let bytes = self.name().as_bytes();
         output.push(0xa0 | bytes.len() as u8);
         output.extend_from_slice(bytes);
+    }
+}
+
+/// Rejected UTF-8 spelling, borrowed until the diagnostic is formatted.
+/// This models the shared message before any decoder-specific context.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct UnknownChainName<'a>(&'a str);
+
+impl<'a> TryFrom<&'a str> for ChainName {
+    type Error = UnknownChainName<'a>;
+
+    fn try_from(input: &'a str) -> Result<Self, Self::Error> {
+        Self::from_name(input).ok_or(UnknownChainName(input))
+    }
+}
+
+impl core::fmt::Display for UnknownChainName<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "unknown variant `{}`, expected one of ", self.0)?;
+        for (i, chain) in ChainName::ALL.iter().enumerate() {
+            if i != 0 {
+                f.write_str(", ")?;
+            }
+            write!(f, "`{}`", chain.name())?;
+        }
+        Ok(())
+    }
+}
+
+/// The two observed outcomes of the MessagePack string visitor.
+/// Other decoder errors and the outer deserializer are outside this type.
+#[repr(u8)]
+#[derive(Debug, Eq, PartialEq)]
+pub enum TaggedChain {
+    Message(alloc::string::String) = 6,
+    Name(ChainName) = 9,
+}
+
+impl From<&str> for TaggedChain {
+    fn from(input: &str) -> Self {
+        match ChainName::try_from(input) {
+            Ok(name) => Self::Name(name),
+            Err(error) => Self::Message(alloc::string::ToString::to_string(&error)),
+        }
     }
 }

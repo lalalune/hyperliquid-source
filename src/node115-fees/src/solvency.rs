@@ -15,14 +15,14 @@
 //!   - `net_cross_trial = after_stake * (1.0 - trial_discount)`
 //!   - checks `net_cross.mul_add(scale, min_add * scale) >= 5e-6` (`0x459388`) for BOTH paths
 //!     across all 6 protocol fee scale multipliers `[1.0, 0.2, 6.0, 0.1, 2.0, 40.0]` at `.rodata 0x79d4d0`.
-//! - `0x2c2cb40..0x2c2cf4a` (1,034 B): `ScheduleCancel` volume gate `raw_vlm >= 100_000_000`
+//! - `0x2c2cb40..0x2c2cf4a` (1,034 B): `ScheduleCancel` volume gate `scaled_vlm >= 100_000_000`
 //!   (`0x5f5e100`, `$1,000,000` at `/ 100.0`), max `5` days ahead, max `10` per UTC day (`cmp [rax], 9`).
-//! - `0x2c59480..0x2c5995b` (1,243 B): combined user + subaccounts raw volume gate
-//!   `>= 2_000_000_000` (`0x77359400`) via saturating `0x2a8ae60` fold (`qtys/impl_ntl.rs:682`).
+//! - `0x2c59480..0x2c5995b` (1,243 B): combined user + subaccounts scaled volume gate
+//!   `<= 2_000_000_000` (`0x77359400`) via saturating `0x2a8ae60` fold (`qtys/impl_ntl.rs:682`).
 
 use node115_assets::qtys::OverflowSink;
 
-use crate::vlm::RawVlm;
+use crate::vlm::ScaledVlm;
 
 /// Six protocol fee scale multipliers located at node #115 `.rodata` `0x79d4d0..0x79d500`.
 pub const PROTOCOL_FEE_SCALES: [f64; 6] = [1.0, 0.2, 6.0, 0.1, 2.0, 40.0];
@@ -36,8 +36,8 @@ pub const MIN_POSITIVE_FEE_RATE: f64 = 0.0001;
 /// Maximum absolute fee rate (`0.1%` = `10 bps`) at node #115 `.rodata` `0x459af0`.
 pub const MAX_FEE_RATE: f64 = 0.001;
 
-/// `ScheduleCancel` minimum 14-day raw volume (`0x5f5e100` = `100_000_000`, `$1M` at `/ 100.0`, `0x2c2cb7e`).
-pub const SCHEDULE_CANCEL_MIN_RAW_VLM: u64 = 100_000_000;
+/// `ScheduleCancel` minimum scaled volume (`0x5f5e100` = `100_000_000`, `$1M` at `/ 100.0`, `0x2c2cb7e`).
+pub const SCHEDULE_CANCEL_MIN_SCALED_VLM: u64 = 100_000_000;
 
 /// `ScheduleCancel` maximum lookahead in days (`mov edx, 5` at `0x2c2cc6d`).
 pub const SCHEDULE_CANCEL_MAX_DAYS_AHEAD: u64 = 5;
@@ -45,8 +45,8 @@ pub const SCHEDULE_CANCEL_MAX_DAYS_AHEAD: u64 = 5;
 /// `ScheduleCancel` maximum scheduled cancels per UTC day (`cmp [rax], 9` at `0x2c2ce90` -> 10 max).
 pub const SCHEDULE_CANCEL_MAX_PER_DAY: u64 = 10;
 
-/// Combined user + subaccounts cumulative raw volume gate (`0x77359400` = `2_000_000_000`, `0x2c5965d`).
-pub const COMBINED_SUBACCOUNT_MIN_RAW_VLM: u64 = 2_000_000_000;
+/// Combined user + subaccounts scaled volume ceiling (`0x77359400` = `2_000_000_000`, `0x2c5965d`).
+pub const COMBINED_SUBACCOUNT_MAX_SCALED_VLM: u64 = 2_000_000_000;
 
 /// Exact `#115` `0x36a2ef3..0x36a2f56` taker rate validity predicate:
 /// `0.0 <= rate <= 0.001`, and if `rate > 0.0` then `rate >= 0.0001`.
@@ -124,26 +124,31 @@ pub fn check_net_fee_solvency_0x36a58d0(inputs: SolvencyCheckInputs<'_>) -> bool
 }
 
 /// Volume gate check matching `#115` `0x2c2cb7e..0x2c2cba0` (`ScheduleCancel`):
-/// returns `Ok(())` when `raw_vlm >= 100_000_000`, else `Err(raw_vlm as f64 / 100.0)`.
+/// returns `Ok(())` when `scaled_vlm >= 100_000_000`, else `Err(scaled_vlm as f64 / 100.0)`.
 #[inline]
-pub fn check_schedule_cancel_volume_gate(raw_vlm: RawVlm) -> Result<(), f64> {
-    if raw_vlm.0 >= SCHEDULE_CANCEL_MIN_RAW_VLM {
+pub fn check_schedule_cancel_volume_gate(scaled_vlm: ScaledVlm) -> Result<(), f64> {
+    if scaled_vlm.0 >= SCHEDULE_CANCEL_MIN_SCALED_VLM {
         Ok(())
     } else {
-        Err((raw_vlm.0 as f64) / 100.0)
+        Err((scaled_vlm.0 as f64) / 100.0)
     }
 }
 
-/// Combined user + subaccounts raw volume gate matching `#115` `0x2c595cb..0x2c59672`
+/// Combined user + subaccounts scaled volume gate matching `#115` `0x2c595cb..0x2c59672`
 /// (saturating fold with `qtys/impl_ntl.rs:682` overflow sink against `2_000_000_000`).
+/// Ok means continue at 0x2c59680. Err carries the word written at 0x2c59674.
 pub fn check_combined_subaccount_volume_gate(
-    master_vlm: RawVlm,
-    subaccount_vlms: &[RawVlm],
+    master_vlm: ScaledVlm,
+    subaccount_vlms: &[ScaledVlm],
     sink: &mut impl OverflowSink,
-) -> bool {
+) -> Result<(), u16> {
     let mut total = master_vlm;
     for &sub in subaccount_vlms {
         total = total.sat_add(sub, sink);
     }
-    total.0 > COMBINED_SUBACCOUNT_MIN_RAW_VLM
+    if total.0 <= COMBINED_SUBACCOUNT_MAX_SCALED_VLM {
+        Ok(())
+    } else {
+        Err(0x119)
+    }
 }

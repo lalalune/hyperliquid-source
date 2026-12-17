@@ -88,6 +88,7 @@ pub enum TryVoteOutcome<PE> {
     MissingParentBlock([u8; 32]),
     NonIncreasingTimestamp,
     IncompleteAncestorChain([u8; 32]),
+    BatchInUncommittedAncestor([u8; 32]),
     BlockPayloadTooLarge { total_bytes: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
@@ -231,14 +232,21 @@ impl HotStuffVoteState {
             }
         }
 
-        if let AncestorChainOutcome::MissingBlock(missing) =
-            self.collect_uncommitted_ancestors(block.parent_hash)
-        {
-            return TryVoteOutcome::IncompleteAncestorChain(missing);
-        }
+        let ancestor_batches = match self.collect_uncommitted_ancestors(block.parent_hash) {
+            AncestorChainOutcome::MissingBlock(missing) => {
+                return TryVoteOutcome::IncompleteAncestorChain(missing);
+            }
+            AncestorChainOutcome::Complete { ancestor_tx_hashes } => {
+                BTreeSet::from_iter(ancestor_tx_hashes)
+            }
+        };
 
         let mut total_bytes = 0u64;
         for tx_hash in &block.tx_hashes {
+            // 0x2e0821a queries the ancestor set before charging this batch.
+            if ancestor_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
+            }
             let sz = self.local_tx_sizes.get(tx_hash).copied().unwrap_or(0);
             total_bytes = total_bytes.saturating_add(sz);
         }

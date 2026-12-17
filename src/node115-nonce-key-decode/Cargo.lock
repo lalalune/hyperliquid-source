@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
 name = "node115-nonce-key-decode"
 version = "0.1.0"
+dependencies = [
+ "node115-json-string-scanner",
+]

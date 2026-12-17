@@ -6,8 +6,8 @@
 //!   (`+0x50`, `+0x58`, stride `0x510`) and the spot clearinghouse (`+0x40`, `+0x48`), saturating
 //!   at `u64::MAX` with overflow reports to `0x64e4ea8` (`0x6492e68` / `0x6483fe0`).
 //!   Lane identity is pinned by the native trace: the DEX loop loads `+0x50` into the first sum (`0x2a8aedc`) and `+0x58` into the second (`0x2a8aee0`); the first-sum spot add (`0x2a8afec`) carries to `0x2a8b048`, which loads Location `0x6492e68` (`l1/src/scaled_vlm.rs:16:21`), and the second-sum spot add (`0x2a8aff4`) carries to `0x2a8b06d`, loading `0x6483fe0` (`l1/src/raw_vlm.rs:17:21`). See `research/work-items/RE-010-schedule-cancel-core-115/source-locations.tsv` (`base_first_overflow` / `base_second_overflow`) and `branches.tsv` (`jb 0x2a8afef` to `0x2a8b048`, `jb 0x2a8aff7` to `0x2a8b06d`).
-//! - `0x56195a0` (672B FDE): same cross-DEX + spot fold plus saturating add of an extra `raw_vlm`.
-//! - `0x543dc50` (1200B FDE): folds `raw_vlm` across a slice of user records (stride `0x40`,
+//! - `0x56195a0` (663B FDE): same cross-DEX + spot fold plus saturating add of a scaled seed.
+//! - `0x543dc50` (1188B FDE): folds `scaled_vlm` across a slice of user records (stride `0x40`,
 //!   user address at `+0x18..+0x2c`), saturating at `u64::MAX`.
 //! - `0x5495210` / `0x5495680` (`fees-open-order-threshold-115`): open order cap is
 //!   `1000 + min(scaled_vlm / 500_000_000, 4000)` or flat `10_000` for 8 `.rodata` addresses.
@@ -133,28 +133,29 @@ pub fn fold_user_volumes(
     let mut raw = RawVlm::ZERO;
     let mut scaled = ScaledVlm::ZERO;
     for entry in perp_dex_volumes {
-        raw = raw.sat_add(entry.raw, sink);
         scaled = scaled.sat_add(entry.scaled, sink);
+        raw = raw.sat_add(entry.raw, sink);
     }
-    raw = raw.sat_add(spot_volume.raw, sink);
     scaled = scaled.sat_add(spot_volume.scaled, sink);
+    raw = raw.sat_add(spot_volume.raw, sink);
     UserVolumeTotals { raw, scaled }
 }
 
-/// Fold `raw_vlm` across a batch of users (each with its perp DEX + spot volume entries),
+/// Fold `scaled_vlm` across a batch of users (each with its perp DEX + spot volume entries).
+/// Raw carries still report even though only the scaled sum enters RAX,
 /// matching `#115` `0x543dc50` / `0x56195a0`.
-pub fn fold_users_raw_volume<'a, I>(
-    initial: RawVlm,
+pub fn fold_users_scaled_volume<'a, I>(
+    initial: ScaledVlm,
     users: I,
     sink: &mut impl OverflowSink,
-) -> RawVlm
+) -> ScaledVlm
 where
     I: IntoIterator<Item = (&'a [UserVolumeTotals], UserVolumeTotals)>,
 {
     let mut total = initial;
     for (perps, spot) in users {
         let user_totals = fold_user_volumes(perps, spot, sink);
-        total = total.sat_add(user_totals.raw, sink);
+        total = total.sat_add(user_totals.scaled, sink);
     }
     total
 }
@@ -251,4 +252,41 @@ pub fn check_open_order_cap(
     } else {
         OpenOrderDecision::Reject
     }
+}
+
+/// Resolved descriptor for #115 0x5ab7f60 and 0x5ab80d0. The leading
+/// tag/address come from +0x30/+0x31. Null or exhausted ranges are empty.
+/// Callers supply valid records, without exposing native pointers to Rust.
+pub struct VolumeSegments<'a> {
+    pub leading_tag: u8,
+    pub leading: UserAddress,
+    pub range_tag: u64,
+    pub first: &'a [[u8; 64]],
+    pub middle: &'a [[u8; 64]],
+    pub last: &'a [[u8; 64]],
+}
+
+/// Preserve lookup order and multiplicity, including after a carry.
+/// The resolver supplies the per-DEX rows and spot row for each key.
+pub fn fold_volume_segments<'a>(
+    initial: ScaledVlm,
+    segments: &VolumeSegments<'_>,
+    mut resolve: impl FnMut(UserAddress) -> (&'a [UserVolumeTotals], UserVolumeTotals),
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    let mut total = initial;
+    if segments.leading_tag == 1 {
+        total = fold_users_scaled_volume(total, [resolve(segments.leading)], sink);
+    }
+    if segments.range_tag == 2 {
+        return total;
+    }
+    let middle = if segments.range_tag as u32 == 1 {
+        segments.middle
+    } else {
+        &[]
+    };
+    let users = segments.first.iter().chain(middle).chain(segments.last)
+        .map(|row| resolve(row[0x18..0x2c].try_into().unwrap()));
+    fold_users_scaled_volume(total, users, sink)
 }

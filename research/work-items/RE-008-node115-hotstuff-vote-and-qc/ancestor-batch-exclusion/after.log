@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a4d3a08738bab966fa861831e983547be55ff9338e843b2a935c2ba42c4fbc44  src/node115-consensus/Cargo.lock
+ec5c4150495c13e84b6e20a1dd30ae5a3782ce216884c9daa32b9018686b34dc  src/node115-consensus/src/voting.rs
+b2985301b03dcce89ca80e65d9e7fde09ee262ab44e41c2034d54f921de5ef4c  src/node115-consensus/tests/vote_batches.rs
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Verified 6657 evidence-packet manifests and 47935 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+0

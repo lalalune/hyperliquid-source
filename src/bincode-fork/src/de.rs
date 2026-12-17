@@ -398,6 +398,13 @@ impl<R: Reader> DecoderImpl<R> {
         isize::try_from(v).map_err(|_| DecodeError::OutsideUsizeRange(v as u64))
     }
 
+    // Both #115 vector calls (0x5821b26, 0x5824591) use 0x5821250.
+    // Reading usize directly would change invalid-marker diagnostics.
+    fn read_vector_len(&mut self) -> Result<usize, DecodeError> {
+        let len = self.read_u64()?;
+        usize::try_from(len).map_err(|_| DecodeError::OutsideUsizeRange(len))
+    }
+
     /// Hyperliquid fork byte-vector decoder verified at `0x5821b1c..0x5821da5`:
     /// 1. Reads varint `len: usize`
     /// 2. Calls `claim_bytes_read(len)` (LimitExceeded takes precedence!)
@@ -405,7 +412,7 @@ impl<R: Reader> DecoderImpl<R> {
     ///    BEFORE allocating any heap memory.
     /// 4. Allocates and copies `len` bytes.
     pub fn decode_byte_vec(&mut self) -> Result<Vec<u8>, DecodeError> {
-        let len = self.read_usize()?;
+        let len = self.read_vector_len()?;
         self.claim_bytes_read(len)?;
         if let Some(remaining) = self.reader.remaining_len()
             && remaining < len
@@ -921,6 +928,44 @@ pub const fn unzigzag_i128(u: u128) -> i128 {
 /// Wire decoding trait mirroring `bincode::Decode`.
 pub trait Decode: Sized {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError>;
+
+    /// Decode a length-prefixed sequence. Only octets use the blob path.
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        decode_elements(decoder)
+    }
+
+    fn decode_array<R: Reader, const N: usize>(
+        decoder: &mut DecoderImpl<R>,
+    ) -> Result<[Self; N], DecodeError> {
+        decoder.claim_container_read::<Self>(N)?;
+        let elem_size = core::mem::size_of::<Self>();
+        let mut items = Vec::with_capacity(N);
+        for _ in 0..N {
+            decoder.unclaim_bytes_read(elem_size);
+            items.push(Self::decode(decoder)?);
+        }
+        let arr: [Self; N] = items
+            .try_into()
+            .unwrap_or_else(|_| unreachable!("bincode-fork::de::impls array length mismatch"));
+        Ok(arr)
+    }
+}
+
+fn decode_elements<T: Decode, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+) -> Result<Vec<T>, DecodeError> {
+    let len = decoder.read_vector_len()?;
+    decoder.claim_container_read::<T>(len)?;
+    let elem_size = core::mem::size_of::<T>();
+    let cap = MAX_PREALLOCATION_SIZE
+        .checked_div(elem_size)
+        .map_or(0, |max_items| len.min(max_items));
+    let mut vec = Vec::with_capacity(cap);
+    for _ in 0..len {
+        decoder.unclaim_bytes_read(elem_size);
+        vec.push(T::decode(decoder)?);
+    }
+    Ok(vec)
 }
 
 impl Decode for () {
@@ -942,6 +987,26 @@ impl Decode for bool {
 impl Decode for u8 {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         decoder.read_u8()
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5821b64 checks the complete payload before allocation.
+        // Keep bounded incremental reads when the available length is unknown.
+        if decoder.reader().remaining_len().is_some() {
+            decoder.decode_byte_vec()
+        } else {
+            decode_elements(decoder)
+        }
+    }
+
+    fn decode_array<R: Reader, const N: usize>(
+        decoder: &mut DecoderImpl<R>,
+    ) -> Result<[Self; N], DecodeError> {
+        // #115 0x5821430 and 0x58214b0 charge once before a single read.
+        decoder.claim_bytes_read(N)?;
+        let mut bytes = [0; N];
+        decoder.reader_mut().read(&mut bytes)?;
+        Ok(bytes)
     }
 }
 
@@ -1086,34 +1151,13 @@ impl Decode for String {
 
 impl<T: Decode> Decode for Vec<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let len = decoder.read_usize()?;
-        decoder.claim_container_read::<T>(len)?;
-        let elem_size = core::mem::size_of::<T>();
-        let cap = MAX_PREALLOCATION_SIZE
-            .checked_div(elem_size)
-            .map_or(0, |max_items| len.min(max_items));
-        let mut vec = Vec::with_capacity(cap);
-        for _ in 0..len {
-            decoder.unclaim_bytes_read(elem_size);
-            vec.push(T::decode(decoder)?);
-        }
-        Ok(vec)
+        T::decode_vec(decoder)
     }
 }
 
 impl<T: Decode, const N: usize> Decode for [T; N] {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        decoder.claim_container_read::<T>(N)?;
-        let elem_size = core::mem::size_of::<T>();
-        let mut items = Vec::with_capacity(N);
-        for _ in 0..N {
-            decoder.unclaim_bytes_read(elem_size);
-            items.push(T::decode(decoder)?);
-        }
-        let arr: [T; N] = items
-            .try_into()
-            .unwrap_or_else(|_| unreachable!("bincode-fork::de::impls array length mismatch"));
-        Ok(arr)
+        T::decode_array(decoder)
     }
 }
 

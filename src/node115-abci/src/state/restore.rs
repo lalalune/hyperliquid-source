@@ -23,24 +23,60 @@ pub struct RestoreRequest {
     pub height: u64,
 }
 
+/// Logical projection of the state words touched by the verified restore path.
+/// The suffixes identify native offsets. This is not a serialized state layout.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct RestoreFields {
+    pub height_10: u64,
+    pub counter_18: u64,
+    pub saved_20: u64,
+    pub persisted_height_28: u64,
+    pub current_30: u64,
+    pub staking_df0: u64,
+    pub subsystem_ef8: u64,
+    pub scheduled_freeze_10e8: u64,
+    pub marker_39b0: u8,
+    pub lhvt_seal_3e28: u16,
+    pub advt_seal_3ee0: u16,
+}
+
 /// Boundary hooks executed by [`restore_verified_state`].
 pub trait RestoreRuntime {
     type Found;
     type LoadContext;
+    type Decoded;
     type State;
     type Error: Debug;
 
     fn ensure_config_initialized();
     fn find_checkpoint(dir: &String, height: u64) -> Option<Self::Found>;
     fn resolve_state_tag(tag: &&str) -> String;
-    fn load_state(
-        tag: &str,
+    /// Path loader at 0x422e410. Only its success payload reaches the builder.
+    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error>;
+    /// Materializer at 0x3c2e860. Its result has no second error discriminant.
+    fn materialize(
+        decoded: Self::Decoded,
         found: Self::Found,
         ctx: Self::LoadContext,
-    ) -> Result<Box<Self::State>, Self::Error>;
+    ) -> Self::State;
 
-    fn persisted_height(state: &Self::State) -> u64;
-    fn apply_post_restore_resets(state: &mut Self::State, height: u64);
+    fn fields(state: &mut Self::State) -> &mut RestoreFields;
+    fn prepare_staking(state: &mut Self::State, value: u64);
+    fn finish_staking(state: &mut Self::State);
+    fn reset_ed8(state: &mut Self::State, value: u64);
+    fn reset_40c0(state: &mut Self::State);
+}
+
+/// The parameter order matters on early return and unwind. The loader
+/// boundary at 0x3c13520 releases the context before the found checkpoint.
+fn load_state<R: RestoreRuntime>(
+    tag: &str,
+    found: R::Found,
+    ctx: R::LoadContext,
+) -> Result<Box<R::State>, R::Error> {
+    let decoded = R::decode_checkpoint(tag)?;
+    let state = R::materialize(*decoded, found, ctx);
+    Ok(Box::new(state))
 }
 
 /// Restore a boxed ABCI state checkpoint, assert exact persisted height equality,
@@ -55,10 +91,29 @@ pub fn restore_verified_state<R: RestoreRuntime>(
     let dir = request.dir;
     let found = R::find_checkpoint(&dir, height).unwrap();
     let tag = R::resolve_state_tag(&ABCI_STATE_TAG);
-    let mut state = R::load_state(&tag, found, ctx).unwrap();
+    let mut state = load_state::<R>(&tag, found, ctx).unwrap();
     drop(tag);
-    let persisted = R::persisted_height(&state);
-    assert_eq!(persisted, height);
-    R::apply_post_restore_resets(&mut state, height);
+    let fields = R::fields(&mut state);
+    assert_eq!(fields.persisted_height_28, height);
+    fields.height_10 = height;
+    fields.counter_18 = fields.counter_18.saturating_add(1);
+    let value = fields.current_30;
+    fields.saved_20 = value;
+    fields.scheduled_freeze_10e8 = 0;
+    fields.staking_df0 = value;
+    R::prepare_staking(&mut state, value);
+    R::finish_staking(&mut state);
+
+    // The second load at 0x3c12931 follows both staking calls.
+    let fields = R::fields(&mut state);
+    let refreshed = fields.current_30;
+    fields.subsystem_ef8 = refreshed;
+    R::reset_ed8(&mut state, refreshed);
+    R::reset_40c0(&mut state);
+
+    let fields = R::fields(&mut state);
+    fields.lhvt_seal_3e28 = 0;
+    fields.advt_seal_3ee0 = 0;
+    fields.marker_39b0 = POST_RESTORE_MARKER;
     state
 }

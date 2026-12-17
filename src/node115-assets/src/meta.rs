@@ -23,6 +23,8 @@
 //!   `set_deployer_trading_fee_share` (`<= 100_000`, strictly decreasing, plus legacy Mainnet
 //!   `token <= 195 && chain == 3` one-time init from `0` and no-reset-to-zero rule).
 
+mod relative;
+
 use crate::pdi::{Pdi, PerpAsset, SpotAsset, Token};
 use crate::qtys::{MAX_PERP_SZ_DECIMALS, POW10_F64, Px, SPOT_PRICE_DIVISORS};
 
@@ -260,20 +262,23 @@ impl SpotMeta {
         Self { universe, tokens }
     }
 
-    /// Computes `quote.wei_decimals - base.sz_decimals` with all `#115` `0x22f5df9..0x22f5e56`
-    /// bounds and underflow checks.
-    pub fn pair_price_decimals(&self, pair: SpotAsset) -> Result<u8, MetaError> {
+    fn pair_entry(&self, pair: SpotAsset) -> Result<&SpotPairMeta, MetaError> {
         let pair_idx = usize::try_from(pair.0).map_err(|_| MetaError::SpotPairOutOfBounds {
             pair: pair.0,
             len: self.universe.len(),
         })?;
-        let entry = self
-            .universe
+        self.universe
             .get(pair_idx)
             .ok_or(MetaError::SpotPairOutOfBounds {
                 pair: pair.0,
                 len: self.universe.len(),
-            })?;
+            })
+    }
+
+    /// Computes `quote.wei_decimals - base.sz_decimals` with all `#115` `0x22f5df9..0x22f5e56`
+    /// bounds and underflow checks.
+    pub fn pair_price_decimals(&self, pair: SpotAsset) -> Result<u8, MetaError> {
+        let entry = self.pair_entry(pair)?;
         let quote_idx =
             usize::try_from(entry.quote.0).map_err(|_| MetaError::SpotTokenOutOfBounds {
                 token: entry.quote.0,

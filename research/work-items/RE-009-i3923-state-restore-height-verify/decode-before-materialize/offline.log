@@ -1,0 +1,110 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+0x3c13520	0x3c13609	233	.text	0x12433a0
+0x3c13610	0x3c136ed	221	.text	0x12433d8
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e73a0  0000000000000008 R_X86_64_RELATIVE                         3c13610
+00000000064e9628  0000000000000008 R_X86_64_RELATIVE                         3c13520
+00000000064e9630  0000000000000008 R_X86_64_RELATIVE                         3c2e860
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+0x3c128a2 ff15806d8d02 call qword ptr [rip + 0x28d6d80]
+0x3c128a8 4989d4 mov r12, rdx
+0x3c128ab 4883f801 cmp rax, 1
+0x3c128af 0f8438010000 je 0x3c129ed
+0x3c13520 4157 push r15
+0x3c13522 4156 push r14
+0x3c13524 53 push rbx
+0x3c13525 4883ec50 sub rsp, 0x50
+0x3c13529 4989ce mov r14, rcx
+0x3c1352c 4889d3 mov rbx, rdx
+0x3c1352f 488d1572328602 lea rdx, [rip + 0x2863272]
+0x3c13536 e8d5ae6100 call 0x422e410
+0x3c1353b 4883f801 cmp rax, 1
+0x3c1353f 7546 jne 0x3c13587
+0x3c13541 4989d7 mov r15, rdx
+0x3c13544 498b36 mov rsi, qword ptr [r14]
+0x3c13547 4885f6 test rsi, rsi
+0x3c1354a 740c je 0x3c13558
+0x3c1354c 498b7e08 mov rdi, qword ptr [r14 + 8]
+0x3c13550 31d2 xor edx, edx
+0x3c13552 ff1548bf8c02 call qword ptr [rip + 0x28cbf48]
+0x3c13558 4983c618 add r14, 0x18
+0x3c1355c 4c89f7 mov rdi, r14
+0x3c1355f e8ccecd1ff call 0x3932230
+0x3c13564 488b33 mov rsi, qword ptr [rbx]
+0x3c13567 b801000000 mov eax, 1
+0x3c1356c 4885f6 test rsi, rsi
+0x3c1356f 7411 je 0x3c13582
+0x3c13571 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x3c13575 31d2 xor edx, edx
+0x3c13577 ff1523bf8c02 call qword ptr [rip + 0x28cbf23]
+0x3c1357d b801000000 mov eax, 1
+0x3c13582 4c89fa mov rdx, r15
+0x3c13585 eb46 jmp 0x3c135cd
+0x3c13587 0f1003 movups xmm0, xmmword ptr [rbx]
+0x3c1358a 0f104b10 movups xmm1, xmmword ptr [rbx + 0x10]
+0x3c1358e 0f294c2410 movaps xmmword ptr [rsp + 0x10], xmm1
+0x3c13593 0f290424 movaps xmmword ptr [rsp], xmm0
+0x3c13597 410f1006 movups xmm0, xmmword ptr [r14]
+0x3c1359b 410f104e10 movups xmm1, xmmword ptr [r14 + 0x10]
+0x3c135a0 410f105620 movups xmm2, xmmword ptr [r14 + 0x20]
+0x3c135a5 0f29542440 movaps xmmword ptr [rsp + 0x40], xmm2
+0x3c135aa 0f294c2430 movaps xmmword ptr [rsp + 0x30], xmm1
+0x3c135af 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0x3c135b4 4889e6 mov rsi, rsp
+0x3c135b7 488d442420 lea rax, [rsp + 0x20]
+0x3c135bc 4889d7 mov rdi, rdx
+0x3c135bf 4889c2 mov rdx, rax
+0x3c135c2 ff15d83d8d02 call qword ptr [rip + 0x28d3dd8]
+0x3c135c8 4889c2 mov rdx, rax
+0x3c135cb 31c0 xor eax, eax
+0x3c135cd 4883c450 add rsp, 0x50
+0x3c135d1 5b pop rbx
+0x3c135d2 415e pop r14
+0x3c135d4 415f pop r15
+0x3c135d6 c3 ret
+0x3c135d7 4989c7 mov r15, rax
+0x3c135da eb0b jmp 0x3c135e7
+0x3c135dc 4989c7 mov r15, rax
+0x3c135df 4c89f7 mov rdi, r14
+0x3c135e2 e859041000 call 0x3d13a40
+0x3c135e7 488b33 mov rsi, qword ptr [rbx]
+0x3c135ea 4885f6 test rsi, rsi
+0x3c135ed 740c je 0x3c135fb
+0x3c135ef 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x3c135f3 31d2 xor edx, edx
+0x3c135f5 ff15a5be8c02 call qword ptr [rip + 0x28cbea5]
+0x3c135fb 4c89ff mov rdi, r15
+0x3c135fe e84dd47d02 call 0x63f0a50
+0x3c13603 ff15b7be8c02 call qword ptr [rip + 0x28cbeb7]
+0x3c13656 4889d1 mov rcx, rdx
+0x3c13659 4889f2 mov rdx, rsi
+0x3c1365c 4889fb mov rbx, rdi
+0x3c1365f 4889e7 mov rdi, rsp
+0x3c13662 4889de mov rsi, rbx
+0x3c13665 ff15c55f8d02 call qword ptr [rip + 0x28d5fc5]
+0x3c1366b bfc8420000 mov edi, 0x42c8
+0x3c13670 ff150abe8c02 call qword ptr [rip + 0x28cbe0a]
+0x3c13676 4885c0 test rax, rax
+0x3c13679 7432 je 0x3c136ad
+0x3c1367b 4889e6 mov rsi, rsp
+0x3c1367e bac8420000 mov edx, 0x42c8
+0x3c13683 4889c7 mov rdi, rax
+0x3c13686 4989c6 mov r14, rax
+0x3c13689 ff1579be8c02 call qword ptr [rip + 0x28cbe79]
+0x3c1368f bea8270000 mov esi, 0x27a8
+0x3c13694 4889df mov rdi, rbx
+0x3c13697 31d2 xor edx, edx
+0x3c13699 ff1501be8c02 call qword ptr [rip + 0x28cbe01]
+rejected bit flip 0x3c1353e
+rejected bit flip 0x3c1353f
+rejected bit flip 0x3c13537
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify -- --show-output --test-threads=1
+decode panic=false ["config:init", "find:cp:7", "resolve:abci_state", "decode:resolved/abci_state", "drop:ctx", "drop:found:cp-7"]
+decode panic=true ["config:init", "find:cp:7", "resolve:abci_state", "decode:resolved/abci_state", "drop:ctx", "drop:found:cp-7"]
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify --release -- --show-output --test-threads=1
+decode panic=false ["config:init", "find:cp:7", "resolve:abci_state", "decode:resolved/abci_state", "drop:ctx", "drop:found:cp-7"]
+decode panic=true ["config:init", "find:cp:7", "resolve:abci_state", "decode:resolved/abci_state", "drop:ctx", "drop:found:cp-7"]
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

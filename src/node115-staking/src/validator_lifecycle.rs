@@ -35,6 +35,8 @@ pub const TAG_CANNOT_UNREGISTER_WITH_DELEGATIONS: u16 = 0x144; // 324
 pub const TAG_INVALID_INPUT_NUMBER: u16 = 0x154; // 340
 pub const TAG_INVALID_INPUT: u16 = 0x155; // 341
 
+pub const TAG_PROFILE_INPUT_TOO_LONG: u16 = 0x158;
+
 /// Verified bounds from `0x2c778a2`, `0x3c3d5d3`, and `0x469b5ee..0x469b64b`.
 pub const MAX_REGISTERED_VALIDATORS: usize = 1_000; // cmp [rsi+0xe8], 0x3e7; jbe
 pub const MAX_INITIAL_WEI: u64 = 0x0ccc_cccc_cccc_cccb; // < 0xccccccccccccccc
@@ -58,6 +60,7 @@ pub enum ValidatorLifecycleError {
     DelegationsDisabled,
     SelfDelegationInsufficient,
     InvalidInputNumber,
+    ProfileInputTooLong { len: usize },
     InvalidInput,
     IpAddressNotGlobal,
     NameLengthOutOfRange { len: usize },
@@ -87,6 +90,7 @@ impl ValidatorLifecycleError {
             Self::SelfDelegationInsufficient => {
                 crate::delegation::TAG_SELF_DELEGATION_INSUFFICIENT
             }
+            Self::ProfileInputTooLong { .. } => TAG_PROFILE_INPUT_TOO_LONG,
             Self::InvalidInputNumber => TAG_INVALID_INPUT_NUMBER,
             Self::InvalidInput => TAG_INVALID_INPUT,
             Self::IpAddressNotGlobal => TAG_VALIDATOR_IP_NOT_GLOBAL,
@@ -324,7 +328,7 @@ impl ValidatorLifecycleState {
         Ok(())
     }
 
-    /// Reconstructs `CValidatorAction::ChangeProfile` (`0x2c776c3` -> `0x3c3d480` -> `0x469b540` + cooldowns `0x135`/`0x136`).
+    /// Inner lifecycle change with all profile fields supplied.
     pub fn change_profile(
         &mut self,
         now: JailingTime,
@@ -334,10 +338,22 @@ impl ValidatorLifecycleState {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
+        // 0x3c3d578 precedes even the active-map lookup. The numeric
+        // ceiling coincides with the initial stake limit.
+        if new_profile.commission_bps > MAX_INITIAL_WEI {
+            return Err(ValidatorLifecycleError::InvalidInputNumber);
+        }
         let existing = self
             .validators
             .get(&validator)
             .ok_or(ValidatorLifecycleError::UnknownValidator)?;
+        // 0x3c3e161 and 0x3c3e2fc guard supplied strings before the
+        // stricter 50-byte name limit in the profile primitive.
+        for (len, limit) in [(new_profile.name.len(), 100), (new_profile.description.len(), 1_000)] {
+            if len > limit {
+                return Err(ValidatorLifecycleError::ProfileInputTooLong { len });
+            }
+        }
         let prev_commission = existing.profile.commission_bps;
         let old_signer = existing.profile.signer;
         let signer_changed = old_signer != new_profile.signer;

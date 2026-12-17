@@ -1,5 +1,6 @@
-//! Selected read-only digest-candidate admission over valid logical snapshots.
+//! Selected digest-candidate admission over valid logical snapshots.
 //! Membership eligibility is supplied from the caller's separate check.
+pub mod support;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub type Digest = [u8; 32];

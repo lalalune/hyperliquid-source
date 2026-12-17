@@ -1,0 +1,84 @@
+RE-006 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+00000000064e8690  0000000000000008 R_X86_64_RELATIVE                         3c11290
+006faf20 0000000000000050 003647f8 FDE cie=0039672c pc=0000000005a305e0..0000000005a31262
+0x5a30a8c e88fedcafe call 0x46df820
+0x5a30a91 488b8c24d0000000 mov rcx, qword ptr [rsp + 0xd0]
+0x5a30a99 488b8424d8000000 mov rax, qword ptr [rsp + 0xd8]
+0x5a30aa1 4885c9 test rcx, rcx
+0x5a30aa4 0f94c2 sete dl
+0x5a30aa7 4885c0 test rax, rax
+0x5a30aaa 400f94c6 sete sil
+0x5a30aae 4008d6 or sil, dl
+0x5a30ab1 4889c2 mov rdx, rax
+0x5a30ab4 4821ca and rdx, rcx
+0x5a30ab7 4831c8 xor rax, rcx
+0x5a30aba 48d1e8 shr rax, 1
+0x5a30abd 4801d0 add rax, rdx
+0x5a30ac0 0f94c1 sete cl
+0x5a30ac3 4008f1 or cl, sil
+0x5a30ac6 0f85f0060000 jne 0x5a311bc
+0x5a311bc 488d742470 lea rsi, [rsp + 0x70]
+0x5a311c1 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+0x5a311c6 4c89f2 mov rdx, r14
+0x5a311c9 4c89e9 mov rcx, r13
+0x5a311cc 4c8b442448 mov r8, qword ptr [rsp + 0x48]
+0x5a311d1 e8fa33feff call 0x5a145d0
+0x5a311d6 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x5a311db 48c70002000000 mov qword ptr [rax], 2
+rejected bit flip 0x5a30ac7
+rejected bit flip 0x5a311d2
+006faf74 0000000000000050 0036484c FDE cie=0039672c pc=0000000005a33760..0000000005a343e2
+0x5a33c0c e80fbccafe call 0x46df820
+0x5a33c11 488b8c24d0000000 mov rcx, qword ptr [rsp + 0xd0]
+0x5a33c19 488b8424d8000000 mov rax, qword ptr [rsp + 0xd8]
+0x5a33c21 4885c9 test rcx, rcx
+0x5a33c24 0f94c2 sete dl
+0x5a33c27 4885c0 test rax, rax
+0x5a33c2a 400f94c6 sete sil
+0x5a33c2e 4008d6 or sil, dl
+0x5a33c31 4889c2 mov rdx, rax
+0x5a33c34 4821ca and rdx, rcx
+0x5a33c37 4831c8 xor rax, rcx
+0x5a33c3a 48d1e8 shr rax, 1
+0x5a33c3d 4801d0 add rax, rdx
+0x5a33c40 0f94c1 sete cl
+0x5a33c43 4008f1 or cl, sil
+0x5a33c46 0f85f0060000 jne 0x5a3433c
+0x5a3433c 488d742470 lea rsi, [rsp + 0x70]
+0x5a34341 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+0x5a34346 4c89f2 mov rdx, r14
+0x5a34349 4c89e9 mov rcx, r13
+0x5a3434c 4c8b442448 mov r8, qword ptr [rsp + 0x48]
+0x5a34351 e8baf5fdff call 0x5a13910
+0x5a34356 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x5a3435b 48c70002000000 mov qword ptr [rax], 2
+rejected bit flip 0x5a33c47
+rejected bit flip 0x5a34352
+0031c448 000000000000004c 0031c44c FDE cie=00000000 pc=0000000005a31640..0000000005a321b9
+0x5a31a6b ff151f6cab00 call qword ptr [rip + 0xab6c1f]
+0x5a31a71 4885c0 test rax, rax
+0x5a31a74 0f84fb060000 je 0x5a32175
+0x5a32175 488d742460 lea rsi, [rsp + 0x60]
+0x5a3217a 488b7c2420 mov rdi, qword ptr [rsp + 0x20]
+0x5a3217f 4c89f2 mov rdx, r14
+0x5a32182 4c89e9 mov rcx, r13
+0x5a32185 4c8b442448 mov r8, qword ptr [rsp + 0x48]
+0x5a3218a e8e11dfeff call 0x5a13f70
+0x5a3218f 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x5a32194 48c70002000000 mov qword ptr [rax], 2
+rejected bit flip 0x5a31a75
+rejected bit flip 0x5a3218b
+0031c5ac 000000000000004c 0031c5b0 FDE cie=00000000 pc=0000000005a32be0..0000000005a33759
+0x5a3300b ff157f56ab00 call qword ptr [rip + 0xab567f]
+0x5a33011 4885c0 test rax, rax
+0x5a33014 0f84fb060000 je 0x5a33715
+0x5a33715 488d742460 lea rsi, [rsp + 0x60]
+0x5a3371a 488b7c2420 mov rdi, qword ptr [rsp + 0x20]
+0x5a3371f 4c89f2 mov rdx, r14
+0x5a33722 4c89e9 mov rcx, r13
+0x5a33725 4c8b442448 mov r8, qword ptr [rsp + 0x48]
+0x5a3372a e80115feff call 0x5a14c30
+0x5a3372f 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x5a33734 48c70002000000 mov qword ptr [rax], 2
+rejected bit flip 0x5a33015
+rejected bit flip 0x5a3372b

@@ -4,7 +4,7 @@ mod producer;
 pub use producer::{CollectedPremium, SampleInterval};
 
 use node115_funding_rate::{Config, rate};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Row {
     pub group_word: u64,
@@ -22,9 +22,29 @@ pub enum Stop {
     KeyOverflow,
 }
 
+#[derive(Default)]
+pub struct FundingBatch {
+    pub rates: BTreeMap<u64, f64>,
+    pub missing_keys: Vec<u64>,
+}
+
+impl FundingBatch {
+    /// Apply direct helper results in traversal order before settlement.
+    pub fn collect_reads(&mut self, reads: &[RateRead], exclusions: &[BTreeSet<u64>]) {
+        for read in reads {
+            let value = read.value.unwrap_or_else(|| {
+                if read.key < 10_000 && !exclusions[read.row].contains(&read.key) {
+                    self.missing_keys.push(read.key);
+                }
+                0.0
+            });
+            self.rates.insert(read.key, value);
+        }
+    }
+}
+
 /// Snapshot direct rate-helper results in outer-row then inner-index order.
-/// `None` stops at the helper result: the native caller's subsequent fallback
-/// is deliberately not modelled. Normal diagnostics and stable inputs assumed.
+/// Pass successful reads to FundingBatch::collect_reads for the caller fallback.
 pub fn read_rates(rows: &[Row], configs: &[Config<'_>]) -> Result<Vec<RateRead>, Stop> {
     assert_eq!(rows.len(), configs.len(), "paired row premise");
     let mut results = Vec::new();
@@ -131,5 +151,33 @@ mod tests {
             read_rates(&overflow, &[config(&empty)]),
             Err(Stop::KeyOverflow)
         );
+    }
+}
+
+#[cfg(test)]
+mod settlement_tests {
+    use super::*;
+
+    #[test]
+    fn excluded_and_large_keys_still_enter_rates() {
+        let mut batch = FundingBatch::default();
+        let value = f64::from_bits(0x7ff8_0000_0000_00ab);
+        let reads = [
+            (0, 9999, None),
+            (1, 9999, None),
+            (0, 10000, None),
+            (0, 1, Some(-0.0)),
+            (1, 2, None),
+            (1, 2, Some(value)),
+            (0, 9999, None),
+        ]
+        .map(|(row, key, value)| RateRead { row, key, value });
+        batch.collect_reads(&reads, &[BTreeSet::new(), BTreeSet::from([9999])]);
+        assert_eq!(batch.missing_keys, [9999, 2, 9999]);
+        assert_eq!(batch.rates.len(), 4);
+        assert_eq!(batch.rates[&9999].to_bits(), 0);
+        assert_eq!(batch.rates[&10000].to_bits(), 0);
+        assert_eq!(batch.rates[&1].to_bits(), (-0.0_f64).to_bits());
+        assert_eq!(batch.rates[&2].to_bits(), value.to_bits());
     }
 }

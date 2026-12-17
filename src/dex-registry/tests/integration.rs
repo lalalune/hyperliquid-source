@@ -189,6 +189,30 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
+    // The two #115 name lookups return the first matching current row.
+    let mut edited = reg.clone();
+    let rename = |metadata: &mut DexMetadata, name: &str| {
+        let DexMetadata::Hip3 { schema, .. } = metadata else {
+            panic!("expected HIP-3 row");
+        };
+        schema.name = name.into();
+    };
+    rename(&mut edited.get_mut(pdi1).unwrap().metadata, "a\0c");
+    assert_eq!(edited.pdi_by_name("abc"), None);
+    assert_eq!(edited.pdi_by_name("a"), None);
+    assert_eq!(edited.pdi_by_name("a\0C"), None);
+    assert_eq!(edited.pdi_by_name("a\0c"), Some(pdi1));
+    let duplicate = edited.get(pdi1).unwrap().metadata.clone();
+    assert_eq!(
+        edited.register_hip3(duplicate, 300),
+        Err(RegistryError::DuplicateDexName("a\0c".into()))
+    );
+    let second = edited.register_hip3(hip3.clone(), 300).unwrap();
+    assert_eq!(edited.pdi_by_name("abc"), Some(second));
+    rename(&mut edited.get_mut(pdi1).unwrap().metadata, "abc");
+    assert_eq!(edited.pdi_by_name("abc"), Some(pdi1));
+    edited.get_mut(pdi1).unwrap().metadata = edited.get(Pdi::MAIN).unwrap().metadata.clone();
+    assert_eq!(edited.pdi_by_name("abc"), Some(second));
 
     // The empty name is Main's wire name: a HIP-3 DEX under it would be
     // shadowed by Main in pdi_by_name, so it is refused as a duplicate
@@ -266,6 +290,23 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         Err(RegistryError::DexDisabled(DisabledState::UserDisabled))
     );
 
+    // Selectors reached with AL=1 after successful preparation. Include
+    // the nested selectors and both sides of the owner comparison.
+    let selectors = [9, 12, 10, 11, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7];
+    let mut enabled = reg.clone();
+    let DexMetadata::Hip3 { state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    state.disabled_state = DisabledState::Na;
+    for tag in selectors {
+        let action = Hip3DeployAction::from_tag(tag).unwrap();
+        assert!(enabled.authorize_hip3_action(pdi1, action, &deployer).is_ok());
+        assert_eq!(
+            enabled.authorize_hip3_action(pdi1, action, &stranger),
+            Err(RegistryError::UnauthorizedDeployer),
+        );
+    }
+
     // At 0x2c4835f all three nonzero bytes reject before the owner and
     // permission checks, even for a caller lacking the disable selector.
     for initial in [
@@ -278,6 +319,16 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
             unreachable!()
         };
         state.disabled_state = initial;
+        for tag in selectors {
+            let action = Hip3DeployAction::from_tag(tag).unwrap();
+            for caller in [deployer, stranger] {
+                assert_eq!(
+                    trial.authorize_hip3_action(pdi1, action, &caller),
+                    Err(RegistryError::DexDisabled(initial)),
+                    "{action:?}, {initial:?}, {caller:?}"
+                );
+            }
+        }
         for caller in [deployer, disable_sub, oracle_sub] {
             assert_eq!(
                 trial.set_disabled_state(pdi1, &caller, DisabledState::UserDisabled, false),

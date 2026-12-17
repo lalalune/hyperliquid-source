@@ -92,3 +92,5 @@ impl SelectedSide {
         Ok(prior::entry(before, row.size, counter, true, notification))
     }
 }
+
+pub mod merge;

@@ -1,0 +1,404 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+two optimized builds agree on sections and relocations
+pc=00000000024c98a0..00000000024c9a9d
+28b398a e8115fc1ff call 0x24c98a0
+28b3d1a e8815bc1ff call 0x24c98a0
+2dc09b8 e8e38e70ff call 0x24c98a0
+opt2 length 493 target 509
+GOTPCREL offsets [68, 232, 282, 408, 462] raw sha256 d048d30485b60d0cb81798d7cee9f7266226be52cf8274cc79e2f2c4b73c2718 target sha256 e760880da6f8532960de1015729e888d4bd0afaf5deb58040bcbbc1b438fb45a
+raw differing offsets [68, 69, 70, 71, 232, 233, 234, 235, 282, 283, 284, 285, 408, 409, 410, 411, 462, 463, 464, 465]
+placed differing offsets []
+rejected 7 corruptions, placed equal 509 / 509
+24c98a0 55 push rbp
+24c98a1 4157 push r15
+24c98a3 4156 push r14
+24c98a5 4155 push r13
+24c98a7 4154 push r12
+24c98a9 53 push rbx
+24c98aa 50 push rax
+24c98ab 488b4718 mov rax, qword ptr [rdi + 0x18]
+24c98af 4885c0 test rax, rax
+24c98b2 4989f7 mov r15, rsi
+24c98b5 746d je 0x24c9924
+24c98b7 4c8b37 mov r14, qword ptr [rdi]
+24c98ba 4c8b6f10 mov r13, qword ptr [rdi + 0x10]
+24c98be 31c9 xor ecx, ecx
+24c98c0 4d39f5 cmp r13, r14
+24c98c3 490f43ce cmovae rcx, r14
+24c98c7 4929cd sub r13, rcx
+24c98ca 4d29ee sub r14, r13
+24c98cd 4989c4 mov r12, rax
+24c98d0 4d29f4 sub r12, r14
+24c98d3 7657 jbe 0x24c992c
+24c98d5 488b7f08 mov rdi, qword ptr [rdi + 8]
+24c98d9 ba14000000 mov edx, 0x14
+24c98de 48893c24 mov qword ptr [rsp], rdi
+24c98e2 ff1568620104 call qword ptr [rip + 0x4016268]
+24c98e8 4898 cdqe
+24c98ea 4885c0 test rax, rax
+24c98ed 0f98c0 sets al
+24c98f0 0f9fc1 setg cl
+24c98f3 28c1 sub cl, al
+24c98f5 0fb6c1 movzx eax, cl
+24c98f8 84c0 test al, al
+24c98fa 0f848b010000 je 0x24c9a8b
+24c9900 3dff000000 cmp eax, 0xff
+24c9905 0f85d4000000 jne 0x24c99df
+24c990b 4983fc01 cmp r12, 1
+24c990f 488b0c24 mov rcx, qword ptr [rsp]
+24c9913 0f85f2000000 jne 0x24c9a0b
+24c9919 4c89fe mov rsi, r15
+24c991c 4531ed xor r13d, r13d
+24c991f e92e010000 jmp 0x24c9a52
+24c9924 4531f6 xor r14d, r14d
+24c9927 4531ed xor r13d, r13d
+24c992a eb06 jmp 0x24c9932
+24c992c 4c01e8 add rax, r13
+24c992f 4989c6 mov r14, rax
+24c9932 4a8d2c6d00000000 lea rbp, [r13*2]
+24c993a 4c01ed add rbp, r13
+24c993d 48c1e505 shl rbp, 5
+24c9941 48036f08 add rbp, qword ptr [rdi + 8]
+24c9945 4d29ee sub r14, r13
+24c9948 b801000000 mov eax, 1
+24c994d 4d85f6 test r14, r14
+24c9950 0f8435010000 je 0x24c9a8b
+24c9956 4531ed xor r13d, r13d
+24c9959 4983fe01 cmp r14, 1
+24c995d 743f je 0x24c999e
+24c995f 90 nop
+24c9960 4d89ec mov r12, r13
+24c9963 4c89f3 mov rbx, r14
+24c9966 48d1eb shr rbx, 1
+24c9969 4901dd add r13, rbx
+24c996c 4a8d3c6d00000000 lea rdi, [r13*2]
+24c9974 4c01ef add rdi, r13
+24c9977 48c1e705 shl rdi, 5
+24c997b 4801ef add rdi, rbp
+24c997e ba14000000 mov edx, 0x14
+24c9983 4c89fe mov rsi, r15
+24c9986 ff15c4610104 call qword ptr [rip + 0x40161c4]
+24c998c 4c89fe mov rsi, r15
+24c998f 85c0 test eax, eax
+24c9991 4d0f4fec cmovg r13, r12
+24c9995 4929de sub r14, rbx
+24c9998 4983fe01 cmp r14, 1
+24c999c 77c2 ja 0x24c9960
+24c999e 4a8d046d00000000 lea rax, [r13*2]
+24c99a6 4c01e8 add rax, r13
+24c99a9 48c1e005 shl rax, 5
+24c99ad 4801c5 add rbp, rax
+24c99b0 ba14000000 mov edx, 0x14
+24c99b5 4889ef mov rdi, rbp
+24c99b8 ff1592610104 call qword ptr [rip + 0x4016192]
+24c99be 85c0 test eax, eax
+24c99c0 7413 je 0x24c99d5
+24c99c2 c1e81f shr eax, 0x1f
+24c99c5 4901c5 add r13, rax
+24c99c8 4d89ee mov r14, r13
+24c99cb b801000000 mov eax, 1
+24c99d0 e9b6000000 jmp 0x24c9a8b
+24c99d5 31c0 xor eax, eax
+24c99d7 4d89ee mov r14, r13
+24c99da e9ac000000 jmp 0x24c9a8b
+24c99df 4a8d046d00000000 lea rax, [r13*2]
+24c99e7 4c01e8 add rax, r13
+24c99ea 48c1e005 shl rax, 5
+24c99ee 488b2c24 mov rbp, qword ptr [rsp]
+24c99f2 4801c5 add rbp, rax
+24c99f5 4c89fe mov rsi, r15
+24c99f8 b801000000 mov eax, 1
+24c99fd 4d85f6 test r14, r14
+24c9a00 0f8550ffffff jne 0x24c9956
+24c9a06 e980000000 jmp 0x24c9a8b
+24c9a0b 4531ed xor r13d, r13d
+24c9a0e 6690 nop
+24c9a10 4c89eb mov rbx, r13
+24c9a13 4c89e5 mov rbp, r12
+24c9a16 48d1ed shr rbp, 1
+24c9a19 4901ed add r13, rbp
+24c9a1c 4a8d3c6d00000000 lea rdi, [r13*2]
+24c9a24 4c01ef add rdi, r13
+24c9a27 48c1e705 shl rdi, 5
+24c9a2b 4801cf add rdi, rcx
+24c9a2e ba14000000 mov edx, 0x14
+24c9a33 4c89fe mov rsi, r15
+24c9a36 ff1514610104 call qword ptr [rip + 0x4016114]
+24c9a3c 488b0c24 mov rcx, qword ptr [rsp]
+24c9a40 4c89fe mov rsi, r15
+24c9a43 85c0 test eax, eax
+24c9a45 4c0f4feb cmovg r13, rbx
+24c9a49 4929ec sub r12, rbp
+24c9a4c 4983fc01 cmp r12, 1
+24c9a50 77be ja 0x24c9a10
+24c9a52 4a8d046d00000000 lea rax, [r13*2]
+24c9a5a 4c01e8 add rax, r13
+24c9a5d 48c1e005 shl rax, 5
+24c9a61 4801c1 add rcx, rax
+24c9a64 ba14000000 mov edx, 0x14
+24c9a69 4889cf mov rdi, rcx
+24c9a6c ff15de600104 call qword ptr [rip + 0x40160de]
+24c9a72 85c0 test eax, eax
+24c9a74 7408 je 0x24c9a7e
+24c9a76 89c1 mov ecx, eax
+24c9a78 c1e91f shr ecx, 0x1f
+24c9a7b 4901cd add r13, rcx
+24c9a7e 85c0 test eax, eax
+24c9a80 b800000000 mov eax, 0
+24c9a85 0f95c0 setne al
+24c9a88 4d01ee add r14, r13
+24c9a8b 4c89f2 mov rdx, r14
+24c9a8e 4883c408 add rsp, 8
+24c9a92 5b pop rbx
+24c9a93 415c pop r12
+24c9a95 415d pop r13
+24c9a97 415e pop r14
+24c9a99 415f pop r15
+24c9a9b 5d pop rbp
+24c9a9c c3 ret
+pc=00000000024cbcb0..00000000024cbe77
+28b3b46 e86581c1ff call 0x24cbcb0
+28b3ea6 e8057ec1ff call 0x24cbcb0
+2dc0f88 e823ad70ff call 0x24cbcb0
+opt2 length 455 target 455
+GOTPCREL offsets [68, 224, 266, 365, 408] raw sha256 1ba7878ccdb52683f38ccff183a9131ab16964ff00d6214404b2e9aa468ed27c target sha256 ebf145bd1a51168fdc0c1b5c0b702d1fa930eacb6bd49f9a2eb4ccd66331b3d8
+raw differing offsets [68, 69, 70, 71, 224, 225, 226, 227, 266, 267, 268, 269, 365, 366, 367, 368, 408, 409, 410, 411]
+placed differing offsets []
+rejected 7 corruptions, placed equal 455 / 455
+24cbcb0 55 push rbp
+24cbcb1 4157 push r15
+24cbcb3 4156 push r14
+24cbcb5 4155 push r13
+24cbcb7 4154 push r12
+24cbcb9 53 push rbx
+24cbcba 50 push rax
+24cbcbb 488b4718 mov rax, qword ptr [rdi + 0x18]
+24cbcbf 4885c0 test rax, rax
+24cbcc2 4989f7 mov r15, rsi
+24cbcc5 746c je 0x24cbd33
+24cbcc7 4c8b37 mov r14, qword ptr [rdi]
+24cbcca 488b6f10 mov rbp, qword ptr [rdi + 0x10]
+24cbcce 31c9 xor ecx, ecx
+24cbcd0 4c39f5 cmp rbp, r14
+24cbcd3 490f43ce cmovae rcx, r14
+24cbcd7 4829cd sub rbp, rcx
+24cbcda 4929ee sub r14, rbp
+24cbcdd 4989c4 mov r12, rax
+24cbce0 4d29f4 sub r12, r14
+24cbce3 7655 jbe 0x24cbd3a
+24cbce5 488b7f08 mov rdi, qword ptr [rdi + 8]
+24cbce9 ba20000000 mov edx, 0x20
+24cbcee 48893c24 mov qword ptr [rsp], rdi
+24cbcf2 ff15583e0104 call qword ptr [rip + 0x4013e58]
+24cbcf8 4898 cdqe
+24cbcfa 4885c0 test rax, rax
+24cbcfd 0f98c0 sets al
+24cbd00 0f9fc1 setg cl
+24cbd03 28c1 sub cl, al
+24cbd05 0fb6c1 movzx eax, cl
+24cbd08 84c0 test al, al
+24cbd0a 0f8455010000 je 0x24cbe65
+24cbd10 3dff000000 cmp eax, 0xff
+24cbd15 0f85c4000000 jne 0x24cbddf
+24cbd1b 4983fc01 cmp r12, 1
+24cbd1f 488b0c24 mov rcx, qword ptr [rsp]
+24cbd23 0f85d4000000 jne 0x24cbdfd
+24cbd29 4c89fe mov rsi, r15
+24cbd2c 31ed xor ebp, ebp
+24cbd2e e904010000 jmp 0x24cbe37
+24cbd33 4531f6 xor r14d, r14d
+24cbd36 31ed xor ebp, ebp
+24cbd38 eb06 jmp 0x24cbd40
+24cbd3a 4801e8 add rax, rbp
+24cbd3d 4989c6 mov r14, rax
+24cbd40 486bcd68 imul rcx, rbp, 0x68
+24cbd44 48034f08 add rcx, qword ptr [rdi + 8]
+24cbd48 4929ee sub r14, rbp
+24cbd4b b801000000 mov eax, 1
+24cbd50 4d85f6 test r14, r14
+24cbd53 0f840c010000 je 0x24cbe65
+24cbd59 4531ed xor r13d, r13d
+24cbd5c 4983fe01 cmp r14, 1
+24cbd60 7447 je 0x24cbda9
+24cbd62 66666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+24cbd70 4d89ec mov r12, r13
+24cbd73 4c89f3 mov rbx, r14
+24cbd76 48d1eb shr rbx, 1
+24cbd79 4901dd add r13, rbx
+24cbd7c 496bfd68 imul rdi, r13, 0x68
+24cbd80 4801cf add rdi, rcx
+24cbd83 ba20000000 mov edx, 0x20
+24cbd88 4c89fe mov rsi, r15
+24cbd8b 4889cd mov rbp, rcx
+24cbd8e ff15bc3d0104 call qword ptr [rip + 0x4013dbc]
+24cbd94 4889e9 mov rcx, rbp
+24cbd97 4c89fe mov rsi, r15
+24cbd9a 85c0 test eax, eax
+24cbd9c 4d0f4fec cmovg r13, r12
+24cbda0 4929de sub r14, rbx
+24cbda3 4983fe01 cmp r14, 1
+24cbda7 77c7 ja 0x24cbd70
+24cbda9 496bc568 imul rax, r13, 0x68
+24cbdad 4801c1 add rcx, rax
+24cbdb0 ba20000000 mov edx, 0x20
+24cbdb5 4889cf mov rdi, rcx
+24cbdb8 ff15923d0104 call qword ptr [rip + 0x4013d92]
+24cbdbe 85c0 test eax, eax
+24cbdc0 7413 je 0x24cbdd5
+24cbdc2 c1e81f shr eax, 0x1f
+24cbdc5 4901c5 add r13, rax
+24cbdc8 4d89ee mov r14, r13
+24cbdcb b801000000 mov eax, 1
+24cbdd0 e990000000 jmp 0x24cbe65
+24cbdd5 31c0 xor eax, eax
+24cbdd7 4d89ee mov r14, r13
+24cbdda e986000000 jmp 0x24cbe65
+24cbddf 486bc568 imul rax, rbp, 0x68
+24cbde3 488b0c24 mov rcx, qword ptr [rsp]
+24cbde7 4801c1 add rcx, rax
+24cbdea 4c89fe mov rsi, r15
+24cbded b801000000 mov eax, 1
+24cbdf2 4d85f6 test r14, r14
+24cbdf5 0f855effffff jne 0x24cbd59
+24cbdfb eb68 jmp 0x24cbe65
+24cbdfd 31ed xor ebp, ebp
+24cbdff 90 nop
+24cbe00 4889eb mov rbx, rbp
+24cbe03 4d89e5 mov r13, r12
+24cbe06 49d1ed shr r13, 1
+24cbe09 4c01ed add rbp, r13
+24cbe0c 486bfd68 imul rdi, rbp, 0x68
+24cbe10 4801cf add rdi, rcx
+24cbe13 ba20000000 mov edx, 0x20
+24cbe18 4c89fe mov rsi, r15
+24cbe1b ff152f3d0104 call qword ptr [rip + 0x4013d2f]
+24cbe21 488b0c24 mov rcx, qword ptr [rsp]
+24cbe25 4c89fe mov rsi, r15
+24cbe28 85c0 test eax, eax
+24cbe2a 480f4feb cmovg rbp, rbx
+24cbe2e 4d29ec sub r12, r13
+24cbe31 4983fc01 cmp r12, 1
+24cbe35 77c9 ja 0x24cbe00
+24cbe37 486bc568 imul rax, rbp, 0x68
+24cbe3b 4801c1 add rcx, rax
+24cbe3e ba20000000 mov edx, 0x20
+24cbe43 4889cf mov rdi, rcx
+24cbe46 ff15043d0104 call qword ptr [rip + 0x4013d04]
+24cbe4c 85c0 test eax, eax
+24cbe4e 7408 je 0x24cbe58
+24cbe50 89c1 mov ecx, eax
+24cbe52 c1e91f shr ecx, 0x1f
+24cbe55 4801cd add rbp, rcx
+24cbe58 85c0 test eax, eax
+24cbe5a b800000000 mov eax, 0
+24cbe5f 0f95c0 setne al
+24cbe62 4901ee add r14, rbp
+24cbe65 4c89f2 mov rdx, r14
+24cbe68 4883c408 add rsp, 8
+24cbe6c 5b pop rbx
+24cbe6d 415c pop r12
+24cbe6f 415d pop r13
+24cbe71 415e pop r14
+24cbe73 415f pop r15
+24cbe75 5d pop rbp
+24cbe76 c3 ret
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s
+     Running unittests lib.rs (src/node115-digest-vote-admission/target/debug/deps/node115_digest_vote_admission-2faf2f7db21cb964)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (src/node115-digest-vote-admission/target/debug/deps/admission-016f4abcbed7a905)
+
+running 4 tests
+test both_families_obey_incidence_boundary ... ok
+test guards_precede_existing_candidate_and_count ... ok
+test later_family_observes_actual_updated_snapshot ... ok
+test selected_exclusion_is_per_height_and_key_families_are_distinct ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/flat_support.rs (src/node115-digest-vote-admission/target/debug/deps/flat_support-bd358b811df3ddce)
+
+running 1 test
+test wrapped_hit_preserves_other_rows_key_and_alignment_gap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/search.rs (src/node115-digest-vote-admission/target/debug/deps/search-4fccda3dc8cb0c72)
+
+running 1 test
+test ranks_across_the_split ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tree_support.rs (src/node115-digest-vote-admission/target/debug/deps/tree_support-716e06fc4812035b)
+
+running 1 test
+test exact_hit_only_and_invalid_paths_do_not_write ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_digest_vote_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+    Finished `release` profile [optimized] target(s) in 0.79s
+     Running unittests lib.rs (src/node115-digest-vote-admission/target/release/deps/node115_digest_vote_admission-5e80c757ee09eb76)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (src/node115-digest-vote-admission/target/release/deps/admission-fc10d63a19557e32)
+
+running 4 tests
+test both_families_obey_incidence_boundary ... ok
+test guards_precede_existing_candidate_and_count ... ok
+test later_family_observes_actual_updated_snapshot ... ok
+test selected_exclusion_is_per_height_and_key_families_are_distinct ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/flat_support.rs (src/node115-digest-vote-admission/target/release/deps/flat_support-413ae3ce9671c1a6)
+
+running 1 test
+test wrapped_hit_preserves_other_rows_key_and_alignment_gap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/search.rs (src/node115-digest-vote-admission/target/release/deps/search-1efeef832a04ab41)
+
+running 1 test
+test ranks_across_the_split ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tree_support.rs (src/node115-digest-vote-admission/target/release/deps/tree_support-77c403ca8ad3efad)
+
+running 1 test
+test exact_hit_only_and_invalid_paths_do_not_write ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_digest_vote_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
