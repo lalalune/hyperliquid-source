@@ -265,6 +265,18 @@ def test_parse_u64_and_stall():
     check("parse_u64 no digits", m.parse_u64("abc"), 0)
     check("parse_u64 trailing junk", m.parse_u64("12x"), 12)
     check("parse_u64 overflow", m.parse_u64("9" * 25), 2 ** 64 - 1)
+    # strtoull clamps an out-of-range magnitude to ULLONG_MAX
+    # regardless of sign; it does not negate the clamp to 1.
+    check("parse_u64 negative overflow",
+          m.parse_u64("-18446744073709551616"), 2 ** 64 - 1)
+    check("parse_u64 negative max magnitude",
+          m.parse_u64("-18446744073709551615"), 1)
+    # strtoull reads ASCII digits only: non-ASCII digits are not
+    # digits to it, so they convert nothing / stop the scan.
+    check("parse_u64 non-ascii digit", m.parse_u64("\u0663"), 0)
+    check("parse_u64 superscript digit", m.parse_u64("\u00b2"), 0)
+    check("parse_u64 stops at non-ascii digit",
+          m.parse_u64("12\u06634"), 12)
     check("stall_sum", m.stall_sum("10", "32"), 42)
     check("stall_interval_line zero", m.stall_interval_line(0, 0), "")
     check("stall_interval_line",
