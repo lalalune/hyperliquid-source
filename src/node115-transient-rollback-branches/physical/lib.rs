@@ -72,6 +72,12 @@ pub fn rollback_zero(map: Option<&mut Transient>, address: &Address, key: &Lanes
     erase_transient_slot(map?, address, key)
 }
 
+/// #115 0x5be2e00. Both relocation paths use the same address writer.
+#[inline(never)]
+fn rehash_address(address: &Address, state: &mut <DefaultHashBuilder as BuildHasher>::Hasher) {
+    core::hash::Hash::hash(address, state);
+}
+
 pub struct Reservation<'a>(&'a mut Addresses, u64, Address);
 pub struct PresentAddress<'a>(OccupiedEntry<'a, (Address, Slots)>);
 pub enum AddressEntry<'a> {
@@ -88,7 +94,12 @@ pub fn address_entry(map: &mut Transient, address: Address) -> AddressEntry<'_> 
         Ok(entry) => AddressEntry::Present(PresentAddress(entry)),
         Err(absent) => {
             let table = absent.into_table();
-            table.reserve(1, |pair| map.seed.hash_one(pair.0));
+            table.reserve(1, |pair| {
+                use core::hash::Hasher;
+                let mut state = map.seed.build_hasher();
+                rehash_address(&pair.0, &mut state);
+                state.finish()
+            });
             AddressEntry::Reserved(Reservation(table, hash, address))
         }
     }
@@ -239,6 +250,55 @@ mod tests {
         assert!(existing_slots(&mut map, &a).is_some());
         assert!(existing_slots(&mut map, &b).is_none());
     }
+    #[test]
+    fn reserve_reclaims_tombstones_through_half_capacity_only() {
+        for (remaining, expected_capacity) in [(13, 28), (14, 56)] {
+            let mut map = Transient::default();
+            // Pick a full cluster for any process seed. 32 * 27 + 1
+            // candidates guarantee 28 keys with the same initial bucket.
+            let address = |i: u32| {
+                let mut bytes = [0; 20];
+                bytes[16..].copy_from_slice(&i.to_le_bytes());
+                Address(bytes)
+            };
+            let mut counts = [0; 32];
+            let bucket = |i| (map.seed.hash_one(address(i)) & 31) as usize;
+            let last = (0..=864)
+                .find(|&i| {
+                    counts[bucket(i)] += 1;
+                    counts[bucket(i)] == 28
+                })
+                .unwrap();
+            let mut cluster = (0..=last).filter(|&i| bucket(i) == bucket(last));
+            let keys: [Address; 28] = core::array::from_fn(|_| address(cluster.next().unwrap()));
+            let slot = Lanes([7; 4]);
+            for (i, &key) in keys.iter().enumerate() {
+                let slots = address_entry(&mut map, key).or_default();
+                slots.insert(slot, Lanes([i as u64; 4]));
+            }
+            assert_eq!(map.table.capacity(), 28);
+            // Synthetic erases exercise the table contract. Journal tag 10
+            // itself retains empty addresses.
+            for &key in &keys[remaining..] {
+                let hash = map.seed.hash_one(key);
+                map.table
+                    .find_entry(hash, |pair| pair.0 == key)
+                    .unwrap()
+                    .remove();
+            }
+            assert_eq!(map.table.capacity(), remaining);
+            assert!(matches!(
+                address_entry(&mut map, address(865)),
+                AddressEntry::Reserved(_)
+            ));
+            assert_eq!(map.table.capacity(), expected_capacity);
+            for (i, key) in keys.iter().enumerate() {
+                let actual = existing_slots(&mut map, key).map(|slots| slots[&slot]);
+                assert_eq!(actual, (i < remaining).then_some(Lanes([i as u64; 4])));
+            }
+        }
+    }
+
     #[test]
     fn tag_ten_selects_only_record_fields_and_ignores_absent_context() {
         let mut map = Transient::default();
