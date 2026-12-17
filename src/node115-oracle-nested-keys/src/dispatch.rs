@@ -1,7 +1,7 @@
 //! Successful two-phase visits at #115 0x5a164d0 and its three siblings.
 use super::{
     Address, Map, Outer,
-    native_filter::{Row, Value, Walk},
+    native_filter::{Value, Walk},
 };
 use std::{cmp::Reverse, collections::BinaryHeap, num::NonZeroI32};
 
@@ -13,20 +13,22 @@ pub struct Pending {
     pub key: u64,
 }
 
+#[repr(C)]
 pub struct State {
     pub pending: BinaryHeap<Reverse<Pending>>,
-    /// Projects only the first word of each 104-byte value.
-    pub live: Outer<u64>,
+    /// Only word zero is interpreted. Preserve the 104-byte value stride.
+    pub live: Outer<[u64; 13]>,
     pub filtered: Outer<Value>,
 }
 
-fn lookup<'a, K: Ord, V>(map: &'a Map<K, V>, key: &K) -> Option<&'a V> {
+fn lookup<K: Ord, V>(map: &Map<K, V>, key: K) -> Option<&V> {
     match map {
-        Map::Tree(tree) => tree.get(key),
+        Map::Tree(tree) => tree.get(&key),
         Map::Ring(ring) => ring
-            .binary_search_by(|(k, _)| k.cmp(key))
+            .binary_search_by(|(k, _)| k.cmp(&key))
             .ok()
-            .map(|i| &ring[i].1),
+            .and_then(|i| ring.get(i))
+            .map(|x| &x.1),
     }
 }
 
@@ -38,21 +40,26 @@ pub fn dispatch(
     wanted: u64,
     a: u64,
     b: u64,
-    mut visit: impl FnMut(&mut State, Row, &mut u64, u64, u64),
+    mut visit: impl FnMut(&mut State, &Address, u64, &mut u64, u64, u64),
 ) {
-    let mut emit = |state: &mut State, row| {
+    let mut emit = |state: &mut State, address: &Address, key: u64| {
         let mut tag = (1 << 63) + 1;
-        visit(state, row, &mut tag, a, b);
+        visit(state, address, key, &mut tag, a, b);
     };
     let batch: Vec<_> = Walk::new(Some(&state.filtered), &wanted, None, None).collect();
-    for row in batch {
-        emit(state, row);
+    for row in &batch {
+        emit(state, &row.address, row.key);
     }
+    drop(batch);
     let mut deferred = Vec::new();
     while let Some(Reverse(entry)) = state.pending.pop() {
-        let Pending { address, key, .. } = entry;
-        if lookup(&state.live, &address).and_then(|inner| lookup(inner, &key)) == Some(&wanted) {
-            emit(state, Row { address, key });
+        let key = entry.key;
+        if lookup(&state.live, entry.address)
+            .and_then(|inner| lookup(inner, key))
+            .map(|v| v[0])
+            == Some(wanted)
+        {
+            emit(state, &entry.address, key);
         } else {
             deferred.push(entry);
         }

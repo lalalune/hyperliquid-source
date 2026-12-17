@@ -1,0 +1,40 @@
+--- original
++++ borrowed
+@@ -10,4 +10,5 @@
+-q = Path(__file__).resolve().parent
+-spec = importlib.util.spec_from_file_location("drain", q.parent/"dispatch-drain/check.py")
+-d = importlib.util.module_from_spec(spec)
+-spec.loader.exec_module(d)
++q = Path(sys.argv[2]).resolve()
++spec = importlib.util.spec_from_file_location("growth", q.parent/"deferred-growth/trace.py")
++growth = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(growth)
++d = growth.d
+@@ -105 +106 @@
+-class Candidate(d.Drain):
++class Candidate(growth.Growth):
+@@ -122 +123 @@
+-    native = d.Drain()
++    native = growth.Growth()
+@@ -130,0 +132 @@
++            assert candidate.requests == native.requests
+@@ -137,2 +139,2 @@
+-    assert code[0x4ac] == 112
+-    code[0x4ac] = 104
++    assert code[0x499] == 112
++    code[0x499] = 104
+@@ -143 +145,13 @@
+-    print("wrong ring stride", hex(va+0x4ac), trace)
++    print("wrong ring stride", hex(va+0x499), trace)
++    for attempt in range(1, 6):
++        states = []
++        for rig in (native, candidate):
++            rig.fail = attempt
++            try:
++                rig.run(index, 34, 8)
++            except growth.Failed:
++                states.append((rig.trace, rig.requests, rig.heap, rig.header, rig.saved))
++            else:
++                raise AssertionError("expected allocation failure")
++        assert states[0] == states[1]
++        print(index, "allocation failure", attempt, sha(repr(states[0]).encode()))
