@@ -423,4 +423,5 @@ fn positional_parent_paths() {
     assert_eq!(&input[n..], b"tail");
 }
 
+pub mod pending;
 pub mod tracker;

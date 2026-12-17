@@ -1,0 +1,109 @@
+//! Pending agent removals in AgentTracker. The three comparison words
+//! are the result of 0x26f99a0, whose text conversion is supplied by caller.
+use super::{element, open_array, skip, ArrayError, SequenceError};
+use crate::quoted::{read_key, FieldError};
+use alloc::{collections::BTreeSet, vec::Vec};
+use core::num::NonZeroI32;
+use node115_json_string_scanner::{scan, Output};
+
+pub type Words = (NonZeroI32, u32, u32);
+pub type Removal = ([u8; 20], Words);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Error {
+    Open(ArrayError),
+    Separator(SequenceError),
+    Missing(usize),
+    Key(FieldError),
+    ExpectedQuote,
+    String(u64),
+    Conversion,
+    ExpectedClose,
+}
+
+// Both levels use a fixed two-element tuple with the same key reader.
+fn pair<T>(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    value: impl FnOnce(&[u8], u8, &mut Vec<u8>) -> Result<(T, usize), Error>,
+) -> Result<(([u8; 20], T), usize), Error> {
+    let (mut pos, inner) = open_array(input, mode, depth).map_err(Error::Open)?;
+    if !element(input, &mut pos, true).map_err(Error::Separator)? {
+        return Err(Error::Missing(0));
+    }
+    let key = read_key(input, &mut pos, scratch).map_err(Error::Key)?;
+    if !element(input, &mut pos, false).map_err(Error::Separator)? {
+        return Err(Error::Missing(1));
+    }
+    let (item, n) = value(&input[pos..], inner, scratch)?;
+    pos += n;
+    skip(input, &mut pos);
+    if input.get(pos) != Some(&b']') {
+        return Err(Error::ExpectedClose);
+    }
+    Ok(((key, item), pos + 1))
+}
+
+/// Read the array prefix at 0x1e3c060. Equal pairs collapse. The first
+/// comparison word is signed and zero is the absent-value niche.
+pub fn read_set(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    mut convert: impl FnMut(&[u8]) -> Option<Words>,
+) -> Result<(BTreeSet<Removal>, usize), Error> {
+    let (mut pos, inner) = open_array(input, mode, depth).map_err(Error::Open)?;
+    let mut set = BTreeSet::new();
+    while element(input, &mut pos, set.is_empty()).map_err(Error::Separator)? {
+        let (entry, n) = pair(&input[pos..], mode, inner, scratch, |text, _, buf| {
+            if text.first() != Some(&b'"') {
+                return Err(Error::ExpectedQuote);
+            }
+            buf.clear();
+            let mut end = 1;
+            let (Output::Borrowed(bytes) | Output::Scratch(bytes)) =
+                scan(text, &mut end, buf).map_err(|e| Error::String(e.code))?;
+            let words = convert(bytes).ok_or(Error::Conversion)?;
+            Ok((words, end))
+        })?;
+        set.insert(entry);
+        pos += n;
+    }
+    Ok((set, pos + 1))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::format;
+
+    #[test]
+    fn duplicate_and_escaped_values() {
+        let key = "ab".repeat(20);
+        let input = format!(r#" [ ["{key}","x"], ["0x{key}","\u0078"] ]!"#);
+        let (set, n) = read_set(input.as_bytes(), 0, 3, &mut Vec::new(), |s| {
+            (s == b"x").then_some((NonZeroI32::MIN, 0, 1))
+        })
+        .unwrap();
+        assert_eq!(set.len(), 1);
+        assert_eq!(set.first().unwrap().0, [0xab; 20]);
+        assert_eq!(&input[n..], "!");
+    }
+
+    #[test]
+    fn body_precedes_close() {
+        for (input, error) in [
+            ("[[]]", Error::Missing(0)),
+            ("[[", Error::Separator(SequenceError::Exhausted)),
+            ("[[0", Error::Key(FieldError::ExpectedQuote)),
+        ] {
+            assert_eq!(
+                read_set(input.as_bytes(), 1, 0, &mut Vec::new(), |_| None),
+                Err(error)
+            );
+        }
+    }
+}
