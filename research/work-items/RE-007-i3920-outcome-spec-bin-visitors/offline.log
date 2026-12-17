@@ -1,0 +1,18 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd harness && CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-007-i3920-outcome-spec-bin-visitors/visit.py --verify --rebuild $T/release/deps
+rebuild reproduces 1 windows
+1 windows 220 bytes 181 raw-equal 1 bodies {'registered': 0, 'operand': 0, 'text': 2}
+0x1864ff0 220 dex-registry struct OutcomeSpec with 5 elements 181
+$ python3 -B research/work-items/RE-007-i3920-outcome-spec-bin-visitors/visit.py --write $T/release/deps   (into a scratch copy; same census)
+1 windows 220 bytes 181 raw-equal 1 bodies {'registered': 0, 'operand': 0, 'text': 2}
+0x1864ff0 220 dex-registry struct OutcomeSpec with 5 elements 181
+census.json unchanged
+$ overlaps.py (node115 windows overlapping)
+(no output: no overlaps)
+$ the two masked twins rejected by the text check: their &str and expecting operands (visit.str_operands)
+0x1827e00 220 [b'struct Book with 8 elements', b'tuple struct SideMapEvmBroadcastergasUse', b'\x0chash error: \xc0\x01\n']
+0x1827ee0 220 [b'struct Book with 8 elements', b'tuple struct SideMapEvmBroadcastergasUse', b'\x0chash error: \xc0\x01\n']
+0x1864ff0 220 [b'struct OutcomeSpec with 5 elements', b'tuple struct SideMapEvmBroadcastergasUse', b'\x0chash error: \xc0\x01\n']
