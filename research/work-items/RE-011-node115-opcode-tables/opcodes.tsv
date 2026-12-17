@@ -1,0 +1,155 @@
+opcode	name	handler
+0x00	STOP	control::stop
+0x01	ADD	arithmetic::add
+0x02	MUL	arithmetic::mul
+0x03	SUB	arithmetic::sub
+0x04	DIV	arithmetic::div
+0x05	SDIV	arithmetic::sdiv
+0x06	MOD	arithmetic::rem
+0x07	SMOD	arithmetic::smod
+0x08	ADDMOD	arithmetic::addmod
+0x09	MULMOD	arithmetic::mulmod
+0x0a	EXP	arithmetic::exp
+0x0b	SIGNEXTEND	arithmetic::signextend
+0x10	LT	bitwise::lt
+0x11	GT	bitwise::gt
+0x12	SLT	bitwise::slt
+0x13	SGT	bitwise::sgt
+0x14	EQ	bitwise::eq
+0x15	ISZERO	bitwise::iszero
+0x16	AND	bitwise::bitand
+0x17	OR	bitwise::bitor
+0x18	XOR	bitwise::bitxor
+0x19	NOT	bitwise::not
+0x1a	BYTE	bitwise::byte
+0x1b	SHL	bitwise::shl
+0x1c	SHR	bitwise::shr
+0x1d	SAR	bitwise::sar
+0x1e	CLZ	bitwise::clz
+0x20	KECCAK256	system::keccak256
+0x30	ADDRESS	system::address
+0x31	BALANCE	host::balance
+0x32	ORIGIN	tx_info::origin
+0x33	CALLER	system::caller
+0x34	CALLVALUE	system::callvalue
+0x35	CALLDATALOAD	system::calldataload
+0x36	CALLDATASIZE	system::calldatasize
+0x37	CALLDATACOPY	system::calldatacopy
+0x38	CODESIZE	system::codesize
+0x39	CODECOPY	system::codecopy
+0x3a	GASPRICE	tx_info::gasprice
+0x3b	EXTCODESIZE	host::extcodesize
+0x3c	EXTCODECOPY	host::extcodecopy
+0x3d	RETURNDATASIZE	system::returndatasize
+0x3e	RETURNDATACOPY	system::returndatacopy
+0x3f	EXTCODEHASH	host::extcodehash
+0x40	BLOCKHASH	host::blockhash
+0x41	COINBASE	block_info::coinbase
+0x42	TIMESTAMP	block_info::timestamp
+0x43	NUMBER	block_info::block_number
+0x44	DIFFICULTY	block_info::difficulty
+0x45	GASLIMIT	block_info::gaslimit
+0x46	CHAINID	block_info::chainid
+0x47	SELFBALANCE	host::selfbalance
+0x48	BASEFEE	block_info::basefee
+0x49	BLOBHASH	tx_info::blob_hash
+0x4a	BLOBBASEFEE	block_info::blob_basefee
+0x4b	SLOTNUM	block_info::slot_num
+0x50	POP	stack::pop
+0x51	MLOAD	memory::mload
+0x52	MSTORE	memory::mstore
+0x53	MSTORE8	memory::mstore8
+0x54	SLOAD	host::sload
+0x55	SSTORE	host::sstore
+0x56	JUMP	control::jump
+0x57	JUMPI	control::jumpi
+0x58	PC	control::pc
+0x59	MSIZE	memory::msize
+0x5a	GAS	system::gas
+0x5b	JUMPDEST	control::jumpdest
+0x5c	TLOAD	host::tload
+0x5d	TSTORE	host::tstore
+0x5e	MCOPY	memory::mcopy
+0x5f	PUSH0	stack::push0
+0x60	PUSH1	stack::push::<1, _, _>
+0x61	PUSH2	stack::push::<2, _, _>
+0x62	PUSH3	stack::push::<3, _, _>
+0x63	PUSH4	stack::push::<4, _, _>
+0x64	PUSH5	stack::push::<5, _, _>
+0x65	PUSH6	stack::push::<6, _, _>
+0x66	PUSH7	stack::push::<7, _, _>
+0x67	PUSH8	stack::push::<8, _, _>
+0x68	PUSH9	stack::push::<9, _, _>
+0x69	PUSH10	stack::push::<10, _, _>
+0x6a	PUSH11	stack::push::<11, _, _>
+0x6b	PUSH12	stack::push::<12, _, _>
+0x6c	PUSH13	stack::push::<13, _, _>
+0x6d	PUSH14	stack::push::<14, _, _>
+0x6e	PUSH15	stack::push::<15, _, _>
+0x6f	PUSH16	stack::push::<16, _, _>
+0x70	PUSH17	stack::push::<17, _, _>
+0x71	PUSH18	stack::push::<18, _, _>
+0x72	PUSH19	stack::push::<19, _, _>
+0x73	PUSH20	stack::push::<20, _, _>
+0x74	PUSH21	stack::push::<21, _, _>
+0x75	PUSH22	stack::push::<22, _, _>
+0x76	PUSH23	stack::push::<23, _, _>
+0x77	PUSH24	stack::push::<24, _, _>
+0x78	PUSH25	stack::push::<25, _, _>
+0x79	PUSH26	stack::push::<26, _, _>
+0x7a	PUSH27	stack::push::<27, _, _>
+0x7b	PUSH28	stack::push::<28, _, _>
+0x7c	PUSH29	stack::push::<29, _, _>
+0x7d	PUSH30	stack::push::<30, _, _>
+0x7e	PUSH31	stack::push::<31, _, _>
+0x7f	PUSH32	stack::push::<32, _, _>
+0x80	DUP1	stack::dup::<1, _, _>
+0x81	DUP2	stack::dup::<2, _, _>
+0x82	DUP3	stack::dup::<3, _, _>
+0x83	DUP4	stack::dup::<4, _, _>
+0x84	DUP5	stack::dup::<5, _, _>
+0x85	DUP6	stack::dup::<6, _, _>
+0x86	DUP7	stack::dup::<7, _, _>
+0x87	DUP8	stack::dup::<8, _, _>
+0x88	DUP9	stack::dup::<9, _, _>
+0x89	DUP10	stack::dup::<10, _, _>
+0x8a	DUP11	stack::dup::<11, _, _>
+0x8b	DUP12	stack::dup::<12, _, _>
+0x8c	DUP13	stack::dup::<13, _, _>
+0x8d	DUP14	stack::dup::<14, _, _>
+0x8e	DUP15	stack::dup::<15, _, _>
+0x8f	DUP16	stack::dup::<16, _, _>
+0x90	SWAP1	stack::swap::<1, _, _>
+0x91	SWAP2	stack::swap::<2, _, _>
+0x92	SWAP3	stack::swap::<3, _, _>
+0x93	SWAP4	stack::swap::<4, _, _>
+0x94	SWAP5	stack::swap::<5, _, _>
+0x95	SWAP6	stack::swap::<6, _, _>
+0x96	SWAP7	stack::swap::<7, _, _>
+0x97	SWAP8	stack::swap::<8, _, _>
+0x98	SWAP9	stack::swap::<9, _, _>
+0x99	SWAP10	stack::swap::<10, _, _>
+0x9a	SWAP11	stack::swap::<11, _, _>
+0x9b	SWAP12	stack::swap::<12, _, _>
+0x9c	SWAP13	stack::swap::<13, _, _>
+0x9d	SWAP14	stack::swap::<14, _, _>
+0x9e	SWAP15	stack::swap::<15, _, _>
+0x9f	SWAP16	stack::swap::<16, _, _>
+0xa0	LOG0	host::log::<0, _>
+0xa1	LOG1	host::log::<1, _>
+0xa2	LOG2	host::log::<2, _>
+0xa3	LOG3	host::log::<3, _>
+0xa4	LOG4	host::log::<4, _>
+0xe6	DUPN	stack::dupn
+0xe7	SWAPN	stack::swapn
+0xe8	EXCHANGE	stack::exchange
+0xf0	CREATE	contract::create::<false, _, _>
+0xf1	CALL	contract::call::<CALL, _, _>
+0xf2	CALLCODE	contract::call::<CALLCODE, _, _>
+0xf3	RETURN	control::ret
+0xf4	DELEGATECALL	contract::call::<DELEGATECALL, _, _>
+0xf5	CREATE2	contract::create::<true, _, _>
+0xfa	STATICCALL	contract::call::<STATICCALL, _, _>
+0xfd	REVERT	control::revert
+0xfe	INVALID	control::invalid
+0xff	SELFDESTRUCT	host::selfdestruct

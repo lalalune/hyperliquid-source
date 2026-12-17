@@ -31,5 +31,10 @@
  {"name": "v4_vw2_0_c6", "key": "u64", "value": "P<0,Vec<[u64;2]>,0>", "units": 6, "windows": ["0x3daa640"]},
  {"name": "v5_ow3_0_c6", "key": "u64", "value": "P<0,Option<Vec<[u64;3]>>,1>", "units": 6, "windows": ["0x3dd0450"]},
  {"name": "v5_vw5_1_c6", "key": "u64", "value": "P<1,Vec<[u64;5]>,0>", "units": 6, "windows": ["0x3dda5b0"]},
- {"name": "v6_vw2_2_c6", "key": "u64", "value": "P<2,Vec<[u64;2]>,0>", "units": 6, "windows": ["0x3db6520"]}
+ {"name": "v6_vw2_2_c6", "key": "u64", "value": "P<2,Vec<[u64;2]>,0>", "units": 6, "windows": ["0x3db6520"]},
+ {"name": "u64_o10_tree_drop_c2", "key": "u64", "value": "O<10>", "units": 2, "windows": ["0x393bc90"], "probe": "probe_tree.rs", "pattern": "tree_drop"},
+ {"name": "v8_ow2_2_vec_drop_c6", "key": "u64", "value": "P<2,Option<Vec<[u64;2]>>,2>", "units": 6, "windows": ["0x3d61f60"], "probe": "probe_tree.rs", "pattern": "vec_drop"},
+ {"name": "v5_ow3_0_tree_c6", "key": "u64", "value": "P<0,Option<Vec<[u64;3]>>,1>", "units": 6, "windows": ["0x3dcb1d0"], "probe": "probe_tree.rs", "pattern": "tree"},
+ {"name": "p64_vs_ring_t_c6", "key": "(u64,u64)", "value": "Vec<String>", "units": 6, "windows": ["0x3db2500"], "probe": "probe_tree.rs", "pattern": "ring"},
+ {"name": "st_os_ring_t_c6", "key": "String", "value": "Option<String>", "units": 6, "windows": ["0x3dcce10"], "probe": "probe_tree.rs", "pattern": "ring"}
 ]

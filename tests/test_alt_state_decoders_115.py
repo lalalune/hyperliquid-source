@@ -156,6 +156,10 @@ class OracleHip3Template(Packet, unittest.TestCase):
 
 
 
+class StateJsonReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-state-json-readers'
+
+
 class EvmJsonReaders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-011-node115-evm-json-readers'
     unsafe_crates = {'p'}

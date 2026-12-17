@@ -74,3 +74,10 @@ p=research/work-items/RE-010-alt-action-deserializers
 git show a39a24faf90ceb1e2a60eca98df4c661724e9c31:"$p/bodies.bin" | sha256sum
 head -c 1452405 "$p/bodies.bin" | sha256sum
 ```
+
+## Name correction: 0x432d5c0 is `smod`
+
+`census.json` names the source symbol `arithmetic::sdiv` for both `0x432d530` and `0x432d5c0`. The two wrappers are
+equal before linking, so the matcher gave both the first name. `0x432d5c0` fills the SMOD slot (`0x07`) and calls
+`i256_mod` at `0x4331cd0`, so it is `smod`. The registry label is corrected. The census row keeps the symbol of the
+body that was compared. Evidence: `RE-011-node115-opcode-tables`.

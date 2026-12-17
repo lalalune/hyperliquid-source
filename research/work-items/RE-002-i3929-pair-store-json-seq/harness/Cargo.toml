@@ -1,0 +1,8 @@
+[workspace]
+members = ["hl_i3929_psj_a", "hl_i3929_psj_b", "hl_i3929_psj_c", "hl_i3929_psj_d", "hl_i3929_psj_g", "hl_i3929_psj_h"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

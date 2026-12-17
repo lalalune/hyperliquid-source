@@ -87,7 +87,13 @@ class Obj:
 def same_data(T, O, shn, off, va, depth=0):
     """Compare source section data from off with the target data at va, following pointers."""
     d, rel = O.data(shn), {r[0]: r for r in O.rel.get(shn, [])}
-    end = min([off + 8] + [len(d)]) if O.names[shn].startswith(".rodata.cst8") else len(d)
+    flags, entry = O.H[shn][2], O.H[shn][9]
+    if flags & 0x20:  # SHF_STRINGS: one NUL-terminated string of a merged section
+        end = d.index(b"\0", off) + 1
+    elif flags & 0x10:  # SHF_MERGE: one constant of a merged section
+        end = off + entry
+    else:
+        end = len(d)
     out, i = [], off
     while i < end:
         if i in rel:
@@ -95,7 +101,7 @@ def same_data(T, O, shn, off, va, depth=0):
             nm, _, sh2, val, _ = O.syms[s]
             dst = T.rel.get(va + i - off)
             if sh2 == 0 or O.names[sh2].startswith(".text"):
-                out.append(dict(pointer_to=nm, target=hex(dst) if isinstance(dst, int) else str(dst)))
+                out.append(dict(pointer_to=nm or O.names[sh2], target=hex(dst) if isinstance(dst, int) else str(dst)))
             else:
                 assert isinstance(dst, int) and depth < 4, (hex(va), dst)
                 out += same_data(T, O, sh2, val + a, dst, depth + 1)

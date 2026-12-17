@@ -114,8 +114,8 @@ class ActionSerializers(unittest.TestCase):
         shard = json.loads(packet.SHARD.read_text())['windows']
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
         called = packet.action_called(self.image, self.records)
-        again = packet.reused(self.records)
-        want = {r['start']: packet.window(i, r, self.image, called, again) for i, r in enumerate(self.records)}
+        again, other = packet.reused(self.records), packet.reuse_withdrawn(self.records)[1]
+        want = {r['start']: packet.window(i, r, self.image, called, again, other) for i, r in enumerate(self.records)}
         self.assertGreater(len(mine), 0)
         for window in mine:
             self.assertEqual(window, want[window['start']])
@@ -158,7 +158,7 @@ class ActionSerializers(unittest.TestCase):
                 packet.register(self.image, self.records)
             added = {w['start'] for w in json.loads(path.read_text())['windows']}
         # Copies whose callees differ from their canonical (RE-005 reuse callee audit) stay out too.
-        withdrawn = packet.reuse_withdrawn() & set(r['start'] for r in self.records)
+        withdrawn = packet.reuse_withdrawn(self.records)[0] & set(r['start'] for r in self.records)
         self.assertGreater(len(withdrawn), 0)
         self.assertEqual(len(added), len(self.records) - len(vendored | withdrawn))
         self.assertFalse(added & vendored)
