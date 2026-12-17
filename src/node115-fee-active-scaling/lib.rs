@@ -1246,3 +1246,70 @@ impl VolumeTable<'_> {
         Err(TableStop::Layout)
     }
 }
+
+/// Errors at the physical user table and the subsequent volume writes.
+#[derive(Debug, PartialEq, Eq)]
+pub enum MappedStop {
+    Table(TableStop),
+    Volume(IndexStop),
+}
+
+impl FillVolume<'_> {
+    /// Resolve each participating user once, in caller order. Pass the
+    /// selected physical row to both total and key updates, even when
+    /// the inserted bucket points to an older row. Hashing is supplied
+    /// at the two 0x4717440 call boundaries.
+    pub fn apply_mapped(
+        &self,
+        key: u32,
+        marker: u8,
+        table: &mut VolumeTable<'_>,
+        aggregate: &mut VolumeIndex,
+        hash: impl FnMut(&[u8; 20]) -> u64,
+        mut overflow: impl FnMut(VolumeWord, u64) -> Result<(), IndexStop>,
+    ) -> Result<(), MappedStop> {
+        let mut ledger = MappedLedger {
+            table,
+            aggregate,
+            hash,
+            selected: None,
+        };
+        self.apply(key, marker, &mut ledger, |kind, old| {
+            overflow(kind, old).map_err(MappedStop::Volume)
+        })
+    }
+}
+
+struct MappedLedger<'a, 'b, H> {
+    table: &'a mut VolumeTable<'b>,
+    aggregate: &'a mut VolumeIndex,
+    hash: H,
+    selected: Option<usize>,
+}
+
+impl<H: FnMut(&[u8; 20]) -> u64> VolumeLedger for MappedLedger<'_, '_, H> {
+    type Stop = MappedStop;
+
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {
+        let slot = self
+            .table
+            .resolve(*user, (self.hash)(user))
+            .map_err(MappedStop::Table)?;
+        self.selected = Some(slot);
+        Ok(&mut self.table.rows[slot].volume.totals)
+    }
+
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        let slot = self
+            .selected
+            .take()
+            .ok_or(MappedStop::Volume(IndexStop::ResolveUser(*user)))?;
+        let key = IndexedVolumes::key(key).map_err(MappedStop::Volume)?;
+        Ok(self.table.rows[slot].volume.rows.entry(key))
+    }
+
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        let key = IndexedVolumes::key(key).map_err(MappedStop::Volume)?;
+        Ok(self.aggregate.entry(key))
+    }
+}
