@@ -269,3 +269,95 @@ pub fn execute_spot_read_precompile(
     bytes[24..].copy_from_slice(&value.to_be_bytes());
     ReadPrecompileOutput::Ok { gas_used, bytes }
 }
+
+/// Logical inputs to the book fallback at 0x3c1184d. The signed keys
+/// are the first levels in native iteration order, zero for absent sides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpotBook {
+    pub first_levels: [i64; 2],
+    pub last_price: u64,
+}
+
+impl SpotBook {
+    /// 0x38d2790 includes the stored price even when it is zero.
+    pub fn fallback_price(self) -> u64 {
+        let [a, b] = self.first_levels.map(i64::unsigned_abs);
+        let last = self.last_price;
+        let median = match (a, b) {
+            (0, 0) => last,
+            (0, price) | (price, 0) => price.midpoint(last),
+            _ => last.clamp(a.min(b), a.max(b)),
+        };
+        if median == 0 {
+            last
+        } else {
+            median
+        }
+    }
+}
+
+impl SpotBook {
+    /// Read the fallback inputs from a contiguous Linux x86-64 snapshot.
+    /// `base` is the address of byte zero and `books` is the vector address
+    /// passed in rdx at 0x38e387a. Only the first level of each side is read.
+    /// Missing bytes or inconsistent traversed fields give None.
+    pub fn from_snapshot(image: &[u8], base: u64, books: u64, spot: usize) -> Option<Self> {
+        base.checked_add(image.len().checked_sub(1)? as u64)?;
+        let offset = |ptr: u64| usize::try_from(ptr.checked_sub(base)?).ok();
+        let bytes = |at: usize, len: usize| image.get(at..at.checked_add(len)?);
+        let word = |at| Some(u64::from_le_bytes(bytes(at, 8)?.try_into().ok()?));
+        let vector = offset(books)?;
+        bytes(vector, 24)?;
+        if spot >= word(vector + 16)? as usize {
+            return None;
+        }
+        let data = word(vector + 8)?;
+        if data == 0 {
+            return None;
+        }
+        let book = offset(data)?.checked_add(spot.checked_mul(0x120)?)?;
+        bytes(book, 0x120)?;
+        let first = |side: usize| -> Option<i64> {
+            let capacity = word(side)?;
+            let count = word(side + 24)?;
+            if count == 0 {
+                return Some(0);
+            }
+            let ptr = word(side + 8)?;
+            if ptr == 0 {
+                return None;
+            }
+            let mut at = offset(ptr)?;
+            let position = word(side + 16)?;
+            if capacity == 1 << 63 {
+                // The initial B-tree step follows the left edge at each height.
+                // A nonempty valid tree has at least 2^(height+1)-1 keys.
+                if position >= 64 || count < (u64::MAX >> (63 - position)) {
+                    return None;
+                }
+                for _ in 0..position {
+                    let child = word(at.checked_add(0x5e8)?)?;
+                    if child == 0 {
+                        return None;
+                    }
+                    at = offset(child)?;
+                }
+                let keys = u16::from_le_bytes(bytes(at.checked_add(0x5e2)?, 2)?.try_into().ok()?);
+                if !(1..=11).contains(&keys) || u64::from(keys) > count {
+                    return None;
+                }
+                at = at.checked_add(0x588)?;
+            } else {
+                if count > capacity || position >= capacity {
+                    return None;
+                }
+                at = at.checked_add((position as usize).checked_mul(0x88)?)?;
+            }
+            Some(word(at)? as i64)
+        };
+        Some(Self {
+            first_levels: [first(book + 0xa8)?, first(book + 0xc8)?],
+            last_price: word(book + 0x108)?,
+        })
+    }
+}

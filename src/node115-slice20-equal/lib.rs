@@ -5,7 +5,9 @@
 pub mod byte_slices;
 pub mod inline_fields;
 pub mod optional_tail;
+pub mod optional_widths;
 pub mod paired_bytes;
+pub mod sentinel_pair;
 pub mod tracker;
 
 /// Compare equal-length sequences of fixed 20-byte records.

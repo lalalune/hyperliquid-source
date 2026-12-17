@@ -130,6 +130,31 @@ pub enum CliError {
     AuxConfigConflict(String),
 }
 
+// Called only after the shared reader rejects the input. The signer keeps
+// the reader's error (0x5654b09), including offsets into the decoder slice.
+fn signer_rejection(value: &str, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    let body = value.strip_prefix("0x").unwrap_or(value);
+    let Some(offset) = body.len().checked_sub(40) else {
+        return f.write_str("string too short to be Address");
+    };
+    let Some((padding, suffix)) = body.split_at_checked(offset) else {
+        return f.write_str("invalid Address");
+    };
+    if !padding.bytes().all(|b| b == b'0') {
+        return f.write_str("leading characters of Address string must be '0'");
+    }
+
+    // 0x150d73c checks again, after stripping the padding. Whitespace
+    // consumes a position even though it supplies no nibble.
+    let digits = suffix.strip_prefix("0x").unwrap_or(suffix);
+    for (index, ch) in digits.char_indices() {
+        if !ch.is_ascii_hexdigit() && !matches!(ch, ' ' | '\t' | '\r' | '\n') {
+            return write!(f, "Invalid character '{ch}' at position {index}");
+        }
+    }
+    f.write_str("Invalid input length")
+}
+
 impl std::fmt::Display for CliError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -148,6 +173,10 @@ impl std::fmt::Display for CliError {
             // 0x565495d replaces the reader error with variant 0xb3.
             CliError::InvalidAddress { option: "validator", value } => {
                 write!(f, "invalid value {value:?} for --validator: Parse CValidator")
+            }
+            CliError::InvalidAddress { option: "signer", value } => {
+                write!(f, "invalid value {value:?} for --signer: ")?;
+                signer_rejection(value, f)
             }
             CliError::InvalidAddress { option, value } => {
                 write!(f, "invalid address {value:?} for --{option}")
@@ -315,10 +344,10 @@ where
             raw_name
         };
 
-        // The long flag path at 0x1631e47 records the writer name only.
-        // Even an attached "=false" marks the writer as present.
-        let writer_switch = sub.uses_common_run_options() && name.starts_with("write-");
-        if flags_for(sub).contains(&name) && (inline_val.is_none() || writer_switch) {
+        // 0x1631e47 records presence using only the prefix before '='.
+        // The four command-specific switches share the writers' 0x404 flags.
+        let presence_only = !sub.uses_common_run_options() || name.starts_with("write-");
+        if flags_for(sub).contains(&name) && (inline_val.is_none() || presence_only) {
             flags.insert(name.to_string());
             idx += 1;
         } else if required_options_for(sub).contains(&name)

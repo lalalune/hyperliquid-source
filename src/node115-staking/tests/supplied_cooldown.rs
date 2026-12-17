@@ -14,7 +14,7 @@ fn profile() -> ValidatorProfileInput {
 #[test]
 fn repeated_full_input_consumes_both_cooldowns_without_retirement() {
     let owner = [1; 20];
-    let at = |second, nanos| JailingTime::new(1, second, nanos);
+    let at = |second, nanos| JailingTime::new(719_164, second, nanos);
     let mut state = ValidatorLifecycleState {
         permissionless: true,
         per_validator_change_cooldown_secs: 10,
@@ -24,7 +24,7 @@ fn repeated_full_input_consumes_both_cooldowns_without_retirement() {
     state
         .register_validator(StakingChain::Mainnet, at(1, 5), owner, profile(), 0, 0)
         .unwrap();
-    state.last_global_signer_or_ip_change = Some(at(1, 5));
+    state.change_profile(at(1, 5), owner, profile()).unwrap();
     for (time, tag) in [(at(11, 4), 0x135), (at(11, 5), 0x136), (at(21, 4), 0x136)] {
         let before = state.clone();
         assert_eq!(
@@ -53,4 +53,97 @@ fn repeated_full_input_consumes_both_cooldowns_without_retirement() {
             .native_tag(),
         0x135
     );
+}
+
+#[test]
+fn registration_does_not_spend_the_first_change() {
+    let owner = [1; 20];
+    let now = JailingTime::new(739_000, 12, 34);
+    let mut state = ValidatorLifecycleState {
+        permissionless: true,
+        per_validator_change_cooldown_secs: 600,
+        ..Default::default()
+    };
+    state
+        .register_validator(StakingChain::Mainnet, now, owner, profile(), 0, 0)
+        .unwrap();
+    let initial = state.clone();
+    assert_eq!(initial.validators[&owner].registered_at, now);
+    state.change_profile(now, owner, profile()).unwrap();
+    assert_eq!(
+        initial.validators[&owner].last_signer_or_ip_change,
+        JailingTime::new(719_163, 0, 0)
+    );
+    assert_eq!(initial.last_global_signer_or_ip_change, None);
+    assert_eq!(state.validators[&owner].last_signer_or_ip_change, now);
+    assert_eq!(state.validators[&owner].registered_at, now);
+    let before = state.clone();
+    assert_eq!(
+        state
+            .change_profile(now, owner, profile())
+            .unwrap_err()
+            .native_tag(),
+        0x135
+    );
+    assert_eq!(state, before);
+}
+
+fn check_deadline(start: JailingTime, seconds: u64, deadline: JailingTime) {
+    let owner = [1; 20];
+    for local in [true, false] {
+        let mut state = ValidatorLifecycleState {
+            permissionless: true,
+            per_validator_change_cooldown_secs: if local { seconds } else { 0 },
+            global_change_cooldown_secs: if local { 0 } else { seconds },
+            ..Default::default()
+        };
+        state
+            .register_validator(StakingChain::Mainnet, start, owner, profile(), 0, 0)
+            .unwrap();
+        state
+            .validators
+            .get_mut(&owner)
+            .unwrap()
+            .last_signer_or_ip_change = start;
+        state.last_global_signer_or_ip_change = Some(start);
+        let before = state.clone();
+        let early = JailingTime {
+            nanos: deadline.nanos - 1,
+            ..deadline
+        };
+        assert_eq!(
+            state
+                .change_profile(early, owner, profile())
+                .unwrap_err()
+                .native_tag(),
+            if local { 0x135 } else { 0x136 }
+        );
+        assert_eq!(state, before);
+        state.change_profile(deadline, owner, profile()).unwrap();
+        assert_eq!(state.validators[&owner].last_signer_or_ip_change, deadline);
+        assert_eq!(state.last_global_signer_or_ip_change, Some(deadline));
+        assert_eq!(state.validators[&owner].registered_at, start);
+    }
+}
+
+#[test]
+fn duration_cap_carries_fraction_across_midnight() {
+    let start = JailingTime::new(719_163, 763, 200_000_000);
+    check_deadline(
+        start,
+        9_223_372_037,
+        JailingTime::new(825_915, 0, 54_775_807),
+    );
+    check_deadline(
+        start,
+        9_223_372_036,
+        JailingTime::new(825_914, 86_399, 200_000_000),
+    );
+}
+
+#[test]
+fn date_overflow_unlocks_at_last_representable_instant() {
+    let start = JailingTime::new(95_745_399, 86_398, 5);
+    check_deadline(start, 2, JailingTime::new(95_745_399, 86_399, 999_999_999));
+    check_deadline(start, 1, JailingTime::new(95_745_399, 86_399, 5));
 }

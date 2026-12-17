@@ -151,3 +151,86 @@ impl Converted {
         })
     }
 }
+
+/// Branch following the market lookup at 0x517bb28. On continuation the
+/// returned image is the reused helper slot, no longer a tagged result.
+/// On rejection it is the caller's complete output image. Both buffers
+/// must be initialized independently when modelling inactive bytes.
+pub fn after_lookup(
+    row: &InputRow,
+    mut lookup: Image,
+    mut destination: Image,
+) -> Result<Image, Image> {
+    if !successful(&lookup) {
+        return Err(lookup);
+    }
+    if row[36] == 1 {
+        let id = &row[37..53];
+        if id.iter().all(|&byte| byte == 0) {
+            destination[..2].copy_from_slice(&0x84u16.to_le_bytes());
+            return Err(destination);
+        }
+        lookup[..16].copy_from_slice(id);
+    }
+    Ok(lookup)
+}
+
+/// Logical view of the two ordered sets and the market fields read by
+/// 0x5aed4a0. The account row lookup remains external. The default byte
+/// requires an already validated market and local asset index.
+pub struct Market<'a> {
+    pub halted: &'a std::collections::BTreeSet<u64>,
+    pub users: &'a std::collections::BTreeSet<[u8; 20]>,
+    pub limit: u64,
+    pub account_word: u64,
+    pub mode: u8,
+    pub default_enabled: u8,
+}
+
+impl Converted {
+    /// Produce the helper image consumed by after_lookup. The 24 bytes
+    /// following the inner reason word come from separate stack scratch.
+    /// Assumes the row is the input used for scaling, with a Boolean flag.
+    pub fn lookup(
+        &self,
+        row: &InputRow,
+        user: &[u8; 20],
+        market: &Market<'_>,
+        account: impl FnOnce(&[u8; 20], u64) -> Option<u32>,
+        reason_tail: &[u8; 24],
+        mut slot: Image,
+    ) -> Image {
+        let reducing = row[54] != 0;
+        let status: u16 = if self.lots == 0 && !reducing {
+            0x62
+        } else if market.halted.contains(&self.asset) {
+            0x75
+        } else if market.account_word == 1 << 63 {
+            0x1a2
+        } else {
+            let enabled = account(user, self.asset).unwrap_or(u32::from(market.default_enabled));
+            let reason = match (enabled, market.mode, reducing) {
+                (0, 0, _) => Some(22u64),
+                (0, 1, false) => Some(21),
+                _ => None,
+            };
+            if let Some(code) = reason {
+                let external = match self.asset {
+                    0..=9999 => self.asset as u32,
+                    10000..=99_899_999 => self.asset as u32 + 100_000,
+                    _ => u32::MAX,
+                };
+                slot[4..8].copy_from_slice(&external.to_le_bytes());
+                slot[8..16].copy_from_slice(&((1 << 63) | code).to_le_bytes());
+                slot[16..40].copy_from_slice(reason_tail);
+                0xc8
+            } else if market.users.len() as u64 >= market.limit && !market.users.contains(user) {
+                0x177
+            } else {
+                0x1a2
+            }
+        };
+        slot[..2].copy_from_slice(&status.to_le_bytes());
+        slot
+    }
+}

@@ -91,6 +91,7 @@ pub enum TryVoteOutcome<PE> {
     BatchInUncommittedAncestor([u8; 32]),
     BatchExcludedByState([u8; 32]),
     BlockPayloadTooLarge { total_bytes: u64 },
+    MissingStakeSet { round: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
     BlockTooFarInFuture { drift_nanos: u64 },
@@ -112,6 +113,25 @@ pub struct HotStuffVoteState {
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
     pub excluded_batches: BTreeSet<[u8; 32]>,
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
+}
+
+/// The vote queries the stake map before checking the timeout flag.
+/// A missing snapshot (tag 0x28) is distinct from a missing key.
+pub trait VoteMembership {
+    fn membership(&self, round: u64, address: &Address) -> Option<bool>;
+}
+
+impl VoteMembership for crate::nested_certificate::history::StakeHistory {
+    fn membership(&self, round: u64, address: &Address) -> Option<bool> {
+        self.lookup(round).map(|set| set.stakes.contains(address))
+    }
+}
+
+/// For callers that already selected the stake keys for this block.
+impl VoteMembership for BTreeSet<Address> {
+    fn membership(&self, _: u64, address: &Address) -> Option<bool> {
+        Some(self.contains(address))
+    }
 }
 
 impl HotStuffVoteState {
@@ -197,7 +217,7 @@ impl HotStuffVoteState {
         &mut self,
         round_state: &RoundState,
         now_nanos: u64,
-        active_validators: &BTreeSet<Address>,
+        active_validators: &impl VoteMembership,
         proposers: &P,
     ) -> TryVoteOutcome<P::Error> {
         if now_nanos < self.min_vote_time_nanos {
@@ -217,16 +237,16 @@ impl HotStuffVoteState {
             return TryVoteOutcome::NoBlockForCurrentRound;
         };
 
-        for tx_hash in &block.tx_hashes {
-            if !self.local_tx_sizes.contains_key(tx_hash) {
-                return TryVoteOutcome::MissingTxBatch(*tx_hash);
-            }
-        }
-
         // 0x2e07f51 moves the parent into the cursor. The committed
         // header supplies a lower bound but is not itself walked.
         let mut child = &block;
         while child.block_round > self.committed_round {
+            // The lookup loop at 0x2e07d80 runs before each parent lookup.
+            for tx_hash in &child.tx_hashes {
+                if !self.local_tx_sizes.contains_key(tx_hash) {
+                    return TryVoteOutcome::MissingTxBatch(*tx_hash);
+                }
+            }
             if child.parent_hash == GENESIS_HASH {
                 if child.timestamp_nanos == 0 {
                     return TryVoteOutcome::NonIncreasingTimestamp;
@@ -273,8 +293,12 @@ impl HotStuffVoteState {
             return TryVoteOutcome::BlockPayloadTooLarge { total_bytes };
         }
 
-        if !active_validators.contains(&round_state.self_address) {
-            return TryVoteOutcome::NotInActiveStakeSet;
+        // 0x2e0840d resolves the snapshot, 0x2e0844f tests only its key.
+        let round = block.validator_set_round;
+        match active_validators.membership(round, &round_state.self_address) {
+            None => return TryVoteOutcome::MissingStakeSet { round },
+            Some(false) => return TryVoteOutcome::NotInActiveStakeSet,
+            Some(true) => {}
         }
         if round_state.timed_out_this_round {
             return TryVoteOutcome::AlreadyTimedOutInRound;

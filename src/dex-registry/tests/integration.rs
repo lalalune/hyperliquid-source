@@ -5,7 +5,7 @@ use dex_registry::{
     disabled_record::Timestamp,
     disabled_state_codec::DisabledState,
     format_address_hex,
-    registry::{DexRegistry, Pdi, RegistryError},
+    registry::{AssetRegistration, DexRegistry, Pdi, RegistryError},
     schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, WireMode},
     sub_deployers::{encode_sub_deployer_element, Hip3DeployAction, SubDeployers},
 };
@@ -189,6 +189,90 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
+    use dex_registry::registry::AssetRegistrationRoute::{Existing, PrepareNew};
+    let route =
+        |name: &str, word, caller: &[u8; 20]| reg.route_asset_registration(name, word, caller);
+    let sentinel = 1u64 << 63;
+    assert_eq!(
+        route("abc", sentinel, &deployer),
+        Ok(AssetRegistration {
+            route: Existing(pdi1),
+            caller: deployer,
+            deployer
+        })
+    );
+    assert_eq!(
+        route("abc", sentinel, &stranger),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        route("", sentinel, &deployer),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        route("missing", sentinel, &deployer),
+        Err(RegistryError::DexRegistrationMismatch)
+    );
+    for word in [0, sentinel - 1, sentinel + 1, u64::MAX] {
+        assert_eq!(
+            route("abc", word, &stranger),
+            Err(RegistryError::DexRegistrationMismatch)
+        );
+        assert_eq!(
+            route("", word, &deployer),
+            Err(RegistryError::DexRegistrationMismatch)
+        );
+        assert_eq!(
+            route("missing", word, &stranger),
+            Ok(AssetRegistration {
+                route: PrepareNew,
+                caller: stranger,
+                deployer: stranger
+            })
+        );
+    }
+    let limit = "é".repeat(50);
+    assert_eq!(
+        route(&limit, 0, &stranger),
+        Ok(AssetRegistration {
+            route: PrepareNew,
+            caller: stranger,
+            deployer: stranger
+        })
+    );
+    assert_eq!(
+        route(&(limit + "x"), sentinel, &deployer),
+        Err(RegistryError::DexNameTooLong)
+    );
+    assert_eq!(
+        DexRegistry::<()>::new().route_asset_registration("", 0, &stranger),
+        Err(RegistryError::InvalidMainDexOrder)
+    );
+    let fresh = route("missing", 0, &stranger).unwrap();
+    let existing = route("abc", sentinel, &deployer).unwrap();
+    let zero = route("missing", 0, &[0; 20]).unwrap();
+    let bound = 0x0ccc_cccc_cccc_cccb;
+    for registration in [fresh, existing, zero] {
+        for odd in [1, 3, u64::MAX] {
+            assert_eq!(registration.check_helper_prefix(odd, bound, 1), Ok(()));
+            assert_eq!(
+                registration.check_helper_prefix(odd, bound + 1, 2),
+                Err(RegistryError::RegistrationValueTooLarge)
+            );
+        }
+        assert_eq!(registration.check_helper_prefix(2, u64::MAX, 3), Ok(()));
+    }
+    assert_eq!(zero.check_helper_prefix(1, 0, 2), Ok(()));
+    for index in 0..20 {
+        let mut caller = [0; 20];
+        caller[index] = 1;
+        let new_row = route("missing", 0, &caller).unwrap();
+        assert_eq!(
+            new_row.check_helper_prefix(0, u64::MAX, 2),
+            Err(RegistryError::RegistrationContextAbsent)
+        );
+        assert_eq!(new_row.check_helper_prefix(1, 0, 0x102), Ok(()));
+    }
     // The two #115 name lookups return the first matching current row.
     let mut edited = reg.clone();
     let rename = |metadata: &mut DexMetadata, name: &str| {
@@ -339,6 +423,33 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     };
     state.disabled_state = DisabledState::Na;
     schema.sub_deployers.grant(register, asset_sub);
+    // Every chunk of the assembled owner differs from the delegate.
+    let owner = std::array::from_fn(|i| i as u8 + 1);
+    let mut delegated = enabled.clone();
+    let DexMetadata::Hip3 { schema, .. } = &mut delegated.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    schema.deployer = owner;
+    assert_eq!(
+        delegated.route_asset_registration("abc", sentinel, &asset_sub),
+        Ok(AssetRegistration {
+            route: Existing(pdi1),
+            caller: asset_sub,
+            deployer: owner
+        })
+    );
+    assert_eq!(
+        delegated.route_asset_registration("new", 0, &owner),
+        Ok(AssetRegistration {
+            route: PrepareNew,
+            caller: owner,
+            deployer: owner
+        })
+    );
+    assert_eq!(
+        delegated.route_asset_registration("abc", sentinel, &deployer),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
     assert!(enabled.authorize_hip3_action(pdi1, register, &asset_sub).is_ok());
     assert_eq!(
         enabled.authorize_hip3_action(pdi1, register, &oracle_sub),

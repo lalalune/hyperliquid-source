@@ -30,6 +30,49 @@ impl Pdi {
     }
 }
 
+/// First dispatch decision for RegisterAsset (raw tags 0 and 1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AssetRegistrationRoute {
+    /// An existing HIP-3 row passed the RegisterAsset permission check.
+    Existing(Pdi),
+    /// Continue at 0x2c46270. Further checks can still reject creation.
+    PrepareNew,
+}
+
+/// Address inputs to 0x2c46270. A delegate remains the caller in RDX,
+/// while RCX points to the registered owner's address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AssetRegistration {
+    pub route: AssetRegistrationRoute,
+    pub caller: Address,
+    pub deployer: Address,
+}
+
+impl AssetRegistration {
+    /// Check the shared unsigned bound and the new-row branch of 0x2c46270.
+    /// Inputs are raw action words and the discriminant at exchange +0x3a40.
+    /// Success stops before existing-row relookup or new-row owner validation.
+    pub fn check_helper_prefix(
+        &self,
+        word_90: u64,
+        word_98: u64,
+        exchange_tag: u32,
+    ) -> Result<(), RegistryError> {
+        if word_90 & 1 != 0 && word_98 > 0x0ccc_cccc_cccc_cccb {
+            return Err(RegistryError::RegistrationValueTooLarge);
+        }
+        // Existing rows enter a second name lookup at 0x2c46338.
+        // New rows reach 0x2c4e2c0 with the byte at +0x2d set.
+        if self.route == AssetRegistrationRoute::PrepareNew
+            && self.caller != [0; 20]
+            && exchange_tag == 2
+        {
+            return Err(RegistryError::RegistrationContextAbsent);
+        }
+        Ok(())
+    }
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -39,6 +82,14 @@ pub enum RegistryError {
     DuplicateDexName(String),
     /// Main DEX already registered at PDI 0, or attempted to register HIP-3 before Main.
     InvalidMainDexOrder,
+    /// RegisterAsset name exceeds 100 bytes (0x158).
+    DexNameTooLong,
+    /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
+    DexRegistrationMismatch,
+    /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
+    RegistrationValueTooLarge,
+    /// A nonzero caller needs a context pointer at 0x2c4e310 (0x190).
+    RegistrationContextAbsent,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
     /// DEX is disabled by the user, validators or quote-token migration.
@@ -161,6 +212,38 @@ impl<C> DexRegistry<C> {
                 matches!(&slot.metadata, DexMetadata::Hip3 { schema, .. } if schema.name == name)
             })
             .map(Pdi)
+    }
+
+    /// Resolve a RegisterAsset request before any registration side effects.
+    /// The first payload word (+8) is kept raw pending full schema recovery.
+    /// Models the normal zero-global mismatch path at 0x2c47f5b.
+    pub fn route_asset_registration(
+        &self,
+        name: &str,
+        payload_word: u64,
+        caller: &Address,
+    ) -> Result<AssetRegistration, RegistryError> {
+        if name.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        // Empty name on an uninitialized registry traps at 0x446b02a.
+        if name.is_empty() && self.slots.is_empty() {
+            return Err(RegistryError::InvalidMainDexOrder);
+        }
+        let (route, deployer) = match (self.pdi_by_name(name), payload_word == 1 << 63) {
+            (Some(pdi), true) => {
+                let schema =
+                    self.authorize_hip3_action(pdi, Hip3DeployAction::RegisterAsset, caller)?;
+                (AssetRegistrationRoute::Existing(pdi), schema.deployer)
+            }
+            (None, false) => (AssetRegistrationRoute::PrepareNew, *caller),
+            _ => return Err(RegistryError::DexRegistrationMismatch),
+        };
+        Ok(AssetRegistration {
+            route,
+            caller: *caller,
+            deployer,
+        })
     }
 
     fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {

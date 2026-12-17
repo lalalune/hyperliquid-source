@@ -1,0 +1,114 @@
+//! Physical position storage, ring alternative at #115 VA 0x4205f50.
+use crate::merge::Position;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(C)]
+pub struct Entry {
+    pub key: u64,
+    pub row: Position,
+}
+
+const _: () = assert!(size_of::<Entry>() == 72);
+
+impl Entry {
+    fn is_end(&self) -> bool {
+        self.row.header[..4] == 2_u32.to_le_bytes()
+    }
+}
+
+/// Initialized backing slots for offline reconstruction. Only the live
+/// interval has meaning. The vector length models the target capacity.
+#[derive(Debug)]
+pub struct PositionRing {
+    slots: Vec<Entry>,
+    head: usize,
+    len: usize,
+}
+
+impl PositionRing {
+    /// Reject invalid dimensions at the model boundary.
+    pub fn from_slots(slots: Vec<Entry>, head: usize, len: usize) -> Option<Self> {
+        (len <= slots.len() && head < slots.len().max(1)).then_some(Self { slots, head, len })
+    }
+
+    /// Capacity, head and live length, excluding the backing pointer.
+    pub fn shape(&self) -> (usize, usize, usize) {
+        (self.slots.len(), self.head, self.len)
+    }
+
+    /// First-pass clone at 0x4205fb0 copies the entire live region,
+    /// including any end marker. Traversal tests the marker separately.
+    pub fn snapshot(&self) -> Self {
+        let first = self.len.min(self.slots.len() - self.head);
+        let mut slots = Vec::with_capacity(self.len);
+        slots.extend_from_slice(&self.slots[self.head..self.head + first]);
+        slots.extend_from_slice(&self.slots[..self.len - first]);
+        Self {
+            slots,
+            head: 0,
+            len: self.len,
+        }
+    }
+
+    /// Visit through exhaustion or the first tag 2. Both loops advance
+    /// the iterator's own head and length before checking the tag.
+    pub fn visits(&self) -> impl Iterator<Item = &Entry> {
+        self.slots[self.head..]
+            .iter()
+            .chain(&self.slots[..self.head])
+            .take(self.len)
+            .take_while(|entry| !entry.is_end())
+    }
+}
+
+impl PositionRing {
+    /// Logical hit or insertion index for strictly increasing unsigned keys.
+    pub fn search(&self, key: u64) -> Result<usize, usize> {
+        let first = self.len.min(self.slots.len() - self.head);
+        let wrapped = &self.slots[..self.len - first];
+        if let Some(pivot) = wrapped.first() {
+            match key.cmp(&pivot.key) {
+                std::cmp::Ordering::Equal => return Ok(first),
+                std::cmp::Ordering::Greater => {
+                    return wrapped
+                        .binary_search_by_key(&key, |e| e.key)
+                        .map(|i| i + first)
+                        .map_err(|i| i + first);
+                }
+                std::cmp::Ordering::Less => {}
+            }
+        }
+        self.slots[self.head..self.head + first].binary_search_by_key(&key, |e| e.key)
+    }
+
+    fn slot(&self, index: usize) -> usize {
+        (self.head + index) % self.slots.len()
+    }
+
+    pub(crate) fn occupied(&mut self, key: u64) -> Option<&mut Position> {
+        let slot = self.slot(self.search(key).ok()?);
+        Some(&mut self.slots[slot].row)
+    }
+
+    /// Consume one match from a sorted ring. A tag-2 hit still shifts
+    /// storage and decrements length before returning the absent result.
+    pub fn remove(&mut self, key: u64) -> Option<Position> {
+        let index = self.search(key).ok()?;
+        let removed = self.slots[self.slot(index)];
+        let after = self.len - index - 1;
+        if index <= after {
+            for i in (0..index).rev() {
+                let dst = self.slot(i + 1);
+                self.slots[dst] = self.slots[self.slot(i)];
+            }
+            self.head = self.slot(1);
+        } else {
+            for i in index..self.len - 1 {
+                let dst = self.slot(i);
+                self.slots[dst] = self.slots[self.slot(i + 1)];
+            }
+        }
+        self.len -= 1;
+        (!removed.is_end()).then_some(removed.row)
+    }
+}

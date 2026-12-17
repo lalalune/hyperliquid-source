@@ -1,0 +1,120 @@
+use bridge::state::{
+    FinishedWithdrawals, WithdrawalHandoff, WithdrawalRows,
+    WithdrawalSelectionStop::*,
+    WithdrawalSide::{self, *},
+};
+use bridge::BridgeRequestKey;
+
+fn key() -> BridgeRequestKey {
+    BridgeRequestKey {
+        address: [7; 20],
+        word: 3,
+    }
+}
+fn outer(side: WithdrawalSide, edit: impl FnOnce(&mut [u8; 72])) -> WithdrawalRows {
+    let mut value = [0; 72];
+    let desc = if side == At80 { 40 } else { 0 };
+    value[desc] = 3;
+    value[desc + 16] = 2;
+    value[desc + 24] = 2;
+    edit(&mut value);
+    WithdrawalRows::from_sorted(side, 1, 0, vec![(key(), value)]).unwrap()
+}
+#[test]
+fn both_wrapped_lookups_feed_finished_update() {
+    let mut a = outer(At80, |v| {
+        v[8..16].fill(255);
+        v[16..36].fill(6);
+        v[36..40].fill(9);
+    });
+    let mut b = outer(AtB8, |v| v[64] = 1);
+    let mut x = [[0; 96]; 3];
+    x[2][8..28].fill(6);
+    x[0][8..28].fill(6);
+    x[0][..8].fill(255);
+    let mut y = [[0; 96]; 3];
+    y[0][31] = 1;
+    let mut finished = FinishedWithdrawals::with_capacity(1);
+    let mut out = [0; 112];
+    WithdrawalHandoff {
+        key: key(),
+        prefix: [0; 32],
+        tagged_lookup: [1; 33],
+    }
+    .finish(
+        &[5; 96],
+        |k| {
+            assert_eq!(a.take_selected(k, &x), Ok(true));
+            assert_eq!(b.take_selected(k, &y), Ok(true));
+            finished.put(k, [8; 12], &mut [0; 12]).unwrap();
+        },
+        &mut out,
+    );
+    assert_eq!(finished.entries().next(), Some(&(key(), [8; 12])));
+    assert_eq!(&out[2..4], &[1, 5]);
+}
+#[test]
+fn skip_miss_and_stops_keep_outer_removal() {
+    for side in [At80, AtB8] {
+        let (tag, desc, last) = if side == At80 {
+            (0, 40, 35)
+        } else {
+            (32, 0, 64)
+        };
+        assert_eq!(
+            outer(side, |v| v[tag] = 1).take_selected(&key(), &[]),
+            Ok(false)
+        );
+        assert_eq!(
+            outer(side, |v| v[desc..desc + 8]
+                .copy_from_slice(&(1u64 << 63).to_le_bytes()))
+            .take_selected(&key(), &[]),
+            Err(Tree)
+        );
+        assert_eq!(
+            outer(side, |_| {}).take_selected(&key(), &[]),
+            Err(InvalidStorage)
+        );
+        let mut slots = [[0; 96]; 3];
+        slots[0][0] = 1;
+        slots[2][64] = 1;
+        slots[2][72] = 8;
+        slots[2][88] = 1;
+        assert_eq!(
+            outer(side, |v| v[last] = 2).take_selected(&key(), &slots),
+            Ok(false)
+        );
+        let mut map = outer(side, |_| {});
+        assert_eq!(map.take_selected(&key(), &slots), Err(Nonempty));
+        assert_eq!(map.take_selected(&key(), &slots), Ok(false));
+        slots[2][64] = 0;
+        slots[2][71] = 128;
+        assert_eq!(outer(side, |_| {}).take_selected(&key(), &slots), Err(Tree));
+    }
+}
+
+#[test]
+fn payload_is_rootless_only_on_selection() {
+    for side in [At80, AtB8] {
+        let mut rows = outer(side, |_| {});
+        let mut storage = [[0; 96]; 3];
+        storage[0][8] = 1;
+        storage[2][32..64].fill(255);
+        assert_eq!(
+            rows.take_result(&key(), &storage),
+            Ok([Some(1), Some(0), None, Some(0)])
+        );
+        let absent = Ok([Some(0), None, None, None]);
+        assert_eq!(rows.take_result(&key(), &storage), absent);
+        storage[2][8] = 2;
+        storage[0][8] = 3;
+        assert_eq!(outer(side, |_| {}).take_result(&key(), &storage), absent);
+        storage[2][8] = 0;
+        storage[2][64] = 1;
+        storage[2][88] = 1;
+        assert_eq!(
+            outer(side, |_| {}).take_result(&key(), &storage),
+            Err(Nonempty)
+        );
+    }
+}

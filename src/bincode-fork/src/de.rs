@@ -1395,3 +1395,73 @@ impl Decode for node115_attachment_reader::Attachment {
         decode_elements(decoder, 40)
     }
 }
+
+/// Wire fields only. The recovery octet is unrestricted by the decoder.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockSignature {
+    pub limbs: [u64; 8],
+    pub recovery: u8,
+}
+
+impl Decode for BlockSignature {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // #115 0x5821033 and 0x5821066 each reserve four words. A single
+        // [u64; 8] would reject short budgets before reading the first group.
+        let mut limbs = [0; 8];
+        for group in limbs.chunks_exact_mut(4) {
+            decoder.claim_container_read::<u64>(4)?;
+            for word in group {
+                decoder.unclaim_bytes_read(8);
+                *word = decoder.read_u64()?;
+            }
+        }
+        Ok(Self {
+            limbs,
+            recovery: decoder.read_u8()?,
+        })
+    }
+}
+
+/// Wire order before the native vote map sorts or combines signers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct QuorumWire {
+    pub fields: [u64; 5],
+    pub hash: [u8; 32],
+    pub votes: Vec<([u8; 20], BlockSignature)>,
+}
+
+impl Decode for QuorumWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Five independent 0x5821250 calls at 0x5968d3c..=0x5968db8.
+        // Reserving the array up front changes first-error precedence.
+        let mut fields = [0; 5];
+        for field in &mut fields {
+            *field = decoder.read_u64()?;
+        }
+        let hash = <[u8; 32]>::decode(decoder)?;
+        let votes = decode_elements(decoder, 96)?;
+        Ok(Self {
+            fields,
+            hash,
+            votes,
+        })
+    }
+}
+
+/// Timeout certificate input, including the independently counted quorum rows.
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimeoutWire {
+    pub field: u64,
+    pub quorum: QuorumWire,
+    pub votes: Vec<([u8; 20], u64, BlockSignature)>,
+}
+
+impl Decode for TimeoutWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            field: decoder.read_u64()?,
+            quorum: QuorumWire::decode(decoder)?,
+            votes: decode_elements(decoder, 104)?,
+        })
+    }
+}

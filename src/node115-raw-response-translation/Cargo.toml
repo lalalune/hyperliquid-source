@@ -6,6 +6,8 @@ license="MIT"
 [lib]
 path="lib.rs"
 [dependencies]
+node115-json-string-scanner = { path = "../node115-json-string-scanner" }
+node115-json-error-position = { path = "../node115-json-error-position" }
 zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
 node115-replica-response-json = { path = "../node115-replica-response-json" }
 [workspace]

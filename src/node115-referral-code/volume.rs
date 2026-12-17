@@ -15,7 +15,7 @@ pub enum SnapshotError {
 
 use SnapshotError::*;
 
-fn word(bytes: &[u8], offset: usize) -> Result<u64, SnapshotError> {
+pub(crate) fn word(bytes: &[u8], offset: usize) -> Result<u64, SnapshotError> {
     let data = bytes.get(offset..offset + 8).ok_or(Truncated)?;
     Ok(u64::from_le_bytes(data.try_into().unwrap()))
 }

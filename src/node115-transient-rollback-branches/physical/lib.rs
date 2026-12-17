@@ -1,4 +1,4 @@
-//! Node #115 transient inner table operations.
+//! Node #115 transient address and slot table operations.
 #![no_std]
 #![forbid(unsafe_code)]
 mod remove;
@@ -23,12 +23,26 @@ impl core::hash::Hash for Address {
     }
 }
 
-pub type Transient = hashbrown::HashMap<Address, Slots>;
+use core::hash::BuildHasher;
+use hashbrown::{DefaultHashBuilder, HashTable, hash_table::OccupiedEntry};
+type Addresses = HashTable<(Address, Slots)>;
+
+#[derive(Default)]
+pub struct Transient {
+    table: Addresses,
+    seed: DefaultHashBuilder,
+}
 
 /// #115 0x5be2460. A miss leaves the outer map untouched.
 #[inline(never)]
 pub fn existing_slots<'a>(map: &'a mut Transient, address: &Address) -> Option<&'a mut Slots> {
-    map.get_mut(address)
+    if map.table.is_empty() {
+        return None;
+    }
+    let hash = map.seed.hash_one(address);
+    map.table
+        .find_mut(hash, |(a, _)| address == a)
+        .map(|pair| &mut pair.1)
 }
 
 /// #115 0x5be2d40. Preserve any buffered prefix in the caller's hasher.
@@ -57,6 +71,69 @@ fn erase_transient_slot(map: &mut Transient, address: &Address, key: &Lanes) -> 
 pub fn rollback_zero(map: Option<&mut Transient>, address: &Address, key: &Lanes) -> Option<Lanes> {
     erase_transient_slot(map?, address, key)
 }
+
+pub struct Reservation<'a>(&'a mut Addresses, u64, Address);
+pub struct PresentAddress<'a>(OccupiedEntry<'a, (Address, Slots)>);
+pub enum AddressEntry<'a> {
+    Present(PresentAddress<'a>),
+    Reserved(Reservation<'a>),
+}
+
+/// #115 0x5be1e70. Reserve on a miss, before materializing the inner map.
+#[inline(never)]
+pub fn address_entry(map: &mut Transient, address: Address) -> AddressEntry<'_> {
+    // Hash by reference. By value moves the seed relocation from +0x14 to +0x1b.
+    let hash = map.seed.hash_one::<&Address>(&address);
+    match map.table.find_entry(hash, |pair| pair.0 == address) {
+        Ok(entry) => AddressEntry::Present(PresentAddress(entry)),
+        Err(absent) => {
+            let table = absent.into_table();
+            table.reserve(1, |pair| map.seed.hash_one(pair.0));
+            AddressEntry::Reserved(Reservation(table, hash, address))
+        }
+    }
+}
+
+impl<'a> AddressEntry<'a> {
+    #[inline(always)]
+    pub fn or_default(self) -> &'a mut Slots {
+        let entry = match self {
+            AddressEntry::Present(PresentAddress(entry)) => entry,
+            AddressEntry::Reserved(Reservation(table, hash, address)) => {
+                // The reservation holds exclusive access since reserve(1).
+                table.insert_unique(hash, (address, Slots::new()), |_| {
+                    unreachable!("reserved bucket")
+                })
+            }
+        };
+        &mut entry.into_mut().1
+    }
+}
+
+/// Apply journal tag 10. Return whether the record belongs to this handler.
+/// The journal owner discards the displaced value on both paths.
+pub fn rollback_transient_record(context: Option<&mut Transient>, record: &[u8; 88]) -> bool {
+    if record[0] != 10 {
+        return false;
+    }
+    let Some(map) = context else { return true };
+    let address = Address(record[1..21].try_into().unwrap());
+    let word = |offset: usize| {
+        Lanes(core::array::from_fn(|i| {
+            let start = offset + 8 * i;
+            u64::from_le_bytes(record[start..start + 8].try_into().unwrap())
+        }))
+    };
+    let key = word(24);
+    let old = word(56);
+    if old.0 == [0; 4] {
+        erase_transient_slot(map, &address, &key);
+    } else {
+        restore_slot(address_entry(map, address).or_default(), key, old);
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,46 +158,124 @@ mod tests {
     }
     #[test]
     fn lookups_preserve_membership_and_distinguish_every_address_bit() {
-        let mut map = Transient::new();
+        let mut map = Transient::default();
         let address = Address(core::array::from_fn(|i| i as u8));
         assert!(existing_slots(&mut map, &address).is_none());
-        assert_eq!(map.capacity(), 0);
-        map.insert(address, Slots::new());
+        assert_eq!(map.table.capacity(), 0);
+        address_entry(&mut map, address).or_default();
         for bit in 0..160 {
             let mut other = address;
             other.0[bit / 8] ^= 1 << (bit % 8);
             assert!(existing_slots(&mut map, &other).is_none());
-            map.insert(other, Slots::new());
+            address_entry(&mut map, other).or_default();
         }
         let key = Lanes([5; 4]);
         restore_slot(existing_slots(&mut map, &address).unwrap(), key, key);
-        assert_eq!(map.len(), 161);
-        for (a, slots) in &map {
+        assert_eq!(map.table.len(), 161);
+        for (a, slots) in &map.table {
             assert_eq!(slots.get(&key), (*a == address).then_some(&key));
         }
     }
 
     #[test]
     fn zero_rollback_projects_value_and_keeps_empty_address() {
-        let mut map = Transient::new();
+        let mut map = Transient::default();
         let a = Address([0x42; 20]);
         let k = Lanes([1, 2, 3, 4]);
         assert_eq!(rollback_zero(None, &a, &k), None);
         assert_eq!(rollback_zero(Some(&mut map), &a, &k), None);
-        assert!(map.is_empty());
-        let mut slots = Slots::new();
+        assert!(map.table.is_empty());
         for v in [Lanes([0; 4]), Lanes([u64::MAX, 2, 7, 11])] {
-            restore_slot(&mut slots, k, v);
-            map.insert(a, slots);
+            restore_slot(address_entry(&mut map, a).or_default(), k, v);
             assert_eq!(
                 rollback_zero(Some(&mut map), &a, &Lanes([1, 2, 3, 5])),
                 None
             );
             assert_eq!(rollback_zero(Some(&mut map), &a, &k), Some(v));
             assert_eq!(rollback_zero(Some(&mut map), &a, &k), None);
-            assert_eq!(map.len(), 1);
-            slots = map.remove(&a).unwrap();
+            assert_eq!(map.table.len(), 1);
+            let slots = existing_slots(&mut map, &a).unwrap();
             assert!(slots.is_empty());
         }
+    }
+
+    #[test]
+    fn vacancy_reserves_before_insertion_only_on_miss() {
+        let mut map = Transient::default();
+        let a = Address([0x5a; 20]);
+        let mut deferred = hashbrown::HashMap::<Address, Slots>::new();
+        assert!(matches!(
+            deferred.entry(a),
+            hashbrown::hash_map::Entry::Vacant(_)
+        ));
+        assert_eq!(deferred.capacity(), 0);
+        assert!(matches!(
+            address_entry(&mut map, a),
+            AddressEntry::Reserved(_)
+        ));
+        assert!(map.table.is_empty());
+        let capacity = map.table.capacity();
+        assert!(capacity > 0);
+        address_entry(&mut map, a).or_default();
+        for i in 1..capacity {
+            address_entry(&mut map, Address([i as u8; 20])).or_default();
+        }
+        assert_eq!(map.table.len(), capacity);
+        assert!(matches!(
+            address_entry(&mut map, a),
+            AddressEntry::Present(_)
+        ));
+        assert_eq!(map.table.capacity(), capacity);
+        let b = Address([0xff; 20]);
+        let hash = map.seed.hash_one(b);
+        let AddressEntry::Reserved(Reservation(table, actual, address)) =
+            address_entry(&mut map, b)
+        else {
+            panic!()
+        };
+        assert_eq!((actual, address), (hash, b));
+        assert!(table.capacity() > capacity);
+        assert_eq!(table.len(), capacity);
+        assert!(existing_slots(&mut map, &a).is_some());
+        assert!(existing_slots(&mut map, &b).is_none());
+    }
+    #[test]
+    fn tag_ten_selects_only_record_fields_and_ignores_absent_context() {
+        let mut map = Transient::default();
+        let mut record = core::array::from_fn(|i| i as u8);
+        let address = Address(core::array::from_fn(|i| (i + 1) as u8));
+        let key = Lanes([
+            0x1f1e1d1c1b1a1918,
+            0x2726252423222120,
+            0x2f2e2d2c2b2a2928,
+            0x3736353433323130,
+        ]);
+        let old = Lanes([
+            0x3f3e3d3c3b3a3938,
+            0x4746454443424140,
+            0x4f4e4d4c4b4a4948,
+            0x5756555453525150,
+        ]);
+        for tag in 0..=u8::MAX {
+            if tag != 10 {
+                record[0] = tag;
+                assert!(!rollback_transient_record(Some(&mut map), &record));
+            }
+        }
+        assert!(map.table.is_empty());
+        record[0] = 10;
+        assert!(rollback_transient_record(None, &record));
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert_eq!(
+            existing_slots(&mut map, &address).unwrap().get(&key),
+            Some(&old)
+        );
+        record[21..24].fill(0xff);
+        record[56..].fill(0);
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert!(existing_slots(&mut map, &address).unwrap().is_empty());
+        record[20] ^= 1;
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert_eq!(map.table.len(), 1);
     }
 }

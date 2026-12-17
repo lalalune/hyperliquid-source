@@ -23,13 +23,16 @@ fn setup() -> ValidatorLifecycleState {
     };
     s.register_validator(
         StakingChain::Mainnet,
-        JailingTime::new(1, 1, 0),
+        JailingTime::new(719_164, 1, 0),
         OWNER,
         profile,
         0,
         0,
     )
     .unwrap();
+    let current = s.validators[&OWNER].profile.clone();
+    s.change_profile(JailingTime::new(719_164, 1, 0), OWNER, current)
+        .unwrap();
     s
 }
 
@@ -44,7 +47,7 @@ fn ip_call_uses_merged_signer_and_does_not_retire_it() {
                     signer,
                     ..Default::default()
                 };
-                s.patch_profile_with_jail_flag(JailingTime::new(1, 2, 0), OWNER, patch, skip)
+                s.patch_profile_with_jail_flag(JailingTime::new(719_164, 2, 0), OWNER, patch, skip)
                     .unwrap();
                 let mut expected = std::collections::BTreeSet::new();
                 if signer == Some(NEW) {
@@ -71,18 +74,18 @@ fn blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything() {
     };
     let before = s.clone();
     assert_eq!(
-        s.patch_profile_with_jail_flag(JailingTime::new(1, 1, 0), OWNER, patch.clone(), false)
+        s.patch_profile_with_jail_flag(JailingTime::new(719_164, 1, 0), OWNER, patch.clone(), false)
             .unwrap_err()
             .native_tag(),
         0x135
     );
     assert_eq!(s, before);
-    s.patch_profile_with_jail_flag(JailingTime::new(1, 2, 0), OWNER, patch.clone(), false)
+    s.patch_profile_with_jail_flag(JailingTime::new(719_164, 2, 0), OWNER, patch.clone(), false)
         .unwrap();
     assert_eq!(s.validators[&OWNER].profile.node_ip, [9; 4]);
     assert!(s.jailed_signers.is_empty());
     s.retired_signer_owners.clear();
-    s.patch_profile_with_jail_flag(JailingTime::new(1, 3, 0), OWNER, patch, false)
+    s.patch_profile_with_jail_flag(JailingTime::new(719_164, 3, 0), OWNER, patch, false)
         .unwrap();
     assert!(s.jailed_signers.contains(&OLD));
 }

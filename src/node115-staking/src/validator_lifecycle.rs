@@ -213,6 +213,8 @@ pub fn validate_validator_profile(
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RegisteredValidator {
     pub profile: ValidatorProfileInput,
+    /// First timestamp in the +0x288 map value, independent of profile edits.
+    pub registered_at: JailingTime,
     pub last_signer_or_ip_change: JailingTime,
     pub total_delegated: u64,
 }
@@ -237,6 +239,18 @@ pub struct ValidatorLifecycleState {
     pub retired_signers: BTreeSet<Address>,
     /// The owner at value +8 for imported full records and every retirement made here.
     pub retired_signer_owners: BTreeMap<Address, Address>,
+}
+
+/// Whole-second inputs to 0x3d66200. The duration saturates before
+/// addition, so its fractional remainder can carry into the next day.
+fn profile_deadline(start: JailingTime, seconds: u64) -> JailingTime {
+    const BILLION: u64 = 1_000_000_000;
+    let duration = seconds.saturating_mul(BILLION).min(i64::MAX as u64);
+    let nanos = duration + u64::from(start.nanos);
+    let mut end = add_secs_saturating(start, nanos / BILLION);
+    end.nanos = (nanos % BILLION) as u32;
+    // 0x3d662f8 selects the packed maximum at 0x4679d0 on date overflow.
+    end.min(JailingTime::new(95_745_399, 86_399, 999_999_999))
 }
 
 impl ValidatorLifecycleState {
@@ -318,6 +332,24 @@ impl ValidatorLifecycleState {
         initial_wei: u64,
         available_balance: u64,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.register_validator_with_jail_flag(
+            chain, now, validator, profile, initial_wei, available_balance, true,
+        )
+    }
+
+    /// Registration action +0x60 controls jailing independently of the
+    /// delegation flag. The flagless API preserves its previous skip behavior.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_validator_with_jail_flag(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        available_balance: u64,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -355,10 +387,16 @@ impl ValidatorLifecycleState {
             validator,
             RegisteredValidator {
                 profile,
-                last_signer_or_ip_change: now,
+                registered_at: now,
+                // 0x3c3d9c0 initializes row +0xc to packed 1970-001 at midnight.
+                last_signer_or_ip_change: JailingTime::new(719_163, 0, 0),
                 total_delegated: initial_wei,
             },
         );
+        // 0x3c3f01e follows both the active profile and time row writes.
+        if !skip_jail {
+            self.jail_current_signer(validator);
+        }
         Ok(())
     }
 
@@ -437,13 +475,13 @@ impl ValidatorLifecycleState {
 
         if check_clocks {
             let val_unlock =
-                add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
+                profile_deadline(last_val_change, self.per_validator_change_cooldown_secs);
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
             if let Some(last_global) = self.last_global_signer_or_ip_change {
                 let global_unlock =
-                    add_secs_saturating(last_global, self.global_change_cooldown_secs);
+                    profile_deadline(last_global, self.global_change_cooldown_secs);
                 if global_unlock > now {
                     return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
                 }
@@ -499,7 +537,7 @@ mod tests {
 
     fn t(days: i32, secs: u32) -> JailingTime {
         JailingTime {
-            major: days,
+            major: 719_163 + days,
             seconds: secs,
             nanos: 0,
         }
@@ -587,6 +625,7 @@ mod tests {
             })
         );
 
+        st.change_profile(t(1, 0), addr(1), good_profile(100)).unwrap();
         // Changing IP before 600s cooldown fails with 0x135
         let mut moved = good_profile(100);
         moved.node_ip = [1, 1, 1, 1];

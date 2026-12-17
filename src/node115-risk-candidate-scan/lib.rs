@@ -1,5 +1,9 @@
 //! Selected normal continuation of 0x2f063f0 after its helper outputs.
-//! Row construction, lookups, diagnostics and public units remain open.
+//! Lookups, diagnostics and public units remain open.
+mod rows;
+pub use rows::ring_rows;
+mod tree;
+pub use tree::tree_rows;
 mod base;
 pub use base::{scan_base, NegativeAdjustment};
 

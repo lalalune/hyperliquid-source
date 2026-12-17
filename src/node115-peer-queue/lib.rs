@@ -1,15 +1,45 @@
 //! Selected Peers response and borrowed ring/tree collector.
 //! Scheduling and queue sharing remain caller responsibilities.
+pub mod draw;
 pub mod selection;
 use node115_peers_response_set::{decode_frame, Decoded, Error, PeerSet};
 use std::collections::VecDeque;
 
+/// A nonempty source reaches the queue helper even when every flag is false.
+/// None means the source was empty. Some(0) means an empty slice was appended.
+pub fn append_rows(
+    queue: &mut VecDeque<selection::Key>,
+    rows: selection::Rows<'_>,
+) -> Option<usize> {
+    let source_len = match &rows {
+        selection::Rows::Ring(iter) => iter.len(),
+        selection::Rows::Tree(iter) => iter.len(),
+    };
+    append_batch(queue, source_len, selection::selected(rows))
+}
+
+fn append_batch(
+    queue: &mut VecDeque<selection::Key>,
+    source_len: usize,
+    keys: Vec<selection::Key>,
+) -> Option<usize> {
+    if source_len == 0 {
+        return None;
+    }
+    queue.extend(keys.iter().copied());
+    Some(keys.len())
+}
+
 /// Append selected four-byte keys in normalized set order. Existing entries
 /// remain in front; no cross-response deduplication is performed.
 pub fn append_selected(queue: &mut VecDeque<[u8; 4]>, set: &PeerSet) -> usize {
-    let before = queue.len();
-    queue.extend(set.peers().iter().filter(|row| row.flag).map(|row| row.key));
-    queue.len() - before
+    let keys = set
+        .peers()
+        .iter()
+        .filter(|row| row.flag)
+        .map(|row| row.key)
+        .collect();
+    append_batch(queue, set.len(), keys).unwrap_or(0)
 }
 
 /// Decode one selected response and append its keys only after decode succeeds.

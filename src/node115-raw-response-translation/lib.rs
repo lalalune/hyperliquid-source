@@ -1,5 +1,6 @@
 //! Method-specific continuation after the separately credited JsonRpcResult
 //! decoder. This module does not parse arbitrary JSON or operate a transport.
+pub mod member;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Data {
     Null,
@@ -131,7 +132,11 @@ pub enum Response {
 pub enum Finished<E> {
     Response(Response),
     DecodeError(E),
-    BeforeTrailingError22 { cursor: usize },
+    TrailingError22 {
+        cursor: usize,
+        line: u64,
+        column: u64,
+    },
     BeforeDataHelper(BeforeHelper),
     InvalidCursor,
 }
@@ -155,7 +160,14 @@ pub fn finish_decoded<E>(
         if matches!(input[cursor], b' ' | b'\t' | b'\r' | b'\n') {
             cursor += 1;
         } else {
-            return Finished::BeforeTrailingError22 { cursor };
+            // 0x16ffc91 peeks one byte ahead without updating the reader.
+            let (line, column) = node115_json_error_position::position(input, cursor + 1)
+                .expect("cursor is strictly inside input");
+            return Finished::TrailingError22 {
+                cursor,
+                line,
+                column,
+            };
         }
     }
     match decoded {
@@ -354,7 +366,14 @@ mod tests {
             if matches!(b, 9 | 10 | 13 | 32) {
                 assert!(matches!(got, Finished::Response(_)));
             } else {
-                assert_eq!(got, Finished::BeforeTrailingError22 { cursor: 0 });
+                assert_eq!(
+                    got,
+                    Finished::TrailingError22 {
+                        cursor: 0,
+                        line: 1,
+                        column: 1
+                    }
+                );
             }
         }
         let fail: Result<Decoded, _> = Err(99);
@@ -364,7 +383,23 @@ mod tests {
         );
         assert_eq!(
             finish_decoded(b" \tX", 0, error(None, 0)),
-            Finished::BeforeTrailingError22 { cursor: 2 }
+            Finished::TrailingError22 {
+                cursor: 2,
+                line: 1,
+                column: 3
+            }
+        );
+    }
+    #[test]
+    fn trailing_error_peeks_one_byte_after_crlf() {
+        let buf = "é\r\n \t中".as_bytes();
+        assert_eq!(
+            finish_decoded(buf, 2, error(None, 0)),
+            Finished::TrailingError22 {
+                cursor: 6,
+                line: 2,
+                column: 3
+            }
         );
     }
     #[test]

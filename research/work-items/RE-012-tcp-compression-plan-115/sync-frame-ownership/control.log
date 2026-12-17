@@ -1,0 +1,30 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.48s
+     Running unittests src/lib.rs (work/sync-control.P4FB3JVE/src/net-utils/target/debug/deps/net_utils-60503326c655191b)
+
+running 2 tests
+test tcp::frame_ownership::raw_uses_original_slice ... FAILED
+test tcp::frame_ownership::selected_buffer_has_no_unused_tail ... FAILED
+
+failures:
+
+---- tcp::frame_ownership::raw_uses_original_slice stdout ----
+
+thread 'tcp::frame_ownership::raw_uses_original_slice' (38393) panicked at src/tcp.rs:601:13:
+assertion failed: matches!(body, Cow::Borrowed(_))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::frame_ownership::selected_buffer_has_no_unused_tail stdout ----
+
+thread 'tcp::frame_ownership::selected_buffer_has_no_unused_tail' (38394) panicked at src/tcp.rs:618:13:
+assertion `left == right` failed
+  left: 1151
+ right: 19
+
+
+failures:
+    tcp::frame_ownership::raw_uses_original_slice
+    tcp::frame_ownership::selected_buffer_has_no_unused_tail
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

@@ -4,7 +4,7 @@ Can the selected standalone libraries and build adapters exercise their existing
 #115 contracts under locked, offline Cargo tests? The target is Linux x86-64
 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Source reference `353505fc6bf05dea6be42ff0c8ed7430da5ce36d`.
+Source reference `601ba7366f6849dd7d4e3bdb7ae7bdd794da6434`.
 The [December review](../RE-001-node115-progress-review-2026-12-13/modules.tsv)
 supplies component IDs and the baseline. Sort all 345 paths lexically, index
 from zero and take odd entries with zero passes or mode `rustc` or `unlocked`.
@@ -42,16 +42,22 @@ and outcomes with build chatter and local paths omitted.
 ## Replay
 
 From the repository root on Linux x86-64 with Python 3.12.3 and rustc/cargo
-1.95.0, use the test profile and the existing lockfiles.
+1.95.0, use the test profile and the existing lockfiles. Replay the 28 added
+integration targets and the 11 pre-existing library test suites. A full
+package run after rebasing also passed two separate TCP reporting tests
+in tests/report.rs. Those tests are outside the 56 recorded here.
 
 ```bash
 set -eo pipefail
 p=research/work-items/RE-001-node115-odd-module-replay
+mkdir -p work
 export CARGO_TARGET_DIR="$PWD/work/target-pr-triage-a"
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_node115_odd_module_replay.py -v
 while read -r i path passed rest; do
     echo "## $i $path"
-    cargo +1.95.0 test --offline --locked --manifest-path "$path/Cargo.toml" -- --test-threads=1
+    target=(--lib)
+    if [[ -f "$path/tests/node115.rs" ]]; then target=(--test node115); fi
+    cargo +1.95.0 test --offline --locked --manifest-path "$path/Cargo.toml" "${target[@]}" -- --test-threads=1
 done < <(tail -n +2 "$p/replay.tsv") | grep -E '^## |^test .*\.\.\. ok$' >work/odd-replay.log
 diff -u "$p/offline.log" work/odd-replay.log
 ```

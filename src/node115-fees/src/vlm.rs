@@ -353,3 +353,85 @@ pub fn fold_indexed_user_volume(
     total.accumulate(entry, sink);
     initial.sat_add(total.scaled, sink)
 }
+
+/// #115 table storage in logical bucket order. Bucket i is the qword
+/// i+1 words before the first control byte. Include the control tail so
+/// an unaligned 16-byte load at the final bucket remains valid.
+pub struct VolumeIndex<'a> {
+    pub controls: &'a [u8],
+    pub buckets: &'a [usize],
+}
+
+impl VolumeIndex<'_> {
+    /// Probe multi-row tables at 0x3ee6740, 0x3ee69c0 and 0x3ee6c20.
+    /// Supply the hash returned by 0x4717440 for this table and user.
+    ///
+    /// # Panics
+    /// Invalid storage, a candidate outside the rows, or a complete
+    /// unsuccessful cycle without an empty marker indicates corrupt input.
+    pub fn probe<const N: usize>(
+        &self,
+        hash: u64,
+        key: &UserAddress,
+        rows: &[[u8; N]],
+    ) -> Option<usize> {
+        assert!(matches!(N, 0x98 | 0x70 | 0x38));
+        let count = self.buckets.len();
+        assert!(count.is_power_of_two());
+        let mask = count - 1;
+        let tag = (hash >> 57) as u8;
+        let mut start = hash as usize & mask;
+        for step in 1..=count.div_ceil(16) {
+            let group = &self.controls[start..start + 16];
+            for (lane, &byte) in group.iter().enumerate() {
+                if byte == tag {
+                    let index = self.buckets[(start + lane) & mask];
+                    if &rows[index][N - 24..N - 4] == key {
+                        return Some(index);
+                    }
+                }
+            }
+            if group.contains(&0xff) {
+                return None;
+            }
+            start = (start + step * 16) & mask;
+        }
+        panic!("volume probe exhausted all groups")
+    }
+}
+
+/// Table at state +0x3c58 in the #115 tag-four path.
+pub struct VolumeBatches<'a> {
+    pub rows: &'a [[u8; 56]],
+    pub index: VolumeIndex<'a>,
+}
+
+impl VolumeBatches<'_> {
+    /// Resolve the middle input to check_tag_four_volume_gate. Hash only
+    /// for multiple rows. Missing and zero-length batches leave the leading
+    /// sum intact without consulting batch storage (0x543e111..0x543e12c).
+    ///
+    /// The storage resolver maps a native address token to a valid backing
+    /// slice. Truncated fixtures or corrupt candidate indices panic.
+    pub fn middle<'a>(
+        &self,
+        key: &UserAddress,
+        hash: impl FnOnce(&UserAddress) -> u64,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+    ) -> &'a [[u8; 64]] {
+        let row = match self.rows {
+            [] => None,
+            [only] => (&only[32..52] == key).then_some(only),
+            rows => self.index.probe(hash(key), key, rows).map(|i| &rows[i]),
+        };
+        let Some(row) = row else {
+            return &[];
+        };
+        let count = u64::from_le_bytes(row[16..24].try_into().unwrap());
+        if count == 0 {
+            return &[];
+        }
+        let address = u64::from_le_bytes(row[8..16].try_into().unwrap());
+        &storage(address)[..count as usize]
+    }
+}

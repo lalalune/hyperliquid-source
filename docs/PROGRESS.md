@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 167,167 | 170 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 112,145 | 510 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 112,842 | 512 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,213,706/83,719,936 bytes (36.08902%). Raw-equal positions: 29,750,429/83,719,936 (35.53566%). Whole ELF reproduced: no.
+Compared .text: 30,214,403/83,719,936 bytes (36.08985%). Raw-equal positions: 29,751,100/83,719,936 (35.53646%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,875 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,877 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -70087,6 +70087,8 @@ Of 135,313 node #115 unwind-index entries, 78,875 start at the address of a comp
 | [rustc 1.95.0 _ZN4core3ptr82drop_in_place$LT$serde_json..de..Deserializer$LT$serde_json..read..StrRead$GT$$GT$17h2924ec7d25c1e482E.llvm.14608311964089238717](../research/work-items/RE-002-node115-json-allocator-cleanups-link/linked-comparison.json) | `0x5c74d40..0x5c74d55` | Rust allocator cleanup | 21/21 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr82drop_in_place$LT$serde_json..de..Deserializer$LT$serde_json..read..StrRead$GT$$GT$17h2924ec7d25c1e482E.llvm.14608311964089238717](../research/work-items/RE-002-node115-json-allocator-cleanups-link/linked-comparison.json) | `0x5c74e30..0x5c74e45` | Rust allocator cleanup | 21/21 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr82drop_in_place$LT$serde_json..de..Deserializer$LT$serde_json..read..StrRead$GT$$GT$17h2924ec7d25c1e482E.llvm.14608311964089238717](../research/work-items/RE-002-node115-json-allocator-cleanups-link/linked-comparison.json) | `0x5c75250..0x5c75265` | Rust allocator cleanup | 21/21 (100.00%) |
+| [Margin table first tier (wrapped deque or BTreeMap)](../research/work-items/RE-007-node115-first-tier/records.json) | `0x38b4e20..0x38b4f7a` | first-party clean-room rebuild | 330/346 (95.38%) |
+| [Signed size times local oracle mark (full asset key)](../research/work-items/RE-007-node115-oracle-notional/records.json) | `0x4485840..0x448599f` | first-party clean-room rebuild | 341/351 (97.15%) |
 | [rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.12465565710903083220](../research/work-items/RE-002-node115-json-pair-cleanups-link/linked-comparison.json) | `0x148a420..0x148a448` | Rust cleanup pairs | 40/40 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.12465565710903083220](../research/work-items/RE-002-node115-json-pair-cleanups-link/linked-comparison.json) | `0x148a9e0..0x148aa08` | Rust cleanup pairs | 40/40 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.12465565710903083220](../research/work-items/RE-002-node115-json-pair-cleanups-link/linked-comparison.json) | `0x1539960..0x1539988` | Rust cleanup pairs | 40/40 (100.00%) |

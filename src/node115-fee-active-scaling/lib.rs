@@ -295,3 +295,96 @@ pub fn credit_secondary<L: CreditLedger>(
     }
     Ok(())
 }
+
+impl SecondaryEntry {
+    /// Consume a fresh secondary_entry. The reader supplies only the used
+    /// prefix of each 32-byte row. Addresses are opaque, including on wrap.
+    /// A stop preserves earlier credits and prevents further reads or fallback.
+    pub fn distribute<L: CreditLedger>(
+        self,
+        key: u64,
+        ledger: &mut L,
+        mut read: impl FnMut(u64) -> Result<[u8; 28], L::Stop>,
+        mut overflow: impl FnMut(CreditWord, u64) -> Result<(), L::Stop>,
+    ) -> Result<(), L::Stop> {
+        let total = self.remaining as f64;
+        let mut remaining = self.remaining;
+        let mut cursor = self.cursor;
+        while cursor != self.end {
+            let row = read(cursor)?;
+            cursor = cursor.wrapping_add(32);
+            let numerator = u64::from_le_bytes(row[..8].try_into().unwrap());
+            let fraction = numerator as f64 / 100_000.0;
+            if fraction > 1.01 {
+                continue;
+            }
+            // Finite nonnegative product. Rust's saturating cast covers
+            // the target's split at 2^63 and its upper clamp.
+            let amount = (fraction * total) as u64;
+            if let Some(next) = remaining.checked_sub(amount) {
+                credit_secondary(
+                    ledger,
+                    row[8..].try_into().unwrap(),
+                    key,
+                    amount,
+                    &mut overflow,
+                )?;
+                remaining = next;
+            }
+        }
+        credit_secondary(ledger, &self.destination, key, remaining, overflow)
+    }
+}
+
+/// Arguments to the allocation diagnostic at 0x3c109e1 or 0x3c1125e.
+#[derive(Debug, PartialEq, Eq)]
+pub struct CloneFailure {
+    pub alignment: u64,
+    pub bytes: u64,
+}
+
+/// Active clone header in the alternate caller, before distribution.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillRows {
+    pub length: u64,
+    pub address: u64,
+}
+
+/// Project 0x3c1095f through the row clone. Allocation returns a synthetic
+/// address (zero on failure). Copy receives destination, source and byte count.
+/// No memory is accessed through these addresses. None denotes an absent header.
+pub fn clone_fill_rows(
+    side: &[u8; 0xb0],
+    allocate: impl FnOnce(u64) -> u64,
+    copy_rows: impl FnOnce(u64, u64, u64),
+) -> Result<Option<FillRows>, CloneFailure> {
+    if side_word(side, 0x60) == 1 << 63 {
+        return Ok(None);
+    }
+    let length = side_word(side, 0x70);
+    let bytes = length.wrapping_mul(32);
+    if length > i64::MAX as u64 / 32 {
+        return Err(CloneFailure {
+            alignment: 0,
+            bytes,
+        });
+    }
+    let address = if length == 0 {
+        8
+    } else {
+        let destination = allocate(bytes);
+        if destination == 0 {
+            return Err(CloneFailure {
+                alignment: 8,
+                bytes,
+            });
+        }
+        copy_rows(destination, side_word(side, 0x68), bytes);
+        destination
+    };
+    Ok(Some(FillRows { length, address }))
+}
+
+fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
+    u64::from_le_bytes(side[offset..offset + 8].try_into().unwrap())
+}

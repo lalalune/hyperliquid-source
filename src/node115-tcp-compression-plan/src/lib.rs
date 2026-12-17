@@ -7,6 +7,7 @@ pub enum Error {
     MultiplyOverflow,
     CodecFailure,
     PrefixOverflow,
+    ResizeFailed { requested: u64 },
     WireLength,
 }
 
@@ -106,12 +107,36 @@ impl CompressionPlan {
         written: u64,
         report: impl FnOnce(u64, u64),
     ) -> Result<Frame, Error> {
+        self.finish_buffer(tag, written, (), |(), _| Some(()), report)
+            .map(|(frame, ())| frame)
+    }
+
+    /// Finish an owned codec allocation including its four-byte prefix.
+    /// On strict shrink the callback consumes the old owner and returns the
+    /// replacement or handles cleanup itself on failure. None projects the
+    /// observed nonreturning allocation error into a logical error.
+    /// The selected owner is dropped on wire rejection, after reporting.
+    pub fn finish_buffer<B>(
+        self,
+        tag: u64,
+        written: u64,
+        buffer: B,
+        shrink: impl FnOnce(B, u64) -> Option<B>,
+        report: impl FnOnce(u64, u64),
+    ) -> Result<(Frame, B), Error> {
         if tag == 1 {
             return Err(Error::CodecFailure);
         }
         let with_prefix = written.checked_add(4).ok_or(Error::PrefixOverflow)?;
         let (selected, marker) = (with_prefix.min(self.allocation_bytes), 1);
+        let owner = if selected < self.allocation_bytes {
+            shrink(buffer, selected).ok_or(Error::ResizeFailed {
+                requested: selected,
+            })?
+        } else {
+            buffer
+        };
         report(self.input_len, selected);
-        frame(selected, marker)
+        Ok((frame(selected, marker)?, owner))
     }
 }

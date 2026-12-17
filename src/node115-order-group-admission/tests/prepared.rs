@@ -322,3 +322,67 @@ fn scale_precedence_and_success_image() {
         assert_eq!(&image[offset..offset + 8], &value.to_le_bytes());
     }
 }
+
+#[test]
+fn client_id_follows_lookup_and_reuses_only_the_helper_slot() {
+    use node115_order_group_admission::conversion::after_lookup;
+    let mut row = [0; 56];
+    row[36] = 1;
+    let dest = [0x57; 112];
+    let mut slot = [0xac; 112];
+    slot[..2].copy_from_slice(&0x2a2u16.to_le_bytes());
+    assert_eq!(after_lookup(&row, slot, dest), Err(slot));
+    slot[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+    let mut local = dest;
+    local[..2].copy_from_slice(&0x84u16.to_le_bytes());
+    assert_eq!(after_lookup(&row, slot, dest), Err(local));
+    row[52] = 1;
+    let mut reused = slot;
+    reused[..16].copy_from_slice(&row[37..53]);
+    assert_eq!(after_lookup(&row, slot, dest), Ok(reused));
+    row[36] = 0;
+    assert_eq!(after_lookup(&row, slot, dest), Ok(slot));
+}
+
+#[test]
+fn market_lookup_before_client_id_preserves_inner_error() {
+    use node115_order_group_admission::conversion::{after_lookup, Converted, Market};
+    use std::collections::BTreeSet;
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[16] = 100;
+    row[36] = 1;
+    let user = [7; 20];
+    let market = Market {
+        users: &BTreeSet::new(),
+        halted: &BTreeSet::new(),
+        limit: 0,
+        mode: 0,
+        account_word: 0,
+        default_enabled: 0,
+    };
+    let scaled = Converted::scale(&row, 10000, 0).unwrap();
+    let blocked = scaled.lookup(
+        &row,
+        &user,
+        &market,
+        |_, _| unreachable!(),
+        &[1; 24],
+        [2; 112],
+    );
+    assert_eq!(&blocked[..2], &[0x62, 0]);
+    row[54] = 1;
+    let scaled = Converted::scale(&row, 10000, 0).unwrap();
+    let result = scaled.lookup(&row, &user, &market, |_, _| None, &[1; 24], [2; 112]);
+    let failure = after_lookup(&row, result, [3; 112]).unwrap_err();
+    assert_eq!(&failure[..4], &[0xc8, 0, 2, 2]);
+    assert_eq!(&failure[4..8], &110000u32.to_le_bytes());
+    assert_eq!(&failure[8..16], &0x8000000000000016u64.to_le_bytes());
+    assert_eq!(&failure[16..40], &[1; 24]);
+    assert_eq!(&failure[40..], &[2; 72]);
+    for (asset, external) in [(99_899_999, 99_999_999u32), (99_900_000, u32::MAX)] {
+        let scaled = Converted::scale(&row, asset, 0).unwrap();
+        let slot = scaled.lookup(&row, &user, &market, |_, _| None, &[1; 24], [2; 112]);
+        assert_eq!(&slot[4..8], &external.to_le_bytes());
+    }
+}
