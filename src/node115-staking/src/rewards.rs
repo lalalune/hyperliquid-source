@@ -13,6 +13,7 @@
 //!   pro-rata delegator distribution (`0.0 <= share <= 1.01` guard)
 //! - `0x422a630..0x422abe5` (1,461 B): asymmetric `0.99` staking-tier decay
 
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// `.rodata 0x459058` (`0x417e187e00000000`): 365.25 days in seconds (`31,557,600.0`).
@@ -284,6 +285,47 @@ pub fn distribute_validator_staged_reward(
         validator_commission_wei,
         delegator_pool_wei,
         delegator_payouts,
+    }
+}
+
+/// A decoded 56-byte reward row from 0x422b256 or 0x422b648.
+/// The byte at +48 distinguishes aggregate keys, not delegation modes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RewardDelegation {
+    pub amount: u64,
+    pub user: crate::Address,
+    pub validator: crate::Address,
+    pub flag: bool,
+}
+
+impl crate::DelegationState {
+    /// 0x422bd14 -> 0x3c37ae0. Supply ordered rows up to the end marker
+    /// and balances as they stand after distribution. Each amount enters
+    /// the returned totals even when the no-lockup attempt is refused.
+    pub fn delegate_rewards(
+        &mut self,
+        chain: crate::StakingChain,
+        now: crate::JailingTime,
+        rows: impl IntoIterator<Item = RewardDelegation>,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> BTreeMap<(crate::Address, bool), u64> {
+        let mut totals = BTreeMap::new();
+        for row in rows {
+            let total = totals.entry((row.user, row.flag)).or_insert(0_u64);
+            *total = total.saturating_add(row.amount);
+            // Both 0x3c381ff and the returning error path at 0x3c38279
+            // advance to the next row. Never retry with the accumulated sum.
+            let _ = self.delegate_or_undelegate_at(
+                chain,
+                now,
+                row.user,
+                row.validator,
+                row.amount,
+                crate::DelegationMode::Delegate { no_lockup: true },
+                history,
+            );
+        }
+        totals
     }
 }
 
