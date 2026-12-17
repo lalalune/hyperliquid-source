@@ -3,8 +3,8 @@
 Run under plain python3 (pytest is not installed on this VM):
     python3 tests/test_memtable_iterator_seek_loop_115.py
 
-Every rule below is pinned to the verbatim disassembly in
-research/work-items/RE-014-memtable-iterator-seek-loop-115/.
+Native steps are traced in RE-014-memtable-iterator-seek-loop-115/.
+The prefix input guards apply only to this Python model.
 """
 
 import os
@@ -103,11 +103,6 @@ def test_length_prefix():
     # Varint: 0x80 0x01 decodes to 128, slice starts at offset 2.
     check("prefix varint", parse_length_prefix(bytes([0x80, 0x01]) + b"x" * 128)
           == (128, 2))
-    try:
-        parse_length_prefix(bytes([0x80] * 6))
-        raise AssertionError("varint overrun must raise")
-    except ValueError:
-        print("ok: prefix varint overrun raises")
     # Fifth-byte bits above bit 31 wrap out of the dword result.
     check("prefix varint dword wrap",
           parse_length_prefix(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]))
@@ -115,11 +110,32 @@ def test_length_prefix():
     check("prefix varint dword wrap high bits only",
           parse_length_prefix(bytes([0x80, 0x80, 0x80, 0x80, 0x10]))
           == (0, 5))
-    try:
-        parse_length_prefix(b"")
-        raise AssertionError("empty prefix must raise")
-    except ValueError:
-        print("ok: empty prefix raises ValueError")
+    # The fifth shift is 28 at 0x61bd529. Exercise all terminating bytes.
+    prefix = bytes([0x89, 0x80, 0x80, 0x80])
+    check("all 128 terminating fifth bytes preserve only bits 28..31",
+          all(parse_length_prefix(prefix + bytes([last])) == (9 | ((last & 15) << 28), 5)
+              for last in range(128)))
+
+
+def test_wrapped_prefix_reaches_trailer_compare():
+    # 2**32 + 9 becomes a one-byte key plus an eight-byte trailer.
+    # An unbounded length would include the trailer in the key and stop early.
+    raw = bytes([0x89, 0x80, 0x80, 0x80, 0x10]) + target(b"a", 4)
+    entries = [raw, entry(b"a", 7)]
+    result = MemtableIteratorSeekLoop(entries, target(b"a", 5)).run()
+    check("wrapped length advances past the lower trailer", result.entry == 1)
+
+
+def test_prefix_model_guards():
+    # Empty or short Python input has no native buffer-length counterpart.
+    # A sixth byte cannot terminate a prefix within the native five-byte limit.
+    for buf in (b"", b"\x80", b"\x80" * 4, b"\x80" * 5, b"\x80" * 5 + b"\x01", b"\x80" * 6):
+        try:
+            parse_length_prefix(buf)
+        except ValueError:
+            continue
+        raise AssertionError(f"expected Python input guard for {buf!r}")
+    print("ok: Python prefix input guards")
 
 
 def test_stop_on_greater_entry():
@@ -242,6 +258,8 @@ def test_packet_checks():
 def main():
     test_probe_math()
     test_length_prefix()
+    test_wrapped_prefix_reaches_trailer_compare()
+    test_prefix_model_guards()
     test_stop_on_greater_entry()
     test_trailer_check()
     test_advance_past_smaller_entries()
