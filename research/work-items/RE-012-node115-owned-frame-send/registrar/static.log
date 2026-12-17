@@ -1,0 +1,332 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00000000064e1358  0000000000000008 R_X86_64_RELATIVE                         5ce94c0
+0072c3f4 0000000000000064 00395ccc FDE cie=0039672c pc=0000000005ce91b0..0000000005ce94b1
+0x5ce91b0 769 f5d6c7cb996b0e42213f37df8337c7685b48103a5f856983884cc56d8f34c16d
+0072d65c 000000000000004c 00396f34 FDE cie=0039672c pc=0000000005cf2d30..0000000005cf2fef
+0x5cf2d30 703 fb3fb193f0b14f251e01da509c670d299323482419d1edef4170d948604cbbb2
+0072c958 0000000000000050 00396230 FDE cie=0039672c pc=0000000005ceaa20..0000000005cead37
+0x5ceaa20 791 3e07106e25d72afaf2baf4307e7d4efefce68c56b04d2a8db9ee1ea67b38b8af
+00000000064e0518  0000000000000008 R_X86_64_RELATIVE                         5ce91b0
+0x5cf2e90 498d7e40 lea rdi, [r14 + 0x40]
+0x5cf2e94 ff157ed67e00 call qword ptr [rip + 0x7ed67e]
+0x5ceaa95 48c74118ffffffff mov qword ptr [rcx + 0x18], 0xffffffffffffffff
+0x5ceaab3 4883ca02 or rdx, 2
+0x5ce91b0 55 push rbp
+0x5ce91b1 4157 push r15
+0x5ce91b3 4156 push r14
+0x5ce91b5 4155 push r13
+0x5ce91b7 4154 push r12
+0x5ce91b9 53 push rbx
+0x5ce91ba 4883ec28 sub rsp, 0x28
+0x5ce91be b901000000 mov ecx, 1
+0x5ce91c3 31c0 xor eax, eax
+0x5ce91c5 f0480fb14f10 lock cmpxchg qword ptr [rdi + 0x10], rcx
+0x5ce91cb 4883f802 cmp rax, 2
+0x5ce91cf 7441 je 0x5ce9212
+0x5ce91d1 4885c0 test rax, rax
+0x5ce91d4 0f8589000000 jne 0x5ce9263
+0x5ce91da 4889fb mov rbx, rdi
+0x5ce91dd 488b06 mov rax, qword ptr [rsi]
+0x5ce91e0 488b7e08 mov rdi, qword ptr [rsi + 8]
+0x5ce91e4 ff10 call qword ptr [rax]
+0x5ce91e6 4c8b23 mov r12, qword ptr [rbx]
+0x5ce91e9 4c8b7b08 mov r15, qword ptr [rbx + 8]
+0x5ce91ed 488903 mov qword ptr [rbx], rax
+0x5ce91f0 48895308 mov qword ptr [rbx + 8], rdx
+0x5ce91f4 31d2 xor edx, edx
+0x5ce91f6 b801000000 mov eax, 1
+0x5ce91fb f0480fb15310 lock cmpxchg qword ptr [rbx + 0x10], rdx
+0x5ce9201 751d jne 0x5ce9220
+0x5ce9203 4d85e4 test r12, r12
+0x5ce9206 745b je 0x5ce9263
+0x5ce9208 4c89ff mov rdi, r15
+0x5ce920b 41ff542418 call qword ptr [r12 + 0x18]
+0x5ce9210 eb51 jmp 0x5ce9263
+0x5ce9212 488b06 mov rax, qword ptr [rsi]
+0x5ce9215 488b7e08 mov rdi, qword ptr [rsi + 8]
+0x5ce9219 ff5010 call qword ptr [rax + 0x10]
+0x5ce921c f390 pause
+0x5ce921e eb43 jmp 0x5ce9263
+0x5ce9220 4889d9 mov rcx, rbx
+0x5ce9223 4c8b33 mov r14, qword ptr [rbx]
+0x5ce9226 4c8b6b08 mov r13, qword ptr [rbx + 8]
+0x5ce922a b301 mov bl, 1
+0x5ce922c 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x5ce9235 48c70100000000 mov qword ptr [rcx], 0
+0x5ce923c 31c0 xor eax, eax
+0x5ce923e 48874110 xchg qword ptr [rcx + 0x10], rax
+0x5ce9242 4d85e4 test r12, r12
+0x5ce9245 400f94c5 sete bpl
+0x5ce9249 7408 je 0x5ce9253
+0x5ce924b 4c89ff mov rdi, r15
+0x5ce924e 41ff542408 call qword ptr [r12 + 8]
+0x5ce9253 4d85f6 test r14, r14
+0x5ce9256 7407 je 0x5ce925f
+0x5ce9258 4c89ef mov rdi, r13
+0x5ce925b 41ff5608 call qword ptr [r14 + 8]
+0x5ce925f 84db test bl, bl
+0x5ce9261 740f je 0x5ce9272
+0x5ce9263 4883c428 add rsp, 0x28
+0x5ce9267 5b pop rbx
+0x5ce9268 415c pop r12
+0x5ce926a 415d pop r13
+0x5ce926c 415e pop r14
+0x5ce926e 415f pop r15
+0x5ce9270 5d pop rbp
+0x5ce9271 c3 ret
+0x5ce9272 b301 mov bl, 1
+0x5ce9274 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x5ce9279 488b742420 mov rsi, qword ptr [rsp + 0x20]
+0x5ce927e ff156c6e7f00 call qword ptr [rip + 0x7f6e6c]
+0x5ce9284 0f0b ud2
+0x5ce9286 4889c7 mov rdi, rax
+0x5ce9289 ff15f96b7f00 call qword ptr [rip + 0x7f6bf9]
+0x5ce928f 488b0dfa6b7f00 mov rcx, qword ptr [rip + 0x7f6bfa]
+0x5ce9296 f048ff09 lock dec qword ptr [rcx]
+0x5ce929a 4889c3 mov rbx, rax
+0x5ce929d 6448ff0c25a0fbffff dec qword ptr fs:[0xfffffffffffffba0]
+0x5ce92a6 4989d6 mov r14, rdx
+0x5ce92a9 64c60425a8fbffff00 mov byte ptr fs:[0xfffffffffffffba8], 0
+0x5ce92b2 488b02 mov rax, qword ptr [rdx]
+0x5ce92b5 4885c0 test rax, rax
+0x5ce92b8 7405 je 0x5ce92bf
+0x5ce92ba 4889df mov rdi, rbx
+0x5ce92bd ffd0 call rax
+0x5ce92bf 498b7608 mov rsi, qword ptr [r14 + 8]
+0x5ce92c3 4885f6 test rsi, rsi
+0x5ce92c6 749b je 0x5ce9263
+0x5ce92c8 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x5ce92cc f3480fbcc8 tzcnt rcx, rax
+0x5ce92d1 31d2 xor edx, edx
+0x5ce92d3 4839f0 cmp rax, rsi
+0x5ce92d6 0f47d1 cmova edx, ecx
+0x5ce92d9 4883f811 cmp rax, 0x11
+0x5ce92dd 0f43d1 cmovae edx, ecx
+0x5ce92e0 4889df mov rdi, rbx
+0x5ce92e3 4883c428 add rsp, 0x28
+0x5ce92e7 5b pop rbx
+0x5ce92e8 415c pop r12
+0x5ce92ea 415d pop r13
+0x5ce92ec 415e pop r14
+0x5ce92ee 415f pop r15
+0x5ce92f0 5d pop rbp
+0x5ce92f1 ff25a9617f00 jmp qword ptr [rip + 0x7f61a9]
+0x5ce92f7 4889442408 mov qword ptr [rsp + 8], rax
+0x5ce92fc 498b7608 mov rsi, qword ptr [r14 + 8]
+0x5ce9300 4885f6 test rsi, rsi
+0x5ce9303 0f8438010000 je 0x5ce9441
+0x5ce9309 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x5ce930d f3480fbcc8 tzcnt rcx, rax
+0x5ce9312 31d2 xor edx, edx
+0x5ce9314 4839f0 cmp rax, rsi
+0x5ce9317 0f47d1 cmova edx, ecx
+0x5ce931a 4883f811 cmp rax, 0x11
+0x5ce931e 0f43d1 cmovae edx, ecx
+0x5ce9321 4889df mov rdi, rbx
+0x5ce9324 ff1576617f00 call qword ptr [rip + 0x7f6176]
+0x5ce932a 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x5ce932f e81c777000 call 0x63f0a50
+0x5ce9334 4889442408 mov qword ptr [rsp + 8], rax
+0x5ce9339 b301 mov bl, 1
+0x5ce933b e9cf000000 jmp 0x5ce940f
+0x5ce9340 4889c7 mov rdi, rax
+0x5ce9343 ff153f6b7f00 call qword ptr [rip + 0x7f6b3f]
+0x5ce9349 488b0d406b7f00 mov rcx, qword ptr [rip + 0x7f6b40]
+0x5ce9350 f048ff09 lock dec qword ptr [rcx]
+0x5ce9354 4889442418 mov qword ptr [rsp + 0x18], rax
+0x5ce9359 6448ff0c25a0fbffff dec qword ptr fs:[0xfffffffffffffba0]
+0x5ce9362 64c60425a8fbffff00 mov byte ptr fs:[0xfffffffffffffba8], 0
+0x5ce936b 48891424 mov qword ptr [rsp], rdx
+0x5ce936f 488b02 mov rax, qword ptr [rdx]
+0x5ce9372 4885c0 test rax, rax
+0x5ce9375 7407 je 0x5ce937e
+0x5ce9377 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x5ce937c ffd0 call rax
+0x5ce937e 488b0424 mov rax, qword ptr [rsp]
+0x5ce9382 488b7008 mov rsi, qword ptr [rax + 8]
+0x5ce9386 4885f6 test rsi, rsi
+0x5ce9389 0f84c4feffff je 0x5ce9253
+0x5ce938f 488b0424 mov rax, qword ptr [rsp]
+0x5ce9393 488b4010 mov rax, qword ptr [rax + 0x10]
+0x5ce9397 f3480fbcc8 tzcnt rcx, rax
+0x5ce939c 31d2 xor edx, edx
+0x5ce939e 4839f0 cmp rax, rsi
+0x5ce93a1 0f47d1 cmova edx, ecx
+0x5ce93a4 4883f811 cmp rax, 0x11
+0x5ce93a8 0f43d1 cmovae edx, ecx
+0x5ce93ab 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x5ce93b0 ff15ea607f00 call qword ptr [rip + 0x7f60ea]
+0x5ce93b6 e998feffff jmp 0x5ce9253
+0x5ce93bb 4889442408 mov qword ptr [rsp + 8], rax
+0x5ce93c0 488b0424 mov rax, qword ptr [rsp]
+0x5ce93c4 488b7008 mov rsi, qword ptr [rax + 8]
+0x5ce93c8 4885f6 test rsi, rsi
+0x5ce93cb 7427 je 0x5ce93f4
+0x5ce93cd 488b0424 mov rax, qword ptr [rsp]
+0x5ce93d1 488b4010 mov rax, qword ptr [rax + 0x10]
+0x5ce93d5 f3480fbcc8 tzcnt rcx, rax
+0x5ce93da 31d2 xor edx, edx
+0x5ce93dc 4839f0 cmp rax, rsi
+0x5ce93df 0f47d1 cmova edx, ecx
+0x5ce93e2 4883f811 cmp rax, 0x11
+0x5ce93e6 0f43d1 cmovae edx, ecx
+0x5ce93e9 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x5ce93ee ff15ac607f00 call qword ptr [rip + 0x7f60ac]
+0x5ce93f4 b301 mov bl, 1
+0x5ce93f6 4d85f6 test r14, r14
+0x5ce93f9 742b je 0x5ce9426
+0x5ce93fb 4c89ef mov rdi, r13
+0x5ce93fe 41ff5618 call qword ptr [r14 + 0x18]
+0x5ce9402 eb22 jmp 0x5ce9426
+0x5ce9404 4889442408 mov qword ptr [rsp + 8], rax
+0x5ce9409 84db test bl, bl
+0x5ce940b 7434 je 0x5ce9441
+0x5ce940d 31db xor ebx, ebx
+0x5ce940f 4d85e4 test r12, r12
+0x5ce9412 0f94c0 sete al
+0x5ce9415 4080f501 xor bpl, 1
+0x5ce9419 4008c5 or bpl, al
+0x5ce941c 7508 jne 0x5ce9426
+0x5ce941e 4c89ff mov rdi, r15
+0x5ce9421 41ff542418 call qword ptr [r12 + 0x18]
+0x5ce9426 84db test bl, bl
+0x5ce9428 7417 je 0x5ce9441
+0x5ce942a 48837c241000 cmp qword ptr [rsp + 0x10], 0
+0x5ce9430 740f je 0x5ce9441
+0x5ce9432 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x5ce9437 488b742420 mov rsi, qword ptr [rsp + 0x20]
+0x5ce943c e88fedffff call 0x5ce81d0
+0x5ce9441 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x5ce9446 e805767000 call 0x63f0a50
+0x5ce944b ff156f607f00 call qword ptr [rip + 0x7f606f]
+0x5ce9451 4889c7 mov rdi, rax
+0x5ce9454 ff152e6a7f00 call qword ptr [rip + 0x7f6a2e]
+0x5ce945a 4889442410 mov qword ptr [rsp + 0x10], rax
+0x5ce945f 4889542420 mov qword ptr [rsp + 0x20], rdx
+0x5ce9464 488b05256a7f00 mov rax, qword ptr [rip + 0x7f6a25]
+0x5ce946b f048ff08 lock dec qword ptr [rax]
+0x5ce946f 6448ff0c25a0fbffff dec qword ptr fs:[0xfffffffffffffba0]
+0x5ce9478 64c60425a8fbffff00 mov byte ptr fs:[0xfffffffffffffba8], 0
+0x5ce9481 4531e4 xor r12d, r12d
+0x5ce9484 b801000000 mov eax, 1
+0x5ce9489 f04c0fb16310 lock cmpxchg qword ptr [rbx + 0x10], r12
+0x5ce948f 7417 je 0x5ce94a8
+0x5ce9491 4889d9 mov rcx, rbx
+0x5ce9494 4c8b23 mov r12, qword ptr [rbx]
+0x5ce9497 4c8b6b08 mov r13, qword ptr [rbx + 8]
+0x5ce949b 31db xor ebx, ebx
+0x5ce949d 4531f6 xor r14d, r14d
+0x5ce94a0 4d89ef mov r15, r13
+0x5ce94a3 e98dfdffff jmp 0x5ce9235
+0x5ce94a8 31db xor ebx, ebx
+0x5ce94aa 31ed xor ebp, ebp
+0x5ce94ac e9c3fdffff jmp 0x5ce9274
+matches 64 64
+mutated 0x5ce91cb 4883f803 matches 32
+mutated 0x5ce9201 741d matches 56
+mutated 0x5ce948f 7517 matches 60
+mutated 0x5ce920b 41ff542410 matches 62
+mutated 0x5ce9219 ff5018 matches 48
+mutated 0x5ce924e 41ff542400 matches 60
+mutated 0x5ce925b 41ff5600 matches 60
+.text._ZN24node115_owned_frame_send11TimerRecord8register17hec1c0ed2484d1decE
+1494
+e7feaa9e9e8d25b5fe536bf78792736f86b36c8dd7192153d6192d95085299e3
+RELOCATION RECORDS FOR [.text._ZN24node115_owned_frame_send11TimerRecord8register17hec1c0ed2484d1decE]:
+OFFSET           TYPE              VALUE
+0000000000000025 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT-0x0000000000000004
+00000000000001a8 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+000000000000022e R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended-0x0000000000000004
+000000000000023f R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000261 R_X86_64_PC32     .rodata..Lanon.70f31879911944368cccb17dd308c28f.13-0x0000000000000004
+0000000000000268 R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.14-0x0000000000000004
+000000000000026f R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.6-0x0000000000000004
+000000000000027f R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed-0x0000000000000004
+0000000000000290 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000002a4 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000002b2 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+00000000000002d1 R_X86_64_PC32     .rodata..Lanon.70f31879911944368cccb17dd308c28f.13-0x0000000000000004
+00000000000002d8 R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.14-0x0000000000000004
+00000000000002df R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.7-0x0000000000000004
+00000000000002ef R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed-0x0000000000000004
+0000000000000307 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+0000000000000315 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000333 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+000000000000034e R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000370 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000395 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000003aa R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+00000000000003d1 R_X86_64_GOTPCREL  _RNvNtCsjrHSEGnQ3l9_3std5panic13resume_unwind-0x0000000000000004
+00000000000003e6 R_X86_64_PLT32    .text._ZN4core3ptr102drop_in_place$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$17h0534a53a44754933E-0x0000000000000004
+00000000000003f6 R_X86_64_GOTPCREL  _RNvNtCsjrHSEGnQ3l9_3std5panic13resume_unwind-0x0000000000000004
+00000000000003ff R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+000000000000043a R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+0000000000000457 R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+000000000000045f R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+0000000000000465 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+0000000000000477 R_X86_64_PLT32    .text._ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17h15aab1e97f0ed5f5E-0x0000000000000004
+0000000000000485 R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+00000000000004cc R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+00000000000004fb R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+0000000000000503 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+000000000000050c R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+000000000000053c R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended-0x0000000000000004
+0000000000000547 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+0000000000000576 R_X86_64_PLT32    .text._ZN4core3ptr140drop_in_place$LT$std..sync..poison..PoisonError$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$$GT$17hd5d13f5b82d18fbfE-0x0000000000000004
+00000000000005a9 R_X86_64_PLT32    .text._ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17h15aab1e97f0ed5f5E-0x0000000000000004
+00000000000005b1 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004
+00000000000005b7 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004
+00000000000005c4 R_X86_64_PLT32    .text._ZN4core3ptr140drop_in_place$LT$std..sync..poison..PoisonError$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$$GT$17hd5d13f5b82d18fbfE-0x0000000000000004
+00000000000005cc R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+00000000000005d2 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004
+.text._ZN24node115_owned_frame_send11TimerRecord8register17hec1c0ed2484d1decE
+1494
+e7feaa9e9e8d25b5fe536bf78792736f86b36c8dd7192153d6192d95085299e3
+RELOCATION RECORDS FOR [.text._ZN24node115_owned_frame_send11TimerRecord8register17hec1c0ed2484d1decE]:
+OFFSET           TYPE              VALUE
+0000000000000025 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT-0x0000000000000004
+00000000000001a8 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+000000000000022e R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended-0x0000000000000004
+000000000000023f R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000261 R_X86_64_PC32     .rodata..Lanon.70f31879911944368cccb17dd308c28f.13-0x0000000000000004
+0000000000000268 R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.14-0x0000000000000004
+000000000000026f R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.6-0x0000000000000004
+000000000000027f R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed-0x0000000000000004
+0000000000000290 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000002a4 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000002b2 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+00000000000002d1 R_X86_64_PC32     .rodata..Lanon.70f31879911944368cccb17dd308c28f.13-0x0000000000000004
+00000000000002d8 R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.14-0x0000000000000004
+00000000000002df R_X86_64_PC32     .data.rel.ro..Lanon.70f31879911944368cccb17dd308c28f.7-0x0000000000000004
+00000000000002ef R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed-0x0000000000000004
+0000000000000307 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+0000000000000315 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000333 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+000000000000034e R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000370 R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+0000000000000395 R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex4wake-0x0000000000000004
+00000000000003aa R_X86_64_GOTPCREL  _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path-0x0000000000000004
+00000000000003d1 R_X86_64_GOTPCREL  _RNvNtCsjrHSEGnQ3l9_3std5panic13resume_unwind-0x0000000000000004
+00000000000003e6 R_X86_64_PLT32    .text._ZN4core3ptr102drop_in_place$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$17h0534a53a44754933E-0x0000000000000004
+00000000000003f6 R_X86_64_GOTPCREL  _RNvNtCsjrHSEGnQ3l9_3std5panic13resume_unwind-0x0000000000000004
+00000000000003ff R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+000000000000043a R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+0000000000000457 R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+000000000000045f R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+0000000000000465 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+0000000000000477 R_X86_64_PLT32    .text._ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17h15aab1e97f0ed5f5E-0x0000000000000004
+0000000000000485 R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+00000000000004cc R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+00000000000004fb R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004
+0000000000000503 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+000000000000050c R_X86_64_GOTPCREL  _RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup-0x0000000000000004
+000000000000053c R_X86_64_GOTPCREL  _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended-0x0000000000000004
+0000000000000547 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind-0x0000000000000004
+0000000000000576 R_X86_64_PLT32    .text._ZN4core3ptr140drop_in_place$LT$std..sync..poison..PoisonError$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$$GT$17hd5d13f5b82d18fbfE-0x0000000000000004
+00000000000005a9 R_X86_64_PLT32    .text._ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17h15aab1e97f0ed5f5E-0x0000000000000004
+00000000000005b1 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004
+00000000000005b7 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004
+00000000000005c4 R_X86_64_PLT32    .text._ZN4core3ptr140drop_in_place$LT$std..sync..poison..PoisonError$LT$std..sync..poison..mutex..MutexGuard$LT$node115_owned_frame_send..TimerDriver$GT$$GT$$GT$17hd5d13f5b82d18fbfE-0x0000000000000004
+00000000000005cc R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+00000000000005d2 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004

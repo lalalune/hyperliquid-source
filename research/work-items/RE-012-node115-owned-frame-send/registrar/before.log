@@ -1,0 +1,27 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: no function or associated item named `register` found for struct `TimerRecord` in the current scope
+   --> tests/registrar.rs:53:38
+    |
+ 53 |                         TimerRecord::register(&t, other);
+    |                                      ^^^^^^^^ function or associated item not found in `TimerRecord`
+    |
+note: if you're trying to build a new `TimerRecord`, consider using `TimerRecord::new` which returns `TimerRecord`
+   --> lib.rs:896:5
+    |
+896 |     pub fn new(tick: u64, waker: Option<Waker>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no function or associated item named `register` found for struct `TimerRecord` in the current scope
+   --> tests/registrar.rs:69:62
+    |
+ 69 |                     std::panic::catch_unwind(|| TimerRecord::register(&timer, &w)).is_err();
+    |                                                              ^^^^^^^^ function or associated item not found in `TimerRecord`
+    |
+note: if you're trying to build a new `TimerRecord`, consider using `TimerRecord::new` which returns `TimerRecord`
+   --> lib.rs:896:5
+    |
+896 |     pub fn new(tick: u64, waker: Option<Waker>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-owned-frame-send` (test "registrar") due to 2 previous errors

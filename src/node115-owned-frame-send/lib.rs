@@ -1055,3 +1055,55 @@ pub fn process_timers(
         guard = driver.lock().unwrap();
     }
 }
+
+impl TimerRecord {
+    /// Register the polling task at 0x5ce91b0. A mutex represents each
+    /// atomic transition separately so fire can intervene during clone.
+    pub fn register(timer: &Mutex<Self>, current: &Waker) {
+        use std::panic::{catch_unwind, resume_unwind};
+        {
+            let mut entry = timer.lock().unwrap();
+            match entry.wake_state {
+                0 => entry.wake_state = 1,
+                2 => {
+                    drop(entry);
+                    current.wake_by_ref();
+                    std::hint::spin_loop();
+                    return;
+                }
+                _ => return,
+            }
+        }
+        let cloned = catch_unwind(|| current.clone());
+        let mut entry = timer.lock().unwrap();
+        let deferred = entry.wake_state != 1;
+        let old = if cloned.is_ok() || deferred {
+            entry.waker.take()
+        } else {
+            None
+        };
+        entry.wake_state = 0;
+        if deferred {
+            drop(entry);
+            if let Some(previous) = old {
+                let _ = catch_unwind(|| previous.wake());
+            }
+            match cloned {
+                Ok(next) => next.wake(),
+                Err(payload) => resume_unwind(payload),
+            }
+        } else {
+            match cloned {
+                Ok(next) => {
+                    entry.waker = Some(next);
+                    drop(entry);
+                    let _ = catch_unwind(|| drop(old));
+                }
+                Err(payload) => {
+                    drop(entry);
+                    resume_unwind(payload);
+                }
+            }
+        }
+    }
+}
