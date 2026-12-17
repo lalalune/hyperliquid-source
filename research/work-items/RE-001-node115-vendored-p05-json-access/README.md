@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**51 functions, 45,573 bytes match** (41,274 bytes raw-equal), from 29 compiled bodies. The rest of the list is open.
+**63 functions, 47,107 bytes match** (42,712 bytes raw-equal), from 35 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -23,6 +23,13 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   reads it with `Option<T>::deserialize`. The earlier harnesses declared a plain size with a default.
   With the option, the 184-byte record and the functions that move it match. The
   `OrderCore` reader itself (0x1eb2650, 7,590 bytes) is still 2 bytes longer in the harness and is not registered.
+* Twelve `next_element::<T>` functions (0x1d6de70, 0x1d6f030, 0x1d6ff60, 0x1d70270, 0x1d71050, 0x1d71950 and their copies at
+  0x3eedae0, 0x3eed870, 0x3ef1320, 0x3eedb60, 0x3eecc60, 0x3eef040) match with stand-in element types from
+  [seqel.rs](harness/l/src/seqel.rs). A stand-in fixes only the size and niche of the element: a two-valued eight-byte tag
+  followed by padding (0xf8, 0x150 and 0xbb8 bytes), an optional float, an optional such record, and a word followed by a
+  three-valued byte. The real element types and their readers are not identified; the census symbols name stand-ins.
+  The stand-ins derive their readers: hand-written readers with `#[inline(never)]` kept default visibility and were called through
+  the GOT, where the target calls directly.
 
 ## Observed, inferred, unknown
 

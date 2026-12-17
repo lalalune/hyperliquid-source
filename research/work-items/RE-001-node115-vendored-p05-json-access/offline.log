@@ -1,21 +1,27 @@
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 rustc 1.95.0 (59807616e 2026-04-14)
-$ census.py --write DIR/release/deps (selection against origin/main 8c90cc8ec0)
-('foundation', 'vendored-crates') 51 45573
-windows 51 bytes 45573 {'already registered': 12037}
+$ census.py --write DIR/release/deps (selection against origin/main 88ae593d7d)
+('foundation', 'vendored-crates') 63 47107
+windows 63 bytes 47107 {'already registered': 12053}
 $ census.py --verify --rebuild DIR/release/deps
-verified 51 windows 45573 bytes 41274 raw-equal
+verified 63 windows 47107 bytes 42712 raw-equal
 $ matched functions: start bytes raw-equal operands
 0x1d6ddf0 115 105 {'function': 2, 'got-external': 1}
+0x1d6de70 122 116 {'function': 2}
 0x1d6e140 151 145 {'function': 2}
 0x1d6e250 139 133 {'function': 2}
 0x1d6e450 135 125 {'function': 2, 'got-external': 1}
+0x1d6f030 127 117 {'function': 2, 'got-external': 1}
 0x1d6f0b0 141 131 {'function': 2, 'got-external': 1}
 0x1d6f710 127 117 {'function': 2, 'got-external': 1}
+0x1d6ff60 117 111 {'function': 2}
 0x1d700e0 123 113 {'function': 2, 'got-external': 1}
 0x1d70160 123 113 {'function': 2, 'got-external': 1}
+0x1d70270 135 125 {'function': 2, 'got-external': 1}
 0x1d70fd0 127 117 {'function': 2, 'got-external': 1}
+0x1d71050 139 133 {'function': 2}
 0x1d710e0 127 117 {'function': 2, 'got-external': 1}
+0x1d71950 127 117 {'function': 2, 'got-external': 1}
 0x1d71a40 168 162 {'function': 2}
 0x1d72900 123 113 {'function': 2, 'got-external': 1}
 0x1d72fd0 123 113 {'function': 2, 'got-external': 1}
@@ -44,18 +50,24 @@ $ matched functions: start bytes raw-equal operands
 0x1f47e20 2625 2386 {'constant': 2, 'function': 31, 'got-function': 15, 'plt-or-data': 6, 'relocated-data': 9}
 0x1f7ae10 5534 5154 {'constant': 5, 'function': 56, 'got-function': 23, 'jump-table': 1, 'plt-or-data': 6, 'relocated-data': 11}
 0x1f9daa0 728 615 {'function': 13, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 8}
+0x3eecc60 139 133 {'function': 2}
 0x3eeccf0 151 145 {'function': 2}
 0x3eecff0 141 131 {'function': 2, 'got-external': 1}
 0x3eed160 123 113 {'function': 2, 'got-external': 1}
 0x3eed460 123 113 {'function': 2, 'got-external': 1}
 0x3eed740 168 162 {'function': 2}
+0x3eed870 127 117 {'function': 2, 'got-external': 1}
 0x3eed970 127 117 {'function': 2, 'got-external': 1}
 0x3eed9f0 123 113 {'function': 2, 'got-external': 1}
+0x3eedae0 122 116 {'function': 2}
+0x3eedb60 135 125 {'function': 2, 'got-external': 1}
 0x3eedce0 123 113 {'function': 2, 'got-external': 1}
 0x3eee6a0 127 117 {'function': 2, 'got-external': 1}
 0x3eeea20 127 117 {'function': 2, 'got-external': 1}
 0x3eeefb0 139 133 {'function': 2}
+0x3eef040 127 117 {'function': 2, 'got-external': 1}
 0x3eefa70 135 125 {'function': 2, 'got-external': 1}
 0x3ef0ec0 115 105 {'function': 2, 'got-external': 1}
+0x3ef1320 117 111 {'function': 2}
 $ overlaps.py
 no overlap with these windows
