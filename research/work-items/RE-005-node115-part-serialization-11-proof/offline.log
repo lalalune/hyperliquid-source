@@ -1,0 +1,71 @@
+RE-005 #3907 Linux AMD64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+a8b0d7563f55049ef4a3f0b77a95241cf5edc86132e3ead822498ed042c2f434 src/node115-client-block-success/tests/replay_variant.rs
+9f4464e25d41e85b4514b37708481a70023de110f00062f62cc1cd29d78edca6 src/node115-client-block-success/Cargo.lock
+993488164b3df98c921176ef4b0fcc9bc373b1b78f8a061e5674ce79964ede25 src/node115-client-block-success/src/lib.rs
+FDE 0x1303f8c 0x4e49490 0x4e49960 1232 261 defae16a779d6aa8f8a2de21c86b225e5546cb7ea5a1e37ce1ab4d29db1ace9b
+FDE 0x130928c 0x4eff5f0 0x4eff946 854 199 c93afc0718d192b572998c1ac2d5f42e93d62ad8863e8bcb2e3359013c3c486e
+4e49570 e87b600b00 call 0x4eff5f0
+4e495f8 e8f35f0b00 call 0x4eff5f0
+4e49767 e8845e0b00 call 0x4eff5f0
+4eff604 4889fb mov rbx, rdi
+4eff60c e83f1b9200 call 0x5821150
+4eff616 3c12 cmp al, 0x12
+4eff618 0f8581000000 jne 0x4eff69f
+4eff61e 8b44242c mov eax, dword ptr [rsp + 0x2c]
+4eff642 e819559200 call 0x5824b60
+4eff6db e880800b00 call 0x4fb7760
+4eff76c e942010000 jmp 0x4eff8b3
+4eff8b3 4889d8 mov rax, rbx
+4eff622 85c0 test eax, eax
+4eff624 0f84a6000000 je 0x4eff6d0
+4eff62a 83f801 cmp eax, 1
+4eff62d 0f8515010000 jne 0x4eff748
+4eff748 c60305 mov byte ptr [rbx], 5
+4eff74b 894304 mov dword ptr [rbx + 4], eax
+4eff74e 488d05bc9ea1fb lea rax, [rip - 0x45e6144]
+4eff755 48894308 mov qword ptr [rbx + 8], rax
+4eff759 48c7431013000000 mov qword ptr [rbx + 0x10], 0x13
+4eff761 488d05081b55fb lea rax, [rip - 0x4aae4f8]
+4eff768 48894318 mov qword ptr [rbx + 0x18], rax
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2024 --crate-type lib --emit obj -C opt-level=3 src/node115-client-block-success/tests/replay_variant.rs -o work/part-serialization-11/probe0.o
+object 6bac0a5d08e679f8e43ef3770e4326b570071a02014c118dbfbfc70117c8f092
+rustc +1.95.0 --edition=2024 --crate-type lib --emit obj -C opt-level=3 src/node115-client-block-success/tests/replay_variant.rs -o work/part-serialization-11/probe1.o
+object 6bac0a5d08e679f8e43ef3770e4326b570071a02014c118dbfbfc70117c8f092
+4a 85c0 test eax, eax
+4c 7410 je 0x5e
+4e 83f801 cmp eax, 1
+51 7516 jne 0x69
+69 c60305 mov byte ptr [rbx], 5
+6c 894304 mov dword ptr [rbx + 4], eax
+6f 488d0500000000 lea rax, [rip]
+76 48894308 mov qword ptr [rbx + 8], rax
+7a 48c7431013000000 mov qword ptr [rbx + 0x10], 0x13
+82 488d0500000000 lea rax, [rip]
+89 48894318 mov qword ptr [rbx + 0x18], rax
+8d eba8 jmp 0x37
+target c60305894304488d05bc9ea1fb4889430848c7431013000000488d05081b55fb48894318 object c60305894304488d05000000004889430848c7431013000000488d050000000048894318
+PC32 9 addend -4 data 436c69656e74426c6f636b576972654f725478
+PC32 28 addend -4 data 00000000000000000000000001000000
+raw equal 28 /36; PC32 checked 8; normalized 36/36
+rejected corrupt target arm byte 2
+rejected corrupt target arm byte 9
+rejected corrupt target arm byte 28
+rejected corrupt range endpoint 2
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-client-block-success/Cargo.toml --target-dir work/part-serialization-11/target
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test tests::tag_mutation_and_budget_precedence ... ok
+test tests::rejected_tags_preserve_all_bits_and_the_suffix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-client-block-success/Cargo.toml --target-dir work/part-serialization-11/target --release
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test tests::rejected_tags_preserve_all_bits_and_the_suffix ... ok
+test tests::tag_mutation_and_budget_precedence ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

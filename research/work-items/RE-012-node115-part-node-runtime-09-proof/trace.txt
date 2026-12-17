@@ -1,0 +1,70 @@
+RE-012 #3927 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x507ac50..0x507add0 384 bytes
+FDE 0x59227c0..0x5922998 472 bytes
+FDE 0x5086930..0x5086ab0 384 bytes
+FDE 0x4d8e0a0..0x4d8eac8 2600 bytes
+FDE 0x50993c0..0x50995e3 547 bytes
+FDE 0x506d150..0x506d2f2 418 bytes
+FDE 0x4e1c250..0x4e1c354 260 bytes
+FDE 0x2eabb50..0x2eabcde 398 bytes
+507ad0a e9b17a8a00 jmp 0x59227c0
+59227c9 4889fb mov rbx, rdi
+59227cc 803f0f cmp byte ptr [rdi], 0xf
+59227cf 0f8584000000 jne 0x5922859
+5922849 e8727c77ff call 0x509a4c0
+5922884 488d35f25701fb lea rsi -> 0x93807d
+592288b 488d0de63db900 lea rcx -> 0x64b6678
+RELATIVE 0x64b6688 -> 0x938083 len=2 b'ok'
+592289c e81f6b77ff call 0x50993c0
+59228ad 488d358c6cb3fa lea rsi -> 0x459540
+59228be 4889d9 mov rcx, rbx
+59228c1 e86a4076ff call 0x5086930
+59228c9 7534 jne 0x59228ff
+5086944 4889cb mov rbx, rcx
+50869d6 4889df mov rdi, rbx
+50869ea e9b176d0ff jmp 0x4d8e0a0
+4d8e0a9 4889fb mov rbx, rdi
+4d8e0ac 0fb607 movzx eax, byte ptr [rdi]
+4d8e0af 488d0d2e6db8fb lea rcx -> 0x914de4
+4d8e0b6 48630481 movsxd rax, dword ptr [rcx + rax*4]
+4d8e0ba 4801c8 add rax, rcx
+4d8e0bd ffe0 jmp rax
+50993d4 4889cb mov rbx, rcx
+5099447 488b7310 mov rsi, qword ptr [rbx + 0x10]
+509944b 488b5318 mov rdx, qword ptr [rbx + 0x18]
+tag 2 -> 0x4d8e3a5
+4d8e3d0 488d356dbd6cfb lea rsi -> 0x45a144
+4d8e3d7 488d0d6ae17001 lea rcx -> 0x649c548
+RELATIVE 0x649c558 -> 0x9161d0 len=11 b'createVault'
+4d8e3e8 e8d3af3000 call 0x50993c0
+4d8e3f0 0f8538040000 jne 0x4d8e82e
+4d8e401 48ffc3 inc rbx
+4d8e404 488d354dbd6cfb lea rsi -> 0x45a158
+4d8e415 4889d9 mov rcx, rbx
+4d8e418 e833ed2d00 call 0x506d150
+4d8e41d e9de030000 jmp 0x4d8e800
+tag 7 -> 0x4d8e4a0
+4d8e4cb 488d3572bc6cfb lea rsi -> 0x45a144
+4d8e4d2 488d0d37e17001 lea rcx -> 0x649c610
+RELATIVE 0x649c620 -> 0x450960 len=16 b'createSubAccount'
+4d8e4e3 e8d8ae3000 call 0x50993c0
+4d8e4eb 0f853d030000 jne 0x4d8e82e
+4d8e4fc 48ffc3 inc rbx
+4d8e4ff 488d3552bc6cfb lea rsi -> 0x45a158
+4d8e510 4889d9 mov rcx, rbx
+4d8e513 e838ec2d00 call 0x506d150
+4d8e518 e9e3020000 jmp 0x4d8e800
+4d8e803 7529 jne 0x4d8e82e
+506d167 4889cb mov rbx, rcx
+506d20d be2a000000 mov esi, 0x2a
+506d212 b914000000 mov ecx, 0x14
+506d217 4889da mov rdx, rbx
+506d21d e82ef0daff call 0x4e1c250
+4e1c25d 4531c0 xor r8d, r8d
+4e1c260 ff15a28a6c01 call qword ptr [rip + 0x16c8aa2]
+4e1c27a c6043122 mov byte ptr [rcx + rsi], 0x22
+4e1c29d c6043022 mov byte ptr [rax + rsi], 0x22
+2eabb62 66c7073078 mov word ptr [rdi], 0x7830
+2eabb89 488d05b0a15afd lea rax -> 0x455d40
+rejected 0x914dec c1954704 -> bc964704 (dispatch)
+rejected 0x506d213 14 -> 13 (506d212 mov ecx, 0x13)

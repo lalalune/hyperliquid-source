@@ -95,6 +95,30 @@ class DexRegistryVoteEvent115Tests(unittest.TestCase):
         self.assertEqual([(r["start"], r["end"]) for r in recs], [(0x2C02DD0, 0x2C03083)])
         self.assertEqual([r["instance"] for r in recs], ["St"])
 
+    def test_timed_copy_and_drop_are_counted_once_by_action_dispatch(self):
+        # RE-010 recovered the distinct drop edge that kept this copy out of RE-007.
+        windows = byte_progress.load_registry(ROOT)["windows"]
+        node = self.mod.BINARY_PATH.read_bytes()
+        self.assertEqual(hashlib.sha256(node).hexdigest(), self.mod.EXPECTED_BINARY_SHA256)
+        text_va, text_off = self.mod.read_target_text_info(node)
+        fdes = self.mod.load_fde_map()
+        for start, end in [(0x54F2B10, 0x54F2DC3), (0x5631820, 0x563198B)]:
+            hits = [w for w in windows if w["target"] == "node115"
+                    and w["start"] < end and w["end"] > start]
+            self.assertEqual(len(hits), 1)
+            row = hits[0]
+            self.assertEqual((row["start"], row["end"]), (start, end))
+            self.assertEqual(row["component"], "action-dispatch")
+            self.assertEqual(fdes[start], end)
+            offset = text_off + start - text_va
+            body = node[offset:offset + end - start]
+            self.assertEqual(hashlib.sha256(body).hexdigest(), row["target_body_sha256"])
+
+        site = 0x54F2DB6
+        offset = text_off + site - text_va
+        self.assertEqual(node[offset], 0xE8)
+        displacement = int.from_bytes(node[offset + 1:offset + 5], "little", signed=True)
+        self.assertEqual(site + 5 + displacement, 0x5631820)
     def test_only_lower_vote_instance_belongs_to_this_packet(self):
         # The other instance is independently registered by action-dispatch.
         # Only the lower caller may use this packet's evidence or body.
