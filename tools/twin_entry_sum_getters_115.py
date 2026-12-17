@@ -32,6 +32,17 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _exact_shape(value, kind, name):
+    # The model takes plain data: entries is a list of entry dicts and
+    # the outer chain is nested dicts. Without this gate a dict/str
+    # ``entries`` iterates its keys/characters and crashes with
+    # TypeError on entry["f10"], and a list/str entry does the same,
+    # instead of refusing the undocumented shape with ValueError.
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact_qword(f10, "f10") + 62) & MASK
@@ -40,7 +51,8 @@ def leaf_value(f10):
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
-    for entry in entries:
+    for entry in _exact_shape(entries, list, "entries"):
+        _exact_shape(entry, dict, "entry")
         total = (total + leaf_value(entry["f10"])) & MASK
     return total
 
@@ -48,7 +60,8 @@ def getter_a(entries):
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
     total = 0
-    for entry in entries:
+    for entry in _exact_shape(entries, list, "entries"):
+        _exact_shape(entry, dict, "entry")
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
         total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
@@ -56,7 +69,9 @@ def getter_b(entries):
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    member = _exact_shape(outer, dict, "outer")["member788"]
+    sub = _exact_shape(member, dict, "member788")["sub30"]
+    entries = _exact_shape(sub, dict, "sub30")["entries"]
     return 1, getter(entries)
 
 
