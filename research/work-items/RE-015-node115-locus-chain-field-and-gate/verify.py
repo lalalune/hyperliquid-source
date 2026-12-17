@@ -22,6 +22,7 @@ Facts established here (observations):
 """
 import bisect
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -38,6 +39,7 @@ from foundation_lsda_call_site import decode_lsda  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BIN = ROOT / 'artifacts/node/115/hl-node'
+RECORDS = Path(__file__).resolve().parent / 'records.json'
 
 
 def load():
@@ -548,6 +550,52 @@ def gate_checks(img, census=None):
           f'unconfirmed {[hex(u) for u in unconfirmed]}; relocs {relocs}')
 
 
+def gate_records(img):
+    """Binary-derived gate records (consumed by src/l1-shared/tests/chain_selectors.rs)."""
+    refs, unconfirmed, relocs = rip_census(img, *WINDOW)
+    rows = []
+    for start, a in TWINS.items():
+        fde = img.fde_of(start)
+        ins, _ = cfg(img, fde)
+        order = sorted(ins)
+        jt = [x for x in order[:48] if ins[x].mnemonic == 'jmp' and ins[x].operands[0].type == x86.X86_OP_REG]
+        table, targets = jump_table(img, fde, ins, order, jt[0])
+        arm = targets[0]
+        C, J, F, G, K, loads = gate_layout(img, start, a, ins, refs)
+        c, j = ins[C], ins[J]
+        rows.append({
+            'body': hex(start),
+            'branch': j.mnemonic,
+            'branch_at': hex(J),
+            'branch_bytes': img.data[img.off(J):img.off(J) + j.size].hex(),
+            'branch_target': hex(j.operands[0].imm),
+            'cmp_at': hex(C),
+            'cmp_bytes': img.data[img.off(C):img.off(C) + c.size].hex(),
+            'cmp_imm': c.operands[1].imm,
+            'cmp_operand': f'byte [rbx+{c.operands[0].mem.disp:#x}]',
+            'cold_block': [hex(K[0]), hex(K[1])],
+            'copy_at': [hex(arm), hex(order[order.index(arm) + 1])],
+            'fde_end': hex(fde[1]),
+            'gated_block': [hex(G[0]), hex(G[1])],
+            'landing_pads': len(img.landing_pads(fde)),
+            'set_loads': [[hex(r), hex(refs[r][0])] for r in loads],
+            'set_read_when': {'jne': 'equal', 'je': 'not_equal'}.get(j.mnemonic, 'unknown'),
+            'state0_arm': hex(arm),
+            'state_table': hex(table),
+        })
+    return {
+        'artifact_sha256': SHA,
+        'census': {'relocations': [hex(r) for r in relocs], 'rip_refs': [hex(r) for r in sorted(refs)],
+                   'unconfirmed': [hex(u) for u in unconfirmed], 'window': [hex(WINDOW[0]), hex(WINDOW[1])]},
+        'gates': rows,
+        'packet': 'RE-015-node115-locus-chain-field-and-gate',
+    }
+
+
+def records_text(img):
+    return json.dumps(gate_records(img), indent=1, sort_keys=True) + '\n'
+
+
 def run_checks(img):
     RESULTS.clear()
     locus_checks(img)
@@ -590,7 +638,13 @@ def controls(img):
 
 def main():
     img = Image(load())
+    if sys.argv[1:] == ['--write']:
+        RECORDS.write_text(records_text(img))
+        print(f'wrote {RECORDS.name}')
+        return
     results = run_checks(img)
+    committed = RECORDS.read_text() if RECORDS.exists() else ''
+    results.append(('records.json.matches', committed == records_text(img), 'regenerate with --write'))
     ok = all(c for _, c, _ in results)
     for name, c, detail in results:
         print(f'{"PASS" if c else "FAIL"}  {name}  {detail}')

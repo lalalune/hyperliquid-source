@@ -35,6 +35,7 @@ cross-lane node-runtime packet rather than re-deriving it.
 
 ```sh
 python3 research/work-items/RE-015-node115-locus-chain-field-and-gate/verify.py
+python3 research/work-items/RE-015-node115-locus-chain-field-and-gate/verify.py --write  # regenerate records.json
 (cd research/work-items/RE-015-node115-locus-chain-field-and-gate && sha256sum -c MANIFEST.sha256)
 (cd src/l1-shared && cargo +1.95.0 test --offline --locked)
 ```
@@ -48,7 +49,11 @@ edges, jump tables resolved from their `lea`/`movsxd`/`add`/`jmp` pattern (entri
 land on an instruction start inside the FDE, which can only add edges), and the function entry plus
 every LSDA landing pad as roots. Calls fall through, except in the one dominance check below, where
 a call whose callee body has no `ret`, no indirect jump and no jump out of its FDE loses its
-fall-through edge. All 57 checks pass on the authenticated image.
+fall-through edge. All 57 checks pass on the authenticated image, and a 58th requires the
+committed `records.json` to equal the records regenerated from the image (`--write` rewrites it).
+`records.json` lists, per poll body, the gate `cmp` bytes, operand and immediate, the following
+branch mnemonic, bytes and target, the derived `set_read_when`, the gated and cold blocks, the set
+loads, the state-0 table and arm, and the binary-wide census.
 
 `verify.py` then runs the same checks on seven mutated in-memory copies of the image (the digest
 gate applies only to the file read; the copies reuse its section, FDE, LSDA and relocation tables)
@@ -180,6 +185,16 @@ inside `0x2ad7140`). This packet does not re-derive those; it cites them.
 
 ## Implementation and comparison
 
+**Record-driven test (review finding 3).** The first version typed the Mainnet-only expectation
+into the Rust test by hand. `src/l1-shared/tests/chain_selectors.rs` now includes this packet's
+`records.json`: `gated_selector_matches_the_binary_derived_gate_records` reads each body's
+`cmp_imm` and `branch` and requires `gated_tag3_addresses` to fire for exactly the tags on which
+the native body reads `0x64fdbb0` (`jne`: tag equal to the immediate; `je`: tag different), for all
+four tags. `gate_record_comparison_rejects_an_inverted_or_shifted_gate` is the negative control: a
+record with the branch inverted to `je`, or with the immediate changed to 2 or 0, must not match the
+model. 7 selector tests pass (`cargo +1.95.0 test --offline --locked`, l1-shared: 5 adversarial,
+7 selector, 9 integration and 3 nonce-ring tests).
+
 `src/l1-shared/src/chain_ext.rs` previously declared `GATED_TAG3_ADDRESSES` but offered no selector,
 noting the gate byte's type was unestablished. With the gate established as a `Chain` discriminant,
 this adds `gated_tag3_addresses(ChainKind) -> Option<&[Address; 5]>` and
@@ -187,5 +202,4 @@ this adds `gated_tag3_addresses(ChainKind) -> Option<&[Address; 5]>` and
 otherwise — modelling the `+0x72`-gated read of `0x64fdbb0`. `src/l1-shared/tests/chain_selectors.rs`
 adds `gated_tag3_selector_fires_only_for_mainnet`, checking the Mainnet-only firing, membership of
 the gated extra key, and that the gated set is distinct from the tag-3 wrapper set. Independently
-authored, MIT, std only. `cargo +1.95.0 test --offline --locked` passes (5 selector tests, 9
-integration tests).
+authored, MIT, std only.
