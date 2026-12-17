@@ -70,8 +70,8 @@ masking linked addresses. Another 20.0 MB is not yet assigned to a module or a m
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,198 of 3,857 | 3,464 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **68%** | 255 of 294 | 265 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 359 | 705 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **66%** | 307 of 364 | 316 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 573 of 702 | 841 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **66%** | 305 of 362 | 316 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 227 of 260 | 206 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 5,006 of 6,875 | 8,064 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 482 of 610 | 776 KB |
