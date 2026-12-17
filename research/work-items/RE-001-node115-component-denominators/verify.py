@@ -283,7 +283,9 @@ def recompute_full(repo_root: Path, workers: int = 8):
 def _build_summary(repo_root, digest, fdes, fde_starts, fde_idx_by_start, loc_va_to_path, loc_refs, out_edges, fptr_edges):
     comps_doc = load_json(repo_root / "research/components.json")
     prog_doc = load_json(repo_root / "research/progress.json")
-    bw_doc = load_json(repo_root / "research/byte-windows.json")
+    sys.path.insert(0, str(repo_root / "tools"))
+    from byte_progress import load_registry
+    bw_doc = load_registry(repo_root)
     all_comps = [c["id"] for c in comps_doc["components"]]
 
     bw_dep = set()

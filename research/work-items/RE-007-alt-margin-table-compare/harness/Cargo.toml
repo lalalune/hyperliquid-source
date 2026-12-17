@@ -1,0 +1,18 @@
+[package]
+name = "alt-margin-harness"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+node115-alt-trading-first-party = { path = "../../../../src/node115-alt-trading-first-party" }
+
+# Explicit units stop rustc from merging the small ones, as in a large crate.
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 6

@@ -22,14 +22,6 @@ pub enum Mode {
     Other,
 }
 
-/// Stand-in for the `Option<u64>` at +0x10e8. The third value only selects
-/// the observed comparison with 1.
-pub enum Freeze {
-    Zero,
-    At(u64),
-    Other,
-}
-
 pub struct Context {
     unread: [u64; 5],
     height: u64,
@@ -45,7 +37,7 @@ impl Context {
 pub struct Locus {
     pub context: Context,
     unread: [u64; 535],
-    pub freeze_height: Freeze,
+    pub freeze_height: Option<u64>,
 }
 
 pub struct Exchange {
@@ -86,6 +78,16 @@ pub struct Publisher {
 }
 
 impl Exchange {
+    fn frozen(&self, height: u64) -> bool {
+        match self.locus.freeze_height {
+            Some(freeze_height) => {
+                assert!(freeze_height >= self.locus.context.height());
+                freeze_height == height
+            }
+            None => false,
+        }
+    }
+
     #[inline(never)]
     pub fn publish(&self, produced: Option<Produced>, publisher: &Publisher) -> Option<Produced> {
         let height = self.locus.context.height();
@@ -93,15 +95,7 @@ impl Exchange {
             return None;
         }
         let found = produced.as_ref()?;
-        let running = match self.locus.freeze_height {
-            _ if publisher.mode == Mode::One => false,
-            Freeze::At(freeze_height) => {
-                assert!(freeze_height >= self.locus.context.height());
-                freeze_height != height
-            }
-            _ => true,
-        };
-        if running {
+        if publisher.mode != Mode::One && !self.frozen(height) {
             publisher.digests.send((found.height, found.digest));
         }
         produced

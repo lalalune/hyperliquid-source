@@ -1,0 +1,26 @@
++ p=research/work-items/RE-002-node115-elf-poll-unwind
++ python3 -V
+Python 3.12.3
++ python3 -B research/work-items/RE-002-node115-elf-poll-unwind/replay.py
+RE-002-node115-elf-poll-unwind a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 {'absent': 111, 'resolved_fde': 948, 'fdes': 32, 'with_lsda': 29, 'sites': 532, 'pads': 371, 'calls': 1066, 'target_bytes': 59289, 'source_bytes': 50316, 'panic_sites': 112, 'no_pad': 415, 'cleanup': 418, 'action': 122, 'resume': 47, 'unresolved': 20, 'close': 4, 'via_register': 27, 'memcmp': 3, 'memcpy': 44}
+0x2a90a50 first difference 0x373 pads 9
+0x2c7f360 first difference 0x373 pads 9
+0x5a2f760 first difference 0x2d9 pads 7
++ PYTHONDONTWRITEBYTECODE=1
++ python3 -m unittest -v tests/test_elf_poll_unwind_115.py tests/test_elf_relro_lsda_115.py tests/test_elf_serde_identifiers_115.py
+test_branch_bypassing_got_load (tests.test_elf_poll_unwind_115.PollUnwind.test_branch_bypassing_got_load) ... ok
+test_complete_replay (tests.test_elf_poll_unwind_115.PollUnwind.test_complete_replay) ... ok
+test_corrupt_poll_and_relocation (tests.test_elf_poll_unwind_115.PollUnwind.test_corrupt_poll_and_relocation) ... ok
+test_loop_and_bad_jump (tests.test_elf_poll_unwind_115.PollUnwind.test_loop_and_bad_jump) ... ok
+test_site_boundaries (tests.test_elf_poll_unwind_115.PollUnwind.test_site_boundaries) ... ok
+test_bad_table (tests.test_elf_relro_lsda_115.Layout.test_bad_table) ... ok
+test_neighbor_drop_not_method (tests.test_elf_relro_lsda_115.Layout.test_neighbor_drop_not_method) ... ok
+test_signed_links (tests.test_elf_relro_lsda_115.Layout.test_signed_links) ... ok
+test_static_replay (tests.test_elf_relro_lsda_115.Layout.test_static_replay) ... ok
+test_complete_replay (tests.test_elf_serde_identifiers_115.Identifiers.test_complete_replay) ... ok
+test_corruption (tests.test_elf_serde_identifiers_115.Identifiers.test_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.719s
+
+OK

@@ -120,7 +120,7 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
         });
 
         // Serve /info endpoints over real loopback TCP
-        // The trigger order is part of the root, and the unsaved books are not.
+        // The trigger order is part of the root.
         let root = eng.abci_state_root();
         assert_eq!(eng.compute_state_root().expect("root"), root);
         let resting = eng.trigger_orders_for_user(&maker_bid)[0].clone();
@@ -188,6 +188,17 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
         assert_eq!(eng.trigger_orders_for_user(&maker_bid).len(), 1);
         assert_eq!(eng.trigger_orders_for_user(&maker_bid)[0].oid, 2001);
         assert_eq!(eng.spot_available_covering(&maker_bid, 1, 5_000), Ok(10_000));
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(eng)), config).expect("restart");
+        let query = format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&maker_bid));
+        let open = http_post(server.local_addr(), "/info", &query).expect("openOrders");
+        assert_eq!(open.status_code, 200);
+        assert!(open.body.contains(r#""oid":1001"#), "order lost on restart: {}", open.body);
+        server.stop();
     }
 
     // 3. Exercise newly wired MIT #115 crates (abstraction-kind, finite-ratio-clamp, noop-preimage, sstore-journaled)

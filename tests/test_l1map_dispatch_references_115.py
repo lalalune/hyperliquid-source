@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from fde_extents import fde_extents
 from foundation_init_array_census import load_sections, relative_relocations, section_table
 
@@ -73,7 +73,7 @@ class EntryReferences(unittest.TestCase):
         self.assertEqual(len(expected), 101)
         previous = json.loads((ROOT / HERE / "previous.json").read_bytes())
         blob = (ROOT / HERE / "placed.bin").read_bytes()
-        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        registry = load_registry(ROOT)
         windows = {w["id"]: w for w in registry["windows"] if w["id"] in expected}
         successes, misses, first = Counter(), [], Counter()
         offset = before = after = pending = 0

@@ -17,7 +17,8 @@ PACKET_DIR = Path(__file__).resolve().parent
 PACKET_REL = "research/work-items/RE-001-i3917-bridge-visit-seq-raw-equal"
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare
+from byte_progress import compare, load_registry
+from byte_windows_io import replace_windows
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -72,7 +73,7 @@ def derive_anchors():
             i = rob.find(needle, i + 1)
         return out
 
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = load_registry(ROOT)
     regw = reg["windows"]
     by_start = {w["start"]: w for w in regw}
     A = {}
@@ -228,8 +229,7 @@ def main(mode):
         reg["evidence_sha256"][PACKET_REL + "/placed.bin"] = sha(bytes(placed))
         reg["evidence_sha256"][PACKET_REL + "/comparison.json"] = sha((PACKET_DIR / "comparison.json").read_bytes())
         by_id = {d["id"]: d for d in delta}
-        reg["windows"] = [by_id.get(w["id"], w) for w in reg["windows"]]
-        (ROOT / "research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        replace_windows(ROOT, by_id, reg["evidence_sha256"])
     print(json.dumps({"status": "WRITTEN", "summary": summary}, indent=2))
 
 

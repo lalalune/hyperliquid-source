@@ -18,10 +18,10 @@ fn ts() -> Timestamp {
 fn main() {
     let mut reg: DexRegistry<u64> = DexRegistry::new();
     let main = DexMetadata::Main {
-        asset_to_recent_oi: vec![0x80],
-        override_max_oi_per_second: vec![0xc0],
-        reset_recent_oi_bucket_guard: vec![0xc0],
-        assets_at_open_interest_cap: vec![0x90],
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: Default::default(),
+        assets_at_open_interest_cap: Default::default(),
     };
     assert_eq!(reg.register_main(main, 100).unwrap(), Pdi::MAIN);
 

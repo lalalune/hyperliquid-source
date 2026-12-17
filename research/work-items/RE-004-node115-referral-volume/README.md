@@ -2,7 +2,7 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Base 147753e58. Independent Rust in
+Original base 147753e58. Matched revision based on 42f0c1d3b. Independent Rust in
 [src/node115-fees](../../../src/node115-fees/src/referral_volume.rs).
 
 ## Evidence
@@ -12,15 +12,25 @@ Change types: non-ui
 Proof of change: The lifecycle model previously folded a logical map.
 This selector also covers a wrapped deque and the returning overflow branch.
 The frame at ELF VA `[0x3c17390,0x3c17590)` has **512 bytes**.
-The candidate has **496 bytes** and remains unregistered.
+The original 496-byte candidate remains in [records.json](records.json).
+The revised [Rust body](rebuilt.hex) has **512 bytes** with 497 raw
+equal and all 496 bytes outside four RELA operands equal. The iterator
+wrapper emits the same setne sil and mov dl,sil as the target.
 
-Test results: [validation.txt](validation.txt) records the local toolchain,
+Test results: The [new log](../RE-004-node115-reward-writer/validation.txt)
+covers the complete match and 512 rejected byte changes. The earlier
+[validation.txt](validation.txt) records the local toolchain,
 two independent builds, three Rust tests and four Python controls.
 The Rust tests exercise a missing user, the presence guard, empty ledgers,
 a tree with 35 keys, both slices of a wrapped deque, carries and the
 three adjacent totals at the cutoff. Only reconstructed code executes.
 
-Runtime logs: [records.json](records.json) preserves both unmodified bodies,
+Runtime logs: [matched.json](matched.json) records the new comparison,
+symbol, source hash, raw differences and destinations. PC32, PLT32 and
+GOTPCREL operands are four bytes each with addend −4. The verifier
+checks the target destinations separately and retains the old short
+body as a negative control. [records.json](records.json) preserves the
+two original unmodified bodies,
 their digests, object relocations and the unaligned raw difference offsets.
 The offline check rejects one bit change at each of the 208 positions
 from the deque loop through the return.
@@ -52,14 +62,19 @@ diagnostic text and unwind equivalence remain unresolved. The probe uses
 16 codegen units and an experimental LLVM import limit of 40 to keep the
 tree iterator call out of line. Neither setting establishes build provenance.
 
-At +0x5a the target emits `setne sil` and later `mov dl,sil`. Rust emits
+## Historical mismatch at 42f0c1d3b
+
+At +0x5a the target emits `setne sil` and later `mov dl,sil`. The first Rust build emits
 `setne dl`. This costs four bytes before the deque setup and changes
 loop alignment by another twelve. Target +0x79..+0x11e agrees with
 Rust +0x75..+0x11a. From target +0x130 and Rust +0x120 through return,
 196 bytes agree directly. The three remaining disp32 operands are checked
 against the tree iterator, diagnostic location and reporter slot separately.
-No alignment adjustment enters the raw comparison. Next, isolate the
-tree iterator discriminant lowering before comparing the full FDE again.
+No alignment adjustment enters the raw comparison. To rebuild the earlier negative, run the original verifier at 42f0c1d3b.
+The revised comparison covers the full FDE in place. The next open
+question is identity of the lookup and reporter edges.
+
+## Current replay
 
 ```sh
 p=research/work-items/RE-004-node115-referral-volume

@@ -32,12 +32,22 @@ enum Entries<'a> {
     Tree(btree_map::Iter<'a, u64, TokenVolume>),
 }
 
+/// Keep the public traversal independent of the two backing iterators.
+/// This boundary reproduces the tree tag transfer before the spans join.
+struct Rows<'a>(Entries<'a>);
+impl<'a> Iterator for Rows<'a> {
+    type Item = (&'a u64, &'a TokenVolume);
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+}
+
 impl TokenVolumes {
-    fn entries(&self) -> Entries<'_> {
-        match self {
+    fn entries(&self) -> Rows<'_> {
+        Rows(match self {
             Self::Deque(d) => Entries::Deque(d.iter()),
             Self::Tree(t) => Entries::Tree(t.iter()),
-        }
+        })
     }
 }
 
@@ -129,6 +139,7 @@ mod tests {
         assert_eq!(size_of::<TokenVolume>(), 48);
         assert_eq!(size_of::<(u64, TokenVolume)>(), 56);
         assert_eq!(size_of::<Entries<'_>>(), 72);
+        assert_eq!(size_of::<Rows<'_>>(), 72);
     }
 
     fn check(volumes: TokenVolumes, eligible: bool) {

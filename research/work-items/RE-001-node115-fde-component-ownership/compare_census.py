@@ -55,7 +55,7 @@ def predict(seeds, located, files, incoming, outgoing):
 
 def compare(workers=8):
     components = json.loads((own.ROOT / 'research/components.json').read_text())['components']
-    windows = json.loads((own.ROOT / 'research/byte-windows.json').read_text())['windows']
+    windows = own.load_registry(own.ROOT)['windows']
     image, fdes, rows = own.graph(workers)
     old = census_map()
     mapping = {p: [old(p), own.component(p, components)] for p in sorted(set(image.locations().values()))}

@@ -30,8 +30,8 @@ fn registry() -> Exchange {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             Default::default(),
         )
@@ -103,7 +103,7 @@ fn main() {
             if asset_cap >= 0 {
                 schema
                     .asset_to_oi_cap
-                    .insert(asset.0 as u32, asset_cap as u64);
+                    .insert(asset.0, asset_cap as u64);
             }
         } else {
             let state = &mut house.order_caps;

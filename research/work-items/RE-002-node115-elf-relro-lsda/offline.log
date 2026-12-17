@@ -1,0 +1,26 @@
++ python3 -V
+Python 3.12.3
++ python3 -B research/work-items/RE-002-node115-elf-relro-lsda/census.py --export
+RE-002-node115-elf-relro-lsda a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+slots 28236
+tables 12581
+adjacent_pairs 807
+slot_roles Counter({'null_drop_method': 12303, 'other': 10471, 'method': 3823, 'drop': 1639})
+unique_linked_pads 223638
+classes defaultdict(<class 'collections.Counter'>, {'relro': Counter({'bytes': 117109, 'sites': 17219, 'cleanup': 9332, 'no_pad': 5214, 'padding': 3788, 'tables': 2698, '-1': 1996, '1': 345, '1,0': 325, '0,1': 7}), 'other_fde': Counter({'bytes': 2659365, 'sites': 383624, 'cleanup': 196749, 'no_pad': 125300, 'padding': 105348, '-1': 59284, 'tables': 49984, '1': 1733, '1,0': 311, '0,1': 247}), 'unreferenced': Counter({'bytes': 123802, 'sites': 16668, 'cleanup': 7352, 'no_pad': 6979, 'padding': 6950, 'tables': 5269, '-1': 2152, '1': 154, '0,1': 12, '1,0': 10, '2': 5, '1,2': 4})})
+live unmatched 4969 of 13973 Counter({'null_drop_method': 1665, 'other': 1322, 'method': 1269, 'drop': 684, 'method+null_drop_method': 27, 'method+other': 2})
++ sha256sum work/RE-002-node115-elf-relro-lsda/sites.tsv work/RE-002-node115-elf-relro-lsda/slots.tsv work/RE-002-node115-elf-relro-lsda/unmatched.txt
+5707a701f816cf373345ebb425c21738dd1d5e06a7c5d74ff24e88b6022f70f2  work/RE-002-node115-elf-relro-lsda/sites.tsv
+d60f5fc15ab3a3ae828b86199d361bed2100808aeb41c338992eddee1f052ff1  work/RE-002-node115-elf-relro-lsda/slots.tsv
+d41cea7a0a6553e77c9778adef8c2753c94a36a86ee9acaa7b3eeaa13aaee73c  work/RE-002-node115-elf-relro-lsda/unmatched.txt
++ PYTHONDONTWRITEBYTECODE=1
++ python3 -m unittest -v tests/test_elf_relro_lsda_115.py
+test_bad_table (tests.test_elf_relro_lsda_115.Layout.test_bad_table) ... ok
+test_neighbor_drop_not_method (tests.test_elf_relro_lsda_115.Layout.test_neighbor_drop_not_method) ... ok
+test_signed_links (tests.test_elf_relro_lsda_115.Layout.test_signed_links) ... ok
+test_static_replay (tests.test_elf_relro_lsda_115.Layout.test_static_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.542s
+
+OK

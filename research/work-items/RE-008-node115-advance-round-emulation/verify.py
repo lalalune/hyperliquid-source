@@ -53,6 +53,15 @@ DATE_2026_12_31 = 2026 << 13 | 365 << 4 | 0o12
 DATE_2028_12_30 = 2028 << 13 | 365 << 4 | 0o04
 DATE_2028_12_31 = 2028 << 13 | 366 << 4 | 0o04
 DATE_MAX = 262142 << 13 | 365 << 4 | 0o16
+# Last days of years whose successor pins the leap rule (2028, 2032, 2400), the century rule
+# (2100 is common), the wrap of the low flag bits to 7 (2030) and the year bound (262142 is the
+# last valid year, reached without the fallback).
+DATE_2027_12_31 = 2027 << 13 | 365 << 4 | 0o13
+DATE_2029_12_31 = 2029 << 13 | 365 << 4 | 0o16
+DATE_2031_12_31 = 2031 << 13 | 365 << 4 | 0o11
+DATE_2099_12_31 = 2099 << 13 | 365 << 4 | 0o12
+DATE_2399_12_31 = 2399 << 13 | 365 << 4 | 0o13
+DATE_262141_12_31 = 262141 << 13 | 365 << 4 | 0o15
 
 STATE = x.HEAP_BASE + 0x10000
 STATE_SIZE = 0x1000
@@ -265,6 +274,14 @@ def cases():
         ("A42", dict(cert=12, local=(2, 0), cell=(1, 5))),
         ("A43", dict(cert=9, local=(0, 0), cell=(1, 5))),
         ("A44", dict(cert=10, tc=True, voted=10, local=(0, 0), cell=(2, 0))),
+        # Round-2 review: year ends into leap years (A45, A47; A49 by the 400-year rule), the
+        # flag wrap to 7 (A46), a common century year (A48) and the last valid year (A50).
+        ("A45", dict(cert=12, date=DATE_2027_12_31, now=(86_399, 990_000_000))),
+        ("A46", dict(cert=12, date=DATE_2029_12_31, now=(86_399, 990_000_000))),
+        ("A47", dict(cert=12, date=DATE_2031_12_31, now=(86_399, 990_000_000))),
+        ("A48", dict(cert=12, date=DATE_2099_12_31, now=(86_399, 990_000_000))),
+        ("A49", dict(cert=12, date=DATE_2399_12_31, now=(86_399, 990_000_000))),
+        ("A50", dict(cert=12, date=DATE_262141_12_31, now=(86_399, 990_000_000))),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
