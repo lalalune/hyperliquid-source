@@ -209,3 +209,72 @@ fn discarded_handles_release_each_leaf_once_and_ignore_null_metadata() {
         }
     }
 }
+
+#[test]
+fn drain_child_edges_and_final_ancestor_chain() {
+    for (side, start, leaf, parent) in [
+        (At80, 32, 1160, 352),
+        (At80, 64, 808, 0),
+        (AtB8, 32, 368, 352),
+        (AtB8, 64, 16, 0),
+    ] {
+        let mut slots = [[0; 96]; 3];
+        let slot = &mut slots[2];
+        slot[start + 7] = 128;
+        slot[start + 8] = 1;
+        slot[start + 16] = 2;
+        slot[start + 24] = 71;
+        let mut nodes = std::collections::BTreeMap::new();
+        let mut expected = vec![];
+        // Two six-way subtrees. Each leaf contributes five handles.
+        let mut root = vec![0; leaf + 96];
+        root[leaf - 6] = 1;
+        for i in 0..2 {
+            let branch = 2 + i;
+            root[leaf + i * 8] = branch as u8;
+            let mut internal = vec![0; leaf + 96];
+            internal[parent] = 1;
+            internal[leaf - 8] = i as u8;
+            internal[leaf - 6] = 5;
+            for j in 0..6 {
+                let id = 4 + i * 6 + j;
+                internal[leaf + j * 8] = id as u8;
+                let mut child = vec![0; leaf];
+                child[parent] = branch as u8;
+                child[leaf - 8] = j as u8;
+                child[leaf - 6] = 5;
+                nodes.insert(id as u64, child);
+                expected.push((id as u64, leaf as u64));
+            }
+            nodes.insert(branch as u64, internal);
+            expected.push((branch as u64, (leaf + 96) as u64));
+        }
+        nodes.insert(1, root);
+        expected.extend([(1, (leaf + 96) as u64), (91, 288)]);
+        let run = |images: &std::collections::BTreeMap<u64, Vec<u8>>, storage: &[[u8; 96]]| {
+            let mut calls = vec![];
+            let result = outer(side, |v| {
+                v[if side == At80 { 0 } else { 32 }] = 1;
+                v[if side == At80 { 48 } else { 8 }] = 91;
+            })
+            .take_with_tree_cleanup(&key(), storage, images, |p, n| calls.push((p, n)));
+            (result, calls)
+        };
+        let actual = run(&nodes, &slots);
+        println!("drain {leaf} {:?}", actual.1);
+        assert_eq!(actual, (Ok(false), expected.clone()));
+        for (id, off) in [(10, parent), (10, leaf - 8), (3, leaf), (10, leaf - 5)] {
+            let mut broken = nodes.clone();
+            broken.get_mut(&id).unwrap()[off] ^= 1;
+            assert_eq!(
+                run(&broken, &slots),
+                (Err(InvalidStorage), expected[..7].to_vec())
+            );
+        }
+        for (off, bad) in [(16, 64), (24, 70), (24, 72)] {
+            let mut broken = slots;
+            broken[2][start + off] = bad;
+            assert_eq!(run(&nodes, &broken).0, Err(InvalidStorage));
+        }
+    }
+}

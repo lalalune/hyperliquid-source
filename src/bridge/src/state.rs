@@ -369,6 +369,62 @@ pub enum WithdrawalSelectionStop {
     Nonempty,
 }
 
+/// Offline projection of the discarded-handle iterator. Validate both
+/// directions of each edge before relying on postorder release.
+struct WithdrawalDrain<'a> {
+    images: &'a std::collections::BTreeMap<u64, Vec<u8>>,
+    leaf: usize,
+    parent_offset: usize,
+    remaining: u64,
+    release: &'a mut dyn FnMut(u64, u64),
+}
+
+impl WithdrawalDrain<'_> {
+    fn visit(
+        &mut self,
+        ptr: u64,
+        height: u64,
+        parent: u64,
+        edge: usize,
+    ) -> Result<(), WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::InvalidStorage;
+        // A valid nonempty internal node branches at least twice.
+        // Bound recursion even on a corrupt offline image.
+        if ptr == 0 || height >= 64 {
+            return Err(InvalidStorage);
+        }
+        let node = self.images.get(&ptr).ok_or(InvalidStorage)?;
+        let size = self.leaf + if height == 0 { 0 } else { 96 };
+        if node.len() != size {
+            return Err(InvalidStorage);
+        }
+        let word = |i: usize| u64::from_le_bytes(node[i..i + 8].try_into().unwrap());
+        let short = |i: usize| u16::from_le_bytes(node[i..i + 2].try_into().unwrap()) as usize;
+        let count = short(self.leaf - 6);
+        if word(self.parent_offset) != parent
+            || (parent != 0 && short(self.leaf - 8) != edge)
+            || count > 11
+            || (height != 0 && count == 0)
+        {
+            return Err(InvalidStorage);
+        }
+        self.remaining = self
+            .remaining
+            .checked_sub(count as u64)
+            .ok_or(InvalidStorage)?;
+        if height != 0 {
+            for child in 0..=count {
+                self.visit(word(self.leaf + child * 8), height - 1, ptr, child)?;
+            }
+        }
+        if parent == 0 && self.remaining != 0 {
+            return Err(InvalidStorage);
+        }
+        (self.release)(ptr, size as u64);
+        Ok(())
+    }
+}
+
 impl WithdrawalRows {
     /// Select the first result word from the nested flat lookup. The caller
     /// supplies the removed row's backing storage in physical order. Occupied
@@ -379,7 +435,7 @@ impl WithdrawalRows {
         key: &crate::BridgeRequestKey,
         storage: &[[u8; 96]],
     ) -> Result<bool, WithdrawalSelectionStop> {
-        self.select_flat(key, storage, None)
+        self.select_flat(key, storage, None, None)
     }
 
     /// As take_selected, including flat and single-leaf cleanup. Supply backing
@@ -393,7 +449,21 @@ impl WithdrawalRows {
         storage: &[[u8; 96]],
         mut release: impl FnMut(u64, u64),
     ) -> Result<bool, WithdrawalSelectionStop> {
-        self.select_flat(key, storage, Some(&mut release))
+        self.select_flat(key, storage, Some(&mut release), None)
+    }
+
+    /// As take_with_cleanup, with complete node images for every non-null
+    /// cleanup tree. Keys are opaque pointer words. Assume disjoint valid
+    /// trees. Fixture errors may leave a prefix of releases visible.
+    /// Tree lookup remains unsupported.
+    pub fn take_with_tree_cleanup(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        storage: &[[u8; 96]],
+        images: &std::collections::BTreeMap<u64, Vec<u8>>,
+        mut release: impl FnMut(u64, u64),
+    ) -> Result<bool, WithdrawalSelectionStop> {
+        self.select_flat(key, storage, Some(&mut release), Some(images))
     }
 
     fn select_flat(
@@ -401,6 +471,7 @@ impl WithdrawalRows {
         key: &crate::BridgeRequestKey,
         storage: &[[u8; 96]],
         release: Option<&mut dyn FnMut(u64, u64)>,
+        images: Option<&std::collections::BTreeMap<u64, Vec<u8>>>,
     ) -> Result<bool, WithdrawalSelectionStop> {
         use WithdrawalSelectionStop::*;
         let Some(value) = self.take(key) else {
@@ -478,6 +549,17 @@ impl WithdrawalRows {
                     let ptr = word(row, start + 8);
                     if count == TREE {
                         if ptr == 0 {
+                            continue;
+                        }
+                        if let Some(images) = images {
+                            WithdrawalDrain {
+                                images,
+                                leaf: leaf as usize,
+                                parent_offset: if start == 32 { 0x160 } else { 0 },
+                                remaining: word(row, start + 24),
+                                release,
+                            }
+                            .visit(ptr, word(row, start + 16), 0, 0)?;
                             continue;
                         }
                         if word(row, start + 16) != 0 {
