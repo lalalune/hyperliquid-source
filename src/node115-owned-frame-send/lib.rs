@@ -881,3 +881,115 @@ impl TimerWheel {
         Ok(None)
     }
 }
+
+/// Timer fields under exclusive access. The registered tick can differ
+/// from the current deadline when the latter has been extended.
+pub struct TimerRecord {
+    pub registered: u64,
+    pub state: u64,
+    pub waker: Option<Waker>,
+    pub wake_state: u64,
+    pub result: u8,
+}
+
+impl TimerRecord {
+    pub fn new(tick: u64, waker: Option<Waker>) -> Self {
+        Self {
+            registered: tick,
+            state: tick,
+            waker,
+            wake_state: 0,
+            result: 0,
+        }
+    }
+}
+
+type TimerList = std::collections::VecDeque<TimerRecord>;
+
+/// FIFO representation of the target's intrusive lists, oldest first.
+pub struct TimerQueue {
+    wheel: TimerWheel,
+    slots: [[TimerList; 64]; 6],
+    pending: TimerList,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum PollError {
+    Wheel(WheelError),
+    Reserved,
+    Backwards,
+}
+
+impl TimerQueue {
+    pub fn new(elapsed: u64) -> Self {
+        Self {
+            wheel: TimerWheel {
+                elapsed,
+                ..TimerWheel::default()
+            },
+            slots: std::array::from_fn(|_| std::array::from_fn(|_| TimerList::new())),
+            pending: TimerList::new(),
+        }
+    }
+
+    pub fn elapsed(&self) -> u64 {
+        self.wheel.elapsed
+    }
+
+    pub fn next_expiry(&self) -> Result<Option<Expiration>, WheelError> {
+        self.wheel.next_expiration()
+    }
+
+    pub fn slot(&self, level: usize, slot: u32) -> &TimerList {
+        &self.slots[level][slot as usize]
+    }
+
+    /// Supply a known slot or append a reclassified entry.
+    pub fn place(&mut self, level: usize, slot: u32, entry: TimerRecord) {
+        self.slots[level][slot as usize].push_back(entry);
+        self.wheel.occupied[level] |= 1 << slot;
+    }
+
+    /// 0x5cf6510. A diagnostic error ends processing of this snapshot.
+    pub fn poll_due(&mut self, now: u64) -> Result<Option<TimerRecord>, PollError> {
+        loop {
+            if let Some(entry) = self.pending.pop_front() {
+                let more = !self.pending.is_empty();
+                self.wheel.pending_head = more;
+                self.wheel.pending_tail = more;
+                return Ok(Some(entry));
+            }
+            let Some(Expiration { level, slot, tick }) = self
+                .next_expiry()
+                .map_err(PollError::Wheel)?
+                .filter(|e| e.tick <= now)
+            else {
+                if now < self.elapsed() {
+                    return Err(PollError::Backwards);
+                }
+                self.wheel.elapsed = now;
+                return Ok(None);
+            };
+            self.wheel.occupied[level] &= !(1 << slot);
+            let detached = std::mem::take(&mut self.slots[level][slot as usize]);
+            for mut entry in detached {
+                let deadline = entry.state;
+                if deadline >= u64::MAX - 1 {
+                    return Err(PollError::Reserved);
+                }
+                if deadline <= tick {
+                    entry.state = u64::MAX - 1;
+                    entry.registered = u64::MAX;
+                    self.pending.push_back(entry);
+                    self.wheel.pending_head = true;
+                    self.wheel.pending_tail = true;
+                } else {
+                    entry.registered = deadline;
+                    let dest = ((deadline ^ tick).ilog2() / 6).min(5);
+                    self.place(dest as usize, ((deadline >> (6 * dest)) & 63) as u32, entry);
+                }
+            }
+            self.wheel.elapsed = tick;
+        }
+    }
+}
