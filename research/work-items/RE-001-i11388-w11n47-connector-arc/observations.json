@@ -1,0 +1,399 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "seed_items": 0,
+  "selector_location": [
+    "z_forks/hyper-fork/src/client/connect/http.rs",
+    494,
+    21
+  ],
+  "source_sha256": "6c8927197651667376455d51ed4fe7d775bd914281e7a9071f3bb6cf21631609",
+  "fde": [
+    "0x2e8a280",
+    "0x2e8a2eb"
+  ],
+  "file_offset": "0x2e89280",
+  "target_hex": "41565350488b1f48837b30007409488d7b38e8690900004883fbff741ef048ff4b087517bea00000004889df31d24883c4085b415eff25e55165034883c4085b415ec34989c64883fbff7417f048ff4b087510bea00000004889df31d2ff15bd5165034c89f7e865675603",
+  "target_disassembly": [
+    "0x2e8a280: 4156 push r14",
+    "0x2e8a282: 53 push rbx",
+    "0x2e8a283: 50 push rax",
+    "0x2e8a284: 488b1f mov rbx, qword ptr [rdi]",
+    "0x2e8a287: 48837b3000 cmp qword ptr [rbx + 0x30], 0",
+    "0x2e8a28c: 7409 je 0x2e8a297",
+    "0x2e8a28e: 488d7b38 lea rdi, [rbx + 0x38]",
+    "0x2e8a292: e869090000 call 0x2e8ac00",
+    "0x2e8a297: 4883fbff cmp rbx, -1",
+    "0x2e8a29b: 741e je 0x2e8a2bb",
+    "0x2e8a29d: f048ff4b08 lock dec qword ptr [rbx + 8]",
+    "0x2e8a2a2: 7517 jne 0x2e8a2bb",
+    "0x2e8a2a4: bea0000000 mov esi, 0xa0",
+    "0x2e8a2a9: 4889df mov rdi, rbx",
+    "0x2e8a2ac: 31d2 xor edx, edx",
+    "0x2e8a2ae: 4883c408 add rsp, 8",
+    "0x2e8a2b2: 5b pop rbx",
+    "0x2e8a2b3: 415e pop r14",
+    "0x2e8a2b5: ff25e5516503 jmp qword ptr [rip + 0x36551e5]",
+    "0x2e8a2bb: 4883c408 add rsp, 8",
+    "0x2e8a2bf: 5b pop rbx",
+    "0x2e8a2c0: 415e pop r14",
+    "0x2e8a2c2: c3 ret ",
+    "0x2e8a2c3: 4989c6 mov r14, rax",
+    "0x2e8a2c6: 4883fbff cmp rbx, -1",
+    "0x2e8a2ca: 7417 je 0x2e8a2e3",
+    "0x2e8a2cc: f048ff4b08 lock dec qword ptr [rbx + 8]",
+    "0x2e8a2d1: 7510 jne 0x2e8a2e3",
+    "0x2e8a2d3: bea0000000 mov esi, 0xa0",
+    "0x2e8a2d8: 4889df mov rdi, rbx",
+    "0x2e8a2db: 31d2 xor edx, edx",
+    "0x2e8a2dd: ff15bd516503 call qword ptr [rip + 0x36551bd]",
+    "0x2e8a2e3: 4c89f7 mov rdi, r14",
+    "0x2e8a2e6: e865675603 call 0x63f0a50"
+  ],
+  "compiler_hex": "41565350488b1f48837b30007409488d7b38e8000000004883fbff741ef048ff4b087517bea00000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510bea00000004889df31d2ff15000000004c89f7e800000000",
+  "relocations": [
+    {
+      "offset": 19,
+      "width": 4,
+      "kind": 4,
+      "symbol": ""
+    },
+    {
+      "offset": 55,
+      "width": 4,
+      "kind": 9,
+      "symbol": "release"
+    },
+    {
+      "offset": 95,
+      "width": 4,
+      "kind": 9,
+      "symbol": "release"
+    },
+    {
+      "offset": 103,
+      "width": 4,
+      "kind": 4,
+      "symbol": "_Unwind_Resume"
+    }
+  ],
+  "raw_difference_offsets": [
+    19,
+    20,
+    55,
+    56,
+    57,
+    58,
+    95,
+    96,
+    97,
+    98,
+    103,
+    104,
+    105,
+    106
+  ],
+  "non_relocation_bytes": 91,
+  "two_builds_equal": true,
+  "edges": [
+    {
+      "offset": 19,
+      "destination": "0x2e8ac00",
+      "resolved": "0x2e8ac00",
+      "fde": [
+        "0x2e8ac00",
+        "0x2e8afb9"
+      ],
+      "sha256": "1a4930f8070b161b735c97bb30ab3ddb8e11b7d8d9f926ff3b2c9f8066eb85ff"
+    },
+    {
+      "offset": 55,
+      "destination": "0x64df4a0",
+      "resolved": "0x635de30",
+      "fde": [
+        "0x635de30",
+        "0x635ded5"
+      ],
+      "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    {
+      "offset": 95,
+      "destination": "0x64df4a0",
+      "resolved": "0x635de30",
+      "fde": [
+        "0x635de30",
+        "0x635ded5"
+      ],
+      "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    {
+      "offset": 103,
+      "destination": "0x63f0a50",
+      "resolved": "0x63f0a50",
+      "fde": null
+    }
+  ],
+  "negative_compilers": [
+    {
+      "name": "larger_allocation",
+      "size": 107,
+      "body_hex": "41565350488b1f48837b30007409488d7b38e8000000004883fbff741ef048ff4b087517bea80000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510bea80000004889df31d2ff15000000004c89f7e800000000",
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "symbol": ""
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "symbol": "release"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 9,
+          "symbol": "release"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume"
+        }
+      ]
+    },
+    {
+      "name": "earlier_optional_field",
+      "size": 107,
+      "body_hex": "41565350488b1f48837b28007409488d7b30e8000000004883fbff741ef048ff4b087517bea00000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510bea00000004889df31d2ff15000000004c89f7e800000000",
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "symbol": ""
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "symbol": "release"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 9,
+          "symbol": "release"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume"
+        }
+      ]
+    }
+  ],
+  "caller": {
+    "fde": [
+      "0x17457f0",
+      "0x17480df"
+    ],
+    "sha256": "379175f1539257625a462d8043b297ed8a58f1f8da88910a9a7558b2f92a1e59",
+    "flow": [
+      "0x1745828: 4c8d6b58 lea r13, [rbx + 0x58]",
+      "0x1745912: 4c89ab18010000 mov qword ptr [rbx + 0x118], r13",
+      "0x1745f12: 488b8318010000 mov rax, qword ptr [rbx + 0x118]",
+      "0x1745f19: 488b08 mov rcx, qword ptr [rax]",
+      "0x1745f1c: 4883c110 add rcx, 0x10",
+      "0x1745f38: ff15cab4d904 call qword ptr [rip + 0x4d9b4ca]",
+      "0x1746adc: 488b4358 mov rax, qword ptr [rbx + 0x58]",
+      "0x1746ae0: f048ff08 lock dec qword ptr [rax]",
+      "0x1746ae6: 488d7b58 lea rdi, [rbx + 0x58]",
+      "0x1746aea: ff159092d904 call qword ptr [rip + 0x4d99290]",
+      "0x1746b38: 488b4b58 mov rcx, qword ptr [rbx + 0x58]",
+      "0x1746b3c: f048ff09 lock dec qword ptr [rcx]",
+      "0x1746b49: 488d7b58 lea rdi, [rbx + 0x58]",
+      "0x1746b4d: ff152d92d904 call qword ptr [rip + 0x4d9922d]"
+    ],
+    "fork_locations": [
+      {
+        "site": "0x1745ca6",
+        "slot": "0x645b120",
+        "path": "z_forks/hyper-fork/src/client/connect/dns.rs",
+        "line": 121,
+        "column": 24
+      },
+      {
+        "site": "0x17467a5",
+        "slot": "0x640e928",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 280,
+        "column": 27
+      },
+      {
+        "site": "0x17467b2",
+        "slot": "0x640e928",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 280,
+        "column": 27
+      },
+      {
+        "site": "0x17467bf",
+        "slot": "0x640ed70",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 335,
+        "column": 81
+      },
+      {
+        "site": "0x17467d1",
+        "slot": "0x640ed70",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 335,
+        "column": 81
+      },
+      {
+        "site": "0x17467e3",
+        "slot": "0x640ecf8",
+        "path": "z_forks/hyper-fork/src/client/connect/dns.rs",
+        "line": 358,
+        "column": 1
+      },
+      {
+        "site": "0x17467f5",
+        "slot": "0x640ecf8",
+        "path": "z_forks/hyper-fork/src/client/connect/dns.rs",
+        "line": 358,
+        "column": 1
+      },
+      {
+        "site": "0x174681c",
+        "slot": "0x640ed10",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 712,
+        "column": 67
+      },
+      {
+        "site": "0x174682e",
+        "slot": "0x640ed10",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 712,
+        "column": 67
+      },
+      {
+        "site": "0x174684a",
+        "slot": "0x640ed28",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 558,
+        "column": 85
+      },
+      {
+        "site": "0x174685c",
+        "slot": "0x640ed28",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 558,
+        "column": 85
+      },
+      {
+        "site": "0x1746d51",
+        "slot": "0x640eda0",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 700,
+        "column": 32
+      },
+      {
+        "site": "0x1747ca8",
+        "slot": "0x640ed58",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 580,
+        "column": 21
+      },
+      {
+        "site": "0x1747cbc",
+        "slot": "0x640edb8",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 698,
+        "column": 8
+      },
+      {
+        "site": "0x1747ccb",
+        "slot": "0x640edb8",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 698,
+        "column": 8
+      },
+      {
+        "site": "0x1747cf3",
+        "slot": "0x640ed40",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 576,
+        "column": 21
+      },
+      {
+        "site": "0x1747d0e",
+        "slot": "0x640ed88",
+        "path": "z_forks/hyper-fork/src/client/connect/http.rs",
+        "line": 364,
+        "column": 13
+      }
+    ]
+  },
+  "selector_field_instruction": "83792001",
+  "controls": {
+    "instruction_mutations": 91,
+    "edge_mutations": 4,
+    "extent_mutations": 2,
+    "layout_compiler_negatives": 2,
+    "boundary_cases": [
+      {
+        "option_tag": 0,
+        "weak_before": "1",
+        "drop_payload": false,
+        "deallocate": true,
+        "on_unwind_deallocate": true
+      },
+      {
+        "option_tag": 0,
+        "weak_before": "2",
+        "drop_payload": false,
+        "deallocate": false,
+        "on_unwind_deallocate": false
+      },
+      {
+        "option_tag": 0,
+        "weak_before": "18446744073709551615",
+        "drop_payload": false,
+        "deallocate": false,
+        "on_unwind_deallocate": false
+      },
+      {
+        "option_tag": 1,
+        "weak_before": "1",
+        "drop_payload": true,
+        "deallocate": true,
+        "on_unwind_deallocate": true
+      },
+      {
+        "option_tag": 1,
+        "weak_before": "2",
+        "drop_payload": true,
+        "deallocate": false,
+        "on_unwind_deallocate": false
+      },
+      {
+        "option_tag": 1,
+        "weak_before": "18446744073709551615",
+        "drop_payload": true,
+        "deallocate": false,
+        "on_unwind_deallocate": false
+      }
+    ]
+  },
+  "registered_overlaps": []
+}
