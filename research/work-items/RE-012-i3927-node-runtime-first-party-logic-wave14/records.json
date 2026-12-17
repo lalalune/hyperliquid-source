@@ -1,0 +1,1600 @@
+{
+  "work_item": "RE-012-i3927-node-runtime-first-party-logic-wave14",
+  "issue": 3927,
+  "component": "node-runtime",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies_sha256": "ed8f2a2507afb673e0395db910fb314154853e1d950d14be1d31d9e42107531d",
+  "placed_sha256": "81081979d5ef959b330dfd366332f9151e691b99bd54c29f7077bfe3a7b31594",
+  "heldout_got_witnesses": {
+    "got:141e251": "node115-reserve-failure-141e251",
+    "got:141e264": "node115-std-141e264",
+    "got:141e3a0": "node115-thinlto-141e3a0",
+    "got:1457050": "node115-rateconfig-1457050",
+    "got:1562120": "node115-fp-sampler-1562120",
+    "got:1680cab": "node115-std-1680cab",
+    "got:5bb5650": "node115-thinlto-5bb5650",
+    "got:5bb59d0": "node115-timed-acquire-5bb59d0",
+    "got:5c87d50": "node115-std-5c87d50",
+    "got:6355830": "node115-native-w3-tls-0315",
+    "got:635a7a0": "node115-native-w3-tls-0318",
+    "got:635de30": "node115-native-w3-tls-0320"
+  },
+  "heldout_direct_witnesses": {
+    "dir:15b1300": "node115-fde-twin-15b1300",
+    "dir:2ab4880": "node115-fp-re008-nested-future-drop-2ab4880",
+    "dir:5245460": "node115-rsc-5245460",
+    "dir:5b15bb0": "node115-w20-unattributed-b-5b15bb0",
+    "dir:5b1f750": "node115-fp-abci-round-outcome-5b1f750",
+    "dir:5b232a0": "node115-foundation-zip-5b232a0",
+    "dir:5c84210": "node115-std-5c84210",
+    "dir:5c842e0": "node115-std-5c842e0"
+  },
+  "summary": {
+    "window_count": 11,
+    "total_bytes": 9538,
+    "unlinked_raw_equal_bytes": 8257,
+    "placed_raw_equal_bytes": 8807,
+    "raw_equal_bytes_gain": 550,
+    "raw_equal_windows": 1,
+    "raw_equal_window_bytes": 438,
+    "non_relocation_bytes": 8198,
+    "non_relocation_diffs": 0,
+    "total_relocations": 335,
+    "placed_relocations": 151,
+    "surviving_relocations": 184
+  },
+  "records": [
+    {
+      "id": "node115-fp-node-runtime-w14-15a2030",
+      "label": "anyhow_wrap::wrap_error (0x15a2030)",
+      "component": "node-runtime",
+      "start": 22683696,
+      "end": 22683794,
+      "size": 98,
+      "slot_key": "wrap_98",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "c4d7a92cbd6bbab7680d43015a88a866cec8a3749fd3f30c29f21ee29a53dbb7",
+      "source_offset": 0,
+      "source_body_sha256": "18ef252cd65ce8e8fae1c82efc396a7366eace31fd5ddb08783b383460b0c042",
+      "placed_offset": 0,
+      "placed_body_sha256": "18ef252cd65ce8e8fae1c82efc396a7366eace31fd5ddb08783b383460b0c042",
+      "target_body_sha256": "2acca1885cf84ef78a8f17bc9629c8b52bd2998bebf92e2960c8be10539019f2",
+      "unlinked_raw_equal_bytes": 80,
+      "placed_raw_equal_bytes": 94,
+      "non_relocation_bytes": 78,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 5,
+      "placed_relocations": [
+        23,
+        45,
+        88,
+        94
+      ],
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-5a54a40",
+      "label": "drop_in_place::<Vec<Item304>> (0x5a54a40)",
+      "component": "node-runtime",
+      "start": 94718528,
+      "end": 94718769,
+      "size": 241,
+      "slot_key": "drop_vec_item304",
+      "unlinked_offset": 98,
+      "unlinked_body_sha256": "4b6eb815c419f0249788dc1f516872ee16a015e7aa44ba43b5cd19275f1d0287",
+      "source_offset": 98,
+      "source_body_sha256": "d964061c62811426c802b6c2d405c74d0d6727bc40017bb2d55193665b8ca541",
+      "placed_offset": 98,
+      "placed_body_sha256": "d964061c62811426c802b6c2d405c74d0d6727bc40017bb2d55193665b8ca541",
+      "target_body_sha256": "cbb819e1d1e8c98a1bb6ce873e92f1b8fe57794a6585ef9541bcc36f3909327f",
+      "unlinked_raw_equal_bytes": 214,
+      "placed_raw_equal_bytes": 238,
+      "non_relocation_bytes": 205,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 9,
+      "placed_relocations": [
+        67,
+        109,
+        139,
+        147,
+        192,
+        223,
+        231,
+        237
+      ],
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4e00a30",
+      "label": "<Box<[Item48]> as FromIterator>::from_iter (0x4e00a30)",
+      "component": "node-runtime",
+      "start": 81791536,
+      "end": 81791974,
+      "size": 438,
+      "slot_key": "from_iter_item48",
+      "unlinked_offset": 339,
+      "unlinked_body_sha256": "2ba4e12940c5107e9be94b391f6e5aa442556ddd58b3e8227d31a4bb1fee345f",
+      "source_offset": 339,
+      "source_body_sha256": "6c8939b1033f98e5df4e9cac8cb8ef978efa4360ed135385e058e5ab4c7238b8",
+      "placed_offset": 339,
+      "placed_body_sha256": "6c8939b1033f98e5df4e9cac8cb8ef978efa4360ed135385e058e5ab4c7238b8",
+      "target_body_sha256": "6c8939b1033f98e5df4e9cac8cb8ef978efa4360ed135385e058e5ab4c7238b8",
+      "unlinked_raw_equal_bytes": 403,
+      "placed_raw_equal_bytes": 438,
+      "non_relocation_bytes": 402,
+      "non_relocation_diffs": 0,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "total_relocations": 9,
+      "placed_relocations": [
+        64,
+        84,
+        169,
+        350,
+        369,
+        407,
+        420,
+        428,
+        434
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-2ad4dc0",
+      "label": "connections::Connections::new (0x2ad4dc0)",
+      "component": "node-runtime",
+      "start": 44912064,
+      "end": 44912671,
+      "size": 607,
+      "slot_key": "connections_new_607",
+      "unlinked_offset": 777,
+      "unlinked_body_sha256": "11017b5a990f38a2b38a7640683f3b34b768a528a195fcffcac54e30dd9ec1ec",
+      "source_offset": 777,
+      "source_body_sha256": "9c49753997d5bc5390d8284f76756ec3fbab69d9b4b033b2b1ca21860dba7a39",
+      "placed_offset": 777,
+      "placed_body_sha256": "9c49753997d5bc5390d8284f76756ec3fbab69d9b4b033b2b1ca21860dba7a39",
+      "target_body_sha256": "49a3b616a02cfe45b77c2c6450c1c449c906e0246e5d7931d9131a8ab43f7ecc",
+      "unlinked_raw_equal_bytes": 519,
+      "placed_raw_equal_bytes": 567,
+      "non_relocation_bytes": 519,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 22,
+      "placed_relocations": [
+        86,
+        194,
+        316,
+        395,
+        432,
+        450,
+        479,
+        501,
+        526,
+        591,
+        597,
+        603
+      ],
+      "relocations": [
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 518,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-2ad5020",
+      "label": "connections::Connections::new (0x2ad5020)",
+      "component": "node-runtime",
+      "start": 44912672,
+      "end": 44913279,
+      "size": 607,
+      "slot_key": "connections_new_607",
+      "unlinked_offset": 777,
+      "unlinked_body_sha256": "11017b5a990f38a2b38a7640683f3b34b768a528a195fcffcac54e30dd9ec1ec",
+      "source_offset": 1384,
+      "source_body_sha256": "3b7c03656c05f9814727e8fa3e198be85739cde12529d4a6e34d60484499d44d",
+      "placed_offset": 1384,
+      "placed_body_sha256": "3b7c03656c05f9814727e8fa3e198be85739cde12529d4a6e34d60484499d44d",
+      "target_body_sha256": "3eccf1fc6cab59b3823a0c1dc858cde87eab008d0389de1a1ab9c64fdd1327b7",
+      "unlinked_raw_equal_bytes": 520,
+      "placed_raw_equal_bytes": 568,
+      "non_relocation_bytes": 519,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 22,
+      "placed_relocations": [
+        86,
+        194,
+        316,
+        395,
+        432,
+        450,
+        479,
+        501,
+        526,
+        591,
+        597,
+        603
+      ],
+      "relocations": [
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 518,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fcb120",
+      "label": "profiled_rw_lock::ProfiledRwLock::compute_write (0x4fcb120)",
+      "component": "node-runtime",
+      "start": 83669280,
+      "end": 83670404,
+      "size": 1124,
+      "slot_key": "compute_write_1124_a",
+      "unlinked_offset": 1384,
+      "unlinked_body_sha256": "b9fa07e7e559e4e8640f6a0de989db0f0e03a4fadcc6ddc9909509ca3711ab68",
+      "source_offset": 1991,
+      "source_body_sha256": "234fc7e87a71f0b19759309617baba49b4febe66e4276cca9bd0101e9c0544f7",
+      "placed_offset": 1991,
+      "placed_body_sha256": "234fc7e87a71f0b19759309617baba49b4febe66e4276cca9bd0101e9c0544f7",
+      "target_body_sha256": "4b7974ef0c9e9fd62735b7203cc08fdb7389f56abc1eac211aca03c9c125ae28",
+      "unlinked_raw_equal_bytes": 956,
+      "placed_raw_equal_bytes": 1017,
+      "non_relocation_bytes": 948,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 44,
+      "placed_relocations": [
+        33,
+        112,
+        158,
+        267,
+        311,
+        447,
+        489,
+        621,
+        835,
+        884,
+        914,
+        1002,
+        1032,
+        1040,
+        1076,
+        1101,
+        1120
+      ],
+      "relocations": [
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 552,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 675,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 713,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 722,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 797,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 816,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 861,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 868,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 937,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 955,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 972,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 979,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 986,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1068,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1112,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fcc3a0",
+      "label": "profiled_rw_lock::ProfiledRwLock::compute_write (0x4fcc3a0)",
+      "component": "node-runtime",
+      "start": 83674016,
+      "end": 83675140,
+      "size": 1124,
+      "slot_key": "compute_write_1124_b",
+      "unlinked_offset": 2508,
+      "unlinked_body_sha256": "d19a63d3db54b8ab130a338efcca568c113ba17d6bb80cb70a80ca332e9d8db3",
+      "source_offset": 3115,
+      "source_body_sha256": "a4bbc1bc3be4e7cd7475fa2ea6eefc9ee9c8cadfc3db0dfe0d1fee216287e4ad",
+      "placed_offset": 3115,
+      "placed_body_sha256": "a4bbc1bc3be4e7cd7475fa2ea6eefc9ee9c8cadfc3db0dfe0d1fee216287e4ad",
+      "target_body_sha256": "7c5e136b1835b12056efcd12c44f5f187547730ea5440c35fab370bcde2161af",
+      "unlinked_raw_equal_bytes": 956,
+      "placed_raw_equal_bytes": 1017,
+      "non_relocation_bytes": 948,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 44,
+      "placed_relocations": [
+        33,
+        112,
+        158,
+        267,
+        311,
+        447,
+        489,
+        621,
+        835,
+        884,
+        914,
+        1002,
+        1032,
+        1040,
+        1076,
+        1101,
+        1120
+      ],
+      "relocations": [
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 552,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 675,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 713,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 722,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 797,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 816,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 861,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 868,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 937,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 955,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 972,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 979,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 986,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1068,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1112,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fca1c0",
+      "label": "profiled_rw_lock::compute_write::{{closure}} (0x4fca1c0)",
+      "component": "node-runtime",
+      "start": 83665344,
+      "end": 83666545,
+      "size": 1201,
+      "slot_key": "compute_write_w1201",
+      "unlinked_offset": 3632,
+      "unlinked_body_sha256": "83691efcb1ff210daf9d6f7d4aae4b8a4b73d2784a290204bb5ebc81a406bcfb",
+      "source_offset": 4239,
+      "source_body_sha256": "2fd2f34b6f43341dd74a3a2ce0cc8d144aa98c92ef7548a5f127b9c95b690247",
+      "placed_offset": 4239,
+      "placed_body_sha256": "2fd2f34b6f43341dd74a3a2ce0cc8d144aa98c92ef7548a5f127b9c95b690247",
+      "target_body_sha256": "101a549c735996f680c274717d574118e4ed41098edc82201bf15744cf8dedb0",
+      "unlinked_raw_equal_bytes": 1033,
+      "placed_raw_equal_bytes": 1094,
+      "non_relocation_bytes": 1025,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 44,
+      "placed_relocations": [
+        54,
+        129,
+        180,
+        289,
+        333,
+        499,
+        538,
+        673,
+        888,
+        942,
+        972,
+        1066,
+        1096,
+        1104,
+        1140,
+        1191,
+        1197
+      ],
+      "relocations": [
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 729,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 768,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 777,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 816,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 850,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 869,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 996,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1014,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1050,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1168,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fcbe60",
+      "label": "profiled_rw_lock::compute_write::{{closure}} (0x4fcbe60)",
+      "component": "node-runtime",
+      "start": 83672672,
+      "end": 83674016,
+      "size": 1344,
+      "slot_key": "compute_write_w1344a",
+      "unlinked_offset": 4833,
+      "unlinked_body_sha256": "9dd6196541f861c3108d2da417eb331998b082930418f3de8573af680bb60d4e",
+      "source_offset": 5440,
+      "source_body_sha256": "ec44dee5b87bac382479b67d2b04da233875b41c6b177bfeccb152b658795b33",
+      "placed_offset": 5440,
+      "placed_body_sha256": "ec44dee5b87bac382479b67d2b04da233875b41c6b177bfeccb152b658795b33",
+      "target_body_sha256": "e3522889db8a2d613714f2a60e0b76c91694e21571bdf8f39e6025689a066639",
+      "unlinked_raw_equal_bytes": 1163,
+      "placed_raw_equal_bytes": 1232,
+      "non_relocation_bytes": 1156,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 47,
+      "placed_relocations": [
+        65,
+        140,
+        191,
+        300,
+        344,
+        532,
+        591,
+        633,
+        768,
+        985,
+        1034,
+        1064,
+        1153,
+        1185,
+        1249,
+        1275,
+        1283,
+        1334,
+        1340
+      ],
+      "relocations": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 656,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 697,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 729,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 825,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 865,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 874,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 913,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 947,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 966,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1018,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1088,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1123,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1137,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1241,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1311,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fcc810",
+      "label": "profiled_rw_lock::compute_write::{{closure}} (0x4fcc810)",
+      "component": "node-runtime",
+      "start": 83675152,
+      "end": 83676496,
+      "size": 1344,
+      "slot_key": "compute_write_w1344b",
+      "unlinked_offset": 6177,
+      "unlinked_body_sha256": "71008f1bee0737302c31c1cad651a144555feb3ab57cb474087e89cefd244c4a",
+      "source_offset": 6784,
+      "source_body_sha256": "a5772158ed1f7572cc16acc4fa78bb2fad145dba2adca8b036249aa7b5a60f81",
+      "placed_offset": 6784,
+      "placed_body_sha256": "a5772158ed1f7572cc16acc4fa78bb2fad145dba2adca8b036249aa7b5a60f81",
+      "target_body_sha256": "db275c55c293a14d02fc48f1be09b0b62327cf98ce5f2ed54395b386e587f350",
+      "unlinked_raw_equal_bytes": 1172,
+      "placed_raw_equal_bytes": 1240,
+      "non_relocation_bytes": 1164,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 45,
+      "placed_relocations": [
+        84,
+        159,
+        210,
+        319,
+        363,
+        484,
+        511,
+        589,
+        631,
+        766,
+        984,
+        1033,
+        1063,
+        1152,
+        1186,
+        1197,
+        1283,
+        1334,
+        1340
+      ],
+      "relocations": [
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 687,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 695,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 715,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 727,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 861,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 870,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 909,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 946,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 965,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1010,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1017,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1087,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1105,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1122,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1129,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1275,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1311,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-node-runtime-w14-4fca680",
+      "label": "profiled_rw_lock::compute_write::{{closure}} (0x4fca680)",
+      "component": "node-runtime",
+      "start": 83666560,
+      "end": 83667970,
+      "size": 1410,
+      "slot_key": "compute_write_w1410",
+      "unlinked_offset": 7521,
+      "unlinked_body_sha256": "4b15c98b8d9749a916c2ab354b65f07bb7092e64d9486777c1071f3b4c02368a",
+      "source_offset": 8128,
+      "source_body_sha256": "673f9f9f131e8eca10eb19444caeb38c9a15258e271662bb4a0e48951cfc6982",
+      "placed_offset": 8128,
+      "placed_body_sha256": "673f9f9f131e8eca10eb19444caeb38c9a15258e271662bb4a0e48951cfc6982",
+      "target_body_sha256": "64952e77a3082d670e5b733650f1d89106325b4cb02635de8dd29c9c6c5faccb",
+      "unlinked_raw_equal_bytes": 1241,
+      "placed_raw_equal_bytes": 1302,
+      "non_relocation_bytes": 1234,
+      "non_relocation_diffs": 0,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "total_relocations": 44,
+      "placed_relocations": [
+        120,
+        195,
+        246,
+        355,
+        399,
+        617,
+        659,
+        794,
+        1012,
+        1061,
+        1091,
+        1180,
+        1214,
+        1225,
+        1349,
+        1400,
+        1406
+      ],
+      "relocations": [
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 682,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 715,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 743,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 755,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 850,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 889,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 898,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 937,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 974,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 993,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1115,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1133,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1157,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1164,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1341,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1377,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
