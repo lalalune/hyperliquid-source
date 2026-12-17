@@ -18,12 +18,19 @@ fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(fixed(b, at))
 }
 
-struct Reader<'a> {
+pub(super) struct Reader<'a> {
     inputs: &'a BTreeMap<u64, &'a [u8]>,
     used: BTreeSet<u64>,
 }
 
 impl<'a> Reader<'a> {
+    pub(super) fn new(inputs: &'a BTreeMap<u64, &'a [u8]>) -> Self {
+        Self {
+            inputs,
+            used: BTreeSet::new(),
+        }
+    }
+
     // Claim each nonempty owned allocation once per tracker. A repeated
     // ID must not amplify a small fixture into unrelated nested maps.
     fn buffer(&mut self, id: u64, size: usize) -> Option<&'a [u8]> {
@@ -36,17 +43,12 @@ impl<'a> Reader<'a> {
         self.inputs.get(&id)?.get(..size)
     }
 
-    fn vector(&mut self, field: &[u8], width: usize) -> Option<&'a [u8]> {
+    pub(super) fn vector(&mut self, field: &[u8], width: usize) -> Option<&'a [u8]> {
         let n = usize::try_from(word(field, 16)).ok()?;
         self.buffer(word(field, 8), n.checked_mul(width)?)
     }
 
-    fn map<K: Ord + Clone, V>(
-        &mut self,
-        field: &[u8],
-        stride: usize,
-        mut decode: impl FnMut(&mut Self, &[u8]) -> Option<(K, V)>,
-    ) -> Option<Vec<(K, V)>> {
+    pub(super) fn records(&mut self, field: &[u8], stride: usize) -> Option<Vec<&'a [u8]>> {
         let len = word(field, 24);
         if len == 0 {
             return Some(Vec::new());
@@ -57,10 +59,24 @@ impl<'a> Reader<'a> {
         }
         let capacity = usize::try_from(capacity).ok()?;
         let bytes = self.buffer(word(field, 8), capacity.checked_mul(stride)?)?;
+        Some(
+            ring_visit_indices(capacity, word(field, 16), len)?
+                .into_iter()
+                .map(|i| &bytes[i * stride..(i + 1) * stride])
+                .collect(),
+        )
+    }
+
+    fn map<K: Ord + Clone, V>(
+        &mut self,
+        field: &[u8],
+        stride: usize,
+        mut decode: impl FnMut(&mut Self, &[u8]) -> Option<(K, V)>,
+    ) -> Option<Vec<(K, V)>> {
         let mut entries = Vec::new();
         let mut keys = BTreeSet::new();
-        for i in ring_visit_indices(capacity, word(field, 16), len)? {
-            let (key, value) = decode(self, &bytes[i * stride..(i + 1) * stride])?;
+        for raw in self.records(field, stride)? {
+            let (key, value) = decode(self, raw)?;
             if !keys.insert(key.clone()) {
                 return None;
             }
@@ -147,10 +163,7 @@ pub(super) fn rows<'a>(
     [(56, 0x3d98), (57, 0x3e50)]
         .into_iter()
         .filter_map(move |(index, start)| {
-            let mut reader = Reader {
-                inputs,
-                used: BTreeSet::new(),
-            };
+            let mut reader = Reader::new(inputs);
             let tracker = reader.tracker(&image[start..start + 0xb8])?;
             Some(ReductionRow {
                 index,

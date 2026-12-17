@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 20);
+        assert_eq!(report.missing_slots().count(), 19);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
-                33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
+                32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 20/59 slots"));
+        assert!(text.contains("missing 19/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 22);
+    assert_eq!(report.missing_slots().count(), 21);
 }
 
 #[test]
@@ -1384,4 +1384,272 @@ fn signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation() {
     }
     image[base + 0x91] = 2;
     check_missing(tracker_report(&image, &buffers));
+}
+
+mod vtg_fixture {
+    use super::*;
+    use node115_abci::abci_hash::{compute_reduction_node_root, encode_reduction_node};
+
+    const ARMS: &str =
+        include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/arms.tsv");
+    const VARIANTS: &str =
+        include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/oracle.tsv");
+    const RECORDS: &str =
+        include_str!("../../../research/work-items/RE-009-node115-vtg-record-root/oracle.tsv");
+    const BASE: usize = 0x3d40;
+    fn unhex(s: &str) -> Vec<u8> {
+        if s == "_" || s == "-" {
+            return vec![];
+        }
+        s.as_bytes()
+            .chunks_exact(2)
+            .map(|b| u8::from_str_radix(std::str::from_utf8(b).unwrap(), 16).unwrap())
+            .collect()
+    }
+    fn check(node: &ReductionNode, columns: &[&str]) {
+        assert_eq!(encode_reduction_node(node).unwrap(), unhex(columns[0]));
+        assert_eq!(
+            compute_reduction_node_root(node).unwrap().as_slice(),
+            unhex(columns[1])
+        );
+    }
+    fn named(b: &mut [u8], offset: usize, value: &[u8]) {
+        b[offset..offset + value.len()].copy_from_slice(value);
+    }
+    fn string(b: &mut [u8], text: &str, inputs: &mut Vec<Vec<u8>>) {
+        let bytes = unhex(text);
+        let n = bytes.len() as u64;
+        inputs.push(bytes);
+        set_descriptor(b, 0, n, inputs.len() as u64, n);
+    }
+    // Materialize the logical rows in a physical buffer, with the last
+    // row wrapped back to zero and an unvisited poisoned row when empty.
+    fn ring(b: &mut [u8], mut rows: Vec<u8>, width: usize, inputs: &mut Vec<Vec<u8>>) {
+        let count = rows.len() / width;
+        let head = u64::from(count > 1);
+        if count > 1 {
+            rows.rotate_right(width);
+        }
+        if count == 0 {
+            rows.resize(width, 0xfd);
+        }
+        inputs.push(rows);
+        map_descriptor(
+            b,
+            0,
+            count.max(1) as u64,
+            inputs.len() as u64,
+            head,
+            count as u64,
+        );
+    }
+
+    fn put_field(b: &mut [u8], kind: &str, text: &str, inputs: &mut Vec<Vec<u8>>) {
+        match kind {
+            "string" => string(b, text, inputs),
+            "opt_string" => {
+                if text == "-" {
+                    named(b, 0, &(1u64 << 63).to_le_bytes())
+                } else {
+                    string(b, text.strip_prefix('+').unwrap(), inputs);
+                }
+            }
+            "opt_raw4" | "opt_u64" => {
+                let tag = u32::from(text != "-");
+                named(b, 0, &tag.to_le_bytes());
+                if let Some(hex) = text.strip_prefix('+') {
+                    named(b, if kind == "opt_raw4" { 4 } else { 8 }, &unhex(hex));
+                }
+            }
+            "opt_raw8" | "opt_u8" => {
+                if text == "-" {
+                    b.fill(if kind == "opt_raw8" { 0 } else { 2 });
+                } else {
+                    named(b, 0, &unhex(text.strip_prefix('+').unwrap()));
+                }
+            }
+            "map_str_str" | "map_str_optstr" => {
+                let mut data = vec![];
+                for pair in text
+                    .strip_prefix('m')
+                    .unwrap()
+                    .split('.')
+                    .filter(|s| !s.is_empty())
+                {
+                    let (k, v) = pair.split_once('=').unwrap();
+                    let mut row = [0xbd; 48];
+                    string(&mut row, k, inputs);
+                    put_field(
+                        &mut row[24..],
+                        if kind == "map_str_str" {
+                            "string"
+                        } else {
+                            "opt_string"
+                        },
+                        v,
+                        inputs,
+                    );
+                    data.extend_from_slice(&row);
+                }
+                ring(b, data, 48, inputs);
+            }
+            _ => named(b, 0, &unhex(text)),
+        }
+    }
+
+    // The tests read the actual static arm table, independently of the
+    // decoder's variant match, and poison all non-field bytes.
+    fn candidate(b: &mut [u8], spec: &str, inputs: &mut Vec<Vec<u8>>) {
+        if spec == "-" {
+            named(b, 0, &0x86u32.to_le_bytes());
+            return;
+        }
+        let (tag, args) = spec.split_once(':').unwrap();
+        let index = usize::from_str_radix(tag, 16).unwrap();
+        named(b, 0, &(0x14 + index as u64).to_le_bytes());
+        let fields = ARMS
+            .lines()
+            .nth(index + 1)
+            .unwrap()
+            .split('\t')
+            .nth(5)
+            .unwrap();
+        if fields == "-" {
+            assert!(args.is_empty());
+            return;
+        }
+        assert_eq!(fields.split_whitespace().count(), args.split(',').count());
+        for (f, val) in fields.split_whitespace().zip(args.split(',')) {
+            let (_, layout) = f.split_once("@+0x").unwrap();
+            let pieces: Vec<_> = layout.split(':').collect();
+            let start = usize::from_str_radix(pieces[0], 16).unwrap();
+            let width = usize::from_str_radix(&pieces[3][2..], 16).unwrap();
+            put_field(&mut b[start..start + width], pieces[2], val, inputs);
+        }
+    }
+    fn key_set(b: &mut [u8], n: &str, width: usize, seed: usize, inputs: &mut Vec<Vec<u8>>) {
+        let bytes = (0..n.parse().unwrap())
+            .flat_map(|i| (0..width).map(move |j| ((seed + i) * 29 + j * 13 + 1) as u8))
+            .collect();
+        ring(b, bytes, width, inputs);
+    }
+    fn materialize(name: &str, spec: &str) -> Node115RootReport {
+        let mut image = compact_image();
+        let mut inputs = vec![];
+        string(&mut image[BASE..], name, &mut inputs);
+        let mut records = vec![];
+        for (r, text) in spec.split('|').filter(|s| !s.is_empty()).enumerate() {
+            let (option, pairs) = text.split_once('/').unwrap();
+            let mut record = [0xba; 0x110];
+            candidate(&mut record, option, &mut inputs);
+            let mut entries = vec![];
+            for (e, pair) in pairs.split('&').filter(|s| !s.is_empty()).enumerate() {
+                let (p, sizes) = pair.split_once('@').unwrap();
+                let (a, b) = sizes.split_once('.').unwrap();
+                let mut entry = [0xbc; 0x130];
+                candidate(&mut entry, p, &mut inputs);
+                let seed = r * 16 + e * 4;
+                key_set(&mut entry[0xf0..], a, 32, seed, &mut inputs);
+                key_set(&mut entry[0x110..], b, 20, 100 + seed, &mut inputs);
+                entries.extend_from_slice(&entry);
+            }
+            ring(&mut record[0xf0..], entries, 0x130, &mut inputs);
+            records.extend_from_slice(&record);
+        }
+        ring(&mut image[BASE + 24..], records, 0x110, &mut inputs);
+        tracker_report(&image, &inputs)
+    }
+
+    #[test]
+    fn complete_vtg_subtrees_match_both_preserved_oracles() {
+        let mut checked = 0;
+        for line in RECORDS.lines().filter(|l| l.starts_with("slot32\t")) {
+            let row: Vec<_> = line.split('\t').collect();
+            let spec = vec!["-/"; row[2].parse().unwrap()].join("|");
+            check(captured(&materialize(row[1], &spec), 32), &row[3..]);
+            checked += 1;
+        }
+        for line in VARIANTS.lines().filter(|l| l.starts_with("slot32\t")) {
+            let row: Vec<_> = line.split('\t').collect();
+            check(captured(&materialize(row[1], row[2]), 32), &row[3..]);
+            checked += 1;
+        }
+        assert_eq!(checked, 22);
+    }
+
+    #[test]
+    fn materialized_candidate_streams_match_all_119_preserved_p_cases() {
+        let mut checked = 0;
+        for line in VARIANTS.lines().filter(|l| l.starts_with("p\t")) {
+            let row: Vec<_> = line.split('\t').collect();
+            let records = row[1]
+                .split(';')
+                .map(|s| format!("{s}/"))
+                .collect::<Vec<_>>()
+                .join("|");
+            let report = materialize("-", &records);
+            let mut node = captured(&report, 32);
+            for idx in [2, 1, 0, 0] {
+                let ReductionNode::Nested(children) = node else {
+                    panic!("missing P branch")
+                };
+                node = &children.iter().find(|c| c.index == idx).unwrap().value;
+            }
+            check(node, &row[2..]);
+            checked += 1;
+        }
+        assert_eq!(checked, 119);
+    }
+
+    #[test]
+    fn unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing() {
+        let mut image = compact_image();
+        map_descriptor(&mut image, BASE + 24, 1, 7, 0, 1);
+        let mut record = vec![0; 0x110];
+        let mut unmapped = 0;
+        for (tag, arm) in ARMS.lines().skip(1).enumerate() {
+            if arm.contains(":unmapped:") {
+                named(&mut record, 0, &(0x14 + tag as u64).to_le_bytes());
+                assert!(
+                    with_buffers(&image, &[(7, &record)])
+                        .slots()
+                        .nth(32)
+                        .unwrap()
+                        .capture
+                        .is_none()
+                );
+                unmapped += 1;
+            }
+        }
+        assert_eq!(unmapped, 34);
+        for tag in [0u64, 0x13, 0x87, u64::MAX] {
+            named(&mut record, 0, &tag.to_le_bytes());
+            assert!(
+                with_buffers(&image, &[(7, &record)])
+                    .slots()
+                    .nth(32)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+        }
+        named(&mut record, 0, &0x86u64.to_le_bytes());
+        assert!(
+            with_buffers(&image, &[(7, &record[..0x10f])])
+                .slots()
+                .nth(32)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+        map_descriptor(&mut record, 0xf0, 1, 8, 0, 1);
+        assert!(
+            with_buffers(&image, &[(7, &record)])
+                .slots()
+                .nth(32)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
 }

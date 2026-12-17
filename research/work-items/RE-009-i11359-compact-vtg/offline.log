@@ -1,0 +1,55 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent 0724d2df9f2e3054a243efef6217a7681013bcda
+e7f93262e1183d074d57a3149992125664cf87adc152c81d91adf551201de823  src/hl-node/src/checkpoint_root.rs
+d449707ddfdf4d29ca2ba0368fbb9026cbd1e6905205d94b1e68e909b05e96be  src/hl-node/src/checkpoint_root/vtg.rs
+c2ff7ba5486fd45751b2b2eed5e644adff80c8e6c4822eb96170210ebb38d11d  src/hl-node/src/checkpoint_root/signature_trackers.rs
+888fc04ef28cc246bd3e78d188d65dd8314bba3e402cc803848f25f717a1c793  src/hl-node/tests/checkpoint_root.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: named tracker fields, raw name bytes, zero-width branch and tracked-row count
+PASS: 0x141a8c0 stores the LE64 byte length before the name bytes on both paths
+0x4da1ba0 stride 0x110 value 0x0
+0x4d9ead0 stride 0x130 value 0xf0
+0x4da1f60 stride 0x14 value 0x14
+0x3c56810 stride 0x30 value 0x18
+0x3c5f2f0 stride 0x30 value 0x18
+0x3c67a00 stride 0x30 value 0x18
+0x4da3220..0x4da35d7 register variant, stride 32
+81 record and slot instructions
+114 static P arms, 80 use mapped descriptors
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
