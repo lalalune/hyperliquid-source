@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,189 | 670 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 169,815 | 177 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 170,795 | 178 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,964 | 515 |
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,226,716/83,719,936 bytes (36.10456%). Raw-equal positions: 29,763,642/83,719,936 (35.55144%). Whole ELF reproduced: no.
+Compared .text: 30,227,696/83,719,936 bytes (36.10573%). Raw-equal positions: 29,764,567/83,719,936 (35.55254%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,903 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,904 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79020,5 +79020,6 @@ Of 135,313 node #115 unwind-index entries, 78,903 start at the address of a comp
 | [evm-rpc expensive_call_limiter init (0x175ceb0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175ceb0..0x175d24e` | first-party clean-room rebuild | 790/926 (85.31%) |
 | [evm-rpc expensive_call_limiter select (0x175d250)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175d250..0x175d4f2` | first-party clean-room rebuild | 578/674 (85.76%) |
 | [Paired pre-settlement margin checks for child netting](../research/work-items/RE-007-node115-netting-margin/records.json) | `0x4486790..0x44868e7` | first-party clean-room rebuild | 330/343 (96.21%) |
+| [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
