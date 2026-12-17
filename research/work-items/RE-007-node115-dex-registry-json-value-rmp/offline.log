@@ -1,0 +1,13 @@
+cwd research/work-items/RE-007-node115-dex-registry-json-value-rmp
+$ python3 verify.py
+0x531c260..0x531c749 1257 B: 1181 raw equal, 88 relocation, 1169 single-byte changes rejected
+0x528d090..0x528d3c0 816 B: 773 raw equal, 48 relocation, 768 single-byte changes rejected
+PASS 2 windows, 2073 B, 1954 raw equal, 136 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+0x531c260..0x531c749 1257 B: 1181 raw equal, 88 relocation, 1169 single-byte changes rejected
+0x528d090..0x528d3c0 816 B: 773 raw equal, 48 relocation, 768 single-byte changes rejected
+PASS 2 windows, 2073 B, 1954 raw equal, 136 relocation
+exit 0
