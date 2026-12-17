@@ -1664,9 +1664,27 @@ fn schedule_cancel_uses_the_original_volume_and_preserves_trigger_counts() {
         (USER, volume(99_999_999)),
         (ALIAS, volume(u64::MAX)),
     ]));
+    let low_volume = Err(ScheduleCancelVolume {
+        reported_bits: 999_999.99_f64.to_bits(),
+    });
+    for line in include_str!(
+        "../../../research/work-items/RE-010-node115-dispatch-admission/schedule-volume/bits.txt"
+    )
+    .lines()
+    {
+        let (scaled, bits) = line.split_once(' ').unwrap();
+        context.cancel_volumes.perpetual[0].insert(USER, volume(scaled.parse().unwrap()));
+        let expected = Err(ScheduleCancelVolume {
+            reported_bits: bits.parse().unwrap(),
+        });
+        assert_eq!(run(&mut gate, &context, 1, 5002), expected);
+        assert_eq!(run(&mut gate, &context, 0, 0), expected);
+        assert!(gate.accounts.scheduled_cancels.entries.is_empty());
+    }
+    context.cancel_volumes.perpetual[0].insert(USER, volume(99_999_999));
     assert_eq!(run(&mut gate, &context, 1, LIMIT), Err(Overflow(1)));
-    assert_eq!(run(&mut gate, &context, 1, LIMIT - 1), Err(Rejected(0x11d)));
-    assert_eq!(run(&mut gate, &context, 0, u64::MAX), Err(Rejected(0x11d)));
+    assert_eq!(run(&mut gate, &context, 1, LIMIT - 1), low_volume);
+    assert_eq!(run(&mut gate, &context, 0, u64::MAX), low_volume);
     context.cancel_volumes.spot.insert(USER, volume(1));
     let ok = Ok(HandlerResult::Success);
     assert_eq!(run(&mut gate, &context, 0, u64::MAX), ok);
@@ -1684,7 +1702,7 @@ fn schedule_cancel_uses_the_original_volume_and_preserves_trigger_counts() {
     tracker.entries.get_mut(&USER).unwrap().fired_count = 9;
     assert_eq!(run(&mut gate, &context, 1, 7000), ok);
     context.cancel_volumes.spot.clear();
-    assert_eq!(run(&mut gate, &context, 0, 0), Err(Rejected(0x11d)));
+    assert_eq!(run(&mut gate, &context, 0, 0), low_volume);
     assert_eq!(
         gate.accounts.scheduled_cancels.entries[&USER].deadline,
         Moment::from_unix_millis(7000)
