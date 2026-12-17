@@ -158,7 +158,9 @@ def check(packet, image, records, bodies):
         seen = dict()
         for x in rows:
             to = final(x)
-            require(seen.setdefault((x["symbol"], x["kind"]), to) == to, "one symbol, two destinations")
+            # The compiler may fold equal functions here that #115 keeps as separate, equal copies.
+            first, equal = seen.setdefault((x["symbol"], x["kind"]), (to, x.get("callee_equal")))
+            require(first == to or (equal and x.get("callee_equal")), "one symbol, two destinations")
             called += to in image.extents
             if to in homes:
                 require(homes[to] == x["symbol"] or x.get("callee_equal"), "destination matched another function")
