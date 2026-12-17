@@ -27,6 +27,18 @@ binary dereferences both pointers with no check).
 """
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    # Destination (rdi), source (rsi) and the +0x08 string
+    # field are qword pointers: a plain integer 0 (or 2**64
+    # wrapping to it) is the null the binary tests for, exactly
+    # like None. Opaque allocation ids stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 class NullRecordError(ValueError):
     """Raised when the model is given a null record pointer."""
 
@@ -57,7 +69,7 @@ def copy_record(dest, src, tracker):
     allocation id, or None) and 'freed' (always []: the routine frees
     nothing on the normal path, including the dropped old string).
     """
-    if dest is None or src is None:
+    if _is_null_pointer(dest) or _is_null_pointer(src):
         raise NullRecordError("record copy on a null record pointer")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
@@ -72,7 +84,8 @@ def copy_record(dest, src, tracker):
         raise ValueError("field32 must be an exact integer")
     if type(field16) is not int:
         raise ValueError("field16 must be an exact integer")
-    src_text = None if dest is src else src.get("text")
+    src_text = None if dest is src \
+        or _is_null_pointer(src.get("text")) else src.get("text")
     cloned_text = None
     if src_text is not None:
         if type(src_text) is not str \
@@ -85,7 +98,8 @@ def copy_record(dest, src, tracker):
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
-    dropped_old = dest.get("text")
+    dropped_old = None if _is_null_pointer(dest.get("text")) \
+        else dest.get("text")
     dest["text"] = None
     if src_text is not None:
         dest["text"] = clone_string(cloned_text, tracker)
