@@ -8,8 +8,7 @@ derive           compared  83   41779 B   uncompared  23   27824 B
 derive-unplaced  compared  10    3764 B   uncompared   0       0 B
 drop             compared   6    2198 B   uncompared   6    3463 B
 generic          compared  10   20685 B   uncompared  23   37082 B
-open             compared   0       0 B   uncompared   3     938 B
-other            compared   8    3396 B   uncompared  66   97377 B
+other            compared   8    3396 B   uncompared  69   98315 B
 controls: all 426 extended extents and all 293 altered facts rejected
 $ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/callers.py 369a210 3714110 14ca350 46dba10 593e680
 0x369a210 size 434 risk||Per-user state lookup by address with eager LazyLock default, read as a token-keyed spot b slots ['0x64e6498:.got']
@@ -99,3 +98,21 @@ $ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/spot_read.py
 0x38e6134 sbb r10b, 0
 0x38e6138 add r8, -0x20
 result: BTreeMap root/height at +8/+0x10 of the returned value; 11 u64 keys at node+0x168 (loop index starts at -1), len u16 at node+0x1c2, so 11 values of 0x20 bytes fill node+0x8..0x168
+$ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/enum_arms.py
+0x4d8eb62 order -> 0x4e0f020
+0x4d8ec28 default -> 0x57cf5d0
+0x4d8ecd2 governanceProposal -> 0x4e0bee0
+0x4d8ed8e twapOrder -> 0x4e0b870
+0x4d8ee5f setGlobal -> 0x4e0e2d0
+0x4d8ef22 spot -> 0x57cf5d0
+0x4d8efb3 createVault -> 0x4e0f970
+0x4d8f087 liquidation -> 0x4e0eeb0
+0x4d8f150 createSubAccount -> 0x4e0fa80
+0x4d8f205 cancel -> 0x4e0d8d0
+0x4d8f2c7 twapCancel -> 0x4e0d6f0
+0x4d8f390 delayed -> 0x4e0c590
+0x4d8f459 trailingStop -> 0x4e0f460
+0x4d8f521 validatorVote -> 0x4e0d420
+0x4d8f609 token -> 0x4e0c9c0
+0x5922bd0 writes inline keys ['err', 'ok', 'response', 'status']
+result: 0x4d8ead0 is the msgpack writer of the 15-label success enum under the status/response envelope 0x5922bd0

@@ -357,7 +357,7 @@ start	end	bytes	class	owner	compared	registered	evidence	note
 0x4e0bb40	0x4e0bdae	622	other	orderbook?	no		caller:0x4d95850	trigger order field clone
 0x4e0bdb0	0x4e0bee0	304	other	abci?	no		caller:0x4d93030;caller:0x4d6d890	field clone shared by two state records
 0x4e0c400	0x4e0c590	400	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-leader_commission-vec-4e0c400	library generic registered with a vault type in its symbol
-0x4e0c590	0x4e0c7be	558	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e0c590	0x4e0c7be	558	other	action-dispatch	no		caller:0x4d8ead0	data writer of FActionSuccess label delayed in the msgpack writer 0x4d8ead0 (enum_arms.py); FActionSuccess is action-dispatch per RE-010-node115-order-cancel-replies
 0x4e0c820	0x4e0c9bf	415	generic	dependency	no		caller:0x4d7e5d0	library generic, no vault type named; rmp-serde serialize_field clone
 0x4e0cbf0	0x4e0cf0e	798	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-direct-4e0cbf0	library generic registered with a vault type in its symbol
 0x4e0d660	0x4e0d6eb	139	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-direct-4e0d660	library generic registered with a vault type in its symbol
@@ -365,10 +365,10 @@ start	end	bytes	class	owner	compared	registered	evidence	note
 0x4e0dbf0	0x4e0dc4b	91	other	orderbook?	no		caller:0x4d95850	trigger order field clone
 0x4e0dd90	0x4e0de21	145	other	action-wire?	no		caller:0x4d8fcd0	field clone in the Action serializer
 0x4e0de30	0x4e0df51	289	decoder	vaults	yes	vaults	registry:node115-fp-i3913-fees-rmp-w1-4e0de30	library generic registered with a vault type in its symbol
-0x4e0e2d0	0x4e0e38e	190	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e0e2d0	0x4e0e38e	190	other	action-dispatch	no		caller:0x4d8ead0	data writer of FActionSuccess label setGlobal in the msgpack writer 0x4d8ead0 (enum_arms.py); FActionSuccess is action-dispatch per RE-010-node115-order-cancel-replies
 0x4e0e390	0x4e0e584	500	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-4e0e390	library generic registered with a vault type in its symbol
 0x4e0e590	0x4e0ecea	1882	decoder	vaults	yes	vaults	registry:node115-i3925-vaults-vault-field-relationship-vec-4e0e590	library generic registered with a vault type in its symbol
-0x4e0eeb0	0x4e0ef6e	190	open	unknown	no		caller:0x4d8ead0	field clone in an untyped enum serializer
+0x4e0eeb0	0x4e0ef6e	190	other	action-dispatch	no		caller:0x4d8ead0	data writer of FActionSuccess label liquidation in the msgpack writer 0x4d8ead0 (enum_arms.py); FActionSuccess is action-dispatch per RE-010-node115-order-cancel-replies
 0x4e39840	0x4e39859	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-4e39840	serde, Debug or drop output of a vault or subaccount type
 0x5010cf0	0x5011385	1685	generic	dependency	no		caller:0x4d6e850;caller:0x4d6f9c0	library generic, no vault type named; JSON map shared with AgentTracker
 0x5022700	0x5022e5e	1886	generic	dependency	yes	foundation/vendored-crates	calls:0x4d7ea60;loc:serde_json/src/ser.rs:1979	library generic, no vault type named; JSON map, vaults

@@ -8,8 +8,9 @@ ELF virtual addresses, static only. MIT.
 
 `total_function_windows` needs a reviewed list of the functions vaults owns.
 [ledger.tsv](ledger.tsv) gives one decision for each of 426 candidate
-functions. It is **partial**: 3 rows are still `open`, so the registry field
-stays null and no gate changes.
+functions. No row is `open` any more. The ledger is still **partial** as a
+denominator: rows marked `?` are leads, and functions no rule below reaches
+are missing, so the registry field stays null and no gate changes.
 
 Owners follow the conventions of
 [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md):
@@ -27,8 +28,8 @@ to action-wire.
 | action-type | derive output of an action type | action-wire; VoteGlobalVaultModification unsettled | 86 (35,962 B) | 11 (68,300 B) |
 | drop | drop glue | sysroot:core | 6 (2,198 B) | 6 (3,463 B) |
 | generic | library generic that names no vault type | dependency | 10 (20,685 B) | 23 (37,082 B) |
-| other | another component's function | see row | 8 (3,396 B) | 66 (97,377 B) |
-| open | owner not established | | 0 | 3 (938 B) |
+| other | another component's function | see row | 8 (3,396 B) | 69 (98,315 B) |
+| open | owner not established | | 0 | 0 |
 
 Body, derive and decoder together are **197 functions and 333,242 bytes**, of
 which 156 functions and 205,651 bytes are compared. This is a lower bound for
@@ -108,9 +109,20 @@ packets built before them replay through `moved.restore()`.
   through .data slot 0x64fb8b0 from 0x369a210 and ten other functions. Same
   owner as 0x369a210.
 
-Still open: the field clones 0x4e0c590, 0x4e0e2d0 and 0x4e0eeb0, whose only
-caller is the internally tagged (`type`) msgpack enum serializer 0x4d8ead0.
-Their owner is the owner of that enum, which is not established.
+- 0x4e0c590 (558 B), 0x4e0e2d0 (190 B) and 0x4e0eeb0 (190 B) have one
+  caller, 0x4d8ead0. [enum_arms.py](enum_arms.py) reads the 15 variant labels
+  that 0x4d8ead0 writes as inline msgpack strings (order, default,
+  governanceProposal, twapOrder, setGlobal, spot, createVault, liquidation,
+  createSubAccount, cancel, twapCancel, delayed, trailingStop, validatorVote,
+  token) and the function each label calls: delayed 0x4e0c590, setGlobal
+  0x4e0e2d0, liquidation 0x4e0eeb0. Its caller 0x5922bd0 writes the
+  `status` (`ok`/`err`) and `response` keys. These are the 15 labels of
+  `FActionSuccess`, whose JSON writer 0x4d8e0a0
+  [RE-010-node115-order-cancel-replies](../RE-010-node115-order-cancel-replies/README.md)
+  places in action-dispatch, so 0x4d8ead0 is the msgpack writer of the same
+  enum and the three data writers go to action-dispatch. createVault and
+  createSubAccount are only two of the 15 labels. None of the three is
+  registered.
 
 ## Replay
 
@@ -120,6 +132,7 @@ python3 -B "$p/verify.py"
 make fde-index
 python3 -B "$p/callers.py" 369a210 3714110 14ca350 46dba10 593e680
 python3 -B "$p/spot_read.py"
+python3 -B "$p/enum_arms.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -131,6 +144,6 @@ It does not see computed calls. Raw output is in [offline.log](offline.log).
 
 ## Next step
 
-Settle the three open rows: the field clones under the enum serializer
-0x4d8ead0 (name the enum from its variant strings). Propose the 24
-foundation registrations for vaults. Then set a denominator.
+Propose the 24 foundation registrations of vault decoders and derive output
+to their reviewers, then turn the `?` leads into decisions and set a
+denominator.
