@@ -1,0 +1,99 @@
+{
+  "work_item": "RE-012-node115-transport-behavior-emulation",
+  "component": "transport",
+  "issue": 3911,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "total_vectors": 115,
+  "vectors_by_fn": {
+    "decompress_lz4": 36,
+    "ip_semaphore_try_acquire": 16,
+    "rw_lock_collapse": 14,
+    "wire_sig_vec_encode": 14,
+    "nodeip_visit_str": 10,
+    "nodeip_visit_bytes": 10,
+    "nodeip_expecting": 1,
+    "alert_config_field_expecting": 1,
+    "alert_config_struct_expecting": 1,
+    "tcp_greeting_debug_fmt": 6,
+    "frame_len_diag": 6
+  },
+  "vectors_tsv_sha256": "7cc6e834fd043a057b7f9cd602a3bee219f52256b351354be5108b21409d4cbc",
+  "byte_patch_controls_rejected": 10,
+  "byte_patch_control_names": [
+    "lz4_header_threshold",
+    "lz4_limit_branch_invert",
+    "ip_sem_closed_bit_mask",
+    "ip_sem_permit_threshold",
+    "rw_collapse_min_len",
+    "wire_sig_ok_tag",
+    "nodeip_visit_str_magic",
+    "nodeip_visit_bytes_tag",
+    "tcp_greeting_name_len",
+    "frame_len_diag_budget"
+  ],
+  "emulated_fdes": [
+    {
+      "fn": "decompress_lz4",
+      "va": "0x477f8c0",
+      "bytes": 2658
+    },
+    {
+      "fn": "lz4_overlap_copy",
+      "va": "0x477e5c0",
+      "bytes": 276
+    },
+    {
+      "fn": "ip_semaphore_try_acquire",
+      "va": "0x4770f40",
+      "bytes": 409
+    },
+    {
+      "fn": "rw_lock_collapse",
+      "va": "0x477c6b0",
+      "bytes": 450
+    },
+    {
+      "fn": "wire_sig_vec_encode",
+      "va": "0x232d9e0",
+      "bytes": 251
+    },
+    {
+      "fn": "nodeip_visit_str",
+      "va": "0x2674690",
+      "bytes": 47
+    },
+    {
+      "fn": "nodeip_visit_bytes",
+      "va": "0x26745e0",
+      "bytes": 170
+    },
+    {
+      "fn": "nodeip_expecting",
+      "va": "0x26a18b0",
+      "bytes": 25
+    },
+    {
+      "fn": "alert_config_field_expecting",
+      "va": "0x4783180",
+      "bytes": 25
+    },
+    {
+      "fn": "alert_config_struct_expecting",
+      "va": "0x47831a0",
+      "bytes": 25
+    },
+    {
+      "fn": "tcp_greeting_debug_fmt",
+      "va": "0x2b40880",
+      "bytes": 253
+    },
+    {
+      "fn": "frame_len_diag",
+      "va": "0x2600090",
+      "bytes": 120
+    }
+  ]
+}

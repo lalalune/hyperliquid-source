@@ -33,6 +33,8 @@ class VaultsBehaviorFollowers115Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("follower_equity_projection: 574 rows, 263/276 insns, 13 controls", proc.stdout)
+        self.assertIn("follower_state_summary: 460 rows, 393/423 insns, 16 controls", proc.stdout)
+        self.assertIn("relationship_equity_helper: 327 rows, 153/154 insns, 13 controls", proc.stdout)
         result = json.loads((PKT / "verification.json").read_text())
         self.assertEqual(
             result["target_sha256"],

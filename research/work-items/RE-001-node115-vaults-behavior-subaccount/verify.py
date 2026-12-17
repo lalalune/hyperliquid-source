@@ -6,8 +6,9 @@ The captured node is never executed. tools/x86_115.py interprets authenticated .
 artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests replay the committed rows.
 
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
-  is_sub_account  0x366b040..0x366b0c6  -> src/vaults/tests/sub_account_is_sub_account_115.tsv
-  master_lookup   0x366af60..0x366b035  -> src/vaults/tests/sub_account_master_lookup_115.tsv
+  is_sub_account        0x366b040..0x366b0c6  -> src/vaults/tests/sub_account_is_sub_account_115.tsv
+  master_lookup         0x366af60..0x366b035  -> src/vaults/tests/sub_account_master_lookup_115.tsv
+  new_sub_account_user  0x366aca0..0x366af57  -> src/vaults/tests/sub_account_derive_address_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-subaccount/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-subaccount/verify.py --write   # regenerate rows
@@ -29,9 +30,10 @@ RESULT = PACKET / "verification.json"
 M64 = (1 << 64) - 1
 
 # Shared IndexMap / SubAccountTracker helper addresses verified in
-# RE-001-i3925-sub-account-lookup-relocations.
+# RE-001-i3925-sub-account-lookup-relocations and RE-007-node115-vaults-identity-batch-1.
 HASH_USER = 0x4717440
 INDEXMAP_FIND = 0x3ED25B0
+MASTER_MAP_GET = 0x4716880
 PANIC_BOUNDS_SLOT = 0x64DF620
 PANIC_BOUNDS_HOOK = 0xDEAD1001
 MAP_RS_LOC = 0x6493B30
@@ -80,6 +82,16 @@ def fmt_entries(entries):
     if not entries:
         return "-"
     return ",".join(f"{k.hex()}:{v.hex()}" for k, v in entries)
+
+
+class AllBut:
+    """Membership predicate allowing Machine.real to execute all native #115 callees except hooked ones."""
+
+    def __init__(self, excluded):
+        self.excluded = excluded
+
+    def __contains__(self, addr):
+        return addr not in self.excluded
 
 
 class SubAccountLookupRig(x.Machine):
@@ -161,7 +173,6 @@ IS_SUB_ACCOUNT_HEADER = "entries\tuser\tis_sub_account"
 
 
 def is_sub_account_cases():
-    # 1. len == 0 fast path
     for user in (
         bytes(20),
         bytes([0xFF] * 20),
@@ -172,8 +183,6 @@ def is_sub_account_cases():
     ):
         yield [], user, False
 
-    # 2. len == 1 fast path: exact matches, hash-independence, master-independence,
-    #    and single-bit mismatches at EVERY byte offset 0..20 (covering movdqu 0..16 + movd 16..20).
     for idx, (sub, master) in enumerate((
         (bytes(20), addr_pattern(0xA0)),
         (bytes([0xFF] * 20), addr_pattern(0xB0)),
@@ -190,7 +199,6 @@ def is_sub_account_cases():
         yield [(anchor_sub, anchor_master)], flip_byte(anchor_sub, pos, 0x01), False
         yield [(anchor_sub, anchor_master)], flip_byte(anchor_sub, pos, 0x80), False
 
-    # 3. len >= 2 hash + IndexMapCore::get_index_of path
     for size in (2, 3, 5, 8, 12):
         entries = [(addr_pattern(10 * size + i), addr_pattern(200 + i)) for i in range(size)]
         for pick in sorted({0, size // 2, size - 1}):
@@ -200,7 +208,6 @@ def is_sub_account_cases():
         for pos in (0, 7, 15, 16, 19):
             yield entries, flip_byte(entries[-1][0], pos, 0x01), False
 
-    # 4. Deterministic pseudo-random vectors across lengths 0..10
     rng = lcg(0x115_B040)
     for step in range(96):
         n = step % 11
@@ -255,7 +262,6 @@ MASTER_LOOKUP_HEADER = "entries\tuser\tfound\tmaster"
 
 
 def master_lookup_cases():
-    # 1. len == 0 fast path
     for user in (
         bytes(20),
         bytes([0xFF] * 20),
@@ -266,8 +272,6 @@ def master_lookup_cases():
     ):
         yield [], user, False
 
-    # 2. len == 1 fast path: exact hits with distinct 20-byte masters, hash independence,
-    #    and single-bit mismatches at EVERY byte offset 0..20.
     for idx, (sub, master) in enumerate((
         (bytes(20), bytes(range(0x10, 0x24))),
         (bytes([0xFF] * 20), bytes(range(0xA0, 0xB4))),
@@ -284,10 +288,8 @@ def master_lookup_cases():
         yield [(anchor_sub, anchor_master)], flip_byte(anchor_sub, pos, 0x01), False
         yield [(anchor_sub, anchor_master)], flip_byte(anchor_sub, pos, 0x80), False
 
-    # 3. len >= 2 hash + IndexMapCore::get_index_of + 48-byte entry stride val copy
     for size in (2, 3, 5, 8, 12):
         entries = [(addr_pattern(10 * size + i), addr_pattern(150 + 3 * i)) for i in range(size)]
-        # Hit EVERY index to verify idx*48 stride arithmetic across all positions
         for pick in range(size):
             yield entries, entries[pick][0], False
         yield entries, addr_pattern(0xFE), False
@@ -295,7 +297,6 @@ def master_lookup_cases():
         for pos in (0, 7, 15, 16, 19):
             yield entries, flip_byte(entries[-1][0], pos, 0x01), False
 
-    # 4. Deterministic pseudo-random vectors across lengths 0..10
     rng = lcg(0x115_AF60)
     for step in range(96):
         n = step % 11
@@ -330,9 +331,6 @@ def master_lookup_rows(image, patches=None, sink=None):
         master = rig.memory.bytes_at(SRET_PTR + 1, 20).hex() if tag == 1 else "-"
         yield f"{fmt_entries(entries)}\t{user.hex()}\t{tag}\t{master}"
 
-    # Explicit bounds-check probe on the unpatched binary covering the cold
-    # panic_bounds_check block (0x366b01f..0x366b035) when get_index_of
-    # returns an out-of-range index (idx == len).
     if patches is None:
         oob_entries = [(addr_pattern(1), addr_pattern(2)), (addr_pattern(3), addr_pattern(4))]
         rig.load_tracker(oob_entries, oob_entries[0][0])
@@ -365,6 +363,235 @@ MASTER_LOOKUP_CONTROLS = (  # (address, original, replacement)
     (0x366AFF8, 0x2C, 0x28),  # val[16..20] offset +0x2c -> +0x28
     (0x366B001, 0x1C, 0x18),  # val[0..16] offset +0x1c -> +0x18
     (0x366B008, 0x01, 0x00),  # Option::Some tag mov dl, 1 -> mov dl, 0
+)
+
+
+# --------------------------------------------------------------------------- new_sub_account_user
+NEW_SUB_USER, NEW_SUB_USER_END = 0x366ACA0, 0x366AF57
+NEW_SUB_USER_HEADER = "master\tpresent\texisting_count\tyear\tordinal\tsecs\tnanos\ttag\tderived"
+DERIVE_ARENA = 0x40000
+DERIVE_SRET = x.HEAP_BASE
+DERIVE_TRACKER = x.HEAP_BASE + 0x100
+DERIVE_MASTER = x.HEAP_BASE + 0x200
+DERIVE_DT = x.HEAP_BASE + 0x240
+DERIVE_VEC = x.HEAP_BASE + 0x280
+DERIVE_ALLOC_BASE = x.HEAP_BASE + 0x1000
+
+
+class DeriveAddressRig(x.Machine):
+    """Interprets 0x366aca0..0x366af57 with 100% live #115 ethabi::encode + tiny_keccak::Keccak::v256."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.rel = image.relative()
+        for slot, tgt in self.rel.items():
+            self.memory.statics[slot] = tgt
+        self.alloc_ptr = DERIVE_ALLOC_BASE
+        self.alloc_sizes = {}
+        self.force_oom = False
+        self.oom_args = None
+        self.present = False
+        self.existing_count = 0
+
+        hooks = {
+            MASTER_MAP_GET: self._master_get,
+            0x6355830: self._malloc,
+            0x635A7A0: self._realloc,
+            0x635DE30: self._sdallocx,
+            0x141E264: self._oom,
+            0x141E251: self._oom,
+        }
+        for slot, syn, fn in (
+            (0x64DF480, 0xF0000010, self._malloc),
+            (0x64DF488, 0xF0000018, self._calloc),
+            (0x64DF4B0, 0xF0000020, self._realloc),
+            (0x64DF4A0, 0xF0000030, self._sdallocx),
+            (0x64DF508, 0xF0000040, self._memcpy),
+            (0x64DF510, 0xF0000050, self._memset),
+        ):
+            self.memory.statics[slot] = syn
+            hooks[syn] = fn
+
+        self.calls = dict(hooks)
+        self.slots = dict(hooks)
+        self.real = AllBut(hooks)
+
+    def _alloc(self, size):
+        if self.force_oom:
+            return 0
+        ptr = self.alloc_ptr
+        step = max(size, 16)
+        self.alloc_ptr = (ptr + step + 15) & ~15
+        if self.alloc_ptr > x.HEAP_BASE + DERIVE_ARENA:
+            raise x.Halt("derive arena exhausted")
+        self.alloc_sizes[ptr] = size
+        return ptr
+
+    def _malloc(self, m):
+        m.regs[x.RAX] = self._alloc(m.regs[x.RDI])
+
+    def _calloc(self, m):
+        n = m.regs[x.RDI] * m.regs[x.RSI]
+        ptr = self._alloc(n)
+        if ptr:
+            m.memory.put_bytes(ptr, bytes(n))
+        m.regs[x.RAX] = ptr
+
+    def _realloc(self, m):
+        old, new_sz = m.regs[x.RDI], m.regs[x.RSI]
+        ptr = self._alloc(new_sz)
+        if ptr and old and old in self.alloc_sizes:
+            cp = min(self.alloc_sizes[old], new_sz)
+            m.memory.put_bytes(ptr, m.memory.bytes_at(old, cp))
+        m.regs[x.RAX] = ptr
+
+    def _sdallocx(self, m):
+        pass
+
+    def _memcpy(self, m):
+        dst, src, n = m.regs[x.RDI], m.regs[x.RSI], m.regs[x.RDX]
+        if n > 0x10000:
+            raise x.Halt("memcpy too large: %#x" % n)
+        m.memory.put_bytes(dst, m.memory.bytes_at(src, n))
+        m.regs[x.RAX] = dst
+
+    def _memset(self, m):
+        dst, val, n = m.regs[x.RDI], m.regs[x.RSI] & 0xFF, m.regs[x.RDX]
+        if n > 0x10000:
+            raise x.Halt("memset too large: %#x" % n)
+        m.memory.put_bytes(dst, bytes([val]) * n)
+        m.regs[x.RAX] = dst
+
+    def _oom(self, m):
+        self.oom_args = (m.regs[x.RDI], m.regs[x.RSI])
+        raise x.Panicked("handle_alloc_error")
+
+    def _master_get(self, m):
+        if m.regs[x.RDI] != DERIVE_TRACKER or m.regs[x.RSI] != DERIVE_MASTER:
+            raise x.Halt("unexpected master_get args")
+        if not self.present:
+            m.regs[x.RAX] = 0
+            return
+        # Vec<SubAccount> layout: (+0x00 cap, +0x08 ptr, +0x10 len)
+        m.memory.write(DERIVE_VEC + 0x00, 8, self.existing_count + 4)
+        m.memory.write(DERIVE_VEC + 0x08, 8, DERIVE_VEC + 0x40)
+        m.memory.write(DERIVE_VEC + 0x10, 8, self.existing_count)
+        m.regs[x.RAX] = DERIVE_VEC
+
+    def derive(self, master, present, existing_count, year, ordinal, secs, nanos):
+        mem = self.memory
+        mem.reset(DERIVE_ARENA)
+        self.alloc_ptr = DERIVE_ALLOC_BASE
+        self.alloc_sizes = {}
+        self.present = present
+        self.existing_count = existing_count
+        mem.put_bytes(DERIVE_MASTER, master)
+        # chrono NaiveDate packed i32: (year << 13) | (ordinal << 4) | flags
+        date_packed = (((year & 0x7FFFF) << 13) | ((ordinal & 0x1FF) << 4)) & 0xFFFFFFFF
+        mem.write(DERIVE_DT + 0, 4, date_packed)
+        mem.write(DERIVE_DT + 4, 4, secs)
+        mem.write(DERIVE_DT + 8, 4, nanos)
+        mem.put_bytes(DERIVE_SRET, bytes([0xCC] * 24))
+        ret = self.run(
+            NEW_SUB_USER,
+            {x.RDI: DERIVE_SRET, x.RSI: DERIVE_TRACKER, x.RDX: DERIVE_MASTER, x.RCX: DERIVE_DT},
+        )
+        if ret != DERIVE_SRET:
+            raise x.EvidenceError("sret return mismatch: %#x" % ret)
+        tag = mem.read(DERIVE_SRET, 2)
+        derived = mem.bytes_at(DERIVE_SRET + 2, 20)
+        return tag, derived
+
+
+def new_sub_account_user_cases():
+    m0 = bytes(20)
+    m1 = bytes(range(1, 21))
+    m2 = bytes([0xFF] * 20)
+    m3 = addr_pattern(0x55)
+
+    # 1. Master absent vs present with n=0 (both must produce identical address!)
+    yield m1, False, 0, 2024, 1, 0, 0
+    yield m1, True, 0, 2024, 1, 0, 0
+    # 2. Varying existing_count n across boundaries
+    for n in (1, 2, 9, 10, 79, 80, 1000, 0xFFFF_FFFF, (1 << 63) - 1):
+        yield m1, True, n, 2024, 180, 43200, 500_000_000
+    # 3. Epoch, pre-epoch clamping, and BCE (year <= 0) calendar paths
+    for year, ordinal, secs, nanos in (
+        (1970, 1, 0, 0),            # exact Unix epoch -> 0 ms
+        (1970, 1, 0, 999_999),      # sub-ms -> still 0 ms
+        (1970, 1, 0, 1_000_000),    # 1 ms
+        (1970, 1, 1, 0),            # 1000 ms
+        (1969, 365, 86399, 999_999_999),  # -1 ms -> clamped to 0
+        (1969, 1, 0, 0),            # pre-epoch year > 0 -> clamped to 0
+        (1900, 60, 12345, 678_901_234),   # non-leap century, pre-epoch
+        (1, 1, 0, 0),               # year == 1 (smallest year > 0)
+        (0, 1, 0, 0),               # year == 0 (enters year <= 0 branch)
+        (-1, 365, 86399, 999_999_999),    # negative BCE year
+        (-400, 60, 3600, 123_000_000),    # 400-year cycle boundary in BCE
+        (2000, 60, 0, 0),           # 2000-02-29 (divisible by 400 leap year)
+        (2000, 366, 86399, 999_000_000),  # 2000-12-31 leap year end
+        (2024, 60, 43200, 1_999_999),     # 2024-02-29 leap day + ns truncation
+        (2025, 1, 0, 0),            # post-leap year Jan 1
+        (2100, 60, 0, 0),           # 2100-03-01 (divisible by 100 non-leap)
+        (2400, 60, 0, 0),           # 2400-02-29 (divisible by 400 leap)
+        (9999, 365, 86399, 999_999_999),  # far future
+    ):
+        yield m3, True, 3, year, ordinal, secs, nanos
+    # 4. Distinct master address boundaries (zeros, 0xff, single-byte differences)
+    yield m0, False, 0, 2025, 100, 1234, 567_000_000
+    yield m2, True, 7, 2025, 100, 1234, 567_000_000
+    for pos in (0, 15, 16, 19):
+        yield flip_byte(m1, pos, 0x01), True, 1, 2025, 200, 10, 2_000_000
+    # 5. Deterministic LCG vectors
+    rng = lcg(0x115_ACA0)
+    for step in range(16):
+        master = addr_from_rng(rng)
+        present = bool(step % 3 != 0)
+        n = (next(rng) % 200) if present else 0
+        year = 1970 + (next(rng) % 100)
+        ordinal = 1 + (next(rng) % 365)
+        secs = next(rng) % 86400
+        nanos = next(rng) % 1_000_000_000
+        yield master, present, n, year, ordinal, secs, nanos
+
+
+def new_sub_account_user_rows(image, patches=None, sink=None):
+    rig = DeriveAddressRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for master, present, n, year, ordinal, secs, nanos in new_sub_account_user_cases():
+        tag, derived = rig.derive(master, present, n, year, ordinal, secs, nanos)
+        yield f"{master.hex()}\t{int(present)}\t{n}\t{year}\t{ordinal}\t{secs}\t{nanos}\t{tag:#x}\t{derived.hex()}"
+
+    # Explicit OOM probe on unpatched binary covering 0x366af27..0x366af36 (handle_alloc_error(1, 16)).
+    if patches is None:
+        rig.force_oom = True
+        rig.oom_args = None
+        try:
+            rig.derive(bytes(20), True, 1, 2024, 1, 0, 0)
+            raise x.EvidenceError("expected handle_alloc_error on OOM")
+        except x.Panicked:
+            if rig.oom_args != (1, 16):
+                raise x.EvidenceError("unexpected OOM args: %r" % (rig.oom_args,))
+        finally:
+            rig.force_oom = False
+
+
+NEW_SUB_USER_CONTROLS = (  # (address, original, replacement)
+    (0x366ACC6, 0x84, 0x85),  # master lookup null check je -> jne
+    (0x366ACCE, 0x10, 0x08),  # existing_count offset [rax+0x10] -> [rax+0x08]
+    (0x366ACFE, 0x0D, 0x0E),  # NaiveDate year shift sar 13 -> sar 14
+    (0x366AD09, 0x7F, 0x7E),  # year > 0 branch jg -> jle
+    (0x366AD35, 0x04, 0x05),  # NaiveDate ordinal shift shr 4 -> shr 5
+    (0x366AD42, 0xB5, 0xB4),  # Gregorian 1461 factor -> 1460
+    (0x366AD6E, 0xC5, 0xC4),  # epoch day offset -719163 -> -719164
+    (0x366AD78, 0x80, 0x81),  # seconds/day 86400 -> 86401
+    (0x366AD8F, 0xE8, 0xE9),  # ms/sec 1000 -> 1001
+    (0x366AD9D, 0x4F, 0x4E),  # pre-epoch clamp cmovg -> cmovle
+    (0x366ADB2, 0x10, 0x0F),  # "createSubAccount" len 16 -> 15
+    (0x366AE66, 0x88, 0x89),  # Keccak-256 rate 136 -> 137
+    (0x366AEF8, 0x02, 0x03),  # derived address copy offset [rbx+2] -> [rbx+3]
+    (0x366AEFD, 0x01, 0x02),  # TAG_SUCCESS 0x1a2 -> 0x2a2
 )
 
 
@@ -415,6 +642,8 @@ def main():
          is_sub_account_rows, IS_SUB_ACCOUNT_CONTROLS, "sub_account_is_sub_account_115.tsv"),
         ("master_lookup", MASTER_LOOKUP, MASTER_LOOKUP_END, MASTER_LOOKUP_HEADER,
          master_lookup_rows, MASTER_LOOKUP_CONTROLS, "sub_account_master_lookup_115.tsv"),
+        ("new_sub_account_user", NEW_SUB_USER, NEW_SUB_USER_END, NEW_SUB_USER_HEADER,
+         new_sub_account_user_rows, NEW_SUB_USER_CONTROLS, "sub_account_derive_address_115.tsv"),
     ):
         path = TESTS / filename
         tables[path], info = section(image, name, start, end, header, rows_fn, controls, path)

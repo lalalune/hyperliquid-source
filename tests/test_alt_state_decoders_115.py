@@ -125,5 +125,12 @@ class ExchangeBookRmp(Packet, unittest.TestCase):
         self.assertNotIn("[", out[0])
 
 
+class ExchangeBookMulti(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-multi'
+
+    def test_first_party_rows_name_their_record(self):
+        self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
+
+
 if __name__ == '__main__':
     unittest.main()

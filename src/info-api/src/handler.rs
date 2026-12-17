@@ -27,6 +27,22 @@ use crate::response::vault_summaries::{
     creation_cutoff, write_address, write_vault_summaries, VaultRelationship, VaultSummary,
     VaultSummaryCache, VaultSummarySource,
 };
+use crate::response::extended::{
+    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
+    multisig_signers_json, outcome_templates_json, perp_categories_json,
+    perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
+    settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
+    user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
+    Aqav2InterestEntry, AssetAnnotationSnapshot, BorrowLendReserveStateSnapshot,
+    BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot,
+    GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry, MarginTableSnapshot,
+    MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
+    OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeSnapshot,
+    SettledQuestionSnapshot, SpotDeployStateSnapshot, SubAccount2Entry, SubAccountEntry,
+    UserFeesSnapshot, UserRateLimitSnapshot, UserStarStateSnapshot, UserVaultEquityEntry,
+    ValidatorL1VoteEntry,
+};
 use crate::response::DelegatorSummary;
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
@@ -252,6 +268,36 @@ pub struct InfoStateSnapshot {
     pub perps_at_oi_cap: Vec<String>,
     /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
+    // === Extended #115 ABCI state tables backing the 32 remaining InfoRequestKind variants ===
+    pub outcome_meta: OutcomeMetaSnapshot,
+    pub outcome_deployer_limits: BTreeMap<String, OutcomeDeployerLimitsSnapshot>,
+    pub active_asset_data: BTreeMap<([u8; 20], String), ActiveAssetDataSnapshot>,
+    pub user_vault_equities: BTreeMap<[u8; 20], Vec<UserVaultEquityEntry>>,
+    pub sub_accounts: BTreeMap<[u8; 20], Vec<SubAccountEntry>>,
+    pub sub_accounts_2: BTreeMap<[u8; 20], Vec<SubAccount2Entry>>,
+    pub user_fees: BTreeMap<[u8; 20], UserFeesSnapshot>,
+    pub user_rate_limits: BTreeMap<[u8; 20], UserRateLimitSnapshot>,
+    pub spot_deploy_states: BTreeMap<[u8; 20], SpotDeployStateSnapshot>,
+    pub spot_pair_deploy_auction_status: Option<DeployAuctionStatusSnapshot>,
+    pub perp_deploy_auction_status: Option<DeployAuctionStatusSnapshot>,
+    pub user_votes: BTreeMap<[u8; 20], Vec<GovernanceVoteEntry>>,
+    pub user_delegations: BTreeMap<[u8; 20], Vec<DelegationEntry>>,
+    pub user_to_multisig_signers: BTreeMap<[u8; 20], MultiSigSignersSnapshot>,
+    pub perp_dex_limits: BTreeMap<String, PerpDexLimitsSnapshot>,
+    pub validator_l1_votes: Vec<ValidatorL1VoteEntry>,
+    pub margin_tables: BTreeMap<(String, u32), MarginTableSnapshot>,
+    pub perp_dex_statuses: BTreeMap<String, PerpDexStatusSnapshot>,
+    pub borrow_lend_user_states: BTreeMap<[u8; 20], BorrowLendUserStateSnapshot>,
+    pub borrow_lend_reserve_states: BTreeMap<u32, BorrowLendReserveStateSnapshot>,
+    pub perp_annotations: BTreeMap<String, AssetAnnotationSnapshot>,
+    pub perp_categories: BTreeMap<String, String>,
+    pub token_annotations: BTreeMap<u32, AssetAnnotationSnapshot>,
+    pub settled_outcomes: BTreeMap<u32, SettledOutcomeSnapshot>,
+    pub settled_questions: BTreeMap<u32, SettledQuestionSnapshot>,
+    pub gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot,
+    pub outcome_templates: Vec<OutcomeTemplateEntry>,
+    pub aqav2_interest_history: BTreeMap<u32, Vec<Aqav2InterestEntry>>,
+    pub user_star_states: BTreeMap<[u8; 20], UserStarStateSnapshot>,
 }
 
 impl InfoStateSnapshot {
@@ -278,6 +324,35 @@ impl InfoStateSnapshot {
             perp_dexs: vec![String::new()],
             perps_at_oi_cap: Vec::new(),
             approved_builders: Vec::new(),
+            outcome_meta: OutcomeMetaSnapshot::default(),
+            outcome_deployer_limits: BTreeMap::new(),
+            active_asset_data: BTreeMap::new(),
+            user_vault_equities: BTreeMap::new(),
+            sub_accounts: BTreeMap::new(),
+            sub_accounts_2: BTreeMap::new(),
+            user_fees: BTreeMap::new(),
+            user_rate_limits: BTreeMap::new(),
+            spot_deploy_states: BTreeMap::new(),
+            spot_pair_deploy_auction_status: None,
+            perp_deploy_auction_status: None,
+            user_votes: BTreeMap::new(),
+            user_delegations: BTreeMap::new(),
+            user_to_multisig_signers: BTreeMap::new(),
+            perp_dex_limits: BTreeMap::new(),
+            validator_l1_votes: Vec::new(),
+            margin_tables: BTreeMap::new(),
+            perp_dex_statuses: BTreeMap::new(),
+            borrow_lend_user_states: BTreeMap::new(),
+            borrow_lend_reserve_states: BTreeMap::new(),
+            perp_annotations: BTreeMap::new(),
+            perp_categories: BTreeMap::new(),
+            token_annotations: BTreeMap::new(),
+            settled_outcomes: BTreeMap::new(),
+            settled_questions: BTreeMap::new(),
+            gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot::default(),
+            outcome_templates: Vec::new(),
+            aqav2_interest_history: BTreeMap::new(),
+            user_star_states: BTreeMap::new(),
         }
     }
 }
@@ -694,46 +769,338 @@ impl InfoApiServer {
                     ),
                 }
             }
-            // Remaining valid InfoRequestKind variants return deterministic empty/default JSON shapes.
-            InfoRequestKind::OutcomeMeta
-            | InfoRequestKind::OutcomeDeployerLimits
-            | InfoRequestKind::ActiveAssetData
-            | InfoRequestKind::UserVaultEquities
-            | InfoRequestKind::SubAccounts
-            | InfoRequestKind::SubAccounts2
-            | InfoRequestKind::UserFees
-            | InfoRequestKind::UserRateLimit
-            | InfoRequestKind::SpotDeployState
-            | InfoRequestKind::SpotPairDeployAuctionStatus
-            | InfoRequestKind::PerpDeployAuctionStatus
-            | InfoRequestKind::Votes
-            | InfoRequestKind::Delegations
-            | InfoRequestKind::UserToMultiSigSigners
-            | InfoRequestKind::PerpDexLimits
-            | InfoRequestKind::ValidatorL1Votes
-            | InfoRequestKind::MarginTable
-            | InfoRequestKind::PerpDexStatus
-            | InfoRequestKind::BorrowLendUserState
-            | InfoRequestKind::BorrowLendReserveState
-            | InfoRequestKind::AllBorrowLendReserveStates
-            | InfoRequestKind::PerpAnnotation
-            | InfoRequestKind::PerpCategories
-            | InfoRequestKind::PerpConciseAnnotations
-            | InfoRequestKind::TokenAnnotation
-            | InfoRequestKind::TokenConciseAnnotations
-            | InfoRequestKind::SettledOutcome
-            | InfoRequestKind::SettledQuestion
-            | InfoRequestKind::GossipPriorityAuctionStatus
-            | InfoRequestKind::OutcomeTemplates
-            | InfoRequestKind::Aqav2InterestHistory
-            | InfoRequestKind::UserStarState => InfoHttpResponse {
+            // 32 remaining InfoRequestKind variants grounded in node #115 0x2f00c30 (jt 0x642598).
+            InfoRequestKind::OutcomeMeta => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
-                body: format!(
-                    r#"{{"type":{},"chain":{},"height":{}}}"#,
-                    json_quote(kind.as_wire_name()),
-                    json_quote(&format!("{:?}", self.snapshot.chain)),
-                    self.snapshot.height,
+                body: self.snapshot.outcome_meta.to_json(),
+            },
+            InfoRequestKind::OutcomeDeployerLimits => {
+                let venue = extract_top_level_string_field(body, "venue").unwrap_or_default();
+                let limits = self
+                    .snapshot
+                    .outcome_deployer_limits
+                    .get(&venue)
+                    .copied()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: limits.to_json(),
+                }
+            }
+            InfoRequestKind::ActiveAssetData => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let coin = extract_top_level_string_field(body, "coin").unwrap_or_default();
+                let data = self
+                    .snapshot
+                    .active_asset_data
+                    .get(&(user, coin.clone()))
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: data.to_json(&user, &coin),
+                }
+            }
+            InfoRequestKind::UserVaultEquities => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rows = self
+                    .snapshot
+                    .user_vault_equities
+                    .get(&user)
+                    .map_or(&[][..], Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: user_vault_equities_json(rows),
+                }
+            }
+            InfoRequestKind::SubAccounts => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: sub_accounts_json(rows),
+                }
+            }
+            InfoRequestKind::SubAccounts2 => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rows = self.snapshot.sub_accounts_2.get(&user).map(Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: sub_accounts2_json(rows),
+                }
+            }
+            InfoRequestKind::UserFees => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let fees = self
+                    .snapshot
+                    .user_fees
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: fees.to_json(),
+                }
+            }
+            InfoRequestKind::UserRateLimit => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rl = self
+                    .snapshot
+                    .user_rate_limits
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: rl.to_json(),
+                }
+            }
+            InfoRequestKind::SpotDeployState => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let state = self
+                    .snapshot
+                    .spot_deploy_states
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: state.to_json(),
+                }
+            }
+            InfoRequestKind::SpotPairDeployAuctionStatus => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: deploy_auction_status_json(
+                    self.snapshot.spot_pair_deploy_auction_status.as_ref(),
                 ),
+            },
+            InfoRequestKind::PerpDeployAuctionStatus => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: deploy_auction_status_json(self.snapshot.perp_deploy_auction_status.as_ref()),
+            },
+            InfoRequestKind::Votes => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rows = self
+                    .snapshot
+                    .user_votes
+                    .get(&user)
+                    .map_or(&[][..], Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: votes_json(rows),
+                }
+            }
+            InfoRequestKind::Delegations => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let rows = self
+                    .snapshot
+                    .user_delegations
+                    .get(&user)
+                    .map_or(&[][..], Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: delegations_json(rows),
+                }
+            }
+            InfoRequestKind::UserToMultiSigSigners => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: multisig_signers_json(self.snapshot.user_to_multisig_signers.get(&user)),
+                }
+            }
+            InfoRequestKind::PerpDexLimits => {
+                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: perp_dex_limits_json(self.snapshot.perp_dex_limits.get(&dex)),
+                }
+            }
+            InfoRequestKind::ValidatorL1Votes => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: validator_l1_votes_json(&self.snapshot.validator_l1_votes),
+            },
+            InfoRequestKind::MarginTable => {
+                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                let id = extract_top_level_u64_field(body, "id").unwrap_or(0) as u32;
+                let table = self
+                    .snapshot
+                    .margin_tables
+                    .get(&(dex, id))
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: table.to_json(),
+                }
+            }
+            InfoRequestKind::PerpDexStatus => {
+                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                let st = self
+                    .snapshot
+                    .perp_dex_statuses
+                    .get(&dex)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: st.to_json(),
+                }
+            }
+            InfoRequestKind::BorrowLendUserState => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let st = self
+                    .snapshot
+                    .borrow_lend_user_states
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: st.to_json(),
+                }
+            }
+            InfoRequestKind::BorrowLendReserveState => {
+                let token = extract_top_level_u64_field(body, "token").unwrap_or(0) as u32;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: borrow_lend_reserve_state_json(
+                        self.snapshot.borrow_lend_reserve_states.get(&token),
+                    ),
+                }
+            }
+            InfoRequestKind::AllBorrowLendReserveStates => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: all_borrow_lend_reserve_states_json(
+                    self.snapshot
+                        .borrow_lend_reserve_states
+                        .iter()
+                        .map(|(&tok, r)| (tok, r)),
+                ),
+            },
+            InfoRequestKind::PerpAnnotation => {
+                let coin = extract_top_level_string_field(body, "coin").unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: annotation_opt_json(self.snapshot.perp_annotations.get(&coin)),
+                }
+            }
+            InfoRequestKind::PerpCategories => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: perp_categories_json(
+                    self.snapshot
+                        .perp_categories
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.as_str())),
+                ),
+            },
+            InfoRequestKind::PerpConciseAnnotations => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: perp_concise_annotations_json(
+                    self.snapshot
+                        .perp_annotations
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v)),
+                ),
+            },
+            InfoRequestKind::TokenAnnotation => {
+                let token = extract_top_level_u64_field(body, "token").unwrap_or(0) as u32;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: annotation_opt_json(self.snapshot.token_annotations.get(&token)),
+                }
+            }
+            InfoRequestKind::TokenConciseAnnotations => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: token_concise_annotations_json(
+                    self.snapshot
+                        .token_annotations
+                        .iter()
+                        .map(|(&tok, v)| (tok, v)),
+                ),
+            },
+            InfoRequestKind::SettledOutcome => {
+                let outcome = extract_top_level_u64_field(body, "outcome").unwrap_or(0) as u32;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: settled_outcome_json(self.snapshot.settled_outcomes.get(&outcome)),
+                }
+            }
+            InfoRequestKind::SettledQuestion => {
+                let question = extract_top_level_u64_field(body, "question").unwrap_or(0) as u32;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: settled_question_json(self.snapshot.settled_questions.get(&question)),
+                }
+            }
+            InfoRequestKind::GossipPriorityAuctionStatus => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: self.snapshot.gossip_priority_auction_status.to_json(),
+            },
+            InfoRequestKind::OutcomeTemplates => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: outcome_templates_json(&self.snapshot.outcome_templates),
+            },
+            InfoRequestKind::Aqav2InterestHistory => {
+                let token = extract_top_level_u64_field(body, "token").unwrap_or(0) as u32;
+                let rows = self
+                    .snapshot
+                    .aqav2_interest_history
+                    .get(&token)
+                    .map(Vec::as_slice);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: aqav2_interest_history_json(rows),
+                }
+            }
+            InfoRequestKind::UserStarState => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let st = self
+                    .snapshot
+                    .user_star_states
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_default();
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: st.to_json(),
+                }
             },
         }
     }
@@ -852,6 +1219,19 @@ pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<S
         ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
     };
     String::from_utf8(bytes).ok()
+}
+
+/// Extract an unsigned integer top-level JSON field (e.g., `token`, `id`, `outcome`, `question`).
+pub fn extract_top_level_u64_field(body: &[u8], target_key: &str) -> Option<u64> {
+    let value = top_level_value(body, target_key)?;
+    let end = value
+        .iter()
+        .position(|b| !b.is_ascii_digit())
+        .unwrap_or(value.len());
+    if end == 0 {
+        return None;
+    }
+    std::str::from_utf8(&value[..end]).ok()?.parse().ok()
 }
 
 fn top_level_value<'a>(body: &'a [u8], target_key: &str) -> Option<&'a [u8]> {
