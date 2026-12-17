@@ -37,10 +37,16 @@ USER "${USERNAME}"
 WORKDIR "/home/${USERNAME}"
 VOLUME ["/home/hluser/hl/data"]
 
-EXPOSE 4000-4010
+EXPOSE 3001 4000-4010
 
+# hl-node, like node #115, has no SIGTERM handler, and PID 1 ignores a signal it
+# does not handle. Stored state is valid after a kill, so stop without the wait.
+STOPSIGNAL SIGKILL
+
+# The base image has no HTTP client; bash can open the socket itself.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD ["/usr/local/bin/hl-node", "--version"]
+    CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3001 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"ok\"' <&3"]
 
 ENTRYPOINT ["/usr/local/bin/hl-node"]
-CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--dry-run"]
+# Serves local state only. Peer networking is disabled in this build.
+CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--data-dir", "/home/hluser/hl/data", "--http-bind", "0.0.0.0:3001"]

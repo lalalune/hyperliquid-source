@@ -45,6 +45,33 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if matches!(action, 0xdc | 0xdd) {
+        // 0x28ff2d0 and 0x29aba80 put height first on the wire.
+        // Only the digest preserves storage order and leading zeroes.
+        let v = *record.get(112)?;
+        let (name, key) = if action == 0xdc {
+            ("voteL1Hash", "l1Hash")
+        } else {
+            ("voteAbciDigest", "abciDigest")
+        };
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x84 } else { 0x94 });
+        field_str(&mut out, mode, "type", name.as_bytes());
+        field_u64(&mut out, mode, "height", word(40)?);
+        field_str(&mut out, mode, key, &fixed_hex::<66>(&record[8..40]));
+        if map {
+            write_str(&mut out, b"signature");
+        }
+        // Shared nested writer 0x2dd30f0 takes two LE U256s and one byte.
+        out.push(if map { 0x83 } else { 0x93 });
+        for (key, at) in [("r", 48), ("s", 80)] {
+            let value = u256_hex(record[at..at + 32].try_into().ok()?);
+            field_str(&mut out, mode, key, &value);
+        }
+        field_u64(&mut out, mode, "v", u64::from(v));
+        return Some(out);
+    }
     if action == 0xcc {
         // 0x24110d0 reads the numeric rate before advancing to the builder.
         let builder = address_hex(record.get(16..36)?.try_into().ok()?);
@@ -545,7 +572,12 @@ pub fn encode_string_record(
 
 // 0x24a5850 passes a zero trim flag to 0x2eabb50.
 pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
-    let mut text = [0; 42];
+    fixed_hex(bytes)
+}
+
+fn fixed_hex<const N: usize>(bytes: &[u8]) -> [u8; N] {
+    assert_eq!(N, 2 + 2 * bytes.len());
+    let mut text = [0; N];
     text[..2].copy_from_slice(b"0x");
     for (digits, byte) in text[2..].chunks_exact_mut(2).zip(bytes) {
         digits[0] = super::hex_digit(byte >> 4);
@@ -610,6 +642,38 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn vote_digest_and_signature_have_different_hex_rules() {
+        for (tag, name) in [
+            (0xdc, &b"\xaavoteL1Hash"[..]),
+            (0xdd, b"\xaevoteAbciDigest"),
+        ] {
+            let mut r = [0; 113];
+            r[0] = tag;
+            let encode =
+                |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            // Parent frozen tuples at indices 86 and 87.
+            let expected = [
+                &b"\x94"[..],
+                name,
+                b"\0\xd9B0x0000000000000000000000000000000000000000000000000000000000000000",
+                b"\x93\xa30x0\xa30x0\0",
+            ]
+            .concat();
+            assert_eq!(encode(&r).unwrap(), expected);
+            for end in 0..113 {
+                assert_eq!(encode(&r[..end]), None);
+            }
+            r[39] = 0xab;
+            r[49] = 1;
+            r[80] = 15;
+            r[112] = 128;
+            assert!(encode(&r)
+                .unwrap()
+                .ends_with(b"ab\x93\xa50x100\xa30xf\xcc\x80"));
+        }
+    }
 
     #[test]
     fn system_builder_fee_uses_numeric_rate_and_fixed_address() {

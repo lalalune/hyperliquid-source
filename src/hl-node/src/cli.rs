@@ -200,6 +200,8 @@ const COMMON_VALUES: &[&str] = &[
     "replica-cmds-style",
     "data-dir",
     "http-bind",
+    "loopback-listen",
+    "loopback-peers",
 ];
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
@@ -535,7 +537,10 @@ pub fn help_text() -> String {
          \x20   --write-misc-events, --write-hip3-oracle-updates, --write-user-clearinghouse-states <VAL>,\n\
          \x20   --write-system-and-core-writer-actions, --disable-output-file-buffering,\n\
          \x20   --batch-by-block, --stream-with-block-info, --serve-evm-rpc (alias --serve-eth-rpc),\n\
-         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n",
+         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n\
+         \nLOCAL OPTIONS (not part of node #115):\n\
+         \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
+         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
     );
     out
 }
