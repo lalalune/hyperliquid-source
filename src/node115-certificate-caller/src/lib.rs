@@ -15,6 +15,8 @@ mod replay;
 mod retained;
 pub use retained::{Attachment, HeaderLengthMismatch, Release, RetainedRow};
 pub use replay::replay_caller;
+mod signed;
+pub use signed::{SignedGates, replay_signed};
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
 mod timeout_storage;
