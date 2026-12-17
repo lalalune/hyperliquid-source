@@ -76,8 +76,16 @@ class Packet:
         for w in self.doc['windows']:
             row = rows.get(w['start'])
             if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):
-                self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency')),
-                                 (w['end'], w['body_sha256'], w['dependency']))
+                self.assertEqual((row['end'], row['source']['body_sha256']), (w['end'], w['body_sha256']))
+                self.assertIn(row.get('dependency'), {w['dependency']} | moved_to_serde(w))
+
+
+def moved_to_serde(w):
+    """serde impls for core and alloc types, such as Option, Vec, VecDeque and BTreeSet, are serde code.
+
+    census.py tags them by the crate of the type; the registry later moved them to the vendored-crates dependency.
+    """
+    return {'vendored-crates'} if ' as serde_core::de::' in w['symbol'] else set()
 
 
 class StateDecoders(Packet, unittest.TestCase):
