@@ -383,6 +383,17 @@ impl SpotMeta {
         Ok((px.raw() as f64) / DECIMAL_DIVISORS[usize::from(exp)])
     }
 
+    /// Zero-short-circuiting spot size conversion matching `#115` `0x50bebc0`
+    /// (`test rdi, rdi; je` returns `0.0` before metadata lookup; nonzero divides by
+    /// `POW10_F64[base.sz_decimals]`).
+    pub fn sz_to_f64_zero_fast(&self, pair: SpotAsset, raw_sz: u64) -> Result<f64, MetaError> {
+        if raw_sz == 0 {
+            return Ok(0.0);
+        }
+        let sz_dec = self.pair_base_sz_decimals(pair)?;
+        Ok((raw_sz as f64) / DECIMAL_DIVISORS[usize::from(sz_dec)])
+    }
+
     /// First listed spot market for `base_token`, matching `#115` `0x3c47660`
     /// (`l1/src/spot_meta.rs:119`).
     pub fn first_spot_for_token(&self, base_token: Token) -> Result<Option<SpotAsset>, MetaError> {
