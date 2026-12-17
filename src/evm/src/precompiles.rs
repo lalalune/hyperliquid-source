@@ -361,3 +361,34 @@ impl SpotBook {
         })
     }
 }
+
+impl SpotReadState<'_> {
+    /// Convert a price into the other spot's units (0x3c06980).
+    /// Errors retain the native low byte when the result price is zero.
+    /// None denotes invalid snapshot indices that would hit native bounds checks.
+    pub fn complement_price(&self, spot: usize, price: u64) -> Option<Result<(usize, u64), u8>> {
+        let token = self.spot_tokens.get(spot)?;
+        let Some(pair) = self.token_pairs.get(token) else {
+            return Some(Err(3));
+        };
+        let Some(&[a, b]) = self.pairs.get(pair) else {
+            return Some(Err(4));
+        };
+        // The first member wins whenever it differs, even for a stale reverse map.
+        let other = if a != *token {
+            a
+        } else if b != *token {
+            b
+        } else {
+            return Some(Err(1));
+        };
+        let &[index] = self.token_spots.get(other as usize)?.as_slice() else {
+            return Some(Err(0));
+        };
+        Some(match 100_000_000u64.checked_sub(price) {
+            None => Err(8),
+            Some(0) => Err(9),
+            Some(value) => Ok((index, value)),
+        })
+    }
+}
