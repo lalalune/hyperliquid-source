@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py
+functions 135313 Locations 8475 not decoded to the end []
+exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
+TOTAL open uncompared bytes 195238
+TOTAL open uncompared functions 39
+TOTAL owned compared bytes 395280
+TOTAL owned compared functions 451
+TOTAL owned uncompared bytes 390091
+TOTAL owned uncompared functions 35
+open-location-mixed-above uncompared bytes 91117
+open-location-mixed-above uncompared functions 10
+open-location-shared-line uncompared bytes 104121
+open-location-shared-line uncompared functions 29
+owned-location uncompared bytes 390091
+owned-location uncompared functions 35
+owned-reviewed-window compared bytes 395280
+owned-reviewed-window compared functions 451
+owned here, registered elsewhere []
+candidates called only by owned functions 295 bytes 448288
+  [('no Location', 139), ('library', 95), ('assets', 11), ('assets library', 9), ('dex-registry', 9), ('foundation', 5), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
+earlier inventory, only bracketed [('candidate', 22), ('no exchange evidence', 123), ('owned-reviewed-window', 6)]
+earlier inventory, only src_cited [('candidate', 16), ('no exchange evidence', 127), ('owned-reviewed-window', 3)]
+$ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py --check
+committed Location rows that changed []

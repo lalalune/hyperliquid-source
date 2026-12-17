@@ -1,0 +1,14 @@
+[package]
+name = "inclusive-range-w11n9"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[lib]
+name = "inclusive_range"
+path = "range.rs"
+crate-type = ["staticlib"]
+[profile.release]
+lto = "thin"
+codegen-units = 256
+overflow-checks = true
