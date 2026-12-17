@@ -36,3 +36,5 @@ Observed destinations: keys at `0x7d09dd`, `0x7d09f4`, `0x7d0a0a`, `0x459f80`, `
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3917-bridge-bridge2-pretty-serialize-raw-equal/rebuild.py --check
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_bridge_i3917_bridge2_pretty_serialize_raw_equal_115.py
 ```
+
+The 49 `do_reserve_and_handle` candidates are frozen in [reserve_candidates.json](reserve_candidates.json) (the registry set when this packet landed). `rebuild.py --check` requires each to still be a registered `do_reserve_and_handle` window, so windows that others register later no longer change the check.

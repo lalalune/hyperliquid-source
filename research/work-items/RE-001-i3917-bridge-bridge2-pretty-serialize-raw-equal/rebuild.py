@@ -122,7 +122,9 @@ def build(mode):
     fn_syntax, g_syntax = got_slot(lambda x: x.startswith(SYNTAX))
     fn_panic, g_panic = got_slot(lambda x: x == PANIC)
     fn_add, g_add = got_slot(lambda x: x == ADD)
-    reserve = sorted(set(w["start"] for w in regw if RESERVE in w["label"]))
+    registered = set(w["start"] for w in regw if RESERVE in w["label"])
+    reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text()))
+    assert set(reserve) <= registered, "frozen do_reserve_and_handle candidate is no longer registered"
     eh = secs[".eh_frame_hdr"]
     hb = tb[eh["offset"]:eh["offset"] + eh["size"]]
     assert hb[0] == 1 and hb[1] == 0x1b and hb[2] == 0x03 and hb[3] == 0x3b, hb[:4].hex()

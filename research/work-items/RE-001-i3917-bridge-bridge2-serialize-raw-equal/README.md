@@ -37,3 +37,5 @@ Observed: the harness calls one `k3_serialize_field` seven times, but #115 calls
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3917-bridge-bridge2-serialize-raw-equal/rebuild.py --check
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_bridge_i3917_bridge2_serialize_raw_equal_115.py
 ```
+
+The 49 `do_reserve_and_handle` candidates are frozen in [reserve_candidates.json](reserve_candidates.json) (the registry set when this packet landed). `rebuild.py --check` requires each to still be a registered `do_reserve_and_handle` window, so windows that others register later no longer change the check.
