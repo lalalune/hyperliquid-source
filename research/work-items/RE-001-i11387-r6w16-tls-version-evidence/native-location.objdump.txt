@@ -1,0 +1,28 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000475c740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x15ebcf0>:
+ 475c740:	5c                   	pop    %rsp
+ 475c741:	41 5d                	pop    %r13
+ 475c743:	41 5e                	pop    %r14
+ 475c745:	41 5f                	pop    %r15
+ 475c747:	5d                   	pop    %rbp
+ 475c748:	c3                   	ret
+ 475c749:	c6 44 24 20 01       	movb   $0x1,0x20(%rsp)
+ 475c74e:	48 8d 44 24 20       	lea    0x20(%rsp),%rax
+ 475c753:	48 89 04 24          	mov    %rax,(%rsp)
+ 475c757:	48 8d 3d ba 14 da 01 	lea    0x1da14ba(%rip),%rdi        # 64fdc18 <__register_atfork@plt+0x10c088>
+ 475c75e:	48 8d 0d 6b 99 d3 01 	lea    0x1d3996b(%rip),%rcx        # 64960d0 <__register_atfork@plt+0xa4540>
+ 475c765:	4c 8d 05 4c 99 d3 01 	lea    0x1d3994c(%rip),%r8        # 64960b8 <__register_atfork@plt+0xa4528>
+ 475c76c:	48 89 e2             	mov    %rsp,%rdx
+ 475c76f:	31 f6                	xor    %esi,%esi
+ 475c771:	ff 15 79 32 d8 01    	call   *0x1d83279(%rip)        # 64df9f0 <__register_atfork@plt+0xede60>
+ 475c777:	e9 86 fb ff ff       	jmp    475c302 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x15ec12e>
+ 475c77c:	48 8d 44 24 48       	lea    0x48(%rsp),%rax
+ 475c781:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+ 475c786:	48 8d 44 24 20       	lea    0x20(%rsp),%rax
+ 475c78b:	48 89 04 24          	mov    %rax,(%rsp)
+ 475c78f:	48                   	rex.W

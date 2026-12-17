@@ -1,0 +1,33 @@
+{
+  "base": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "latest_origin_main_checked": "9c21f0823fa90faa4e4fbad45ffc54163eabf59c",
+  "target_and_three_reference_packets_unchanged_since_base": true,
+  "captured_or_generated_ELF_executed": false,
+  "checks": [
+    {
+      "command": "make doctor",
+      "exit_code": 0,
+      "log": "work/w11/doctor.log",
+      "sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d"
+    },
+    {
+      "command": "make verify",
+      "exit_code": 0,
+      "log": "work/w11/verify.log",
+      "sha256": "a4555ff7e4f41ab2158849fb8a7608b349b8b36048f76ac286ab84d34671103c"
+    },
+    {
+      "command": "make reproduce",
+      "exit_code": 0,
+      "log": "work/w11/reproduce.log",
+      "sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af"
+    },
+    {
+      "command": "python3 research/work-items/RE-001-i11391-r6w11-clang-stamp-origin/replay.py",
+      "exit_code": 0,
+      "log": "work/w11/replay.log",
+      "sha256": "0bbee80ed2b5fbc04f007dce2da83b45409ee97823396e0699d1701354580e07"
+    }
+  ],
+  "full_test_and_catalogue_suite": "coordinator-owned, not run by worker"
+}

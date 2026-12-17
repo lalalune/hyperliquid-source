@@ -1,0 +1,110 @@
+
+0x1725b10 _ZN10native_tls30MidHandshakeTlsStream$LT$S$GT$9handshake17hbba05350fee5e4b8E
+target
+0x1725bef: 660f6ec2 movd xmm0, edx
+0x1725bf3: 4d89fe mov r14, r15
+0x1725bf6: 4d89e7 mov r15, r12
+candidate
+0x1725bef: 4d89fe mov r14, r15
+0x1725bf2: 4d89e7 mov r15, r12
+0x1725bf5: 660f6ec2 movd xmm0, edx
+
+0x15d1880 _ZN10native_tls3imp18TlsStream$LT$S$GT$8shutdown17hea9c9f1e588d2cfeE
+target
+0x15d18d1: 743b je 0x15d190e
+0x15d18d8: 7434 je 0x15d190e
+0x15d1906: ff15a4e7f004 call qword ptr [rip + 0x4f0e7a4]
+0x15d190c: eb93 jmp 0x15d18a1
+0x15d190e: 4d39fe cmp r14, r15
+0x15d1911: 748c je 0x15d189f
+0x15d1913: 48b80100000000000080 movabs rax, 0x8000000000000001
+0x15d191d: 4939c6 cmp r14, rax
+0x15d1920: 0f8479ffffff je 0x15d189f
+0x15d1926: 4c89f0 mov rax, r14
+0x15d1929: 48f7d8 neg rax
+0x15d192c: 710f jno 0x15d193d
+0x15d192e: 488d7c2410 lea rdi, [rsp + 0x10]
+0x15d1933: e858bc0000 call 0x15dd590
+0x15d1938: e962ffffff jmp 0x15d189f
+0x15d193d: 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x15d1942: 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+0x15d1947: 4d85e4 test r12, r12
+0x15d194a: 7462 je 0x15d19ae
+0x15d194c: 4c8d6b38 lea r13, [rbx + 0x38]
+0x15d1950: 488b2d49dbf004 mov rbp, qword ptr [rip + 0x4f0db49]
+0x15d1957: eb10 jmp 0x15d1969
+0x15d1959: 0f1f8000000000 nop dword ptr [rax]
+candidate
+0x15d18d1: 743a je 0x15d190d
+0x15d18d8: 7433 je 0x15d190d
+0x15d1906: e800000000 call 0x15d190b
+0x15d190b: eb94 jmp 0x15d18a1
+0x15d190d: 4d39fe cmp r14, r15
+0x15d1910: 748d je 0x15d189f
+0x15d1912: 48b80100000000000080 movabs rax, 0x8000000000000001
+0x15d191c: 4939c6 cmp r14, rax
+0x15d191f: 0f847affffff je 0x15d189f
+0x15d1925: 4c89f0 mov rax, r14
+0x15d1928: 48f7d8 neg rax
+0x15d192b: 710f jno 0x15d193c
+0x15d192d: 488d7c2410 lea rdi, [rsp + 0x10]
+0x15d1932: e800000000 call 0x15d1937
+0x15d1937: e963ffffff jmp 0x15d189f
+0x15d193c: 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x15d1941: 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+0x15d1946: 4d85e4 test r12, r12
+0x15d1949: 7463 je 0x15d19ae
+0x15d194b: 4c8d6b38 lea r13, [rbx + 0x38]
+0x15d194f: 488b2d00000000 mov rbp, qword ptr [rip]
+0x15d1956: eb11 jmp 0x15d1969
+0x15d1958: 0f1f840000000000 nop dword ptr [rax + rax]
+
+0x17259c0 _ZN10native_tls3imp18TlsStream$LT$S$GT$8shutdown17hea9c9f1e588d2cfeE
+target
+0x1725a11: 743b je 0x1725a4e
+0x1725a18: 7434 je 0x1725a4e
+0x1725a46: ff158cc7db04 call qword ptr [rip + 0x4dbc78c]
+0x1725a4c: eb93 jmp 0x17259e1
+0x1725a4e: 4d39fe cmp r14, r15
+0x1725a51: 748c je 0x17259df
+0x1725a53: 48b80100000000000080 movabs rax, 0x8000000000000001
+0x1725a5d: 4939c6 cmp r14, rax
+0x1725a60: 0f8479ffffff je 0x17259df
+0x1725a66: 4c89f0 mov rax, r14
+0x1725a69: 48f7d8 neg rax
+0x1725a6c: 710f jno 0x1725a7d
+0x1725a6e: 488d7c2410 lea rdi, [rsp + 0x10]
+0x1725a73: e838090000 call 0x17263b0
+0x1725a78: e962ffffff jmp 0x17259df
+0x1725a7d: 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x1725a82: 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+0x1725a87: 4d85e4 test r12, r12
+0x1725a8a: 7462 je 0x1725aee
+0x1725a8c: 4c8d6b38 lea r13, [rbx + 0x38]
+0x1725a90: 488b2d099adb04 mov rbp, qword ptr [rip + 0x4db9a09]
+0x1725a97: eb10 jmp 0x1725aa9
+0x1725a99: 0f1f8000000000 nop dword ptr [rax]
+candidate
+0x1725a11: 743a je 0x1725a4d
+0x1725a18: 7433 je 0x1725a4d
+0x1725a46: e800000000 call 0x1725a4b
+0x1725a4b: eb94 jmp 0x17259e1
+0x1725a4d: 4d39fe cmp r14, r15
+0x1725a50: 748d je 0x17259df
+0x1725a52: 48b80100000000000080 movabs rax, 0x8000000000000001
+0x1725a5c: 4939c6 cmp r14, rax
+0x1725a5f: 0f847affffff je 0x17259df
+0x1725a65: 4c89f0 mov rax, r14
+0x1725a68: 48f7d8 neg rax
+0x1725a6b: 710f jno 0x1725a7c
+0x1725a6d: 488d7c2410 lea rdi, [rsp + 0x10]
+0x1725a72: e800000000 call 0x1725a77
+0x1725a77: e963ffffff jmp 0x17259df
+0x1725a7c: 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x1725a81: 4c8b642418 mov r12, qword ptr [rsp + 0x18]
+0x1725a86: 4d85e4 test r12, r12
+0x1725a89: 7463 je 0x1725aee
+0x1725a8b: 4c8d6b38 lea r13, [rbx + 0x38]
+0x1725a8f: 488b2d00000000 mov rbp, qword ptr [rip]
+0x1725a96: eb11 jmp 0x1725aa9
+0x1725a98: 0f1f840000000000 nop dword ptr [rax + rax]

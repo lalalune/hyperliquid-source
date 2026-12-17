@@ -1,0 +1,31 @@
+{
+  "python": "3.12.3",
+  "pyelftools": "0.33",
+  "platform": "Linux x86_64",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "checks": {
+    "make doctor": "passed; work/w13-doctor.log",
+    "make verify": "passed; work/w13-verify.log",
+    "make reproduce": "passed; work/w13-reproduce.log",
+    "replay --write": "passed",
+    "replay default": "passed, deterministic measurement comparison",
+    "negative controls": 6,
+    "final replay": "passed twice after census expansion",
+    "packet manifest": "sha256sum -c MANIFEST.sha256 (run after generation)"
+  },
+  "development_corrections": [
+    "Absent indexmap source paths explicitly recorded.",
+    "ELF .comment padding NULs filtered before comparing four stamps.",
+    "Fixed undefined variable in fork-conflation control."
+  ],
+  "not_run": [
+    "node build",
+    "source comparison rebuilds",
+    "captured binary execution",
+    "full test suite and catalogue (coordinator-owned)"
+  ],
+  "final_origin_main": "e4a078f0bd422f115df4fd7b61a39d9c4eeefadc",
+  "origin_input_drift": []
+}

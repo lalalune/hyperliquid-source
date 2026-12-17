@@ -1,0 +1,59 @@
+{
+  "baseline_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "fetched_origin_main": "9ac75886929a419e71dd47372813818ed4f33d3d",
+  "relevant_paths_changed_since_baseline": [],
+  "tools": {
+    "python": "3.12.3",
+    "pyelftools": "0.33",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+    "git": "git version 2.43.0"
+  },
+  "commands": [
+    {
+      "command": "make doctor > work/RE-001-i11390-r6w01-doctor.log 2>&1",
+      "result": "passed; analysis_ready true; exact_rebuild_ready false; Ghidra unavailable",
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "exit_code": 0
+    },
+    {
+      "command": "make verify > work/RE-001-i11390-r6w01-verify.log 2>&1",
+      "result": "passed (exit 0); baseline verification, not final full suite",
+      "log_sha256": "a4555ff7e4f41ab2158849fb8a7608b349b8b36048f76ac286ab84d34671103c",
+      "exit_code": 0,
+      "log_tail": [
+        "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 10003 evidence-packet manifests and 72641 entries (2651 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w01-libc-wrapper-attribution/replay.py",
+      "result": "passed; 34 bytes, four relocation fields, 40 negative controls"
+    },
+    {
+      "command": "objdump -d -M intel --start-address=0x63f09c0 --stop-address=0x63f0a29 artifacts/node/115/hl-node",
+      "result": "passed; raw.txt"
+    },
+    {
+      "command": "rg --files --hidden --no-ignore -g '!.git/**' -g '!node_modules/**' | rg '(\\.deb$|libc_nonshared\\.a$|libcompiler_builtins.*\\.rlib$|atexit\\.oS$|pthread_atfork\\.oS$|popcountdi2\\.o$)' | head -50",
+      "result": "no matching paths; excludes Git metadata and node_modules"
+    }
+  ],
+  "failed_authoring_checks": [
+    "DSO file-word assumption rejected; corrected to zero plus RELA addend",
+    "read-only sed of nonexistent old packet replay.py exited 2"
+  ],
+  "source_object_availability": "No matching public archive/package/member files found within assigned repository; no external directories accessed or downloads attempted",
+  "network": "git fetch origin main only",
+  "captured_binaries_executed": false,
+  "build_jobs": 0,
+  "global_suite": "coordinator-owned; not claimed",
+  "preserved_prior_branch": "codex/replay-1-01a2856f-repair2",
+  "preserved_prior_branch_commit": "9d8f07d4f33dfc34f42eda38b389a475f9904ce0"
+}
