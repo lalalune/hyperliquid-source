@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-009-node115-checkpoint-retries/check.sh work/storage115/j
+    Finished `release` profile [optimized] target(s) in 0.01s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 minimal
+12 complete FDE decodes, 99 rejected one-byte changes
+0x15612a0 654 654 (580, 'raw equal, every byte tested')
+0x1561530 1080 1080 (954, 'raw equal, every byte tested')
+0x15eae30 182 514 excluded
+0x5cad7a0 8 8 (4, 'raw equal, every byte tested')
+0x15020f0 210 210 excluded
+0x1505de0 431 447 excluded
+0x15ea310 575 575 (509, 'raw equal, every byte tested')
+    Finished `release` profile [optimized] target(s) in 0.01s
+copy, short and long removal, exhausted removal with default schedule passed
+copy retry stop points 1..4, fourth error, empty override and duration list passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 exercise
+12 complete FDE decodes, 99 rejected one-byte changes
+0x15612a0 654 654 (580, 'raw equal, every byte tested')
+0x1561530 1080 1080 (954, 'raw equal, every byte tested')
+0x15eae30 182 182 (166, 'raw equal, every byte tested')
+0x5cad7a0 8 8 (4, 'raw equal, every byte tested')
+0x15020f0 210 210 excluded
+0x1505de0 431 447 excluded
+0x15ea310 575 296 excluded
+bash research/work-items/RE-009-node115-checkpoint-retries/check.sh work/storage115/k
+   Compiling chrono v0.4.45
+   Compiling checkpoint-retries v0.1.0 (./research/work-items/RE-009-node115-checkpoint-retries)
+    Finished `release` profile [optimized] target(s) in 4.56s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 minimal
+12 complete FDE decodes, 99 rejected one-byte changes
+0x15612a0 654 654 (580, 'raw equal, every byte tested')
+0x1561530 1080 1080 (954, 'raw equal, every byte tested')
+0x15eae30 182 514 excluded
+0x5cad7a0 8 8 (4, 'raw equal, every byte tested')
+0x15020f0 210 210 excluded
+0x1505de0 431 447 excluded
+0x15ea310 575 575 (509, 'raw equal, every byte tested')
+   Compiling checkpoint-retries v0.1.0 (./research/work-items/RE-009-node115-checkpoint-retries)
+    Finished `release` profile [optimized] target(s) in 3.13s
+copy, short and long removal, exhausted removal with default schedule passed
+copy retry stop points 1..4, fourth error, empty override and duration list passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 exercise
+12 complete FDE decodes, 99 rejected one-byte changes
+0x15612a0 654 654 (580, 'raw equal, every byte tested')
+0x1561530 1080 1080 (954, 'raw equal, every byte tested')
+0x15eae30 182 182 (166, 'raw equal, every byte tested')
+0x5cad7a0 8 8 (4, 'raw equal, every byte tested')
+0x15020f0 210 210 excluded
+0x1505de0 431 447 excluded
+0x15ea310 575 296 excluded
