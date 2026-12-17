@@ -128,6 +128,31 @@ What these show (inferences, not proven):
 - Scratch negatives (builds not kept in `offline.log`, so reported without numbers): an `inline(never)` inner, no `ctx` rebinding,
   binding order `__self, ctx, req`, and a `&self` method or cross-crate check.
 
+## Aggregate (memory-ABI) context: `outer_m3` (run 5, partial)
+
+Observation from the ELF (all four outer shells): at state-0 entry `this` (`+0x18`) is loaded as one scalar before the `req` loads and the
+drop-flag stores, and the context (`+0x20`, 16 bytes) is later copied as one 16-byte `movups` into the stack-built inner future at
+`rsp+0x40`. Earlier variants copied `this` and both context words as one 24-byte run (`movups [+0x18]` plus `mov [+0x28]`), the shape the
+already-registered inner poll `0x297e360` uses when it moves `this` and its context into the next box.
+
+Inference (not proven): the context moved by the outer, and stored in the wa future, has aggregate (memory) ABI, while the inner qa fn
+receives the scalar-pair `ReqCtxPP`. `w2outer/apply.py` step 6 adds that model: `CtxM([&u8; 2])` with a no-op `Drop` in the outer,
+`into_a2` to the `Copy` array `CtxA2` for the wa fn, and macros `def_wa_str_pp_m` / `def_wa_str_sc_m` whose wa fn converts with
+`a2_pp` only when calling the inner fn. `w2outer/outer_m3.rs` uses it, binds `__self` first, and in `ob_s32` binds `n` last.
+
+| shell | variant | instr | outer diff lines (before) | outer diff lines (`outer_m3`) | inner diff lines |
+|---|---|---:|---:|---:|---:|
+| `0x2968810` | `ob_str` | 194 / 194 | 14 (`outer_o16`) | **10** | 0 vs `0x297e360` |
+| `0x2968b40` | `ob_str` | 194 / 194 | 14 | **10** | (registered `0x29826c0`, not rebuilt) |
+| `0x2968e70` | `ob_str` | 194 / 194 | 14 | **10** | (registered `0x29820d0`, not rebuilt) |
+| `0x2968470` | `ob_s32` | 213 / 213 | 18 (`outer_s32k`) | **12** | 0 vs `0x29832c0` |
+
+Remaining residue, the same in all four: (1) the target stores `req` into the inner-future temp before it clears the `+0x43` flag and
+copies the context, ours clears the flag and copies the context first; (2) the unwind cleanup tests the `+0x42` flag as
+`cmp ..,0x1 ; jne`, ours as `cmp ..,0x0 ; je`. Negative results of run 5 (scratch, not in `offline.log`): passing the droppable
+context straight into the wa fn, converting inside the wa sync wrapper, building `CtxA2` inline, an `if req.len() > 100` check in
+the body (174 lines) and binding `ctx` before `req` did not remove residue (1).
+
 ## Reproduce
 
 ```sh
@@ -138,6 +163,6 @@ bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.
 
 ## Results and limitations
 
-- Matched bytes: 0 / 2,430 (outer triplet) and 0 / 913 (`0x2968470`). No window was added and no gate is requested. Best outers so far: 14 normalized diff lines on `0x2968810` (`outer_o16`), 18 on `0x2968470` (`outer_s32k`).
+- Matched bytes: 0 / 2,430 (outer triplet) and 0 / 913 (`0x2968470`). No window was added and no gate is requested. Best outers so far (`outer_m3`): 10 normalized diff lines on each of `0x2968810`, `0x2968b40`, `0x2968e70` and 12 on `0x2968470`; inners 0.
 - Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check). Then the other inner polls `0x29826c0` / `0x29820d0`
   and the sibling `0x2968470`.
