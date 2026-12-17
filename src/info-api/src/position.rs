@@ -7,7 +7,7 @@
 use std::num::NonZeroI64;
 
 mod account;
-mod cache;
+pub(crate) mod cache;
 mod asset;
 mod caller;
 mod context;
