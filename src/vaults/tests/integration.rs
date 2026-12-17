@@ -557,6 +557,57 @@ fn share_split_infinite_commission_rate_pays_no_leader_commission() {
 }
 
 #[test]
+fn share_split_commission_cannot_exceed_the_held_amount() {
+    // Same split as share_split_computes_leader_profit_commission_and_updates_state
+    // (250M held, 150M basis, 100M profit) but commission_rate = 3.0: the raw
+    // commission is 300M, more than the 250M the split debited. The payout is
+    // capped at the held amount, the depositor keeps 0 (never a negative
+    // keep), and the counter is conserved instead of gaining the 50M excess.
+    let vault = [0x10; 20];
+    let leader = [0x20; 20];
+    let depositor = [0x30; 20];
+
+    let mut state = SplitState {
+        counter: 1_000_000_000,
+        entries: BTreeMap::from([(
+            depositor,
+            SplitEntry {
+                share_fraction: 0.5,
+                basis_units: 300_000_000,
+                net_slot: 300_000_000,
+            },
+        )]),
+    };
+    let req = SplitRequest {
+        vault_tag: 0,
+        vault,
+        leader,
+        depositor,
+        child_vaults: vec![],
+        ratio: 0.25,
+        commission_rate: 3.0,
+        limit: 250_000_000,
+        first_balance: 500_000_000,
+        second_balance: 500_000_000,
+    };
+
+    let res = execute_vault_split(&req, &mut state, |_| 1_000_000_000, |_, _, _, _| {});
+    let SplitOutcome::Settled(receipt) = res else {
+        panic!("expected Settled, got {res:?}");
+    };
+    assert_eq!(receipt.leader_payout_raw, 250_000_000);
+    assert_eq!(receipt.leader_recipient, Some(leader));
+    assert_eq!(receipt.leader_commission_usd, 250.0);
+    assert_eq!(receipt.depositor_keep_raw, 0);
+    assert_eq!(receipt.depositor_keep_usd, 0.0);
+    assert_eq!(receipt.debit_spend, 250_000_000);
+    assert_eq!(state.entries[&depositor].basis_units, 150_000_000);
+    assert_eq!(state.entries[&depositor].net_slot, 300_000_000);
+    // Counter: 1000M - 250M + 250M + 0 = 1000M (no funds created).
+    assert_eq!(state.counter, 1_000_000_000);
+}
+
+#[test]
 fn sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350() {
     // Volume below 10_000_000 -> 0xec with volume / 100.0.
     let err = admit_sub_account(MIN_VOLUME_RAW - 1, [1; 20], "alpha", &[], false).unwrap_err();
