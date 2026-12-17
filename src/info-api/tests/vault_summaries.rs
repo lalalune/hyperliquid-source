@@ -1,14 +1,15 @@
 //! Binds the `vaultSummaries` writer to the observations re-derived from node #115 by
-//! `research/work-items/RE-012-node115-vault-summaries-response/verify.py`, and the cache read,
+//! `research/work-items/RE-012-node115-vault-summaries-response/verify.py`, the cache read,
 //! builder and cutoff to the vectors that
 //! `research/work-items/RE-012-node115-vault-summaries-cache-read/verify.py` emulates from the
-//! target bytes.
+//! target bytes, and the cache's startup state to the construction that
+//! `research/work-items/RE-012-node115-vault-summaries-cache-writers/verify.py` derives.
 use std::collections::BTreeSet;
 
 use info_api::request::InfoRequestKind;
 use info_api::response::vault_summaries::{
     creation_cutoff, select_vault_summaries, write_vault_summaries, VaultRelationship,
-    VaultSummary, VaultSummarySource, RECENT_CREATION_WINDOW_MILLIS, TVL_SCALE,
+    VaultSummary, VaultSummaryCache, VaultSummarySource, RECENT_CREATION_WINDOW_MILLIS, TVL_SCALE,
     VAULT_SUMMARY_FIELDS,
 };
 
@@ -18,6 +19,20 @@ const RECORDS: &str = include_str!(
 const CACHE_READ: &str = include_str!(
     "../../../research/work-items/RE-012-node115-vault-summaries-cache-read/records.json"
 );
+const CACHE_WRITERS: &str = include_str!(
+    "../../../research/work-items/RE-012-node115-vault-summaries-cache-writers/records.json"
+);
+
+// Every JSON scalar that follows `"<name>": ` in `doc`, in document order.
+fn scalars(doc: &'static str, name: &str) -> Vec<&'static str> {
+    let needle = format!("\"{name}\": ");
+    doc.match_indices(&needle)
+        .map(|(at, _)| {
+            let rest = &doc[at + needle.len()..];
+            rest[..rest.find([',', '\n']).unwrap()].trim_matches('"')
+        })
+        .collect()
+}
 
 // The single JSON scalar that follows `"<name>": ` in the cache-read records.
 fn scalar(name: &str) -> &'static str {
@@ -230,4 +245,37 @@ fn selection_matches_the_emulated_cache_read() {
             .collect();
         assert_eq!(kept, expected, "{row}");
     }
+}
+
+#[test]
+fn startup_build_is_served_until_the_vault_count_changes() {
+    // The request path rebuilds through the compute stage whose inner future polls 0x2979c10,
+    // and only when the cached record count differs from the vault count: on equal counts
+    // `cmp rax, r12` branches to 0x2969615, past compute and update.
+    assert!(scalars(CACHE_READ, "inner_poll").contains(&"0x2979c10"));
+    assert_eq!(scalars(CACHE_READ, "equal_target"), ["0x2969615"]);
+    // Both init futures poll that inner future and pass its Ready vector to the constructor,
+    // which stores it as the record vector.
+    assert_eq!(
+        scalars(CACHE_WRITERS, "inner_poll"),
+        ["0x2979c10", "0x2979c10"]
+    );
+    assert_eq!(
+        scalars(CACHE_WRITERS, "constructor_call"),
+        ["0x2aed998", "0x2cb8fb8"]
+    );
+    assert!(scalars(CACHE_WRITERS, "vector")[0]
+        .starts_with("[obj + 0x6b0..0x6c8] = the 24 bytes at the rsi argument"));
+    // A first request at the startup vault count serves the startup records, even when the
+    // vaults' equity has changed since.
+    let startup = vec![sample(VaultRelationship::Normal)];
+    let mut cache = VaultSummaryCache::from_startup_build(startup.clone());
+    assert!(!cache.refresh(1, || unreachable!()));
+    assert_eq!(cache.get(None, 0), startup);
+    let mut rebuilt = sample(VaultRelationship::Normal);
+    rebuilt.tvl = 5.0;
+    assert!(cache.refresh(2, || vec![rebuilt.clone(), rebuilt.clone()]));
+    assert_eq!(cache.get(None, 0), [rebuilt.clone(), rebuilt]);
+    // A cache that started empty would have rebuilt on that first request.
+    assert!(VaultSummaryCache::from_startup_build(Vec::new()).refresh(1, Vec::new));
 }
