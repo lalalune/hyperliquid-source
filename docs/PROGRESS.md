@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 782,713 | 1,294 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,492 | 98 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,720 | 99 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 33,824 | 104 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,292 | 315 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 43,985 | 151 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 55,766 | 153 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 292,881 | 459 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 293,772 | 460 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 192,380 | 371 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,170 | 97 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,526,455/83,719,936 bytes (41.24042%). Raw-equal positions: 33,840,331/83,719,936 (40.42088%). Whole ELF reproduced: no.
+Compared .text: 34,527,574/83,719,936 bytes (41.24176%). Raw-equal positions: 33,841,386/83,719,936 (40.42214%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,332 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,334 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7892,6 +7892,7 @@ Of 135,313 node #115 unwind-index entries, 87,332 start at the address of a comp
 | [serialization bincode_fork two-niche-enum Encode adapter (EncodeError Ok=8, 0x5ab7ae0)](../research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/records.json) | `0x5ab7ae0..0x5ab7b98` | first-party clean-room rebuild | 164/184 (89.13%) |
 | [serialization bincode_fork decode_vec_with::<(Box<[u8]>, Box<[u8]>)> (CGU 2, 0x5825670)](../research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/records.json) | `0x5825670..0x58258e9` | first-party clean-room rebuild | 627/633 (99.05%) |
 | [serialization bincode_fork decode_vec_with::<(Box<[u8]>, Box<[u8]>)> (CGU 1, 0x232c140)](../research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/records.json) | `0x232c140..0x232c3bb` | first-party clean-room rebuild | 627/635 (98.74%) |
+| [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64} (0x29356c0, calls -> 0x2cd7d20, 0x2cd7ac0)](../research/work-items/RE-005-node115-serialization-addr20-u64-decode/records.json) | `0x29356c0..0x29357a4` | first-party clean-room rebuild | 228/228 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -8350,6 +8351,7 @@ Of 135,313 node #115 unwind-index entries, 87,332 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::RetiredSigner as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b36ab0)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x4b36ab0..0x4b38164` | first-party clean-room rebuild | 5,516/5,812 (94.91%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::ValidatorState as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4b59de0)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x4b59de0..0x4b5b4ab` | first-party clean-room rebuild | 5,489/5,835 (94.07%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::EpochDelegation as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4bfce80)](../research/work-items/RE-008-alt-staking-decoders/census.json) | `0x4bfce80..0x4bfe464` | first-party clean-room rebuild | 5,233/5,604 (93.38%) |
+| [staking admit_inline complete function (0x2bdb230)](../research/work-items/RE-008-node115-staking-identity-batch-9/records.json) | `0x2bdb230..0x2bdb5ab` | first-party clean-room rebuild | 827/891 (92.82%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |
