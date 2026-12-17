@@ -57,7 +57,36 @@ pub enum OverflowSite {
     ChildAmount,
 }
 
+/// Diagnostics in call order, including those before a conversion stop.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeightOverflow {
+    Change(OverflowSite),
+    Lookup([u8; 20], amount::IndexedOverflow),
+}
+
 impl WeightChange {
+    /// A stopped owner or child conversion never reaches the map snapshot.
+    pub fn prepare_indexed(
+        initial: i64,
+        delta: i64,
+        owner: AmountOwner<'_>,
+        amounts: &amount::IndexedAmounts<'_>,
+        parameters: &[[u64; 12]],
+        report: impl FnMut(WeightOverflow),
+    ) -> Result<Self, amount::BaseStop> {
+        Self::try_prepare(
+            initial,
+            delta,
+            owner,
+            |key, report| {
+                amounts.amount_with_parameters(key, parameters, |site| {
+                    report(WeightOverflow::Lookup(key, site))
+                })
+            },
+            report,
+        )
+    }
+
     /// Includes the amount calls preceding the snapshot. Assumes stable owner
     /// fields and normal helper returns. Lookup effects may change the map
     /// subsequently supplied to write_back.
@@ -68,21 +97,44 @@ impl WeightChange {
         mut amount: impl FnMut([u8; 20]) -> i64,
         mut report: impl FnMut(OverflowSite),
     ) -> Self {
-        let change = Self::prepare(initial, delta, || report(OverflowSite::Total));
+        Self::try_prepare(
+            initial,
+            delta,
+            owner,
+            |key, _| Ok::<_, std::convert::Infallible>(amount(key)),
+            |event| {
+                if let WeightOverflow::Change(site) = event {
+                    report(site)
+                }
+            },
+        )
+        .unwrap()
+    }
+
+    fn try_prepare<E, F: FnMut(WeightOverflow)>(
+        initial: i64,
+        delta: i64,
+        owner: AmountOwner<'_>,
+        mut amount: impl FnMut([u8; 20], &mut F) -> Result<i64, E>,
+        mut report: F,
+    ) -> Result<Self, E> {
+        let change = Self::prepare(initial, delta, || {
+            report(WeightOverflow::Change(OverflowSite::Total))
+        });
         if delta > 0 {
-            let mut aggregate = amount(owner.key);
+            let mut aggregate = amount(owner.key, &mut report)?;
             if owner.mode == 2 {
                 for &key in owner.children.unwrap_or_default() {
-                    let next = amount(key);
+                    let next = amount(key, &mut report)?;
                     aggregate = aggregate.checked_add(next).unwrap_or_else(|| {
-                        report(OverflowSite::ChildAmount);
+                        report(WeightOverflow::Change(OverflowSite::ChildAmount));
                         aggregate.saturating_add(next)
                     });
                 }
             }
             // At 0x44adcec the accumulator is overwritten before snapshot.
         }
-        change
+        Ok(change)
     }
 
     /// Prepare before the prepass. The diagnostic at 0x44ae2c4 may return.
