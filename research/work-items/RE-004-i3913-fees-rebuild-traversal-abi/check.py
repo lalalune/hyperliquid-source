@@ -108,5 +108,5 @@ if (P/"comparison.json").exists():assert json.loads((P/"comparison.json").read_t
 (OUT/"comparison.json").write_text(json.dumps(record,indent=2)+"\n")
 (OUT/"compiler.bin").write_bytes(raw)
 (OUT/"bound.bin").write_bytes(placed)
-(OUT/"observations.txt").write_text("\n".join(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}" for i in ins)+"\n")
+(OUT/"observations.txt").write_text("\n".join(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip() for i in ins)+"\n")
 print(json.dumps(dict(driver_bytes=126,unmasked_equal=114,relocation_bindings=3,bound_equal=126,outer_bridge_lengths=[len(bridge),188],single_byte_controls=126,two_builds_identical=True)))

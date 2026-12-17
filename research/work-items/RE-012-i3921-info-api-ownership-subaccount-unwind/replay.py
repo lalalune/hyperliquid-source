@@ -173,7 +173,7 @@ def extract():
         pads={r[2] for r in sites['rows']} if sites else set()
         for i in decoded:
             if a in (0x297acc0,0x2cfa630) and i.mnemonic!='call' and i.address not in pads:continue
-            raw.append(f'{i.address:#x} {bytes(i.bytes).hex():24} {i.mnemonic} {i.op_str}')
+            raw.append(f'{i.address:#x} {bytes(i.bytes).hex():24} {i.mnemonic} {i.op_str}'.rstrip())
         if sites:raw.append('LSDA '+json.dumps(sites))
     return bodies, {'target_sha256':SHA,'coordinate_system':'unrebased ELF VA','functions':records},'\n'.join(raw)+'\n'
 

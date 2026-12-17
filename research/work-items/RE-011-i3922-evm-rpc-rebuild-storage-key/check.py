@@ -200,11 +200,11 @@ def main():
     tests = run([test_path, "--test-threads=1"])
     write = "--write" in sys.argv
     if write:
-        (HERE/"rust-tests.txt").write_text(tests)
+        (HERE/"rust-tests.txt").write_text(tests.rstrip()+"\n")
         (HERE/"source-body.bin").write_bytes(source)
     else:
         assert (HERE/"source-body.bin").read_bytes() == source
-    asm = lambda b, base: "\n".join(f"{i.address:#x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}" for i in CS.disasm(b,base))+"\n"
+    asm = lambda b, base: "\n".join(f"{i.address:#x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}".rstrip() for i in CS.disasm(b,base))+"\n"
     if write:
         (HERE/"target.asm").write_text(asm(target,START))
         (HERE/"source.asm").write_text(asm(source,0))

@@ -80,11 +80,11 @@
 0x3d47e54 415e                 pop r14
 0x3d47e56 415f                 pop r15
 0x3d47e58 5d                   pop rbp
-0x3d47e59 c3                   ret 
+0x3d47e59 c3                   ret
 0x3d47e5a bf01000000           mov edi, 1
 0x3d47e5f be34000000           mov esi, 0x34
 0x3d47e64 ff152e767902         call qword ptr [rip + 0x279762e]
-0x3d47e6a 0f0b                 ud2 
+0x3d47e6a 0f0b                 ud2
 0x3d47e6c bf01000000           mov edi, 1
 0x3d47e71 4889de               mov rsi, rbx
 0x3d47e74 ff151e767902         call qword ptr [rip + 0x279761e]

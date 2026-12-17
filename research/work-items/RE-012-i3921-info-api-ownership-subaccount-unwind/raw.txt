@@ -84,7 +84,7 @@ FDE 0x234e4a0..0x234e5ed
 0x234e5b9 415e                     pop r14
 0x234e5bb 415f                     pop r15
 0x234e5bd 5d                       pop rbp
-0x234e5be c3                       ret 
+0x234e5be c3                       ret
 0x234e5bf bf08000000               mov edi, 8
 0x234e5c4 4c89e6                   mov rsi, r12
 0x234e5c7 ff15cb0e1904             call qword ptr [rip + 0x4190ecb]
@@ -128,7 +128,7 @@ FDE 0x2313690..0x23136ec
 0x23136be 4883c408                 add rsp, 8
 0x23136c2 5b                       pop rbx
 0x23136c3 415e                     pop r14
-0x23136c5 c3                       ret 
+0x23136c5 c3                       ret
 0x23136c6 4989c6                   mov r14, rax
 0x23136c9 488b03                   mov rax, qword ptr [rbx]
 0x23136cc 4885c0                   test rax, rax
@@ -194,7 +194,7 @@ FDE 0x2329000..0x2329147
 0x23290d8 31d2                     xor edx, edx
 0x23290da 41ffd5                   call r13
 0x23290dd ebe1                     jmp 0x23290c0
-0x23290df 90                       nop 
+0x23290df 90                       nop
 0x23290e0 498b86c0000000           mov rax, qword ptr [r14 + 0xc0]
 0x23290e7 4885c0                   test rax, rax
 0x23290ea 0f8450ffffff             je 0x2329040
@@ -211,7 +211,7 @@ FDE 0x2329000..0x2329147
 0x2329110 415e                     pop r14
 0x2329112 415f                     pop r15
 0x2329114 5d                       pop rbp
-0x2329115 c3                       ret 
+0x2329115 c3                       ret
 0x2329116 4989c6                   mov r14, rax
 0x2329119 0f1f8000000000           nop dword ptr [rax]
 0x2329120 49ffcc                   dec r12
@@ -314,4 +314,4 @@ FDE 0x2e021a0..0x2e0221f
 0x2e02218 415d                     pop r13
 0x2e0221a 415e                     pop r14
 0x2e0221c 415f                     pop r15
-0x2e0221e c3                       ret 
+0x2e0221e c3                       ret

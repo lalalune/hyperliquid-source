@@ -77,14 +77,14 @@
 0x12d 415e                 pop r14
 0x12f 415f                 pop r15
 0x131 5d                   pop rbp
-0x132 c3                   ret 
+0x132 c3                   ret
 0x133 31ff                 xor edi, edi
 0x135 4889de               mov rsi, rbx
 0x138 ff1500000000         call qword ptr [rip]
 0x13e bf01000000           mov edi, 1
 0x143 be34000000           mov esi, 0x34
 0x148 ff1500000000         call qword ptr [rip]
-0x14e 0f0b                 ud2 
+0x14e 0f0b                 ud2
 0x150 bf01000000           mov edi, 1
 0x155 4889de               mov rsi, rbx
 0x158 ff1500000000         call qword ptr [rip]
