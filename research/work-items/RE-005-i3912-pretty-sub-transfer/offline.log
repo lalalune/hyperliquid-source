@@ -1,0 +1,47 @@
+Linux x86-64 node #115 RE-005 #3912
+Python 3.12.3
+pyelftools 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+CARGO_TARGET_DIR=$PWD/work/final18m/deps bash work/new18/RE-005-i3912-pretty-sub-transfer/build.sh work/sub18m
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d12174dc60808ed7000b011daeb4748019d898aa369d862128c5ce5da7519d53  work/new18/RE-005-i3912-pretty-sub-transfer/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/new18/RE-005-i3912-pretty-sub-transfer/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sub18m/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sub18m/ordinary/src/error.rs
+flag ordinary
+0000000000424288 0000000000001136 t <tagged_arm_rmp::SubAccountTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sub18m/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sub18m/whole/src/error.rs
+flag whole
+0000000000424288 0000000000001136 t <tagged_arm_rmp::SubAccountTransferAction as serde_core::ser::Serialize>::serialize
+CARGO_TARGET_DIR=$PWD/work/hip18n/deps bash work/new18/RE-005-i3912-pretty-sub-transfer/build.sh work/sub18n
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d12174dc60808ed7000b011daeb4748019d898aa369d862128c5ce5da7519d53  work/new18/RE-005-i3912-pretty-sub-transfer/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/new18/RE-005-i3912-pretty-sub-transfer/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sub18n/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sub18n/ordinary/src/error.rs
+flag ordinary
+0000000000424288 0000000000001136 t <tagged_arm_rmp::SubAccountTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sub18n/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sub18n/whole/src/error.rs
+flag whole
+0000000000424288 0000000000001136 t <tagged_arm_rmp::SubAccountTransferAction as serde_core::ser::Serialize>::serialize
+python3 -B work/new18/RE-005-i3912-pretty-sub-transfer/census.py --builds work/sub18m work/sub18n
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1136 96b921654b92701796266098e27293a80aff6c67a3eab58073a75cdae31c6a6c
+0x471ba50 build and node sizes 784 784 unmasked differences [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108] CFI equal
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x3ee7590 build and node sizes 5 260 unmasked differences unequal lengths CFI different
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46d5bf0 SubAccountTransfer 1033 / 1136 raw, 1028 / 1028 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Whole byte control {'flag': 'whole byte', 'sequence': '4084ed7425', 'length': 1136, 'sha256': '78dfbc7402d52d4694b9d13ab6bbae20757192c2840f7fc14921c05388aa390e'}
+96b921654b92701796266098e27293a80aff6c67a3eab58073a75cdae31c6a6c  work/new18/RE-005-i3912-pretty-sub-transfer/bodies.bin
+e5f48464912a3c077a0fbe87d4f66cb3d0bece8c8a602b968880d435c3ac04fb  work/new18/RE-005-i3912-pretty-sub-transfer/census.json

@@ -1,0 +1,49 @@
+RE-005 #3912 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+x86_64 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-i3912-pretty-sets/build.sh work/nets16c
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+59b315550425f77c1cf8210e399a69d81ceb819e3b971c75f5e9a56abf1c883a  research/work-items/RE-005-i3912-pretty-sets/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  research/work-items/RE-005-i3912-pretty-sets/profile.py
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/nets16c/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/nets16c/ordinary/src/error.rs
+serialize_value ordinary
+0000000000420608 0000000000000719 t tagged_arm_rmp::sets::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::sets::NetChildVaultPositionsAction>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/nets16c/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/nets16c/forced/src/error.rs
+serialize_value forced
+0000000000420704 0000000000000719 t tagged_arm_rmp::sets::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::sets::NetChildVaultPositionsAction>::serialize
+bash research/work-items/RE-005-i3912-pretty-sets/build.sh work/nets16d
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+59b315550425f77c1cf8210e399a69d81ceb819e3b971c75f5e9a56abf1c883a  research/work-items/RE-005-i3912-pretty-sets/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  research/work-items/RE-005-i3912-pretty-sets/profile.py
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/nets16d/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/nets16d/ordinary/src/error.rs
+serialize_value ordinary
+0000000000420608 0000000000000719 t tagged_arm_rmp::sets::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::sets::NetChildVaultPositionsAction>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/nets16d/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/nets16d/forced/src/error.rs
+serialize_value forced
+0000000000420704 0000000000000719 t tagged_arm_rmp::sets::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::sets::NetChildVaultPositionsAction>::serialize
+python3 -B research/work-items/RE-005-i3912-pretty-sets/census.py --builds work/nets16c work/nets16d --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 719 d917a228f46e9f2eca6025f53896d71ecdaf571ee8309fee95736ec00dc15c54
+0x46d7e00 NetChildVaultPositions 642 / 719 raw, 639 / 639 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Forced inline control: {'serialize_value': 'forced', 'offsets': [232, 233, 234, 235, 236, 237, 238, 239, 240], 'sequence': '4883c3184c8b7c2408', 'length': 719, 'sha256': 'f60a72e8c3b703171f61890d140d8ca569aba9ff7ba3a9239992900e197760be'}
+0x471ba50 serialize_struct 784 784
+0x4713ba0 serialize_key 522 520
+0x463bf30 write_addresses 1571 1085
+0x4713ba0 serialize_key 522 520
+0x45f8db0 write_assets 1335 1378
+0x43bd910 do_reserve_and_handle 127 142
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 127 142
+0x43bd910 do_reserve_and_handle 127 142
+0x43bd910 do_reserve_and_handle 127 142
+0x43bd910 do_reserve_and_handle 127 142
+0x64df848 panic_const_sub_overflow 25 25

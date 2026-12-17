@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+275864eecb7a53c6fb275b464fbd7dc0e28aa56f1fc0f976517547b45e2bcd5f  work/new15/RE-005-i3912-pretty-integers/driver.rs
+898fb7463f4d86ffdba64675052bf5e994863afa058801d12ae95ca629184064  work/new15/RE-005-i3912-pretty-integers/profile.py
+fa45195b77d41fb79d1e6fb207efe01c8d782613717a9e73296b550312e83730  work/ints15a/question/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/ints15a/question/src/error.rs
+Indentation question
+0000000000415952 0000000000000678 t <tagged_arm_rmp::labels::CDepositAction2 as serde_core::ser::Serialize>::serialize
+0000000000416640 0000000000000911 t <tagged_arm_rmp::labels::TwapCancelAction as serde_core::ser::Serialize>::serialize
+baa432ab129832fcdecf941b0c9afd572c90ce9c22ed87b76a0e094b3718d386  work/ints15a/macro/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/ints15a/macro/src/error.rs
+Indentation macro
+0000000000417232 0000000000000678 t <tagged_arm_rmp::labels::CDepositAction2 as serde_core::ser::Serialize>::serialize
+0000000000417920 0000000000000909 t <tagged_arm_rmp::labels::TwapCancelAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+275864eecb7a53c6fb275b464fbd7dc0e28aa56f1fc0f976517547b45e2bcd5f  work/new15/RE-005-i3912-pretty-integers/driver.rs
+898fb7463f4d86ffdba64675052bf5e994863afa058801d12ae95ca629184064  work/new15/RE-005-i3912-pretty-integers/profile.py
+fa45195b77d41fb79d1e6fb207efe01c8d782613717a9e73296b550312e83730  work/ints15b/question/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/ints15b/question/src/error.rs
+Indentation question
+0000000000415952 0000000000000678 t <tagged_arm_rmp::labels::CDepositAction2 as serde_core::ser::Serialize>::serialize
+0000000000416640 0000000000000911 t <tagged_arm_rmp::labels::TwapCancelAction as serde_core::ser::Serialize>::serialize
+baa432ab129832fcdecf941b0c9afd572c90ce9c22ed87b76a0e094b3718d386  work/ints15b/macro/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/ints15b/macro/src/error.rs
+Indentation macro
+0000000000417232 0000000000000678 t <tagged_arm_rmp::labels::CDepositAction2 as serde_core::ser::Serialize>::serialize
+0000000000417920 0000000000000909 t <tagged_arm_rmp::labels::TwapCancelAction as serde_core::ser::Serialize>::serialize
+complete
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1589 3ce69438f9477be26202127d13d1c9ae4bba7e20e2ee9c1600c0182244410cec
+0x46ab040 CDeposit2 609 / 678 raw, 606 / 606 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Macro control: {'indent': 'macro', 'first_diff': 0, 'prefix': '4157415641554154534883ec404889fb488d154c', 'length': 678, 'sha256': 'c5827d10fc874c5ba6f8dfab85ab8d032a3be61cbcc503efa49a84b1add888d0'}
+0x471ba50 serialize_struct 784 784
+0x4713ba0 serialize_key 522 520
+0x46ef580 digits 322 322
+0x43bd910 do_reserve_and_handle 142 142
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x64df848 panic_const_sub_overflow 25 25
+0x46ac260 TwapCancel 820 / 911 raw, 815 / 815 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Macro control: {'indent': 'macro', 'first_diff': 14, 'prefix': '554157415641554154534883ec3889f54889fb48', 'length': 909, 'sha256': '0a30d20c650502ed9fd0b678fe09053504128754d6f7606429ac4fb2ebad662e'}
+0x471ba50 serialize_struct 784 784
+0x4713ba0 serialize_key 522 520
+0x46ef430 digits 321 321
+0x4713ba0 serialize_key 522 520
+0x46ef580 digits 322 322
+0x43bd910 do_reserve_and_handle 142 142
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x64df848 panic_const_sub_overflow 25 25

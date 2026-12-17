@@ -1,0 +1,50 @@
+Linux x86-64 node #115 RE-005 #3912
+Python 3.12.3
+pyelftools 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash work/RE-005-i3912-pretty-finalize/build.sh work/final18a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ec5b4011cca26cd008d065badcf32f9f65a1cbedec8ca8e99e1c5ad3bd4c0725  work/RE-005-i3912-pretty-finalize/driver.rs
+6ff9e17958abf2f4d721b036a2ee0f1be887278199b33afe94321ece2907ed98  work/RE-005-i3912-pretty-finalize/profile.py
+9773bc45a1c1f2f583d617db05dde152394616346242db79e90071e69ab8e76d  work/final18a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/final18a/ordinary/src/error.rs
+token ordinary
+0000000000427616 0000000000001404 t <tagged_arm_rmp::FinalizeEvmContractAction as serde_core::ser::Serialize>::serialize
+9773bc45a1c1f2f583d617db05dde152394616346242db79e90071e69ab8e76d  work/final18a/direct/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/final18a/direct/src/error.rs
+token direct
+0000000000427616 0000000000001404 t <tagged_arm_rmp::FinalizeEvmContractAction as serde_core::ser::Serialize>::serialize
+bash work/RE-005-i3912-pretty-finalize/build.sh work/final18b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ec5b4011cca26cd008d065badcf32f9f65a1cbedec8ca8e99e1c5ad3bd4c0725  work/RE-005-i3912-pretty-finalize/driver.rs
+6ff9e17958abf2f4d721b036a2ee0f1be887278199b33afe94321ece2907ed98  work/RE-005-i3912-pretty-finalize/profile.py
+9773bc45a1c1f2f583d617db05dde152394616346242db79e90071e69ab8e76d  work/final18b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/final18b/ordinary/src/error.rs
+token ordinary
+0000000000427616 0000000000001404 t <tagged_arm_rmp::FinalizeEvmContractAction as serde_core::ser::Serialize>::serialize
+9773bc45a1c1f2f583d617db05dde152394616346242db79e90071e69ab8e76d  work/final18b/direct/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/final18b/direct/src/error.rs
+token direct
+0000000000427616 0000000000001404 t <tagged_arm_rmp::FinalizeEvmContractAction as serde_core::ser::Serialize>::serialize
+python3 -B work/new18/RE-005-i3912-pretty-finalize/census.py --builds work/final18a work/final18b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1404 2f9bb5360be7306d57972aa446ae83a82c35cbac45ee486d5804c1cddca66301
+0x471ba50 build and node sizes 832 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x4301950 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x4593400 build and node sizes 843 843 unmasked differences [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59] CFI equal
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x4734790 build and node sizes 631 631 unmasked differences [] CFI equal
+0x46708b0 build and node sizes 554 552 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46d6ae0 FinalizeEvmContract 1254 / 1404 raw, 1248 / 1248 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Direct token control {'token': 'direct', 'offsets': [178, 180, 181, 182, 184, 185], 'sequence': '488b7b104d8b7500', 'length': 1404, 'sha256': '9f9ab6a80185002df30929e1f6bf037b4cd368f69cf5542e070b29db791ed126'}
+2f9bb5360be7306d57972aa446ae83a82c35cbac45ee486d5804c1cddca66301  work/new18/RE-005-i3912-pretty-finalize/bodies.bin
+de91666d361d1ba6503cf8bef964dc4d880756434c8985bcbdd5420434c47833  work/new18/RE-005-i3912-pretty-finalize/census.json

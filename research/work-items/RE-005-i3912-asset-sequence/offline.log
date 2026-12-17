@@ -1,0 +1,81 @@
+CARGO_TARGET_DIR=$PWD/work/nets16c/deps bash work/RE-005-i3912-asset-sequence/build.sh work/seq17xc
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+acc3c7ff920ec4370b58ca78011d635b4801797cb73e64f6ab308a95c6bce127  work/RE-005-i3912-asset-sequence/driver.rs
+78497ee27391893421f385a990b303f2c2c651e4fcd0bc5e83e6f38ddb341947  work/RE-005-i3912-asset-sequence/profile.py
+1bb72450587e92e854b5cba7301cd4bfade07de550805e901a3c7d725988a0af  work/seq17xc/inner/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/seq17xc/inner/src/error.rs
+array writer inner
+0000000000414000 0000000000001378 t serde_core::ser::Serializer::collect_seq
+0000000000415392 0000000000001071 t serde_core::ser::Serializer::collect_seq
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/seq17xc/outer/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/seq17xc/outer/src/error.rs
+array writer outer
+0000000000414000 0000000000001378 t serde_core::ser::Serializer::collect_seq
+0000000000415392 0000000000001071 t serde_core::ser::Serializer::collect_seq
+CARGO_TARGET_DIR=$PWD/work/nets16d/deps bash work/RE-005-i3912-asset-sequence/build.sh work/seq17xd
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+acc3c7ff920ec4370b58ca78011d635b4801797cb73e64f6ab308a95c6bce127  work/RE-005-i3912-asset-sequence/driver.rs
+78497ee27391893421f385a990b303f2c2c651e4fcd0bc5e83e6f38ddb341947  work/RE-005-i3912-asset-sequence/profile.py
+1bb72450587e92e854b5cba7301cd4bfade07de550805e901a3c7d725988a0af  work/seq17xd/inner/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/seq17xd/inner/src/error.rs
+array writer inner
+0000000000414000 0000000000001378 t serde_core::ser::Serializer::collect_seq
+0000000000415392 0000000000001071 t serde_core::ser::Serializer::collect_seq
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/seq17xd/outer/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/seq17xd/outer/src/error.rs
+array writer outer
+0000000000414000 0000000000001378 t serde_core::ser::Serializer::collect_seq
+0000000000415392 0000000000001071 t serde_core::ser::Serializer::collect_seq
+python3 -B work/temp17/RE-005-i3912-asset-sequence/census.py --builds work/seq17xc work/seq17xd --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1378 b9482bf07c5269d4a7ab720995eaf5fa5d8bcd024f514dfb047fa2f2429af413
+0x45f8db0 collect_seq 1284 / 1378 raw, 1282 / 1282 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Writer control {'writer': 'outer', 'offsets': [112, 113, 114, 116, 117, 118, 119, 120, 122, 123, 124, 125, 126], 'sequence': '498d47014989451841c6452000498b5d00488b', 'length': 1378, 'sha256': '3b75955bc50dcb30d5809d59f3b9b5321b2200069e56f060e91181678c3e740a'}
+0x37c7d20 btree..map..Iter 439 471
+0x64df848 panic_const_sub_overflow 25 25
+0x43bd910 do_reserve_and_handle 298 142
+0x37c7d20 btree..map..Iter 439 471
+0x43bd910 do_reserve_and_handle 298 142
+0x46ef430 digits 321 321
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x64df520 panic_const_add_overflow 25 25
+0x46ef430 digits 321 321
+0x37c7d20 btree..map..Iter 439 471
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+python3 -B work/temp17/RE-005-i3912-asset-sequence/census.py
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x45f8db0 collect_seq 1284 / 1378 raw, 1282 / 1282 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Writer control {'writer': 'outer', 'offsets': [112, 113, 114, 116, 117, 118, 119, 120, 122, 123, 124, 125, 126], 'sequence': '498d47014989451841c6452000498b5d00488b', 'length': 1378, 'sha256': '3b75955bc50dcb30d5809d59f3b9b5321b2200069e56f060e91181678c3e740a'}
+0x37c7d20 btree..map..Iter 439 471
+0x64df848 panic_const_sub_overflow 25 25
+0x43bd910 do_reserve_and_handle 298 142
+0x37c7d20 btree..map..Iter 439 471
+0x43bd910 do_reserve_and_handle 298 142
+0x46ef430 digits 321 321
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x64df520 panic_const_add_overflow 25 25
+0x46ef430 digits 321 321
+0x37c7d20 btree..map..Iter 439 471
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142
+0x43bd910 do_reserve_and_handle 298 142

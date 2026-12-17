@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1abc225c4a52457b02a4ad2c15832e7c20148188f9676e4cf925ac0d40e4951f  work/new14/RE-005-i3912-pretty-labels/driver.rs
+aef770b381457c37c8dbec744f366cb3f8aecd2105c482a08d468ffbf9c9e70a  work/new14/RE-005-i3912-pretty-labels/profile.py
+08e071003f6579811ab6fd8516332147857c9b17d32d4f2d6475eb34f6a5f3bc  work/labels14a/question/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/labels14a/question/src/error.rs
+Indentation question
+0000000000422784 0000000000000735 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::SetDisplayNameAction>::serialize
+0000000000423520 0000000000000735 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::CreateSubAccountAction>::serialize
+b7391a9e2a63bc435871d26154dcddafa034f786dcf49270c0e2ed23af853d51  work/labels14a/macro/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/labels14a/macro/src/error.rs
+Indentation macro
+0000000000432032 0000000000000731 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::SetDisplayNameAction>::serialize
+0000000000432768 0000000000000731 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::CreateSubAccountAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1abc225c4a52457b02a4ad2c15832e7c20148188f9676e4cf925ac0d40e4951f  work/new14/RE-005-i3912-pretty-labels/driver.rs
+aef770b381457c37c8dbec744f366cb3f8aecd2105c482a08d468ffbf9c9e70a  work/new14/RE-005-i3912-pretty-labels/profile.py
+08e071003f6579811ab6fd8516332147857c9b17d32d4f2d6475eb34f6a5f3bc  work/labels14b/question/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/labels14b/question/src/error.rs
+Indentation question
+0000000000422784 0000000000000735 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::SetDisplayNameAction>::serialize
+0000000000423520 0000000000000735 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::CreateSubAccountAction>::serialize
+b7391a9e2a63bc435871d26154dcddafa034f786dcf49270c0e2ed23af853d51  work/labels14b/macro/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/labels14b/macro/src/error.rs
+Indentation macro
+0000000000432032 0000000000000731 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::SetDisplayNameAction>::serialize
+0000000000432768 0000000000000731 t tagged_arm_rmp::labels::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::labels::CreateSubAccountAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1470 d9fd0675f36b6f8bbc3c50a9d6c346c7c2c93a590ecb9de81926533c30a2123d
+0x46cb560 SetDisplayName 666 / 735 raw, 663 / 663 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Macro control: {'indent': 'macro', 'empty_path': '4c39330f84ea000000', 'length': 731, 'sha256': '3326697b599a95ddfbeabafcd1b24816d06ef85a6ddf5cc7891ab745ca10f921'}
+0x471ba50 serialize_struct 832 784
+0x4713ba0 serialize_key 522 520
+0x46708b0 format_escaped_str_contents 554 552
+0x43bd910 do_reserve_and_handle 142 142
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x64df848 panic_const_sub_overflow 25 25
+0x46d3550 CreateSubAccount 666 / 735 raw, 663 / 663 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Macro control: {'indent': 'macro', 'empty_path': '4c39330f84ea000000', 'length': 731, 'sha256': 'a05e89682d5bd1cd72dcbc344c3e3f390615500ed41318409eb91ac2eae61ab9'}
+0x471ba50 serialize_struct 832 784
+0x4713ba0 serialize_key 522 520
+0x46708b0 format_escaped_str_contents 554 552
+0x43bd910 do_reserve_and_handle 142 142
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x43bd910 do_reserve_and_handle 142 142
+0x64df848 panic_const_sub_overflow 25 25

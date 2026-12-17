@@ -1,0 +1,101 @@
+Linux x86-64 node #115 RE-005 #3912
+Python 3.12.3
+pyelftools 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+CARGO_TARGET_DIR=$PWD/work/final18a/deps bash work/new18/RE-005-i3912-pretty-hip3/build.sh work/hip18a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+954c2b780e4443373b196c1efe408f6046757f47701f3b4bd63776f2b40735fb  work/new18/RE-005-i3912-pretty-hip3/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/new18/RE-005-i3912-pretty-hip3/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18a/ordinary/src/error.rs
+flag ordinary
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18a/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18a/whole/src/error.rs
+flag whole
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+CARGO_TARGET_DIR=$PWD/work/final18b/deps bash work/new18/RE-005-i3912-pretty-hip3/build.sh work/hip18b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+954c2b780e4443373b196c1efe408f6046757f47701f3b4bd63776f2b40735fb  work/new18/RE-005-i3912-pretty-hip3/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/new18/RE-005-i3912-pretty-hip3/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18b/ordinary/src/error.rs
+flag ordinary
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18b/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18b/whole/src/error.rs
+flag whole
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+python3 -B work/new18/RE-005-i3912-pretty-hip3/census.py --builds work/hip18a work/hip18b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1243 ca357bc976d0aa79ba759776817f0a7c44419cd7cb8fb31a4362bb37d37cd855
+0x471ba50 build and node sizes 784 784 unmasked differences [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108] CFI equal
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x46708b0 build and node sizes 554 552 unmasked differences unequal lengths CFI different
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46d7390 Hip3LiquidatorTransfer 1134 / 1243 raw, 1127 / 1127 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Whole byte control {'flag': 'whole byte', 'sequence': '4084ed7439', 'length': 1243, 'sha256': '6dfed743c9552ae5dd963ad93c097d5eaeed67b7feb88eaddae54d7a448a87ea'}
+ca357bc976d0aa79ba759776817f0a7c44419cd7cb8fb31a4362bb37d37cd855  work/new18/RE-005-i3912-pretty-hip3/bodies.bin
+a56a1daee5acfb70c3af284cf0aaa1b648b3b748cef1249c48f715ec88f3909f  work/new18/RE-005-i3912-pretty-hip3/census.json
+
+Revalidation on a8951b7625 after OrderWire change
+CARGO_TARGET_DIR=$PWD/work/final18m/deps bash research/work-items/RE-005-i3912-pretty-hip3/build.sh work/hip18m
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+954c2b780e4443373b196c1efe408f6046757f47701f3b4bd63776f2b40735fb  research/work-items/RE-005-i3912-pretty-hip3/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  research/work-items/RE-005-i3912-pretty-hip3/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18m/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18m/ordinary/src/error.rs
+flag ordinary
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18m/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18m/whole/src/error.rs
+flag whole
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+bash research/work-items/RE-005-i3912-pretty-hip3/build.sh work/hip18n
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+954c2b780e4443373b196c1efe408f6046757f47701f3b4bd63776f2b40735fb  research/work-items/RE-005-i3912-pretty-hip3/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  research/work-items/RE-005-i3912-pretty-hip3/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18n/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18n/ordinary/src/error.rs
+flag ordinary
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/hip18n/whole/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/hip18n/whole/src/error.rs
+flag whole
+0000000000424656 0000000000001243 t <tagged_arm_rmp::Hip3LiquidatorTransferAction as serde_core::ser::Serialize>::serialize
+python3 -B research/work-items/RE-005-i3912-pretty-hip3/census.py --builds work/hip18m work/hip18n --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1243 ca357bc976d0aa79ba759776817f0a7c44419cd7cb8fb31a4362bb37d37cd855
+0x471ba50 build and node sizes 784 784 unmasked differences [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108] CFI equal
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x46708b0 build and node sizes 554 552 unmasked differences unequal lengths CFI different
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46d7390 Hip3LiquidatorTransfer 1134 / 1243 raw, 1127 / 1127 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Whole byte control {'flag': 'whole byte', 'sequence': '4084ed7439', 'length': 1243, 'sha256': '6dfed743c9552ae5dd963ad93c097d5eaeed67b7feb88eaddae54d7a448a87ea'}
+ca357bc976d0aa79ba759776817f0a7c44419cd7cb8fb31a4362bb37d37cd855  research/work-items/RE-005-i3912-pretty-hip3/bodies.bin
+a30afb8a30a2fe30a6def57e3d90b703df3eb03788caa4522ae77973495cfdbb  research/work-items/RE-005-i3912-pretty-hip3/census.json
+The original record comparison failed. Complete diff follows.
+--- 43381b3b55
++++ a8951b7625
+@@ -1172 +1172 @@
+-     "symbol": "anon.50910817730b26efd1e6459e23d4bb3a.40.llvm.16718888238171691106"
++     "symbol": "anon.50910817730b26efd1e6459e23d4bb3a.40.llvm.42068864640702544"
+@@ -1179 +1179 @@
+-     "symbol": "anon.50910817730b26efd1e6459e23d4bb3a.42.llvm.16718888238171691106"
++     "symbol": "anon.50910817730b26efd1e6459e23d4bb3a.42.llvm.42068864640702544"
