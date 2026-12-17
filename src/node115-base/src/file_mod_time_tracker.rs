@@ -113,3 +113,36 @@ impl<T> TrackedFile<T> {
         }
     }
 }
+
+impl<'a, T> crate::file_value::FileValue<'a, TrackedFile<T>, T> {
+    /// Select a direct value or the last usable file value. Limit the entire
+    /// diagnostic, including the prefix, as in the Display call at 0x565c3b8.
+    pub fn value(&self, report: impl FnOnce(fmt::Arguments<'_>)) -> &'a T {
+        self.resolve(
+            |file| (&file.value, file.last_error()),
+            |error| {
+                let message = format_args!("Last load of FileModTimeTracker failed: {error}");
+                report(format_args!("{}", crate::limited_display::LimitedDisplay(message)));
+            },
+        )
+    }
+}
+
+#[cfg(test)]
+mod value_tests {
+    use super::*;
+    use crate::file_value::FileValue;
+
+    #[test]
+    fn report_includes_the_prefix_in_the_limit() {
+        let mut file = TrackedFile::new("x".into(), 17, 1.0).unwrap();
+        file.error = Some(anyhow::Error::msg("x".repeat(10_001)));
+        let mut message = String::new();
+        let value = FileValue::Tracked(&file).value(|args| message = args.to_string());
+        assert!(std::ptr::eq(value, &file.value));
+        assert!(message.starts_with("Last load of FileModTimeTracker failed: "));
+        assert_eq!(message.len(), 10_005);
+        assert!(message.ends_with("[...]"));
+        assert!(file.last_error().is_some());
+    }
+}

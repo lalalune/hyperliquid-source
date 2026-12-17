@@ -17,6 +17,8 @@ pub mod fod_age;
 pub mod daily_liner;
 pub mod data_cache;
 pub mod file_age;
+pub mod file_value;
+pub mod fu;
 pub mod guards;
 pub mod l1_map;
 pub mod lazy_mutex;
