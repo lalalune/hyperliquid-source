@@ -30,7 +30,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 92,773 | 351 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,568 | 228 |
-| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 33,622 | 48 |
+| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 33,597 | 47 |
 
 Accepted full-scope gates: **69/92**.
 
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,524,808/5,613,157 (98.43%) | 9,399/14,237 (66.02%) | 13,998/14,237 (98.32%) |
 | node115 | rust-std | 467,018/482,940 (96.70%) | 592/1,153 (51.34%) | 1,144/1,153 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 14,330,437/14,796,514 (96.85%) | 36,406/48,765 (74.66%) | 48,260/48,765 (98.96%) |
+| node115 | vendored-crates | 14,330,458/14,796,539 (96.85%) | 36,406/48,766 (74.65%) | 48,261/48,766 (98.96%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
