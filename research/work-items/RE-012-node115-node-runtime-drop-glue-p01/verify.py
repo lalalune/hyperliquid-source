@@ -58,6 +58,8 @@ SPEC = [
      "core drop_in_place of a tokio task cell", (0x2ab55e0,)),
     ("p188", DIP + r"one\.\.base\.\.Stage\$LT\$", 188, CORE,
      "core drop_in_place of a tokio task stage", (0x2aaf100,)),
+    ("c137", r"^_ZN3std3sys9backtrace28__rust_begin_short_backtrace17h", 137, ("node-runtime", "rust-std"),
+     "std __rust_begin_short_backtrace running a spawned node-runtime closure", (0x2a92960,)),
 ]
 
 

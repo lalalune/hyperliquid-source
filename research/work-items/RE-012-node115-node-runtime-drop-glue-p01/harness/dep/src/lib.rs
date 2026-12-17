@@ -11,3 +11,6 @@ impl Drop for $n {
 pub fn exercise(f: bool) { if !f { $( drop(black_box(Arc::new($n([0; 4])))); )* } }
 } }
 up! { P0 P1 P2 P3 P4 P5 P6 P7 }
+pub struct Fnode { pub x: [u64; 213] }
+#[inline(never)]
+pub fn fastrun(n: &mut Fnode, e: u32, a: [u64; 4], b: [u64; 5], d: u64) { if e == 7 { panic!() } std::hint::black_box((n, a, b, d)); }
