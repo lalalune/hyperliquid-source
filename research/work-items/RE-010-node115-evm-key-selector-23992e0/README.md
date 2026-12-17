@@ -8,8 +8,9 @@ Addresses are linked VAs. Static analysis only; no captured program ran.
 
 Result: **partial, narrows**. One rustc 1.95.0 rebuild of `main.rs` + `ext.rs`
 has the same size (438 B) and the same instruction count (109) as all three
-FDEs; after masking only relocation-dependent operands, 95/109 instructions
-of 0x23992e0 and 0x58c1900 and 93/109 of 0x58c1ac0 are equal (`offline.log`).
+FDEs; after masking only relocation-dependent operands, 99/109 instructions
+of 0x23992e0 and 0x58c1900 and 97/109 of 0x58c1ac0 are equal (`offline.log`,
+run 2; run 1 was 95/95/93).
 It does **not** match: no window is registered and no byte is credited.
 
 Observations (target, `offline.log` and objdump)
@@ -49,18 +50,48 @@ Inferences (rebuild)
 Residual differences (all copies)
 ---------------------------------
 
-1. Both length checks: target `cmp len,0x65; jb ok` with the error block as
-   fall-through; rebuild `cmp len,0x64; jbe ok`. Spellings tried in scratch
-   (not replayed): `> 100`, `>= 101`, `<= 100`, `!(<= 100)`, `!(< 101)`,
-   `match` ranges, `contains`, `then_some`, `saturating_sub`, value-carrying
-   validator; all give 0x64 or move the error block out of line. A
-   `cold_path()` in the Ok branch gives `0x65/jb` but breaks the rest, so the
-   target branch is likely weighted or built differently; open.
+1. Both length checks: FIXED in run 2. The target needs `cmp len,0x65; jb ok`
+   with the error block as fall-through. That comes from IR where the error
+   block is the first successor of `icmp ugt len, 100` and is placed right
+   after the entry block in IR order. `check_len(..)?` and every inline
+   spelling from run 1 give either `0x64/jbe` or the error block out of
+   line. `let Ok(()) = check_len(&a.x) else { return Err(Error::TooLong(&a.x)); };`
+   with `check_len` returning `Err` for `len > 100` gives the target form
+   (now in `main.rs`). Scratch-only negatives (not replayed): `if let Err(e)`,
+   `match` with either arm order, direct `if !(len <= 100)`, and
+   `let true = len <= 100 else`.
 2. r14/r15 swapped for the name pointer and context.
 3. `lea rdi,[r12+8]` scheduled before rather than after the iterator stores.
-4. Store order in the shared 0x107/0x108 block.
+4. Store order in the shared 0x107/0x108 block: target ptr@0x10, len@0x18,
+   tag@0, cap@8; rebuild tag, cap, ptr, len.
+
+IR diagnostic (run 2, `ir_probe.py`, diagnostic only, no credit)
+----------------------------------------------------------------
+
+`ir_probe.py` takes the post-thin-LTO IR of the rebuild (`-Csave-temps`)
+and runs `llc-22` on it. Unmodified, llc gives the same bytes as rustc
+(`llc bytes == rustc bytes: True`). Two hand edits to the IR then localize
+residues 2 to 4:
+
+* `stores`: reorder the four stores of the shared error block to ptr, len,
+  tag, cap. This also removes the r14/r15 swap: 108/109 (0x23992e0, 0x58c1900).
+* `gep`: move the from_iter out-pointer GEP (sret+8) to the top of its block.
+  This fixes only the `lea` placement: 100/109.
+* `both`: 109/109 masked instructions for 0x23992e0 and 0x58c1900, 107/109
+  for 0x58c1ac0 (its two context offsets).
+
+So the remaining work is source-level only: find a spelling whose IR has
+those two orderings. Scratch-only negatives for the store order (not
+replayed): `ok_or_else` / `match` / `let-else` helpers, error built in the
+caller, `name.clone()` (433 B), `to_string`, `String::from`, `into`, `[..]`,
+`&str` parameter, `from_utf8_unchecked(to_vec)`, and a plain 0x1a2-variant
+`Error` (u16 tag kept by a 6-byte variant) instead of `repr(u16)`. Negatives
+for the GEP: `let keys = ..collect(); Ok(keys)`, `Selection::from_iter`, an
+inline `keys2` helper, and a `Scope::Set` wrapper (different layout).
+These IR edits are never used for credit.
 
 Unknowns: real names, the Error type, why there are three copies, the
 callers, unwind/CFI bytes. No gate change.
 
 Replay: `python3 -B research/work-items/RE-010-node115-evm-key-selector-23992e0/probe.py -v`
+Diagnostic: `python3 -B research/work-items/RE-010-node115-evm-key-selector-23992e0/ir_probe.py -v` (needs llc-22, llvm-dis-22)

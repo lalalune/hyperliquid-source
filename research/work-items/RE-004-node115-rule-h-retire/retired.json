@@ -1583,6 +1583,113 @@
    }
   },
   {
+   "id": "node115-fp-i3908-assets-rmp-w4-5b68120",
+   "start": 95846688,
+   "end": 95846974,
+   "bytes": 286,
+   "reference": "node115-fp-i3908-assets-rmp-w4-3d34b50",
+   "registry_file": "research/byte-windows/fp-assets.json",
+   "sites": {
+    "data-equal64": 1,
+    "code-different": 2
+   },
+   "examples": [
+    "+0x36 call/jmp 0x57cf860 (1201 B) vs 0x41c6110 (1270 B)",
+    "+0x10d call/jmp 0x5289e40 (2799 B) vs 0x4144720 (2575 B)"
+   ],
+   "record": {
+    "id": "node115-fp-i3908-assets-rmp-w4-5b68120",
+    "label": "SpotClearinghouse::evm_transfer_escrows L1Map serializer (CGU3, 286 B)",
+    "component": "assets",
+    "target": "node115",
+    "start": 95846688,
+    "end": 95846974,
+    "size": 286,
+    "family": "assets_l1map_evm_transfer_escrows",
+    "symbol": "ser_assets_evm_escrows_286",
+    "target_body_sha256": "b5da040b1b9096abff7ea74ccb78cabe52a290bf3d43bfb7b67f2406f87fe3d8",
+    "source_offset": 1129,
+    "source_body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa",
+    "source": {
+     "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+     "encoding": "binary",
+     "offset": 1129,
+     "length": 286,
+     "body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+    "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+     "pointer": [
+      "records",
+      8,
+      "relocations"
+     ]
+    },
+    "relocation_count": 3,
+    "masked_bytes": 12,
+    "raw_equal_bytes": 274,
+    "non_reloc_diffs": 0,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-fp-i3908-assets-rmp-w4-5b683d0",
+   "start": 95847376,
+   "end": 95847656,
+   "bytes": 280,
+   "reference": "node115-fp-i3908-assets-rmp-w4-3d37710",
+   "registry_file": "research/byte-windows/fp-assets.json",
+   "sites": {
+    "data-different": 1,
+    "code-different": 2
+   },
+   "examples": [
+    "+0x1e .rodata 0x93e9b1 word5 0x6f66647261482074 vs .rodata 0x7baa7f word5 0x72616c6163532074",
+    "+0x36 call/jmp 0x57cf860 (1201 B) vs 0x41c6110 (1270 B)",
+    "+0x107 call/jmp 0x52786d0 (2304 B) vs 0x412a550 (2104 B)"
+   ],
+   "record": {
+    "id": "node115-fp-i3908-assets-rmp-w4-5b683d0",
+    "label": "SpotClearinghouse::token_to_pending_evm_contract L1Map serializer (CGU3, 280 B)",
+    "component": "assets",
+    "target": "node115",
+    "start": 95847376,
+    "end": 95847656,
+    "size": 280,
+    "family": "assets_l1map_pending_evm_contract",
+    "symbol": "ser_assets_pending_evm_280",
+    "target_body_sha256": "f816800e81be4f77f63c3042496435e652107f0b8b3e8a0ce32681157ac04534",
+    "source_offset": 849,
+    "source_body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b",
+    "source": {
+     "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+     "encoding": "binary",
+     "offset": 849,
+     "length": 280,
+     "body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+    "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+     "pointer": [
+      "records",
+      6,
+      "relocations"
+     ]
+    },
+    "relocation_count": 3,
+    "masked_bytes": 12,
+    "raw_equal_bytes": 268,
+    "non_reloc_diffs": 0,
+    "relocation_qualified": true
+   }
+  },
+  {
    "id": "node115-fp-i3908-b16-assets-54c8980",
    "start": 88902016,
    "end": 88902634,

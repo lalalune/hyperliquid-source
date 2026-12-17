@@ -1,4 +1,4 @@
-# RE-015 node 115: unwind identity of out-of-CGU constants windows (8 of 35 windows; partial)
+# RE-015 node 115: unwind identity of out-of-CGU constants windows (32 of 35 windows, 9 not compared before; 35/35 with codec-unwind)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Component: constants (issue 3909, identity gate, unwind item 5 of RE-001-node115-constants-scope-census).
@@ -6,36 +6,57 @@ Static only; the node is never executed. No byte window is registered or re-cred
 
 ## Method (unwind.py)
 
-Build: the harness of RE-015-node115-constants-table-data-identity (rustc 1.95.0, src/global-constants, feature node-json).
+Builds (rustc 1.95.0; `unwind.py --build` puts the target dirs under `build/`, which git ignores):
+
+| Label | Harness | Binaries |
+| --- | --- | --- |
+| table-data-identity | RE-015-node115-constants-table-data-identity/harness | app |
+| cross-cgu-codec-placements | RE-015-i3909-cross-cgu-codec-placements/harness | constants_cross_cgu_codecs, chain_ser |
+| aws-name-visit-enum | RE-015-node115-aws-name-visit-enum/harness (rmp 0.8.14 lock) | constants_cross_cgu_codecs, chain_ser |
+| scratch-name-pair | harness/ (this packet: the table-data-identity link root plus `static_config::scratch_name_pair()`) | app |
+| chainname-debug-forwarders | RE-008-node115-chainname-debug-forwarders/harness | one, two |
+| replica-bucket-lookup | RE-015-node115-replica-bucket-lookup/harness | app |
+
 For each registered constants window outside the CGU `0x1772000..0x1779000` (35 at this commit), every harness FDE of
-the same size is tried with the relocation-qualified body comparator of RE-015-node115-constants-cgu-unwind-identity.
-For each pair found, the node and harness FDEs are compared: pc_range, augmentation length, CFA program bytes and LSDA.
-The CFA programs contain no addresses, so byte equality is a strict check.
+the same size in every binary is tried with the relocation-qualified body comparator of
+RE-015-node115-constants-cgu-unwind-identity. Each pair found is compared: pc_range, augmentation length, CFA program
+bytes (trailing `DW_CFA_nop` padding reported separately) and LSDA bytes (header, call sites, actions, type table).
+CFA programs and LSDAs hold only function- or LSDA-relative offsets, so byte equality is a strict check.
 
 ## Observed (offline.log, records.json)
 
-| Node window(s) | Harness FDE | Size | Body raw-equal | pc_range | CFA program | LSDA |
-| --- | --- | ---: | ---: | --- | --- | --- |
-| Chain __FieldVisitor (json) `0x14be0b0`, `0x2690d70`, `0x46826b0`, `0x57c3470` | `0x3cec0` | 172 | 165 / 165 / 164 / 165 | equal | equal | none in both |
-| AwsName visit_str (json) `0x14c07c0` | `0x36710` and `0x49b70` | 2,785 | 2,774 | equal | equal | none in both |
-| scheduled_factor `0x15474d0` | `0x4db30` | 89 | 69 | equal | equal | none in both |
-| Chain expecting `0x46ddb50`, `0x57d1bb0` | `0x3cf90` | 25 | 21 | equal | equal | none in both |
+- 32 of 35 windows pair, 104 pairs in total (twin windows pair with several harness copies).
+- pc_range: 104/104 equal. Augmentation length: 0 in all pairs.
+- CFA programs: 103/104 byte-equal; 104/104 equal after removing trailing `DW_CFA_nop` bytes. The one difference is
+  `0x154aa00` (replica bucket lookup): the harness FDE carries 4 more trailing zero bytes than the node FDE.
+- LSDAs: 14 pairs carry one in both images, 14/14 byte-equal (282 node bytes in total; 20 or 21 B each, on
+  `0x14bde70`, `0x14bf120`, `0x26909a0`, `0x2690b40`, `0x46822e0`, `0x4682470`, `0x57c32d0`). No presence mismatch.
+- Node CIEs used: `0x103d604` (zPLR) and `0xca6ed8` (zR); RE-015-node115-constants-cgu-unwind-identity already shows
+  both byte-equal outside the personality pointer.
+- `0x1568d80` (scratch_name_pair) pairs with the scratch-name-pair build (body 70/86 raw-equal, relocation-qualified).
+- `0x14c2880` (RE-008 Chain Debug forwarder) pairs with the chainname-debug-forwarders build (body 39/47).
+- Unpaired (3): the three 689-B serializers `0x2674b80`, `0x467f2d0`, `0x57c1de0`. None of the six builds holds a
+  relocation-qualified body of the same size for them.
+- Body raw-equal counts in records.json are for pairing only; these windows were registered by earlier packets with
+  their own sources and are not re-credited. Placed-operand windows (`0x15474d0`, `0x1568d80`) are left untouched.
 
-- 8 windows, 9 pairs: 9/9 pc_range equal, 9/9 augmentation length 0 = 0, 9/9 CFA programs byte-equal, 0 LSDAs, 0 presence mismatches.
-- All 8 node FDEs use CIE `0xca6ed8` (zR), which RE-015-node115-constants-cgu-unwind-identity already shows byte-equal.
-- 27 windows have no relocation-qualified body in this build and are listed in records.json `summary.unpaired`.
-- Body raw-equal counts are printed for pairing only. They are not new credit: these windows are registered by earlier
-  packets with their own sources. `0x15474d0` is a placed-operand window under policy review and is left untouched.
+## Relation to earlier packets
+
+RE-015-node115-constants-codec-unwind already compared complete linked CIE/FDE records and LSDAs for 26 windows built
+from the cross-cgu-codec-placements harness. 23 of the 32 windows paired here are among them, so for those this packet is
+an independent re-check, not a new result. **New here: 9 windows**: `0x14be160`, `0x14be630`, `0x14bf120`, `0x14c07c0`, `0x14c12b0`, `0x14c2880`, `0x15474d0`, `0x154aa00`, `0x1568d80`
+(CFA equal for all 9, `0x154aa00` modulo 4 trailing nops; the 21-B LSDA of `0x14bf120` equal).
+The three unpaired 689-B serializers (`0x2674b80`, `0x467f2d0`, `0x57c1de0`) are among the 26 that packet
+already compared, so across both packets all 35 out-of-CGU constants windows registered at this commit have an unwind comparison.
+`unwind.py` prints the split; the unit test checks it.
 
 ## Not covered
 
-- Unwind of the 27 unpaired windows (they need the harnesses that produced them).
-- .eh_frame_hdr table placement and absolute FDE positions.
+- .eh_frame_hdr placement, absolute FDE positions and the order of FDE records.
 
 ## Reproduce
 
-    cd research/work-items/RE-015-node115-constants-table-data-identity/harness && cargo +1.95.0 build --release --offline --locked
-    python3 research/work-items/RE-015-node115-constants-out-of-cgu-unwind/unwind.py
+    python3 research/work-items/RE-015-node115-constants-out-of-cgu-unwind/unwind.py --build
     python3 -m unittest tests.test_constants_out_of_cgu_unwind_115 -v
 
-The unit test needs no build: it compares the node CFA programs with the committed harness programs (ours-cfa.bin).
+The unit test needs no build: it compares the node CFA programs and LSDAs with the committed harness bytes (ours-cfa.bin).

@@ -66,6 +66,12 @@ class ErrorDropGlue115(unittest.TestCase):
             w = reg['node115-aw-error-drop-' + va]
             r = self.doc['records'][i]
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
+            # Wave 1 retains the unplaced build under the same node #115 window.
+            while w["evidence"] != str((PACKET / "records.json").relative_to(ROOT)):
+                prior = w["prior_candidate"]
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                    self.assertEqual(prior[key], w[key])
+                w = prior
             self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
 
 

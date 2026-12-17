@@ -2,8 +2,8 @@
 """RE-004: independent rule (h) check of the assets twins that RE-001-node115-rule-h-cgu-copy-split marks
 different or ambiguous.
 
-For each twin window and its reference window (ids from split.json, extents from the registry, or from
-retired.json once the windows are retired), decode both node #115 bodies with capstone. Every PC-relative
+For each twin window and its reference window (pairs.json: the ids split.json listed at the commit named
+there; extents from the registry, or from retired.json once the windows are retired), decode both node #115 bodies with capstone. Every PC-relative
 operand (rel32 call/jmp/jcc and RIP-relative memory) is resolved to its destination VA in each body.
 A site is equal when both destinations are equal or are the same offset inside their own window.
 Otherwise the two destinations are compared with depth DEPTH:
@@ -34,9 +34,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 spec = importlib.util.spec_from_file_location("re004_nc_census", ROOT / "research/work-items/RE-004-node115-perp-notional-cap/census.py")
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
-SPLIT = ROOT / "research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json"
 DEPTH = 2
-VERDICTS = ("different", "ambiguous")
 
 
 def extents():
@@ -183,8 +181,7 @@ class Cmp:
 
 def main():
     c = Cmp()
-    split = json.loads(SPLIT.read_text())
-    rows = [x for x in split["windows"] if x["component"] == "assets" and not x.get("dependency") and x["verdict"] in VERDICTS]
+    rows = json.loads((HERE / "pairs.json").read_text())["pairs"]
     ext = extents()
     res = []
     for x in sorted(rows, key=lambda r: r["id"]):
@@ -203,9 +200,9 @@ def main():
                 ex.append(f"+{o:#x} {e}")
         diff = bool(ex) or "site-layout-differs" in cls or not mask_equal
         res.append({"id": x["id"], "start": ts, "end": te, "bytes": te - ts, "reference": x["reference"],
-                    "split_verdict": x["verdict"], "masked_body_equal": mask_equal, "sites": cls,
+                    "split_verdict": x["split_verdict"], "masked_body_equal": mask_equal, "sites": cls,
                     "different": diff, "examples": ex[:3]})
-        print(x["id"], te - ts, x["verdict"], "ref", x["reference"], "masked_equal", mask_equal, "different", diff,
+        print(x["id"], te - ts, x["split_verdict"], "ref", x["reference"], "masked_equal", mask_equal, "different", diff,
               json.dumps(cls, sort_keys=True))
         for e in ex[:3]:
             print("   ", e)

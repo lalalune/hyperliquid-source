@@ -5,7 +5,9 @@ Rule (h) follow-up for the assets component of Linux x86-64 node #115 (SHA-256
 
 The gate review RE-001-node115-gate-review-s4 lists 33 first-party assets twin windows (27,141 B) whose
 rule (h) verdict in RE-001-node115-rule-h-cgu-copy-split/split.json is `different`, and 4 (1,666 B) whose
-verdict is `ambiguous`. This packet checks
+verdict is `ambiguous` (split.json at da99cd100b). The split rerun 754d6ad17f adds two more different
+rmp-w4 twins (566 B). `pairs.json` freezes these 39 pairs with the split commit that listed each one, so the
+check does not move when split.json is regenerated. This packet checks
 each of them again with its own code (`check.py`) and removes from the registry the ones that check
 confirms. It adds no window and flips no gate.
 
@@ -39,9 +41,10 @@ records in `retired.json`, so `check.py` can still be rerun after the retirement
 | fp-i3908-b5 / RE-004-i3908-b5-prices-at-precision | 2 / 859 B |
 | re004-wei-settle / RE-004-node115-wei-two-leg-settle | 1 / 371 B |
 | re004-qtyagg / RE-004-node115-qty-aggregate-ratio | 1 / 490 B |
-| **total** | **37 / 28,807 B** |
+| fp-i3908-assets-rmp-w4 / RE-004-i3908-assets-rmp-serializers-wave4 | 2 / 566 B |
+| **total** | **39 / 29,373 B** |
 
-- All 37 bodies are equal to their reference after masking (`masked_equal True`), so the windows were
+- All 39 bodies are equal to their reference after masking (`masked_equal True`), so the windows were
   credited only through relocation masking.
 - Retired examples: wei-settle 0x55debb0 calls 0x55e16d0 (8,338 B) where its reference calls 0x2c62820
   (8,258 B); rmp-w3 twins call 0x57ce100 (735 B) where the references call 0x25e7670 (713 B), and load
@@ -54,12 +57,17 @@ records in `retired.json`, so `check.py` can still be rerun after the retirement
   5 (41fb6d0, 41fbd60, 4d61300, 4d61a50, 50b3910) the vtable functions are masked copies of the reference
   ones, but one level down they load other type names: `i64 for Ntli` / `u64 for Ntl` / `u64 for Sz` / `u64 for Wei` where
   the reference loads `i64 for Szi` / `u64 for Wei`. They are the same decoder over other quantity types.
+- rmp-w4 0x5b68120 and 0x5b683d0 call 0x57cf860 (1,201 B) where their references call 0x41c6110
+  (1,270 B), and 0x5b683d0 loads another literal.
+- The split rerun 754d6ad17f follows `&str` pointers one level and calls the 5 alt-decode2 windows above
+  copy-equivalent; that agrees with the depth-1 pass here. The type names that differ sit one level
+  further down, inside the vtable functions.
 - qtyagg 0x5afb3b0: its panic Location table at 0x64bc890 names `l1/src/bridge2.rs` where the reference
   0x22f0280 names `l1/src/clearinghouse/oracle/oracle.rs`.
 
 ## Inferences
 
-- The 37 retired windows reuse another window source while reaching different callees or data, which
+- The 39 retired windows reuse another window source while reaching different callees or data, which
   rule (h) does not allow. Their bytes were never produced by a build of their own source.
 - Correction: the first version of this packet (fdca652008) compared callees one level deep and kept the 5
   alt-decode2 windows above as copy-equivalent. Comparing one level further shows other literals, so they
@@ -74,7 +82,8 @@ records in `retired.json`, so `check.py` can still be rerun after the retirement
 
 ## Files
 
+- `pairs.json`: the 39 twin / reference pairs and the split commit that listed each.
 - `check.py`: the check above; `--json verdicts.json` writes `verdicts.json`.
 - `retire.py`: removes the different windows from the registry; `retired.json` holds the removed records.
-- `offline.log`: commands and outputs of both passes (depth 1 in fdca652008, then depth 2), spot checks, tests.
+- `offline.log`: commands and outputs of all passes (depth 1 in fdca652008, depth 2 in b3b9a02fef, then pairs.json), spot checks, tests.
 - `tests/test_assets_rule_h_retire_115.py`: reruns the check and asserts the registry state.

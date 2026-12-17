@@ -413,3 +413,163 @@ spot check: qtyagg Location tables
 
 $ python3 -m pytest -q  (rule-h-retire, qty-aggregate-ratio, wei-two-leg-settle, rmp wave3, alt-state-decoders)
 44 passed in 85.01s (0:01:25)
+
+=================== third pass: pairs.json (37 pairs from da99cd100b + 2 rmp-w4 pairs from split rerun 754d6ad17f) ===================
+$ git rev-parse HEAD
+b3b9a02fef3efb70f5d997a1a2c4129337cc9211
+$ python3 check.py --json verdicts.json
+node115-alt-decode2-25cefa0 392 ambiguous ref node115-alt-decode2-25cdde0 masked_equal True different True {"data-different": 1, "equal": 4, "equal-local": 4}
+    +0x87 .data.rel.ro 0x6431d90 word3 0x25eb5f0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+node115-alt-decode2-2b93ec0 392 ambiguous ref node115-alt-decode2-25cdde0 masked_equal True different True {"data-different": 1, "equal": 4, "equal-local": 4}
+    +0x87 .data.rel.ro 0x644b9f8 word3 0x2c7cd80 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+node115-alt-decode2-2d114a0 392 ambiguous ref node115-alt-decode2-25cdde0 masked_equal True different True {"data-different": 1, "equal": 4, "equal-local": 4}
+    +0x87 .data.rel.ro 0x644f878 word3 0x2d4a440 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+node115-alt-decode2-41fad00 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482f58 word3 0x4229370 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fae90 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482df8 word3 0x4229370 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fb230 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482d38 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fb3c0 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482e78 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fb6d0 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482a98 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fb860 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482cd8 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fbd60 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482cb8 word3 0x4228e40 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-41fd790 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x6482bd8 word3 0x4228fd0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-4d61300 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x649a858 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-4d61550 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x649a898 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-4d616e0 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x649a818 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-4d61870 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x649a7b8 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-4d61a50 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x649a878 word3 0x4d9c730 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-50b3780 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x64a0100 word3 0x50d9290 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-50b3910 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x64a00e0 word3 0x50d9290 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode2-50b5fd0 392 different ref node115-alt-decode2-25cdde0 masked_equal True different True {"code-different": 2, "data-different": 2, "equal": 1, "equal-local": 4}
+    +0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0
+    +0x87 .data.rel.ro 0x64a0160 word3 0x50d8f90 vs .data.rel.ro 0x6431d50 word3 0x25eba20
+    +0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)
+node115-alt-decode5-3083660 6727 different ref node115-alt-decode5-19cf7e0 masked_equal True different True {"code-copy": 6, "code-different": 30, "data-different": 36, "data-equal64": 16, "data-pointer-copy": 6, "equal": 25, "equal-local": 203}
+    +0x87 .rodata 0x6736b0 word0 0x2a1197a02a10048 vs .rodata 0x507790 word0 0x14c9a1a014c80e8
+    +0xc5 .rodata 0x673a34 word0 0x2a10c5302a0fd02 vs .rodata 0x507b14 word0 0x14c8cf3014c7da2
+    +0x1e0 .rodata 0x673a7c word0 0x2a115ae02a0fdd4 vs .rodata 0x507b5c word0 0x14c964e014c7e74
+node115-alt-decode5-4bda270 6727 different ref node115-alt-decode5-19cf7e0 masked_equal True different True {"code-copy": 6, "code-different": 30, "data-different": 25, "data-equal64": 21, "data-pointer-copy": 12, "equal": 25, "equal-local": 203}
+    +0x87 .rodata 0x8f87b8 word0 0x42e3482042e1b50 vs .rodata 0x507790 word0 0x14c9a1a014c80e8
+    +0xc5 .rodata 0x8f8b3c word0 0x42e275b042e180a vs .rodata 0x507b14 word0 0x14c8cf3014c7da2
+    +0x1e0 .rodata 0x8f8b84 word0 0x42e30b6042e18dc vs .rodata 0x507b5c word0 0x14c964e014c7e74
+node115-fp-i3908-assets-rmp-w3-3c43780 325 different ref node115-fp-i3908-assets-rmp-w3-2925e40 masked_equal True different True {"code-copy": 2, "code-different": 4, "data-different": 2, "data-equal64": 1, "equal": 1, "equal-local": 1}
+    +0x7c .rodata 0x7bbf77 word0 0x6f54736e656b6f74 vs .rodata 0x5feda3 word0 0x7473736e656b6f74
+    +0x8b call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)
+    +0x96 .rodata 0x7db945 word0 0x6370614d65646953 vs .rodata 0x5ea8db word0 0x6270614d65646953
+node115-fp-i3908-assets-rmp-w3-3c453f0 340 different ref node115-fp-i3908-assets-rmp-w3-2927600 masked_equal True different True {"code-copy": 2, "code-different": 6, "data-different": 2, "equal": 1, "equal-local": 3}
+    +0x85 call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)
+    +0x9f call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)
+    +0xba .rodata 0x7bbf8f word1 0x636544696577736c vs .rodata 0x5ff1ba word1 0x6e696772616d736c
+node115-fp-i3908-assets-rmp-w3-44a5da0 459 different ref node115-fp-i3908-assets-rmp-w3-2d3b6c0 masked_equal True different True {"code-copy": 2, "code-different": 8, "data-different": 3, "equal": 1, "equal-local": 5}
+    +0x81 .rodata 0x7d2a9a word4 0x687372656e774f65 vs .rodata 0x616cb7 word4 0x6f4d686374614265
+    +0x90 call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)
+    +0xaa call/jmp 0x3d517e0 (626 B) vs 0x25e9c70 (658 B)
+node115-fp-i3908-assets-rmp-w3-4d77b00 760 different ref node115-fp-i3908-assets-rmp-w3-3bfdf80 masked_equal True different True {"code-different": 8, "data-different": 3, "equal-local": 4}
+    +0x33 call/jmp 0x57ce100 (735 B) vs 0x3d4f6d0 (713 B)
+    +0x65 call/jmp 0x57ceba0 (735 B) vs 0x3d50270 (713 B)
+    +0x7c .rodata 0x916b1d word6 0x7071734e66737265 vs .rodata 0x7bb199 word6 0x4f7071734e737265
+node115-fp-i3908-assets-rmp-w3-535fbc0 316 different ref node115-fp-i3908-assets-rmp-w3-28979c0 masked_equal True different True {"code-different": 6, "data-different": 3, "equal-local": 1}
+    +0x2f call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x5e call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x74 .rodata 0x924dfe word5 0x737573726569546e vs .rodata 0x5ff6dc word5 0x755173726569546e
+node115-fp-i3908-assets-rmp-w3-537f8a0 459 different ref node115-fp-i3908-assets-rmp-w3-2d3b6c0 masked_equal True different True {"code-different": 10, "data-different": 3, "equal": 1, "equal-local": 5}
+    +0x33 call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x65 call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x81 .rodata 0x924b21 word2 0x6f6449656c626154 vs .rodata 0x616cb7 word2 0x6d6449656c626154
+node115-fp-i3908-assets-rmp-w3-53a7140 522 different ref node115-fp-i3908-assets-rmp-w3-46af5c0 masked_equal True different True {"code-different": 12, "data-different": 3, "equal": 2, "equal-local": 7}
+    +0x33 call/jmp 0x57ce100 (735 B) vs 0x3d4f6d0 (713 B)
+    +0x65 call/jmp 0x57ceba0 (735 B) vs 0x3d50270 (713 B)
+    +0x8b call/jmp 0x57cf860 (1201 B) vs 0x41c6110 (1270 B)
+node115-fp-i3908-assets-rmp-w3-5a268c0 734 different ref node115-fp-i3908-assets-rmp-w3-2923f90 masked_equal True different True {"code-different": 12, "data-different": 4, "equal": 1, "equal-local": 11}
+    +0x31 call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x60 call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x85 call/jmp 0x57cf860 (1201 B) vs 0x25e8750 (1184 B)
+node115-fp-i3908-assets-rmp-w3-5a27f30 325 different ref node115-fp-i3908-assets-rmp-w3-2925e40 masked_equal True different True {"code-different": 6, "data-different": 2, "data-equal64": 1, "equal": 1, "equal-local": 1}
+    +0x33 call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x65 call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x7c .rodata 0x93a900 word0 0x6f54736e656b6f74 vs .rodata 0x5feda3 word0 0x7473736e656b6f74
+node115-fp-i3908-assets-rmp-w3-5a297f0 340 different ref node115-fp-i3908-assets-rmp-w3-2927600 masked_equal True different True {"code-different": 8, "data-different": 2, "equal": 1, "equal-local": 3}
+    +0x31 call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x60 call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x85 call/jmp 0x57cf860 (1201 B) vs 0x25e8750 (1184 B)
+node115-fp-i3908-assets-rmp-w3-5b00700 987 different ref node115-fp-i3908-assets-rmp-w3-276b430 masked_equal True different True {"code-different": 16, "data-different": 2, "data-equal64": 7, "equal-local": 14}
+    +0x33 call/jmp 0x57ce100 (735 B) vs 0x25e7670 (713 B)
+    +0x69 call/jmp 0x57ceba0 (735 B) vs 0x25e7940 (713 B)
+    +0x8f call/jmp 0x57cf860 (1201 B) vs 0x25e8750 (1184 B)
+node115-fp-i3908-assets-rmp-w4-5b68120 286 different ref node115-fp-i3908-assets-rmp-w4-3d34b50 masked_equal True different True {"code-different": 2, "data-equal64": 1}
+    +0x36 call/jmp 0x57cf860 (1201 B) vs 0x41c6110 (1270 B)
+    +0x10d call/jmp 0x5289e40 (2799 B) vs 0x4144720 (2575 B)
+node115-fp-i3908-assets-rmp-w4-5b683d0 280 different ref node115-fp-i3908-assets-rmp-w4-3d37710 masked_equal True different True {"code-different": 2, "data-different": 1}
+    +0x1e .rodata 0x93e9b1 word5 0x6f66647261482074 vs .rodata 0x7baa7f word5 0x72616c6163532074
+    +0x36 call/jmp 0x57cf860 (1201 B) vs 0x41c6110 (1270 B)
+    +0x107 call/jmp 0x52786d0 (2304 B) vs 0x412a550 (2104 B)
+node115-fp-i3908-b16-assets-54c8980 618 different ref node115-fp-i3908-b16-assets-54c8710 masked_equal True different True {"code-different": 1, "equal": 11, "equal-local": 6}
+    +0x214 call/jmp 0x54c5f30 (1383 B) vs 0x54c64a0 (1383 B)
+node115-fp-i3908-b5-assets-5a00b00 436 different ref node115-fp-i3908-b5-assets-2891af0 masked_equal True different True {"code-different": 2, "equal": 7, "equal-local": 5}
+    +0xa1 call/jmp 0x57e1600 (842 B) vs 0x277e390 (755 B)
+    +0x10e call/jmp 0x57e1600 (842 B) vs 0x277e390 (755 B)
+node115-fp-i3908-b5-assets-5a00cc0 423 different ref node115-fp-i3908-b5-assets-3be28a0 masked_equal True different True {"code-different": 2, "equal": 5, "equal-local": 5}
+    +0xa0 call/jmp 0x57e1600 (842 B) vs 0x3d57b80 (842 B)
+    +0x10d call/jmp 0x57e1600 (842 B) vs 0x3d57b80 (842 B)
+node115-re004-qtyagg-assets-5afb3b0 490 ambiguous ref node115-re004-qtyagg-assets-22f0280 masked_equal True different True {"data-different": 3, "data-equal64": 3, "equal": 1, "equal-local": 9}
+    +0x96 .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3
+    +0x113 .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3
+    +0x17a .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3
+node115-re004-wei-settle-assets-55debb0 371 different ref node115-re004-wei-settle-assets-2c619b0 masked_equal True different True {"code-different": 2, "equal": 6, "equal-local": 4}
+    +0x6a call/jmp 0x55e16d0 (8338 B) vs 0x2c62820 (8258 B)
+    +0x11b call/jmp 0x55e16d0 (8338 B) vs 0x2c62820 (8258 B)
+depth 2 windows 39 bytes 29373 different 39 bytes_different 29373
+
+$ python3 retire.py
+retire node115-fp-i3908-assets-rmp-w4-5b683d0 280 from research/byte-windows/fp-assets.json ref node115-fp-i3908-assets-rmp-w4-3d37710 {"code-different": 2, "data-different": 1}
+retire node115-fp-i3908-assets-rmp-w4-5b68120 286 from research/byte-windows/fp-assets.json ref node115-fp-i3908-assets-rmp-w4-3d34b50 {"code-different": 2, "data-equal64": 1}
+removed 2 bytes 566 retired total 39 bytes 29373
+$ python3 retire.py --dry-run
+removed 0 bytes 0 retired total 39 bytes 29373
+
+$ python3 -m pytest -q (rmp wave4, rmp wave3)
+6 passed in 9.45s

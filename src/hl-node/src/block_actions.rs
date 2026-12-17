@@ -28,7 +28,7 @@ use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::selection::DispatchError;
-use bridge::Bridge2State;
+use bridge::{Bridge2State, canonical_bridge2_address};
 use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::registry::Pdi;
@@ -61,6 +61,7 @@ use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::usd;
 use crate::withdraw3;
+use crate::withdrawal_votes;
 use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -131,6 +132,7 @@ enum Step {
     Validator(validators::Request),
     Signer(JailingAction),
     DepositVote(l1_validators::Request),
+    WithdrawalVote(withdrawal_votes::Request),
 }
 
 #[derive(Debug)]
@@ -242,6 +244,17 @@ pub(crate) fn plan(
             {
                 Step::DepositVote(
                     l1_validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                )
+            }
+            // The signature is for a contract, and #115 panics if a decision finds
+            // no DEX.
+            ("ValidatorSignWithdrawalAction" | "VoteEthFinalizedWithdrawalAction", _)
+                if ledgers.l1_validators.store.is_some()
+                    && !ledgers.perps.markets.is_empty()
+                    && canonical_bridge2_address(chain).is_some() =>
+            {
+                Step::WithdrawalVote(
+                    withdrawal_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // #115 panics without a DEX.
@@ -706,7 +719,8 @@ impl Planned {
             | Step::Delegate(_)
             | Step::Validator(_)
             | Step::Signer(_)
-            | Step::DepositVote(_) => ActionWeight::ONE,
+            | Step::DepositVote(_)
+            | Step::WithdrawalVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -761,6 +775,10 @@ impl Planned {
                 let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
                 let house = &mut dex.clearinghouse;
                 l1_validators::vote(validators, bridge, house, state.staking.spot, clock, signer, request)
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::WithdrawalVote(request) => {
+                withdrawal_votes::run(state.l1_validators, state.bridge, clock, signer, &request)
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::ClassTransfer { amount, to_perp } => {

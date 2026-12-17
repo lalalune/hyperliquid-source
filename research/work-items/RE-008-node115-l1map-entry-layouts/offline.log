@@ -103,7 +103,7 @@ L1Map<[u8; 20], M80>::entry (ka20_m80) | ['0x3ccb770', '0x3ccbba4'] | 1076 11 0 
     0x415 4 0x63f0a50  - _Unwind_Resume
     0x430 4 0x63f0a50  - _Unwind_Resume
 L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>::entry (k64_vs3q2) | ['0x3cccb60', '0x3ccce54'] | 756 10 0 719 | 40 True | ['t'] | ['0x3bf93fd', '0x3bfbf81', '0x3bfc3a6']
-    0xa4 4 0x3dcaa40  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0xa4 4 0x3dcaa40  ['node115-upper-l1map-rowdrop-3dcaa40'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
     0xbb 4 0x392fcf0  - _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$
     0xee 4 0x4555b00  ['node115-foundation-map-search-4555b00'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
     0x135 4 0x388a2d0  - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
@@ -328,6 +328,18 @@ L1Map<[u8; 20], V104>::entry (ka20_vv104) | ['0x3cd5240', '0x3cd5832'] | 1522 15
     0x578 9 0x64df4a0  - _rjem_sdallocx
     0x5cf 4 0x63f0a50  - _Unwind_Resume
     0x5ee 4 0x63f0a50  - _Unwind_Resume
+L1Map<([u8; 32], u64, u64), (L1Map<u64, [u64; 11]>, [u64; 4])>::entry (kt48_vm64) | ['0x2db6ba0', '0x2db703f'] | 1183 11 0 1139 | 40 True | ['T'] | ['0x28b2886']
+    0xc2 4 0x2375bf0  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x12c 4 0x24822a0  ['node115-rsc-24822a0'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
+    0x15d 4 0x24cce40  - _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x1b1 4 0x23a6010  - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x249 4 0x24fd330  ['node115-i3929-hse-24fd330'] _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$G
+    0x261 9 0x64df4a0  - _rjem_sdallocx
+    0x28c 4 0x24822a0  ['node115-rsc-24822a0'] _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
+    0x2df 9 0x64dfb50  - memcmp
+    0x45c 9 0x64df4a0  - _rjem_sdallocx
+    0x480 4 0x63f0a50  - _Unwind_Resume
+    0x49b 4 0x63f0a50  - _Unwind_Resume
 callee _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h9355c5805bef61ffE of 0x3cc9c90 | ['0x3dd33c0', '0x3dd3672'] | 690 16 0 627 | 76 True | ['T'] | ['0x3c19da9', '0x3cc9d53']
     0x36 9 0x64df498  - _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
     0x4c 9 0x64df480  - _rjem_malloc
@@ -368,7 +380,7 @@ callee _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$a
     0xb9 4 0x38f3520  - _ZN4core3ptr259drop_in_place$LT$$LT$alloc..collections..btre
     0xc1 4 0x63f0a50  - _Unwind_Resume
     0xc7 9 0x64df4c0  - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
-total_bytes 29807
+total_bytes 30990
 
 $ overlaps.py   (node115 window overlap check after registering the ka16_v64 window 0x3cd39b0; no output = no overlaps)
 exit status 0

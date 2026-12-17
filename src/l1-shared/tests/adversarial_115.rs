@@ -195,11 +195,11 @@ fn hyperliquidity_seed_validation_order_and_hype_exemption() {
         seeded_levels: 2,
         funding_cap: 100_000_000,
         already_exists: false,
-        held_balance: 1,
+        held_balance: 100 * (MIN_LEVELS - 2),
         has_token_hold: false,
         quote_is_usdc: true,
         has_max_supply: true,
-        available_token_balance: Some(100 * (MIN_LEVELS - 2)),
+        base_wei_per_sz: 1,
         decimals_diff: 6,
         is_special_token: false,
         token_name: "TEST",
@@ -234,7 +234,7 @@ fn hyperliquidity_seed_validation_order_and_hype_exemption() {
     let mut bad_px = base();
     bad_px.start_price = MAX_LADDER_PRICE + 1_000_000_000_000;
     bad_px.order_size = 1;
-    bad_px.available_token_balance = Some(MIN_LEVELS - 2);
+    bad_px.held_balance = MIN_LEVELS - 2;
     // Rejects invalid price or config cap
     assert!(validate_hyperliquidity_seed(&bad_px, |_| Some(100_000_000_000_000_000)).is_err());
 
@@ -246,6 +246,22 @@ fn hyperliquidity_seed_validation_order_and_hype_exemption() {
     let res = validate_hyperliquidity_seed(&hype, |_| Some(0)).unwrap();
     assert_eq!(res.levels.len(), MIN_LEVELS as usize);
     assert!(res.cost > 0 && res.cost <= hype.funding_cap);
+
+    // One unseeded level. At 10^16 wei per size unit, 1844 fits and 1845
+    // overflows. Even a held word matching the low half must fail (0x3c4b1d7).
+    let mut scaled = hype.clone();
+    scaled.seeded_levels = scaled.levels - 1;
+    scaled.funding_cap = u64::MAX;
+    scaled.base_wei_per_sz = 10_000_000_000_000_000;
+    scaled.order_size = 1844;
+    scaled.held_balance = 18_440_000_000_000_000_000;
+    assert!(validate_hyperliquidity_seed(&scaled, |_| None).is_ok());
+    scaled.order_size = 1845;
+    scaled.held_balance = 3_255_926_290_448_384;
+    assert_eq!(
+        validate_hyperliquidity_seed(&scaled, |_| panic!("balance check must run first")),
+        Err("Hyperliquidity has incorrect balance")
+    );
 
     // Valid market cap for non-HYPE passes
     let (end_lo, _) = END_MARKET_CAP_BAND;

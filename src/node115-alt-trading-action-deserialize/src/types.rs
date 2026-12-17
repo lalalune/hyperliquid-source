@@ -18,7 +18,7 @@ macro_rules! newtype {
         pub struct $name(pub $inner);
     )*};
 }
-newtype!(Text UnvalidatedCollection<String>, Hash H256, Cloid H128, EvmBytes String, DecimalString String, Nonce u64, Units u64, TokenIndex usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
+newtype!(Text UnvalidatedCollection<String>, Hash H256, Cloid H128, EvmBytes String, DecimalString String, Nonce u64, Units u64, TokenNumber usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
          Decibps u64, PriorityRate u32, Amount String, AgentName String, EthTxHash Hash);
 
 /// Account address. The target names this wrapper around its 20 bytes.
@@ -124,7 +124,6 @@ pub enum OrderId {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ModifyWire {
     pub oid: OrderId,
     pub order: Order,
@@ -155,7 +154,7 @@ pub struct Trigger {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub struct TriggerWireSerde {
     pub is_market: bool,
     pub trigger_px: String,
@@ -253,14 +252,12 @@ pub struct TwapWireSerde {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TwapTriggerWire {
     pub p: Text,
     pub a: bool,
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TwapDetailsWire {
     pub t: Option<TwapTriggerWire>,
     pub s: Option<Text>,
@@ -309,11 +306,16 @@ pub enum EthEventKind {
 
 #[derive(Deserialize)]
 pub struct EthEventId {
+    #[serde(alias = "block_number")]
     pub b: u64,
+    #[serde(alias = "tx_index")]
     pub t: u64,
+    #[serde(alias = "event_type")]
     pub e: EthEventKind,
+    #[serde(alias = "event_index")]
     pub i: u64,
-    pub h: Hash,
+    #[serde(alias = "tx_hash")]
+    pub h: H256,
 }
 
 #[derive(Deserialize)]

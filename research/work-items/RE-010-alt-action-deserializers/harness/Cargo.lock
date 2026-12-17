@@ -6,11 +6,22 @@ version = 4
 name = "alt-action-harness"
 version = "0.1.0"
 dependencies = [
+ "alt-action-readers",
  "node115-alt-trading-action-deserialize",
  "rmp-serde",
  "serde",
  "serde_json",
  "tikv-jemallocator",
+]
+
+[[package]]
+name = "alt-action-readers"
+version = "0.1.0"
+dependencies = [
+ "node115-alt-trading-action-deserialize",
+ "rmp-serde",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -92,6 +103,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "paste"
+version = "1.0.15"
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 dependencies = [
@@ -107,9 +122,11 @@ dependencies = [
 
 [[package]]
 name = "rmp"
-version = "0.8.15"
+version = "0.8.14"
 dependencies = [
+ "byteorder",
  "num-traits",
+ "paste",
 ]
 
 [[package]]
