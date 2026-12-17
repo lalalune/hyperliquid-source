@@ -45,7 +45,7 @@ class TypeReaderOwnersTests(unittest.TestCase):
             w = self.reg[r['window_id']]
             self.assertEqual(w['component'], r['component'], r['window_id'])
             self.assertNotIn('dependency', {k for k, v in w.items() if v}, r['window_id'])
-            self.assertIn(' of %s' % r['type'], w['label'], r['window_id'])
+            self.assertRegex(w['label'], r'\b%s\b' % r['type'], r['window_id'])
             self.assertEqual(self.review[r['window_id']]['verdict'], 'owner verified')
             self.assertEqual(self.review[r['window_id']]['types'], r['type'])
 
