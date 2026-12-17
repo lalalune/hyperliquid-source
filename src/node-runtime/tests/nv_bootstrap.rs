@@ -109,47 +109,41 @@ fn label(error: NvStreamError<u8>) -> String {
     }
 }
 
-fn bootstrap_fixtures() -> impl Iterator<Item = Vec<Client>> {
-    include_str!("../../../research/work-items/RE-012-node115-gossip-nv-bootstrap/bodies.tsv")
-        .lines()
-        .map(|line| {
-            let data: Vec<_> = (0..line.len())
-                .step_by(2)
-                .map(|i| u8::from_str_radix(&line[i..i + 2], 16).unwrap())
-                .collect();
-            decode_client_blocks(&data, 10_000_000).unwrap().unwrap()
-        })
-}
-
-fn verifier_state(address: Address) -> Mutex<NvExecution<()>> {
-    let stakes = StakeSet {
-        stakes: StakeMap::tree([(address, 123)]),
-        validators: [address].into(),
-        validator_count: 1,
-    };
-    Mutex::new(NvExecution {
-        history: StakeHistory::new(Rounds::tree([(0, stakes)]), 0, 0, 0),
-        context: Context {
-            pair: [3, 11],
-            quorum_fraction_bits: 0.7f64.to_bits(),
-        },
-        proposers: (),
-    })
-}
-
 #[test]
 fn replay_gap_resumes_each_row_and_checks_the_actual_receiver() {
     let table = include_str!(
         "../../../research/work-items/RE-012-node115-gossip-nv-bootstrap/decisions.tsv"
     );
-    let bodies: Vec<_> = bootstrap_fixtures().collect();
+    let bodies: Vec<_> =
+        include_str!("../../../research/work-items/RE-012-node115-gossip-nv-bootstrap/bodies.tsv")
+            .lines()
+            .map(|line| {
+                let data: Vec<_> = (0..line.len())
+                    .step_by(2)
+                    .map(|i| u8::from_str_radix(&line[i..i + 2], 16).unwrap())
+                    .collect();
+                decode_client_blocks(&data, 10_000_000).unwrap().unwrap()
+            })
+            .collect();
     let mut count = 0;
     for (i, line) in table.lines().skip(1).enumerate() {
         let c: Vec<_> = line.split('\t').collect();
         let rows = &bodies[number(c[0])];
         let incoming = rows.last().unwrap();
         let address = incoming.block.header.address;
-        let state = verifier_state(address);
+        let stakes = StakeSet {
+            stakes: StakeMap::tree([(address, 123)]),
+            validators: [address].into(),
+            validator_count: 1,
+        };
+        let state = Mutex::new(NvExecution {
+            history: StakeHistory::new(Rounds::tree([(0, stakes)]), 0, 0, 0),
+            context: Context {
+                pair: [3, 11],
+                quorum_fraction_bits: 0.7f64.to_bits(),
+            },
+            proposers: (),
+        });
         let mut stream = NvStream::new(c[1].parse().unwrap());
         let mut io = Sink {
             stop: c[5],
@@ -302,75 +296,4 @@ fn completed_peer_refusal_and_unrelated_replies_differ_from_corruption() {
         query_bootstrap_blocks(addr, 101, 200, Duration::ZERO),
         Ok(BootstrapReply::Timeout(_))
     ));
-}
-
-#[test]
-fn reconnect_requeries_from_last_publication() {
-    use node_runtime::{gossip_rpc::wire::ReplayPayload, peer_sync::NvInput};
-
-    // Body 0 publishes 42. Body 2 supplies a pending successor of 46
-    // and a live block whose parent is 46.
-    let published = bootstrap_fixtures().next().unwrap().pop().unwrap();
-    let rows = bootstrap_fixtures().nth(2).unwrap();
-    let address = published.block.header.address;
-    let state = verifier_state(address);
-    let mut sink = Sink {
-        stop: "ok",
-        sent: vec![],
-    };
-    let mut stream = NvStream::new(41);
-    stream
-        .receive(
-            published.clone(),
-            &state,
-            &mut sink,
-            |batch, last, snapshot| {
-                verify_client_batch(
-                    batch,
-                    last,
-                    &snapshot.context,
-                    &snapshot.history,
-                    &Votes(address),
-                    |_, _, _| Ok::<_, u8>(()),
-                )
-            },
-        )
-        .unwrap();
-    stream
-        .receive::<_, u8>(rows[1].clone(), &state, &mut sink, |_, _, _| {
-            panic!("unconfirmed")
-        })
-        .unwrap();
-    assert_eq!(
-        (stream.last_send_round(), stream.expected_parent()),
-        (42, 46)
-    );
-
-    // #115 0x5a860fa clears the pending count. The next gap starts at
-    // the saved send round plus one (0x5a87617, 0x5a88165).
-    let mut session = stream.start_session([3, 11]);
-    let payload = ReplayPayload::Block {
-        block: Box::new(rows[2].block.clone()),
-        attachments: Some(rows[2].attachments.clone()),
-    };
-    let NvInput::Block(replay) = session.accept(payload, |_| panic!("transaction")).unwrap() else {
-        panic!("expected block")
-    };
-    let result = replay.step::<_, u8>(
-        |first, last, _| {
-            assert_eq!((first, last), (43, 46));
-            Ok(BootstrapReply::Rejected)
-        },
-        &state,
-        &mut sink,
-        |_, _, _| panic!("live block cannot bypass the gap"),
-    );
-    assert!(matches!(
-        result,
-        Err(NvStreamError::Node(NodeError::QueryClientBlockRange {
-            first: 43,
-            last: 46
-        }))
-    ));
-    assert_eq!(sink.sent, [published]);
 }

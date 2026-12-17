@@ -6,7 +6,7 @@ filler payloads ([u64; N], [u8; N]) only force the tagged layouts observed in th
 from pathlib import Path
 
 BD = 'Box<dyn std::error::Error + Send + Sync>'
-SLOT = 'S'
+SLOT = 'S2'
 P = {0: '[u64; 11]', 1: '[u8; 20]',
      126: 'anyhow::Error', 137: 'anyhow::Error',
      261: 'String, Vec<[u64; 2]>',
@@ -32,9 +32,9 @@ def render():
         en('Inner', 37, IP, 'I'),
         en('E3', 14, {11: 'T', 13: BD}, 'A'),
         'pub mod tm { use super::*; ' + en('T', 38, TP, 'T', 'u64') + ' }  pub use tm::T;',
-        'pub enum X { X0([u64; 2]), X1(Box<str>) }',
+        'pub enum X { X0(u64), X1(Box<str>) }',
         'pub struct V34 { s: Option<String>, x: Option<X> }',
-        'pub enum S { U0, U1, A(String), U3 }',
+        'pub enum S2 { A(String), B, C }',
     ]) + '\n'
 
 

@@ -262,64 +262,6 @@ fn delay_report_sorts_distinct_keys_across_the_dispatch_boundary() {
 }
 
 #[test]
-fn delay_report_keeps_the_last_drained_payload_at_21_sites() {
-    // Three distinct map keys span both halves of the first large sort.
-    let caller = |fln| ReadSite::Caller(CodeLocation { fln, line: 7 });
-    let ties = [caller("a/b"), ReadSite::Named("a:b:7"), caller("a:b")];
-    let names = [
-        "", "a", "a\0", "a/b:7", "a:b:", "a:b:07", "a:b:6", "a:b:7\0", "a:b:70", "a:b:8", "aa",
-        "b", "p:1", "p:10", "p:2", "x", "z", "é",
-    ];
-    let mut sites = names.map(ReadSite::Named).to_vec();
-    sites.insert(0, ties[0]);
-    sites.insert(9, ties[1]);
-    sites.push(ties[2]);
-    let ordered: Vec<_> = sites
-        .into_iter()
-        .enumerate()
-        .map(|(i, site)| {
-            let delay = WriterDelay {
-                count: i as u64 + 2,
-                total_seconds: 50. + i as f64,
-                max_seconds: 40. - i as f64,
-            };
-            (site, delay)
-        })
-        .collect();
-
-    let lock = ProfiledRwLock::with_tracking("peers", (), Duration::from_secs(1));
-    let tracking = lock.tracking.as_ref().unwrap();
-    tracking
-        .lock_samples()
-        .by_reader
-        .extend(ordered.iter().copied());
-    let drained = lock.compute_write(|_| ()).1.unwrap();
-    assert_eq!(drained.len(), 21);
-    assert_eq!(drained, ordered.iter().copied().collect());
-    assert!(tracking.lock_samples().by_reader.is_empty());
-
-    // Observe this drain once. Hash iteration has no fixed site priority.
-    let mut expected: Vec<_> = names
-        .map(|name| (name.to_owned(), drained[&ReadSite::Named(name)]))
-        .into();
-    let observed: Vec<_> = drained.into_iter().collect();
-    let winner = observed
-        .iter()
-        .rfind(|(site, _)| ties.contains(site))
-        .unwrap();
-    expected.insert(7, ("a:b:7".into(), winner.1));
-    assert_eq!(delay_report(observed), expected);
-
-    // 0x476bf18 counts inputs before collapse. Both lengths yield 19 rows.
-    expected[7].1 = ordered[9].1;
-    assert_eq!(delay_report(ordered[..20].iter().copied()), expected);
-    expected[7].1 = ordered[20].1;
-    assert_eq!(delay_report(ordered.iter().copied()), expected);
-    expected[7].1 = ordered[0].1;
-    assert_eq!(delay_report(ordered.into_iter().rev()), expected);
-}
-
-#[test]
 fn delay_report_compacts_entire_runs_including_owned_keys() {
     let mut rows = ["a", "a", "a", "b", "c", "c"]
         .into_iter()

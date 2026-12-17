@@ -9,12 +9,7 @@ Builds model.rs with each resolve body of variants.json in four modes:
 Three metrics per body: raw-text hunks (instruction text with only RIP
 displacements and call/branch targets masked, so stack offsets and the frame
 size count), and hunks with every immediate masked, registers exact or
-normalized. Also bytes equal at the same offset.
-Linked mode (best variant only): ext_cell.rs as a module of a binary crate
-built with -Clto=thin -Ccodegen-units=16 and linked by the default system
-linker; the resolve symbol is read from the executable's symbol table. This
-models a same-crate helper in another codegen unit (direct call). Nothing
-built here is executed. Writes probe.json.
+normalized. Also bytes equal at the same offset. Writes probe.json.
 Inference tool, not a source rebuild. Static only; no captured binary runs.
 """
 import difflib
@@ -100,36 +95,6 @@ def build(d, name, body, mode):
     return found[0]
 
 
-MAIN = """
-fn main() {
-    let ex: &'static Exchange = Box::leak(Box::new(Exchange { prefix: [0; 0x90], spot: [0; 48],
-        other: [0; 0xa18 - 0x90 - 48], map: Map::Small(Default::default()) }));
-    let u: User = std::hint::black_box([1; 20]);
-    std::hint::black_box(resolve(std::hint::black_box(ex), &u));
-}
-"""
-
-
-def linked(d, body):
-    ext = (Q / 'ext_cell.rs').read_text()
-    src = (Q / 'model.rs').read_text().replace('@EXT@', 'mod ext {\n' + ext + '}')
-    src = src.replace('@RESOLVE@', '#[inline(never)]\n' + body) + MAIN
-    rs = d / 'linked.rs'
-    rs.write_text(src)
-    exe = d / 'linked'
-    sp.run(FLAGS + ['-Clto=thin', '-Ccodegen-units=16', '-o', str(exe), str(rs)],
-           check=True, capture_output=True)
-    from elftools.elf.elffile import ELFFile
-    with open(exe, 'rb') as fh:
-        elf = ELFFile(fh)
-        syms = [s for s in elf.get_section_by_name('.symtab').iter_symbols()
-                if '7resolve' in s.name and s['st_info']['type'] == 'STT_FUNC']
-        assert len(syms) == 1, len(syms)
-        text = elf.get_section_by_name('.text')
-        off = syms[0]['st_value'] - text['sh_addr']
-        return text.data()[off:off + syms[0]['st_size']]
-
-
 def main():
     image = v.load_image()
     assert image.exact_fde(VA) == (VA, VA + SIZE)
@@ -158,25 +123,6 @@ def main():
                     r['exact_registers']['hunks'], r['normalized_registers']['hunks'], first == target))
     best = min(rows, key=lambda k: (rows[k]['raw_text']['unmatched_target'] + rows[k]['raw_text']['unmatched_rust'], k))
     print('best by raw-text unmatched instructions (target + rust)', best)
-    with tempfile.TemporaryDirectory() as t:
-        name = best.split('/')[0]
-        first = linked(Path(t), variants[name])
-        again = linked(Path(t), variants[name])
-        assert first == again
-    r = compare(target, first)
-    rows['%s/linked_thinlto_cell' % name] = r
-    calls = [x for h in r['raw_text']['diff'] for x in h['target'] + h['rust'] if ' call ' in x]
-    print('%s linked_thinlto_cell size %d frame %s same-offset bytes %d raw unmatched T/S %d/%d hunks raw %d exact %d normalized %d call lines in diff %d' % (
-        name, r['size'], r['frame'], r['same_offset_bytes'], r['raw_text']['unmatched_target'],
-        r['raw_text']['unmatched_rust'], r['raw_text']['hunks'], r['exact_registers']['hunks'],
-        r['normalized_registers']['hunks'], len(calls)))
-    for h in r['raw_text']['diff']:
-        print('==', h['tag'])
-        for line in h['target']:
-            print('  T', line)
-        for line in h['rust']:
-            print('  S', line)
-    print('best (cross_cell) diff follows')
     for h in rows[best]['raw_text']['diff']:
         print('==', h['tag'])
         for line in h['target']:

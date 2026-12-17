@@ -10,24 +10,6 @@ fn ip(last: u8) -> IpAddr {
     Ipv4Addr::new(192, 0, 2, last).into()
 }
 
-// Production reads `utc_now()` inside the gate check. Tests keep their own
-// timeline in the registry's FlushGate and hand the production path a gate
-// that reproduces that decision: a fresh gate sweeps, a just-used one does not.
-fn acquire_at(
-    r: &mut Registry,
-    ip: IpAddr,
-    now: NaiveDateTime,
-) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-    let replacement = FlushGate::with_interval(1e12).unwrap();
-    let mut timeline = std::mem::replace(&mut r.cadence, replacement);
-    if !timeline.tick(&now) {
-        assert!(r.cadence.tick(&utc_now()));
-    }
-    let result = r.acquire(&ip);
-    r.cadence = timeline;
-    result
-}
-
 #[test]
 fn global_precedence_lazy_local_validation_and_unwind_refund() {
     let max = usize::MAX >> 3;
@@ -43,7 +25,8 @@ fn global_precedence_lazy_local_validation_and_unwind_refund() {
             .per_ip_semaphores
             .lock_registry()
             .cadence
-            .tick(&NaiveDateTime::MIN)
+            .last
+            .is_none()
     );
     disabled.close();
     assert_eq!(
@@ -77,42 +60,44 @@ fn first_timestamp_strict_deadline_rollback_and_saturation() {
     let mut cadence = Registry::new(1).cadence;
     let start = NaiveDateTime::default() - TimeDelta::nanoseconds(1);
     let boundary = start + TimeDelta::seconds(60);
-    assert!(cadence.tick(&(start)));
+    assert!(cadence.tick(Sample(start)));
     for t in [
         start,
         start - TimeDelta::days(1),
         boundary - TimeDelta::nanoseconds(1),
         boundary,
     ] {
-        assert!(!cadence.tick(&(t)));
+        assert!(!cadence.tick(Sample(t)));
+        assert_eq!(cadence.last, Some(Sample(start)));
     }
     let after = boundary + TimeDelta::nanoseconds(1);
-    assert!(cadence.tick(&(after)));
-    assert!(!cadence.tick(&(after + TimeDelta::seconds(60))));
+    assert!(cadence.tick(Sample(after)));
+    assert!(!cadence.tick(Sample(after + TimeDelta::seconds(60))));
     let almost_max = NaiveDateTime::MAX - TimeDelta::seconds(1);
-    assert!(cadence.tick(&(almost_max)));
-    assert!(!cadence.tick(&(NaiveDateTime::MAX)));
+    assert!(cadence.tick(Sample(almost_max)));
+    assert!(!cadence.tick(Sample(NaiveDateTime::MAX)));
+    assert_eq!(cadence.last, Some(Sample(almost_max)));
 }
 
 #[test]
 fn sweep_precedes_lookup_and_preserves_live_owners() {
     let mut r = Registry::new(1);
     let t = NaiveDateTime::default();
-    let held = acquire_at(&mut r, ip(1), t).unwrap();
-    drop(acquire_at(&mut r, ip(2), t).unwrap());
+    let held = r.acquire(ip(1), t).unwrap();
+    drop(r.acquire(ip(2), t).unwrap());
     let original = Arc::downgrade(r.map.get(&ip(2)).unwrap());
     let boundary = t + TimeDelta::seconds(60);
-    drop(acquire_at(&mut r, ip(2), boundary).unwrap());
+    drop(r.acquire(ip(2), boundary).unwrap());
     assert!(original.upgrade().is_some());
     let after = boundary + TimeDelta::nanoseconds(1);
-    drop(acquire_at(&mut r, ip(2), after).unwrap());
+    drop(r.acquire(ip(2), after).unwrap());
     assert!(original.upgrade().is_none());
     assert!(matches!(
-        acquire_at(&mut r, ip(1), after),
+        r.acquire(ip(1), after),
         Err(TryAcquireError::NoPermits)
     ));
     drop(held);
-    drop(acquire_at(&mut r, ip(2), after + TimeDelta::seconds(61)).unwrap());
+    drop(r.acquire(ip(2), after + TimeDelta::seconds(61)).unwrap());
     assert!(r.map.get(&ip(1)).is_none());
 }
 
@@ -122,20 +107,20 @@ fn sweep_across_tree_and_sorted_ring_thresholds() {
     let t = NaiveDateTime::default();
     let mut held = Vec::new();
     for i in (0..64).rev() {
-        held.push(acquire_at(&mut r, ip(i), t).unwrap());
+        held.push(r.acquire(ip(i), t).unwrap());
     }
     assert!(!r.map.is_large());
-    assert!(acquire_at(&mut r, ip(20), t).is_err());
+    assert!(r.acquire(ip(20), t).is_err());
     assert!(!r.map.is_large());
-    drop(acquire_at(&mut r, ip(64), t).unwrap());
+    drop(r.acquire(ip(64), t).unwrap());
     assert!(r.map.is_large());
     held.truncate(32);
     let t = t + TimeDelta::seconds(61);
-    assert!(acquire_at(&mut r, ip(63), t).is_err());
+    assert!(r.acquire(ip(63), t).is_err());
     assert_eq!(r.map.len(), 32);
     assert!(r.map.is_large());
     held.pop();
-    assert!(acquire_at(&mut r, ip(63), t + TimeDelta::seconds(61)).is_err());
+    assert!(r.acquire(ip(63), t + TimeDelta::seconds(61)).is_err());
     assert_eq!(r.map.len(), 31);
     assert!(!r.map.is_large());
     assert_eq!(
@@ -159,7 +144,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
     for tree in [false, true] {
         let mut registry = Registry::new(2);
         let t = NaiveDateTime::default();
-        assert!(registry.cadence.tick(&(t)));
+        assert!(registry.cadence.tick(Sample(t)));
         let mut ring = VecDeque::with_capacity(8);
         // Keep the first real key in the ring while advancing the head.
         for _ in 0..5 {
@@ -180,7 +165,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
             L1Map::Small(ring)
         };
         assert!(matches!(
-            acquire_at(&mut registry, keys[5], t + TimeDelta::seconds(61)),
+            registry.acquire(keys[5], t + TimeDelta::seconds(61)),
             Err(TryAcquireError::NoPermits)
         ));
         assert!(!registry.map.is_large());
