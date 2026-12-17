@@ -111,6 +111,24 @@ pub struct ProcessQcOutcome {
     pub advance: AdvanceRoundReport,
 }
 
+/// Logical exits of 0x2e08b90. The two early successes both return tag 0x2e.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TimeoutHandlerOutcome {
+    Ignored,
+    QcAdvanced(ProcessQcOutcome),
+    Checked {
+        qc: ProcessQcOutcome,
+        check: crate::TimeoutCheckOutcome,
+    },
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum TimeoutHandlerError {
+    Admission(crate::TimeoutAdmissionError),
+    /// The timeout and signer round have already been recorded.
+    Stake(crate::TimeoutStakeError),
+}
+
 /// Result of `0x2e20b00` (`collect_uncommitted_ancestors`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AncestorChainOutcome {
@@ -186,6 +204,36 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Receive one timeout in a signer-ordered round map. Only the store
+    /// path calls 0x2e112f0, using the same context as admission. Proposal
+    /// scheduling remains with the caller via the check's should_try_propose.
+    pub fn handle_signed_timeout(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<TimeoutHandlerOutcome, TimeoutHandlerError> {
+        let Some(qc) = self
+            .record_signed_timeout(rounds, input, context, stakes, primitives, proposers)
+            .map_err(TimeoutHandlerError::Admission)?
+        else {
+            return Ok(TimeoutHandlerOutcome::Ignored);
+        };
+        if qc.advance.advanced {
+            return Ok(TimeoutHandlerOutcome::QcAdvanced(qc));
+        }
+        let checker = crate::TimeoutStakes {
+            context,
+            provider: stakes,
+        };
+        let check = crate::check_timeout_quorum_and_advance(rounds, &checker, proposers)
+            .map_err(TimeoutHandlerError::Stake)?;
+        Ok(TimeoutHandlerOutcome::Checked { qc, check })
+    }
+
     /// Handler prefix at 0x2e08b90, through the store preceding 0x2e097b2.
     /// As in the native map, existing rows must be unique and sorted by signer.
     /// None means an existing signer has an equal or newer QC. An advancing

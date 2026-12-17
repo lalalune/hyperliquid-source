@@ -139,3 +139,105 @@ fn prefilter_precedes_admission_and_replacement_is_strict() {
     assert_eq!(votes.signer_rounds[&A], 500);
     assert_eq!(votes.signer_rounds[&B], 400);
 }
+
+use node115_consensus::voting::{TimeoutHandlerError, TimeoutHandlerOutcome};
+
+#[test]
+fn handler_amplifies_once_before_count_quorum_and_builds_local_tc() {
+    use TimeoutHandlerOutcome::*;
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let first = votes
+        .handle_signed_timeout(&mut state, input(A, 501), &CTX, &f, &f, &f)
+        .unwrap();
+    let Checked { check, .. } = first else {
+        panic!()
+    };
+    assert!(check.amplified_local_timeout && !check.quorum_reached);
+    assert!(state.timed_out_this_round);
+    let outbound = state.outbound.clone();
+    assert!(!outbound.is_empty());
+    assert_eq!(
+        votes.handle_signed_timeout(&mut state, input(A, 502), &CTX, &f, &f, &f),
+        Ok(Ignored)
+    );
+    let second = votes
+        .handle_signed_timeout(&mut state, input(B, 900), &CTX, &f, &f, &f)
+        .unwrap();
+    let Checked { check, .. } = second else {
+        panic!()
+    };
+    assert!(!check.amplified_local_timeout && check.quorum_reached && check.should_try_propose);
+    assert_eq!(state.outbound, outbound);
+    assert_eq!(state.round, 501);
+    assert!(state.timeouts.is_empty() && !state.timed_out_this_round);
+    let tc: VerifiableTimeoutCertificate = state.last_tc.unwrap().into();
+    assert_eq!(tc.round, 500);
+    assert_eq!(
+        tc.signatures.iter().map(|s| s.signer).collect::<Vec<_>>(),
+        [A, B]
+    );
+    assert_eq!(votes.signer_rounds[&B], 500);
+    assert_eq!(votes.signer_rounds[&A], 500);
+}
+
+#[test]
+fn handler_keeps_store_on_last_tied_stake_lookup_failure() {
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    // A sorts before existing B. B wins the tie even though A arrived last.
+    let mut old = input(B, 500);
+    old.high_qc.f40 = 249;
+    state.timeouts.push(old.into());
+    assert_eq!(
+        votes.handle_signed_timeout(&mut state, input(A, 500), &CTX, &f, &f, &f),
+        Err(TimeoutHandlerError::Stake(
+            TimeoutStakeError::MissingStakeSet { round: 249 }
+        ))
+    );
+    assert_eq!(state.timeouts.len(), 2);
+    assert_eq!(votes.signer_rounds[&A], 500);
+    assert!(state.outbound.is_empty() && state.last_tc.is_none());
+}
+
+#[test]
+fn handler_distinguishes_stake_boundaries_and_qc_short_circuit() {
+    use TimeoutHandlerOutcome::*;
+    let mut f = Fixture::new();
+    let ctx = Context {
+        quorum_fraction_bits: 0,
+        ..CTX
+    };
+    for (a, b, amplify, quorum) in [
+        (1, 2, false, false),
+        (2, 1, true, false),
+        (3, 1, true, true),
+        (u64::MAX - 1, 1, false, true),
+        (u64::MAX - 2, 1, true, true),
+    ] {
+        f.0.stakes = StakeMap::tree([(A, a), (B, b)]);
+        let mut state = RoundState::new(A, 500);
+        let mut votes = HotStuffVoteState::default();
+        let result = votes
+            .handle_signed_timeout(&mut state, input(A, 500), &ctx, &f, &f, &f)
+            .unwrap();
+        let Checked { check, .. } = result else {
+            panic!()
+        };
+        assert_eq!(
+            (check.amplified_local_timeout, check.quorum_reached),
+            (amplify, quorum)
+        );
+        assert_eq!(state.last_tc.is_some(), quorum);
+    }
+    let mut state = RoundState::new(A, 250);
+    let mut votes = HotStuffVoteState::default();
+    assert!(matches!(
+        votes.handle_signed_timeout(&mut state, input(A, 500), &ctx, &f, &f, &f),
+        Ok(QcAdvanced(_))
+    ));
+    assert_eq!(state.round, 251);
+    assert!(state.outbound.is_empty() && state.last_tc.is_none());
+}
