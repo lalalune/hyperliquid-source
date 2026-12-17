@@ -47,3 +47,23 @@ def replace_windows(new_windows, evidence=None, index=None):
     if evidence:
         idx.setdefault("evidence_sha256", {}).update(evidence)
     index_path.write_text(_dump(idx), encoding="utf-8")
+
+
+def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", evidence=None, index=None):
+    """Replace windows that already exist anywhere; append the rest to shard (idempotent)."""
+    present = {w["id"] for w in load(index)["windows"]}
+    old = [w for w in new_windows if w["id"] in present]
+    fresh = [w for w in new_windows if w["id"] not in present]
+    if old:
+        replace_windows(old, evidence, index)
+    if fresh:
+        sp = ROOT / shard
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        data["windows"].extend(fresh)
+        sp.write_text(_dump(data), encoding="utf-8")
+    if evidence and not old:
+        index_path = Path(index) if index else ROOT / INDEX
+        idx = json.loads(index_path.read_text(encoding="utf-8"))
+        idx.setdefault("evidence_sha256", {}).update(evidence)
+        index_path.write_text(_dump(idx), encoding="utf-8")
+    return len(old), len(fresh)
