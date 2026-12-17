@@ -112,3 +112,58 @@ impl PositionRing {
         (!removed.is_end()).then_some(removed.row)
     }
 }
+
+impl PositionRing {
+    /// Upsert a valid row into sorted, unique ring storage. A vacancy
+    /// requiring tree promotion returns the incoming entry without mutation.
+    pub fn upsert(&mut self, entry: Entry) -> Result<Option<Position>, Entry> {
+        let index = match self.search(entry.key) {
+            Ok(i) => {
+                let slot = self.slot(i);
+                return Ok(Some(std::mem::replace(
+                    &mut self.slots[slot].row,
+                    entry.row,
+                )));
+            }
+            Err(_) if self.len >= 64 => return Err(entry),
+            Err(i) => i,
+        };
+        if self.len == self.slots.len() {
+            self.grow_full(entry);
+        }
+        if index <= self.len - index {
+            self.head = self.slot(self.slots.len() - 1);
+            for i in 0..index {
+                let dst = self.slot(i);
+                self.slots[dst] = self.slots[self.slot(i + 1)];
+            }
+        } else {
+            for i in (index..self.len).rev() {
+                let dst = self.slot(i + 1);
+                self.slots[dst] = self.slots[self.slot(i)];
+            }
+        }
+        let dst = self.slot(index);
+        self.slots[dst] = entry;
+        self.len += 1;
+        Ok(None)
+    }
+
+    // 0x455e9d0 moves the shorter segment. A tie relocates the high
+    // slots to the new end. Spare slots are initialized only for safety.
+    fn grow_full(&mut self, filler: Entry) {
+        let old = self.len;
+        let capacity = (2 * old).max(4);
+        self.slots.resize(capacity, filler);
+        if self.head == 0 {
+            return;
+        }
+        let high = old - self.head;
+        if high <= self.head {
+            self.slots.copy_within(self.head..old, capacity - high);
+            self.head = capacity - high;
+        } else {
+            self.slots.copy_within(..self.head, old);
+        }
+    }
+}
