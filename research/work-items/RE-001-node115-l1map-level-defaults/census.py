@@ -1,0 +1,195 @@
+"""Static node #115 L1Map comparisons. Run at the repository root, Python assertions enabled."""
+import hashlib
+import io
+import json
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import capstone
+import elftools
+from elftools.elf.elffile import ELFFile
+
+HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
+WINDOW_PREFIX = 'node115-foundation-level-defaults-'
+SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+# End, Rust method, pinned helper/data destinations, selected caller instruction VAs.
+TARGETS = {
+    0x3f15740: (0x3f1595f, 'or_insert_with', [0x370cfd0, 0x454c5e0, 0x7c624d, 0x647dc88, 0x64df770],
+                [0x447563f, 0x4475918]),
+    0x4da5f90: (0x4da61e7, 'or_default', [0x51ec330, 0x57eaa70, 0x9171a2, 0x649cc08, 0x64df770],
+                [0x591190b]),
+    0x4da7010: (0x4da7267, 'or_default', [0x51f1b30, 0x57ec5f0, 0x9171a2, 0x649cc08, 0x64df770],
+                [0x5911bab]),
+}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_delta(records, bodies_sha, census_sha):
+    blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
+    windows = []
+    for i, r in enumerate(records):
+        a, end = r['start'], r['end']
+        windows.append(dict(
+            id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
+            label=f"foundation L1Map Entry::{r['method']} (0x{a:x}, layout witnesses)",
+            start=a, end=end, target_body_sha256=r['target_body_sha256'],
+            source=dict(path=blob, encoding='binary', offset=r['source_offset'],
+                        length=end-a, body_sha256=r['source_body_sha256']),
+            source_kind='first-party clean-room rebuild',
+            boundary_basis='Complete #115 .text FDE and Rust 1.95.0 FUNC from src/node115-base/src/l1_map.rs agree outside five object relocations. Caller and destination checks in census.py.',
+            evidence=doc, relocations=dict(path=doc, pointer=['records', i, 'relocations'])))
+    return dict(windows=windows, evidence_sha256={blob: bodies_sha, doc: census_sha})
+
+
+def build():
+    out = Path('work/level-defaults')
+    out.mkdir(parents=True, exist_ok=True)
+    cmd = ['rustc', '+1.95.0', '--edition=2024', '--target=x86_64-unknown-linux-gnu',
+           '--crate-type=lib', '-Copt-level=3', '-Coverflow-checks=on', '-Crelocation-model=pie',
+           '-Clto=off', '-Ccodegen-units=1', '--emit=obj', str(HERE / 'roots.rs')]
+    objects = []
+    for i in range(2):
+        path = out / f'roots{i}.o'
+        print(*cmd, '-o', path)
+        subprocess.run(cmd + ['-o', path], check=True)
+        objects.append(path.read_bytes())
+        print('object', sha(objects[-1]))
+    assert objects[0] == objects[1]
+    return ELFFile(io.BytesIO(objects[0]))
+
+
+def extract(obj, method):
+    symbols = obj.get_section_by_name('.symtab')
+    sym, = [s for s in symbols.iter_symbols() if method in s.name and s['st_info']['type'] == 'STT_FUNC']
+    idx = sym['st_shndx']
+    sec = obj.get_section(idx)
+    code = sec.data()
+    assert sym['st_value'] == 0 and sym['st_size'] == len(code)
+    fields = []
+    roles = ['12insert_entry', '10insert_mut', '.rodata.', '.data.rel.ro.', 'expect_failed']
+    for r in obj.get_section_by_name('.rela' + sec.name).iter_relocations():
+        s = symbols.get_symbol(r['r_info_sym'])
+        name = s.name or obj.get_section(s['st_shndx']).name
+        k, off = r['r_info_type'], r['r_offset']
+        assert roles[len(fields)] in name and r['r_addend'] == -4
+        if k == 4:
+            print('helper', name, 'source length', obj.get_section(s['st_shndx']).data_size)
+        if len(fields) == 2:
+            assert obj.get_section(s['st_shndx']).data() == b'Out of bounds access'
+        fields.append(dict(offset=off, kind=k, width=4, addend=-4))
+    assert [f['kind'] for f in fields] == [4, 4, 2, 2, 9]
+    frame = obj.get_section_by_name('.eh_frame').data()
+    loc, = [r['r_offset'] for r in obj.get_section_by_name('.rela.eh_frame').iter_relocations()
+            if symbols.get_symbol(r['r_info_sym'])['st_shndx'] == idx]
+    fde = record(frame, loc - 8)
+    assert struct.unpack_from('<I', fde, 12)[0] == len(code)
+    cie = record(frame, loc - 4 - struct.unpack_from('<I', fde, 4)[0])
+    return code, fields, fde, cie, sym.name
+
+
+def record(data, off):
+    return data[off:off+4+struct.unpack_from('<I', data, off)[0]]
+
+
+def destination(code, a, off):
+    return a + off + 4 + struct.unpack_from('<i', code, off)[0]
+
+
+def compare(a, target, code, fields, expected):
+    if len(target) != len(code):
+        return False
+    pos = 0
+    for f, dest in zip(fields, expected, strict=True):
+        off = f['offset']
+        if not pos <= off <= len(code)-4 or code[pos:off] != target[pos:off]:
+            return False
+        if code[off:off+4] != bytes(4) or destination(target, a, off) != dest:
+            return False
+        pos = off + 4
+    return target[pos:] == code[pos:]
+
+
+def main():
+    if not __debug__:
+        raise SystemExit('Requires Python assertions')
+    sys.path.insert(0, 'tools')
+    from fde_extents import eh_frame_records
+    image = Path('artifacts/node/115/hl-node').read_bytes()
+    assert sha(image) == SHA
+    print(HERE, 'Linux x86-64 node #115', SHA)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    for path in (HERE / 'roots.rs', Path('src/node115-base/src/l1_map.rs')):
+        print(path, sha(path.read_bytes()))
+    elf = ELFFile(io.BytesIO(image))
+    text = elf.get_section_by_name('.text')
+    def read(addr, n):
+        offset, = elf.address_offsets(addr, n)
+        return image[offset:offset+n]
+
+    _, frames = eh_frame_records(image)
+    by_start = {f['start']: f for f in frames}
+    reloc = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
+             if r['r_info_type'] == 8 and r['r_info_sym'] == 0}
+    obj = build()
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    blob, offsets, records = b'', {}, []
+    for a, (end, method, dests, calls) in TARGETS.items():
+        frame = by_start[a]
+        assert frame['end'] == end and frame['lsda'] is None
+        assert text['sh_addr'] <= a < end <= text['sh_addr'] + text.data_size
+        target = read(a, end-a)
+        print(hex(a), hex(end), method, 'FDE', hex(frame['fde']), 'LSDA absent')
+        code, fields, fde, cie, symbol = extract(obj, method)
+        # Only CIE distance and initial PC are link-dependent in these zR FDEs.
+        assert read(frame['cie'], len(cie)) == cie
+        tf = read(frame['fde'], len(fde))
+        assert tf[:4] == fde[:4] and tf[12:] == fde[12:]
+        assert compare(a, target, code, fields, dests)
+        assert not compare(a, target[:-1], code, fields, dests)
+        assert not compare(a, target+b'\x00', code, fields, dests)
+        for i in range(len(target)):
+            bad = bytearray(target)
+            bad[i] ^= 1
+            assert not compare(a, bad, code, fields, dests)
+        raw = sum(x == y for x, y in zip(target, code))
+        print('raw', raw, '/', len(code), 'outside fields equal', len(code)-20,
+              'CIE + FDE program equal, rejected short, long and', len(code), 'single-byte mutations')
+        for call in calls:
+            parent, = [f for f in frames if f['start'] <= call < f['end']]
+            start = parent['start']
+            inst = list(decoder.disasm(read(start, call+5-start), start))[-1]
+            assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
+            assert destination(inst.bytes, call, 1) == a
+            print('caller', hex(start), 'site', hex(call), inst.bytes.hex())
+        for f, d in zip(fields, dests):
+            print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d),
+                  'target length ' + str(by_start[d]['end']-d) if f['kind'] == 4 else '-')
+        assert read(dests[2], 20) == b'Out of bounds access'
+        loc = dests[3]
+        assert struct.unpack('<QII', read(loc+8, 16)) == (24, 64, 17)
+        assert read(reloc[loc], 24) == b'base/src/l1_map/entry.rs'
+        assert reloc[dests[4]] == 0x1680bd0 and 0x1680bd0 in by_start
+        if method not in offsets:
+            offsets[method] = len(blob)
+            blob += code
+        assert blob[offsets[method]:offsets[method]+len(code)] == code
+        records.append(dict(start=a, end=end, method=method, symbol=symbol, raw_equal=raw,
+                            source_offset=offsets[method], source_body_sha256=sha(code),
+                            target_body_sha256=sha(target), relocations=fields, destinations=dests,
+                            calls=calls, fde=frame, fde_sha256=sha(tf)))
+    doc = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+'\n'
+    for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
+        if '--write' in sys.argv:
+            (HERE / name).write_bytes(data)
+        assert (HERE / name).read_bytes() == data
+        print(name, sha(data))
+
+
+if __name__ == '__main__':
+    main()
