@@ -998,10 +998,14 @@ impl TimerRecord {
     /// Exclusive snapshot of the wake registration interlock at 0x5ceaaa1.
     /// A busy registrar retains the handle and observes the pending wake bit.
     pub fn fire(&mut self) -> Option<Waker> {
+        self.finish(0)
+    }
+
+    fn finish(&mut self, status: u8) -> Option<Waker> {
         if self.state == u64::MAX {
             return None;
         }
-        self.result = 0;
+        self.result = status;
         self.state = u64::MAX;
         if self.wake_state != 0 {
             self.wake_state |= 2;
@@ -1157,4 +1161,36 @@ impl TimerQueue {
         self.place(level as usize, slot as u32, entry);
         Ok(tick)
     }
+}
+
+/// Register a detached chunk timer (0x5cea881 onward). Supply shutdown
+/// as sampled under exclusive access. The driver unpark callback runs
+/// under the lock and must not reenter it. A returned entry is detached,
+/// while a queued entry passes to process_timers.
+pub fn arm_timer(
+    driver: &Mutex<TimerDriver>,
+    mut entry: TimerRecord,
+    tick: u64,
+    shutdown: bool,
+    unpark: &dyn Fn(),
+) -> Option<TimerRecord> {
+    let mut guard = driver.lock().unwrap();
+    if !shutdown {
+        entry.state = tick;
+        match guard.queue.insert_timer(entry) {
+            Ok(requested) => {
+                if requested < guard.cached_tick || guard.cached_tick == 0 {
+                    unpark();
+                }
+                return None;
+            }
+            Err(elapsed) => entry = elapsed,
+        }
+    }
+    let notify = entry.finish(u8::from(shutdown));
+    drop(guard);
+    if let Some(handle) = notify {
+        handle.wake();
+    }
+    Some(entry)
 }
