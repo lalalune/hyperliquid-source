@@ -33,6 +33,7 @@ class VaultsBehaviorSubAccount115Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("is_sub_account: 200 rows, 13 controls", proc.stdout)
+        self.assertIn("master_lookup: 216 rows, 16 controls", proc.stdout)
         result = json.loads((PKT / "verification.json").read_text())
         self.assertEqual(
             result["target_sha256"],
