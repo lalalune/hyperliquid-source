@@ -279,19 +279,29 @@ pub fn encode_frame(payload: &[u8], port: u16) -> Result<(Vec<u8>, bool), TcpErr
     Ok((out, frame.header[4] == 1))
 }
 
+/// Select the codec once and retain the wire and any LZ4 allocation
+/// across partial writes. Poll the returned sender until complete.
+/// The second result is the compression flag. The caller owns flushing.
+pub fn prepare_write(
+    payload: &[u8],
+    port: u16,
+) -> Result<(node115_owned_frame_send::FrameSender, bool), TcpError> {
+    let (frame, body) = select_body(payload, port)?;
+    let sender =
+        node115_owned_frame_send::FrameSender::from_selected(body).map_err(TcpError::Write)?;
+    Ok((sender, frame.header[4] == 1))
+}
+
 /// Write a single 5-byte framed message to `writer`, returning `(wire_bytes, compressed)`.
 pub fn write_frame<W: Write>(
     writer: &mut W,
     payload: &[u8],
     port: u16,
 ) -> Result<(usize, bool), TcpError> {
-    let (frame, compressed) = encode_frame(payload, port)?;
-    // 0x5ab603b..0x5ab605d constructs chunks over the prefix and body together.
-    for chunk in frame.chunks(CHUNK_BYTES as usize) {
-        writer.write_all(chunk).map_err(TcpError::Write)?;
-    }
+    let (sender, compressed) = prepare_write(payload, port)?;
+    let written = sender.write_all(writer).map_err(TcpError::Write)?;
     writer.flush().map_err(TcpError::Write)?;
-    Ok((frame.len(), compressed))
+    Ok((written as usize, compressed))
 }
 
 /// Read a single 5-byte framed message from `reader`, using node #115's

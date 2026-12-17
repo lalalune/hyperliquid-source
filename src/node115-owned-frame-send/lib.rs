@@ -70,6 +70,18 @@ impl FrameSender {
     /// Continue until ready, WouldBlock or error. Mapping a host WouldBlock to
     /// pending is an adapter rule, not a recovered socket/future ABI.
     pub fn poll<W: Write>(&mut self, writer: &mut W) -> io::Result<Poll> {
+        self.drive(writer, false)
+    }
+
+    /// Blocking adapter for the remaining frame. Preserve the original
+    /// WouldBlock error and retry interruptions as Write::write_all does.
+    /// The caller owns flushing.
+    pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
+        self.drive(writer, true)?;
+        Ok(self.charged)
+    }
+
+    fn drive<W: Write>(&mut self, writer: &mut W, blocking: bool) -> io::Result<Poll> {
         loop {
             let Some(frame) = self.frame.as_ref() else {
                 return if self.failed {
@@ -92,7 +104,10 @@ impl FrameSender {
             }
             let end = self.offset + self.chunk_remaining;
             match writer.write(&frame[self.offset..end]) {
-                Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(Poll::Pending),
+                Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
+                    return Ok(Poll::Pending);
+                }
                 Err(e) => {
                     self.frame = None;
                     self.failed = true;
