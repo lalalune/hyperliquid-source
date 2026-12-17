@@ -19,9 +19,9 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 116,466 | 525 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 56,334 | 259 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
@@ -76,12 +76,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP shared greeting encode wrapper (0x2700cc0) | transport | 901 | 689 | Unmatched; no aligned-byte comparison |
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
+| node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 31,404,013/83,719,936 bytes (37.51079%). Raw-equal positions: 30,866,218/83,719,936 (36.86842%). Whole ELF reproduced: no.
+Compared .text: 31,405,788/83,719,936 bytes (37.51291%). Raw-equal positions: 30,867,893/83,719,936 (36.87042%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 80,986 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2803,6 +2804,8 @@ Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a comp
 | [Seeded user volumes accumulate compact](../research/work-items/RE-004-node115-volume-folds/records.json) | `0x561dba0..0x561de37` | Rust 1.95.0 first-party user volume fold | 583/663 (87.93%) |
 | [Owned fill fee scaling and unwind](../research/work-items/RE-004-node115-owned-fee-scaling/records.json) | `0x46a6860..0x46a69cf` | Rust 1.95.0 first-party owned fee scaling ThinLTO | 335/367 (91.28%) |
 | [Claim rewards mutable token iterator](../research/work-items/RE-004-node115-reward-rows/records.json) | `0x4506370..0x45065c0` | Rust 1.95.0 first-party mutable fee ledger iterator | 576/592 (97.30%) |
+| [Active referral discount over two token ledger layouts](../research/work-items/RE-004-node115-referral-volume/matched.json) | `0x3c17390..0x3c17590` | Rust 1.95.0 first-party fee ledger traversal | 497/512 (97.07%) |
+| [Mutable per-token reward claim writer](../research/work-items/RE-004-node115-reward-writer/records.json) | `0x3c17fc0..0x3c18252` | Rust 1.95.0 first-party fee ledger traversal | 621/658 (94.38%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 189/221 (85.52%) |
@@ -81086,5 +81089,7 @@ Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a comp
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error) (0x3c068c0)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c068c0..0x3c0697f` | first-party clean-room rebuild | 177/191 (92.67%) |
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error) (0x3c06b50)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c06b50..0x3c06c08` | first-party clean-room rebuild | 170/184 (92.39%) |
 | [rustc 1.95.0 std::env::home_dir (GOT 0x64e2410 from global_constants::static_config::home_dir)](../research/work-items/RE-015-node115-constants-cgu-reference-census/records.json) | `0x5c9abb0..0x5c9ad9a` | first-party clean-room rebuild (rustc 1.95.0 std, linked harness) | 447/490 (91.22%) |
+| [row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E> (0x3c07530)](../research/work-items/RE-007-node115-risk-book-lookups/records.json) | `0x3c07530..0x3c075f3` | first-party clean-room rebuild | 181/195 (92.82%) |
+| [bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a (0x3c09af0)](../research/work-items/RE-007-node115-risk-book-chain/records.json) | `0x3c09af0..0x3c09c8a` | first-party clean-room rebuild | 376/410 (91.71%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
