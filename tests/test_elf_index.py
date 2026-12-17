@@ -67,6 +67,16 @@ class UnwindIndexOrderingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unambiguous executable'):
             entry_file_offset(bytes(data))
 
+    def test_fde_pointer_without_room_for_length_field_rejected(self):
+        # .eh_frame spans 0x401000..0x401100; an FDE at 0x4010fe starts
+        # inside it but its 4-byte length field would run past the end.
+        data = build([(0x400100, 0x4010FE)])
+        with self.assertRaisesRegex(ValueError, 'length field'):
+            unwind_index(data)
+        # The last offset whose length field still fits is accepted.
+        _, entries = unwind_index(build([(0x400100, 0x4010FC)]))
+        self.assertEqual([e['fde'] for e in entries], [0x4010FC])
+
     def test_unsorted_starts_still_rejected(self):
         data = build([(0x400200, 0x401010), (0x400100, 0x401020)])
         with self.assertRaisesRegex(ValueError, 'not ordered'):
