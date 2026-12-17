@@ -5,6 +5,7 @@
 //!
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
+pub mod batch_lookup;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
@@ -605,6 +606,46 @@ impl HotStuffVoteState {
         active_validators: &impl VoteMembership,
         proposers: &P,
     ) -> TryVoteOutcome<P::Error> {
+        self.vote_with_lookup(
+            round_state,
+            now_nanos,
+            active_validators,
+            proposers,
+            |state, key| state.batch_size(key).copied(),
+            |size| size,
+        )
+    }
+
+    /// Use the physical batch collections instead of pre-resolved size maps.
+    /// Availability alone never needs the backing object's size.
+    pub fn try_vote_from_store<P: BlockProposerProvider>(
+        &mut self,
+        round_state: &RoundState,
+        now_nanos: u64,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        store: &batch_lookup::BatchStore,
+        mut resolve_size: impl FnMut(u64) -> u64,
+    ) -> TryVoteOutcome<P::Error> {
+        self.vote_with_lookup(
+            round_state,
+            now_nanos,
+            active_validators,
+            proposers,
+            |_, key| store.lookup(key),
+            |batch| resolve_size(batch.backing),
+        )
+    }
+
+    fn vote_with_lookup<P: BlockProposerProvider, T>(
+        &mut self,
+        round_state: &RoundState,
+        now_nanos: u64,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
+        mut size: impl FnMut(T) -> u64,
+    ) -> TryVoteOutcome<P::Error> {
         if now_nanos < self.min_vote_time_nanos {
             return TryVoteOutcome::VotePacingNotElapsed;
         }
@@ -628,7 +669,7 @@ impl HotStuffVoteState {
         while child.block_round > self.committed_round {
             // The lookup loop at 0x2e07d80 runs before each parent lookup.
             for tx_hash in &child.tx_hashes {
-                if self.batch_size(tx_hash).is_none() {
+                if lookup(self, tx_hash).is_none() {
                     return TryVoteOutcome::MissingTxBatch(*tx_hash);
                 }
             }
@@ -671,10 +712,10 @@ impl HotStuffVoteState {
             if self.excluded_batches.contains(tx_hash) {
                 return TryVoteOutcome::BatchExcludedByState(*tx_hash);
             }
-            let Some(&sz) = self.batch_size(tx_hash) else {
+            let Some(batch) = lookup(self, tx_hash) else {
                 return TryVoteOutcome::MissingTxBatch(*tx_hash);
             };
-            total_bytes = total_bytes.saturating_add(sz);
+            total_bytes = total_bytes.saturating_add(size(batch));
         }
         if total_bytes > MAX_BLOCK_TX_BYTES {
             return TryVoteOutcome::BlockPayloadTooLarge { total_bytes };

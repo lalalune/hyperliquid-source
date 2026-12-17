@@ -306,3 +306,94 @@ fn primary_shadows_fallback_even_for_zero_and_over_budget_sizes() {
         }
     }
 }
+
+#[test]
+fn physical_batch_lookup_drives_both_vote_passes() {
+    use node115_consensus::voting::batch_lookup::{BatchMap, BatchStore, BatchValue, PrimaryValue};
+    use std::collections::VecDeque;
+
+    fn map<T: Default>(tree: bool, rows: Vec<([u8; 32], T)>) -> BatchMap<T> {
+        if tree {
+            return BatchMap::Tree(rows.into_iter().collect());
+        }
+        // Leave the head at the last physical slot.
+        let mut ring = VecDeque::with_capacity(rows.len());
+        ring.resize_with(rows.len() - 1, Default::default);
+        let mut it = rows.into_iter();
+        ring.push_back(it.next().unwrap());
+        while ring.len() > 1 {
+            ring.pop_front();
+        }
+        ring.extend(it);
+        assert!(!ring.as_slices().1.is_empty());
+        BatchMap::Ring(ring)
+    }
+
+    let value = |backing| BatchValue {
+        backing,
+        ..Default::default()
+    };
+    for primary_tree in [false, true] {
+        for fallback_tree in [false, true] {
+            let store = BatchStore {
+                prefix: [0; 57],
+                primary: map(
+                    primary_tree,
+                    (0..60u8)
+                        .step_by(2)
+                        .map(|i| {
+                            (
+                                [i; 32],
+                                PrimaryValue {
+                                    prefix: [999; 2],
+                                    batch: value(u64::from(i)),
+                                },
+                            )
+                        })
+                        .collect(),
+                ),
+                fallback: map(
+                    fallback_tree,
+                    (20..80u8)
+                        .map(|i| ([i; 32], value(100 + u64::from(i))))
+                        .collect(),
+                ),
+            };
+            for i in 0..=80u8 {
+                let mut state = chain();
+                state.pending_blocks.get_mut(&[4; 32]).unwrap().tx_hashes = vec![[i; 32]];
+                state.pending_blocks.get_mut(&[2; 32]).unwrap().tx_hashes = vec![[79; 32]];
+                let mut reads = vec![];
+                let result = state.try_vote_from_store(
+                    &RoundState::new([1; 20], 4),
+                    4,
+                    &BTreeSet::from([[1; 20]]),
+                    &Leader,
+                    &store,
+                    |id| {
+                        reads.push(id);
+                        if id >= 100 { MAX_BLOCK_TX_BYTES + 1 } else { 1 }
+                    },
+                );
+                if i < 60 && i % 2 == 0 {
+                    assert_eq!(reads, [u64::from(i)]);
+                    assert_eq!(state.last_voted_round, 4);
+                } else if i == 79 {
+                    assert_eq!(result, TryVoteOutcome::BatchInUncommittedAncestor([i; 32]));
+                    assert!(reads.is_empty());
+                } else if (20..80).contains(&i) {
+                    assert_eq!(reads, [100 + u64::from(i)]);
+                    assert_eq!(
+                        result,
+                        TryVoteOutcome::BlockPayloadTooLarge {
+                            total_bytes: MAX_BLOCK_TX_BYTES + 1,
+                        }
+                    );
+                } else {
+                    assert_eq!(result, TryVoteOutcome::MissingTxBatch([i; 32]));
+                    assert!(reads.is_empty());
+                }
+            }
+        }
+    }
+}
