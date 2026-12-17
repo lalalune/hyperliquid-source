@@ -368,6 +368,40 @@ def test_native_width_fields():
     check(node2.fields["bound"] == 0, "wrapper bound increment wraps")
 
 
+def test_null_qword_pointers():
+    # Pointer qwords read 0 (and 2**64 wrapping to it) as null,
+    # exactly like None: the slot (r8), the source back-pointer
+    # (+0x68), the replaced old node, the header pointer (+0x58)
+    # and the Status message pointer (+0x08).
+    for null in (0, 1 << 64):
+        status, node = caller_build({}, None, 0, 100, null)
+        check(not status.ok() and status.code == INVALID_ARGUMENT
+              and status.message == NOT_PREALLOCATED_MSG
+              and node is None,
+              "null qword slot is InvalidArgument, builds nothing")
+        null_source = SnapshotNode("B", null, 0, 100)
+        null_source.entries = {b"keep": 1}
+        insert(null_source, 0, 100, 0, _entries())
+        check(null_source.flag == 0
+              and null_source.entries == {b"keep": 1},
+              "null qword source clears flag, leaves map alone")
+        owner = {"header_u32": 9, "header_u16": 9,
+                 "header_ptr": "old"}
+        slot = {"node": null}
+        status, node = caller_build(
+            owner, {"flag_4c9": 0}, 0, 100, slot)
+        check(status.ok() and slot["node"] is node,
+              "null qword old node is skipped, not deleted")
+        node.fields["header_ptr"] = null
+        owner2 = {"header_u32": 0, "header_u16": 0,
+                  "header_ptr": "old"}
+        node.slot7_copy_header(owner2)
+        check(owner2["header_ptr"] is None,
+              "slot 7 nulls a null qword header ptr")
+        check(Status(INVALID_ARGUMENT, 0, null).copy().message
+              is None, "null qword message pointer copies as None")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -386,6 +420,7 @@ def main():
     test_node_init_paths()
     test_caller_build()
     test_native_width_fields()
+    test_null_qword_pointers()
     print("%d checks passed" % CHECKS[0])
 
 

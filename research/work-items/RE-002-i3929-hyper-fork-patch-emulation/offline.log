@@ -1,0 +1,10 @@
+CONTROL PASS flip_some_tag_check_2e7c144 (0x2e7c144): altered 16 vector(s), e.g. connecting_tcp_new_2e7c100:exact_match_v4
+CONTROL PASS flip_dup_panic_branch_2e7ceb7 (0x2e7ceb7): altered 12 vector(s), e.g. connecting_tcp_new_2e7c100:exact_match_v4
+CONTROL PASS flip_sockaddr_stride_2e7cebf (0x2e7cebf): altered 4 vector(s), e.g. connecting_tcp_new_2e7c100:single_char_long_hit
+CONTROL PASS flip_empty_pattern_branch_2e7c3e8 (0x2e7c3e8): altered 13 vector(s), e.g. connecting_tcp_new_2e7c100:no_match_1
+CONTROL PASS flip_override_niche_15aeb3d (0x15aeb3d): altered 10 vector(s), e.g. connect_poll_state0_15aeae0:override_v4_ignores_empty_dns
+CONTROL PASS flip_override_branch_15aeb3f (0x15aeb3f): altered 12 vector(s), e.g. connect_poll_state0_15aeae0:override_v4_ignores_empty_dns
+CONTROL PASS flip_malloc_size_15aeca5 (0x15aeca5): altered 4 vector(s), e.g. connect_poll_state0_15aeae0:override_v4_ignores_empty_dns
+CONTROL PASS flip_oom_size_15aed1b (0x15aed1b): altered 1 vector(s), e.g. connect_poll_state0_15aeae0:override_v4_oom_triggers_alloc_error
+CONTROL PASS flip_len_one_15aeccc (0x15aeccc): altered 4 vector(s), e.g. connect_poll_state0_15aeae0:override_v4_ignores_empty_dns
+OK: 36 emulated #115 hyper-fork patch vectors match (24 on 0x2e7c100 ConnectingTcp::new + 12 on 0x15aeae0 ConnectingTcpRemote::connect); 9/9 binary-mutation controls rejected

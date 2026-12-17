@@ -382,6 +382,9 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
         and w["id"] not in PEER_RELOC_EXCLUDED_IDS
     ]
+    # Both archived streams concatenate serializer census waves in order,
+    # then increasing VA within each wave. Registry shards interleave waves.
+    raw_ser_windows.sort(key=lambda w: (w["evidence"], w["start"]))
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_ser_windows:

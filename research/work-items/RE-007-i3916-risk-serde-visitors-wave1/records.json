@@ -1,0 +1,463 @@
+{
+  "work_item": "RE-007-i3916-risk-serde-visitors-wave1",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-serde-visitors",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "-q",
+    "--release",
+    "--locked",
+    "--offline",
+    "--",
+    "--emit=obj",
+    "(cwd src/node115-risk-serde-visitors, empty CARGO_HOME)"
+  ],
+  "sources": {
+    "src/node115-risk-serde-visitors/Cargo.toml": "0fccf27a7c40e0dc278d9111dac803bf1ee3c175b38aaac415aec454379f8cae",
+    "src/node115-risk-serde-visitors/Cargo.lock": "45d8e4a129bcc5bb936b99710d58bc7813b85c4149f26a6b517a4f9dc5d80da4",
+    "src/node115-risk-serde-visitors/src/lib.rs": "9a8b57981fe13d3a828131dccd4ba29ac9f8a060e6616220c34e6c1a402b5bdf"
+  },
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 4699,
+    "raw_equal_bytes": 4571,
+    "non_relocation_bytes": 4571,
+    "relocation_count": 32,
+    "negative_controls_rejected": 18
+  },
+  "records": [
+    {
+      "id": "node115-risk-outcome-visitor-rmp-3bde060",
+      "component": "risk",
+      "role": "OutcomeTracker FieldVisitor::visit_str (21 short keys + Ignore, RMP error niche)",
+      "function": "node115_risk_serde_visitors::outcome_visit_str_rmp",
+      "symbol": "_ZN27node115_risk_serde_visitors21outcome_visit_str_rmp17h290b612dc40e4259E",
+      "start": 62775392,
+      "end": 62776058,
+      "fde": {
+        "fde": 15000668,
+        "cie": 13266648,
+        "start": 62775392,
+        "end": 62776058,
+        "lsda": null
+      },
+      "file_offset": 62771296,
+      "source_offset": 0,
+      "built_bytes": 666,
+      "target_fde_bytes": 666,
+      "source_body_sha256": "fd0a1026fc620d88a430c4be983d0a5ccffd47cc27944e802759014c7d9f0fde",
+      "target_body_sha256": "cca45a3667281c195cafe3baec684ee39e77942802ea60da641936f53811a8b3",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 662,
+      "non_relocation_bytes": 662,
+      "equal_non_relocation_bytes": 662,
+      "relocation_bytes": 4,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    },
+    {
+      "id": "node115-risk-outcome-visitor-json-3bde300",
+      "component": "risk",
+      "role": "OutcomeTracker FieldVisitor::visit_str (21 short keys + Ignore, JSON error tag)",
+      "function": "node115_risk_serde_visitors::outcome_visit_str_json",
+      "symbol": "_ZN27node115_risk_serde_visitors22outcome_visit_str_json17hf3842bad08c049e3E",
+      "start": 62776064,
+      "end": 62776730,
+      "fde": {
+        "fde": 15000688,
+        "cie": 13266648,
+        "start": 62776064,
+        "end": 62776730,
+        "lsda": null
+      },
+      "file_offset": 62771968,
+      "source_offset": 666,
+      "built_bytes": 666,
+      "target_fde_bytes": 666,
+      "source_body_sha256": "9fd0883cfb07b9af6b20e8f6a8dd7db96b34aaa89561982aa37b609f5e0e3f31",
+      "target_body_sha256": "5220a95344aa83dabd0ddc4b18f40bd0bf727b67ee6412e5a222d4dfac242d6f",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 662,
+      "non_relocation_bytes": 662,
+      "equal_non_relocation_bytes": 662,
+      "relocation_bytes": 4,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    },
+    {
+      "id": "node115-risk-spot-visitor-bytes-rmp-3bde5a0",
+      "component": "risk",
+      "role": "SpotClearinghouse FieldVisitor::visit_bytes (14 fields + Ignore, RMP error niche)",
+      "function": "node115_risk_serde_visitors::spot_visit_bytes_rmp",
+      "symbol": "_ZN27node115_risk_serde_visitors20spot_visit_bytes_rmp17hc33e18a52c30f1b7E",
+      "start": 62776736,
+      "end": 62778842,
+      "fde": {
+        "fde": 15000708,
+        "cie": 13266648,
+        "start": 62776736,
+        "end": 62778842,
+        "lsda": null
+      },
+      "file_offset": 62772640,
+      "source_offset": 1332,
+      "built_bytes": 2106,
+      "target_fde_bytes": 2106,
+      "source_body_sha256": "8e9b31fe29dd7a8587b3f352b2414c3d2838291c06eb3283c578e691e4db2373",
+      "target_body_sha256": "4eecce3dc3c67fe98d6d46246313f898598d8f57d6d58af5daf3f186dfe4df50",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 2102,
+      "non_relocation_bytes": 2102,
+      "equal_non_relocation_bytes": 2102,
+      "relocation_bytes": 4,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    },
+    {
+      "id": "node115-risk-spot-visitor-str-json-3bdede0",
+      "component": "risk",
+      "role": "SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, JSON error tag)",
+      "function": "node115_risk_serde_visitors::spot_visit_str_json",
+      "symbol": "_ZN27node115_risk_serde_visitors19spot_visit_str_json17ha8c45cd81cc94be9E",
+      "start": 62778848,
+      "end": 62779466,
+      "fde": {
+        "fde": 15000728,
+        "cie": 13266648,
+        "start": 62778848,
+        "end": 62779466,
+        "lsda": null
+      },
+      "file_offset": 62774752,
+      "source_offset": 3438,
+      "built_bytes": 618,
+      "target_fde_bytes": 618,
+      "source_body_sha256": "313c63141ffce207bd2632845e7b76cd32cb05b935aaaefd9fad75e415212536",
+      "target_body_sha256": "66a29f3e75384ec429fdca2127a3b42005da04c041e21ca36b4e8cb4d5657e87",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 562,
+      "non_relocation_bytes": 562,
+      "equal_non_relocation_bytes": 562,
+      "relocation_bytes": 56,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_8"
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_9"
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_4"
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_5"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_6"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_7"
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_2"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_3"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_10"
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "bcmp"
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_0"
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI2_1"
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    },
+    {
+      "id": "node115-risk-spot-visitor-str-rmp-3bdf050",
+      "component": "risk",
+      "role": "SpotClearinghouse FieldVisitor::visit_str (14 fields + Ignore, RMP error niche)",
+      "function": "node115_risk_serde_visitors::spot_visit_str_rmp",
+      "symbol": "_ZN27node115_risk_serde_visitors18spot_visit_str_rmp17h54dec42cd0fc973bE",
+      "start": 62779472,
+      "end": 62780090,
+      "fde": {
+        "fde": 15000756,
+        "cie": 13266648,
+        "start": 62779472,
+        "end": 62780090,
+        "lsda": null
+      },
+      "file_offset": 62775376,
+      "source_offset": 4056,
+      "built_bytes": 618,
+      "target_fde_bytes": 618,
+      "source_body_sha256": "d96c8f12eee23fc068ad2c49e646c6ea2668a4962e0d2e7d302aa2efd3089b4e",
+      "target_body_sha256": "0e11fd9048e4a1eccb7f5a42b98ff771051d5788ccccefc03660d3d000cf0c0d",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 562,
+      "non_relocation_bytes": 562,
+      "equal_non_relocation_bytes": 562,
+      "relocation_bytes": 56,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_8"
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_9"
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_4"
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_5"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_6"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_7"
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_2"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_3"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_10"
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "bcmp"
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_0"
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_1"
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    },
+    {
+      "id": "node115-risk-logdata-expecting-5b09390",
+      "component": "risk",
+      "role": "LogData Expected::expecting (writes \"struct LogData\")",
+      "function": "node115_risk_serde_visitors::log_data_expecting",
+      "symbol": "_ZN27node115_risk_serde_visitors18log_data_expecting17h73d756b2792180fdE",
+      "start": 95458192,
+      "end": 95458217,
+      "fde": {
+        "fde": 16573128,
+        "cie": 13266648,
+        "start": 95458192,
+        "end": 95458217,
+        "lsda": null
+      },
+      "file_offset": 95454096,
+      "source_offset": 4674,
+      "built_bytes": 25,
+      "target_fde_bytes": 25,
+      "source_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "target_body_sha256": "5ce9fd8109763e170d05f89b8b7b021a905b69aa218192abc06f6d4406c4a1ca",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 21,
+      "non_relocation_bytes": 21,
+      "equal_non_relocation_bytes": 21,
+      "relocation_bytes": 4,
+      "relocations": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      }
+    }
+  ]
+}

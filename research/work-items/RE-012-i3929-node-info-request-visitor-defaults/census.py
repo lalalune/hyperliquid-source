@@ -119,14 +119,38 @@ def load_node115_elf(data: bytes):
     return text, loc_by_va, fdes, fde_by_start
 
 
-def load_occupied_intervals():
+# Wave 1 stores the pre-link inputs inline in the registry and repeats
+# them in an archive. An archive is evidence of a prior comparison only
+# when its inputs and the active placement identify the same FDE.
+WAVE1 = "research/work-items/RE-011-i3921-info-api-relocations-wave1-115"
+WAVE1_ARCHIVE_SHA = "fe07ba8a14e1abde3de8f1cdb78c0e82de7845143aa9b1f76ffc0b94759787a7"
+
+
+def repeats_wave1_input(row, owner, original, relocations):
+    if not owner or not original or owner.get("prior_candidate") != original:
+        return False
+    if (owner.get("evidence") != WAVE1 + "/comparison.json"
+            or any(owner.get(k) != original[k] for k in
+                   ("id", "component", "target", "start", "end", "target_body_sha256"))):
+        return False
+    size = original["end"] - original["start"]
+    return row == {
+        "id": original["id"], "group": f"visitor_defaults_{size}b",
+        "start": original["start"], "end": original["end"], "size": size,
+        "source": original["source"], "relocations": relocations,
+    }
+
+
+def load_occupied_intervals(prior=None):
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     shard_windows = []
     for shard in bw.get("shards", []):
         shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
-    for w in list(bw["windows"]) + shard_windows:
+    windows = list(bw["windows"]) + shard_windows
+    owners = {w["id"]: w for w in windows if w["id"].startswith(WINDOW_PREFIX)}
+    for w in windows:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
         intervals.append((w["start"], w["end"]))
@@ -148,6 +172,9 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        archive = (prior and p == ROOT / WAVE1 / "previous.json" and isinstance(d, dict)
+                   and d.get("target_sha256") == TARGET_SHA256
+                   and sha(p.read_bytes()) == WAVE1_ARCHIVE_SHA)
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -162,6 +189,12 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
+                    continue
+                wid = w.get("id")
+                if (archive and wid in prior and wid in owners
+                        and repeats_wave1_input(w, owners[wid], *prior[wid])
+                        and (ROOT / WAVE1 / "comparison.json", wid, s, e,
+                             owners[wid]["source"]["body_sha256"]) in placements):
                     continue
                 intervals.append((s, e))
     intervals.sort()
@@ -404,7 +437,9 @@ def verify():
     text, _loc, _f, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     rel = relative_map(data)
-    occupied = load_occupied_intervals()
+    delta = build_delta(doc["records"], sha(bodies), sha((HERE / "census.json").read_bytes()))
+    prior = {w["id"]: (w, r["relocations"]) for w, r in zip(delta["windows"], doc["records"])}
+    occupied = load_occupied_intervals(prior)
     prev, total, raw = -1, 0, 0
     for r in doc["records"]:
         s, e = r["start"], r["end"]
