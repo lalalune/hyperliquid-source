@@ -10,7 +10,7 @@ pub struct PositionContext {
     pub guard: u32,
 }
 
-fn word(data: &[u8], offset: usize) -> Result<u64, CallerStop> {
+pub(super) fn word(data: &[u8], offset: usize) -> Result<u64, CallerStop> {
     Ok(u64::from_le_bytes(
         data.get(offset..offset + 8)
             .ok_or(ContextSnapshot)?
@@ -44,6 +44,19 @@ impl PositionContext {
         resolve: impl Fn(u64) -> Option<&'a [u8]>,
         mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
         available: impl FnOnce(u64, &[u8; 20]) -> i64,
+    ) -> Result<Option<PositionScan>, CallerStop> {
+        self.with_available(position, asset, &resolve, mode_zero, |_, addr, user, _| {
+            Ok(available(addr, user))
+        })
+    }
+
+    pub(super) fn with_available<'a>(
+        &self,
+        position: &[u8; 60],
+        asset: u64,
+        resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+        mode_zero: impl FnOnce(u64, u64, u64, &[u8; 20]) -> i64,
+        available: impl FnOnce(&TierStore<'_>, u64, &[u8; 20], u64) -> Result<i64, CallerStop>,
     ) -> Result<Option<PositionScan>, CallerStop> {
         if word(position, 16)? == 0 {
             return Ok(None);
@@ -81,18 +94,23 @@ impl PositionContext {
             builtin_base: self.builtin_base,
             guard: self.guard,
         };
-        let marks = records(context, 0x150, &resolve)?;
-        let assets = records(context, 8, &resolve)?;
+        let marks = records(context, 0x150, resolve)?;
+        let assets = records(context, 8, resolve)?;
         super::caller::project_with_rows(
             position,
             asset,
             word(context, 0x50)?,
             marks,
             assets,
-            (state != 0).then_some(|| Ok((available(address, user), r8))),
+            (state != 0).then_some(|| {
+                let mark = u64::from_le_bytes(
+                    marks[(asset % 10_000) as usize][32..40].try_into().unwrap(),
+                );
+                Ok((available(&store, address, user, mark)?, r8))
+            }),
             |key| {
-                let selected = store.select(key, &resolve).map_err(CallerStop::Selection)?;
-                super::descriptor::selected_rows(selected, &resolve).map_err(CallerStop::Tier)
+                let selected = store.select(key, resolve).map_err(CallerStop::Selection)?;
+                super::descriptor::selected_rows(selected, resolve).map_err(CallerStop::Tier)
             },
         )
     }

@@ -9,6 +9,7 @@ use std::num::NonZeroI64;
 mod asset;
 mod caller;
 mod context;
+mod isolated;
 pub use context::PositionContext;
 mod store;
 pub use store::{SelectionStop, TierStore};
