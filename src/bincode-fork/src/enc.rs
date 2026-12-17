@@ -557,7 +557,7 @@ impl<T: Encode, E: Encode> Encode for Result<T, E> {
     }
 }
 
-impl<T: Encode> Encode for Box<T> {
+impl<T: Encode + ?Sized> Encode for Box<T> {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         (**self).encode(encoder)
     }
