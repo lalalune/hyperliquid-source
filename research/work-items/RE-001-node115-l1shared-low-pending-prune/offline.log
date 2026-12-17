@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['cargo', '+1.95.0', 'rustc', '--bin', 'pending_prune', '--offline', '--locked', '--release', '--', '-Ccodegen-units=16', '-Clink-arg=-Wl,--emit-relocs']
+linked .text f8197312788c5079a1ef8f560cbb8d23c8fbf3898f65fb498a6eb76036685122
+linked .text f8197312788c5079a1ef8f560cbb8d23c8fbf3898f65fb498a6eb76036685122
+{'bytes': 1040, 'raw_equal_bytes': 996, 'relocation_bytes': 52, 'non_relocation_bytes': 988, 'equal_non_relocation_bytes': 988, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [227, 228, 229, 303, 304, 305, 392, 393, 394, 447, 448, 449, 684, 685, 686, 751, 752, 753, 843, 844, 845, 863, 864, 865, 930, 931, 932, 933, 972, 973, 974, 975, 992, 993, 994, 995, 1028, 1029, 1030, 1031, 1036, 1037, 1038, 1039], 'non_relocation_difference_offsets': []} rejected 2093
+iterator {'bytes': 592, 'raw_equal_bytes': 585, 'relocation_bytes': 8, 'non_relocation_bytes': 584, 'equal_non_relocation_bytes': 584, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [443, 444, 445, 446, 529, 530, 531], 'non_relocation_difference_offsets': []} rejected 1186
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (work/low/build/debug/deps/pending_prune-bbb189b1e68affd4)
+
+running 2 tests
+test tests::inclusive_cutoff_empty_rows_and_duplicates ... ok
+test tests::ordered_tree_and_two_phase_compaction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests pending_prune
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_complete_comparison (test_l1shared_low_pending_prune_115.PendingPruneTests.test_complete_comparison) ... ok
+test_destinations (test_l1shared_low_pending_prune_115.PendingPruneTests.test_destinations) ... ok
+test_inlined_deadline (test_l1shared_low_pending_prune_115.PendingPruneTests.test_inlined_deadline) ... ok
+test_tree_boundaries (test_l1shared_low_pending_prune_115.PendingPruneTests.test_tree_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.223s
+
+OK
