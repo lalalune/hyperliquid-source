@@ -92,7 +92,7 @@ def test_unknown_key_errors_when_overflow_is_null():
     st, applied, ov, destroyed = parse_then_apply(
         "max_open_files=1;custom_opt=zzz", TYPE_INFO, overflow=None)
     assert st.code == NOT_FOUND
-    assert st.message == "Unrecognized optioncustom_opt"
+    assert st.message == "Unrecognized option: custom_opt"
     assert applied == {"max_open_files": "1"}
 
 
@@ -107,7 +107,7 @@ def test_null_arg5_faults_on_value_parse_path():
     st, applied, ov, destroyed = parse_then_apply(
         "max_open_files=1", TYPE_INFO, arg5=None)
     assert st.code == NOT_FOUND
-    assert st.message == "Could not find optionmax_open_files"
+    assert st.message == "Could not find option: max_open_files"
     assert applied == {}
 
 
@@ -138,7 +138,7 @@ def test_wide_options_base_byte_reads_as_zero():
             "custom_opt=zzz", TYPE_INFO,
             options_base_first_byte=wide, overflow=None)
         assert st.code == NOT_FOUND
-        assert st.message == "Unrecognized optioncustom_opt"
+        assert st.message == "Unrecognized option: custom_opt"
         assert applied == {}
 
 
@@ -178,7 +178,7 @@ def test_whitespace_key_after_separator_is_kept():
     st, applied, ov, destroyed = parse_then_apply(
         "max_open_files=1; =2", TYPE_INFO)
     assert st.code == NOT_FOUND and applied == {"max_open_files": "1"}
-    assert st.message == "Unrecognized option "
+    assert st.message == "Unrecognized option:  "
 
 
 def test_null_qword_arg5_faults_on_value_parse_path():
@@ -190,8 +190,17 @@ def test_null_qword_arg5_faults_on_value_parse_path():
         st, applied, ov, destroyed = parse_then_apply(
             "max_open_files=1", TYPE_INFO, arg5=null_qword)
         assert st.code == NOT_FOUND
-        assert st.message == "Could not find optionmax_open_files"
+        assert st.message == "Could not find option: max_open_files"
         assert applied == {}
         st, applied, ov, destroyed = parse_then_apply(
             "rate_limiter=x", TYPE_INFO, arg5=null_qword)
         assert st.ok and applied == {}
+
+
+def test_not_found_status_omits_separator_for_empty_second_slice():
+    # 0x61cf6df checks the second length before the 0x203a store.
+    # Exercise the apply loop directly since the text parser rejects an empty key.
+    for records, message in (({}, "Unrecognized option"),
+                             ({"": {"verification": 0}}, "Could not find option")):
+        st, applied, _ = apply_loop({"": "value"}, records, 0, 0, None)
+        assert st.code == NOT_FOUND and st.message == message and applied == {}
