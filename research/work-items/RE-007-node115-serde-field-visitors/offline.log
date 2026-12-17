@@ -1,7 +1,7 @@
 two clean builds agree with bodies.bin and records.json: cargo +1.95.0 rustc -q --release --locked --offline -- --emit=obj
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 component type functions bytes raw_equal_bytes
-abci HashSignatureTracker 5 1275 1195
+abci HashSignatureTracker 3 765 717
 assets Aqav2TokenInfo 2 426 426
 assets SpotMeta 2 1396 1244
 evm-rpc BlockOverrides 1 611 599
@@ -9,10 +9,10 @@ evm-rpc EvmRpcConfig 1 1018 1014
 exchange ExchangeMisc 5 2010 2010
 exchange Locus 5 2790 2790
 foundation HotfixArgs 2 268 268
-risk Clearinghouse 8 14245 13816
+risk Clearinghouse 6 12429 12168
 risk Oracle 5 1365 1345
 risk UserStates 8 5119 4969
-total  44 30523 29676
-no difference outside relocation fields; relocations bound: {'jump_table': 30, 'constant': 166, 'import': 17}
-type name loaded by the caller: 37 of 44
-corrupted inputs rejected: 345
+total  40 28197 27550
+no difference outside relocation fields; relocations bound: {'jump_table': 26, 'constant': 124, 'import': 13}
+type name loaded by the caller: 33 of 40
+corrupted inputs rejected: 283
