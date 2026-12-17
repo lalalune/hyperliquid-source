@@ -73,6 +73,18 @@ class SysrootImportPlacements(unittest.TestCase):
                 self.assertIsNone(w["relocations"])
                 w = w.copy()
                 w.update(w.pop("prior_candidate"))
+            elif w["start"] in {0x246e590, 0x2470e10, 0x2474870}:
+                self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-upper-l1map-drop-variants/"
+                                 "tail-bindings/child-order/offline.log")
+                self.assertIsNone(w["relocations"])
+                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
+                source = w["source"]
+                data = (ROOT / source["path"]).read_bytes()
+                start = source["offset"]
+                body = data[start:start+source["length"]]
+                self.assertEqual(sha(body), r["target_body_sha256"])
+                self.assertEqual(w["prior_candidate"]["id"], r["id"])
+                w = w["prior_candidate"]
             elif w["evidence"] in {
                 "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",

@@ -167,10 +167,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 54,671,899/83,719,936 | 65.30332% |
-| Target .text bytes raw-equal | 52,671,383/83,719,936 | 62.91379% |
+| Target .text bytes raw-equal | 52,671,395/83,719,936 | 62.91380% |
 | Target .text bytes relocation-qualified | 54,446,470/83,719,936 | 65.03406% |
 | Whole-ELF bytes compared | 54,671,899/105,896,032 | 51.62790% |
-| Whole-ELF bytes raw-equal | 52,671,383/105,896,032 | 49.73877% |
+| Whole-ELF bytes raw-equal | 52,671,395/105,896,032 | 49.73878% |
 | First-party .text bytes compared | 12,836,548/83,719,936 | 15.33273% |
 | Indexed unwind starts with a comparison window at the same address | 111,041/135,313 | 82.06233% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -231,11 +231,11 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 65.30332% | 52,671,383/54,671,899 (96.34%) | 68,554/111,054 (61.73%) | 110,289/111,054 (99.31%) |
+| **Node #115 total** | 65.30332% | 52,671,395/54,671,899 (96.34%) | 68,557/111,054 (61.73%) | 110,289/111,054 (99.31%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 6.94133% | 5,708,498/5,811,275 (98.23%) | 5,520/9,197 (60.02%) | 9,112/9,197 (99.08%) |
-| rust-core | 7.25443% | 5,947,526/6,073,406 (97.93%) | 9,558/16,210 (58.96%) | 15,972/16,210 (98.53%) |
+| rust-core | 7.25443% | 5,947,538/6,073,406 (97.93%) | 9,561/16,210 (58.98%) | 15,972/16,210 (98.53%) |
 | rust-std | 0.59561% | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | vendored-crates | 26.65267% | 21,264,462/22,313,600 (95.30%) | 36,302/54,976 (66.03%) | 54,544/54,976 (99.21%) |

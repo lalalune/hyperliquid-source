@@ -1,0 +1,69 @@
+# RE-001 · Instruction order in eleven node #115 tree drops
+
+Foundation, rust-core, #3906. Linux x86-64 node #115 SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+The [tail study](../offline.log) maps sixteen wrappers to eleven distinct
+BTreeMap drops. The layout choices in [layouts.tsv](layouts.tsv) come from
+the wrapper relocation symbols in #11313. This packet keeps that exact probe
+source so both builds can run from this checkout. The original types and
+build flags remain unknown. The two builds do not establish a single build
+matching both levels.
+
+## Controlled comparison
+
+Run from the checkout root with rustc 1.95.0, the x86_64-unknown-linux-gnu
+standard library, Python and Capstone 5.0.7. The verifier compiles objects
+only and never executes node code.
+
+```sh
+make fde-index
+p=research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/child-order
+python3 "$p/verify.py" > work/tree-order.log
+cmp "$p/offline.log" work/tree-order.log
+(cd "$p" && shasum -a 256 -c MANIFEST.sha256)
+```
+
+Only the codegen unit count changes under ThinLTO. For each identical
+symbol, the decoder checks complete instruction bytes across the two
+objects. Three adjacent pairs reverse order going from one unit to two.
+
+| Decimal offset | First instruction with one unit | First instruction with two units |
+| --- | --- | --- |
+| 67 | `mov eax, 0` | `mov rdi, rbx` |
+| 270 | `xor r13d, r13d` | `xor eax, eax` |
+| 500 (484 at 0x2473980) | `mov eax, 0` | `mov rdi, rbx` |
+
+The moves write separate registers and preserve flags. Both zero idioms
+clear separate destinations and set the same defined arithmetic flags.
+These swaps explain 18 differing bytes per function. No instruction
+reordering is applied by the verifier. Outside the 66 four-byte relocation
+fields the compiler match rises from 8,833 to 9,031 of 9,031 bytes.
+This is an observed code generation effect. The responsible LLVM pass
+has not been isolated.
+
+## Placement and limits
+
+The allocator and unwrap_failed anchors from the parent study each have
+one relative GOT slot. The object Location pointer leads to the compiler
+path for navigate.rs line 600 column 48. Sixteen release copies match the
+full payload. Following the [address order study](../../../RE-002-node115-location-order-link/),
+the verifier excludes the entire cohort span and looks for complete FDE
+suffixes containing the Location load, unwrap call and two UD2s. The
+nearest qualifying FDEs at 0x246e040 and 0x2477e30 both use 0x642fba8.
+Disagreement fails the check. The prior study already disclosed the
+answer, so this corroborates placement with disjoint references. It
+cannot establish the original linker layout independently of the release.
+
+Each field uses S + A - P. The [log](offline.log) gives the exact offsets
+and hashes. All 9,295 placed bytes match without masks. An opcode mutation
+fails the object comparison. Mutating each placed field survives masking
+but fails full equality.
+
+Eight exact registrations stay unchanged. The three existing IDs ending
+in 246e590, 2470e10 and 2474870 retain their previous candidates. Their
+only changes in code are four bytes each at offsets 835, 835 and 831.
+The new source consists of the three complete placed objects (2,543 bytes).
+This adds 12 raw equal bytes and zero union bytes. No first-party credit.
+To regenerate the three entries use `python3 "$p/verify.py" --emit` after
+checking the log, then `make catalogue`.
