@@ -179,10 +179,46 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def archived_comparisons(records):
+    """Replay #11149 comparisons against the original census, including its negatives."""
+    original = {r["start"]: r for r in records}
+    result = set()
+    for report, digest, count in (
+        ("RE-001-node115-foundation-worker/records.json",
+         "f2a603e93f0c29f139fddce0ad2c440bdb82a6d3546ffd5e806b3309ef98585a", 2),
+        ("RE-001-node115-foundation-handoff/records.json",
+         "4eb07dd4ab46637585f2a055e5e0b43de4d8c7264f18cbd39e7d51e6a365bfe6", 1),
+        ("RE-002-node115-deps-wave-alloy-serde/census.json",
+         "858e8a118998083e0b2e954b0fd356eaff3bec57a66ea239e11ae5854ddf54ae", 24),
+        ("RE-009-node115-archive-value-ownership/records.json",
+         "ba305e6cb1004e7d2501f258afd386af5dc618146a7d2f0c542b9f3abceb0e00", 4),
+    ):
+        path = HERE.parent / report
+        data = path.read_bytes()
+        assert sha(data) == digest, report
+        src = (path.with_name("bodies.bin").read_bytes() if path.name == "census.json"
+               else bytes.fromhex(path.with_name("rebuilt.hex").read_text()))
+        seen = set()
+        for peer in json.loads(data)["records"]:
+            s, e = peer["start"], peer["end"]
+            if s not in original:
+                continue
+            old = original[s]
+            assert s not in seen and e == old["end"] and peer["target_body_sha256"] == old["target_body_sha256"]
+            off = peer["source_offset"]
+            assert sha(src[off:off+e-s]) == peer["source_body_sha256"]
+            seen.add(s)
+            result.add((path, peer.get("id"), s, e, peer["source_body_sha256"]))
+        assert len(seen) == count, report
+    return result
+
+
+def load_occupied_intervals(replay=None):
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    if replay is not None:
+        placements.update(archived_comparisons(replay))
     shard_windows = []
     for shard in bw.get("shards", []):
         shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
@@ -447,7 +483,7 @@ def verify():
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    occupied = load_occupied_intervals(doc["records"])
     registered, held = {}, {}
     for w in load_registry(ROOT)["windows"]:
         if w.get("target") == "node115":

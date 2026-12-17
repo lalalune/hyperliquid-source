@@ -97,6 +97,20 @@ class Wave20Consolidation115(unittest.TestCase):
                          '73ec10cb29e313c03c99c2d745122d384cf4a81c412dc66c962be2808163f569')
         self.assertEqual(rows, {w['id']: w for w in self.registry['windows'] if w['id'] in rows})
 
+    def test_asset_calls_preserve_prior_and_do_not_accept_other_changes(self):
+        merged = self.mod.plan(self.registry)[1]
+        self.mod.asset_references(merged, {})
+        selected = [w for w in merged if w['start'] in (0x2c579f0, 0x55ccf60, 0x55cd070)]
+        self.assertEqual(len(selected), 3)
+        active = {w['id']: w for w in self.registry['windows']}
+        for w in selected:
+            self.assertEqual(w, active[w['id']])
+            self.assertNotEqual(w['source']['body_sha256'], w['target_body_sha256'])
+        originals = [w['prior_candidate'] for w in selected]
+        originals[0]['source']['body_sha256'] = '0' * 64
+        with self.assertRaises(AssertionError):
+            self.mod.asset_references(originals, {})
+
     def test_verify_passes(self):
         self.mod.main(['--verify'])
 

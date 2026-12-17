@@ -94,6 +94,18 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
                 break
         self.assertEqual(checked, 50)
 
+    def test_archived_peer_identity_and_original_negatives(self):
+        rows = {r["start"]: r for r in self.doc["records"]}
+        seen = self.mod.archived_comparisons(rows.values())
+        self.assertEqual(len(seen), 31)
+        self.assertEqual(sum(e - s for _, _, s, e, _ in seen), 3828)
+        self.assertEqual(sum(rows[s]["source_body_sha256"] == digest for _, _, s, _, digest in seen), 8)
+        self.assertEqual(sum(not rows[s]["relocation_qualified"] for _, _, s, _, _ in seen), 23)
+        for key, value in (("target_body_sha256", "0" * 64), ("end", 0x14f027a)):
+            with self.assertRaises(AssertionError):
+                self.mod.archived_comparisons([dict(r, **{key: value}) if a == 0x14f0200 else r
+                                               for a, r in rows.items()])
+
     def test_staged_load_coverage(self):
         delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
         bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))

@@ -61,3 +61,14 @@ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-harness-
 ```
 
 Static analysis and local rebuilds only; the captured binary is never executed.
+
+### Historical overlap check for PR #11149
+
+On 21befe919a the original verifier stopped at 0x14f0200 before it
+could check the Hyper placements. Four reports also compare 31 registered
+FDEs covering 3,828 bytes. The compiler bytes agree between submissions for
+eight. The other 23 retain the original negative results. The two sets of
+compiler candidates match 3,236 and 3,287 target positions respectively.
+None of the 31 is credited a second time. Historical verification checks
+the four report digests, source slices, target digests and full extents.
+The occupancy scan for new registrations still reserves these ranges.

@@ -133,8 +133,8 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
             disp = int.from_bytes(body[i:i + 4], 'little', signed=True)
             destinations.add(hex(start + i + disp - field['addend']))
         self.assertEqual(destinations, set(dup['resolved_targets']))
-        self.assertEqual(peers.count((start, row['end'])), 1)
-        peers.remove((start, row['end']))
+        # The peer collector already excludes this separately corroborated body.
+        self.assertNotIn((start, row['end']), peers)
         other.extend(peers)
         merged, starts = self.mod._build_merged(other)
         for rec in self.census['records']:

@@ -149,3 +149,11 @@ foundation placements. The replay now validates those candidates against
 the pinned inputs and checks that only the 12 placed operands changed.
 All six rows (1,787 bytes, 37 unresolved operands) remain partial and
 receive no additional credit here.
+
+On 21befe919a the registered Wave 20 rows no longer matched the replay
+because three #3908 asset candidates had gained an unwind destination
+at offset 266. Before rechecking the dependency placements, verify each
+four-byte displacement against its destination and recover the exact
+prior compiler hash with that field cleared. The original 810 bytes now
+have 767 matching positions instead of 757. All three remain first-party
+partials with four unresolved fields each.
