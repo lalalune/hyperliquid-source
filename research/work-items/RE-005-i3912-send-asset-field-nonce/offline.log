@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:38:26 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-send-asset-field-nonce/build.sh work/i3912/send-asset-field-nonce-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.16s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/send-asset-field-nonce-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-send-asset-field-nonce/verify.py --generate work/i3912/send-asset-field-nonce-build --self-test
+Compound::serialize_field(nonce) 0x471b370: rebuilt 145 B vs target 145 B, relocation_qualified=True
+sendAsset arm 0x46cac60 calls it at ['0x46cae76']; bound literals ['nonce']
+generated 1 record (145 B)
+PASS: Compound::serialize_field(nonce) 0x471b370 relocation-qualified (145 B, 133/133 non-reloc B, 3 relocations, literals ['nonce']); 133/133 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-send-asset-field-nonce/controls.py
+control nonce-newtype: Compound::serialize_field(nonce) 0x471b370: rebuilt 145 B vs target 145 B, relocation_qualified=True

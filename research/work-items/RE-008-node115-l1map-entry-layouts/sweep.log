@@ -454,3 +454,12 @@ exit status 0
 sw_ka32_vm72 [u8; 32] | (L1Map<u64, [u64; 3]>, [u64; 5]) len 953 same-len-candidates 15 best (0, '0x3cc8af0') hits ['0x3cc8af0'] 
 sw_k64_vq3 u64 | [u64; 3] len 985 same-len-candidates 38 best (0, '0x3ccabb0') hits ['0x3ccabb0'] 
 exit status 0
+== NonZeroI64-key 128-byte value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nzbare --all ==
+sw_knz_vr128 std::num::NonZeroI64 | R128 len 967 same-len-candidates 28 best (861, '0x4de0540') hits [] 
+exit status 0
+== NonZeroI64-key 128-byte value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nzfar --all ==
+sw_knz_vr128 std::num::NonZeroI64 | R128 len 970 same-len-candidates 30 best (0, '0x2db1040') hits ['0x2db1040', '0x2db9e30', '0x4dc42f0', '0x4dc52b0'] 
+exit status 0
+== NonZeroI64-key 128-byte value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nzi64far --all ==
+sw_ki64_vr128 i64 | R128 len 957 same-len-candidates 21 best (864, '0x4704a00') hits [] 
+exit status 0

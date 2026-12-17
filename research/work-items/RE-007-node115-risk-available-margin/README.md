@@ -1,4 +1,4 @@
-# RE-007 · UserState::available_margin and its cross fold in node #115 (partial)
+# RE-007 · UserState::available_margin, its cross fold and the deficit list in node #115 (partial)
 
 Issue #3916, component `risk`, lane risk-b (denominator growth). Linux x86-64
 `artifacts/node/115/hl-node`, SHA-256
@@ -18,7 +18,12 @@ A second newly registered window, `node115-risk-available-margin-cross-3beb980`,
 complete FDE `0x3beb980..0x3bebd62` (994 B) of the cross-margin fold that `0x3beb700`
 calls through the GOT. It is an **extent mismatch**: the rebuilt `cross_summary` is
 1479 B. No byte comparison is made and no credit is claimed; it adds 994 B to the measured
-denominator. All 14 relocation fields resolve to
+denominator.
+
+A third newly registered window, `node115-risk-available-margin-deficits-3beb390`, is the
+complete FDE `0x3beb390..0x3beb700` (880 B) of the function just before `0x3beb700` that lists
+negative available margins. It is also an **extent mismatch** (rebuilt `margin_deficits`
+1384 B) with the same cause, and adds 880 B to the measured denominator without credit. All 14 relocation fields resolve to
 the expected destinations (table below), and two identical rebuilds are required.
 
 # Observations (from the binary)
@@ -64,6 +69,19 @@ Fold `0x3beb980` (observations; the call scan is in offline.log):
   `0x448b800` is called through the GOT. Words 0..2 add the figures and word 3 adds the
   isolated balance, each with a saturating add that reports through `0x4524e40`.
 
+Deficit list `0x3beb390` (observations):
+
+- Arguments: `rdi` sret `Vec`, `rsi` user state, `rdx` a 20-byte value (copied as 16 + 4
+  bytes into each element), `cl` requirement, `r8b` cap, `r9` oracle, stack word store.
+- Starts an empty `Vec` (cap 0, dangling 8, len 0), calls the fold `0x3beb980` through the GOT
+  with `edx = 0`, then repeats the `try_from(..).unwrap()` and saturating subtraction of
+  `0x3beb700` inline (report through `0x4524e40`, `impl_ntl.rs:70:1`). A negative result is
+  pushed as a 48-byte element with tag 0 at +0 and the value at +0x10.
+- Walks the positions (deque arm inlined with 72-byte entries, btree arm `e8` call to
+  `0x37c5ba0` at `0x3beb615`), skips positions whose mode is 0, and calls `0x3beb700`
+  through the GOT with `Some(asset)`. A negative result is pushed with tag 1, the asset at
+  +8 and the value at +0x10. Growth calls `0x43bc3d0` through the GOT.
+
 # Reconstruction (inference)
 
 [`src/node115-risk-available-margin`](../../../src/node115-risk-available-margin/) builds the
@@ -79,10 +97,14 @@ instruction stream supports:
 - `cross_summary` is the real fold, not a stand-in. `UserState` is `repr(C)` with the
   positions map, five unknown words and the balance at `+0x48`. Window 1 is unchanged by
   this (same 626 B body, same two differing bytes; verify.py checks both).
-- The extent mismatch has a located cause: in this single-crate build rustc emits an
+- `margin_deficits` returns `Vec<Deficit>` with `Deficit { asset: Option<u64>, value: i64,
+  user: [u8; 20] }`. With that source LLVM inlines the `None` path of `available_margin` and
+  keeps the `Some` call, the same split as the target. The 20-byte value is probably the user
+  address; that name is an inference.
+- The extent mismatches have a located cause: in this single-crate build rustc emits an
   `available_externally` copy of `btree_map::Iter::next` into the fold codegen unit and
   it is inlined there, while the target keeps the call (experiments.py). Building with `-C lto=off`
-  keeps the call (fold 937 B) but then `available_margin` changes to 522 B because the
+  keeps the call (fold 937 B, deficit list 804 B) but then `available_margin` changes to 522 B because the
   btree lookup goes out of line, so that build is not used. `-C codegen-units=256` leaves the fold at
   1479 B. Filter and for_each shapes of the loop did not help (1588 B and 1542 B). All of these come from experiments.py, logged in offline.log.
 - The Ntl subtraction is written with `overflowing_sub`, which gives the fall-through
@@ -99,7 +121,7 @@ original type names are unknown.
   shapes were tried without closing it; none is logged as a measurement.
 - `0x3beb980` is registered as an extent mismatch only. How the original build keeps the
   shared `Iter::next` instance out of line (for example a shared generic from another crate)
-  is unknown. The PositionRiskRecord fold `0x3bebd70` (898 B) is not compared.
+  is unknown. The deficit list is likewise unmatched. The PositionRiskRecord fold `0x3bebd70` (898 B) is not compared.
 - Panic locations, strings and slots are linked separately; data placement, unwind identity
   and full risk identity remain open.
 

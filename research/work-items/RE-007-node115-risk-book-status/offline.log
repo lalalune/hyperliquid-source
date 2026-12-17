@@ -67,3 +67,6 @@ legend: v1 = set at +0x208 and by-value id_of for the first lookup; v1b = set at
 variant v1 size=0x1b7 difflines=38
 variant v1b size=0x1b7 difflines=34
 variant v2 size=0x1ce difflines=0
+
+$ python3 research/work-items/RE-007-node115-risk-book-status/decode_location.py 0x6476678
+Location 0x6476678 -> l1/src/spot_meta.rs:590:25 (RELATIVE addend 0x432b6f)

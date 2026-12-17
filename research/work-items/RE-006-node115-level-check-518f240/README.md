@@ -38,6 +38,14 @@
 
 - In the target, the 43-byte `unwrap_failed` block comes **before** the two `Option::unwrap` panics from
   btree `navigate.rs` (546:52 and 166:35). The probe places the 546:52 panic first.
+  `check.py --panics` lists the cold blocks after the last `ret` in layout order, with the branch that reaches
+  each one. The target lays them out in **reverse** order of their branch sites (ranks 3, 2, 1: `unwrap_failed`,
+  546:52, 166:35). The probe gives ranks 2, 3, 1. No source spelling tried so far changes the probe's order
+  (`offline.log`, run 15 sweep: `for_each`, `if_let_some`, `try_into`, `tail_match`, the linked walk in an
+  `#[inline]` helper, `debug = 1`, `codegen-units = 64` and `panic = "abort"` all stay at 9 / 11).
+  Other spellings make it worse: the walk in a closure (37), `filter` before the loop body (208), `find` (171),
+  `position` (232), `codegen-units = 4` (553), `codegen-units = 1` (432). Inference: the order comes from IR block order
+  or from a block-placement input that the probe does not reproduce. It does not come from the profile knobs tried.
 - At `0x518f266`, the target sets `cl` and moves it to `bpl`. The probe uses `setne bpl` directly
   (1 line plus nop padding). Most likely this follows from CGU or inlining context that the probe does not model.
 - The real key and ring-row types, the field names and what consumed the results are not known.
@@ -49,6 +57,7 @@ python3 research/work-items/RE-006-node115-level-check-518f240/check.py         
 python3 research/work-items/RE-006-node115-level-check-518f240/check.py --build     # cargo +1.95.0 --locked
 python3 research/work-items/RE-006-node115-level-check-518f240/check.py --variants  # one-edit variants
 python3 research/work-items/RE-006-node115-level-check-518f240/check.py --diff
+python3 research/work-items/RE-006-node115-level-check-518f240/check.py --panics  # cold-block layout order
 python3 -m unittest tests.test_level_check_518f240_115 -v
 (cd research/work-items/RE-006-node115-level-check-518f240 && sha256sum -c MANIFEST.sha256)
 ```

@@ -24,7 +24,7 @@ spec.loader.exec_module(V)
 import byte_progress  # noqa: E402  (tools/ is on sys.path through verify.py)
 from fde_extents import fde_extents  # noqa: E402
 
-KEYS = {'k8': 'u8', 'k32': 'u32', 'k64': 'u64', 'k128': 'u128', 'ka20': '[u8; 20]', 'ka32': '[u8; 32]',
+KEYS = {'knz': 'std::num::NonZeroI64', 'ki64': 'i64', 'k8': 'u8', 'k32': 'u32', 'k64': 'u64', 'k128': 'u128', 'ka20': '[u8; 20]', 'ka32': '[u8; 32]',
         'ks': 'String', 'kp': '(u64, u64)'}
 VALUES = {'v8': 'u8', 'vb': 'bool', 'v32': 'u32', 'v64': 'u64', 'v128': 'u128', 'vo32': 'Option<u32>',
           'vo64': 'Option<u64>', 'va20': '[u8; 20]', 'va32': '[u8; 32]', 'vq2': '[u64; 2]', 'vq3': '[u64; 3]',
@@ -35,13 +35,19 @@ VALUES = {'v8': 'u8', 'vb': 'bool', 'v32': 'u32', 'v64': 'u64', 'v128': 'u128', 
           'vs3q2': '(String, String, String, [u64; 2])', 'vbq8': '(std::collections::BTreeSet<u64>, [u64; 8])',
           'vsq8': '(String, [u64; 8])', 'vvq8': '(Vec<u64>, [u64; 8])', 'vs2q5': '(String, String, [u64; 5])',
           'vm96a': 'L1Map<u64, [u64; 11]>', 'vm96b': 'L1Map<[u8; 32], [u64; 8]>', 'vm96c': 'L1Map<[u8; 20], [u64; 9]>',
-          'vm72': '(L1Map<u64, [u64; 3]>, [u64; 5])',
+          'vr128': 'R128', 'vm72': '(L1Map<u64, [u64; 3]>, [u64; 5])',
           'vm96d': 'L1Map<u64, (u64, [u64; 10])>', 'vm96e': 'L1Map<(u64, u64), [u64; 10]>'}
-GRIDS = {'n72bare': [('ka32', 'vm72')], 'n72ctx': [('ka32', 'vm72'), ('k64', 'vq3')],
+# The kv grid stays the logged 8 x 23 grid; later keys and values are used only by named grids.
+KV_KEYS = [k for k in KEYS if k not in ('knz', 'ki64')]
+KV_VALUES = list(VALUES)[:23]
+GRIDS = {'nzbare': [('knz', 'vr128')], 'nzfar': [('knz', 'vr128')], 'nzi64far': [('ki64', 'vr128')],
+         'n72bare': [('ka32', 'vm72')], 'n72ctx': [('ka32', 'vm72'), ('k64', 'vq3')],
          'n72ctxfar': [('ka32', 'vm72'), ('k64', 'vq3')],
          'nestbare': [('ka20', 'vm96b')], 'nestctx': [('ka20', 'vm96b'), ('ka32', 'vq8')],
-         'nestctx2': [('ka20', 'vm96b'), ('ka32', 'vm96b')], 'nest': [(k, v) for k in KEYS for v in ('vm96a', 'vm96b', 'vm96c', 'vm96d', 'vm96e')], 'near': [('k64', 'vs3')], 'v88': [(k, v) for k in KEYS for v in ('vs3q2', 'vbq8', 'vsq8', 'vvq8', 'vs2q5')], 'kv': [(k, v) for k in KEYS for v in VALUES],
+         'nestctx2': [('ka20', 'vm96b'), ('ka32', 'vm96b')], 'nest': [(k, v) for k in KEYS for v in ('vm96a', 'vm96b', 'vm96c', 'vm96d', 'vm96e')], 'near': [('k64', 'vs3')], 'v88': [(k, v) for k in KEYS for v in ('vs3q2', 'vbq8', 'vsq8', 'vvq8', 'vs2q5')], 'kv': [(k, v) for k in KV_KEYS for v in KV_VALUES],
          'control': [('k64', 'v64'), ('ka20', 'v64'), ('ks', 'va20'), ('k64', 'vq3'), ('k64', 'vq6'), ('ka32', 'vs3')]}
+R128_DEF = ('\x23[repr(C)]\n\x23[derive(Clone)]\n'
+            'pub struct R128(pub [u64; 10], pub L1Map<u64, [u64; 2]>, pub [u64; 2]);\n')
 ALL = '--all' in sys.argv
 # Grids named *far add a user of the first layout in another module (codegen unit), which keeps its entry global.
 FAR = sys.argv[1].endswith('far')
@@ -62,6 +68,8 @@ def users(grid):
         if FAR and (k, v) == grid[0]:
             out.append(f'pub mod far_{k}_{v} {{\n    use super::*;\n    {ATTR}\n    pub fn sw_{k}_{v}_m(m: &mut L1Map<{kt}, {vt}>, k: &{kt}, v: &{vt}) {{\n'
                        f'        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();\n    }}\n}}\n')
+    if any(v == 'vr128' for _, v in grid):
+        out.insert(0, R128_DEF)
     return '\n'.join(out)
 
 

@@ -158,6 +158,36 @@ impl UserState {
     }
 }
 
+/// One negative available margin: None for the cross account, Some(asset) for an
+/// isolated position (48-byte element of the Vec built by node 115 0x3beb390).
+pub struct Deficit {
+    pub asset: Option<u64>,
+    pub value: i64,
+    pub user: [u8; 20],
+}
+
+impl UserState {
+    /// Clean-room model of node 115 0x3beb390: cross available margin first, then
+    /// every isolated position, keeping the negative ones.
+    pub fn margin_deficits(&self, user: &[u8; 20], req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Vec<Deficit> {
+        let mut out = Vec::new();
+        let value = self.available_margin(None, req, cap, o, st);
+        if value < 0 {
+            out.push(Deficit { asset: None, value, user: *user });
+        }
+        for (asset, pos) in self.positions.iter() {
+            if pos.mode == 0 {
+                continue;
+            }
+            let value = self.available_margin(Some(*asset), req, cap, o, st);
+            if value < 0 {
+                out.push(Deficit { asset: Some(*asset), value, user: *user });
+            }
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,5 +261,18 @@ mod tests {
         assert_eq!(cross(&large(&with_iso), false), cross(&small(&with_iso), false));
         assert_eq!(cross(&large(&with_iso), true), cross(&small(&with_iso), true));
         assert_ne!(cross(&small(&with_iso), true), cross(&small(&base), true));
+    }
+
+    #[test]
+    fn deficits_list_cross_then_negative_isolated() {
+        let o = oracle();
+        let healthy = UserState { positions: L1Map::Small(VecDeque::from([(1, pos(1, 100, 8))])), other: [0; 5], balance: 0 };
+        assert!(healthy.margin_deficits(&[7; 20], MarginRequirement::Initial, cap(), &o, &store()).is_empty());
+        let broke = UserState { positions: L1Map::Large(BTreeMap::from([(1, pos(1, -500, 8))])), other: [0; 5], balance: -3 };
+        let got = broke.margin_deficits(&[7; 20], MarginRequirement::Initial, cap(), &o, &store());
+        assert_eq!(got.iter().map(|d| d.asset).collect::<Vec<_>>(), vec![None, Some(1)]);
+        assert!(got.iter().all(|d| d.value < 0 && d.user == [7; 20]));
+        assert_eq!(got[0].value, -3);
+        assert_eq!(got[1].value, broke.available_margin(Some(1), MarginRequirement::Initial, cap(), &o, &store()));
     }
 }

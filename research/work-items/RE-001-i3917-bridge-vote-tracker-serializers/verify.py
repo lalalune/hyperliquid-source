@@ -270,12 +270,13 @@ def compare(view, image, key, out, start, end, nrel):
 
 
 FUNCS = dict(
-    withdrawal_row104_a=(0x3683980, 0x3683bc9, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], ([u8; 20: usize], u64)> as serde_core::ser::Serialize>::serialize",)),
-    withdrawal_row104_b=(0x3683bd0, 0x3683e19, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], (u64, [u8; 20: usize])> as serde_core::ser::Serialize>::serialize",)),
-    validator_set_row48_a=(0x36842c0, 0x3684518, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, u32> as serde_core::ser::Serialize>::serialize",)),
-    validator_set_row48_b=(0x3685e30, 0x3686088, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, i32> as serde_core::ser::Serialize>::serialize",)),
+    withdrawal_row104_a=(0x3683980, 0x3683bc9, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], ([u8; 20: usize], u64), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    withdrawal_row104_b=(0x3683bd0, 0x3683e19, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], (u64, [u8; 20: usize]), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    validator_set_row48_a=(0x36842c0, 0x3684518, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize",), 11),
+    validator_set_row48_b=(0x3685e30, 0x3686088, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    validator_set_votes_sig=(0x36811f0, 0x3681466, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    validator_set_votes_unit=(0x367ee80, 0x367f0f6, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
 )
-NREL = 11
 INLINE_NEVER = (("src/encode/str.rs", "write_str"), ("src/encode/mod.rs", "write_array_len"), ("src/encode/mod.rs", "write_map_len"))
 
 
@@ -284,6 +285,7 @@ def stage(tmp, l1_map, patch_rmp):
     shutil.copytree(HERE / "probe", tmp / "probe", ignore=shutil.ignore_patterns("Cargo.toml.in", "l1_map.control.rs"))
     shutil.copyfile(HERE / "probe/base" / l1_map, tmp / "probe/base/src/l1_map.rs")
     shutil.copytree(vendor / "rmp-0.8.15", tmp / "rmp")
+    shutil.copytree(vendor / "rmp-serde-1.3.0", tmp / "rmps")
     if patch_rmp:
         # Codegen-context control: the target calls these three rmp writers out of line
         # (0x41c6110, 0x3d50270, 0x3d4f6d0), so the probe keeps them out of line as well.
@@ -293,7 +295,13 @@ def stage(tmp, l1_map, patch_rmp):
             old = "\npub fn " + name + "<"
             assert text.count(old) == 1, name
             f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old))
-    toml = (HERE / "probe/Cargo.toml.in").read_text().replace("@VEN" + "DOR@", str(vendor)).replace("@" + "RMP@", str(tmp / "rmp"))
+    if patch_rmp:
+        # The target also calls rmp-serde serialize_newtype_variant out of line (0x41ab1d0).
+        f = tmp / "rmps/src/encode.rs"
+        text = f.read_text()
+        k = text.index("    fn serialize_newtype_variant<")
+        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:])
+    toml = (HERE / "probe/Cargo.toml.in").read_text().replace("@VEN" + "DOR@", str(vendor)).replace("@" + "RMP@", str(tmp / "rmp")).replace("@" + "RMPS@", str(tmp / "rmps"))
     (tmp / "probe/Cargo.toml").write_text(toml)
     env = dict(os.environ, RUSTFLAGS="-C symbol-mangling-version=v0")
     cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
@@ -315,7 +323,7 @@ def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA, "wrong target"
     view = target_view(image)
-    for name, (start, end, _p) in FUNCS.items():
+    for name, (start, end, _p, _n) in FUNCS.items():
         assert view["fdes"][start] == end, ("FDE extent", name)
     report = dict(sha256=SHA, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   probe=dict(), control_no_adapter=dict(), control_inlined_writers=dict())
@@ -326,13 +334,13 @@ def main():
     for key, l1_map, patch in runs:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             objs = stage(Path(tmp), l1_map, patch)
-            for name, (start, end, pattern) in FUNCS.items():
+            for name, (start, end, pattern, nrel) in FUNCS.items():
                 out = find_function(objs, pattern)
                 kind = "probe" if key == "probe" else "control"
-                report[key][name] = compare(view, image, kind, out, start, end, NREL)
+                report[key][name] = compare(view, image, kind, out, start, end, nrel or len(out["rows"]))
                 if key == "probe":
                     files[name + ".o.bin"] = out["body"]
-    # Rule (h): the four bodies share the rmp writer callees and each has its own collect_seq callee.
+    # Rule (h): the bodies share the rmp writer callees and each has its own collect_seq callee.
     bind, own = dict(), dict()
     for name, p in report["probe"].items():
         for r in p["relocations"]:
@@ -342,7 +350,20 @@ def main():
                 own[name] = (r["symbol"], r["destination"])
             else:
                 assert bind.setdefault(r["symbol"], r["destination"]) == r["destination"], r
-    assert len(own) == 4 and len(set(s for s, _ in own.values())) == 4 and len(set(d for _, d in own.values())) == 4, own
+    n = len(FUNCS)
+    assert len(own) == n and len(set(s for s, _ in own.values())) == n and len(set(d for _, d in own.values())) == n, own
+    # Call chain read from the target: each validator-set tracker collect_seq calls the votes
+    # serializer built from the same type parameters (direct E8 call inside its FDE).
+    chain = dict()
+    t = view["secs"][".text"]
+    for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit")):
+        src = int(own[tracker][1], 16)
+        dst = FUNCS[votes][0]
+        blob = image[t["offset"] + src - t["address"]:t["offset"] + view["fdes"][src] - t["address"]]
+        hits = [k for k in range(len(blob) - 4) if blob[k] == 0xe8 and src + k + 5 + struct.unpack_from("<i", blob, k + 1)[0] == dst]
+        assert len(hits) == 1, (tracker, votes, hits)
+        chain[tracker] = dict(collect_seq=hex(src), calls=hex(dst), at=hex(src + hits[0]))
+    report["call_chain"] = chain
     report["shared_callees"] = bind
     report["own_collect_seq"] = dict((k, v[1]) for k, v in own.items())
     files["records.json"] = (json.dumps(report, indent=1) + "\n").encode()
@@ -361,6 +382,8 @@ def main():
     for name, p in report["probe"].items():
         for r in p["relocations"]:
             print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:110]))
+    for name, c in report["call_chain"].items():
+        print("chain %s: collect_seq %s calls %s at %s" % (name, c["collect_seq"], c["calls"], c["at"]))
     for name, d in sorted(report["own_collect_seq"].items()):
         print("own collect_seq %s -> %s" % (name, d))
 
