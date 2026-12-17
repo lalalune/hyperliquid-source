@@ -462,3 +462,27 @@ impl SideTwoStore {
         Ok((effect, action))
     }
 }
+
+/// Successful second-store removal at 0x2d2d6b4. The caller passes
+/// the value to 0x2a81550 after testing the side discriminator.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RemovedQuantity {
+    pub value: [u8; 104],
+    pub cleanup_account: bool,
+}
+
+/// Signal continuation with the first store exhausted (0x2d2d04e)
+/// and the account already resolved to a sorted second-store ring.
+/// Error 212 also covers a removed value with the absent niche at +34.
+/// In that case deletion stands but the account cleanup path is skipped.
+pub fn remove_side_two(ring: &mut SideTwoRing, key: u64) -> Result<RemovedQuantity, u16> {
+    let index = side_two_position(ring, &key).map_err(|_| 212u16)?;
+    let (_, value) = ring.remove(index).unwrap();
+    if value[34] == 2 {
+        return Err(212);
+    }
+    Ok(RemovedQuantity {
+        value,
+        cleanup_account: ring.is_empty(),
+    })
+}
