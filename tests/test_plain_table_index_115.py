@@ -100,6 +100,16 @@ def test_hash_empty_is_seed():
     assert rocksdb_hash(b"", 0) == 0
 
 
+def test_hash_seed_is_a_dword():
+    # The seed is the uint32_t argument: bits above bit 31 are not
+    # read, matching tools/hash_entry_61c34a0_115.py for this callee.
+    assert rocksdb_hash(b"", (1 << 32) + 397) == 397
+    assert rocksdb_hash(b"abcd", (1 << 32) + 397) == rocksdb_hash(b"abcd", 397)
+    assert rocksdb_hash(b"", -1) == 0xFFFFFFFF
+    with pytest.raises(ValueError):
+        rocksdb_hash(b"", True)
+
+
 @pytest.mark.parametrize("data,expected", [
     (b"abcd", 0x0C6F6BE9),
     (b"\x00", 0x1820F522),
