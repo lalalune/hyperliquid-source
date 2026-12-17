@@ -165,3 +165,42 @@ zero unmatched. The verifier checks each displacement against its
 specified destination, then mutates every displacement independently
 as well as each extent and initial opcode. Across fourteen FDEs that
 gives 92 rejected controls. Identity remains open.
+
+## #3920 membership follow-up on 0ef4c7c8e, replayed on 0cc8610e3
+
+[PermissionTable](../../../src/dex-registry/src/permissions.rs) checks
+explicit grants in a sorted deque or tree. The [build](member.rs)
+instantiates that code with the nested selector from the
+[earlier lookup packet](../RE-001-i3920-hip3-check-and-subdeployers/).
+The top-level deployer bypass remains in SubDeployers::is_authorized.
+Reproduce with the packet verifier and component test commands above.
+[Offline log](membership.log) includes the comparison without the
+member-specific LLVM option.
+
+At 0x469e18e, negating the first word tests for the high-bit-only
+tree sentinel. The tree root and height go to 0x35bf6c0. In the deque
+branch, 0x469e1ee rejects a search miss and 0x469e1f6 independently
+checks the returned index against length. At 0x469e200 the head offset
+is added and the physical index wraps by capacity. Entries are 32 bytes
+with a 24-byte set at +8. The address search at 0x469e260 compares
+20 bytes per key and branches into children at +0xe8. These offsets
+support the ordered collection choice. The crate tests exercise a
+split ring, all 23 selectors, a missing selector, empty sets, deeper
+trees and addresses differing only in the final byte.
+
+The default branch folding produced a 370-byte caller. Treating the
+post-search bounds miss as cold and using rustc 1.95.0 with
+`-C llvm-args=-simplifycfg-branch-fold-threshold=1` for member.rs
+produces the complete 354-byte caller. The option is a reproduction
+choice. The original profile and source spelling remain unknown.
+
+At 0x469e170..0x469e2d2, 342/354 bytes agree raw and 342/342 outside
+the four-byte PLT32 fields at +63 and +122 and GOTPCREL at +194.
+The verifier checks both compiler relocation symbols against the
+same build's raw-equal 368-byte and 793-byte helpers and the third
+against the memcmp import in slot 0x64dfb50. Only the 354-byte caller
+is newly registered. The helper IDs are retained without duplicate
+credit. Across the 17 comparisons two are raw-equal, 15 qualified
+only and zero unmatched, with 101 rejected corruptions. The integrated
+grant table still uses a tree. Map construction, native threshold,
+ELF placement and caller closure remain open. No gate change.

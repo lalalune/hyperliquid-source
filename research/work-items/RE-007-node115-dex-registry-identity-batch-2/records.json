@@ -1015,16 +1015,115 @@
         452
       ],
       "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 74047856,
+      "end": 74048210,
+      "va": "0x469e170",
+      "file_offset": 74043760,
+      "symbol": "_ZN6member15subdep_contains17h4e5fa6a8aee1d046E",
+      "source_offset": 4560,
+      "source_body_sha256": "367c9fc0fbd218d590c18b05072cdbbfa65291480809b30bfc43484ab51fd52c",
+      "target_body_sha256": "8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4",
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x35bf6c0",
+        "0x4552d70",
+        "0x64dfb50"
+      ],
+      "bytes": 354,
+      "raw_equal_bytes": 342,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 342,
+      "equal_non_relocation_bytes": 342,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        63,
+        64,
+        65,
+        66,
+        122,
+        123,
+        124,
+        125,
+        194,
+        195,
+        196,
+        197
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 56358592,
+      "end": 56358960,
+      "va": "0x35bf6c0",
+      "file_offset": 56354496,
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h6bd6f9eb4db1a097E",
+      "source_offset": 4914,
+      "source_body_sha256": "a472d20675f641fd10fc489c69c9947a53d7409e69ff670dccd3317d4f9e10fa",
+      "target_body_sha256": "a472d20675f641fd10fc489c69c9947a53d7409e69ff670dccd3317d4f9e10fa",
+      "relocations": [],
+      "destinations": [],
+      "bytes": 368,
+      "raw_equal_bytes": 368,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 368,
+      "equal_non_relocation_bytes": 368,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 72691056,
+      "end": 72691849,
+      "va": "0x4552d70",
+      "file_offset": 72686960,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h01288c7552aa26faE",
+      "source_offset": 5282,
+      "source_body_sha256": "8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd",
+      "target_body_sha256": "8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd",
+      "relocations": [],
+      "destinations": [],
+      "bytes": 793,
+      "raw_equal_bytes": 793,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 793,
+      "equal_non_relocation_bytes": 793,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
     }
   ],
   "totals": {
-    "bytes": 4560,
-    "raw_equal_bytes": 4330,
-    "relocation_bytes": 256,
-    "non_relocation_bytes": 4304,
-    "equal_non_relocation_bytes": 4304,
-    "windows": 14,
-    "raw_equal_windows": 0,
-    "relocation_qualified_windows": 14
+    "bytes": 6075,
+    "raw_equal_bytes": 5833,
+    "relocation_bytes": 268,
+    "non_relocation_bytes": 5807,
+    "equal_non_relocation_bytes": 5807,
+    "windows": 17,
+    "raw_equal_windows": 2,
+    "relocation_qualified_windows": 17
   }
 }
