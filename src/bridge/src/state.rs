@@ -367,6 +367,9 @@ pub enum WithdrawalSelectionStop {
     InvalidStorage,
     Tree,
     Nonempty,
+    /// A populated second tree reaches the uninhabited NoVoter
+    /// diagnostic on the first handle, before any release.
+    NoVoter,
 }
 
 /// Offline projection of the discarded-handle iterator. Validate both
@@ -455,7 +458,7 @@ impl WithdrawalRows {
     /// As take_with_cleanup, with complete node images for every non-null
     /// cleanup tree. Keys are opaque pointer words. Assume disjoint valid
     /// trees. Fixture errors may leave a prefix of releases visible.
-    /// Tree lookup remains unsupported.
+    /// The enclosing 96-byte slot collection must still be flat.
     pub fn take_with_tree_cleanup(
         &mut self,
         key: &crate::BridgeRequestKey,
@@ -517,10 +520,18 @@ impl WithdrawalRows {
                     std::cmp::Ordering::Less => lo = mid + 1,
                     std::cmp::Ordering::Greater => hi = mid,
                     std::cmp::Ordering::Equal => {
+                        // Both iterator constructors suppress stale length
+                        // for a null root. With a valid nonempty tree the
+                        // first handle reaches 0x34affe0 inside next().
+                        let len = word(slot, 88);
                         if word(slot, 64) == TREE {
-                            return Err(Tree);
+                            return if word(slot, 72) == 0 || len == 0 {
+                                Ok(true)
+                            } else {
+                                Err(NoVoter)
+                            };
                         }
-                        return if word(slot, 88) == 0 {
+                        return if len == 0 {
                             Ok(true)
                         } else {
                             Err(Nonempty)

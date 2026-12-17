@@ -89,7 +89,10 @@ fn skip_miss_and_stops_keep_outer_removal() {
         assert_eq!(map.take_selected(&key(), &slots), Ok(false));
         slots[2][64] = 0;
         slots[2][71] = 128;
-        assert_eq!(outer(side, |_| {}).take_selected(&key(), &slots), Err(Tree));
+        assert_eq!(
+            outer(side, |_| {}).take_selected(&key(), &slots),
+            Err(NoVoter)
+        );
     }
 }
 
@@ -275,6 +278,45 @@ fn drain_child_edges_and_final_ancestor_chain() {
             let mut broken = slots;
             broken[2][start + off] = bad;
             assert_eq!(run(&nodes, &broken).0, Err(InvalidStorage));
+        }
+    }
+}
+
+#[test]
+fn selected_second_tree_checks_root_before_length_and_cleanup() {
+    for (side, size) in [(At80, 808), (AtB8, 16)] {
+        for (root, len) in [(0, 255), (9, 0), (9, 1)] {
+            let mut slots = [[0; 96]; 3];
+            slots[0][8] = 1;
+            slots[2][71] = 128;
+            slots[2][72] = root;
+            slots[2][88] = len;
+            if root == 0 {
+                slots[2][80..96].fill(255);
+            }
+            let mut leaf = vec![0; size];
+            leaf[size - 6] = len;
+            let images = [(9, leaf)].into();
+            let mut rows = outer(side, |v| v[if side == At80 { 48 } else { 8 }] = 7);
+            let mut calls = vec![];
+            let result =
+                rows.take_with_tree_cleanup(&key(), &slots, &images, |p, n| calls.push((p, n)));
+            assert_eq!(rows.entries().count(), 0);
+            let payload = outer(side, |_| {}).take_result(&key(), &slots);
+            if root != 0 && len != 0 {
+                assert_eq!(payload, Err(NoVoter));
+                assert_eq!(result, Err(NoVoter));
+                assert!(calls.is_empty());
+            } else {
+                assert_eq!(payload, Ok([Some(1), Some(0), None, Some(0)]));
+                assert_eq!(result, Ok(true));
+                if root == 0 {
+                    assert_eq!(calls, [(7, 288)]);
+                } else {
+                    assert_eq!(calls, [(9, size as u64), (7, 288)]);
+                }
+            }
+            println!("{side:?} {root} {len} {result:?} {calls:?}");
         }
     }
 }
