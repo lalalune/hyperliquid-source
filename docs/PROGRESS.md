@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,320 | 548 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,347 | 549 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,742,069/5,846,572 (98.21%) | 5,520/9,236 (59.77%) | 9,157/9,236 (99.14%) |
-| node115 | rust-core | 5,990,013/6,120,612 (97.87%) | 9,574/16,443 (58.23%) | 16,225/16,443 (98.67%) |
+| node115 | rust-core | 5,990,818/6,121,433 (97.87%) | 9,574/16,445 (58.22%) | 16,227/16,445 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,222,749/83,719,936 bytes (65.96129%). Raw-equal positions: 53,195,941/83,719,936 (63.54035%). Whole ELF reproduced: no.
+Compared .text: 55,223,597/83,719,936 bytes (65.96230%). Raw-equal positions: 53,196,768/83,719,936 (63.54134%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,767 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,770 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91614,6 +91614,7 @@ Of 135,313 node #115 unwind-index entries, 111,767 start at the address of a com
 | [Action dispatch recording wrapper [35:twap_cancel] at 0x550c540](../research/work-items/RE-010-node115-timed-recording-wrappers-wave2/records.json) | `0x550c540..0x550ce0a` | first-party rebuild | 2,194/2,250 (97.51%) |
 | [CreateVault singleton group scope (arm 7 at 0x2bdb920)](../research/work-items/RE-010-node115-dispatch-low-vault-scope/records.json) | `0x283b520..0x283b5a1` | first-party rebuild | 115/129 (89.15%) |
 | [Timed SendToEvmWithData guard (arm 75) at 0x58c17e0](../research/work-items/RE-010-node115-dispatch-high-timed-evm-guard/records.json) | `0x58c17e0..0x58c1861` | first-party rebuild | 126/129 (97.67%) |
+| [Timed and recording dispatch preflight result drop at 0x5626580](../research/work-items/RE-010-node115-dispatch-high-preflight-drop/records.json) | `0x5626580..0x562659b` | first-party rebuild | 22/27 (81.48%) |
 | [action-wire Agent type hash (0x14cef90)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x14cef90..0x14cf1c1` | first-party clean-room rebuild | 545/561 (97.15%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
@@ -97769,6 +97770,8 @@ Of 135,313 node #115 unwind-index entries, 111,767 start at the address of a com
 | [RoundAdvanceReason::serialize (serde_json::value::Serializer) (0x4ec9dc0)](../research/work-items/RE-008-node115-consensus-identity-batch-32/records.json) | `0x4ec9dc0..0x4ec9ffe` | first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0) | 487/574 (84.84%) |
 | [ConsensusEpochStakes::serialize (serde_json::value::Serializer) (0x595f490)](../research/work-items/RE-008-node115-consensus-identity-batch-32/records.json) | `0x595f490..0x595f649` | first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0) | 392/441 (88.89%) |
 | [ConsensusVotePayload::serialize (serde_json::value::Serializer) (0x595f650)](../research/work-items/RE-008-node115-consensus-identity-batch-32/records.json) | `0x595f650..0x595f87d` | first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0) | 476/557 (85.46%) |
+| [Consensus proposer event insert_tail (time, optional key) (0x53ddc30)](../research/work-items/RE-008-node115-consensus-high-proposer-order/records.json) | `0x53ddc30..0x53ddde8` | Rust 1.95.0 core slice sort specialized by independent proposer ranking Rust, ThinLTO | 432/440 (98.18%) |
+| [Consensus proposer fallback insertion_sort_shift_left (reverse count and key) (0x53eaec0)](../research/work-items/RE-008-node115-consensus-high-proposer-order/records.json) | `0x53eaec0..0x53eb03d` | Rust 1.95.0 core slice sort specialized by independent proposer ranking Rust, ThinLTO | 373/381 (97.90%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |

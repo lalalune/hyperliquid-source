@@ -1,0 +1,147 @@
+{
+  "compiled_start": 198320,
+  "compiled_hex": "4157415641554154534883ec704989f64889fb488bbf10010000488bb3180100004c89f2e8d70600004989c7418b461089442410410f10060f2904244c8bb3e00000004c8babe80000004889e048894424204c897424284c896c24304c8da3f0000000488d5424204c89e74c89fee84dfbffff4885c07416488b78f84c39ef0f839400000048c1e7064901feeb7a4c8d4424584881c3d80000008b442410894424680f2804240f114424584c8964244048895c24484c897c245048c704240000000048c7442408080000000f57c00f11442410488d7c24204989e14c89e64889da4c89f9e867f2ffff488b442420488b4c24284c8b71f8488b70104939f6732949c1e6064c0370084c89f04883c4705b415c415d415e415fc3488d15582908004c89eeff15ef8a0800488d15482908004c89f7ff15df8a0800",
+  "fields": [
+    {
+      "offset": 37,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hdb7ac7dff219a384E",
+      "compiled_va": 200112,
+      "target_va": 74544192,
+      "symbol_size": 403
+    },
+    {
+      "offset": 111,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h755570523dee7b5cE",
+      "compiled_va": 197232,
+      "target_va": 65957504,
+      "symbol_size": 300
+    },
+    {
+      "offset": 229,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_ZN8indexmap3map4core19RefMut$LT$K$C$V$GT$13insert_unique17he48bfd729bf35aecE",
+      "compiled_va": 195072,
+      "target_va": 65827504,
+      "symbol_size": 1036
+    },
+    {
+      "offset": 284,
+      "type": 2,
+      "addend": -4,
+      "symbol": "anon.2dbf18c24c0989b5c8589a77c5dc51b8.6",
+      "compiled_va": 733480,
+      "target_va": 105462624,
+      "symbol_size": 24
+    },
+    {
+      "offset": 293,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "compiled_va": 758472,
+      "target_va": 105772576,
+      "symbol_size": 61
+    },
+    {
+      "offset": 300,
+      "type": 2,
+      "addend": -4,
+      "symbol": "anon.2dbf18c24c0989b5c8589a77c5dc51b8.6",
+      "compiled_va": 733480,
+      "target_va": 105462624,
+      "symbol_size": 24
+    },
+    {
+      "offset": 309,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "compiled_va": 758472,
+      "target_va": 105772576,
+      "symbol_size": 61
+    }
+  ],
+  "unresolved_location_offsets": [
+    284,
+    300
+  ],
+  "bounds": {
+    "compiled": 165871,
+    "target": 23596223
+  },
+  "byte_comparison": {
+    "bytes": 313,
+    "raw_equal_bytes": 286,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 285,
+    "equal_non_relocation_bytes": 285,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      37,
+      38,
+      39,
+      111,
+      112,
+      113,
+      114,
+      229,
+      230,
+      231,
+      232,
+      284,
+      285,
+      286,
+      287,
+      293,
+      294,
+      295,
+      296,
+      300,
+      301,
+      302,
+      303,
+      309,
+      310,
+      311,
+      312
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "target_hex": "4157415641554154534883ec704989f64889fb488bbf10010000488bb3180100004c89f2e897f5b2004989c7418b461089442410410f10060f2904244c8bb3e00000004c8babe80000004889e048894424204c897424284c896c24304c8da3f0000000488d5424204c89e74c89fee88def2f004885c07416488b78f84c39ef0f839400000048c1e7064901feeb7a4c8d4424584881c3d80000008b442410894424680f2804240f114424584c8964244048895c24484c897c245048c704240000000048c7442408080000000f57c00f11442410488d7c24204989e14c89e64889da4c89f9e847f32d00488b442420488b4c24284c8b71f8488b70104939f6732949c1e6064c0370084c89f04883c4705b415c415d415e415fc3488d15c0bb8a024c89eeff1577768f02488d15b0bb8a024c89f7ff1567768f02",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15002712,
+    "cie": 13266648,
+    "start": 62815872,
+    "end": 62816185,
+    "lsda": null
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "--bin",
+    "nonce_lookup",
+    "--offline",
+    "--locked",
+    "--release",
+    "--",
+    "-Ccodegen-units=4",
+    "-Clink-arg=-Wl,--emit-relocs"
+  ],
+  "builds": 2,
+  "eligible_for_registration": false,
+  "source_hashes": {
+    "Cargo.lock": "5895ffaa3c91074999b750d6836f4cc9e909636f09713408611978a7417e2a50",
+    "Cargo.toml": "49abd86cd7ff3961ed1771b2515cd8b244c2c1cb4d80f59352388578d20e1092",
+    "src/main.rs": "26a7203c63b1ddb5657fcea1ff7d309ec7444c08b0b771b775c7d4e810eff9f4"
+  },
+  "mutations_rejected": 633
+}

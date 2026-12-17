@@ -1,0 +1,62 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+bash research/work-items/RE-012-i3911-b-lz4-dictionary/rebuild.sh
+182 e3a66e275375263ae3f4dabc7d0f0a0bd2a4538892bd9ea26d4c66d6b884fbf2 38b0d90433ff761f77d644b93ab1d8d7ef05c56dbc333f3e9aee5490273dcb46
+    Finished `release` profile [optimized] target(s) in 21.32s
+    Finished `release` profile [optimized] target(s) in 2.77s
+test compare_blocks ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 4.61s
+0x4784750 552 496 16
+0x47832b0 211 189 6
+0x4784980 56 56 0
+0x47835b0 188 163 8
+0x47837f0 131 119 3
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test result: ok. 141 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest -v tests/test_transport_b_lz4_dictionary_115.py tests/test_transport_b_write_sampling_115.py tests/test_transport_lz4_compress_115.py tests/test_transport_lz4_stream_api_115.py tests/test_action_dispatch_mapped_inventory_115.py
+test_cutoff_width_and_branch_controls (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_cutoff_width_and_branch_controls) ... ok
+test_each_call_and_resolved_slot (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_each_call_and_resolved_slot) ... ok
+test_writer (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_writer) ... ok
+----------------------------------------------------------------------
+Ran 42 tests in 8.409s
+
+OK
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/byte_window_overlaps.py
+exit 0
