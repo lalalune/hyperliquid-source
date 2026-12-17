@@ -43,6 +43,13 @@ LOCATIONS = [(0x2c44061, 0x648b9a8, 'l1/src/dex_registry/clearinghouses.rs:17:33
 # The apply's out-of-range dex panics through Result::unwrap on the 0x156 error.
 UNWRAP_MSG = (0x2c44053, 0x7d3212, b'called `Result::unwrap()` on an `Err` value')
 WRITER_STOP = 0x4477d8d          # call r15: the resolver on the old ID
+# After storing the ID the writer resolves both tables and calls the tier
+# comparison 0x38b5600 unconditionally at 0x4477dae (rdi = new view, rsi = old
+# view; flat tier storage at view+0x10). The comparison panics through
+# core::option::unwrap_failed (slot 0x64df830, margin_table.rs:145:105) when
+# exactly one of the two tables is empty.
+COMPARE = 0x38b5600
+COMPARE_REAL = {COMPARE, 0x37c1b60, 0x37c0890, 0x37c0bf0, 0x37c0de0, 0x3cd80d0, 0x37c9030, 0x4550ee0}
 
 ANCHORS = [
     # H: each batch site hands its accepted pairs to an apply function.
@@ -74,6 +81,12 @@ ANCHORS = [
     ('W', 0x4477d8a, 'mov edx, r14d'), ('W', 0x4477d8d, 'call r15'), ('W', 0x4477da3, 'mov edx, ebx'),
     ('W', 0x4477da5, 'call r15'), ('W', 0x4477dae, 'call 0x38b5600'),
     ('W', 0x44785ea, 'xor ecx, ecx'), ('W', 0x44785ec, 'test cl, cl'),
+    # E: the writer calls the tier comparison 0x38b5600 (rdi new view, rsi old
+    # view); it reads each view's tier storage at +0x10, walks the 40-byte rows
+    # and compares leverage, panicking when exactly one table is empty.
+    ('E', 0x4477da8, 'mov rdi, r13'), ('E', 0x4477dab, 'mov rsi, r12'),
+    ('E', 0x38b561b, 'mov rcx, qword ptr [rdi + 0x10]'), ('E', 0x38b5655, 'mov rcx, qword ptr [rsi + 0x10]'),
+    ('E', 0x37c1b90, 'cmp bpl, byte ptr [rcx - 8]'), ('E', 0x37c1c08, 'movzx ebp, byte ptr [rdx + 0x18]'),
 ]
 # RIP-relative slot uses: (claim, va, slot, relocation target)
 SLOT_USES = [('D', 0x2c43fa0, WRITER_SLOT, WRITER), ('D', 0x2c44072, INDEX_PANIC_SLOT, 0x1680c30),
@@ -262,13 +275,61 @@ def run_writer(image, asset, ident, patches=None):
     return row
 
 
-def emulate(patches=None, parts=('apply', 'writer')):
+# E: 0x38b5600 compares the new and old tier tables the writer resolved. A flat
+# tier VecDeque is [cap, ptr, head, len]; rows are 40 bytes with the key at +0
+# and the leverage byte at +0x20 (read at [rdx+0x18] with rdx = row + 8). Each
+# case is (new rows, old rows, expected result: 0, 1, or 'panic').
+COMPARE_CASES = [([(0, 5)], [(0, 5)], 0), ([(0, 6)], [(0, 5)], 1), ([], [], 0),
+                 ([], [(0, 5)], 'panic'), ([(0, 5)], [], 'panic')]
+LEVERAGE_OFF = 0x20
+
+
+def build_storage(h, rows):
+    """A flat tier VecDeque [cap, ptr, head, len] with 40-byte (key, leverage) rows."""
+    buf = h.alloc(40 * max(len(rows), 1), 8)
+    for i, (key, lev) in enumerate(rows):
+        for k in range(5):
+            h.put(buf + 40 * i + 8 * k, 0)
+        h.put(buf + 40 * i, key)
+        h.put(buf + 40 * i + LEVERAGE_OFF, lev, 1)
+    st = h.alloc(0x20, 8)
+    for k, v in enumerate((max(len(rows), 1), buf, 0, len(rows))):
+        h.put(st + 8 * k, v)
+    return st
+
+
+def build_view(h, rows):
+    """A 32-byte margin-table view whose tier storage pointer sits at +0x10."""
+    v = h.alloc(0x20, 8)
+    for k in range(4):
+        h.put(v + 8 * k, 0)
+    h.put(v + 0x10, build_storage(h, rows))
+    return v
+
+
+def run_compare(image, new_rows, old_rows, patches=None):
+    """0x38b5600 on two hand-built tier tables (rdi = new view, rsi = old view)."""
+    h = Harness(image, COMPARE_REAL, patches)
+    h.slot(UNWRAP_FAILED_SLOT, panic('Option::unwrap None'))
+    h.slot(FREE_SLOT, lambda m: None)
+    vn, vo = build_view(h, new_rows), build_view(h, old_rows)
+    row = {'new': [list(r) for r in new_rows], 'old': [list(r) for r in old_rows]}
+    try:
+        row['result'] = h.m.run(COMPARE, {x.RDI: vn, x.RSI: vo}) & 0xff
+    except x.Panicked as exc:
+        row['result'] = f'panic: {exc}'
+    return row
+
+
+def emulate(patches=None, parts=('apply', 'writer', 'compare')):
     image = x.Image(TARGET.read_bytes())
     out = {}
     if 'apply' in parts:
         out['apply'] = [run_apply(image, fn, *case, patches=patches) for fn in APPLY for case in APPLY_CASES]
     if 'writer' in parts:
         out['writer'] = [run_writer(image, a, i, patches) for a, i in WRITER_CASES]
+    if 'compare' in parts:
+        out['compare'] = [run_compare(image, nw, od, patches) for nw, od, _ in COMPARE_CASES]
     return out
 
 
@@ -277,7 +338,7 @@ def derive(data, run_emulation=True, patches=None):
     st = Static(data)
     rec = {'target': {'path': PINNED['path'], 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)}}
     rec['fdes'] = {}
-    for f in sorted({WRITER, *APPLY} | {0x2c440c0, 0x28cd7a0}):
+    for f in sorted({WRITER, COMPARE, *APPLY} | {0x2c440c0, 0x28cd7a0}):
         try:
             s, e = st.img.exact_fde(f)
             rec['fdes'][hex(f)] = e - s
@@ -371,6 +432,11 @@ def emulation_problems(rec):
                 and all(32 * idx + 0x18 <= b < 32 * idx + 0x1c for b in r['changed_bytes'])
         if not ok:
             p.append(f"writer {asset} {ident}: {r}")
+    for r, (_, _, want) in zip(e.get('compare', []), COMPARE_CASES):
+        got = r['result']
+        ok = got == 'panic: Option::unwrap None' if want == 'panic' else got == want
+        if not ok:
+            p.append(f"compare {r['new']} {r['old']}: {got}")
     return p
 
 
@@ -416,7 +482,9 @@ def controls(data, rec):
     for name, part, patch, needle in (
             ('writer store at +0x1c', 'writer', {0x4477d74: 0x1c}, 'writer 10000 0:'),
             ('apply dex bound inverted', 'apply', {0x2c43f6c: 0x82}, 'apply 0x2c43ef0'),
-            ('apply passes the asset as the ID', 'apply', {0x2c43f9f: 0xd1}, 'apply 0x2c43ef0')):
+            ('apply passes the asset as the ID', 'apply', {0x2c43f9f: 0xd1}, 'apply 0x2c43ef0'),
+            ('compare equal no longer 0', 'compare', {0x37c1b93: 0xf0}, 'compare [[0, 5]] [[0, 5]]'),
+            ('compare higher no longer 1', 'compare', {0x37c093b: 0x10}, 'compare [[0, 6]] [[0, 5]]')):
         try:
             alt = {'emulation': json.loads(json.dumps(emulate(patch, (part,))))}
             expect(name, emulation_problems(alt), needle)

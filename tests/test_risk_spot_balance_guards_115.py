@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -48,13 +49,14 @@ class SpotBalanceGuards115Test(unittest.TestCase):
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):
-        bodies = PACKET / "bodies.bin"
-        original = bodies.read_bytes()
-        try:
-            bodies.write_bytes(bytes([original[0] ^ 1]) + original[1:])
-            self.assertNotEqual(run().returncode, 0)
-        finally:
-            bodies.write_bytes(original)
+        original = (PACKET / "bodies.bin").read_bytes()
+        with tempfile.TemporaryDirectory() as temp:
+            copy = Path(temp) / "bodies.bin"
+            copy.write_bytes(original)
+            self.assertEqual(run("--bodies", str(copy)).returncode, 0)
+            copy.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+            self.assertNotEqual(run("--bodies", str(copy)).returncode, 0)
+        self.assertEqual((PACKET / "bodies.bin").read_bytes(), original)
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]

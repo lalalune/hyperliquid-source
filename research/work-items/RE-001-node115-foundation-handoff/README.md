@@ -60,6 +60,9 @@ record comparison at the end of verify.py stopped. The bodies, bindings
 and controls had already passed. Tests follow the
 [worker packet](../RE-001-node115-foundation-worker/README.md#migration).
 
+The author's own [replay](integration.log) on a later main also reproduced
+the bodies, with one LLVM suffix changed in an excluded destructor.
+
 ## Replay
 
 First build the two sets of worker dependencies following the

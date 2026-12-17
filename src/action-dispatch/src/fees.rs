@@ -139,6 +139,16 @@ pub(crate) struct Scale {
 }
 
 impl Scale {
+    fn perpetual(market: Option<(f64, u8)>) -> Self {
+        match market {
+            None | Some((_, 3)) => Self::default(),
+            Some((multiplier, tag)) => Self {
+                multiplier,
+                reduced: tag == 0,
+            },
+        }
+    }
+
     // 0x3c15d38 and 0x3c161a8 divide rebates between two legs.
     // Applying the referral discount to each leg before summing is
     // significant at the integer truncation boundary.
@@ -158,6 +168,51 @@ impl Scale {
             b *= 1. - discount;
         }
         (a, a + b)
+    }
+}
+
+/// Fee classes at 0x3d4e450. The outcome row contributes a second
+/// component even when the multiplier used for the first is above one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SpotFeeScale {
+    Ordinary,
+    Reduced,
+    Outcome { multiplier: f64, share: f64 },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum SpotFeeSide<'a> {
+    Bid,
+    Ask(Option<&'a action_wire::user::orders::Builder>),
+}
+
+#[derive(Clone, Copy)]
+enum Market {
+    Perp(Scale),
+    SpotBid(SpotFeeScale),
+    SpotAsk(SpotFeeScale),
+}
+
+impl Market {
+    // 0x3c167e5..0x3c168d9 and 0x3c16906..0x3c169d3.
+    fn rates(self, rate: f64, discount: f64) -> (f64, f64) {
+        let scale = match self {
+            Self::Perp(scale) => return scale.rates(rate, discount),
+            Self::SpotBid(s) | Self::SpotAsk(s) => s,
+        };
+        let (mut first, mut second) = match scale {
+            SpotFeeScale::Ordinary => (0., rate),
+            SpotFeeScale::Reduced => (0., rate / 5.),
+            SpotFeeScale::Outcome { multiplier, share } => {
+                let positive = rate.max(0.) * multiplier;
+                (positive * share, positive * share.max(1.))
+            }
+        };
+        if !(first < 0. || second < 0.) {
+            first *= 1. - discount;
+            second *= 1. - discount;
+        }
+        (first, first + second)
     }
 }
 
@@ -204,6 +259,19 @@ impl Quotes<'_> {
         cross: bool,
         scale: Scale,
     ) -> crate::vault::netting::Fees {
+        self.quote_with_builder(user, notional, cross, Market::Perp(scale), None)
+            .0
+    }
+
+    // 0x3c15ba0 and 0x3c16680. The second result is the optional amount at +0x40.
+    fn quote_with_builder(
+        &self,
+        user: Address,
+        notional: u64,
+        cross: bool,
+        market: Market,
+        builder: Option<&action_wire::user::orders::Builder>,
+    ) -> (crate::vault::netting::Fees, Option<u64>) {
         use vaults::finite_clamp_i64;
         let row = self.accounts.effective_settings(&user);
         let referrer = self.referred.get(&user).and_then(|r| r.referrer);
@@ -216,16 +284,41 @@ impl Quotes<'_> {
         } else {
             0.
         };
-        let lane = usize::from(!cross);
-        let (first, rate) = scale.rates(row.rates[lane], discount);
+        let lane = usize::from(!cross)
+            + if matches!(market, Market::Perp(_)) {
+                0
+            } else {
+                2
+            };
+        let bid = matches!(market, Market::SpotBid(_));
+        // A trial bid at 0x3c16f5d keeps the old rates. 0x3c16ad9
+        // bypasses the top-up, builder and referrer payout on every bid.
+        let old = row
+            .extra
+            .map(|(_, data)| market.rates(data[4 + lane], discount));
+        let active = market.rates(row.rates[lane], discount);
+        let (first, rate) = if bid { old.unwrap_or(active) } else { active };
         let value = notional as f64;
         let fee = finite_clamp_i64(rate * value);
         // 0x3c15e9a computes a difference of rates before multiplying.
-        let trial = row.extra.map_or(0, |(_, data)| {
-            let (_, original) = scale.rates(data[4 + lane], discount);
+        let trial = old.map_or(0, |(_, original)| {
             finite_clamp_i64((original - rate).max(0.) * value).max(0) as u64
         });
-        let referral = if fee > 0 {
+        // 0x3c154d0 has no volume cutoff. Only a positive integer
+        // reward displaces the referral path at 0x3c162bd.
+        let reward = if fee > 0 && self.mode == 0 {
+            builder.map_or(0, |b| {
+                let level = self.accounts.effective_settings(&b.builder).rates[4];
+                let discount = self.parameters.discount(level);
+                let own = self.parameters.discount(row.rates[4]);
+                let fraction = (discount - own).max(0.) * row.factor;
+                finite_clamp_i64(fraction * fee as f64).max(0)
+            })
+        } else {
+            0
+        };
+        let explicit = builder.map(|b| builder_charge(b.fee, notional));
+        let referral = if !bid && fee > 0 && reward == 0 {
             referrer.map(|address| {
                 let fraction = self.reward(address, volume, &row);
                 let amount = finite_clamp_i64(fraction * fee as f64).max(0);
@@ -234,18 +327,95 @@ impl Quotes<'_> {
         } else {
             None
         };
-        let remaining = fee - referral.map_or(0, |(_, amount)| amount as i64);
+        let remaining = fee - reward - referral.map_or(0, |(_, amount)| amount as i64);
         let fraction = if rate == 0. { 0. } else { first / rate };
         let share = finite_clamp_i64(remaining as f64 * fraction);
-        crate::vault::netting::Fees {
-            debit: fee.max(0) as u64 + trial,
+        let fees = crate::vault::netting::Fees {
+            debit: (fee.max(0) as u64 + trial).saturating_add(explicit.unwrap_or(0)),
             rebate: fee.min(0).unsigned_abs(),
             trial,
             referral,
             distribution: [share, remaining.saturating_sub(share)],
-        }
+        };
+        (fees, explicit.map(|amount| amount + reward as u64))
     }
 }
+
+// 0x3c15f4e divides the builder units before the multiplication.
+fn builder_charge(fee: u64, notional: u64) -> u64 {
+    vaults::finite_clamp_i64(fee as f64 / 100_000. * notional as f64) as u64
+}
+
+impl crate::accounts::AccountState {
+    fn fee_quotes(&self, mode: u8) -> Quotes<'_> {
+        Quotes {
+            mode,
+            accounts: &self.sub_accounts,
+            parameters: &self.fees,
+            referred: &self.referred,
+            volumes: &self.referrals.volume_rows,
+        }
+    }
+
+    /// Node #115 at 0x3c11fcb. Amount is read as a nonnegative signed
+    /// word by 0x3c169ed. Only the ask can carry a builder payout.
+    pub fn spot_fill_quote(
+        &self,
+        user: Address,
+        amount: u64,
+        taker: bool,
+        mode: u8,
+        scale: SpotFeeScale,
+        side: SpotFeeSide<'_>,
+    ) -> (crate::vault::netting::Fees, Option<u64>) {
+        let (market, builder) = match side {
+            SpotFeeSide::Bid => (Market::SpotBid(scale), None),
+            SpotFeeSide::Ask(builder) => (Market::SpotAsk(scale), builder),
+        };
+        self.fee_quotes(mode)
+            .quote_with_builder(user, amount, taker, market, builder)
+    }
+
+    /// Node #115 at 0x4485d69. The builder receives the explicit
+    /// charge plus any stake reward, even for a zero explicit fee.
+    pub fn perp_fill_quote(
+        &self,
+        user: Address,
+        notional: u64,
+        taker: bool,
+        mode: u8,
+        scale: Option<(f64, u8)>,
+        builder: Option<&action_wire::user::orders::Builder>,
+    ) -> (crate::vault::netting::Fees, Option<u64>) {
+        self.fee_quotes(mode).quote_with_builder(
+            user,
+            notional,
+            taker,
+            Market::Perp(Scale::perpetual(scale)),
+            builder,
+        )
+    }
+
+    /// 0x4487fa0 takes only the unsigned debit at quote +0x60 for a
+    /// notional of one billion. The stake split at 0x3c160c5 changes
+    /// the distribution of a positive fee after this debit is fixed.
+    pub fn perp_match_debit(
+        &self,
+        user: Address,
+        taker: bool,
+        mode: u8,
+        scale: Option<(f64, u8)>,
+        builder_fee: u64,
+    ) -> u64 {
+        const NOTIONAL: u64 = 1_000_000_000;
+        let base = self
+            .fee_quotes(mode)
+            .quote(user, NOTIONAL, taker, Scale::perpetual(scale));
+        base.debit
+            .saturating_add(builder_charge(builder_fee, NOTIONAL))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

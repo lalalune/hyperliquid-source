@@ -26,6 +26,12 @@ None currently identified.
 - Prior attempt: [4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — ABCI digest descriptor handoff (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — selected root selector path (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
 - Prior attempt: [5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — selected fallback writer (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
+- Evidence review: [#3988](https://github.com/lalalune/hyperliquid-source/pull/3988) — merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture
+- Evidence review: [#4011](https://github.com/lalalune/hyperliquid-source/pull/4011) — merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture
+- Evidence review: [#4157](https://github.com/lalalune/hyperliquid-source/pull/4157) — merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture
+- Evidence review: [#4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture
+- Evidence review: [#5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — merged evidence; reviewed prerequisite contract qcp-root-selector connected by this fixture
+- Evidence review: [#5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — merged evidence; reviewed prerequisite contract qcp-root-cell-writer connected by this fixture
 - Met hard prerequisite `qcp-first-replay-key` (recorded/reviewed): The selected restore-to-replay field relationship is reproduced from its retained packet.
 - Met hard prerequisite `qcp-expected-root-provenance` (recorded/reviewed): The H+1 input producer or an explicit fixture contract with provenance is established.
 - Met hard prerequisite `qcp-root-selector` (recorded/reviewed): The selector path and runtime unknowns are reviewed.

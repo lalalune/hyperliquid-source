@@ -6,8 +6,8 @@ use node_runtime::{
         wire::{Client, replay_parent_projection},
     },
     peer_sync::{
-        ClientBatchError, ExecutionWait, NvExecution, NvStream, NvStreamError, NvStreamIo,
-        verify_client_batch,
+        ClientBatchError, ExecutionWait, NvExecution, NvExecutionUpdate, NvProposers, NvStream,
+        NvStreamError, NvStreamIo, verify_client_batch,
     },
 };
 use node115_base::time::NaiveDateTime;
@@ -39,7 +39,7 @@ impl SignaturePrimitives for Votes {
 }
 
 struct Driver<'a> {
-    state: &'a Mutex<NvExecution<()>>,
+    state: &'a Mutex<NvExecution<NvProposers>>,
     stop: &'a str,
     times: Vec<u64>,
     settings: Vec<Option<f64>>,
@@ -80,7 +80,13 @@ impl NvStreamIo for Driver<'_> {
         self.ticks += 1;
         assert!(self.ticks <= self.delays);
         if self.ticks >= self.delays && self.stop != "close" {
-            self.state.try_lock().unwrap().history.execution = u64::MAX;
+            self.state
+                .try_lock()
+                .unwrap()
+                .apply_update(&NvExecutionUpdate {
+                    execution: u64::MAX,
+                    ..Default::default()
+                });
         }
     }
     fn send(&mut self, client: Client) -> bool {
@@ -132,7 +138,7 @@ fn execution_delay_override_and_partial_delivery_match_node() {
                 pair: [3, 11],
                 quorum_fraction_bits: number(c[4]),
             },
-            proposers: (),
+            proposers: NvProposers::default(),
         });
         let stop = c[6];
         let mut io = Driver {

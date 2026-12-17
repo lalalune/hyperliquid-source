@@ -144,11 +144,11 @@ impl Exchange {
         report: impl FnMut(RestOverflow),
     ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
         self.with_perp_entry(request, inputs, |ex, entry| {
-            if entry.pending.order.crosses {
-                return Ok(());
+            if !entry.pending.order.crosses {
+                let limits = capacity(ex, &entry)?;
+                ex.reserve_perp_rest(&entry, inputs.context, limits, report)?;
             }
-            let limits = capacity(ex, entry)?;
-            ex.reserve_perp_rest(entry, inputs.context, limits, report)
+            Ok(entry)
         })
     }
 
@@ -345,6 +345,27 @@ impl Exchange {
             delta.price,
             delta.lots,
             report,
+        )
+    }
+
+    /// Release the original size saved at +0xe8 after an unlink (0x23d029c).
+    /// Only a listed order had a count to remove at 0x23d025e.
+    pub fn release_removed_perp_rest(
+        &mut self,
+        removed: &crate::perp_removal::PerpRemoval,
+        listed: bool,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        let order = &removed.order;
+        if order.orig_sz.0 > i64::MAX as u64 || order.limit_px.0 > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        if listed {
+            let count = self.open_orders.counts.entry(order.user).or_default();
+            *count = count.saturating_sub(1);
+        }
+        self.release_perp_rest(
+            removed.asset, order.user, order.side, order.limit_px, order.orig_sz, report,
         )
     }
 

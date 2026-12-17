@@ -34,9 +34,10 @@ OPTION_LAYOUT = {
     "opt_string": ("eq64:0x8000000000000000", 0, 0x18),   # capacity niche
 }
 SOME, NONE = 1, 0            # LE64 into child 1 of an option branch
-# Map kind (0x451d0a0 -> 0x3c67a00 -> 0x41adc70): a ring (capacity, pointer,
-# head, length) of 0x30-byte (key string, value string) entries, or a tree.
-MAP_KINDS = {"map_str_str": ("string", "string")}
+# Map kinds (0x451d0a0 -> 0x3c67a00, 0x451d140 -> 0x3c56810, 0x451d1a0 ->
+# 0x3c5f2f0, all -> 0x41adc70): a ring (capacity, pointer, head, length) of
+# 0x30-byte (key, value) entries, or a tree; (key kind, value kind).
+MAP_KINDS = {"map_str_str": ("string", "string"), "map_str_optstr": ("string", "opt_string")}
 MAP_SIZE, MAP_ENTRY, MAP_VALUE = 0x20, 0x30, 0x18
 MAPPED = set(LEAF_KINDS) | {"tagged4", "string"} | set(OPTION_KINDS) | set(MAP_KINDS)
 
@@ -95,6 +96,16 @@ def payload(kind, value):
     return value
 
 
+def put_option(node, child, kind, value):
+    """Option visitor -> 0x41ae280: a branch of two; Some appends the payload
+    to child 0, then LE64(1) or LE64(0) goes to child 1."""
+    sub = node[child] if node[child] is not None else [None, None]
+    if value is not None:
+        sub[0] = (sub[0] or bytearray()) + payload(OPTION_KINDS[kind], value)
+    sub[1] = (sub[1] or bytearray()) + q(NONE if value is None else SOME)
+    node[child] = sub
+
+
 def put_p(node, spec):
     """Visit one P value (variant, [field values]) into a 156-child node
     (list), in place. An option field's value is None or its payload."""
@@ -103,26 +114,26 @@ def put_p(node, spec):
     assert len(fields) == len(values)
     for (child, _, kind, width), value in zip(fields, values):
         if kind in MAP_KINDS:
-            # 0x3c67a00 -> 0x41adc70: every key into child 0, every value into
-            # child 1 (both created by the first entry), LE64(count) into 2.
+            # Map visitor -> 0x41adc70: every key into child 0, every value
+            # into child 1 (both created by the first entry), LE64(count) into
+            # 2. Option values make child 1 the option's branch of two.
             assert width == MAP_SIZE
             sub = node[child] if node[child] is not None else [None, None, None]
             key_kind, value_kind = MAP_KINDS[kind]
             for key, _ in value:
                 sub[0] = (sub[0] or bytearray()) + payload(key_kind, key)
             for _, item in value:
-                sub[1] = (sub[1] or bytearray()) + payload(value_kind, item)
+                if value_kind in OPTION_KINDS:
+                    put_option(sub, 1, value_kind, item)
+                else:
+                    sub[1] = (sub[1] or bytearray()) + payload(value_kind, item)
             sub[2] = (sub[2] or bytearray()) + q(len(value))
             node[child] = sub
         elif kind in OPTION_KINDS:
             # Option visitor -> 0x41ae280: a branch of two; Some appends the
             # payload to child 0, then LE64(1) or LE64(0) goes to child 1.
             assert width == OPTION_LAYOUT[kind][2]
-            sub = node[child] if node[child] is not None else [None, None]
-            if value is not None:
-                sub[0] = (sub[0] or bytearray()) + payload(OPTION_KINDS[kind], value)
-            sub[1] = (sub[1] or bytearray()) + q(NONE if value is None else SOME)
-            node[child] = sub
+            put_option(node, child, kind, value)
         elif kind in LEAF_KINDS:
             assert width == LEAF_KINDS[kind] == len(value)
             node[child] = (node[child] or bytearray()) + value
@@ -195,10 +206,13 @@ def field_bytes(variant, index, kind, width, seed=0):
     """Fixture value of one field. An option field is None when
     variant + 3 * index + seed is odd, so seeds 0 and 1 flip every option."""
     if kind in MAP_KINDS:
-        # 0 to 3 entries; key and value lengths vary, the empty string included.
+        # 0 to 3 entries; key and value lengths vary, the empty string
+        # included; option values alternate between None and Some.
+        key_kind, value_kind = MAP_KINDS[kind]
+        step = 3 if value_kind in OPTION_KINDS else 2
         count = (variant + index + seed) % 4
-        return [(field_bytes(variant, index + 2 * e, "string", 0, seed + 3),
-                 field_bytes(variant, index + 2 * e + 1, "string", 0, seed + 5)) for e in range(count)]
+        return [(field_bytes(variant, index + step * e, key_kind, 0, seed + 3),
+                 field_bytes(variant, index + step * e + 1, value_kind, 0, seed + 5)) for e in range(count)]
     if kind in OPTION_KINDS:
         if (variant + 3 * index + seed) % 2:
             return None
@@ -216,6 +230,14 @@ def field_bytes(variant, index, kind, width, seed=0):
 def p_spec(variant, seed=0):
     """(variant, [field values]) of the fixture value."""
     return variant, [field_bytes(variant, i, kind, w, seed) for i, (_, _, kind, w) in enumerate(ARMS[variant])]
+
+
+def none_slot(kind):
+    """0x18-byte map slot of an opt_string None: the word 1 << 63 at +0 (the
+    rule eq64:1 << 63), then bytes the visitor does not read."""
+    rule, at, size = OPTION_LAYOUT[kind]
+    assert OPTION_KINDS[kind] == "string" and (rule, at, size) == ("eq64:0x8000000000000000", 0, 0x18)
+    return (1 << 63).to_bytes(8, "little") + bytes(range(0xA0, 0xB0))
 
 
 def p_bytes(spec, filler=0, strings=None, rings=None):
@@ -242,8 +264,10 @@ def p_bytes(spec, filler=0, strings=None, rings=None):
             if n:
                 assert rings is not None and n * MAP_ENTRY < 0x400
                 words = (n + 1, rings, n, n)
+                value_kind = MAP_KINDS[kind][1]
                 for i, (key, item) in enumerate(value):
-                    fill.append((rings + MAP_ENTRY * ((n + i) % (n + 1)), string(key) + string(item)))
+                    slot = none_slot(value_kind) if item is None else string(item)
+                    fill.append((rings + MAP_ENTRY * ((n + i) % (n + 1)), string(key) + slot))
                 rings += 0x400
             else:
                 words = (0, 8, 0, 0)
@@ -284,8 +308,9 @@ def entry_keys(record, entry, n32, n20):
 
 def field_text(value, kind):
     if kind in MAP_KINDS:
-        # `m` and the entries `key=value`, joined by `.`; `_` for an empty string.
-        return "m" + ".".join("%s=%s" % (k.hex() or "_", v.hex() or "_") for k, v in value)
+        # `m` and the entries `key=value`, joined by `.`, each in its kind's text.
+        key_kind, value_kind = MAP_KINDS[kind]
+        return "m" + ".".join("%s=%s" % (field_text(k, key_kind), field_text(v, value_kind)) for k, v in value)
     if kind in OPTION_KINDS:
         return "-" if value is None else "+" + value.hex()
     return value.hex() or "_"
@@ -333,6 +358,8 @@ ACCUMULATIONS = (
     ((0x26, 0), (0x1A, 1), (0x26, 1), (0x6B, 0), (0x1A, 0), (0x00, 0)),
     # Maps: entries of several values accumulate; an empty map adds only its count.
     ((0x13, 0), (0x14, 1), (0x13, 3), (0x15, 2), (0x13, 1)),
+    # Maps of option values: None and Some values of several maps in one option branch.
+    ((0x64, 1), (0x66, 0), (0x6D, 2), (0x64, 2), (0x66, 1), (0x13, 0)),
 )
 # Slot 32 cases: records as (option, [(key, n32, n20)]) where option is None
 # or (variant, seed) and key is (variant, seed).

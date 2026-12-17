@@ -1,0 +1,199 @@
+RE-012, TCP endpoint, row and integer serialization on Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+Python 3.14.10
+Earlier serializer with a string-slice field
+0x4781f10 811 881 extent mismatch
+Writer replay blocked at the old collect_seq offset
+    seq = self.child(writer, 550, '11collect_seq')
+ValueError: not enough values to unpack (expected 1, got 0)
+24 codegen units, initial driftsort and writer drop differences
+0x476c990 268 mismatch
+0x4780d00 [('source_size', '450', '263'), ('source_body_sha256', '4c174df02ed3cf5f6f9b2a68ebaadc7', 'd4119da5e4bfce4cd34f5e0df936eac'), ('relocations', "[{'offset': 35, 'kind': 9, 'add", "[{'offset': 25, 'kind': 9, 'add")]
+48 codegen units, two builds per dependency version
+clean using the ordinary version, then 1.0.11
+Finished `release` profile [optimized] target(s) in 25.43s
+Finished `release` profile [optimized] target(s) in 8.21s
+clean2 using the ordinary version, then 1.0.11
+Finished `release` profile [optimized] target(s) in 1.21s
+Finished `release` profile [optimized] target(s) in 15.80s
+Reporter tasks and stable ordering, identical records
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 800, 'redirects': 54} 10 calls
+records 0x4780b20 172 172 (144, 136, [])
+records 0x4780f80 126 126 (103, 102, [])
+records 0x4780ca0 96 96 (76, 72, [])
+records 0x4781000 114 114 (90, 90, [])
+records 0x4783670 172 172 (144, 136, [])
+records 0x4783e20 126 126 (102, 102, [])
+records 0x4783910 96 96 (76, 72, [])
+records 0x4783ea0 114 114 (90, 90, [])
+supporting 0x4781880 1673 486 extent mismatch
+supporting 0x4780ef0 136 210 extent mismatch
+supporting 0x4780d00 360 450 extent mismatch
+supporting 0x4784e90 1828 553 extent mismatch
+supporting 0x4783cf0 136 210 extent mismatch
+supporting 0x4783970 360 450 extent mismatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'instructions': 7613, 'operands': 58}
+0x4768f00 265 261 261 []
+0x4787550 2014 1962 1962 []
+0x476ccf0 2358 2291 2290 []
+0x47678b0 287 271 271 []
+0x4769010 1191 1151 1151 []
+0x4768060 456 452 452 []
+0x47689b0 998 982 982 []
+0x476c990 276 245 244 []
+TCP writer replays with Tokio 1.52.3 and itoa 1.0.19
+Pinned stream build: traffic order
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4817, 'raw_equal_bytes': 4130, 'relocation_bytes': 719, 'non_relocation_bytes': 4098, 'equal_non_relocation_bytes': 4098, 'windows': 36, 'raw_equal_windows': 3, 'relocation_qualified_windows': 36} 11 extent mismatches
+Call, LOCK and jump table mutation controls passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 442 extent mismatch
+0x4784e90 1828 509 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 848 extent mismatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+0x4781450 tcp-reports 1058 1058 906
+0x4785a10 getters 1021 1021 873
+0x476f130 tcp-reports 297 297 289
+0x476f010 tcp-reports 279 279 271
+0x47675c0 tcp-reports 406 406 386
+0x47654a0 tcp-reports 1666 1666 1598
+0x4763c20 tcp-reports 1707 1707 1639
+0x47634e0 tcp-reports 150 150 122
+0x4763580 tcp-reports 150 150 122
+0x4763750 tcp-reports 81 81 78
+0x4763690 tcp-reports 182 182 182
+0x47808f0 tcp-reports 47 47 35
+0x4780400 tcp-reports 47 47 35
+0x4780840 tcp-reports 96 96 84
+0x47803a0 tcp-reports 96 96 84
+0x4783390 getters 47 47 35
+0x4783080 getters 47 47 35
+0x47831e0 getters 96 96 84
+0x4783020 getters 96 96 84
+0x4785a10 tcp-reports 1021 1024 extent mismatch
+0x4781450 getters 1058 1055 extent mismatch
+0x476f130 getters 297 291 extent mismatch
+0x476f010 getters 279 273 extent mismatch
+0x4784d00 getters 279 279 243
+0x4767140 tcp-reports 471 471 471
+In-memory codec trace and all 79 configuration factors verified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 360, 'redirects': 4} 17 calls
+0x4767440 376 376 360
+0x4767140 471 471 471
+0x47855c0 1098 837 extent mismatch
+0x47649a0 2811 1614 extent mismatch
+0x1562120 469 460 extent mismatch
+0x1547530 5747 1851 extent mismatch
+Endpoint comparisons with Tokio 1.53.1 and itoa 1.0.11
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 2256, 'redirects': 43}
+records 0x4781f10 811 811 (763, 747, [])
+records 0x47775c0 1295 1295 (1233, 1215, [])
+records 0x4779320 322 322 (294, 294, [])
+supporting 0x4772bc0 641 641 (601, 597, [])
+supporting 0x4778320 552 552 (520, 512, [])
+supporting 0x5d0e4c0 945 945 (868, 841, [])
+supporting 0x4787e90 142 142 (130, 130, [])
+unmatched 0x4776de0 2006 1406 extent mismatch
+unmatched 0x4776000 553 528 extent mismatch
+unmatched 0x4779470 336 306 extent mismatch
+Isolated tests in the same net-utils source tree copy with itoa 1.0.11
+ Downgrading itoa v1.0.19 -> v1.0.11
+
+running 3 tests
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.26s
+
+Ordinary locked cargo test results
+test---all-features.log
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+140 passed 0 failed
+test---features_tcp-reports.log
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+102 passed 0 failed
+test---release_--all-features.log
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::both_directions_keep_every_port_numeric_and_the_ip_in_network_order ... ok
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+140 passed 0 failed
+Catalogue, first-party census, node catalogue and transport suite
+dependency False compared 73 21236 bytes equal raw 0 qualified 73
+dependency True compared 151 41654 bytes equal raw 5 qualified 151
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+....
+----------------------------------------------------------------------
+Ran 4 tests in 7.210s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 43.303s
+
+OK
+...............................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 223 tests in 59.225s
+
+OK

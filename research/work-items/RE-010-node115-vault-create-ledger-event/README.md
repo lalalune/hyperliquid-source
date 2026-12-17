@@ -8,7 +8,8 @@
 - Claim status: **observation** for the call census, the delta images, the sinks and receivers, and what
   `Vault::new` (`0x44ae320`) does after the move core. All of these come from interpreting the real bytes.
   The choice of `fee` by the flag byte is an **observation** from the static CFG plus runs of both tails
-  (section 4; corrected after review, see "Review correction").
+  (section 4; corrected after review, see "Review correction"), and the whole-byte reading of the flag test is
+  an **observation** from runs of the real test and `je` for all 256 byte values (section 4, "Review correction 2").
   **Inference**, marked where used: that the frame key listed first in the users vector is the creator, and that
   the frame word converted to `usdc` is the initial deposit. **Unresolved**: the frame provenance before the
   entry points, and who drains the recorded rows.
@@ -125,6 +126,13 @@ assumed to return, which can only add paths) and checks, for all three bodies:
   `[rsp+0x18]` (arm). On that path `rsp` moves only by `Vault::new`'s two argument pushes and their
   `add rsp,0x10`.
 
+The test reads the whole byte. `static.fee_branch` records each test instruction with its bytes and its `je`:
+`test r12b,r12b` (`45 84 e4`) in both inner bodies and `cmp byte ptr [rsp+0x18],0` (`80 7c 24 18 00`) in the arm.
+`flag_test_runs` runs those two real instructions for every byte value 0..0xff in each body (768 runs; the inner
+bodies with `r12` = the value, as `movzx r12d` leaves it, the arm with the value at `[rsp+0x18]` in a patterned
+frame) and stops at the first successor of the `je`. In all three bodies only 0 reaches the flag-0 side; the other
+255 values, 1, 2 and 0x80 among them, reach the non-zero side and so the `xorpd` tail (fee 0.0).
+
 The flag-0 tails run with the same frames and hooks as section 3 (`entry = fee_load`; the arm's flag-0 path
 addresses the state through `rbp`, `0x2c3dfdc`/`0x2c3e275`, so that run enters with `rbp` = the state image,
 which the no-fee entry loads from `[rsp+0x30]` itself). All six runs record head `2^63+3`, the same `usdc`,
@@ -146,6 +154,30 @@ predecessor of each join, the `movsd [0x459380]` tail. Those runs are unchanged 
 only the non-zero-flag side. The section 3 conclusion, the planned Rust and the controls were corrected; the flag
 test, the CFG checks, the six flag-0 runs and three controls on the choice were added.
 
+## Review correction 2
+
+An evidence review found that the Rust tests used only the flag values 0 and 1, so the mutant
+`fee: if flag & 1 == 0 {..}` passed all 12 tests although the bytes test the whole byte. Confirmed and fixed; the
+model itself (`flag == 0`) was already right and is unchanged:
+
+- `static.fee_branch.<body>` gains `test_insn` (mnemonic, operands, bytes) and `jcc_insn`; `flag_test_runs` holds
+  the 768 real-byte runs of section 4. Existing records are unchanged;
+- two new byte controls show that the runs see a partial-byte test: the arm's `cmp byte [rsp+0x18],0` becomes
+  `test byte [rsp+0x18],1` (`0x2c3deb3` `80 7c` → `f6 44`, `0x2c3deb7` `00` → `01`), which sends the 128 even values,
+  2 and 0x80 included, to the flag-0 side; inner A's `je` becomes `jns` (`0x559b412` `84` → `89`), which sends
+  0..0x7f there;
+- the Rust create tests read `test_insn`, `jcc_insn` and `flag_test_runs`, require a whole-byte zero test, and
+  check `VaultCreate::from_frame` and `create_events` for all 256 flag values against the tail each value's run
+  reaches (2 and 0x80 explicitly on the 0.0 side). The low-bit and top-bit (`flag & 0x7f == 0`) mutants join
+  `rust_mutants.py`; both pass the previous tests and fail the new ones.
+
+On the byte's domain: `Vault::new` zero-extends its `r8b` (`0x44ae4ed movzx edx,r8b`; `rdx` is not written again
+before `0x44ae577 mov [rsp+0xc8],rdx`) into the +0 word of the context it passes to the move core
+(`0x44ae596 lea rsi,[rsp+0xc8]`), the word `RE-001-node115-vault-create-context` calls the raw mode. The move core
+reads that word (`0x44ae82a mov r15,[rsi]`) and compares it with 1 (`0x44ae82d`) and with 2 (`0x44ae911 cmp r15d,2`;
+`raw_mode` in `src/vaults/src/deposit.rs`). So the byte is not shown to be a two-valued `bool`. Which values the
+create bodies actually receive is still open, apart from the arm's `0x2bdd3b0` path (0).
+
 ## Implementation and comparison
 
 Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
@@ -158,19 +190,20 @@ Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_e
 - `create_events`: an accepted move yields the `vaultCreate` alone (no `vaultDeposit`), a rejected one nothing.
 
 `src/vaults/tests/ledger_events_115.rs` replays this `records.json` in three tests: all 12 fee-tail runs of the
-three bodies at the byte level (inner A's also through `create_sink_calls`), the `2^63+1025` rounding
-(`0x42a0c6f7a0b5ed8e`) and the fee bits `0x40c3880000000000`, the serializer field offsets of every run, the
-`Vault::new` Ok tail (the move core's delta dropped) and the `vault_new_result` CFG facts. The mutants are in
-`RE-010-node115-vault-ledger-events/rust_mutants.py` (eight for creation: fee ignores or inverts the flag, signed
-`usdc` conversion, `vault` at +0x10, tag `2^63+4`, users swapped in either function, records on a rejected
-move).
+three bodies at the byte level (inner A's also through `create_sink_calls`), each reached by every flag value
+whose `flag_test_runs` entry leads to that tail (all 256 values, after checking that `test_insn` is a whole-byte
+zero test followed by `je`), the `2^63+1025` rounding (`0x42a0c6f7a0b5ed8e`) and the fee bits
+`0x40c3880000000000`, the serializer field offsets of every run, the `Vault::new` Ok tail (the move core's delta
+dropped), `create_events` for all 256 flag values, and the `vault_new_result` CFG facts. The mutants are in
+`RE-010-node115-vault-ledger-events/rust_mutants.py` (ten for creation: fee ignores, inverts, or reads only the low
+bit or the low seven bits of the flag, signed `usdc` conversion, `vault` at +0x10, tag `2^63+4`, users swapped in
+either function, records on a rejected move).
 
 `static.vault_new_result` (`new_result_branch` in `verify.py`) checks, for all three bodies, that `Vault::new`'s
 result word is compared with 1 right after the call (`0x559b1be`, `0x559eeae`, `0x2c3dc48`) and that only the Ok
 side of that `jne` reaches `0x421dc00` and the sink call (static CFG; the Err side is not run).
 
-Controls change the real code (one byte, or two for the `je` displacement), and every control must fail its own
-check. 7/7 are detected:
+Controls change the real code (one to three bytes), and every control must fail its own check. 9/9 are detected:
 
 1. inner A head `add rax,3` → `4` (`0x559ba02`);
 2. inner B head `add rax,3` → `4` (`0x559f6f2`);
@@ -179,7 +212,10 @@ check. 7/7 are detected:
 5. inner A flag-0 `jmp` lands on the `xorpd` (`0x559b910` `0x7c` → `0x78`): the run records fee 0.0;
 6. arm flag-0 `jmp` lands on the `xorpd` (`0x2c3e288` `0x91` → `0x79`): the run records fee 0.0;
 7. inner A `je` retargeted to its fall-through (`0x559b413`/`0x559b414` → 0): the CFG check sees the flag-0
-   side reach the `xorpd`.
+   side reach the `xorpd`;
+8. arm flag test made a low-bit test, `test byte [rsp+0x18],1` (`0x2c3deb3`/`0x2c3deb4` `80 7c` → `f6 44`,
+   `0x2c3deb7` `00` → `01`): the flag runs send 128 values to the flag-0 side;
+9. inner A `je` → `jns` (`0x559b412` `84` → `89`): the flag runs send 0..0x7f to the flag-0 side.
 
 The original byte at each site is asserted before patching.
 
@@ -188,13 +224,15 @@ The original byte at each site is asserted before patching.
 - Results:
   - 13 body runs (3 bodies × 2 tails × 2 amounts, and inner A with state dword 0);
   - the flag test and CFG reachability for all three bodies;
+  - 768 flag-test runs (3 bodies × 256 byte values): only 0 takes the flag-0 side;
   - 2 `Vault::new` tails;
   - 6 serializer runs;
-  - 7/7 controls.
+  - 9/9 controls.
 - Not established:
   - what precedes the entry points: where the amount, the vault address and the first users key come from;
-  - a run through the flag test itself: the link from the flag to the tail is the static CFG, and the code
-    between the test and the tails (the charges, the lookups on the non-zero side) is not interpreted;
+  - a run from the flag test to the tails: the test and its `je` run for every byte value, but the code between
+    the `je`'s successors and the tails (the charges, the lookups on the non-zero side) is linked by the static
+    CFG only and is not interpreted;
   - which callers reach inner A or inner B with which flag value, and what the flag means;
   - why the first users key and the amount mean what the inferences above say;
   - the behaviour of the drop glue `0x44e1250`/`0x44e0b60` beyond the call;

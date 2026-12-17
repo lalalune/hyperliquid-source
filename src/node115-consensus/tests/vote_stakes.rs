@@ -5,7 +5,7 @@ use node115_consensus::{
         history::{Rounds, StakeHistory},
         stake::{StakeMap, StakeSet},
     },
-    round_progression::PACKED_UNIX_EPOCH,
+    round_progression::{PACKED_UNIX_EPOCH, packed_from_unix_nanos},
     stake_predicate::Row,
 };
 
@@ -68,7 +68,7 @@ fn attempt(history: &StakeHistory, lookup: u64, timeout: bool) -> TryVoteOutcome
             parent_round: 2999,
             block_round: 3000,
             validator_set_round: lookup,
-            timestamp_nanos: 5,
+            time: packed_from_unix_nanos(5),
             tx_hashes: vec![],
         },
     );

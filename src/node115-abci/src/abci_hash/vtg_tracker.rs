@@ -71,6 +71,11 @@ pub enum PFieldKind {
     /// each written as [`Self::Bytes`], and the count into child 2. An empty
     /// map leaves children 0 and 1 absent.
     MapBytes,
+    /// `0x451d140` -> `0x3c56810` and `0x451d1a0` -> `0x3c5f2f0` (create
+    /// `0x451cfe0`): the same with values of [`Self::OptionBytes`] (value
+    /// visits `0x4513ff0` and `0x4514670`). Child 1 of the map's branch is
+    /// then the branch of two of the option, which takes every value.
+    MapBytesOptionBytes,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -92,6 +97,7 @@ impl PFieldKind {
             | Self::OptionRaw4
             | Self::OptionBytes
             | Self::MapBytes
+            | Self::MapBytesOptionBytes
             | Self::Unmapped => None,
         }
     }
@@ -105,7 +111,7 @@ impl PFieldKind {
             Self::Address => Some(20),
             Self::OptionU64 => Some(0x10),
             Self::Bytes | Self::OptionBytes => Some(0x18),
-            Self::MapBytes => Some(0x20),
+            Self::MapBytes | Self::MapBytesOptionBytes => Some(0x20),
             Self::Unmapped => None,
         }
     }
@@ -136,16 +142,20 @@ impl PFieldKind {
         !matches!(self, Self::Unmapped)
     }
 
-    /// Whether the field is a map, given as [`PField::Map`].
-    pub const fn is_map(self) -> bool {
-        matches!(self, Self::MapBytes)
+    /// Kinds of the keys and values of a map kind; `None` for the other kinds.
+    pub const fn entry_kinds(self) -> Option<(PFieldKind, PFieldKind)> {
+        match self {
+            Self::MapBytes => Some((Self::Bytes, Self::Bytes)),
+            Self::MapBytesOptionBytes => Some((Self::Bytes, Self::OptionBytes)),
+            _ => None,
+        }
     }
 }
 
 use PFieldKind::{
-    Address as A, Bytes as S, MapBytes as M, OptionBytes as OS, OptionRaw4 as OR4,
-    OptionRaw8 as OR8, OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4, Raw8 as R8, Tagged4 as T4,
-    U8, U64, Unmapped as X,
+    Address as A, Bytes as S, MapBytes as M, MapBytesOptionBytes as MO, OptionBytes as OS,
+    OptionRaw4 as OR4, OptionRaw8 as OR8, OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4,
+    Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -252,16 +262,16 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x8a, &[S]),
     (0x8b, &[S]),
     (0x8c, &[X]),
-    (0x8d, &[X]),
+    (0x8d, &[MO]),
     (0x8e, &[OS]),
-    (0x8f, &[X]),
+    (0x8f, &[MO]),
     (0x90, &[U8]),
     (0x91, &[X]),
     (0x92, &[U64, U8]),
     (0x94, &[X]),
     (0x95, &[OU64]),
     (0x96, &[R8]),
-    (0x97, &[X]),
+    (0x97, &[MO]),
     (0x98, &[X]),
     (0x99, &[U8]),
     (0x9a, &[U8]),
@@ -282,16 +292,17 @@ pub enum VtgPError {
         expected: usize,
         got: usize,
     },
-    /// A field (or an option's payload) with the wrong number of bytes.
+    /// A field (or an option's payload, or a map key or value) with the wrong
+    /// number of bytes.
     FieldWidth {
         variant: u8,
         field: usize,
         expected: usize,
         got: usize,
     },
-    /// A field given another shape than its kind's: an option kind needs
-    /// [`PField::Optional`], a map kind [`PField::Map`] and the other kinds
-    /// [`PField::Value`].
+    /// A field (or a map key or value) given another shape than its kind's:
+    /// an option kind needs [`PField::Optional`], a map kind [`PField::Map`]
+    /// and the other kinds [`PField::Value`].
     FieldShape { variant: u8, field: usize },
     /// A `Some` payload equal to the bytes that encode `None`.
     NoneNiche { variant: u8, field: usize },
@@ -305,9 +316,49 @@ pub enum PField {
     Value(Vec<u8>),
     /// A field of an option kind: `None`, or `Some` with its payload's bytes.
     Optional(Option<Vec<u8>>),
-    /// A field of a map kind: its (key, value) entries in the order the map
-    /// visitor hands them over (a ring from its head, a tree in order).
-    Map(Vec<(Vec<u8>, Vec<u8>)>),
+    /// A field of a map kind: its (key, value) entries, each of the kind
+    /// [`PFieldKind::entry_kinds`] gives, in the order the map visitor hands
+    /// them over (a ring from its head, a tree in order).
+    Map(Vec<(PField, PField)>),
+}
+
+/// Why one value does not fit its kind.
+enum Mismatch {
+    Shape,
+    Width { expected: usize, got: usize },
+    NoneNiche,
+}
+
+fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
+    match kind.width() {
+        Some(expected) if bytes.len() != expected => Err(Mismatch::Width {
+            expected,
+            got: bytes.len(),
+        }),
+        _ => Ok(()),
+    }
+}
+
+/// Checks a value, map entries included, against its (mapped) kind.
+fn check(kind: PFieldKind, value: &PField) -> Result<(), Mismatch> {
+    match (kind.entry_kinds(), kind.payload(), value) {
+        (Some((key_kind, value_kind)), _, PField::Map(entries)) => {
+            entries.iter().try_for_each(|(key, item)| {
+                check(key_kind, key)?;
+                check(value_kind, item)
+            })
+        }
+        (None, Some(_), PField::Optional(None)) => Ok(()),
+        (None, Some(payload), PField::Optional(Some(bytes))) => {
+            if kind.none_payload() == Some(bytes.as_slice()) {
+                Err(Mismatch::NoneNiche)
+            } else {
+                check_width(payload, bytes)
+            }
+        }
+        (None, None, PField::Value(bytes)) => check_width(kind, bytes),
+        _ => Err(Mismatch::Shape),
+    }
 }
 
 impl From<Vec<u8>> for PField {
@@ -316,7 +367,8 @@ impl From<Vec<u8>> for PField {
     }
 }
 
-/// Appends a value of a non-option kind to `child`.
+/// Appends the bytes of a value of a kind without options or entries to
+/// `child`.
 fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
     match kind {
         PFieldKind::Tagged4 => {
@@ -329,6 +381,35 @@ fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
             node.put(child, bytes);
         }
         _ => node.put(child, bytes),
+    }
+}
+
+/// Appends a value checked by [`check`] to `child`.
+fn put_field(node: &mut Node, child: usize, kind: PFieldKind, value: &PField) {
+    match (kind.entry_kinds(), kind.payload(), value) {
+        (Some((key_kind, value_kind)), _, PField::Map(entries)) => {
+            // Map visitor -> 0x41adc70: every key into child 0, every value
+            // into child 1, then LE64(count) into child 2.
+            let branch = node.sub(child, 3);
+            for (key, _) in entries {
+                put_field(branch, 0, key_kind, key);
+            }
+            for (_, item) in entries {
+                put_field(branch, 1, value_kind, item);
+            }
+            branch.put(2, &count(entries.len()));
+        }
+        (None, Some(payload), PField::Optional(option)) => {
+            // Option visitor -> 0x41ae280: [payload] or [] into child 0, then
+            // the discriminant qword into child 1.
+            let branch = node.sub(child, 2);
+            if let Some(bytes) = option {
+                put_value(branch, 0, payload, bytes);
+            }
+            branch.put(1, &u64::from(option.is_some()).to_le_bytes());
+        }
+        (None, None, PField::Value(bytes)) => put_value(node, child, kind, bytes),
+        _ => unreachable!("field shapes are checked by VtgP::new"),
     }
 }
 
@@ -356,29 +437,16 @@ impl VtgP {
             });
         }
         for (field, (kind, value)) in kinds.iter().zip(&fields).enumerate() {
-            let (width_kind, bytes) = match (kind.payload(), value) {
-                (None, PField::Map(_)) if kind.is_map() => continue,
-                (None, PField::Value(bytes)) if !kind.is_map() => (*kind, bytes),
-                (Some(payload), PField::Optional(Some(bytes))) => {
-                    if kind.none_payload() == Some(bytes.as_slice()) {
-                        return Err(VtgPError::NoneNiche { variant, field });
-                    }
-                    (payload, bytes)
-                }
-                (Some(_), PField::Optional(None)) => continue,
-                _ => return Err(VtgPError::FieldShape { variant, field }),
-            };
-            let Some(expected) = width_kind.width() else {
-                continue;
-            };
-            if bytes.len() != expected {
-                return Err(VtgPError::FieldWidth {
+            check(*kind, value).map_err(|mismatch| match mismatch {
+                Mismatch::Shape => VtgPError::FieldShape { variant, field },
+                Mismatch::NoneNiche => VtgPError::NoneNiche { variant, field },
+                Mismatch::Width { expected, got } => VtgPError::FieldWidth {
                     variant,
                     field,
                     expected,
-                    got: bytes.len(),
-                });
-            }
+                    got,
+                },
+            })?;
         }
         Ok(Self { variant, fields })
     }
@@ -396,32 +464,7 @@ impl VtgP {
     fn visit(&self, node: &mut Node) {
         let (first, kinds) = P_VARIANTS[usize::from(self.variant)];
         for (index, (kind, value)) in kinds.iter().zip(&self.fields).enumerate() {
-            let child = usize::from(first) + index;
-            match (kind.payload(), value) {
-                (Some(payload), PField::Optional(option)) => {
-                    // Option visitor -> 0x41ae280: [payload] or [] into child
-                    // 0, then the discriminant qword into child 1.
-                    let branch = node.sub(child, 2);
-                    if let Some(bytes) = option {
-                        put_value(branch, 0, payload, bytes);
-                    }
-                    branch.put(1, &u64::from(option.is_some()).to_le_bytes());
-                }
-                (None, PField::Map(entries)) => {
-                    // 0x3c67a00 -> 0x41adc70: every key into child 0, every
-                    // value into child 1, then LE64(count) into child 2.
-                    let branch = node.sub(child, 3);
-                    for (key, _) in entries {
-                        put_value(branch, 0, PFieldKind::Bytes, key);
-                    }
-                    for (_, value) in entries {
-                        put_value(branch, 1, PFieldKind::Bytes, value);
-                    }
-                    branch.put(2, &count(entries.len()));
-                }
-                (None, PField::Value(bytes)) => put_value(node, child, *kind, bytes),
-                _ => unreachable!("field shapes are checked by VtgP::new"),
-            }
+            put_field(node, usize::from(first) + index, *kind, value);
         }
         node.put(P_DISCRIMINANT_CHILD, &u64::from(self.variant).to_le_bytes());
     }

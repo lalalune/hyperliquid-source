@@ -814,6 +814,7 @@ impl NodeEngine {
         self.feature_version = version;
     }
 
+    /// The lane of the local block. `eth_usingBigBlocks` is about a user.
     pub fn using_big_blocks(&self) -> bool {
         self.ledgers.using_big_blocks
     }
@@ -821,6 +822,19 @@ impl NodeEngine {
     pub fn set_using_big_blocks(&mut self, enabled: bool) {
         self.ledgers.using_big_blocks = enabled;
         self.refresh_state_root();
+    }
+
+    /// What the last `evmUserModify` of this user asked for.
+    pub fn user_has_big_blocks(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.settings.big_block_users.contains(user)
+    }
+
+    pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
+        self.ledgers.settings.names.get(user).map(String::as_str)
+    }
+
+    pub fn opted_out_of_spot_dusting(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.spot.spot_dusting_opted_out_users.contains(user)
     }
 
     pub fn evm_block_gas_limit(&self) -> u64 {

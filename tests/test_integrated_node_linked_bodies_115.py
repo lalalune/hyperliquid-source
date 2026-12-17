@@ -29,7 +29,7 @@ class IntegratedNodeLinkedBodies(unittest.TestCase):
 
     def test_release_totals(self):
         own = [v for k, v in self.doc['runs']['release']['groups'].items() if k.startswith('own/')]
-        self.assertEqual([sum(v[k] for v in own) for k in ('functions', 'masked', 'consistent')], [1451, 19, 6])
+        self.assertEqual([sum(v[k] for v in own) for k in ('functions', 'masked', 'consistent')], [1451, 19, 4])
 
     def test_changes_are_rejected(self):
         def body(run):
@@ -47,6 +47,10 @@ class IntegratedNodeLinkedBodies(unittest.TestCase):
             change(doc['runs']['release'])
             with self.subTest(change.__name__), self.assertRaises(ValueError):
                 linked.check(doc, self.target)
+
+    def test_other_enum_with_equal_code_is_not_counted(self):
+        hit = next(h for h in self.doc['runs']['release']['first_party_hits'] if 'ChainDisplay' in h['symbol'])
+        self.assertEqual((hit['first_target'], hit['consistent_targets']), ('0x5aabaf0', []))
 
     def test_callee_must_be_a_surviving_pair(self):
         pairs = {1: {10}}

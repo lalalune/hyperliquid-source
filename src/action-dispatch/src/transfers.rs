@@ -7,7 +7,8 @@ use crate::{
 };
 use action_wire::Address;
 use l1_shared::decimal_scaler::{
-    decimal_from_f64, scale_decimal_to_u64, Decimal96, ScalerMode, TAG_F64_PARSE_REFUSED,
+    decimal_from_f64, scale_decimal_to_u64, scale_usdc_w1, Decimal96, ScalerMode,
+    TAG_F64_PARSE_REFUSED,
 };
 use rust_decimal::Decimal;
 use DispatchError::{InvalidReference, Overflow, Rejected, Truncated};
@@ -30,6 +31,13 @@ pub enum Transfer<'a> {
         destination: String,
         amount: &'a str,
         time: u64,
+    },
+    /// 0x2c037a0 forwards the chosen account to DEX zero. The amount
+    /// is in six-decimal units even when the source balance is spot.
+    UsdClass {
+        account: Address,
+        amount: u64,
+        to_perp: bool,
     },
     /// SpotSend and SystemSpotSend carry the original caller.
     Spot {
@@ -222,6 +230,48 @@ impl Admission<'_> {
                     destination: action.text(8)?.to_owned(),
                     amount: action.text(0x20)?,
                     time: word(0x58)?,
+                }
+            }
+            51 | 59 => {
+                let (account, amount, flag) = if index == 51 {
+                    // 0x44c83f0 splits once. Only the amount before a
+                    // delimiter is right-trimmed. Decode the address first.
+                    let text = action.text(8)?;
+                    if text.is_empty() {
+                        return Err(Rejected(0x146));
+                    }
+                    let (number, sub) = match text.split_once("subaccount:") {
+                        Some((number, suffix)) => (number.trim_end(), Some(parse_address(suffix)?)),
+                        None => (text, None),
+                    };
+                    let units =
+                        scale_usdc_w1(HandlerContext::decimal(number)?).map_err(Rejected)?;
+                    if let Some(account) = sub {
+                        // 0x2c00d20 checks the caller even for a self-reference.
+                        if self.registered_owner(&account)? != Some(original) {
+                            return Err(DispatchError::SubAccountNotRegistered {
+                                caller: original,
+                                account,
+                            });
+                        }
+                    }
+                    (sub.unwrap_or(original), units, 0x48)
+                } else {
+                    (original, bounded(8)?, 0x10)
+                };
+                ctx.check_transfer_class(&account)?;
+                let to_perp = load(action.bytes, flag, 1)?;
+                if self.selector.sends_disabled {
+                    return Err(Rejected(0x108));
+                }
+                // Only decoded booleans reach modes 0 and 1 after xor 1.
+                if to_perp > 1 {
+                    return Err(InvalidReference(flag));
+                }
+                Transfer::UsdClass {
+                    account,
+                    amount,
+                    to_perp: to_perp == 1,
                 }
             }
             57 => {

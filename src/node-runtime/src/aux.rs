@@ -10,6 +10,11 @@ use std::time::Duration;
 
 use crate::error::NodeError;
 
+mod output;
+pub use output::{AuxOutput, AuxWriter, WriterMode};
+mod steps;
+pub use steps::{L1Step, Step, StepGrouping, StepObserver, StepSample, StepSamplers};
+
 /// Exact 10 auxiliary output stream directory/topic names observed in `node/src/aux.rs`
 /// (`0x51cf360..0x51d0f70`, `.rodata 0x91fcc0..0x91fd5e` & `0x91c33c`).
 pub const AUX_OUTPUT_STREAMS: [&str; 10] = [
@@ -38,30 +43,6 @@ pub struct AuxStreamConfig {
     pub batch_by_block: bool,
     pub stream_with_block_info: bool,
     pub enabled_streams: Vec<&'static str>,
-}
-
-impl From<&crate::OutputSettings> for AuxStreamConfig {
-    /// Base names in writer construction order, before mode suffixes.
-    fn from(settings: &crate::OutputSettings) -> Self {
-        let mut enabled_streams = Vec::new();
-        for stream in settings.enabled_writer_names() {
-            enabled_streams.push(stream);
-            // The fills gate also constructs the TWAP writer at 0x51cf960.
-            if stream == "node_fills" {
-                enabled_streams.push("node_twap_statuses");
-            }
-        }
-        // Both the file-only (0x51d06e4) and RPC (0x5b57a56) arms open it.
-        enabled_streams.push("evm_block_and_receipts");
-        if settings.user_clearinghouse_states.is_some() {
-            enabled_streams.push("dex_user_clearinghouse_states");
-        }
-        Self {
-            batch_by_block: settings.batch_by_block,
-            stream_with_block_info: settings.stream_with_block_info,
-            enabled_streams,
-        }
-    }
 }
 
 impl AuxStreamConfig {
@@ -129,9 +110,8 @@ impl<T> PriorityChannel<T> {
     }
 }
 
-/// Per-group sequence latency sampler matching `node/src/group_and_seq_sampler.rs`
-/// (`0x5b298d0..0x5b2a121`): converts nanoseconds via `/ 1e9` (`0x458d50`) and clamps
-/// `+inf` (`0x459010` at `0x5b29977`) to `0.0`.
+/// Local totals for already measured durations. The two checkpoint-driven
+/// samplers at 0x5b298d0 and 0x5b2a130 use [StepSamplers].
 #[derive(Clone, Debug, Default)]
 pub struct GroupAndSeqSampler {
     stats_by_group: BTreeMap<u64, GroupSeqStats>,

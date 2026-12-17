@@ -372,7 +372,7 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
             parent_round: 399,
             block_round: 400,
             validator_set_round: 250,
-            timestamp_nanos: 1,
+            time: round_progression::packed_from_unix_nanos(1),
             tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
         },
     );

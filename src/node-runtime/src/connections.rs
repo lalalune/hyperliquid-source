@@ -4,12 +4,14 @@
 mod checkpoint;
 mod evm_kvs;
 mod quorum;
+mod replay;
 mod snapshot;
 mod startup;
 
 pub use checkpoint::{EvmCheckpointHome, EvmCheckpointStore};
 pub use evm_kvs::recv_evm_kvs_pages;
 pub use quorum::{SignatureListResult, StateMapPolicy, state_quorum, state_signature_quorum};
+pub use replay::{ReplayConnections, ReplayEncodeError, ReplaySchedule};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
     AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
@@ -434,10 +436,22 @@ impl ConnectionRegistry {
     /// Release one claim. With only the IP available the offline model
     /// releases the most recent stream first.
     pub fn disconnect(&mut self, peer: Ipv4Addr) -> bool {
+        let Some(&started) = self.active.get(&peer).and_then(|streams| streams.last()) else {
+            return false;
+        };
+        self.disconnect_stream(peer, started)
+    }
+
+    /// Release the stream admitted at `started` after logging its disconnect.
+    /// A second stream from the same IP keeps its own expiry time.
+    pub fn disconnect_stream(&mut self, peer: Ipv4Addr, started: Instant) -> bool {
         let Some(streams) = self.active.get_mut(&peer) else {
             return false;
         };
-        streams.pop();
+        let Some(index) = streams.iter().rposition(|&time| time == started) else {
+            return false;
+        };
+        streams.remove(index);
         self.children.release(peer);
         if streams.is_empty() {
             self.active.remove(&peer);
