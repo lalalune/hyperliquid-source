@@ -2,6 +2,7 @@
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -33,6 +34,34 @@ class NotionalLargeSortPacketTests(unittest.TestCase):
         self.assertEqual(report["resolved_call_edges"], 9)
         self.assertEqual(report["corruptions_rejected"], 19)
         self.assertIn("no runtime", report["scope"])
+
+
+
+class Node115NotionalLargeSortExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-007-node115-notional-large-sort', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(_S('yes'), _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.check_bytes(_D({'bytes': [], 'relative_relocations': []}), lambda va, n: b'', {})
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.direct_target(1, object(), 0x1000, 0x2000)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.indirect_slot(object(), object(), True, 0x2000)
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertIsNone(tool.check_bytes({'bytes': [], 'relative_relocations': []}, lambda va, n: b'', {}))
+
 
 
 if __name__ == "__main__":
