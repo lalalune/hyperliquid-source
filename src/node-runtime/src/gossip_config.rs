@@ -166,13 +166,25 @@ impl GossipConfigReloader {
         } else {
             directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME)
         };
-        let Ok(metadata) = fs::metadata(&path) else {
-            return Ok(None);
-        };
-        if !metadata.is_file() {
+        if !path.is_file() {
             return Ok(None);
         }
-        let stamp = metadata_stamp(&path, &metadata)?;
+        // After the regular-file probe (0x5645036), 0x57d260d reads fresh
+        // metadata. Its failures join decoder errors at 0x57d2652 (tag 0x41
+        // at 0x56453db), so they cannot select a chain default.
+        let invalid = |err: &dyn std::fmt::Display| NodeError::InvalidConfigFln {
+            fln: path.display().to_string(),
+            err: err.to_string(),
+        };
+        let modified = fs::metadata(&path)
+            .and_then(|metadata| metadata.modified())
+            .map_err(|err| invalid(&err))?;
+        let elapsed = modified
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|err| invalid(&err))?;
+        let seconds = u32::try_from(elapsed.as_secs()).map_err(|err| invalid(&err))?;
+        let stamp = file_mtime_stamp(i64::from(seconds), 0)
+            .expect("all u32 Unix seconds have a representable date");
         let file = GossipConfigFile::read_resolved(&path)?;
         if file.chain != chain {
             return Err(NodeError::Config(format!(
