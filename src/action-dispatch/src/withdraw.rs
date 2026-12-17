@@ -118,6 +118,13 @@ impl FeeShares {
     }
 }
 
+/// The nonce is available before the amount is parsed. Read the balance
+/// only at the call to 0x446bdd0, after the fee check.
+pub struct AccountReader<F> {
+    pub last_nonce: u64,
+    pub withdrawable: F,
+}
+
 /// All checks in the order of the target. `epoch` is as for [`FeeShares::split`].
 pub fn check(
     request: &Request<'_>,
@@ -125,6 +132,43 @@ pub fn check(
     account: &Account,
     epoch: Option<&EpochSnapshot>,
 ) -> Result<Withdrawal, Refusal> {
+    let reader = AccountReader {
+        last_nonce: account.last_nonce,
+        withdrawable: || Ok(account.withdrawable),
+    };
+    let Ok(result) = check_with_balance::<std::convert::Infallible>(request, gate, reader, epoch);
+    result
+}
+
+/// A balance read can fail independently of a withdrawal refusal. The outer
+/// result carries that read error. Prior refusals never invoke the reader.
+pub fn check_with_balance<E>(
+    request: &Request<'_>,
+    gate: &Gate,
+    account: AccountReader<impl FnOnce() -> Result<u64, E>>,
+    epoch: Option<&EpochSnapshot>,
+) -> Result<Result<Withdrawal, Refusal>, E> {
+    let (amount, destination, nonce) = match before_balance(request, gate, &account) {
+        Ok(fields) => fields,
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    let account = Account {
+        last_nonce: account.last_nonce,
+        withdrawable: (account.withdrawable)()?,
+    };
+    if account.withdrawable < amount {
+        return Ok(Err(Refusal::Other(Rejected(0x34))));
+    }
+    // The fee is below `MAX_UNITS` here.
+    let fee = FeeShares::split(gate.fee, epoch).expect("the fee fits");
+    Ok(Ok(Withdrawal { amount, net: amount - gate.fee, destination, nonce, fee }))
+}
+
+fn before_balance<F>(
+    request: &Request<'_>,
+    gate: &Gate,
+    account: &AccountReader<F>,
+) -> Result<(u64, Address, u64), Refusal> {
     let refuse = |tag| Err(Refusal::Other(Rejected(tag)));
     if request.destination.len() > MAX_TEXT || request.amount.len() > MAX_TEXT {
         return refuse(0x158);
@@ -162,10 +206,5 @@ pub fn check(
     if amount <= gate.fee {
         return refuse(0x5f);
     }
-    if account.withdrawable < amount {
-        return refuse(0x34);
-    }
-    // The fee is below `MAX_UNITS` here.
-    let fee = FeeShares::split(gate.fee, epoch).expect("the fee fits");
-    Ok(Withdrawal { amount, net: amount - gate.fee, destination, nonce, fee })
+    Ok((amount, destination, nonce))
 }
