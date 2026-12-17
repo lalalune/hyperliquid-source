@@ -116,6 +116,13 @@ def replay(write):
         r, code = sources[start]
         i = indices[start]
         current = windows[i]
+        if current["evidence"] == "research/work-items/RE-008-alt-serializer-abi/linked-comparison.json":
+            check(not write, "cannot overwrite later serializer placements")
+            prior = current["prior_candidate"]
+            for name in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                check(prior[name] == current[name], "replacement identity")
+            check(prior["evidence"] == REPORT, "missing reserve candidate")
+            current = prior
         old = current["prior_candidate"] if current["evidence"] == REPORT else current
         check(old["source"]["body_sha256"] == sha(code) and r["component"] == old["component"], "registry")
         check(target.fde_extent(start) == (start, old["end"]) == (start, r["end"]), "extent")
