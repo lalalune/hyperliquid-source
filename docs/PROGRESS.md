@@ -34,6 +34,41 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8690 #115 research work items.**
+
+These inventory counts describe available work, not completed components.
+
+## Completion percentages
+
+| Measure | Completed / scope | Percentage |
+| --- | ---: | ---: |
+| Accepted full-scope gates | 70/92 | 76.09% |
+| Complete node components | 1/23 | 4.35% |
+| Components fully mapped | 23/23 | 100.00% |
+| Components fully built | 23/23 | 100.00% |
+| Components with full behavioral validation | 23/23 | 100.00% |
+| Components with full code/data identity | 1/23 | 4.35% |
+| Target .text bytes compared | 55,223,244/83,719,936 | 65.96188% |
+| Target .text bytes raw-equal | 53,196,391/83,719,936 | 63.54089% |
+| Target .text bytes relocation-qualified | 55,011,822/83,719,936 | 65.70935% |
+| Whole-ELF bytes compared | 55,223,244/105,896,032 | 52.14855% |
+| Whole-ELF bytes raw-equal | 53,196,391/105,896,032 | 50.23455% |
+| First-party .text bytes compared | 13,010,678/83,719,936 | 15.54072% |
+| Indexed unwind starts with a comparison window at the same address | 111,770/135,313 | 82.60108% |
+| Component work areas with registered Rust paths | 23/23 | 100.00% |
+| Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,576/8,690 | 98.69% |
+| Tracked research questions with reviewed evidence | 4/5 | 80.00% |
+
+Gate percentages require acceptance of the full component scope.
+Byte percentages cover the authenticated comparison registry, including dependencies;
+they do not measure whole-node completion or remaining engineering effort.
+Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
+
+Registered bounded Rust work occurs in **23/23 component work areas**
+(**368 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
+
 ### Existing open-source dependency comparisons
 
 Reuse these dependencies under their licenses; recover private changes and validate

@@ -24,11 +24,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})
         catalogue.validate_progress(self.components, self.progress, ROOT)
-        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (69, 92))
+        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (70, 92))
         for comp_id, row in self.progress['components'].items():
             self.assertEqual(
                 row['gates'],
-                {'mapped': True, 'built': True, 'behavior': True, 'identity': False},
+                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id == 'constants'},
                 f'unexpected gates on {comp_id}',
             )
 
@@ -111,12 +111,42 @@ class CatalogueTests(unittest.TestCase):
             inventory = catalogue.implementation_inventory(root)
             component = self.components[0]
             component['implementation_paths'] = ['src/first', 'src/adapter']
-            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            rendered = '\n'.join(catalogue.render_completion_details([component], self.progress, inventory=inventory))
             self.assertIn('registered in `components.json` | 1/2 | 50.00%', rendered)
             component['implementation_paths'].append('src/second')
-            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            rendered = '\n'.join(catalogue.render_completion_details([component], self.progress, inventory=inventory))
             self.assertIn('registered in `components.json` | 2/2 | 100.00%', rendered)
             self.assertIn('**3 implementation paths**', rendered)
+
+    def test_module_code_counts_only_functions_the_module_owns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            packet = root / 'research/work-items/RE-011-node115-evm-mapped-inventory'
+            packet.mkdir(parents=True)
+            rows = [(100, 10, 'evm_owned'), (200, 20, 'evm_owned'), (300, 30, 'evm_owned'),
+                    (400, 40, 'registered_elsewhere:risk'), (500, 50, 'evm_owned')]
+            (packet / 'inventory.tsv').write_text('start\tend\tsize\townership_status\n' + ''.join(
+                f'{start:#x}\t{start + size:#x}\t{size}\t{kind}\n' for start, size, kind in rows))
+            window = {'target': 'node115', 'relocation_qualified': True}
+            coverage = {'windows': [{**window, 'component': 'evm', 'start': 100, 'bytes': 10},
+                                    {**window, 'component': 'evm', 'start': 200, 'bytes': 20, 'dependency': 'x'},
+                                    {**window, 'component': 'risk', 'start': 300, 'bytes': 30}]}
+            code = catalogue.module_code(root, [{'id': 'evm'}, {'id': 'risk'}], coverage)
+        # 200 is a library, 300 is registered to risk and 400 is classed as risk's.
+        self.assertEqual(code, {'evm': {100: (10, True), 500: (50, False)}, 'risk': {300: (30, True)}})
+
+    def test_supported_milestones_need_a_declared_scope_and_a_network(self):
+        gates = dict.fromkeys(('mapped', 'built', 'behavior', 'identity'), True)
+        progress = {'gates': gates, 'components': {
+            'open': {'gates': gates, 'total_function_windows': None},
+            'closed': {'gates': gates, 'total_function_windows': 5}}}
+        def requirements(network):
+            return [{'id': 'RR-01', 'status': 'approved'}, {'id': 'RR-07', 'status': 'approved'},
+                    {'id': 'RR-08', 'status': network}, {'id': 'RR-09', 'status': 'approved'},
+                    {'id': 'RR-11', 'status': 'approved'}]
+        # One built gate, four gates with a declared total, then delivery.
+        self.assertEqual(catalogue.supported_milestones(progress, requirements('open')), (6, 12, 1, 3))
+        self.assertEqual(catalogue.supported_milestones(progress, requirements('approved')), (8, 12, 3, 3))
 
     def test_index_coverage_counts_coincident_starts_independently_of_the_end(self):
         # A prefix counts once; a window starting inside an indexed extent does not.
