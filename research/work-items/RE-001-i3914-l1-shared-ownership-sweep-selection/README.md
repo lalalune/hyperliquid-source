@@ -121,8 +121,9 @@ already includes `0x2a8ccc0`, but does not explain this callback predicate;
 the byte catalogue has no window starting at the four FDEs above. This work
 adds a caller-selection proof, not credit for remapping four whole functions.
 
-The initial `git pull --ff-only origin main` did not return during inspection.
-A separate `timeout 45 git fetch origin main` exited 124 with an empty log.
+The initial `git pull --ff-only origin main` eventually exited 1 with
+`fatal: fetch-pack: invalid index-pack output`. A separate
+`timeout 45 git fetch origin main` exited 124 with an empty log.
 Latest-main overlap could therefore not be certified; the precise inspected
 revision above is retained and no successful refresh is claimed.
 
