@@ -215,11 +215,7 @@ impl Converted {
                 _ => None,
             };
             if let Some(code) = reason {
-                let external = match self.asset {
-                    0..=9999 => self.asset as u32,
-                    10000..=99_899_999 => self.asset as u32 + 100_000,
-                    _ => u32::MAX,
-                };
+                let external = self.external_asset();
                 slot[4..8].copy_from_slice(&external.to_le_bytes());
                 slot[8..16].copy_from_slice(&((1 << 63) | code).to_le_bytes());
                 slot[16..40].copy_from_slice(reason_tail);
@@ -439,4 +435,128 @@ fn limit_route_reuses_client_slot_for_notional() {
         ..request
     };
     assert_eq!(too_large.notional(slot, |_, _, _| unreachable!())[0], 0x6d);
+}
+
+/// The reused lookup slot and caller output have distinct prior contents.
+pub struct PriceBuffers {
+    pub slot: Image,
+    pub destination: Image,
+}
+
+impl Converted {
+    fn external_asset(&self) -> u32 {
+        match self.asset {
+            0..=9999 => self.asset as u32,
+            10000..=99_899_999 => self.asset as u32 + 100_000,
+            _ => u32::MAX,
+        }
+    }
+
+    // For scale's validated metadata, size_step / 100 = 10^(6-decimals).
+    fn on_grid(&self, price: u64) -> bool {
+        if price > 1_000_000_000_000_000 {
+            return false;
+        }
+        let significant = 10u64.pow(price.max(1).ilog10().saturating_sub(4));
+        price.is_multiple_of(significant.min(self.size_step / 100))
+    }
+
+    fn grid_error(&self, mut destination: Image, reason: u64) -> Image {
+        destination[..2].copy_from_slice(&0xc8u16.to_le_bytes());
+        destination[4..8].copy_from_slice(&self.external_asset().to_le_bytes());
+        destination[8..16].copy_from_slice(&((1 << 63) | reason).to_le_bytes());
+        destination
+    }
+
+    /// Continue a price_route from this same scaled row, user and market.
+    /// The adjustment closure represents 0x5a00e70 with market bound.
+    /// Success returns the band reference and live slot at 0x517bea6,
+    /// before the activation gate. Failure returns the complete output.
+    pub fn validate_prices(
+        &self,
+        row: &InputRow,
+        user: [u8; 20],
+        route: PriceRoute,
+        buffers: PriceBuffers,
+        adjust: impl FnOnce(u64, u8, u64, f64) -> u64,
+        limit: impl FnOnce([u8; 21], u64, u64) -> u64,
+    ) -> Result<(u64, Image), Image> {
+        let PriceBuffers {
+            mut slot,
+            destination,
+        } = buffers;
+        let (reference, check) = match route {
+            PriceRoute::Reject(image) => return Err(image),
+            PriceRoute::Limit { reference, check } => (reference, check),
+            PriceRoute::Trigger { mark } => {
+                if !self.on_grid(self.trigger_price) {
+                    return Err(self.grid_error(destination, 9));
+                }
+                let check = (self.lots != 0).then(|| {
+                    let basis = if row[8] & 1 == 0 {
+                        self.price
+                    } else {
+                        self.price
+                            .max(adjust(self.asset, row[53] ^ 1, self.trigger_price, 0.1))
+                    };
+                    PriceCheck {
+                        upper: self.price.max(mark).max(self.trigger_price),
+                        basis,
+                        asset: self.asset,
+                        lots: self.lots,
+                        weight: 10,
+                        user,
+                    }
+                });
+                (self.trigger_price, check)
+            }
+        };
+        if let Some(request) = check {
+            slot = request.notional(slot, limit);
+            if !successful(&slot) {
+                return Err(slot);
+            }
+        }
+        if !self.on_grid(self.price) {
+            return Err(self.grid_error(destination, 0));
+        }
+        Ok((reference, slot))
+    }
+}
+
+#[test]
+fn trigger_grid_precedes_notional_and_limit_grid_follows_it() {
+    let mut row = [0; 56];
+    row[8] = 1;
+    row[16..24].copy_from_slice(&10_000_100u64.to_le_bytes());
+    row[24..32].copy_from_slice(&100_000_000u64.to_le_bytes());
+    let mut run = |trigger: u64, cap| {
+        row[..8].copy_from_slice(&(trigger * 100).to_le_bytes());
+        let order = Converted::scale(&row, 10_000, 0).unwrap();
+        let destination = [0xaa; 112];
+        let route = order
+            .price_route(&row, [0; 20], 2, &[[0; 96]], destination)
+            .unwrap();
+        order
+            .validate_prices(
+                &row,
+                [0; 20],
+                route,
+                PriceBuffers {
+                    slot: [0xbb; 112],
+                    destination,
+                },
+                |_, _, _, _| {
+                    assert_eq!(trigger, 100_000);
+                    110_000
+                },
+                |_, _, _| cap,
+            )
+            .unwrap_err()
+    };
+    let first = run(100_001, 0);
+    assert_eq!(&first[4..8], &110_000u32.to_le_bytes());
+    assert_eq!(first[8], 9);
+    assert_eq!(run(100_000, 109_999)[..3], [0x6c, 0, 0xbb]);
+    assert_eq!(run(100_000, 110_000)[..3], [0xc8, 0, 0xaa]);
 }
