@@ -211,6 +211,23 @@ def main():
         raise AssertionError("first failure: expected CopyFailed")
     except CopyFailed as exc:
         check("first failure deletes", exc.deletes, [])
+    # A null or duplicate allocator address is an allocation
+    # failure, not a fresh node: it must not overwrite the copy
+    # already stored at that address.
+    nodes = {
+        0x1000: {"w0": 1, "tail": bytes(16), "next": 0x2000, "child": 0},
+        0x2000: {"w0": 2, "tail": bytes(16), "next": 0, "child": 0},
+    }
+    try:
+        copy_list(0x1000, nodes, 0, lambda: 0x9000)
+        raise AssertionError("duplicate address: expected CopyFailed")
+    except CopyFailed as exc:
+        check("duplicate address deletes", exc.deletes, [(0x9000, 0x30)])
+    try:
+        copy_list(0x1000, nodes, 0, lambda: 0)
+        raise AssertionError("null address: expected CopyFailed")
+    except CopyFailed as exc:
+        check("null address deletes", exc.deletes, [])
     print("%d checks passed" % len(CHECKS))
 
 
