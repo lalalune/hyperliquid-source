@@ -1,0 +1,13 @@
+error: failed to select a version for `bytes`.
+    ... required by package `tokio v1.53.1 (src/net-utils/vendor/tokio-1.53.1)`
+    ... which satisfies dependency `tokio = ">=1.52.3, <=1.53.1"` (locked to 1.53.1) of package `net-utils v0.1.0 (src/net-utils)`
+    ... which satisfies path dependency `net-utils` (locked to 0.1.0) of package `hl-node v0.1.0 (src/hl-node)`
+versions that meet the requirements `^1.2.1` (locked to 1.12.2) are: 1.12.2
+
+all possible versions conflict with previously selected packages.
+
+  previously selected package `bytes v1.11.1`
+    ... which satisfies dependency `bytes = "=1.11.1"` of package `node115-alt-trading-action-deserialize v0.1.0 (src/node115-alt-trading-action-deserialize)`
+    ... which satisfies path dependency `node115-alt-trading-action-deserialize` (locked to 0.1.0) of package `hl-node v0.1.0 (src/hl-node)`
+
+failed to select a version for `bytes` which could resolve this conflict
