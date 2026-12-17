@@ -383,7 +383,9 @@ pub fn evaluate_margin_test(inp: MarginTestInput) -> Option<MarginTestOutcome> {
         other = other.saturating_add(inp.second);
     }
 
-    let pass = ((inp.eval_tag ^ 1) != 0 || other >= MARGIN_TEST_FLOOR) && rest >= MARGIN_TEST_FLOOR;
+    // 0x469bb29..0x469bb2d ANDs the result with a setge byte. Only
+    // bit zero of the inverted tag can bypass the second comparison.
+    let pass = (inp.eval_tag & 1 == 0 || other >= MARGIN_TEST_FLOOR) && rest >= MARGIN_TEST_FLOOR;
     Some(if pass {
         MarginTestOutcome::Pass
     } else {
