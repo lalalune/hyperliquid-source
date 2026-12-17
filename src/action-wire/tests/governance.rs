@@ -12,7 +12,7 @@ fn compare(
     log: &str,
     cases: usize,
     failures: usize,
-    fixture: impl Fn(usize) -> UserSignedAction<'static>,
+    fixture: impl for<'a> Fn(&[&str], &'a [u8]) -> UserSignedAction<'a>,
 ) {
     let mut rows = log
         .lines()
@@ -28,7 +28,11 @@ fn compare(
             "1" => ContainerMode::Map,
             _ => panic!(),
         };
-        let signed = fixture(row[2].parse().unwrap());
+        let pool = row
+            .get(5)
+            .filter(|v| **v != "-")
+            .map_or_else(Vec::new, |v| bytes(v));
+        let signed = fixture(&row, &pool);
         let body = signed.governance().unwrap();
         let expected = bytes(row[3]);
         assert_eq!(
@@ -83,7 +87,8 @@ fn compare(
 #[test]
 fn proposal_inner_failures() {
     let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/gov-propose-inner/target.log");
-    compare(log, 20, 128, |k| {
+    compare(log, 20, 128, |row, _| {
+        let k: usize = row[2].parse().unwrap();
         let mut id = [0; 32];
         id[0] = k as u8;
         if k % 2 == 1 {
@@ -124,7 +129,8 @@ fn vote_inner_failures() {
     let log = include_str!(
         "../../../research/work-items/RE-005-node115-action-named-wire/gov-vote-inner/target.log"
     );
-    compare(log, 12, 76, |k| {
+    compare(log, 12, 76, |row, _| {
+        let k: usize = row[2].parse().unwrap();
         let mut chain_id = [0; 32];
         chain_id[0] = k as u8;
         UserSignedAction {
@@ -136,5 +142,38 @@ fn vote_inner_failures() {
                 nonce: [127, 128, 65535, 65536, 1 << 32, u64::MAX][k],
             },
         }
+    });
+}
+
+#[test]
+fn parent_dispatch_to_scalar_writers() {
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/governance-dispatch/target.log"
+    );
+    compare(log, 32, 204, |row, pool| {
+        let record = bytes(row[2]);
+        let base = u64::from_str_radix(row[4].strip_prefix("0x").unwrap(), 16).unwrap();
+        let signed = UserSignedAction::from_governance_record(&record, |ptr, len| {
+            let start = usize::try_from(ptr.checked_sub(base)?).ok()?;
+            std::str::from_utf8(pool.get(start..)?.get(..len)?).ok()
+        })
+        .unwrap();
+        for cut in 0..record.len() {
+            assert!(
+                UserSignedAction::from_governance_record(&record[..cut], |_, _| panic!()).is_none()
+            );
+        }
+        for pos in [0, 7, record.len() - 2, record.len() - 1] {
+            let mut bad = record.clone();
+            bad[pos] = 255;
+            assert!(UserSignedAction::from_governance_record(&bad, |_, _| panic!()).is_none());
+        }
+        if !pool.is_empty() {
+            assert!(UserSignedAction::from_governance_record(&record, |_, _| Some("")).is_none());
+            let mut bad = record.clone();
+            bad[16..24].fill(255);
+            assert!(UserSignedAction::from_governance_record(&bad, |_, _| panic!()).is_none());
+        }
+        signed
     });
 }

@@ -103,3 +103,75 @@ fn inline(out: &mut Vec<u8>, label: &'static str) {
     out.push(0xa0 | label.len() as u8);
     out.extend_from_slice(label.as_bytes());
 }
+
+impl<'a> UserSignedAction<'a> {
+    /// Read the two governance arms of the native #115 Action at 0x2bcbbf0.
+    /// The resolver maps a target address and byte count to borrowed UTF-8.
+    /// Only initialized string bytes are needed. Unsupported tags, malformed
+    /// records and unresolved nonempty strings return None.
+    pub fn from_governance_record(
+        record: &[u8],
+        mut resolve: impl FnMut(u64, usize) -> Option<&'a str>,
+    ) -> Option<Self> {
+        use crate::eip712::{ChainSelector, ProposalCategory, VoteChoice};
+        use crate::variants::tag_to_index;
+
+        fn word(bytes: &[u8]) -> Option<u64> {
+            Some(u64::from_le_bytes(bytes.get(..8)?.try_into().ok()?))
+        }
+
+        let index = tag_to_index(word(record)?)?;
+        let payload = record.get(8..)?;
+        let (chain_id, chain, action) = match index {
+            49 => {
+                let p = payload.get(..90)?;
+                let category = *[
+                    ProposalCategory::Accelerated,
+                    ProposalCategory::Constitutional,
+                    ProposalCategory::Ecosystem,
+                    ProposalCategory::Electoral,
+                ]
+                .get(p[89] as usize)?;
+                let mut text = |s: &[u8]| {
+                    let len = usize::try_from(word(&s[16..])?).ok()?;
+                    if len == 0 {
+                        return Some("");
+                    }
+                    let ptr = word(&s[8..])?;
+                    ptr.checked_add(len as u64)?;
+                    resolve(ptr, len).filter(|s| s.len() == len)
+                };
+                (
+                    &p[48..80],
+                    ChainSelector::from_byte(p[88])?,
+                    UserAction::GovPropose {
+                        title: text(&p[..24])?,
+                        description: text(&p[24..48])?,
+                        category,
+                        nonce: word(&p[80..])?,
+                    },
+                )
+            }
+            50 => {
+                let p = payload.get(..74)?;
+                let choice =
+                    *[VoteChoice::Yes, VoteChoice::No, VoteChoice::Abstain].get(p[73] as usize)?;
+                (
+                    &p[..32],
+                    ChainSelector::from_byte(p[72])?,
+                    UserAction::GovVote {
+                        id: p[32..64].try_into().ok()?,
+                        choice,
+                        nonce: word(&p[64..])?,
+                    },
+                )
+            }
+            _ => return None,
+        };
+        Some(Self {
+            signature_chain_id_le: chain_id.try_into().ok()?,
+            chain,
+            action,
+        })
+    }
+}
