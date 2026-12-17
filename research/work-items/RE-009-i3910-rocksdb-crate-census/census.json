@@ -7,19 +7,19 @@
   "component": "storage",
   "dependency": "vendored-crates",
   "window_prefix": "node115-i3910-rocks-",
-  "window_count": 9,
+  "window_count": 8,
   "raw_equal_windows": 0,
   "tls_relaxed_windows": 0,
   "location_proven_windows": 1,
   "rejected_first_party_location": 0,
-  "total_bytes": 2423,
-  "raw_equal_bytes": 2029,
-  "unique_bodies": 7,
-  "bodies_sha256": "04bbc19b7310914bc7bfed6299b6f87d4ed60d8e96aff3a3c2451cf5417cd5ec",
+  "total_bytes": 2262,
+  "raw_equal_bytes": 1890,
+  "unique_bodies": 6,
+  "bodies_sha256": "6b2174a9e28d61a55024f665fdbae81a154b90725aa36997b86f3dc36f928453",
   "by_crate": {
     "rocksdb": {
-      "windows": 9,
-      "bytes": 2423
+      "windows": 8,
+      "bytes": 2262
     }
   },
   "records": [
@@ -1331,117 +1331,6 @@
       "locations": []
     },
     {
-      "id": "node115-i3910-rocks-5a51180",
-      "target": "node115",
-      "component": "storage",
-      "dependency": "vendored-crates",
-      "dependency_identity": "vendored-crates:rocksdb",
-      "crate": "rocksdb",
-      "crate_version": "0.21.0",
-      "license": "Apache-2.0",
-      "source_kind": "published-crate rebuild",
-      "start": 94704000,
-      "end": 94704161,
-      "bytes": 161,
-      "raw_equal": false,
-      "raw_equal_bytes": 139,
-      "relocation_qualified": true,
-      "target_body_sha256": "2dda0dc3ccd154fafcb31dd93228c9eb430c873925f0547744e09db63a675eff",
-      "source_symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE",
-      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
-      "source_offset": 1520,
-      "source_body_len": 161,
-      "relocations": [
-        {
-          "offset": 28,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        },
-        {
-          "offset": 53,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        },
-        {
-          "offset": 94,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        },
-        {
-          "offset": 135,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        },
-        {
-          "offset": 143,
-          "width": 4,
-          "kind": 4,
-          "addend": -4
-        },
-        {
-          "offset": 151,
-          "width": 4,
-          "kind": 4,
-          "addend": -4
-        },
-        {
-          "offset": 157,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        }
-      ],
-      "bindings": [
-        {
-          "offset": 28,
-          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h067e40f3a0f28e0bE",
-          "destination": 105783592,
-          "status": "consistent"
-        },
-        {
-          "offset": 53,
-          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
-          "destination": 105783584,
-          "status": "consistent"
-        },
-        {
-          "offset": 94,
-          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
-          "destination": 105783584,
-          "status": "consistent"
-        },
-        {
-          "offset": 135,
-          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
-          "destination": 105783584,
-          "status": "consistent"
-        },
-        {
-          "offset": 143,
-          "symbol": "_ZN4core3ptr100drop_in_place$LT$core..option..Option$LT$rocksdb..db_options..BlockBasedOptionsMustOutliveDB$GT$$GT$17h6ef3248990d89768E.llvm.12117909743399017924",
-          "destination": 94608368,
-          "status": "consistent"
-        },
-        {
-          "offset": 151,
-          "symbol": "_Unwind_Resume",
-          "destination": 104794704,
-          "status": "consistent"
-        },
-        {
-          "offset": 157,
-          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
-          "destination": 105772224,
-          "status": "consistent"
-        }
-      ],
-      "locations": []
-    },
-    {
       "id": "node115-i3910-rocks-5c3f100",
       "target": "node115",
       "component": "storage",
@@ -1460,7 +1349,7 @@
       "target_body_sha256": "6e4613c6fc1616e7ba6610b403778d69d3cc7861d32eb6ec0608f43337ea9972",
       "source_symbol": "_ZN4core3ptr260drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$alloc..string..String$C$rocksdb..column_family..ColumnFamily$C$alloc..vec..into_iter..IntoIter$LT$$LP$alloc..string..String$C$rocksdb..column_family..ColumnFamily$RP$$GT$$GT$$GT$17h729a1ac444e0f560E",
       "source_body_sha256": "7c09ea9259ea5fd8e418e208a4a56ca85fe0ca63caaff4e0e34d8b8da8e16bd0",
-      "source_offset": 1681,
+      "source_offset": 1520,
       "source_body_len": 172,
       "relocations": [
         {
