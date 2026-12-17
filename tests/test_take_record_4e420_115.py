@@ -194,6 +194,19 @@ def test_null_inputs_raise():
         pass
     else:
         raise AssertionError("null source must raise")
+    # Wide-zero out/source are the same null qwords: ModelError
+    # before acquire, never an AttributeError after it.
+    for null_pointer in (0, 2 ** 64):
+        source, calls, hooks = harness(object())
+        for bad_out, bad_source in ((null_pointer, source),
+                                    (Record(), null_pointer)):
+            try:
+                run(bad_out, bad_source, *hooks)
+            except ModelError:
+                pass
+            else:
+                raise AssertionError("wide-zero out/source must raise")
+        assert calls == [], calls
     print("ok: null inputs raise")
 
 
