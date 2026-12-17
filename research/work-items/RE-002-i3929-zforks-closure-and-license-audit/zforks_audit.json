@@ -31,10 +31,10 @@
       "revm-precompile"
     ],
     "location_fdes_total": 382,
-    "location_fdes_matched": 184,
+    "location_fdes_matched": 193,
     "location_fdes_raw_equal": 53,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 112392,
+    "location_fdes_bytes_matched": 118743,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -62,30 +62,14 @@
       "location_struct_count": 13,
       "unique_file_line_col_count": 4,
       "location_fdes_total": 100,
-      "location_fdes_matched": 83,
+      "location_fdes_matched": 91,
       "location_fdes_raw_equal": 35,
       "location_fdes_bytes_total": 61605,
-      "location_fdes_bytes_matched": 47810,
+      "location_fdes_bytes_matched": 52937,
       "line_shift_summary": "src/lib.rs:171:22 (+1 line vs 170:22); decoder.rs:93:13, impls.rs:499:20, write.rs:78:9 exact (0 shift)",
       "recovered_patch_summary": "Adds bounded-length/wire guard (`InvalidBytesLength`, reconstructed in `src/bincode-fork`) and +1 header/import line in `src/lib.rs`.",
-      "unmatched_location_fdes_count": 17,
+      "unmatched_location_fdes_count": 9,
       "unmatched_location_fdes_sample": [
-        {
-          "fde_start": "0x232dd30",
-          "fde_end": "0x232df8d",
-          "size": 605,
-          "locations": [
-            "src/de/decoder.rs:93:13"
-          ]
-        },
-        {
-          "fde_start": "0x24e82a0",
-          "fde_end": "0x24e84b2",
-          "size": 530,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
         {
           "fde_start": "0x24e8860",
           "fde_end": "0x24e8a78",
@@ -103,49 +87,57 @@
           ]
         },
         {
-          "fde_start": "0x2a01180",
-          "fde_end": "0x2a012f6",
-          "size": 374,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
-        {
-          "fde_start": "0x2cd6aa0",
-          "fde_end": "0x2cd6dd1",
-          "size": 817,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
-        {
-          "fde_start": "0x4e09dd0",
-          "fde_end": "0x4e09fe0",
-          "size": 528,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
-        {
-          "fde_start": "0x542c500",
-          "fde_end": "0x542c7cf",
-          "size": 719,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
-        {
-          "fde_start": "0x542cfc0",
-          "fde_end": "0x542d2ba",
-          "size": 762,
-          "locations": [
-            "src/enc/write.rs:78:9"
-          ]
-        },
-        {
           "fde_start": "0x581dc30",
           "fde_end": "0x581e350",
           "size": 1824,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x581ec90",
+          "fde_end": "0x581f151",
+          "size": 1217,
+          "locations": [
+            "src/enc/write.rs:78:9"
+          ]
+        },
+        {
+          "fde_start": "0x5824340",
+          "fde_end": "0x582456b",
+          "size": 555,
+          "locations": [
+            "src/de/decoder.rs:93:13"
+          ]
+        },
+        {
+          "fde_start": "0x5824840",
+          "fde_end": "0x5824b5b",
+          "size": 795,
+          "locations": [
+            "src/de/decoder.rs:93:13"
+          ]
+        },
+        {
+          "fde_start": "0x5824c60",
+          "fde_end": "0x5824f18",
+          "size": 696,
+          "locations": [
+            "src/de/decoder.rs:93:13"
+          ]
+        },
+        {
+          "fde_start": "0x58258f0",
+          "fde_end": "0x5825ba5",
+          "size": 693,
+          "locations": [
+            "src/de/decoder.rs:93:13"
+          ]
+        },
+        {
+          "fde_start": "0x5828000",
+          "fde_end": "0x5828154",
+          "size": 340,
           "locations": [
             "src/enc/write.rs:78:9"
           ]
@@ -391,23 +383,14 @@
       "location_struct_count": 1,
       "unique_file_line_col_count": 1,
       "location_fdes_total": 1,
-      "location_fdes_matched": 0,
+      "location_fdes_matched": 1,
       "location_fdes_raw_equal": 0,
       "location_fdes_bytes_total": 1224,
-      "location_fdes_bytes_matched": 0,
+      "location_fdes_bytes_matched": 1224,
       "line_shift_summary": "src/hardforks/mod.rs:150:20 (exact 0-line shift)",
       "recovered_patch_summary": "No line shift observed at `EthereumHardforks::insert`; workspace-coupled fork companion to `reth-chainspec`.",
-      "unmatched_location_fdes_count": 1,
-      "unmatched_location_fdes_sample": [
-        {
-          "fde_start": "0x5bd51a0",
-          "fde_end": "0x5bd5668",
-          "size": 1224,
-          "locations": [
-            "src/hardforks/mod.rs:150:20"
-          ]
-        }
-      ]
+      "unmatched_location_fdes_count": 0,
+      "unmatched_location_fdes_sample": []
     },
     {
       "fork": "reth-rpc-eth-types",
