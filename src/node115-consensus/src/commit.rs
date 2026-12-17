@@ -154,64 +154,121 @@ impl TwoChainCommitStore {
     fn commit_with_lookup(
         &mut self,
         certified_hash: &[u8; 32],
-        mut request: impl FnMut([u8; 32], u8),
+        request: impl FnMut([u8; 32], u8),
     ) -> TwoChainCommitOutcome {
-        if *certified_hash == [0; 32] {
-            return TwoChainCommitOutcome::NoCommit;
-        }
-        let Some(b) = self.blocks.get(certified_hash).cloned() else {
-            request(*certified_hash, 0);
-            return TwoChainCommitOutcome::NoCommit;
-        };
-        if b.parent_hash == [0u8; 32] {
-            return TwoChainCommitOutcome::NoCommit;
-        }
-        let Some(p) = self.blocks.get(&b.parent_hash).cloned() else {
-            request(b.parent_hash, 0);
-            return TwoChainCommitOutcome::NoCommit;
-        };
-        let r_b = b.parent_cert_round.saturating_add(1);
-        let r_p_plus_1 = p.parent_cert_round.saturating_add(2);
-        if r_b != r_p_plus_1 {
-            return TwoChainCommitOutcome::NoCommit;
-        }
-        let r_p = p.parent_cert_round.saturating_add(1);
-        if r_p <= self.committed_round {
-            return TwoChainCommitOutcome::NoCommit;
-        }
-
-        let mut chain = Vec::new();
-        let mut node = p;
-        let boundary = loop {
-            let parent_hash = node.parent_hash;
-            chain.push(node);
-            if parent_hash == [0; 32] {
-                break self.zero_hash_round;
-            }
-            let Some(parent) = self.blocks.get(&parent_hash) else {
-                request(parent_hash, 2);
-                return TwoChainCommitOutcome::NoCommit;
-            };
-            if parent.round() <= self.committed_round {
-                break parent.round();
-            }
-            node = parent.clone();
-        };
-        // Both terminal branches join at 0x2e1903d before publication.
-        if boundary != self.committed_round {
-            return TwoChainCommitOutcome::NoCommit;
-        }
-        chain.reverse();
-        self.committed_round = r_p;
-        TwoChainCommitOutcome::Committed {
-            new_committed_round: r_p,
-            committed_blocks: chain,
-        }
+        commit_walk(
+            &mut self.committed_round,
+            self.zero_hash_round,
+            certified_hash,
+            |key| self.blocks.get(key).cloned(),
+            |_| true,
+            request,
+        )
     }
 
     #[must_use]
     pub fn get(&self, hash: &[u8; 32]) -> Option<&CertifiedBlockNode> {
         self.blocks.get(hash)
+    }
+}
+
+impl crate::voting::HotStuffVoteState {
+    /// Evaluate an admitted, acyclic pending chain keyed by block digest
+    /// (0x57e8d40). A missing batch requests its containing block.
+    pub fn commit_pending(
+        &mut self,
+        certified_hash: &[u8; 32],
+        batches: &crate::voting::batch_lookup::BatchStore,
+        mut requests: crate::voting::request::VoteRequests<
+            '_,
+            impl FnMut([u8; 32], u8) -> Option<u64>,
+        >,
+    ) -> TwoChainCommitOutcome {
+        let blocks = &self.pending_blocks;
+        commit_walk(
+            &mut self.committed_round,
+            self.zero_hash_round,
+            certified_hash,
+            |key| {
+                blocks.get(key).map(|b| CertifiedBlockNode {
+                    block_hash: *key,
+                    parent_hash: b.parent_hash,
+                    parent_cert_round: b.parent_round,
+                })
+            },
+            |key| {
+                blocks[key]
+                    .tx_hashes
+                    .iter()
+                    .all(|tx| batches.lookup(tx).is_some())
+            },
+            |key, reason| requests.submit(key, reason),
+        )
+    }
+}
+
+fn commit_walk(
+    committed_round: &mut u64,
+    zero_hash_round: u64,
+    certified_hash: &[u8; 32],
+    lookup: impl Fn(&[u8; 32]) -> Option<CertifiedBlockNode>,
+    mut available: impl FnMut(&[u8; 32]) -> bool,
+    mut request: impl FnMut([u8; 32], u8),
+) -> TwoChainCommitOutcome {
+    if *certified_hash == [0; 32] {
+        return TwoChainCommitOutcome::NoCommit;
+    }
+    let Some(b) = lookup(certified_hash) else {
+        request(*certified_hash, 0);
+        return TwoChainCommitOutcome::NoCommit;
+    };
+    if b.parent_hash == [0u8; 32] {
+        return TwoChainCommitOutcome::NoCommit;
+    }
+    let Some(p) = lookup(&b.parent_hash) else {
+        request(b.parent_hash, 0);
+        return TwoChainCommitOutcome::NoCommit;
+    };
+    let r_b = b.parent_cert_round.saturating_add(1);
+    let r_p_plus_1 = p.parent_cert_round.saturating_add(2);
+    if r_b != r_p_plus_1 {
+        return TwoChainCommitOutcome::NoCommit;
+    }
+    let r_p = p.parent_cert_round.saturating_add(1);
+    if r_p <= *committed_round {
+        return TwoChainCommitOutcome::NoCommit;
+    }
+
+    let mut chain = Vec::new();
+    let mut node = p;
+    let boundary = loop {
+        if !available(&node.block_hash) {
+            request(node.block_hash, 1);
+            return TwoChainCommitOutcome::NoCommit;
+        }
+        let parent_hash = node.parent_hash;
+        chain.push(node);
+        if parent_hash == [0; 32] {
+            break zero_hash_round;
+        }
+        let Some(parent) = lookup(&parent_hash) else {
+            request(parent_hash, 2);
+            return TwoChainCommitOutcome::NoCommit;
+        };
+        if parent.round() <= *committed_round {
+            break parent.round();
+        }
+        node = parent;
+    };
+    // Both terminal branches join at 0x2e1903d before publication.
+    if boundary != *committed_round {
+        return TwoChainCommitOutcome::NoCommit;
+    }
+    chain.reverse();
+    *committed_round = r_p;
+    TwoChainCommitOutcome::Committed {
+        new_committed_round: r_p,
+        committed_blocks: chain,
     }
 }
 
