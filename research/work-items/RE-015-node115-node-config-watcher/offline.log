@@ -1,0 +1,42 @@
+$ RE015_NCW_TARGET_DIR=/tmp/re015-ncw python3 verify.py --build   (rustc warnings from vendored anyhow omitted)
+build: _ZN3app11node_config17NodeConfigWatcher3new17h1f29b18178c64a15E 598 B sha256 a99bd92fa4916f44a5976317016b6672b8039a27252e1f2bce330683e7cac6ae
+fn 0x2c7ee90 613 B; ours 598 B; masked_equal False ; positional masked-equal bytes 105 ; insns matched 131 / 143 ; with stack offsets masked 135 / 143
+layout {"fixed_offset_fn": true, "fixed_offset_sibling": true, "naive_fn": false, "naive_sibling": false, "node_fn": {"interval": "80", "last_check": "88", "mtime": "112", "reloads": "104"}, "node_sibling": {"interval": "56", "last_check": "64", "mtime": "88", "reloads": "80"}, "u64_fn": false}
+
+$ python3 verify.py --check
+check: records.json reproduces
+fn 0x2c7ee90 613 B; ours 598 B; masked_equal False ; positional masked-equal bytes 105 ; insns matched 131 / 143 ; with stack offsets masked 135 / 143
+layout {"fixed_offset_fn": true, "fixed_offset_sibling": true, "naive_fn": false, "naive_sibling": false, "node_fn": {"interval": "80", "last_check": "88", "mtime": "112", "reloads": "104"}, "node_sibling": {"interval": "56", "last_check": "64", "mtime": "88", "reloads": "80"}, "u64_fn": false}
+
+$ cat layout.txt
+Fixed7 value=24 interval=80 last_check=88 reloads=104 mtime=112 size=128
+Fixed4 value=24 interval=56 last_check=64 reloads=80 mtime=88 size=104
+Naive7 value=24 interval=80 last_check=108 reloads=88 mtime=96 size=120
+Naive4 value=24 interval=56 last_check=84 reloads=64 mtime=72 size=96
+U64x7 value=40 interval=96 last_check=0 reloads=104 mtime=112 size=128
+
+$ RE015_NCW_TARGET_DIR=/tmp/re015-ncw python3 variants.py
+always size 586/613 positional-masked-equal 125 insns-matched(stack masked) 88/143
+asstr size 580/613 positional-masked-equal 53 insns-matched(stack masked) 133/143
+closarg size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
+closure size 580/613 positional-masked-equal 53 insns-matched(stack masked) 133/143
+direct size 586/613 positional-masked-equal 125 insns-matched(stack masked) 88/143
+flat size 580/613 positional-masked-equal 53 insns-matched(stack masked) 133/143
+gen size 584/613 positional-masked-equal 141 insns-matched(stack masked) 98/143
+gendirect size 593/613 positional-masked-equal 105 insns-matched(stack masked) 100/143
+genref size 721/613 positional-masked-equal 94 insns-matched(stack masked) 90/143
+helper size 586/613 positional-masked-equal 125 insns-matched(stack masked) 88/143
+iflet size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
+ivl size 594/613 positional-masked-equal 116 insns-matched(stack masked) 127/143
+ivlflat size 576/613 positional-masked-equal 57 insns-matched(stack masked) 125/143
+ivlflat2 size 591/613 positional-masked-equal 51 insns-matched(stack masked) 131/143
+ivlflat3 size 601/613 positional-masked-equal 57 insns-matched(stack masked) 100/143
+late size 580/613 positional-masked-equal 53 insns-matched(stack masked) 133/143
+letblock size 580/613 positional-masked-equal 53 insns-matched(stack masked) 133/143
+lettup size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
+mtch size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
+mtchw size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
+mutw size 703/613 positional-masked-equal 98 insns-matched(stack masked) 90/143
+refpath size 685/613 positional-masked-equal 125 insns-matched(stack masked) 87/143
+tailcall size 584/613 positional-masked-equal 141 insns-matched(stack masked) 98/143
+tup size 598/613 positional-masked-equal 105 insns-matched(stack masked) 135/143
