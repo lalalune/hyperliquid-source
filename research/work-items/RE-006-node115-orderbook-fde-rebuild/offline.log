@@ -1746,6 +1746,34 @@ $ python3 census.py --diff 0x22eef90
 
 $ python3 census.py --generate
 GENERATED 27 windows / 16199 B (14855 raw-equal), 21 unique bodies, 5 unmatched attempts
+== run 2026-12-17 n (d): pair price context 0x3c059f0; act model renamed _dup_ after 9b960f4e72 registered 0x2c6ad70 (origin/main @ 8d64612fee) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/callers.py
+0x22f5ff0 151 0x22eef90
+0x366ce20 990 0x3d987f0
+0x2703da0 1858 0x2c2de60
+0x2948700 2759 0x2c53550 0x2c55040
+0x5439240 2864 0x55c49c0 0x55c7b00
+0x5439d70 2864 0x55c46c0 0x55c7e10
+0x555d440 7297 0x55e9f00
+0x555f0d0 7297 0x55e9dd0
+0x2c26ca0 7431 0x2c68a80
+0x2c3f5e0 8487 0x2c68a80
+0x5594f60 8961 0x55e9dd0
+0x55988f0 8985 0x55e9f00
+0x23d4790 12076 0x22f5f50
+0x2c28f20 13643 0x2c31910
+0x5561980 14115 0x55739e0
+0x55650b0 14115 0x5573810
+0x23f0a80 18899 0x25da200
+0x23ebea0 19413 0x25da3e0
+0x2bf2ed0 23556 0x2c3f390
+0x54d57b0 23748 0x5593ec0
+0x54cfa90 23828 0x559cb10
+0x538cd30 44573 0x55c46c0
+0x5397b50 44573 0x55c49c0
+0x28cd7a0 45860 0x2c53550
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 27 windows / 16547 B (15197 raw-equal), 22 unique bodies, 5 unmatched attempts
 CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
 CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
 CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
@@ -1755,3 +1783,44 @@ PASS: 27/27 complete-FDE windows relocation-qualified, 16199 B (14855/16199 raw-
 $ python3 uncovered.py 0 | grep candidates
 candidates 185 uncovered 98 (693981 B)
 $ python3 tools/byte_window_overlaps.py (repo root; no output = no overlaps)
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 27/27 complete-FDE windows relocation-qualified, 16547 B (15197/16547 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3c059f0
+0x3c059f0 target 499 B, built _ZN6ob_pie7pairctx20ob_pair_ctx_t3c059f017hceb0e4b8fd9b93d9E 499 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py pairctx_variants.json
+variant=committed: built 499 B, 0 changed lines
+variant=key_without_temporary: built 497 B, 66 changed lines
+variant=ctx_in_own_let: built 499 B, 28 changed lines
+variant=tail_question_marks_in_body: built 499 B, 16 changed lines
+variant=tail_ref_or_pattern: built 499 B, 8 changed lines
+variant=let_else_tuple_instead_of_zip: built 499 B, 18 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 2
+candidates 186 uncovered 99 (694132 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x3c059f0 (499 B) | grep call
+ 3c05a74:	call   47172c0 
+ 3c05a86:	call   3ed2280 
+ 3c05b86:	call   46deb90 
+ 3c05bc7:	call   QWORD PTR [rip+0x28d9c63]        # 64df830 
+ 3c05bdd:	call   QWORD PTR [rip+0x28d9a3d]        # 64df620 
+
+== run 2026-12-17 n (e): bodies.bin legacy order (offsets frozen by RE-006-i3915-orderbook-relocations-wave1) ==
++ git show 93e7caac37:research/work-items/RE-006-node115-orderbook-fde-rebuild/bodies.bin is a byte prefix of the regenerated bodies.bin
+old 11581 new 13139 prefix True
++ python3 -m pytest -q tests/test_orderbook_i3915_relocations_wave1_115.py (before the fix on origin/main @ 8d64612fee: 1 failed, RuntimeError Source body SHA mismatch for node115-re006-obfde-25da200)
+3 passed in 3.44s
+
+== run 2026-12-17 n (f): rebased onto origin/main @ 3bf43de249 (ea5e2716a7 adds 0x22f5ff0 / direct 0x22eef90) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 28 windows / 16698 B (15329 raw-equal), 22 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c6ad70 (1589 B, already registered elsewhere): built 1589 B, non-relocation differences 17
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 28/28 complete-FDE windows relocation-qualified, 16698 B (15329/16698 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 1
+candidates 186 uncovered 98 (693981 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16

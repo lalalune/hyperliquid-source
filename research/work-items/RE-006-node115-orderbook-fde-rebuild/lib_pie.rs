@@ -148,7 +148,12 @@ pub mod cursor {
 
     /// `Book` (0x120 B).
     #[repr(C)]
-    pub struct Book(pub [u64; 0x120 / 8]);
+    pub struct Book {
+        pub w: [u64; 0x108 / 8],
+        /// Book word read by the pair projection (non-zero).
+        pub px: core::num::NonZeroU64,
+        pub t: [u64; 2],
+    }
 
     /// Per-dex book set (0x200 B).
     #[repr(C)]
@@ -213,6 +218,7 @@ pub mod cursor {
 /// unchanged for the excluded asset and converted through the GOT callee otherwise.
 pub mod pair {
     use crate::cursor::Book;
+    use core::num::NonZeroU64;
     use ob_stubs::ConvErr;
 
     pub struct Ctx<'a> {
@@ -223,16 +229,16 @@ pub mod pair {
     }
 
     #[inline]
-    fn one(c: &Ctx, asset: usize) -> Result<u64, ConvErr> {
-        let v = c.books[asset].0[0x108 / 8];
+    fn one(c: &Ctx, asset: usize) -> Result<NonZeroU64, ConvErr> {
+        let v = c.books[asset].px;
         if asset == *c.skip {
             return Ok(v);
         }
-        ob_stubs::convert(c.conv_ctx, asset, v, c.conv_table).map(|(_, n)| n.get())
+        ob_stubs::convert(c.conv_ctx, asset, v.get(), c.conv_table).map(|(_, n)| n)
     }
 
     #[inline(never)]
-    pub fn ob_pair_values_t46deb90(p: &(usize, usize), c: &Ctx) -> [Result<u64, ConvErr>; 2] {
+    pub fn ob_pair_values_t46deb90(p: &(usize, usize), c: &Ctx) -> [Result<NonZeroU64, ConvErr>; 2] {
         let (a, b) = *p;
         [one(c, a), one(c, b)]
     }
@@ -720,5 +726,140 @@ pub mod perp_wire {
     pub fn checked_wire_id(info: &Vec<u64>, dex: usize, asset: usize) -> u32 {
         info.get(dex).ok_or(L1Err::UnknownPdi).unwrap();
         if dex == 0 { asset as u32 } else if asset >= 99_900_000 { u32::MAX } else { core::hint::cold_path(); (asset + 100_000) as u32 }
+    }
+}
+
+/// Pair price context (0x3c059f0): looks a key up in an IndexMap of asset pairs owned by the
+/// caller struct (map at +0x90), resolves both asset indices through a table of 0x158-byte asset
+/// records (one shared unwrap Location), requires each record to hold exactly one id, requires one
+/// of the ids to be the excluded asset and then projects both through pair_values (0x46deb90).
+pub mod pairctx {
+    use crate::cursor::Book;
+    use crate::pair::{ob_pair_values_t46deb90, Ctx};
+    use core::hint::black_box;
+    use core::num::NonZeroU64;
+    use ob_stubs::ConvErr;
+
+    #[derive(Clone, Copy)]
+    #[repr(C)]
+    pub struct Hs(pub u64, pub u64);
+
+    /// Hasher placeholder (target 0x47172c0).
+    #[inline(never)]
+    pub fn hash_one(h: Hs, key: u64) -> u64 {
+        black_box(h.0 ^ h.1 ^ key)
+    }
+
+    #[repr(C)]
+    pub struct PairIds {
+        pub w0: [u64; 3],
+        pub a: usize,
+        pub w1: [u64; 3],
+        pub b: usize,
+        pub rest: [u64; 10],
+    }
+
+    #[repr(C)]
+    pub struct Bucket {
+        pub value: PairIds,
+        pub hash: u64,
+        pub key: u64,
+    }
+
+    #[repr(C)]
+    pub struct Core {
+        pub entries: Vec<Bucket>,
+        pub table: [u64; 4],
+    }
+
+    impl Core {
+        /// Probe placeholder (target 0x3ed2280).
+        #[inline(never)]
+        pub fn find(&self, hash: u64, key: &u64) -> Option<usize> {
+            black_box((self, hash, key));
+            black_box(None)
+        }
+    }
+
+    #[repr(C)]
+    pub struct IdxMap {
+        pub core: Core,
+        pub hasher: Hs,
+    }
+
+    impl IdxMap {
+        #[inline]
+        pub fn get_index_of(&self, key: &u64) -> Option<usize> {
+            match self.core.entries.as_slice() {
+                [] => None,
+                [x] => (*key == x.key).then_some(0),
+                _ => {
+                    let h = hash_one(self.hasher, *key);
+                    self.core.find(h, key)
+                }
+            }
+        }
+        #[inline]
+        pub fn get(&self, key: &u64) -> Option<&PairIds> {
+            if let Some(i) = self.get_index_of(key) {
+                Some(&self.core.entries[i].value)
+            } else {
+                None
+            }
+        }
+    }
+
+    #[repr(C)]
+    pub struct Owner {
+        pub head: u64,
+        pub pad: [u64; 0x90 / 8 - 1],
+        pub pairs: IdxMap,
+    }
+
+    #[repr(C)]
+    pub struct Asset {
+        pub pad: [u64; 0x50 / 8],
+        pub ids: Vec<usize>,
+        pub tail: [u8; 0x158 - 0x68],
+    }
+
+    #[repr(C)]
+    pub struct Table {
+        pub head: u64,
+        pub pad: [u64; 2],
+        pub assets: Vec<Asset>,
+    }
+
+    impl Table {
+        #[inline]
+        fn asset(&self, i: usize) -> &Asset {
+            self.assets.get(i).unwrap()
+        }
+    }
+
+    #[inline]
+    fn join([a, b]: [Result<NonZeroU64, ConvErr>; 2]) -> Result<(NonZeroU64, NonZeroU64), ConvErr> {
+        Ok((a?, b?))
+    }
+
+    #[inline]
+    fn single(a: &Asset) -> Option<usize> {
+        match a.ids.as_slice() {
+            [x] => Some(*x),
+            _ => None,
+        }
+    }
+
+    #[inline(never)]
+    pub fn ob_pair_ctx_t3c059f0(s: &Owner, key: u64, skip: usize, books: &Vec<Book>, tbl: &Table) -> Result<(NonZeroU64, NonZeroU64), ConvErr> {
+        let p = s.pairs.get(&{ key }).ok_or(ConvErr::E4)?;
+        let x = single(tbl.asset(p.a));
+        let y = single(tbl.asset(p.b));
+        let Some(pair) = x.zip(y) else { return Err(ConvErr::E0) };
+        if pair.0 != skip && pair.1 != skip {
+            return Err(ConvErr::E30);
+        }
+        let res = ob_pair_values_t46deb90(&pair, &Ctx { books, skip: &skip, conv_ctx: &s.head, conv_table: &tbl.head });
+        join(res)
     }
 }
