@@ -321,6 +321,38 @@ class ProcessIsolationTests(unittest.TestCase):
         self.assertIn('test_make.MakeIntegration.test_real_make', result.stderr)
         self.assertIn('1 files attempted; 0 failed', result.stderr)
 
+    def select(self, *arguments):
+        return subprocess.run([sys.executable, '-B', str(RUNNER), str(self.tests), *arguments],
+                              cwd=self.folder, capture_output=True, text=True, timeout=20)
+
+    def test_shards_partition_the_suite_and_failed_files_are_named(self):
+        names = [f'test_{index}.py' for index in range(5)]
+        for index, name in enumerate(names):
+            self.write(name, f"""
+                import unittest
+                class T(unittest.TestCase):
+                    def test_x(self): self.assertNotEqual({index}, 3)
+            """)
+        seen = []
+        for shard in ('1/3', '2/3', '3/3'):
+            result = self.select('--shard', shard)
+            chosen = [name for name in names if f'] {name}' in result.stderr]
+            seen += chosen
+            self.assertEqual(result.returncode, int('test_3.py' in chosen), result.stderr)
+            self.assertEqual('FAILED FILE: test_3.py' in result.stderr, 'test_3.py' in chosen)
+        self.assertEqual(sorted(seen), names)
+        for bad in ('0/3', '4/3', '3'):
+            self.assertEqual(self.select('--shard', bad).returncode, 2)
+
+    def test_only_rejects_unknown_files_and_empty_selection_passes(self):
+        self.write('test_a.py', "def test_a(): pass\n")
+        self.write('test_b.py', "def test_b(): assert False\n")
+        chosen = self.select('--only', 'tests/test_a.py')
+        self.assertEqual(chosen.returncode, 0, chosen.stderr)
+        self.assertIn('1 files attempted; 0 failed', chosen.stderr)
+        self.assertEqual(self.select('--only').returncode, 0)
+        self.assertEqual(self.select('--only', 'test_missing.py').returncode, 2)
+
 
 if __name__ == '__main__':
     unittest.main()

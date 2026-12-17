@@ -24255,6 +24255,31 @@
         ]
       },
       "boundary_basis": "Complete #115 .eh_frame FDE matched to rustc 1.95.0 post-ThinLTO object from src/node115-risk-margin-table-serde (zero crates.io deps, 0 non-relocation byte diffs)."
+    },
+    {
+      "id": "node115-risk-margin-reader-38b6670",
+      "target": "node115",
+      "component": "risk",
+      "label": "MarginTable snapshot MessagePack reader (0x38b6670)",
+      "start": 59467376,
+      "end": 59467461,
+      "target_body_sha256": "01f52292c62a257af69bdc9a7cd8235b24db0660d8112272ee0be27b47871727",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-margin-reader/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader/reader.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 85,
+        "body_sha256": "e9b13d86580f641a37396d883fef13af6318344915a22b351c1625b919d7d5cc"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called at 0x3061ec0. Rust 1.95.0 read_table, visitor 0x3349dc0 and conversion GOT 0x64e4ce8 separately verified."
     }
   ]
 }
