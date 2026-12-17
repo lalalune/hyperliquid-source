@@ -160,12 +160,12 @@ These inventory counts describe available work, not completed components.
 
 | Measure | Completed / scope | Percentage |
 | --- | ---: | ---: |
-| Accepted full-scope gates | 69/92 | 75.00% |
-| Complete node components | 0/23 | 0.00% |
+| Accepted full-scope gates | 70/92 | 76.09% |
+| Complete node components | 1/23 | 4.35% |
 | Components fully mapped | 23/23 | 100.00% |
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
-| Components with full code/data identity | 0/23 | 0.00% |
+| Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 50,943,958/83,719,936 | 60.85045% |
 | Target .text bytes raw-equal | 49,196,710/83,719,936 | 58.76343% |
 | Target .text bytes relocation-qualified | 50,684,840/83,719,936 | 60.54094% |
@@ -190,7 +190,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 <details open>
 <summary><strong>Node #115 component acceptance</strong></summary>
 
-**Node #115 reconstruction: 75.00% (69/92 accepted gates; 0/23 components complete).**
+**Node #115 reconstruction: 76.09% (70/92 accepted gates; 1/23 components complete).**
 
 | Component | Target | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -216,9 +216,9 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | Node #115 | 3/4 | 75% | 72,532 | 138 |
 | [Info API](docs/COMPONENTS.md#info-api) | Node #115 | 3/4 | 75% | 172,526 | 417 |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | Node #115 | 3/4 | 75% | 59,894 | 70 |
-| [Global configuration](docs/COMPONENTS.md#constants) | Node #115 | 3/4 | 75% | 36,372 | 47 |
+| [Global configuration](docs/COMPONENTS.md#constants) | Node #115 | 4/4 | 100% | 36,372 | 47 |
 
-Accepted gates: **69/92**. Full-component byte and function denominators remain unmeasured.
+Accepted gates: **70/92**. Full-component byte and function denominators remain unmeasured.
 Zero registered implementation comparisons do not mean zero correct code.
 
 </details>
