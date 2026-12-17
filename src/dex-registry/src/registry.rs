@@ -7,7 +7,7 @@
 
 use crate::{
     disabled_state_codec::DisabledState,
-    schema::{DexKind, DexMetadata, Hip3Schema},
+    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
     sub_deployers::{Hip3DeployAction, SubDeployers},
     Address,
 };
@@ -187,6 +187,37 @@ pub enum PreparedRegistration {
     },
 }
 
+/// Constructor outputs outside the recovered schema. The clearinghouse
+/// index (+0x50) is represented by PerpDexSlot::pdi.
+pub struct NewPair<C> {
+    pub clearinghouse: C,
+    pub limits: Hip3Limits,
+    pub state: Hip3State,
+    pub backstop_liquidator_state: Option<Vec<u8>>,
+    pub ss: Option<Vec<u8>>,
+    pub df: Option<Vec<u8>>,
+}
+
+/// External operations on the normal RegisterAsset path through 0x38b3f90.
+/// Keep the two fallible calls separate. Only the second result is
+/// forwarded to the perp row. Errors can carry the complete rejection record.
+pub trait RegistrationAssetStep<C> {
+    type Error;
+
+    /// 0x447d760 receives the selected clearinghouse and Main.
+    fn check(&mut self, selected: &C, main: &C) -> Result<[u64; 2], Self::Error>;
+    /// 0x446bf60 receives the two success words from check.
+    fn apply(&mut self, selected: &mut C, checked: [u64; 2]) -> Result<[u64; 2], Self::Error>;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum RegistrationError<E> {
+    Registry(RegistryError),
+    Asset(E),
+    /// 0x194 at 0x38b465e, before either push.
+    StalePdi,
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -238,11 +269,23 @@ pub enum RegistryError {
     DexAlreadyMigrated,
 }
 
+/// Recovered tail of a 0x120-byte element in the leading PerpDex vector.
+/// The first two fields are in storage order, opposite the success tuple.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PerpAssetEntry {
+    pub word_108: u64,
+    pub word_110: u64,
+    pub word_118: u64,
+}
+
 /// One registered perpetual DEX pairing its metadata with its clearinghouse state `C`.
 #[derive(Clone, Debug)]
 pub struct PerpDexSlot<C> {
     pub pdi: Pdi,
     pub metadata: DexMetadata,
+    /// Entries projected by registration. Imported metadata alone carries
+    /// no initial vector, so callers must supply any preexisting entries.
+    pub asset_entries: Vec<PerpAssetEntry>,
     pub clearinghouse: C,
 }
 
@@ -286,6 +329,7 @@ impl<C> DexRegistry<C> {
         self.slots.push(PerpDexSlot {
             pdi,
             metadata,
+            asset_entries: Vec::new(),
             clearinghouse,
         });
         Ok(pdi)
@@ -314,6 +358,7 @@ impl<C> DexRegistry<C> {
         self.slots.push(PerpDexSlot {
             pdi,
             metadata,
+            asset_entries: Vec::new(),
             clearinghouse,
         });
         Ok(pdi)
@@ -528,6 +573,74 @@ impl<C> DexRegistry<C> {
                 sub_deployers,
             }),
         })
+    }
+
+    /// From the successful stake branch through 0x2c46e20. An existing
+    /// pair is accessed in place by stored PDI. New pairs stay private
+    /// until the asset step succeeds and the embedded PDI is rechecked.
+    /// The constructor supplies fields whose initialization is still open.
+    pub fn register_after_stake<'a, A: RegistrationAssetStep<C>>(
+        &mut self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>, Option<Address>),
+        construct: impl FnOnce(Pdi, u64, &Hip3Schema) -> (Pdi, NewPair<C>),
+        asset: &mut A,
+    ) -> Result<Pdi, RegistrationError<A::Error>> {
+        use RegistrationError::{Asset, Registry, StalePdi};
+
+        let prepared = self
+            .prepare_registration(registration, name, creation)
+            .map_err(Registry)?;
+        let main = &self.get(Pdi::MAIN).map_err(Registry)?.clearinghouse;
+        let apply = |asset: &mut A, slot: &mut PerpDexSlot<C>, checked| {
+            let applied = asset
+                .apply(&mut slot.clearinghouse, checked)
+                .map_err(Asset)?;
+            // 0x3f10940 forwards RSI and RDX to 0x38cca40.
+            slot.asset_entries.push(PerpAssetEntry {
+                word_108: applied[1],
+                word_110: applied[0],
+                word_118: 0,
+            });
+            Ok(())
+        };
+        let mut staged = match prepared {
+            PreparedRegistration::Existing(pdi) => {
+                let selected = &self.get(pdi).map_err(Registry)?.clearinghouse;
+                let checked = asset.check(selected, main).map_err(Asset)?;
+                apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
+                return Ok(pdi);
+            }
+            PreparedRegistration::New {
+                pdi,
+                collateral,
+                schema,
+            } => {
+                let (embedded, pair) = construct(pdi, collateral, &schema);
+                PerpDexSlot {
+                    pdi: embedded,
+                    asset_entries: Vec::new(),
+                    clearinghouse: pair.clearinghouse,
+                    metadata: DexMetadata::Hip3 {
+                        limits: pair.limits,
+                        schema,
+                        state: pair.state,
+                        backstop_liquidator_state: pair.backstop_liquidator_state,
+                        ss: pair.ss,
+                        df: pair.df,
+                    },
+                }
+            }
+        };
+        let checked = asset.check(&staged.clearinghouse, main).map_err(Asset)?;
+        apply(asset, &mut staged, checked)?;
+        let pdi = staged.pdi;
+        if pdi.0 != self.len() {
+            return Err(StalePdi);
+        }
+        self.slots.push(staged);
+        Ok(pdi)
     }
 
     fn check_single_dex(&self, deployer: &Address) -> Result<(), RegistryError> {

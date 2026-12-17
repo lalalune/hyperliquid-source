@@ -1,0 +1,211 @@
+use dex_registry::{
+    date_time_display::{Date, Time},
+    disabled_record::Timestamp,
+    disabled_state_codec::DisabledState,
+    registry::{
+        CreationInputs, CreationNames, DexRegistry, NewPair, Pdi, RegistrationAssetStep,
+        RegistrationError, RegistryError,
+    },
+    schema::{DexMetadata, Hip3Limits, Hip3State},
+    sub_deployers::Hip3DeployAction,
+};
+
+struct Step {
+    first: u16,
+    second: u16,
+    trace: u8,
+}
+
+fn result(tag: u16, words: [u64; 2]) -> Result<[u64; 2], [u8; 112]> {
+    if tag == 0x1a2 {
+        Ok(words)
+    } else {
+        let mut record = [0x5a; 112];
+        record[..2].copy_from_slice(&tag.to_le_bytes());
+        Err(record)
+    }
+}
+
+impl RegistrationAssetStep<u64> for Step {
+    type Error = [u8; 112];
+
+    fn check(&mut self, selected: &u64, main: &u64) -> Result<[u64; 2], Self::Error> {
+        assert_eq!((*selected, *main), (20, 10));
+        self.trace |= 1;
+        result(self.first, [31, 32])
+    }
+    fn apply(&mut self, selected: &mut u64, checked: [u64; 2]) -> Result<[u64; 2], Self::Error> {
+        assert_eq!(checked, [31, 32]);
+        self.trace |= 2;
+        let words = result(self.second, [41, 42])?;
+        *selected = 21;
+        Ok(words)
+    }
+}
+
+fn run_case(
+    existing: bool,
+    embedded: usize,
+    first: u16,
+    second: u16,
+) -> (u16, u8, usize, usize, u64, bool) {
+    let mut reg = DexRegistry::new();
+    reg.register_main(
+        DexMetadata::Main {
+            asset_to_recent_oi: vec![],
+            override_max_oi_per_second: vec![],
+            reset_recent_oi_bucket_guard: Default::default(),
+            assets_at_open_interest_cap: Default::default(),
+        },
+        10,
+    )
+    .unwrap();
+    let owner = [0x11; 20];
+    let updater = [0x22; 20];
+    let mut step = Step {
+        first,
+        second,
+        trace: 0,
+    };
+    let ts = Timestamp {
+        date: Date::new(2026, 104).unwrap(),
+        time: Time::new(12 * 3600, 0).unwrap(),
+    };
+    if existing {
+        let new = reg.route_asset_registration("xyz", 0, &owner).unwrap();
+        let mut create = Step {
+            first: 0x1a2,
+            second: 0x1a2,
+            trace: 0,
+        };
+        let pdi = reg
+            .register_after_stake(
+                &new,
+                "xyz",
+                inputs,
+                |p, c, s| {
+                    assert_eq!((p, c, s.deployer), (Pdi(1), 0, owner));
+                    (p, pair(ts))
+                },
+                &mut create,
+            )
+            .unwrap();
+        assert_eq!(pdi, Pdi(1));
+        let row = reg.get_mut(pdi).unwrap();
+        row.clearinghouse = 20;
+        assert_eq!(row.asset_entries.len(), 1);
+        row.pdi = Pdi(embedded);
+    }
+    let registration = reg
+        .route_asset_registration("xyz", if existing { 1 << 63 } else { 0 }, &owner)
+        .unwrap();
+    let outcome = reg.register_after_stake(
+        &registration,
+        "xyz",
+        || {
+            assert!(!existing);
+            inputs()
+        },
+        |p, c, s| {
+            assert!(!existing);
+            assert_eq!((p, c, s.deployer), (Pdi(1), 0, owner));
+            (Pdi(embedded), pair(ts))
+        },
+        &mut step,
+    );
+    let (status, index) = match outcome {
+        Ok(p) => (0x1a2, p.0),
+        Err(RegistrationError::StalePdi) => (0x194, 0),
+        Err(RegistrationError::Asset(e)) => {
+            assert_eq!(&e[2..], &[0x5a; 110]);
+            (u16::from_le_bytes([e[0], e[1]]), 0)
+        }
+        Err(RegistrationError::Registry(RegistryError::UnknownPdi { pdi, len })) => {
+            assert_eq!((pdi, len), (Pdi(embedded), 2));
+            (0, 0) // Synthetic marker for checked access in place of the native trap.
+        }
+        other => panic!("{other:?}"),
+    };
+    let (value, recorded) = if let Some(p) = reg.pdi_by_name("xyz") {
+        reg.authorize_hip3_action(p, Hip3DeployAction::SetOracle, &updater)
+            .unwrap();
+        assert!(matches!(
+            reg.authorize_hip3_action(p, Hip3DeployAction::RegisterAsset, &updater),
+            Err(RegistryError::UnauthorizedDeployer)
+        ));
+        let row = reg.get(p).unwrap();
+        let appended = row.asset_entries.len() - usize::from(existing);
+        assert!(appended <= 1);
+        for entry in &row.asset_entries {
+            assert_eq!(
+                (entry.word_108, entry.word_110, entry.word_118),
+                (42, 41, 0)
+            );
+        }
+        (row.clearinghouse, appended == 1)
+    } else {
+        (0, false)
+    };
+    (status, step.trace, index, reg.len(), value, recorded)
+}
+
+fn inputs() -> (
+    CreationInputs<'static>,
+    CreationNames<'static>,
+    Option<[u8; 20]>,
+) {
+    (
+        CreationInputs {
+            perp_count: 1,
+            full_name: "Example",
+            collateral: 0,
+            asset_count: 1,
+            flag_4d: 0,
+            exchange_b9a: 0,
+            supported_collateral: &[0],
+        },
+        CreationNames {
+            rows_68: &[],
+            rows_38: &[],
+        },
+        Some([0x22; 20]),
+    )
+}
+
+fn pair(ts: Timestamp) -> NewPair<u64> {
+    NewPair {
+        clearinghouse: 20,
+        limits: Hip3Limits {
+            total_oi_cap2: 1,
+            oi_sz_cap_per_perp: 2,
+            max_transfer_ntl2: 3,
+            max_under_initial_margin_transfer_ntl2: 4,
+            daily_px_range: 5,
+            max_n_users_with_positions: 6,
+        },
+        state: Hip3State {
+            last_settlement_time: ts,
+            deploy_time: ts,
+            n_reserve_deployments_used: 0,
+            disabled_state: DisabledState::Na,
+            m: false,
+        },
+        backstop_liquidator_state: None,
+        ss: None,
+        df: None,
+    }
+}
+
+#[test]
+fn asset_step_precedes_new_pair_commit() {
+    assert_eq!(run_case(false, 2, 0xfa, 0x1a2), (0xfa, 1, 0, 1, 0, false));
+    assert_eq!(run_case(false, 2, 0x1a2, 0xf0), (0xf0, 3, 0, 1, 0, false));
+    assert_eq!(run_case(false, 2, 0x1a2, 0x1a2), (0x194, 3, 0, 1, 0, false));
+    assert_eq!(run_case(false, 1, 0x1a2, 0x1a2), (0x1a2, 3, 1, 2, 21, true));
+}
+#[test]
+fn existing_pair_uses_stored_index_without_append() {
+    assert_eq!(run_case(true, 1, 0x1a2, 0x1a2), (0x1a2, 3, 1, 2, 21, true));
+    assert_eq!(run_case(true, 1, 0x1a2, 0xf4), (0xf4, 3, 0, 2, 20, false));
+    assert_eq!(run_case(true, 2, 0x1a2, 0x1a2), (0, 0, 0, 2, 20, false));
+}
