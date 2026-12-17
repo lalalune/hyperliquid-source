@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,164,753 | 3,177 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,164,630 | 3,176 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,699 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 459,808 | 264 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,687 | 521 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 210,846 | 402 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 37,909 | 129 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 31,253 | 122 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 94,453 | 354 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 40,577 | 49 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 33,572 | 46 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,569,712/5,657,576 (98.45%) | 9,440/14,502 (65.09%) | 14,206/14,502 (97.96%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 16,594,648/17,252,134 (96.19%) | 36,501/50,973 (71.61%) | 50,465/50,973 (99.00%) |
+| node115 | vendored-crates | 16,599,014/17,256,622 (96.19%) | 36,501/50,984 (71.59%) | 50,476/50,984 (99.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 44,137,581/83,719,936 bytes (52.72051%). Raw-equal positions: 42,802,989/83,719,936 (51.12640%). Whole ELF reproduced: no.
+Compared .text: 44,135,290/83,719,936 bytes (52.71778%). Raw-equal positions: 42,801,130/83,719,936 (51.12418%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 100,368 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 100,371 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90985,6 +90985,17 @@ Of 135,313 node #115 unwind-index entries, 100,368 start at the address of a com
 | [tokio 1.53.1 mpsc receive poll, timed two-pointer item (0x2ce0f40)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x2ce0f40..0x2ce1160` | vendored-crate rebuild | 478/544 (87.87%) |
 | [serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x506b0f0)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x506b0f0..0x506b1eb` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 222/251 (88.45%) |
 | [serde_core (1.0.229) SerializeMap::serialize_entry::<str, transparent u32 newtype (or Cell/AtomicU32: same bytes)> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x5086250)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x5086250..0x508634b` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 223/251 (88.84%) |
+| [bincode-fork varint_decode_i64::<SliceReader>, byte order as argument (0x2935ae0)](../research/work-items/RE-005-node115-serialization-upstream-seq-varint/records.json) | `0x2935ae0..0x2935c45` | vendored-crate rebuild (bincode 2.0.1 + fork patches listed in records.json) | 345/357 (96.64%) |
+| [bincode-fork varint_decode_i64::<SliceReader>, byte order as argument (0x5659e00)](../research/work-items/RE-005-node115-serialization-upstream-seq-varint/records.json) | `0x5659e00..0x5659f65` | vendored-crate rebuild (bincode 2.0.1 + fork patches listed in records.json) | 347/357 (97.20%) |
+| [bincode-fork varint_encode_u32::<VecWriter>, byte order as argument (0x2935c50)](../research/work-items/RE-005-node115-serialization-upstream-seq-varint/records.json) | `0x2935c50..0x2935e2c` | vendored-crate rebuild (bincode 2.0.1 + fork patches listed in records.json) | 456/476 (95.80%) |
+| [bincode-fork <VecDeque<([u8; 20], 12-byte packed time)> as Encode>::encode, VecWriter (0x5826990)](../research/work-items/RE-005-node115-serialization-upstream-seq-varint/records.json) | `0x5826990..0x5826b11` | vendored-crate rebuild (bincode 2.0.1 + fork patches listed in records.json) | 376/385 (97.66%) |
+| [bincode-fork <Vec<72-byte signature> as Encode>::encode, VecWriter (0x5b56d20)](../research/work-items/RE-005-node115-serialization-upstream-seq-varint/records.json) | `0x5b56d20..0x5b56e0b` | vendored-crate rebuild (bincode 2.0.1 + fork patches listed in records.json) | 228/235 (97.02%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827930)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827930..0x5827ad5` | independent model of vendored-crate code (bincode-fork encoder) | 408/421 (96.91%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827ae0)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827ae0..0x5827c85` | independent model of vendored-crate code (bincode-fork encoder) | 408/421 (96.91%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827110)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827110..0x58272dd` | independent model of vendored-crate code (bincode-fork encoder) | 451/461 (97.83%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827760)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827760..0x582792d` | independent model of vendored-crate code (bincode-fork encoder) | 451/461 (97.83%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e84c0)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e84c0..0x24e8689` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
+| [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e8690)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e8690..0x24e8859` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
@@ -100462,13 +100473,5 @@ Of 135,313 node #115 unwind-index entries, 100,368 start at the address of a com
 | [consensus Iterator::next of an enum over btree_map::Iter<K, V> and vec_deque::Iter<(K, V)> (0x262da90)](../research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/records.json) | `0x262da90..0x262dad9` | first-party clean-room rebuild | 69/73 (94.52%) |
 | [action-wire sendAsset fromSubAccount field helper (rmp, 0x471b410)](../research/work-items/RE-005-i3912-send-asset-field-from-sub-account/records.json) | `0x471b410..0x471b48e` | first-party clean-room rebuild | 114/126 (90.48%) |
 | [action-wire sendAsset nonce field helper (rmp, 0x471b370)](../research/work-items/RE-005-i3912-send-asset-field-nonce/records.json) | `0x471b370..0x471b401` | first-party clean-room rebuild | 133/145 (91.72%) |
-| [Named-agent erase with six-second follow-up record (agent_tracker.rs:137)](../research/work-items/RE-010-node115-agent-erase-identity/records.json) | `0x3be79a0..0x3be7e79` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored indexmap 2.7.1, hashbrown 0.15.2 and chrono 0.4.38 | 1,148/1,241 (92.51%) |
-| [Signature-tracker vote quorum test](../research/work-items/RE-010-node115-signature-votes-identity/records.json) | `0x36874e0..0x3687704` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 518/548 (94.53%) |
-| [BTreeMap<Address, Time> clone_subtree](../research/work-items/RE-010-node115-signature-votes-identity/records.json) | `0x3927b60..0x3927d08` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 373/424 (87.97%) |
-| [VecDeque<(Address, Time)> clone](../research/work-items/RE-010-node115-signature-votes-identity/records.json) | `0x4587370..0x45875b1` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 545/577 (94.45%) |
-| [BTreeSet<Address> from_iter over vote keys](../research/work-items/RE-010-node115-signature-votes-identity/records.json) | `0x451db50..0x451dcf9` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 392/425 (92.24%) |
-| [Generic ordered-map function 0x3cfe630](../research/work-items/RE-010-node115-l1-map-widths/records.json) | `0x3cfe630..0x3cfe6ab` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks), no registry dependencies | 104/123 (84.55%) |
-| [Block start: clock, height, simulated panic and timed begin_block work (simulate_panic.rs:10)](../research/work-items/RE-010-node115-begin-block-identity/records.json) | `0x2bdf270..0x2bdf8ee` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored chrono 0.4.38 | 1,516/1,662 (91.22%) |
-| [Block start inlined with the due-row collection (simulate_panic.rs:10)](../research/work-items/RE-010-node115-begin-block-identity/records.json) | `0x5483850..0x5483f43` | first-party reconstruction, rustc 1.95.0 cargo release (ThinLTO, overflow checks) with vendored chrono 0.4.38 | 1,629/1,779 (91.57%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

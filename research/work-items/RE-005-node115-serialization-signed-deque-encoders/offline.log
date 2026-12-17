@@ -1,0 +1,26 @@
+$ rebuild.py --rebuild
+REBUILT size_deque 0x5827930 421 B: +40 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +311 -> 0x5967f70 (node115-fp-w8-consensus-5967f70)
+REBUILT size_deque 0x5827ae0 421 B: +40 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +311 -> 0x5967f70 (node115-fp-w8-consensus-5967f70)
+REBUILT vec_deque 0x5827110 461 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +330 -> 0x59681d0 (node115-fp-consensus-signing-59681d0), +390 -> 0x5963a10 (node115-coll-w12-5963a10)
+REBUILT vec_deque 0x5827760 461 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +330 -> 0x59681d0 (node115-fp-consensus-signing-59681d0), +390 -> 0x5963a10 (node115-coll-w12-5963a10)
+REBUILT ordered_deque_peek 0x24e84c0 457 B: +45 -> 0x2935e30 (node115-w2-thinlto-2935e30), +239 -> 0x2787fd0 (node115-fp-re005-codec-2787fd0), +317 -> 0x2cd80f0 (node115-fp-i3911-wire-sig-tuple-encode-2cd80f0)
+REBUILT ordered_deque_take 0x24e8690 457 B: +45 -> 0x2935e30 (node115-w2-thinlto-2935e30), +236 -> 0x2787fd0 (node115-fp-re005-codec-2787fd0), +314 -> 0x2cd80f0 (node115-fp-i3911-wire-sig-tuple-encode-2cd80f0)
+REBUILD OK: 6 windows, 2678 B relocation-qualified
+$ rebuild.py --check
+OK 0x5827930..0x5827ad5 405/405 non-relocation B, 408/421 raw, 4 relocations
+OK 0x5827ae0..0x5827c85 405/405 non-relocation B, 408/421 raw, 4 relocations
+OK 0x5827110..0x58272dd 449/449 non-relocation B, 451/461 raw, 3 relocations
+OK 0x5827760..0x582792d 449/449 non-relocation B, 451/461 raw, 3 relocations
+OK 0x24e84c0..0x24e8689 445/445 non-relocation B, 448/457 raw, 3 relocations
+OK 0x24e8690..0x24e8859 445/445 non-relocation B, 448/457 raw, 3 relocations
+CHECK OK: 6 windows, 2678 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE neg_size_deque_plain (16 units) vs 0x5827930: 421 B (target 421 B), 44 bytes differ in the common prefix
+NEGATIVE neg_size_deque_peek (16 units) vs 0x5827930: 421 B (target 421 B), 162 bytes differ in the common prefix
+NEGATIVE neg_vec_deque_plain (16 units) vs 0x5827110: 461 B (target 461 B), 49 bytes differ in the common prefix
+NEGATIVE neg_vec_deque_peek (16 units) vs 0x5827110: 461 B (target 461 B), 177 bytes differ in the common prefix
+NEGATIVE neg_ordered_deque_plain (16 units) vs 0x24e84c0: 457 B (target 457 B), 137 bytes differ in the common prefix
+NEGATIVE ordered_deque_take (16 units) vs 0x24e84c0: 457 B (target 457 B), 144 bytes differ in the common prefix
+NEGATIVE neg_ordered_deque_plain (16 units) vs 0x24e8690: 457 B (target 457 B), 59 bytes differ in the common prefix
+NEGATIVE ordered_deque_peek (16 units) vs 0x24e8690: 457 B (target 457 B), 144 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x5827930 relocation-qualified
