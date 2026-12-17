@@ -119,5 +119,26 @@ class SignalSv1WriterPacketTest(unittest.TestCase):
                          'sigaction')
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        elf = object.__new__(sw.Elf)
+        elf.segs = [(0x1000, 0, 0x100)]
+        elf.data = b'x' * 0x100
+        for make in (lambda: sw.Elf(LyingBytes(b'x')),
+                     lambda: sw.Elf('x'),
+                     lambda: sw.analyze(LyingBytes(b'x')),
+                     lambda: elf.va2off(True),
+                     lambda: elf.va2off(4096.0),
+                     lambda: elf.read(True, 1),
+                     lambda: elf.read(0x1000, 1.0),
+                     lambda: elf.body_of(True),
+                     lambda: elf.resolve(True)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(elf.va2off(0x1010), 0x10)
+        self.assertEqual(elf.read(0x1000, 2), b'xx')
+
+
 if __name__ == '__main__':
     unittest.main()
