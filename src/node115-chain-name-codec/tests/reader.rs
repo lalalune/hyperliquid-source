@@ -183,3 +183,45 @@ fn invalid_payload_peeks_but_boolean_prefixes_commit() {
         );
     }
 }
+
+#[test]
+fn wrong_type_uses_raw_cursor_and_decoded_string() {
+    use node115_chain_name_codec::{read_chain_value_detailed, JsonValueRead};
+    for (token, consumed, actual) in [
+        ("true!", 4, "boolean `true`"),
+        ("false", 5, "boolean `false`"),
+        ("[1]", 0, "sequence"),
+        ("{}", 0, "map"),
+        (r#""\u004cocal""#, 12, "string \"Local\""),
+        (r#""a\nb""#, 6, "string \"a\\nb\""),
+    ] {
+        let head = "{\"Local\":\n ";
+        let data = format!("{head}{token}");
+        let Some(JsonValueRead::InvalidType { cursor, error }) =
+            read_chain_value_detailed(data.as_bytes(), 0, Some(2))
+        else {
+            panic!("{token}");
+        };
+        assert_eq!(cursor, head.len() + consumed);
+        assert_eq!((error.code, error.line, error.column), (0, 2, consumed + 1));
+        assert_eq!(
+            &*error.message,
+            format!("invalid type: {actual}, expected unit")
+        );
+    }
+}
+
+#[test]
+fn wrong_type_string_errors_precede_formatting() {
+    use node115_chain_name_codec::{read_chain_value, JsonKeyError};
+    let value = read_chain_value(br#"{"Local":"bad\q"}"#, 0).unwrap();
+    assert_eq!(value.cursor, 15);
+    assert_eq!(
+        value.result,
+        Err(JsonKeyError::Syntax {
+            code: 12,
+            line: 1,
+            column: 15,
+        })
+    );
+}

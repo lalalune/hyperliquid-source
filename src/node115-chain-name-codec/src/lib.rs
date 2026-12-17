@@ -234,13 +234,13 @@ pub enum JsonKeyError {
 /// Returns None outside the model (invalid offset, escape or non-UTF-8 name).
 /// A syntax error can point one byte beyond the last consumed byte.
 pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
-    read_name(input, offset, NameContext::PlainKey)
+    read_name(input, offset, NameContext::PlainKey)?.key()
 }
 
 /// Read a UTF-8 chain key, decoding JSON escapes in the spelling.
 /// Returns None for invalid offsets or non-UTF-8 spellings.
 pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
-    read_name(input, offset, NameContext::Key)
+    read_name(input, offset, NameContext::Key)?.key()
 }
 
 /// Read a quoted chain name or a single-entry object with a null payload.
@@ -258,22 +258,65 @@ pub fn read_chain_value_with_depth(
     offset: usize,
     remaining: Option<u8>,
 ) -> Option<JsonChainKey> {
+    read_chain_value_detailed(input, offset, remaining)?.key()
+}
+
+/// Complete value result within the supported token set. Keep wrong-type
+/// messages distinct from unknown chain names, even though both use code 0.
+#[derive(Debug, Eq, PartialEq)]
+pub enum JsonValueRead {
+    Chain(JsonChainKey),
+    InvalidType {
+        cursor: usize,
+        error: alloc::boxed::Box<JsonChainError>,
+    },
+}
+
+impl JsonValueRead {
+    fn key(self) -> Option<JsonChainKey> {
+        match self {
+            Self::Chain(key) => Some(key),
+            Self::InvalidType { .. } => None,
+        }
+    }
+}
+
+/// Includes diagnostics for boolean, string, sequence and map payloads.
+/// Numbers, invalid UTF-8, invalid offsets and depth traps return None.
+pub fn read_chain_value_detailed(
+    input: &[u8],
+    offset: usize,
+    remaining: Option<u8>,
+) -> Option<JsonValueRead> {
     read_name(input, offset, NameContext::Value(remaining))
 }
 
 enum NameContext {
+    Payload,
     PlainKey,
     Key,
     Value(Option<u8>),
 }
 
-fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonChainKey> {
+fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonValueRead> {
     fn skip(input: &[u8], mut at: usize) -> usize {
         while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
             at += 1;
         }
         at
     }
+    let invalid = |cursor: usize, actual: core::fmt::Arguments<'_>| {
+        let (line, column) = reader_position(&input[..cursor]);
+        Some(JsonValueRead::InvalidType {
+            cursor,
+            error: alloc::boxed::Box::new(JsonChainError {
+                code: 0,
+                message: alloc::format!("invalid type: {actual}, expected unit").into_boxed_str(),
+                line,
+                column,
+            }),
+        })
+    };
     let syntax = |cursor: usize, code, peek| {
         let end = if peek && cursor < input.len() {
             cursor + 1
@@ -281,10 +324,10 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
             cursor
         };
         let (line, column) = reader_position(&input[..end]);
-        Some(JsonChainKey {
+        Some(JsonValueRead::Chain(JsonChainKey {
             cursor,
             result: Err(JsonKeyError::Syntax { code, line, column }),
-        })
+        }))
     };
     if offset > input.len() {
         return None;
@@ -299,7 +342,7 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
         }
         let key = read_chain_key(input, cursor + 1)?;
         if key.result.is_err() {
-            return Some(key);
+            return Some(JsonValueRead::Chain(key));
         }
         cursor = skip(input, key.cursor);
         let literal: &[u8] = match input.get(cursor) {
@@ -307,7 +350,10 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
             Some(b'n') => b"null",
             Some(b't') => b"true",
             Some(b'f') => b"false",
-            Some(b'"' | b'[' | b'{' | b'-' | b'0'..=b'9') => return None,
+            Some(b'"') => return read_name(input, cursor, NameContext::Payload),
+            Some(b'[') => return invalid(cursor, format_args!("sequence")),
+            Some(b'{') => return invalid(cursor, format_args!("map")),
+            Some(b'-' | b'0'..=b'9') => return None,
             _ => return syntax(cursor, 10, true),
         };
         cursor += 1;
@@ -321,14 +367,14 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
             }
         }
         if literal != b"null" {
-            return None;
+            return invalid(cursor, format_args!("boolean `{}`", literal == b"true"));
         }
         cursor = skip(input, cursor);
         return match input.get(cursor) {
-            Some(b'}') => Some(JsonChainKey {
+            Some(b'}') => Some(JsonValueRead::Chain(JsonChainKey {
                 cursor: cursor + 1,
                 ..key
-            }),
+            })),
             None => syntax(cursor, 3, false),
             _ => syntax(cursor, 10, false),
         };
@@ -391,27 +437,30 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
     })
     .ok()?;
     cursor += 1;
+    if matches!(context, NameContext::Payload) {
+        return invalid(cursor, format_args!("string {spelling:?}"));
+    }
     let name = match JsonChain::from(spelling).with_reader_position(&input[..cursor]) {
         JsonChain::Name(name) => name,
         JsonChain::Error(error) => {
-            return Some(JsonChainKey {
+            return Some(JsonValueRead::Chain(JsonChainKey {
                 cursor,
                 result: Err(JsonKeyError::Unknown(error)),
-            })
+            }))
         }
     };
     if value {
-        return Some(JsonChainKey {
+        return Some(JsonValueRead::Chain(JsonChainKey {
             cursor,
             result: Ok(name),
-        });
+        }));
     }
     cursor = skip(input, cursor);
     match input.get(cursor) {
-        Some(b':') => Some(JsonChainKey {
+        Some(b':') => Some(JsonValueRead::Chain(JsonChainKey {
             cursor: cursor + 1,
             result: Ok(name),
-        }),
+        })),
         None => syntax(cursor, 3, true),
         _ => syntax(cursor, 6, true),
     }
