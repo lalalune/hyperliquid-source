@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 63,438 | 297 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 127,396 | 459 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 125,682 | 561 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 79,025 | 315 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 80,815 | 319 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 44,688 | 164 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 54,660 | 151 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,997,546/5,053,472 (98.89%) | 4,993/7,592 (65.77%) | 7,592/7,592 (100.00%) |
+| node115 | rust-alloc | 4,999,166/5,055,216 (98.89%) | 4,993/7,596 (65.73%) | 7,596/7,596 (100.00%) |
 | node115 | rust-core | 5,154,004/5,222,834 (98.68%) | 8,305/12,629 (65.76%) | 12,629/12,629 (100.00%) |
 | node115 | rust-std | 443,150/455,942 (97.19%) | 570/1,056 (53.98%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,466,307/83,719,936 bytes (41.16858%). Raw-equal positions: 33,785,719/83,719,936 (40.35564%). Whole ELF reproduced: no.
+Compared .text: 34,469,841/83,719,936 bytes (41.17280%). Raw-equal positions: 33,788,948/83,719,936 (40.35950%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,203 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,211 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87302,5 +87302,13 @@ Of 135,313 node #115 unwind-index entries, 87,203 start at the address of a comp
 | [action-wire tagged Action::AuthorizeAqav2Role payload MessagePack Serialize::serialize (0x46d57a0)](../research/work-items/RE-005-i3912-tagged-arm-newtype-fields/records.json) | `0x46d57a0..0x46d593e` | first-party clean-room rebuild | 362/414 (87.44%) |
 | [action-wire tagged Action::StartFeeTrial payload MessagePack Serialize::serialize (0x36ab460)](../research/work-items/RE-005-i3912-tagged-arm-newtype-fields/records.json) | `0x36ab460..0x36ab64b` | first-party clean-room rebuild | 439/491 (89.41%) |
 | [derived Clone for the 0x68-byte question value: two Strings (+0x0, +0x18; jemalloc malloc + memcpy), the u64 at +0x30, and two BTreeSets (+0x38, +0x50) through two different clone_subtree instances (0x39247e0, 0x3924af0); .text FDE extent only, its LSDA (0x3047a0) is not compared (0x3d37ae0)](../research/work-items/RE-007-node115-risk-question-add/records.json) | `0x3d37ae0..0x3d37ce0` | first-party clean-room rebuild | 444/512 (86.72%) |
+| [insufficient::extend (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x2c01380..0x2c0156e` | first-party clean-room rebuild | 436/494 (88.26%) |
+| [excess::excess (RE-004 i3908-b8 reconstruction; lead l1/src/qtys/mod.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x2f018d0..0x2f01a6f` | first-party clean-room rebuild | 379/415 (91.33%) |
+| [convert::wei_div (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x46aa2e0..0x46aa463` | first-party clean-room rebuild | 347/387 (89.66%) |
+| [insufficient::extend (second instance) (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x54eecb0..0x54eee9e` | first-party clean-room rebuild | 447/494 (90.49%) |
+| [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b72670..0x5b72824` | sysroot-crate rebuild | 405/436 (92.89%) |
+| [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b93f40..0x5b940f4` | sysroot-crate rebuild | 405/436 (92.89%) |
+| [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b94100..0x5b942b4` | sysroot-crate rebuild | 405/436 (92.89%) |
+| [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b9a9e0..0x5b9ab94` | sysroot-crate rebuild | 405/436 (92.89%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
