@@ -6,7 +6,7 @@
   "fde_bytes": 305785,
   "direct_calls": 98,
   "slot_calls": 8,
-  "instruction_facts": 264,
+  "instruction_facts": 268,
   "location_facts": 15,
   "census_targets": 35,
   "twins": [
@@ -31,7 +31,7 @@
   ],
   "literal_facts": 1,
   "paths": 38,
-  "reaching": 18,
+  "reaching": 50,
   "reciprocals": 6,
   "gates": [
     [
@@ -417,6 +417,30 @@
       "label": "RBP loaded from [rsp+0x380] on the tag-2 / empty-result arm of both twins (0x555dd46, 0x555f9d6)",
       "rejected_by": [
         "reaching: reaching arm X failure consumer: dex quotient"
+      ]
+    },
+    {
+      "label": "tree cancel x2 reloads the reason from [rsp+0x18] (0x58e1318, 0x58e133d 1c -> 18)",
+      "rejected_by": [
+        "insns: instruction tree cancel x2 reason load a"
+      ]
+    },
+    {
+      "label": "tree cancel y2 reloads the reason from [rsp+0x18] (0x58e0ea3, 0x58e0ec3 1c -> 18)",
+      "rejected_by": [
+        "insns: instruction tree cancel y2 reason load a"
+      ]
+    },
+    {
+      "label": "tree cancel y1 zeroes R14 before its recursion and removal (0x58e0a7d nop -> xor r14d, r14d)",
+      "rejected_by": [
+        "reaching: reaching tree cancel y1: R14 at the recursion reason move"
+      ]
+    },
+    {
+      "label": "tree cancel x2 zeroes R14 before its recursion and removal (0x58e1352 nop -> xor r14d, r14d)",
+      "rejected_by": [
+        "reaching: reaching tree cancel x2: R14 at the recursion reason move"
       ]
     }
   ],
