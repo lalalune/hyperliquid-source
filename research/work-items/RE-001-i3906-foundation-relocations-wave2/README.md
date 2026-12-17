@@ -12,6 +12,18 @@
 ## Verified Results (`python3 -O rebuild.py`)
 
 - **Upgraded windows:** `130/156` (`181797` B) across 33 first-party `foundation` work-items
-- **Placed relocations:** `4089/4089` (`0` mismatches; `1643` surviving relocations left honestly masked)
-- **Raw-equal bytes:** `158754` -> `175921` / `181797` B (`+17167` B, `96.77%` raw-equal)
-- **Negative controls:** `130/130` exact reversibility, `4089/4089` `+8`-byte shifts rejected, `130/130` 1-bit flips rejected.
+- **Placed relocations:** `4068/4068` (`0` mismatches; `1664` surviving relocations left honestly masked)
+- **Raw-equal bytes:** `158754` -> `175820` / `181797` B (`+17066` B, `96.71%` raw-equal)
+- **Negative controls:** `130/130` exact reversibility, `4068/4068` `+8`-byte shifts rejected, `130/130` 1-bit flips rejected.
+
+## Registry
+
+The rows entered the byte-window registry after each record gained
+`source_offset`, which `tools/byte_progress.py` uses to check that a
+relocation list belongs to its window. `placed.bin` did not change. Open
+operands stay masked in their rows.
+
+The first version placed 21 operands of `0x29b30c0` with the `lsr_*` table,
+which was itself read from `0x29b30c0`. Those are now left open. That row
+stays on its earlier unplaced image, which the lock scope replay reads, so
+129 of the 130 windows are registered.

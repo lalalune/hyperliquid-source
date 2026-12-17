@@ -45,6 +45,37 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
         self.assertEqual(self.doc['dependency'], 'vendored-crates:rmp-serde')
         self.assertEqual(self.doc['component'], 'foundation')
 
+    def test_relinked_window_skips_only_its_pinned_record(self):
+        import hashlib
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            path = 'research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json'
+            peer = root / path
+            peer.parent.mkdir(parents=True)
+            record = dict(id=self.mod.WINDOW_PREFIX + '4c1fec0', start=0x4c1fec0,
+                          end=0x4c2019e, sha256='a' * 64)
+            row = dict(record, target='node115', target_body_sha256=record['sha256'],
+                       source={'body_sha256': record['sha256']}, evidence=path,
+                       prior_candidate={'source': {'body_sha256': 'b' * 64}})
+
+            def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, **change):
+                peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)])))
+                digest = hashlib.sha256(peer.read_bytes()).hexdigest()
+                registry = dict(schema_version=1, windows=[row],
+                                evidence_sha256={path: digest if pinned else '0' * 64})
+                (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+                return self.mod.load_occupied_intervals()
+
+            self.assertFalse(occupied())
+            for change in [dict(pinned=False), dict(target='0' * 64), dict(id='other'),
+                           dict(start=record['start'] - 1), dict(end=record['end'] + 1),
+                           dict(sha256='0' * 64)]:
+                with self.subTest(change=change):
+                    self.assertTrue(occupied(**change))
+
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
