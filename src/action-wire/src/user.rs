@@ -331,6 +331,9 @@ impl UserSigningError {
     }
 }
 
+mod gov_vote;
+pub use gov_vote::GovVoteProjection;
+
 mod l1;
 pub use l1::{Aqav2Role, BorrowLendOperation, L1Action};
 

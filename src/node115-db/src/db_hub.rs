@@ -17,9 +17,20 @@ use std::path::{Path, PathBuf};
 /// Default `DbHub` root suffix formatted relative to `STATIC_CONFIG.cham_dir` (+0x18) (`0x4e33f70`, `.rodata 0x443e3b`).
 pub const DEFAULT_DB_HUB_SUBDIR: &str = "hyperliquid_data/db_hub";
 
-/// Build `{cham_dir}/hyperliquid_data/db_hub` matching `db/src/db_hub.rs:25:38` (`0x4e33ef0`).
+/// The template at 0x443e39 always emits a slash. An empty prefix gives
+/// an absolute path, and trailing separators remain part of the owner key.
 pub fn default_db_hub_path(cham_dir: &Path) -> PathBuf {
-    cham_dir.join(DEFAULT_DB_HUB_SUBDIR)
+    let mut path = cham_dir.as_os_str().to_os_string();
+    path.push("/");
+    path.push(DEFAULT_DB_HUB_SUBDIR);
+    path.into()
+}
+
+/// Select the core hub root at the auxiliary writer's two open branches
+/// (0x51d0490 and 0x51d06db). The gate is the input byte at +0x23.
+/// Both edges into 0x51d0499 supply the default home to the owner map.
+pub fn auxiliary_db_hub_path(cham_dir: &Path, open_flag: u8) -> Option<PathBuf> {
+    (open_flag != 0).then(|| default_db_hub_path(cham_dir))
 }
 
 pub use node115_db_hub_byte_key::{LayoutError, Lookup as ByteKeyLookup, Node as ByteKeyNode, lookup as byte_key_lookup};
