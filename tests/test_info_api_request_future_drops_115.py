@@ -1,4 +1,4 @@
-"""Recorded comparison for the two node 115 boxed name-request future destructors."""
+"""Recorded comparison for the four node 115 boxed name-request future destructors."""
 import json
 from pathlib import Path
 import subprocess
@@ -17,8 +17,8 @@ class InfoApiRequestFutureDropsTest(unittest.TestCase):
         run = subprocess.run([sys.executable, '-B', str(PACKET / 'verify.py'), '--self-test'],
                              cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn('9 negative controls rejected', run.stdout)
-        self.assertIn('PASS: 2 FDEs, 340 B compared, 308 raw-equal, 32 relocation bytes', run.stdout)
+        self.assertIn('10 negative controls rejected', run.stdout)
+        self.assertIn('PASS: 4 FDEs, 736 B compared, 672 raw-equal, 64 relocation bytes', run.stdout)
 
     def test_registered_windows_use_this_packet(self):
         rows = {r['start']: r for r in load_registry(ROOT)['windows']}

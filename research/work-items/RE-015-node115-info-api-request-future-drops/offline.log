@@ -1,4 +1,4 @@
-# work item: RE-015-node115-info-api-request-future-drops
+# work item: RE-015-node115-info-api-request-future-drops (follow-up: adds 0x29edd80 and 0x29f1e70)
 # rustc: rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 research/work-items/RE-015-node115-info-api-request-future-drops/verify.py --rebuild --self-test
 rebuild: identical bodies and records
@@ -11,13 +11,16 @@ rejected: shortened extent
 rejected: changed source
 rejected: missing record
 rejected: exchanged records
-9 negative controls rejected
+rejected: outer drop named by another vtable
+10 negative controls rejected
 0x29e1040..0x29e10ea drop_in_place<myinner::Handler::by_name_a<()>::{{closure}}> (same body: by_name_a)
 0x29e2d90..0x29e2e3a drop_in_place<myinner::Handler::by_name_paged<()>::{{closure}}> (same body: by_name_paged)
-PASS: 2 FDEs, 340 B compared, 308 raw-equal, 32 relocation bytes, 0 other differences
+0x29edd80..0x29ede46 drop_in_place<mylib::Outer::name_a<()>::{{closure}}> (same body: name_a)
+0x29f1e70..0x29f1f36 drop_in_place<mylib::Outer::name_paged<()>::{{closure}}> (same body: name_paged)
+PASS: 4 FDEs, 736 B compared, 672 raw-equal, 64 relocation bytes, 0 other differences
 
-$ overlaps.py   (node115 windows, after registering 0x29e1040 and 0x29e2d90; empty output = no overlaps)
+$ overlaps.py   (node115 windows, after registering all four; empty output = no overlaps)
 $ python3 -B -m unittest tests.test_info_api_request_future_drops_115
-Ran 2 tests in 3.092s
+Ran 2 tests in 2.011s
 
 OK
