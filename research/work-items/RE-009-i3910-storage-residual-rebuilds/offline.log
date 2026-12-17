@@ -1,0 +1,19 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-009-i3910-storage-residual-rebuilds/harness) CARGO_TARGET_DIR=<fresh> RUSTFLAGS=-C save-temps cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 13.48s
+$ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --generate <fresh>/release/deps
+Generated 1 residual FDEs (100 B, 84 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 0 Location-proven, rejected_1p=0)
+  anyhow              :    1 FDEs,      100 B
+$ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --verify
+bindings: 4 checked, statuses {'consistent': 3, 'section-local': 1}
+VERIFIED: 1 FDEs, 100 B (84 raw-equal), 0 overlaps, 0 first-party leaks.
+$ per-window records (start, end, bytes, raw_equal_bytes, locations, symbol)
+0x1696120 0x1696184 100 84 - _ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE
+$ binding destinations resolved through .rela.dyn GOT slots to registered labels
+0x1696120 17 _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7captur 0x64e00b8 0x5c8afb0 std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture
+0x1696120 57 (section-local) 0x1696070 0x1696070 anyhow construct for timestamp errors (0x14cc590) [FDE twin of 0x14cc590; relocation desti
+0x1696120 88 _rjem_sdallocx 0x64df4a0 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x1696120 96 _Unwind_Resume 0x63f0a50 0x63f0a50 -

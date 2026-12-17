@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=thin, edition 2024 bin, tikv-jemallocator=0.6.0 global allocator, anyhow 1.0.86 default features",
+  "component": "storage",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i3910-resid-",
+  "window_count": 1,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 0,
+  "rejected_first_party_location": 0,
+  "total_bytes": 100,
+  "raw_equal_bytes": 84,
+  "unique_bodies": 1,
+  "bodies_sha256": "53f9518d70b5f838836418f1d5a3aaecab30979bef8d630877ced06edbed6e53",
+  "by_crate": {
+    "anyhow": {
+      "windows": 1,
+      "bytes": 100
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3910-resid-1696120",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:anyhow",
+      "crate": "anyhow",
+      "crate_version": "1.0.86",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 23683360,
+      "end": 23683460,
+      "bytes": 100,
+      "raw_equal": false,
+      "raw_equal_bytes": 84,
+      "relocation_qualified": true,
+      "target_body_sha256": "815fd044b488356f59f4508bca9dfcf20d9dc483e6931459d4e0af5808571155",
+      "source_symbol": "_ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE",
+      "source_body_sha256": "53f9518d70b5f838836418f1d5a3aaecab30979bef8d630877ced06edbed6e53",
+      "source_offset": 0,
+      "source_body_len": 100,
+      "relocations": [
+        {
+          "offset": 17,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 17,
+          "symbol": "_RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
+          "destination": 105775288,
+          "status": "consistent"
+        },
+        {
+          "offset": 57,
+          "symbol": "",
+          "destination": 23683184,
+          "status": "section-local"
+        },
+        {
+          "offset": 88,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 96,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    }
+  ]
+}

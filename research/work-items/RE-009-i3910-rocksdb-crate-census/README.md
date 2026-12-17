@@ -4,7 +4,7 @@ Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Toolchain: rustc 1.95.0 (59807616e 2026-04-14).
 
-This packet registers **9 new byte windows, 2,423 B** (2,029 B raw-equal, every
+This packet registers **8 new byte windows, 2,262 B** (1,890 B raw-equal, every
 window relocation-qualified). They are library-version matches of the published
 `rocksdb` 0.21.0 crate (Apache-2.0) and its drop glue, tagged
 `dependency: vendored-crates`, `component: storage`. They are not node-specific
@@ -22,7 +22,6 @@ not close it.
 | 0x2a98450-0x2a9856d | 285 | 226 | `drop_in_place<DBCommon<SingleThreaded, DBWithThreadModeInner>>` |
 | 0x2c869b0-0x2c86acd | 285 | 226 | same drop glue, second copy |
 | 0x5a3e6f0-0x5a3e80d | 285 | 238 | same drop glue, third copy |
-| 0x5a51180-0x5a51221 | 161 | 139 | `drop_in_place<OptionsMustOutliveDB>` |
 | 0x5c3f100-0x5c3f1ac | 172 | 157 | `drop_in_place<DedupSortedIter<String, ColumnFamily, IntoIter<(String, ColumnFamily)>>>` |
 
 - Every window is a complete `.eh_frame` FDE in `.text` of exactly the rebuilt
@@ -32,8 +31,8 @@ not close it.
   `z_vendor/rocksdb/src/db_options.rs:3195`. In the published 0.21.0 source that
   line is the `assert!` in `impl Default for WriteOptions`, which is inlined into
   `write`. This pins the vendored crate's line layout to 0.21.0.
-- Relocation bindings: 105 PC-relative fields were resolved to target
-  destinations. 85 are *consistent* (one destination per symbol across the
+- Relocation bindings: 98 PC-relative fields were resolved to target
+  destinations. 78 are *consistent* (one destination per symbol across the
   census, for example `_rjem_sdallocx` GOT 0x64df4a0 and `rocksdb_close` GOT
   0x64e20f8 in all three DBCommon drop copies). 12 are *local-copy*: the symbol
   has several destinations, and the generator checked that each one is an exact
@@ -45,7 +44,11 @@ not close it.
   window or a work-item interval. Rocksdb functions that are already registered,
   such as `property_value_impl` 0x16971b0, `create_checkpoint` 0x1696e00, the
   path conversion 0x457d4d0 and the other eight `OptionsMustOutliveDB` drop
-  copies, add no credit here.
+  copies, add no credit here. The ninth copy, 0x5a51180 (161 B), also matches,
+  but record 1173 of `RE-002-node115-deps-wave-copies/comparison.json` already
+  places it as a `rust-core` body, so this census excludes it. A first version
+  of this packet, generated on an older tree, registered it in commit
+  286592ca9; this revision removes that window.
 
 ## Method
 
