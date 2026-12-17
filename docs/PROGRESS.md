@@ -8,13 +8,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,986,713 | 2,349 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,987,051 | 2,350 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,749 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,717 | 115 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 56,925 | 132 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,987 | 591 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 64,305 | 328 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 663,924 | 1,835 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 664,086 | 1,837 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,223,671 | 2,444 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 216,621 | 281 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 115,461 | 427 |
@@ -69,12 +69,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B) (0x4487db0) | risk | 490 | 553 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
+| node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | risk | 808 | 565 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 39,780,161/83,719,936 bytes (47.51576%). Raw-equal positions: 38,782,213/83,719,936 (46.32375%). Whole ELF reproduced: no.
+Compared .text: 39,780,661/83,719,936 bytes (47.51635%). Raw-equal positions: 38,782,643/83,719,936 (46.32426%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,498 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,501 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1783,6 +1784,8 @@ Of 135,313 node #115 unwind-index entries, 96,498 start at the address of a comp
 | [abci drop_in_place<L1Map<K80, V80>> (copy 2) (0x29315e0)](../research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json) | `0x29315e0..0x2931715` | first-party clean-room rebuild | 277/309 (89.64%) |
 | [abci drop_in_place<L1Map<K80, V80>> (copy 3) (0x53da7c0)](../research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json) | `0x53da7c0..0x53da8f5` | first-party clean-room rebuild | 280/309 (90.61%) |
 | [abci drop_in_place<L1Map<K80, V80>> (copy 4) (0x53dae80)](../research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json) | `0x53dae80..0x53dafb5` | first-party clean-room rebuild | 280/309 (90.61%) |
+| [ABCI root enum 4-element Vec literal of a niche-encoded 24-byte constant (0x59dcd10)](../research/work-items/RE-009-node115-abci-root-enum-vec-literals/compiled.json) | `0x59dcd10..0x59dcd65` | first-party clean-room rebuild | 79/85 (92.94%) |
+| [ABCI root enum 2-element Vec literal of a niche-encoded 24-byte constant (0x5aad470)](../research/work-items/RE-009-node115-abci-root-enum-vec-literals/compiled.json) | `0x5aad470..0x5aad4bd` | first-party clean-room rebuild | 71/77 (92.21%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -8650,6 +8653,7 @@ Of 135,313 node #115 unwind-index entries, 96,498 start at the address of a comp
 | [foundation L1Map::remove for an L1Map row layout [stand-in types] (0x4ddfa30)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4ddfa30..0x4ddfdbb` | first-party clean-room rebuild | 888/907 (97.91%) |
 | [foundation L1Map::get for an L1Map row layout [stand-in types] (0x4de3ad0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4de3ad0..0x4de3bf7` | first-party clean-room rebuild | 288/295 (97.63%) |
 | [foundation base/src/lu.rs named launch of "override fraction updater" (boxed 224-byte future) (RE-001-node115-foundation-spawn-wrapper)](../research/work-items/RE-001-node115-foundation-spawn-wrapper/windows.json) | `0x5a79380..0x5a7949a` | first-party clean-room rebuild | 228/282 (80.85%) |
+| [foundation base/src/lu.rs named launch of "consensus out_recver" (boxed 552-byte future) (RE-001-node115-foundation-spawn-wrapper-w2)](../research/work-items/RE-001-node115-foundation-spawn-wrapper-w2/windows.json) | `0x5a7b160..0x5a7b2b2` | first-party clean-room rebuild | 280/338 (82.84%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
