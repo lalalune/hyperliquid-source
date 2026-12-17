@@ -47,11 +47,12 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
         "webData2",
     ];
     assert!(ask("delegatorSummary").body.contains(r#""undelegated":1000,"#));
-    // Without a valid user there is no state to report.
     for name in of_user {
         assert_eq!(ask(name).status_code, 200, "{name}");
-        assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, 500, "{name}");
-        assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 500);
+        // Only `webData2` can be asked without a user, and no state answers that.
+        let status = if name == "webData2" { 500 } else { 422 };
+        assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, status, "{name}");
+        assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 422);
     }
 
     assert_eq!(ask("approvedBuilders").body, "[]");
