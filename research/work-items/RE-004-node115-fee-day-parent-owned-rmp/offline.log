@@ -1,0 +1,53 @@
+$ python3 verify.py
+#115 callee DayRates$GT$9serialize 0x5497ae0 969 B
+#115 callee collect_str 0x53073f0 286 B
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee serialize_newtype_struct 0x52f6ef0 772 B
+#115 callee write_array_len 0x57cee80 291 B
+#115 callee write_map_len 0x57cdfd0 291 B
+node115-fees-day-rates-owned-rmp-5497ae0 0x5497ae0 {'bytes': 969, 'raw_equal_bytes': 925, 'relocation_qualified': True} 13 relocations bound, 969 one-bit corruptions rejected
+  twin 0x3c1b670 raw-equal 925 of 969 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x53073f0 286 B -> 0x41b0be0 286 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x28b5d90 raw-equal 921 of 969 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x53073f0 286 B -> 0x227e4a0 286 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-day-parent-owned-rmp-5499a20 0x5499a20 {'bytes': 1353, 'raw_equal_bytes': 1300, 'relocation_qualified': True} 17 relocations bound, 1353 one-bit corruptions rejected
+  twin 0x3c1d2e0 raw-equal 1303 of 1353 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x5497ae0 969 B -> 0x3c1b670 969 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x28b7fa0 raw-equal 1288 of 1353 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x5497ae0 969 B -> 0x28b5d90 969 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 window(s), 2322 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+#115 callee DayRates$GT$9serialize 0x5497ae0 969 B
+#115 callee collect_str 0x53073f0 286 B
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee serialize_newtype_struct 0x52f6ef0 772 B
+#115 callee write_array_len 0x57cee80 291 B
+#115 callee write_map_len 0x57cdfd0 291 B
+rebuilt callee serialize_newtype_struct 606 B
+rebuilt callee collect_str 286 B
+rebuilt callee write_map_len 317 B
+rebuilt callee write_array_len 317 B
+rebuilt callee do_reserve_and_handle 142 B
+rebuilt callee DayRates$GT$9serialize 969 B
+built 78_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ftypes..vip..DayRates$GT$9serialize17h99e5d8a4a487fed4E 969 bytes
+built 9_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ftypes..vip..DayParent$GT$9serialize17hac50a1df4c1a6bfeE 1353 bytes
+negative controls (A: borrowed &mut Vec writer in ser_rmp_owned; B: DayParent.b plain f64) serialize sizes: {'borrowed-writer:DayRates': [749, 750, 982, 1009], 'borrowed-writer:DayParent': [739, 1376, 1416], 'plain-f64-b:DayRates': [749, 750, 968, 969], 'plain-f64-b:DayParent': [739, 1353]}
+node115-fees-day-rates-owned-rmp-5497ae0 0x5497ae0 {'bytes': 969, 'raw_equal_bytes': 925, 'relocation_qualified': True} 13 relocations bound, 969 one-bit corruptions rejected
+  twin 0x3c1b670 raw-equal 925 of 969 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x53073f0 286 B -> 0x41b0be0 286 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x28b5d90 raw-equal 921 of 969 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x53073f0 286 B -> 0x227e4a0 286 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-day-parent-owned-rmp-5499a20 0x5499a20 {'bytes': 1353, 'raw_equal_bytes': 1300, 'relocation_qualified': True} 17 relocations bound, 1353 one-bit corruptions rejected
+  twin 0x3c1d2e0 raw-equal 1303 of 1353 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x5497ae0 969 B -> 0x3c1b670 969 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x28b7fa0 raw-equal 1288 of 1353 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x5497ae0 969 B -> 0x28b5d90 969 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 window(s), 2322 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.toml harness/Cargo.lock harness/src/main.rs harness/ftypes/Cargo.toml harness/ftypes/src/lib.rs harness/tracker/Cargo.toml harness/tracker/src/lib.rs
+98c9cc987becd9bb7e5b2dfcb93afb874388af789d29c46ec89cf38207c68c2e  harness/Cargo.toml
+8b6e6a56514aab14967629b50d088fdcaf1461f9283543f2082167b238dcedef  harness/Cargo.lock
+7996e8335c5e0652156813af2cda58f320534016864eaa7fd88d8f746af8b2d4  harness/src/main.rs
+1f1388a3ba3601116d301554722c88ddbb7693078793be861736ceed2e2f0a31  harness/ftypes/Cargo.toml
+ed2770e986f9afc23f7c764269a16bf92329169827094f63d7217268830ee0f4  harness/ftypes/src/lib.rs
+ce34307d83157e8693d5048a7bbc9ed89575c5c7a6d04404ed9c73fd0c267264  harness/tracker/Cargo.toml
+df27d8033b9080a906c384d10db51f9c2c6c00808dfd45463382fba4afb1a776  harness/tracker/src/lib.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the windows)
+[exit 0, no output = no overlapping node115 windows]
