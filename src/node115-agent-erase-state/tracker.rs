@@ -1,7 +1,11 @@
 use super::{Address, BTreeSet, Moment, Vec, remove_named};
 use core::num::NonZeroI32;
 use node115_daycount_date::node115_date_from_ce_days;
-use node115_nonce_key_decode::sequence::pending::main_map::Tracker;
+use node115_nonce_key_decode::sequence::pending::{
+    Words,
+    main_agent::{ExtraAgent, MainAgent},
+    main_map::Tracker,
+};
 
 // Decoded maps have unique owners. Keep their wire order on replacement.
 fn entry<T: Default>(rows: &mut Vec<(Address, T)>, owner: Address) -> &mut T {
@@ -28,14 +32,16 @@ pub fn erase_decoded(tracker: &mut Tracker, owner: Address, name: &str, now: Mom
 }
 
 fn schedule(tracker: &mut Tracker, owner: Address, displaced: Address, now: Moment) {
-    let (day, second, nanos) = now.after_six_seconds().parts();
-    let packed = NonZeroI32::new(node115_date_from_ce_days(day) as i32)
-        .expect("Moment always carries a representable date");
-    let pending = &mut tracker.agents.linked.state.pending;
-    *entry(pending, owner) = BTreeSet::from([(displaced, (packed, second, nanos))]);
+    *entry(&mut tracker.agents.linked.state.pending, owner) =
+        BTreeSet::from([(displaced, words(now.after_six_seconds()))]);
 }
 
-use node115_nonce_key_decode::sequence::pending::main_agent::MainAgent;
+fn words(moment: Moment) -> Words {
+    let (day, second, nanos) = moment.parts();
+    let packed = NonZeroI32::new(node115_date_from_ce_days(day) as i32)
+        .expect("Moment always carries a representable date");
+    (packed, second, nanos)
+}
 
 fn blocked(tracker: &Tracker, owner: Address) -> bool {
     tracker
@@ -89,4 +95,92 @@ pub fn write_primary(tracker: &mut Tracker, owner: Address, next: MainAgent, now
         schedule(tracker, owner, old.address, now);
     }
     0x1a2
+}
+
+/// Inputs already resolved by the chain lookup or owner/child volume sum.
+pub enum Allowance {
+    ChainMember,
+    Volume(u64),
+}
+
+impl Allowance {
+    fn limit(self) -> u64 {
+        let bonus = match self {
+            Self::ChainMember => 10,
+            Self::Volume(v) if v < 10_000_000 => 0,
+            Self::Volume(v) => 10 + (v / 10_000_000_000).min(70),
+        };
+        3 + 2 * bonus
+    }
+}
+
+// Public owner constants compared at 0x3be761e..0x3be76ae.
+const UNLIMITED: [Address; 3] = [
+    [
+        0x67, 0x7d, 0x83, 0x1a, 0xef, 0x53, 0x28, 0x19, 0x08, 0x52, 0xe2, 0x4f, 0x13, 0xc4, 0x6c,
+        0xac, 0x05, 0xf9, 0x84, 0xe7,
+    ],
+    [
+        0x3c, 0x83, 0xa5, 0xca, 0xe3, 0x2a, 0x05, 0xe8, 0x8c, 0xa6, 0xa0, 0x35, 0x0e, 0xdb, 0x54,
+        0x01, 0x94, 0x85, 0x1a, 0x76,
+    ],
+    [
+        0x4d, 0xbf, 0x39, 0x4d, 0xa4, 0xb3, 0x48, 0xb8, 0x8e, 0x80, 0x90, 0xd2, 0x20, 0x51, 0xaf,
+        0x83, 0xe4, 0xcb, 0xae, 0xf4,
+    ],
+];
+
+/// Apply an already parsed approval after account checks at 0x2c75620.
+/// None selects the primary writer. Use a canonical decoded deadline.
+/// Return the internal status and the additional u64 carried by 0x5a.
+pub fn apply_approval(
+    tracker: &mut Tracker,
+    owner: Address,
+    name: Option<alloc::string::String>,
+    next: MainAgent,
+    now: Moment,
+    allowance: Allowance,
+) -> (u16, Option<u64>) {
+    if let Some(deadline) = next.valid_until {
+        let (day, second, nanos) = now.parts();
+        let upper = Moment::new(day + 180, second, nanos % 1_000_000_000).unwrap_or(Moment::MAX);
+        if !(words(now.after_six_seconds())..=words(upper)).contains(&deadline) {
+            return (0x58, None);
+        }
+    }
+    let Some(name) = name else {
+        return (write_primary(tracker, owner, next, now), None);
+    };
+    let key = next.address;
+    if key == [0; 20] {
+        return (clear_named(tracker, owner, &name, now), None);
+    }
+    if blocked(tracker, owner) {
+        return (0x173, None);
+    }
+    if !(1..=16).contains(&name.len()) {
+        return (0x56, None);
+    }
+    if tracker
+        .agents
+        .linked
+        .agent_to_user
+        .iter()
+        .any(|row| row.0 == key)
+    {
+        return (0x59, None);
+    }
+    let rows = entry(&mut tracker.user_to_extra_agents, owner);
+    if let Some(row) = rows.iter_mut().find(|r| r.name == name) {
+        let displaced = core::mem::replace(&mut row.agent, next);
+        schedule(tracker, owner, displaced.address, now);
+    } else {
+        let cap = allowance.limit();
+        if rows.len() as u64 >= cap && !UNLIMITED.contains(&owner) {
+            return (0x5a, Some(cap));
+        }
+        rows.push(ExtraAgent { name, agent: next });
+    }
+    tracker.agents.linked.agent_to_user.push((key, owner));
+    (0x1a2, None)
 }
