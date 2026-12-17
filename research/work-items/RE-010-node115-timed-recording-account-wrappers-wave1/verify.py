@@ -14,8 +14,8 @@ and double-hop `VecDeque`/`BTreeMap` lookup). Recording-copy wrappers shift the 
     16 FDEs (32,992 B): dexvalue(7,13,42,44,48,51), outcomevalue(79,88) x {timed, recording}.
 
 Every window matches 100.0% of non-relocation bytes and 100.0% of relocation targets (including every
-action's distinct handler VA from `RE-010-node115-action-entry-inventory/entries.tsv`), with zero
-crates.io registry dependencies.
+action's distinct handler VA from `RE-010-node115-action-entry-inventory/entries.tsv`), using the
+locked action-dispatch harness dependencies.
 
     python3 research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/verify.py          # verify
     python3 research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/verify.py --write  # regenerate
@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import struct
@@ -176,13 +177,13 @@ def load_entries() -> dict[tuple[str, int], dict]:
 
 
 def ensure_deps(evm) -> tuple[Path, Path, Path]:
-    """Build eq_lib and indexmap offline via RE-010-node115-evm-handlers (0 registry deps)."""
-    deps = ROOT / "work/RE-010-node115-evm-handlers/target/release/deps"
-    if not deps.is_dir() or not list(deps.glob("libeq_lib-*.rlib")) or not list(deps.glob("libindexmap-*.rlib")):
-        evm.build_deps()
-    deps = deps.resolve()
-    eq_rlib = sorted(deps.glob("libeq_lib-*.rlib"))[0]
-    im_rlib = sorted(deps.glob("libindexmap-*.rlib"))[0]
+    """Build the locked harness offline before either wrapper wave reads its rlibs."""
+    target = ROOT / "work" / evm.HERE.name / "target"
+    subprocess.run(evm.CARGO, cwd=evm.BASE, check=True,
+                   env=dict(os.environ, CARGO_TARGET_DIR=str(target), CARGO_BUILD_JOBS="2"))
+    deps = target / "release/deps"
+    eq_rlib, = deps.glob("libeq_lib-*.rlib")
+    im_rlib, = deps.glob("libindexmap-*.rlib")
     return deps, eq_rlib, im_rlib
 
 

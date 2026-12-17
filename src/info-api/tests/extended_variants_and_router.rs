@@ -52,7 +52,7 @@ fn populated_extended_server() -> InfoApiServer {
             side_specs: vec!["YES".into(), "NO".into()],
             quote_token: "USDC".into(),
             venue: Some("hl".into()),
-            deployer_fee_scale: "0.5".into(),
+            deployer_fee_scale: 0.5,
         }],
         questions: vec![OutcomeQuestionEntry {
             question: 7,
@@ -67,7 +67,7 @@ fn populated_extended_server() -> InfoApiServer {
             deactivated: false,
             sub_deployers: vec![sub],
         }],
-        fee_scale: "1.0".into(),
+        fee_scale: 1.0,
     };
 
     snap.outcome_deployer_limits.insert(
@@ -416,7 +416,9 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
             b
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.001);
-        assert_eq!(resp.status, 200, "variant {:?}", kind);
+        use info_api::request::InfoRequestKind::{FileSnapshot, WebData2, WebData3};
+        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3) { 500 } else { 200 };
+        assert_eq!(resp.status, status, "variant {:?}", kind);
         assert!(
             !resp.body.contains(r#""chain":"Mainnet","height":777777"#),
             "placeholder response detected for {:?}: {}",

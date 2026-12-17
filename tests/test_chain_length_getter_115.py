@@ -168,6 +168,46 @@ def test_null_head_and_link_fault_instead_of_reading_null_records():
     assert chain_length(0x1000, {0x1000: 0x1000, 2.5: 0x1000}) == 0
 
 
+def test_lazy_lookup_preserves_opaque_and_reached_pointer_guards():
+    class OpaqueToken:
+        def __init__(self, hash_value):
+            self.hash_value = hash_value
+            self.comparisons = 0
+
+        def __hash__(self):
+            return self.hash_value
+
+        def __eq__(self, other):
+            self.comparisons += 1
+            if not isinstance(other, OpaqueToken):
+                raise AssertionError(
+                    "unreachable opaque key compared with node")
+            return self is other
+
+    class IntAlias(int):
+        pass
+
+    # Different hashes make this an unrelated key under ordinary dict
+    # lookup. A self-loop must return without invoking its equality.
+    unreachable = OpaqueToken(hash("h") + 1)
+    assert chain_length("h", {"h": "h", unreachable: "ghost"}) == 0
+    assert unreachable.comparisons == 0
+
+    # Lazy lookup must not hide guards for records the walk reaches.
+    bad_chains = (
+        {0x1000: 0x1000, (1 << 64) + 0x1000: 0x1000},
+        {float(0x1000): 0x1000},
+        {IntAlias(0x1000): 0x1000},
+    )
+    for bad_chain in bad_chains:
+        try:
+            chain_length(0x1000, bad_chain)
+            raise AssertionError(
+                "reached collision/malformed key did not raise")
+        except ValueError:
+            pass
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

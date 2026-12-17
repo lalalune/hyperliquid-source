@@ -1,0 +1,51 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc version 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 elftools 0.32
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95 std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o
+FDE 0xcc305c 0x1680cab 20 node115-std-1680cab
+FDE 0x13cbf04 0x5c73c40 193 node115-thinlto-5c73c40
+FDE 0xfe0aa4 0x5c73e20 55 node115-std-5c73e20
+FDE 0xfe0ecc 0x5c754da 53 node115-assert-5c754da
+FDE 0x13ccaa4 0x5c87b50 507 node115-std-5c87b50
+FDE 0x13cd5c4 0x5ca44a0 509 node115-rust-tls-rt-rust-std-5ca44a0
+0x64ec828 pthread_attr_init@GLIBC_2.2.5
+0x64ec830 pthread_attr_setstacksize@GLIBC_2.34
+0x64ec838 pthread_create@GLIBC_2.34
+0x64ec5a0 pthread_attr_destroy@GLIBC_2.2.5
+0x64ebff0 sysconf@GLIBC_2.2.5
+0x64ec840 dlsym@GLIBC_2.34
+PLT 0x63f0a50 0x64ee178 _Unwind_Resume@GCC_3.0
+instructions 131 branches 22->12a 37->4c 3d->14b 62->c1 6a->174 94->c1 a5->1b1 bf->119 e3->102 100->108 117->195 146->1cd 169->43 16f->4c 193->1cd 1de->1e5 1e0->1ed
++019 GOTPCREL 0x64ec828 pthread_attr_init
++02b PC32 0x64feda0 min_stack_size cache
++05c GOTPCREL 0x64ec830 pthread_attr_setstacksize
++077 GOTPCREL 0x64ebff0 sysconf
++08e GOTPCREL 0x64ec830 pthread_attr_setstacksize
++09c GOTPCREL 0x64ec5a0 pthread_attr_destroy
++0af PLT32 0x5c73c40 ThreadInit->0x5c73c40
++0bb PC32 0x64c3500 invalid stack size 20,0
+thread_start extent mismatch: published 489 target 509
++0cc PC32 0x5ca44a0 thread_start->0x5ca44a0
++0dd GOTPCREL 0x64ec838 pthread_create
++0ef PLT32 0x5c73c40 ThreadInit->0x5c73c40
++10e GOTPCREL 0x64ec5a0 pthread_attr_destroy
++12d PC32 0x459e6c b'\x00\x00\x00\x00'
++134 PC32 0x64c3530 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 49,9
++142 GOTPCREL 0x64e11f0 assert_failedllE->0x5c754da
++14e PC32 0x444428 b'__pthread_get_minstack\x00'
++156 GOTPCREL 0x64ec840 dlsym
++162 PC32 0x64feda0 min_stack_size cache
++17a PC32 0x459e2c b'\x16\x00\x00\x00'
++181 PC32 0x64c3518 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 74,21
++18f GOTPCREL 0x64e11f0 assert_failedllE->0x5c754da
++198 PC32 0x459e6c b'\x00\x00\x00\x00'
++19f PC32 0x64c3128 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 51,13
++1ad GOTPCREL 0x64e11f0 assert_failedllE->0x5c754da
++1b4 PC32 0x459e6c b'\x00\x00\x00\x00'
++1bb PC32 0x64c3128 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 51,13
++1c9 GOTPCREL 0x64e11f0 assert_failedllE->0x5c754da
++1d7 PLT32 0x5c73e20 Thread3new0->0x5c73e20
++1e9 PLT32 0x5c73c40 ThreadInit->0x5c73c40
++1f1 PLT32 0x63f0a50 _Unwind_Resume
++1f7 GOTPCREL 0x64df4c0 panic_in_cleanup->0x1680cab
+405/507 raw, linked 507/507 5a32afe678297cf1c46e730c440c2bc7158ccf7d949d5cc73c923e65644dd1e6
+rejected target bit flip 0x5c87bd4 0x1
+rejected target bit flip 0x5c87c2d 0x8

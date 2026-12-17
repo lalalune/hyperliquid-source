@@ -1,0 +1,37 @@
+   Compiling node115-mixed-tuple-threshold v0.1.0 (/var/tmp/hl115/part-assets-06/tree/src/node115-mixed-tuple-threshold)
+    Finished `release` profile [optimized] target(s) in 16.90s
+     Running unittests lib.rs (work/a6/target/release/deps/node115_mixed_tuple_threshold-daf47f69bed9dd4b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/a6/target/release/deps/adversarial_115-361ae0e66924d6f9)
+
+running 4 tests
+test first_lane_is_signed_i32_while_later_lanes_are_unsigned ... ok
+test fallback_saturating_add_5000_near_u64_max ... ok
+test exact_fallback_boundary_at_x_plus_5000 ... ok
+test primary_threshold_boundary_and_fallback_split ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/caller.rs (work/a6/target/release/deps/caller-973ba774b76f424d)
+
+running 1 test
+test checked_prefix_at_caller_edges ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sealed_corpus.rs (work/a6/target/release/deps/sealed_corpus-d5e59f37be6c7b2f)
+
+running 1 test
+test every_sealed_row_matches_for_all_three_leaves ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_mixed_tuple_threshold
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
