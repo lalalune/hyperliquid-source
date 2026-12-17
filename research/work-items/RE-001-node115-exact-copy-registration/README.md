@@ -39,6 +39,11 @@ their rows omit those fields; the missing ones come from decoding the source win
 `owners.py` places each copy by its own evidence and falls back to the source window's owner only when there
 is none. `owner_rule` and `owner_evidence` in each record say which applied.
 
+0. `reviewed`: `REVIEWED` in `owners.py`, keys and caller chain checked by `search.py --check`. Nine copies of one
+   573-byte two-key JSON serializer: the vaults window 0x4d7f170 loads the keys f and b. Six copies load s and n,
+   and their callers lead to the book serializers 0x23f93d0, 0x23f91c0, 0x38ce3e0, 0x38ce1d0, 0x5914780 and
+   0x5914090 (orderbook). Three load e and t and lead to the staking serializers 0x276fba0, 0x4226880 and
+   0x593e940 (CValidatorStakes). They had inherited vaults or l1-shared.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.
@@ -128,7 +133,7 @@ drop glue (0x29ecd50 here). Both windows now count as vendored-crates, rayon-cor
 
 Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-dcopy-*`.
 
-66 of the windows have another owner than their source window. Rules: dependency 454, inherited 601, callers 108, vtable 3, own-type 3.
+75 of the windows have another owner than their source window. Rules: dependency 454, inherited 592, callers 108, vtable 3, reviewed 9, own-type 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
@@ -140,28 +145,27 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
 | abci | 92 | 22,596 |
 | fees | 34 | 17,941 |
 | assets | 53 | 16,591 |
-| l1-shared | 27 | 14,507 |
 | risk | 30 | 14,134 |
 | node-runtime | 34 | 10,882 |
+| l1-shared | 20 | 10,496 |
 | exchange | 38 | 10,022 |
 | dex-registry | 21 | 9,477 |
 | consensus | 49 | 8,342 |
+| orderbook | 20 | 7,713 |
 | foundation/rust-core | 59 | 7,657 |
 | storage/rust-core | 22 | 7,513 |
 | evm-rpc/vendored-crates | 21 | 6,662 |
 | abci/rust-std | 4 | 6,226 |
 | dex-registry/vendored-crates | 11 | 6,075 |
-| orderbook | 14 | 4,275 |
+| staking | 9 | 4,217 |
 | storage | 29 | 3,654 |
 | abci/rust-core | 7 | 2,978 |
-| staking | 6 | 2,498 |
 | exchange/vendored-crates | 8 | 2,375 |
 | action-wire/rust-core | 17 | 2,263 |
 | foundation/rust-alloc | 7 | 1,878 |
 | transport | 6 | 1,614 |
 | exchange/rust-alloc | 4 | 1,608 |
 | serialization | 26 | 1,354 |
-| vaults | 3 | 1,266 |
 | info-api | 4 | 907 |
 | abci/vendored-crates | 2 | 760 |
 | action-dispatch | 12 | 674 |
@@ -174,6 +178,7 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
 | exchange/rust-core | 1 | 250 |
 | foundation/rust-std | 2 | 144 |
 | evm-rpc | 1 | 124 |
+| vaults | 1 | 120 |
 | orderbook/vendored-crates | 4 | 52 |
 
 ## Limits
