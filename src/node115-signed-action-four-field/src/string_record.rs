@@ -22,6 +22,12 @@ pub fn encode_string_record(
             }
             ("usdClassTransfer", &["amount"], Some(flag), "nonce")
         }
+        0xa3 => (
+            "spotSend",
+            &["destination", "token", "amount"],
+            None,
+            "time",
+        ),
         // Both slots call 0x2412830 with distinct type literals.
         0xae => ("usdSend", &["destination", "amount"], None, "time"),
         0xb6 => ("withdraw3", &["destination", "amount"], None, "time"),
@@ -182,5 +188,45 @@ mod tests {
         }
         r[1] = 1;
         assert!(encode(&r).is_none());
+    }
+
+    #[test]
+    fn spot_send_three_descriptors_and_time_width() {
+        let mut r = [0; 121];
+        r[0] = 0xa3;
+        // The token and amount share storage, destination comes last in memory.
+        r[16] = 3;
+        r[24] = 1;
+        r[48] = 3;
+        r[64] = 1;
+        r[72] = 2;
+        r[120] = 3;
+        let encode = |r: &[u8], mode| encode_string_record(&[], mode, r, 0, b"T12D");
+        assert!(encode(&r[..120], ContainerMode::Map).is_none());
+        for (time, marker) in [
+            (127u64, &[127][..]),
+            (128, &[0xcc, 128]),
+            (256, &[0xcd, 1, 0]),
+            (65536, &[0xce, 0, 1, 0, 0]),
+            (1 << 32, &[0xcf, 0, 0, 0, 1, 0, 0, 0, 0]),
+        ] {
+            r[112..120].copy_from_slice(&time.to_le_bytes());
+            let array = encode(&r, ContainerMode::Array).unwrap();
+            assert_eq!(
+                array,
+                [
+                    &b"\x97\xa8spotSend\xa30x0\xa7Mainnet\xa1D\xa3T12\xa212"[..],
+                    marker
+                ]
+                .concat()
+            );
+            let map = encode(&r, ContainerMode::Map).unwrap();
+            assert_eq!(map[0], 0x87);
+            assert!(
+                map.ends_with(&[&b"\xa5token\xa3T12\xa6amount\xa212\xa4time"[..], marker].concat())
+            );
+        }
+        r[120] = 4;
+        assert!(encode(&r, ContainerMode::Map).is_none());
     }
 }
