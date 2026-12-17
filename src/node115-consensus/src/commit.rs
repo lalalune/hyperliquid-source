@@ -121,7 +121,7 @@ impl TwoChainCommitStore {
     /// upon certifying block `certified_hash`.
     ///
     /// Exact binary checks:
-    /// 1. Lookup certified block `B` by `certified_hash`.
+    /// 1. Reject the zero key before looking up certified block `B` by `certified_hash`.
     /// 2. Genesis guard (`0x2e15b9b..0x2e15bb7`): if `B.parent_hash == [0u8; 32]`, no commit.
     /// 3. Lookup parent block `P` by `B.parent_hash`.
     /// 4. Consecutive two-chain rule (`0x2e15cfa..0x2e15d4f`):
@@ -132,13 +132,39 @@ impl TwoChainCommitStore {
     /// 6. Walk uncommitted ancestors from `P` down until `round <= self.committed_round` (or genesis/missing),
     ///    update `self.committed_round = P.round()`, and return committed blocks in ascending round order.
     pub fn try_two_chain_commit(&mut self, certified_hash: &[u8; 32]) -> TwoChainCommitOutcome {
+        self.commit_with_lookup(certified_hash, |_, _| {})
+    }
+
+    /// Project state+0x768 and the two initial store lookups. A missing
+    /// certified block or parent joins the same reason-zero request path.
+    pub fn try_two_chain_commit_with_requests(
+        &mut self,
+        certified_hash: &[u8; 32],
+        mut requests: crate::voting::request::VoteRequests<
+            '_,
+            impl FnMut([u8; 32], u8) -> Option<u64>,
+        >,
+    ) -> TwoChainCommitOutcome {
+        self.commit_with_lookup(certified_hash, |hash, reason| requests.submit(hash, reason))
+    }
+
+    fn commit_with_lookup(
+        &mut self,
+        certified_hash: &[u8; 32],
+        mut request: impl FnMut([u8; 32], u8),
+    ) -> TwoChainCommitOutcome {
+        if *certified_hash == [0; 32] {
+            return TwoChainCommitOutcome::NoCommit;
+        }
         let Some(b) = self.blocks.get(certified_hash).cloned() else {
+            request(*certified_hash, 0);
             return TwoChainCommitOutcome::NoCommit;
         };
         if b.parent_hash == [0u8; 32] {
             return TwoChainCommitOutcome::NoCommit;
         }
         let Some(p) = self.blocks.get(&b.parent_hash).cloned() else {
+            request(b.parent_hash, 0);
             return TwoChainCommitOutcome::NoCommit;
         };
         let r_b = b.parent_cert_round.saturating_add(1);
