@@ -1,12 +1,12 @@
-# RE-007: node 115 per-asset mark collection fold 0x24e5d00 (extent mismatch, partial)
+# RE-007: node 115 per-asset mark collection fold 0x24e5d00 and its rayon helper 0x29f9d30 (extent mismatch, partial)
 
 Target: node 115 (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301),
-complete .eh_frame FDE 0x24e5d00..0x24e5f87 (647 B), component risk.
+complete .eh_frame FDEs 0x24e5d00..0x24e5f87 (647 B) and 0x29f9d30..0x29fa058 (808 B), component risk.
 
 Result: **partial, not a match.** The clean-room rebuild in
-src/node115-risk-mark-collect compiles this function to 636 B. The window is
-registered with comparison_mode extent-mismatch. That adds 647 target bytes to the
-measured risk denominator as unmatched. It gives no aligned-byte credit.
+src/node115-risk-mark-collect compiles 0x24e5d00 to 636 B and 0x29f9d30 to 565 B. Both
+windows are registered with comparison_mode extent-mismatch. That adds 1455 target bytes
+(647 + 808) to the measured risk denominator as unmatched. It gives no aligned-byte credit.
 
 ## Observed in the target (calls.py, offline.log)
 
@@ -54,6 +54,13 @@ Differences that can be seen in the listings:
 - The build moves the f64 quote price as an integer. The target copies it through xmm0.
 - The build calls RawVec grow_one directly. The target calls it through the GOT.
 - The frames differ in size (0x68 against 0x58 bytes). Register allocation differs from instruction 7 on.
+
+The helper 0x29f9d30 (shape.py): the first 17 bytes (7 instructions) are identical. The build has 132
+instructions and 5 direct calls; the target has 192 and 8 (two are call rbx; calls.py lists the six rel32 ones). Inferred (scratch
+inspection, not logged): the build keeps rayon_core::registry::in_worker out of line and calls it,
+while the target inlines it into the helper. That would explain the larger body and the calls to
+0x5bbd780, 0x2951bf0, 0x295a450 and 0x295cf20. None of the four profiles logged by boundary.py
+gives a helper close to 808 B (533 to 565 B).
 
 ## Reproduce
 

@@ -39,11 +39,11 @@
  },
  "boundary": "complete .eh_frame FDE extent at each start address",
  "summary": {
-  "windows": 1,
-  "target_bytes": 647,
+  "windows": 2,
+  "target_bytes": 1455,
   "raw_equal_windows": 0,
   "relocation_qualified_windows": 0,
-  "unmatched_windows": 1,
+  "unmatched_windows": 2,
   "raw_equal_bytes": 0,
   "relocation_bytes": 0,
   "non_relocation_difference_bytes": 0
@@ -65,6 +65,25 @@
    "source_offset": 0,
    "source_body_sha256": "629fdce2ed71ce201ceb152ed4166264607f9540201eeaeb4058fa3f9204c784",
    "target_body_sha256": "1e87c4377ab6e631b9b0b832bd6c307e4e55281c842a9813797d3538ac79c929",
+   "status": "unmatched-extent",
+   "relocations": null
+  },
+  {
+   "id": "node115-risk-mark-collect-helper-29f9d30",
+   "function": "rayon 1.10 bridge_producer_consumer::helper<IterProducer<u64>, FilterMapConsumer<ListVecConsumer, &F>> (per-asset mark collection split/fold)",
+   "component": "risk",
+   "role": "rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B)",
+   "attribution": "Only e8 caller of 0x24e5d00 (call site 0x29f9d9f, calls.py); 0x229ba90 and 0x295cf20 are registered by other packets as ListVecFolder::complete and Registry::in_worker_cross.",
+   "dependency": null,
+   "start": 44014896,
+   "end": 44015704,
+   "start_hex": "0x29f9d30",
+   "end_hex": "0x29fa058",
+   "target_fde_bytes": 808,
+   "built_bytes": 565,
+   "source_offset": 636,
+   "source_body_sha256": "fcd57230bd5aee656fe28c460b58b9cba02dbc05ed7a61f454480a8378b310ff",
+   "target_body_sha256": "4fd40ab5ee3d1a4df6325ae4ad10521e91adb60786f49d806477ba2431d9ba84",
    "status": "unmatched-extent",
    "relocations": null
   }
