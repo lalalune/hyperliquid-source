@@ -80,10 +80,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,145,497/6,270,653 (98.00%) | 5,534/9,619 (57.53%) | 9,578/9,619 (99.57%) |
-| node115 | rust-core | 6,695,267/6,872,778 (97.42%) | 9,806/18,921 (51.83%) | 18,774/18,921 (99.22%) |
+| node115 | rust-core | 6,695,202/6,872,693 (97.42%) | 9,806/18,920 (51.83%) | 18,773/18,920 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 23,996,135/25,223,061 (95.14%) | 36,509/58,157 (62.78%) | 57,956/58,157 (99.65%) |
+| node115 | vendored-crates | 23,996,200/25,223,146 (95.14%) | 36,509/58,158 (62.78%) | 57,957/58,158 (99.65%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -82565,6 +82565,7 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult> as serde_core::de::Vi (0x58bddd0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x58bddd0..0x58bde49` | sysroot and published-crate rebuild | 103/121 (85.12%) |
 | [<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult> as serde_core::de::Vi (0x58be450)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x58be450..0x58be4c8` | sysroot and published-crate rebuild | 102/120 (85.00%) |
 | [<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult> as serde_core::de::Vi (0x58c0560)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x58c0560..0x58c05d6` | sysroot and published-crate rebuild | 100/118 (84.75%) |
+| [log4rs 1.3.0 thread_local TID lazy init (thread_id::get = pthread_self), encode/pattern/mod.rs:140 (0x4738140)](../research/work-items/RE-008-node115-log4rs-tid-init/records.json) | `0x4738140..0x4738195` | published-crate rebuild | 65/85 (76.47%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |
@@ -115989,7 +115990,6 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [node115_alt_trading_action_deserialize::vote_global::_::<impl serde_core::de::Deserialize for node115_alt_trading_action_deserialize::vote_global::SetUsdcEvmContract>::deserialize, type name not confirmed (0x46ad600): 30 of 32 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x46ad600..0x46ada25` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 939/1,061 (88.50%) |
 | [core::ptr::drop_in_place, type not identified (0x46ed610): 29 of 32 references agree, 1 differ](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x46ed610..0x46ed959` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 725/841 (86.21%) |
 | [<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::begin_array_value (0x46f4260): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x46f4260..0x46f438e` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 286/302 (94.70%) |
-| [core::ops::function::FnOnce::call_once, references unconfirmed (0x4738140): 0 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x4738140..0x4738195` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 65/85 (76.47%) |
 | [core::ops::function::FnOnce::call_once{{vtable.shim}} (0x47407c0): 4 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x47407c0..0x4740816` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 70/86 (81.40%) |
 | [core::ptr::drop_in_place<log4rs::ConfiguredLogger> (0x4740a30): 2 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x4740a30..0x4740a5d` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 39/45 (86.67%) |
 | [core::ptr::drop_in_place, type not identified (0x4740ae0): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x4740ae0..0x4740b6d` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 129/141 (91.49%) |
