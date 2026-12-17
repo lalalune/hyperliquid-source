@@ -44,6 +44,17 @@ SLOT_DELETE_SIZE = 0x38
 # above them never reach the destination record.
 VALUE_MASK = 0xFFFFFFFF
 FLAGS_MASK = 0xFFFF
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    # The +0x650 slot and the record +0x08 field are qword
+    # pointers: a plain integer 0 (or 2**64 wrapping to it) is
+    # the null the binary tests for, exactly like None. Opaque
+    # tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
 
 def _exact(value, name):
     if type(value) is not int:
@@ -97,7 +108,7 @@ def move_assign(dest, src, delete_array):
     src.value = 0
     src.flags = 0
     src.pointer = None
-    if old_pointer is not None:
+    if not _is_null_pointer(old_pointer):
         delete_array(old_pointer)
 
 
@@ -112,7 +123,7 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     out.flags = 0
     out.pointer = None
     slot = source.slot
-    if slot is not None:
+    if not _is_null_pointer(slot):
         temp = Record()
         fill(temp, slot)
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
@@ -132,7 +143,7 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
         temp = Record()
         report(temp, REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH)
         move_assign(out, temp, delete_array)
-        if temp.pointer is not None:
+        if not _is_null_pointer(temp.pointer):
             delete_array(temp.pointer)
     release(guard)
     return out

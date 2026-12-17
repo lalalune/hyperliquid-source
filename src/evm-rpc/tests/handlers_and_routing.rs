@@ -617,3 +617,49 @@ fn receipt_blob_gas_price_follows_inner_receipt() {
         assert_eq!(present.replacen(field, "", 1), absent);
     }
 }
+
+#[test]
+fn receipt_field_order_both_methods() {
+    use evm_rpc::{parse_json, JsonVal};
+
+    // #115 0x298a400..0x298a45d, then 0x299dd10..0x299ddbb.
+    let expected = [
+        "status",
+        "cumulativeGasUsed",
+        "logs",
+        "transactionHash",
+        "transactionIndex",
+        "blockHash",
+        "blockNumber",
+        "gasUsed",
+    ];
+    let hash = format!("0x{}", "c1".repeat(32));
+    let mut srv = seeded_server();
+    let orders = [
+        ("eth_getTransactionReceipt", hash.as_str()),
+        ("eth_getBlockReceipts", "0x1"),
+    ]
+    .map(|(method, param)| {
+        let query =
+            format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{param}"]}}"#);
+        let (status, reply) = srv.handle_http_body(query.as_bytes());
+        assert_eq!(status, 200);
+        let value = parse_json(&reply).unwrap();
+        let result = value.get_field("result").unwrap();
+        let receipt = if method == "eth_getBlockReceipts" {
+            &result.as_array().unwrap()[0]
+        } else {
+            result
+        };
+        // Object entries retain wire order. Nested logs also have transactionHash.
+        let JsonVal::Object(fields) = receipt else {
+            panic!("expected receipt from {method}");
+        };
+        fields
+            .iter()
+            .filter(|(key, _)| expected.contains(&key.as_str()))
+            .map(|(key, _)| key.clone())
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(orders, [expected, expected]);
+}

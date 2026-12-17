@@ -441,9 +441,11 @@ impl SetSubDeployersActionError {
     }
 }
 
-/// Rejections of the `setOpenInterestCaps` coin conversion `0x2c4efa0`.
+/// Rejections of the `setOpenInterestCaps` map guard and coin conversion.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OiCapError {
+    /// More than 10,000 entries in the action map (0x158).
+    TooManyEntries,
     /// Coin longer than 100 bytes (0x158).
     CoinTooLong,
     /// No row has the name before the first `:` (0x156 from `0x446af70`).
@@ -465,7 +467,7 @@ impl OiCapError {
     /// Status word stored at output +0.
     pub fn tag(&self) -> Option<u16> {
         Some(match self {
-            Self::CoinTooLong => 0x158,
+            Self::TooManyEntries | Self::CoinTooLong => 0x158,
             Self::UnknownDex => 0x156,
             Self::UnknownCoin(_) => 0x68,
             Self::AssetIndexOverflow => return None,
@@ -886,8 +888,10 @@ impl<C> DexRegistry<C> {
         }
     }
 
-    /// Converts `setOpenInterestCaps` entries to asset words as `0x2c4efa0`
-    /// does before `0x2c44900` (RE-010-node115-set-oi-caps-resolve).
+    /// Checks the `setOpenInterestCaps` map length before converting coins
+    /// to asset words (0x2c4efa0). Raw 7 checks the count before grouping
+    /// (0x2c66ff8) and repeats it after authorization (0x24a4e75). Supply
+    /// one entry per key. Grouping and authorization remain caller steps.
     /// Entries are taken in the order given (#115 walks the action map in
     /// coin byte order), and the first failure is returned. For each coin:
     /// - more than 100 bytes is rejected;
@@ -907,10 +911,14 @@ impl<C> DexRegistry<C> {
     /// lookup; this returns `UnknownDex`.
     pub fn resolve_open_interest_caps<'a>(
         &self,
-        caps: impl IntoIterator<Item = (&'a str, Option<u64>)>,
+        caps: impl IntoIterator<Item = (&'a str, Option<u64>), IntoIter: ExactSizeIterator>,
         assets: impl Fn(&C) -> &AssetMetadata,
         mut open_interest: impl FnMut(&C, u64) -> Option<i64>,
     ) -> Result<BTreeMap<u64, Option<u64>>, OiCapError> {
+        let caps = caps.into_iter();
+        if caps.len() > 10_000 {
+            return Err(OiCapError::TooManyEntries);
+        }
         let mut resolved = BTreeMap::new();
         for (coin, cap) in caps {
             if coin.len() > 100 {

@@ -53,7 +53,26 @@ Key codegen insight:
 2. Harness-only CGUs (`hl_node115_serialize_wave3_census-*.rcgu.o`, excluding `.rcgu.o.rcgu.o`) and harness-only `serde_core::ser::Serialize::serialize` symbols (`SerStructFam*`); zero `core::`/`alloc::`/`std::`/third-party attribution and zero `drop_in_place`.
 3. Complete `.eh_frame` `.text` FDE boundaries, `size >= 24`, `relocation_bytes * 2 <= size`, `unmasked >= 12`, and `100.00%` relocation-qualified via `tools/byte_progress.compare` (0 relaxations).
 4. Exact `.rodata` field-name anchor authentication (`>= min(expected_count, 2)` distinct expected field strings per FDE).
-5. Zero overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets (including Wave 1 `RE-001-node115-first-party-serialize-census`, Wave 2 `RE-001-node115-first-party-serialize-wave2-census`, and all Wave 1–4 Deserialize packets).
+5. At the original survey date, zero overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets (including Wave 1 `RE-001-node115-first-party-serialize-census`, Wave 2 `RE-001-node115-first-party-serialize-wave2-census`, and all Wave 1–4 Deserialize packets).
+
+## NV record replay at 0x5a80250
+
+RE-001 / #3927. On the original Wave 3 verifier, a later
+[gossip caller packet](../RE-012-node115-gossip-nv-serialization/README.md)
+blocked the committed replay of all 186 bodies. Its overlapping entry at
+`0x5a80250..0x5a80369` records the already registered serializer reached
+from the call at `0x50e67fc` (bytes `e8 4f 9a 99 00`). The two independent
+rebuilds contain identical 281-byte unlinked bodies, at byte offsets 102696
+in this packet and 3051 in the gossip packet after hex decoding.
+
+The verifier now checks that exact edge, interval, packet, target and
+both unlinked bodies before accepting this observation. The sole registry
+entry is `node115-fp-ser3-node-runtime-5a80250`. Its current placed source
+keeps this packet as the original candidate. No extra byte or component
+credit follows from the repeated measurement. The generation step still
+rejects previously occupied ranges. See [offline controls](nv-replay.log).
+Run `python3 -B tests/test_first_party_serialize_wave3_census_115.py -v`
+from the repository root to repeat the overlap and corruption checks.
 
 ## Verification
 

@@ -11,7 +11,8 @@ use std::task::{Poll as Task, Waker};
 use std::time::Duration;
 
 enum Mode<'a> {
-    Blocking,
+    WriteAll,
+    Socket,
     Async,
     Cooperative(&'a Cell<Option<u8>>, &'a dyn Fn()),
 }
@@ -365,11 +366,19 @@ impl FrameSender {
     pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
         self.drive(
             writer,
-            Mode::Blocking,
+            Mode::WriteAll,
             &mut None,
             |_| (),
             |_| unreachable!(),
         )?;
+        Ok(self.charged)
+    }
+
+    /// Drive a blocking TCP socket until completion or the first error.
+    /// #115 0x5cdfd63 only retries readiness for WouldBlock. A blocking
+    /// socket can report that error on timeout, so pass it to the caller.
+    pub fn write_socket<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
+        self.drive(writer, Mode::Socket, &mut None, |_| (), |_| unreachable!())?;
         Ok(self.charged)
     }
 
@@ -381,7 +390,8 @@ impl FrameSender {
         mut arm: impl FnMut(usize) -> T,
         mut deadline: impl FnMut(&mut T) -> std::task::Poll<()>,
     ) -> io::Result<Poll> {
-        let blocking = matches!(mode, Mode::Blocking);
+        let retry_interrupted = matches!(mode, Mode::WriteAll);
+        let polling = matches!(mode, Mode::Async | Mode::Cooperative(..));
         let mut started_with_budget = None;
         loop {
             let Some(frame) = self.frame.as_ref() else {
@@ -410,8 +420,8 @@ impl FrameSender {
             }
             let end = self.offset + self.chunk_remaining;
             match writer.write(&frame[self.offset..end]) {
-                Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
-                Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
+                Err(e) if retry_interrupted && e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) if polling && e.kind() == io::ErrorKind::WouldBlock => {
                     let expiry = if let Mode::Cooperative(budget, wake) = mode {
                         // 0x5ce9516 temporarily removes the limit only if the
                         // write exhausted a previously available budget.

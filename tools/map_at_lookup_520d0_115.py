@@ -68,8 +68,19 @@ class Out:
         self.gap = None
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # The temp qword is a pointer slot: a plain integer 0 (or
+    # 2**64 wrapping to it) is the null delete[] skips, exactly
+    # like None. Opaque/nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _delete_temp(temp, delete, events):
-    if temp.qword is not None:
+    if not _is_null_qword(temp.qword):
         delete(temp.qword)
         events.append(("delete", temp.qword))
 

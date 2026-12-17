@@ -1,0 +1,36 @@
+3c1e4ad32a0d7d95ddf2fc18014f69910e3f5ea21a48c9921f7ee7bede0112ba  work/re005-round/bincode-fork/src/de.rs
+514ac28a3b22628c43bc9df73684c96fc52659ba2a25227a428bd94a868bd4c5  work/re005-round/bincode-fork/tests/response_wire.rs
++ cargo +stable test -q --locked --offline --manifest-path work/re005-round/bincode-fork/Cargo.toml --test response_wire -- --test-threads=1 --format pretty
+
+running 5 tests
+test address_refund_and_unmetered_word ... ok
+test client_handoff ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+test status_round_invalid_marker_switches_at_nine_remaining_bytes ... FAILED
+test status_round_truncation_leaves_partial_payload_unread ... FAILED
+
+failures:
+
+---- status_round_invalid_marker_switches_at_nine_remaining_bytes stdout ----
+
+thread 'status_round_invalid_marker_switches_at_nine_remaining_bytes' (30949) panicked at tests/response_wire.rs:10:5:
+assertion `left == right` failed
+  left: [1, 2, 3, 4, 5, 6, 7, 8]
+ right: [254, 1, 2, 3, 4, 5, 6, 7, 8]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- status_round_truncation_leaves_partial_payload_unread stdout ----
+
+thread 'status_round_truncation_leaves_partial_payload_unread' (30950) panicked at tests/response_wire.rs:10:5:
+assertion `left == right` failed
+  left: [251]
+ right: []
+
+
+failures:
+    status_round_invalid_marker_switches_at_nine_remaining_bytes
+    status_round_truncation_leaves_partial_payload_unread
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test response_wire`
