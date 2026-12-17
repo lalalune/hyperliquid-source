@@ -1,11 +1,10 @@
 //! End-to-end integration tests for Stream S7 engines (`bridge::Bridge2State`,
 //! `evm::EvmStateAdapter` + `HyperEvmBlockEnv` + read precompiles,
-//! `evm-rpc` JSON-RPC 2.0 batching + 1 MiB HTTP 413 limit,
-//! `info-api::handler::InfoApiServer` backed by live `NodeEngine::info_state_snapshot`)
+//! `evm-rpc` JSON-RPC 2.0 batching + 1 MiB HTTP 413 limit)
 //! and the 7 newly linked MIT node #115 crates.
 
 use std::io::{Read, Write};
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream};
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -16,7 +15,6 @@ use hl_node::bridge::{
     BRIDGE2_AMOUNT_EXCLUSIVE_MAX, BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE,
     BRIDGE2_ERR_RECOVERY_FAILED, BRIDGE2_ERR_SIGNER_MISMATCH,
 };
-use hl_node::clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
 use hl_node::evm::system::{CORE_WRITER_ADDRESS, HYPE_SYSTEM_ADDRESS, IntegerReadInput, WHYPE_SYSTEM_ADDRESS};
 use hl_node::evm::{
@@ -26,11 +24,6 @@ use hl_node::evm::{
 use hl_node::evm_rpc::EVM_RPC_MAX_BODY_BYTES;
 use hl_node::global_constants::ChainName;
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
-use hl_node::info_api::handler::{InfoApiServer, NOT_FROM_LOCALHOST_PREFIX};
-use hl_node::node115_assets::pdi::Side;
-use hl_node::node115_assets::qtys::{NoopOverflowSink, Px, Sz};
-use hl_node::node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
-use hl_node::node115_orderbook::tif_name_codec::Tif;
 
 fn temp_dir(label: &str) -> std::path::PathBuf {
     let nanos = SystemTime::now()
@@ -339,80 +332,7 @@ fn evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit() {
 }
 
 #[test]
-fn info_api_server_from_live_node_engine_snapshot_and_new_mit_crates() {
-    let dir = temp_dir("info-snapshot");
-    let mut eng = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
-
-    let user = [0x12u8; 20];
-    let builder = [0x34u8; 20];
-    let tok = eng.register_spot_token(SpotTokenSpec {
-        name: "HYPE".to_string(),
-        sz_decimals: 2,
-        wei_decimals: 8,
-    });
-    eng.credit_spot_user_balance(user, tok, 50_000).unwrap();
-    eng.credit_staking_balance(user, 9_000);
-    eng.approve_builder_fee(user, builder, 50);
-    let mut risk = UnboundedRiskOracle::default();
-    let mut sink = NoopOverflowSink;
-    eng.books_mut()
-        .insert_order(
-            7u32,
-            InsertOrderRequest {
-                oid: 501,
-                user,
-                side: Side::Bid,
-                limit_px: Px(12_500),
-                sz: Sz(40),
-                tif: Tif::Gtc,
-                reduce_only: false,
-                timestamp: 1_700_000_010,
-                cloid: None,
-                builder: None,
-            },
-            &mut risk,
-            &mut sink,
-        )
-        .unwrap();
-
-    let snap = eng.info_state_snapshot(1_700_000_020);
-    let mut api = InfoApiServer::new(snap);
-    let localhost = IpAddr::V4(Ipv4Addr::LOCALHOST);
-    let remote = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10));
-
-    let spot_meta = api.handle_post(localhost, br#"{"type":"spotMeta"}"#, 0.002);
-    assert_eq!(spot_meta.status, 200);
-    assert!(spot_meta.body.contains("HYPE"));
-
-    let open_orders = api.handle_post(
-        localhost,
-        format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&user)).as_bytes(),
-        0.003,
-    );
-    assert_eq!(open_orders.status, 200);
-    assert!(open_orders.body.contains("\"oid\":501"));
-
-    let spot_state = api.handle_post(
-        localhost,
-        format!(
-            r#"{{"type":"spotClearinghouseState","user":"{}"}}"#,
-            format_hex_20(&user)
-        )
-        .as_bytes(),
-        0.001,
-    );
-    assert_eq!(spot_state.status, 200);
-    assert!(spot_state.body.contains("\"total\":\"50000\""));
-
-    // fileSnapshot localhost gate: remote rejected 403, localhost allowed 200.
-    let fs_remote = api.handle_post(remote, br#"{"type":"fileSnapshot"}"#, 0.001);
-    assert_eq!(fs_remote.status, 403);
-    assert!(fs_remote.body.contains(NOT_FROM_LOCALHOST_PREFIX));
-
-    let fs_local = api.handle_post(localhost, br#"{"type":"fileSnapshot"}"#, 0.001);
-    assert_eq!(fs_local.status, 200);
-    assert_eq!(api.active_snapshot_readers(), 0);
-
+fn newly_linked_mit_crates() {
     // Exercise the 7 newly linked MIT node #115 crates directly.
     let mut r1 = [0u8; 32];
     r1[0] = 1;
@@ -448,5 +368,4 @@ fn info_api_server_from_live_node_engine_snapshot_and_new_mit_crates() {
 
     let _meta_fn = hl_node::node115_asset_metadata_encoder::encode;
 
-    let _ = std::fs::remove_dir_all(&dir);
 }

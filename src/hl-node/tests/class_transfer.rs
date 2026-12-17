@@ -278,7 +278,6 @@ fn a_token_moves_between_spot_balances_and_survives_a_restart() {
     assert_eq!(engine.abci_state_root(), root);
     assert_eq!(total(&engine, &TO, 1), Some((150_000_000, 0)));
     assert_eq!((engine.spot_token_id(0), engine.spot_token_id(1)), ([7; 16], ID));
-    assert!(engine.info_state_snapshot(0).spot_meta_json.contains(&HYPE[5..]));
 
     // A block that needs the EVM or the fee of a new account changes nothing.
     let mut evm = [0; 20];

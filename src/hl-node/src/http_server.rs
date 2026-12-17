@@ -22,11 +22,13 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
-use info_api::response::spot_meta::{SpotMetadata, SpotToken};
+use info_api::response::extended::delegations_json;
+use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
     INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
 };
+use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
 use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
@@ -365,7 +367,7 @@ fn dispatch_request(
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
-            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"livePeers\":\"disabled\",\"subsystems\":26}}",
+            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"livePeers\":\"disabled\",\"subsystems\":{}}}",
             eng.chain_display(),
             eng.latest_height(),
             eng.latest_round(),
@@ -375,6 +377,7 @@ fn dispatch_request(
             eng.evm_block_gas_limit(),
             state.serve_info,
             state.serve_evm_rpc,
+            crate::wiring::startup_crates().len(),
         );
         return Ok((200, "OK", json));
     }
@@ -450,12 +453,10 @@ fn handle_info_request(
     engine: &Arc<RwLock<NodeEngine>>,
 ) -> (u16, &'static str, String) {
     let kind = request.kind();
+    // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
     if check_request_access(kind, peer_ip) == RequestAccess::RejectedNotLocalhost {
-        return (
-            403,
-            "Forbidden",
-            format!("{{\"error\":\"not from localhost: {peer_ip}\"}}"),
-        );
+        eprintln!("{SNAPSHOT_SKIPPED_PREFIX}{peer_ip}");
+        return (200, "OK", "null".to_string());
     }
 
     // The #115 request arm at 0x29763cf constructs its result without a state read.
@@ -470,32 +471,12 @@ fn handle_info_request(
         InfoRequest::ExchangeStatus => {
             format!("{{\"specialStatuses\":null,\"time\":{}}}", eng.exchange_time_ms())
         }
-        InfoRequest::SpotMeta { .. } => {
-            let tokens: Vec<SpotToken<'_>> = eng
-                .spot_tokens()
-                .iter()
-                .enumerate()
-                .map(|(idx, spec)| SpotToken {
-                    name: spec.name.as_str(),
-                    sz_decimals: spec.sz_decimals,
-                    wei_decimals: spec.wei_decimals,
-                    index: idx as u64,
-                    token_id: eng.spot_token_id(idx),
-                    is_canonical: idx == 0,
-                    evm_contract: None,
-                    full_name: None,
-                    deployer_trading_fee_share: 0.0,
-                    deployer_label: None,
-                })
-                .collect();
+        // A token has a full name, a contract, a fee share and a canonical flag, which the
+        // engine does not store. Debug details are another, unknown layout.
+        InfoRequest::SpotMeta { include_debug_details: false } if eng.spot_tokens().is_empty() => {
             let mut out = Vec::new();
-            SpotMetadata {
-                universe: &[],
-                tokens: &tokens,
-            }
-            .write_json(&mut out)
-            .expect("writing spot metadata to memory");
-            String::from_utf8(out).expect("spot metadata writer emits UTF-8")
+            SpotMetadata::default().write_json(&mut out).expect("writing to memory");
+            String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::SpotClearinghouseState { user: User(user), .. } => {
             match crate::spot_state::json(eng.spot_tokens(), eng.spot_user_balances(user)) {
@@ -530,14 +511,14 @@ fn handle_info_request(
             eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
+        InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // A local book summary, staking totals and checkpoint checksums cannot
-        // supply webData2, delegations or fileSnapshot. Keep these requests on
-        // the unsupported path until their actual responses are available.
-        // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
+        // A local book summary and checkpoint checksums cannot supply webData2 or
+        // fileSnapshot. Keep these requests on the unsupported path until their actual
+        // responses are available. #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
             return (
                 HTTP_STATUS_INTERNAL_ERROR,
@@ -1002,6 +983,12 @@ mod spot_meta_tests {
         // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
         let r3 = dispatch_request(&req("198.51.100.11", r#"{"type":"exchangeStatus"}"#), peer, &state).unwrap();
         assert_eq!(r3.0, 200);
+        // A client that is not local gets the reply of a written file, and no file.
+        let snapshot = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
+        let r4 = dispatch_request(&req("198.51.100.12", snapshot), peer, &state).unwrap();
+        assert_eq!((r4.0, r4.2.as_str()), (200, "null"));
+        let r5 = dispatch_request(&req("127.0.0.1", snapshot), peer, &state).unwrap();
+        assert_eq!(r5.0, HTTP_STATUS_INTERNAL_ERROR);
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);
     }

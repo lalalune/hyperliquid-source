@@ -1,0 +1,76 @@
+== bytes-debug.log ==
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_read_precompile_result
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== bytes-release.log ==
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_read_precompile_result
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== bytes-oracle-tests.log ==
+...........................
+----------------------------------------------------------------------
+Ran 27 tests in 8.069s
+
+OK
+serializer 2112/2112, visitor 3584/3584, negatives caught: True
+== bytes-reproduce.log ==
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+== followup-doctor-verify.log ==
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9659 evidence-packet manifests and 70592 entries (1 grandfathered rows reference no committed file).
+== prior envelope regression ==
+{
+  "cases": 2112,
+  "results": {
+    "build-a": {
+      "mismatched_cases": 0,
+      "rlib_sha256": "1e0ed4aa5131858627f16445574695d2b63141870c4f8dcc8e684adbfc1ce6a7"
+    },
+    "build-b": {
+      "mismatched_cases": 0,
+      "rlib_sha256": "1e0ed4aa5131858627f16445574695d2b63141870c4f8dcc8e684adbfc1ce6a7"
+    },
+    "inverted-struct-header": {
+      "mismatched_cases": 672,
+      "rlib_sha256": "57de07d1cf075fb9ec9a2dcc5e59d1450aee35a5deba69e5ccc1029acc9da177"
+    },
+    "reserve-on-equality": {
+      "mismatched_cases": 139,
+      "rlib_sha256": "052bd0c7c09407b3e3a195e7263ca78fd43701d6ff0103cc561d03201c44e787"
+    },
+    "wrong-gas-error-tag": {
+      "mismatched_cases": 96,
+      "rlib_sha256": "078556c61579237c415735cff0ce82ce22d1b8b4f75eae48a2c5a43ff405c6b1"
+    },
+    "swapped-unit-name": {
+      "mismatched_cases": 480,
+      "rlib_sha256": "263525c8a477e79ce2129068365da4f8c19e21b21b0bc9921cafdc44970e91b6"
+    }
+  }
+}
+== intermediate verification failure ==
+verify_packets: Packet file digest mismatch: README.md
+Resolved by regenerating this new packet manifest after edits.

@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "bridge-member-quorum"
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[lib]
+path = "quorum.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 3

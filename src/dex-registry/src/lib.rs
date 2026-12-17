@@ -10,6 +10,7 @@ pub mod registry;
 pub mod scan;
 pub mod schema;
 pub mod sub_deployers;
+pub mod transfer;
 
 pub use node115_date_time_display as date_time_display;
 pub use node115_hip3_disabled_record as disabled_record;

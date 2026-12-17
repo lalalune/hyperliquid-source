@@ -1,0 +1,27 @@
+RE-010-i3919-exchange-upper-closure node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+Registry 62fe650d5511418f728c99268d5384e4e148f543 including inline windows and all listed shards
+bracket exchange 6 ranges 3932 bytes
+bracket no exact range 46 ranges 122693 bytes
+bracket rust-core 1 ranges 250 bytes
+closure action-dispatch 2 ranges 2786 bytes
+closure assets 3 ranges 1119 bytes
+closure exchange 16 ranges 13198 bytes
+closure no exact range 37 ranges 343007 bytes
+closure risk 1 ranges 224 bytes
+closure callers, E8 sites, distinct open bracket callees, callee bytes (7, 26, 15, 55042)
+Eight of these 15 callees directly call closure functions at 12 sites
+Location LEAs 92 distinct Locations 32
+Detected 26 alternate valid FDE redirects
+RE-010-i3919-exchange-spot-collect node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+Two clean Cargo builds agree. GOT bindings {'_rjem_malloc': (105772160, 104159280), '_rjem_sdallocx': (105772192, 104193584), 'panic_in_cleanup': (105772224, 23596203), 'handle_error': (105772184, 21095012)} _Unwind_Resume via 0x64ee178
+books +0x3ad8, site 0x5930538 -> 0x50f9bc0 -> 0x5b7db70 -> 0x5440250
+rust-core try_process 0x50f9bc0 {'bytes': 250, 'raw_equal_bytes': 231, 'relocation_bytes': 20, 'non_relocation_bytes': 230, 'equal_non_relocation_bytes': 230, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [56, 57, 58, 198, 199, 200, 201, 232, 233, 234, 235, 240, 241, 242, 243, 246, 247, 248, 249], 'non_relocation_difference_offsets': []}
+Rejected 250 byte flips, 5 symbol changes, 1 twin redirects
+rust-alloc SpecFromIter 0x5b7db70 {'bytes': 402, 'raw_equal_bytes': 378, 'relocation_bytes': 28, 'non_relocation_bytes': 374, 'equal_non_relocation_bytes': 374, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 80, 81, 82, 215, 216, 217, 218, 277, 278, 279, 280, 360, 361, 362, 390, 391, 392, 398, 399, 400], 'non_relocation_difference_offsets': []}
+Rejected 402 byte flips, 7 symbol changes, 2 twin redirects
+books +0x4648, site 0x5932c98 -> 0x50f90b0 -> 0x5b8b400 -> 0x543fb50
+rust-core try_process 0x50f90b0 {'bytes': 250, 'raw_equal_bytes': 231, 'relocation_bytes': 20, 'non_relocation_bytes': 230, 'equal_non_relocation_bytes': 230, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [56, 57, 58, 198, 199, 200, 201, 232, 233, 234, 235, 240, 241, 242, 243, 246, 247, 248, 249], 'non_relocation_difference_offsets': []}
+Rejected 250 byte flips, 5 symbol changes, 1 twin redirects
+rust-alloc SpecFromIter 0x5b8b400 {'bytes': 402, 'raw_equal_bytes': 378, 'relocation_bytes': 28, 'non_relocation_bytes': 374, 'equal_non_relocation_bytes': 374, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 80, 81, 82, 215, 216, 217, 218, 277, 278, 279, 280, 360, 361, 362, 390, 391, 392, 398, 399, 400], 'non_relocation_difference_offsets': []}
+Rejected 402 byte flips, 7 symbol changes, 2 twin redirects
