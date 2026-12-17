@@ -1,0 +1,48 @@
+RE-001 #3906 nested-remove validation, Linux x86-64 node #115
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU objdump 2.42.
+make doctor verify: PASS (verbose log work/w2-doctor-verify.log).
+make reproduce: PASS (verbose log work/w2-removal/reproduce.log).
+make verify after new packet: PASS (work/w2-removal/final-verify.log).
+
+Command in repository root:
+python3 -B research/work-items/RE-001-i3906-foundation-rebuild-nested-remove/replay.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+PASS: two full parents 534/534 placed bytes; actual two 783-byte and one 171-byte children relocation-qualified; data, FDE, CFG, xrefs and byte/extent controls
+
+running 2 tests
+test unsigned_extremes_and_replacement ... ok
+test remove_entry_preserves_value_and_neighbors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: manifest, fourteen exact source inputs, fresh offline build, static comparison and two boundary tests
+
+The same no-argument command passed in both isolated roots:
+/home/user/jobs/1/work/w2-removal/isolated-a
+/home/user/jobs/1/work/w2-removal/deeper/isolated-b
+Each contained only this packet, fourteen pinned input files, and artifact #115.
+Each made a fresh offline build with -j2. All fresh function records equalled
+observations.json, including compiler source bytes. Root and isolated-b logs
+are byte-identical. cmp rejected isolated-a solely for test elapsed time:
+root 0.00s, isolated-a 0.01s. Comparison with only that duration normalized passed.
+
+Negative exploration retained:
+- Raw zero Location pointer failed path equality. Fixed parser to use the
+  actual R_X86_64_RELATIVE pointer; exact full-path equality now passes.
+- Applying 0x4d37400 at parent 0x51f50f0+32 failed destination equality:
+  actual destination is 0x4d32190. This distinct same-build child was checked.
+- Early scratch script named inspect.py shadowed Python inspect; renaming the
+  scratch script resolved ImportError. No repository tooling was changed.
+- Bitcode .o inputs were rejected as non-ELF; final extractor accepts only
+  post-ThinLTO ELF objects and requires exactly one selected parent candidate.
+
+No captured artifact or linked probe executable was executed. No networking.
+Full suite/catalogue left to coordinator. No acceptance gate changes.
