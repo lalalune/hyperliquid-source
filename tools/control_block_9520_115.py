@@ -115,6 +115,8 @@ def reset_control_block(block):
     after the decrement."""
     if block is None or block.target is None:
         raise ValueError("null block or target")
+    if getattr(block, "freed", False):
+        raise ValueError("control block already freed")
     target = block.target
     count = _count(target.use_count)
     block.vptr = VTABLE_ADDRESS
