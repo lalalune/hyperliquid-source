@@ -7,6 +7,7 @@ use std::num::NonZeroI64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallerStop {
+    Selection(super::SelectionStop),
     MarkIndex,
     MarkOrProduct,
     EntrySign,
@@ -41,6 +42,20 @@ pub fn project_position_scan<'a>(
     helper: Option<(i64, i64)>,
     select: impl FnOnce(u32) -> [u64; 4],
     resolve: impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<Option<PositionScan>, CallerStop> {
+    project_with_rows(position, asset, group, marks, assets, helper, |key| {
+        selected_rows(select(key), resolve).map_err(CallerStop::Tier)
+    })
+}
+
+pub(super) fn project_with_rows(
+    position: &[u8; 60],
+    asset: u64,
+    group: u64,
+    marks: &[[u8; 96]],
+    assets: &[[u8; 32]],
+    helper: Option<(i64, i64)>,
+    rows_for: impl FnOnce(u32) -> Result<Vec<super::RiskCandidateRow>, CallerStop>,
 ) -> Result<Option<PositionScan>, CallerStop> {
     let word = |i| u64::from_le_bytes(position[i..i + 8].try_into().unwrap());
     let dword = |i| u32::from_le_bytes(position[i..i + 4].try_into().unwrap());
@@ -88,7 +103,7 @@ pub fn project_position_scan<'a>(
         price: None,
     };
     if let Some((helper_result, mode_zero_r8)) = helper {
-        let rows = selected_rows(select(dword(56)), resolve).map_err(CallerStop::Tier)?;
+        let rows = rows_for(dword(56))?;
         let margin = position_margin(&rows, product).map_err(CallerStop::Margin)?;
         let inputs = ScanInputs {
             helper_result,
