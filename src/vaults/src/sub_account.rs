@@ -158,7 +158,9 @@ pub fn admit_sub_account(
 ///
 /// Enforces outer name bound (`<= 100` bytes -> `0x158`), delegates to the
 /// inner label guard `0x366b350` (`1..=16` bytes -> `0xe8`, case-insensitive
-/// uniqueness across the master's sub-accounts -> `0xe6`), then locates
+/// uniqueness across the master's other sub-accounts -> `0xe6`; keeping
+/// the sub-account's own label, including a case-only change, is
+/// admitted), then locates
 /// `sub_account` in `sub_accounts` (returning `0xeb` if absent) and renames
 /// it in place, returning `Ok(TAG_SUCCESS)`.
 pub fn modify_sub_account(
@@ -171,7 +173,13 @@ pub fn modify_sub_account(
             len: new_label.len(),
         });
     }
-    let existing_labels: Vec<&str> = sub_accounts.iter().map(|s| s.label.as_str()).collect();
+    // Uniqueness is against the master's *other* sub-accounts: keeping the
+    // current label (or only changing its case) is not a duplicate.
+    let existing_labels: Vec<&str> = sub_accounts
+        .iter()
+        .filter(|s| s.address != sub_account)
+        .map(|s| s.label.as_str())
+        .collect();
     validate_sub_account_label(new_label, &existing_labels)?;
     let Some(entry) = sub_accounts.iter_mut().find(|s| s.address == sub_account) else {
         return Err(SubAccountReject::SubAccountNotFound);
