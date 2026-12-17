@@ -146,8 +146,12 @@ impl NvStreamCandidates {
         })
     }
 
+    pub(super) fn is_exhausted(&self) -> bool {
+        self.queue.is_empty()
+    }
+
     pub(super) fn next_ip(&mut self, random_word: impl FnMut() -> u64) -> Option<Ipv4Addr> {
-        if self.queue.is_empty() {
+        if self.is_exhausted() {
             self.queue.extend(self.roots.iter().copied());
         }
         shuffle_pop_peer(&mut self.queue, random_word)

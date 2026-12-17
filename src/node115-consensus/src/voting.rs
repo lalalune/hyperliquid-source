@@ -40,6 +40,14 @@ pub type CertifiedHash = [u8; 32];
 /// Zero 32-byte genesis parent hash checked at `0x2e07e2b` / `0x2e20bae`.
 pub const GENESIS_HASH: [u8; 32] = [0u8; 32];
 
+/// Unsigned proposal fields carried together at 0x2e14f36. The validation
+/// view alone omits the packed timestamp at block +0x110.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnsignedProposal {
+    pub block: ConsensusBlock,
+    pub time: PackedDateTime,
+}
+
 /// Minimal consensus block header stored in `[state+0x2c0]` for ancestor & vote checks.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PendingBlockHeader {
@@ -397,18 +405,24 @@ impl HotStuffVoteState {
 
     /// Continue a ProposalStep selection on the same state after the watermark
     /// store. A later failure leaves the watermark in place and preserves the TC.
-    /// Projects the unsigned block fields only, assuming valid packed timestamps.
+    /// Requires valid packed timestamps apart from the absent parent date sentinel.
     pub fn proposal_after_selection(
         &self,
         rounds: &mut RoundState<Certificate>,
         selected: Option<Vec<[u8; 32]>>,
-    ) -> Option<ConsensusBlock> {
+    ) -> Option<UnsignedProposal> {
         let tx_hashes = selected?;
         let qc = self.highest_certificate()?;
         // 0x2e14c30..0x2e14d54 needs the parent's time. Genesis uses 0x616c04.
-        if qc.hash != GENESIS_HASH && !self.pending_blocks.contains_key(&qc.hash) {
+        let parent = if qc.hash == GENESIS_HASH {
+            PACKED_UNIX_EPOCH
+        } else {
+            self.pending_blocks.get(&qc.hash)?.time
+        };
+        if parent.0 == 0 {
             return None;
         }
+        let time = proposal_time::block_time(rounds.clock, parent);
 
         // 0x2e14dda prefers a direct QC even when a TC also fits. Both
         // construction paths clear state+0x838 at 0x2e14eae.
@@ -425,10 +439,13 @@ impl HotStuffVoteState {
                 extra_qc,
             }
         };
-        Some(ConsensusBlock {
-            proposer: rounds.self_address,
-            tx_hashes,
-            justification,
+        Some(UnsignedProposal {
+            block: ConsensusBlock {
+                proposer: rounds.self_address,
+                tx_hashes,
+                justification,
+            },
+            time,
         })
     }
 

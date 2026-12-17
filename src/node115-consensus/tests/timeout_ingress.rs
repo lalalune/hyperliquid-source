@@ -372,7 +372,7 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
             parent_round: 399,
             block_round: 400,
             validator_set_round: 250,
-            time: round_progression::packed_from_unix_nanos(1),
+            time: round_progression::packed_from_unix_nanos(50_654_321),
             tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
         },
     );
@@ -443,16 +443,21 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
                 r.last_tc.is_none(),
                 "constructed proposal must consume the retained TC"
             );
+            let proposal = block.unwrap();
             assert_eq!(
-                block,
-                Some(ConsensusBlock {
+                proposal.time,
+                round_progression::packed_from_unix_nanos(51_654_321)
+            );
+            assert_eq!(
+                proposal.block,
+                ConsensusBlock {
                     proposer: A,
                     tx_hashes: vec![[11; 32]],
                     justification: BlockJustification::Tc {
                         tc: previous.into(),
                         extra_qc: Some(retained.clone()),
                     },
-                })
+                }
             );
         } else {
             assert_eq!(block, None);
@@ -517,6 +522,7 @@ fn proposal_justification_uses_saturating_successors_and_strict_extra_qc() {
         (max, max - 2, Some(max), 250, Extra),
     ] {
         let mut rounds = RoundState::new(A, round);
+        rounds.clock = (round_progression::PACKED_UNIX_EPOCH.0, 12, 987_654_321);
         let mut qc = input(A, round).high_qc;
         qc.f30 = local;
         let mut votes = HotStuffVoteState::default();
@@ -538,7 +544,12 @@ fn proposal_justification_uses_saturating_successors_and_strict_extra_qc() {
             assert_eq!(rounds.last_tc, previous);
             continue;
         }
-        let block = block.unwrap();
+        let proposal = block.unwrap();
+        assert_eq!(
+            proposal.time,
+            (round_progression::PACKED_UNIX_EPOCH.0, 13, 37_654_321)
+        );
+        let block = proposal.block;
         assert_eq!(block.block_round(), round);
         assert!(block.tx_hashes.is_empty() && rounds.last_tc.is_none());
         let justification = if expected == Direct {
@@ -570,6 +581,30 @@ fn proposal_missing_parent_time_preserves_tc_after_watermark() {
     let mut mark = 499;
     let selected = ready.select_batches(&votes, vec![], rounds.round, &mut mark, 1);
     assert_eq!(votes.proposal_after_selection(&mut rounds, selected), None);
+    assert_eq!(mark, 501);
+    assert_eq!(rounds, previous);
+
+    // A present record with a zero date takes the same exit at 0x2e14d54.
+    let hash = votes.highest_certificate().unwrap().hash;
+    votes.pending_blocks.insert(
+        hash,
+        PendingBlockHeader {
+            block_hash: hash,
+            parent_hash: GENESIS_HASH,
+            parent_round: 499,
+            block_round: 500,
+            validator_set_round: 250,
+            time: (0, 12, 34),
+            tx_hashes: vec![],
+        },
+    );
+    let mut mark = 499;
+    let selected = ready.select_batches(&votes, vec![], rounds.round, &mut mark, 1);
+    assert!(
+        votes
+            .proposal_after_selection(&mut rounds, selected)
+            .is_none()
+    );
     assert_eq!(mark, 501);
     assert_eq!(rounds, previous);
 }

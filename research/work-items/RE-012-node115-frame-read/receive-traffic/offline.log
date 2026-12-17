@@ -1,0 +1,57 @@
+907cf246b55486e17f55df293389e76c09c96106
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+9b51dfe2fc29ad141c92a310d1e0c14686d72599b38e154fd87294433ef30943  src/net-utils/src/tcp.rs
+100b2a497c239ae44f6fbbf38a78b3c44ef0c4be3b169ffec8dbfbfc86eba762  src/net-utils/tests/tcp_receive_traffic.rs
+     Running tests/tcp_receive_traffic.rs (work/re005/target/debug/deps/tcp_receive_traffic-bb9f86778ba647a4)
+
+running 5 tests
+test rejection_never_requests_the_body ... ok
+test failed_decode_keeps_the_body_charge ... ok
+test short_header_charges_five ... ok
+test partial_chunk_excludes_the_unrequested_tail ... ok
+test admitted_frame_charges_each_span_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tcp_receive_traffic.rs (work/re005/target/debug/deps/tcp_receive_traffic-81aa86039041f04d)
+
+running 5 tests
+test failed_decode_keeps_the_body_charge ... ok
+test rejection_never_requests_the_body ... ok
+test short_header_charges_five ... ok
+test partial_chunk_excludes_the_unrequested_tail ... ok
+test admitted_frame_charges_each_span_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transport_integration.rs (work/re005/target/debug/deps/transport_integration-e00bcec815d70079)
+
+running 1 test
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/tcp_polls.rs (work/re005/target/debug/deps/tcp_polls-225623a8425ede3f)
+
+running 5 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::body_expiry_restarts_after_the_first_four_million_bytes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+f82a63b7c1738f283d84d3b7a581e2b09cd6cec5
+     Running tests/tcp_receive_traffic.rs (work/re005/target/debug/deps/tcp_receive_traffic-bb9f86778ba647a4)
+
+running 5 tests
+test rejection_never_requests_the_body ... ok
+test short_header_charges_five ... ok
+test failed_decode_keeps_the_body_charge ... ok
+test partial_chunk_excludes_the_unrequested_tail ... ok
+test admitted_frame_charges_each_span_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

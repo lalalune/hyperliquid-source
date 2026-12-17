@@ -96,7 +96,7 @@ def replay(write):
     owners = target.direct_callers(set(names))
     contexts = {owners[s][0] for s in names if names[s][0] == "BuildBlockContext"}
     parents = target.direct_callers(contexts)
-    registry = json.loads(M["REGISTRY"].read_bytes())
+    registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     records, linked, stats = [], bytearray(), Counter()

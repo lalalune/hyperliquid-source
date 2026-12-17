@@ -13,6 +13,9 @@ use std::{net::Ipv4Addr, sync::Mutex, time::Duration};
 pub trait NvPeerIo<E>: NvForwardIo<E> {
     type Stream;
 
+    /// 0x5a85420 warns before refilling from the current snapshot.
+    /// On a failed handshake this follows discovery and the retry wait.
+    fn retrying_from_initial_list(&mut self) {}
     fn random_word(&mut self) -> u64;
     fn connecting(&mut self, ip: Ipv4Addr);
     fn connect(
@@ -56,6 +59,9 @@ impl NvStream {
                 GossipStartup::Override(_) => NvStreamCandidates::from_startup_at(source, io.now()),
             };
             let (ip, peer) = loop {
+                if search.is_exhausted() {
+                    io.retrying_from_initial_list();
+                }
                 let Some(ip) = search.next_ip(|| io.random_word()) else {
                     return Ok(NvWorkerExit::EmptySnapshot);
                 };
