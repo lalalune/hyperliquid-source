@@ -800,6 +800,7 @@ impl Encode for crate::de::GossipStatusWire {
 #[derive(Clone, Copy)]
 pub enum GossipResponseRef<'a> {
     ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
+    Addresses(&'a crate::peers::PeerSet),
     Status(Option<&'a crate::de::GossipStatusWire>),
 }
 
@@ -827,10 +828,45 @@ impl Encode for GossipResponseRef<'_> {
                 }
                 Ok(())
             }
+            Self::Addresses(peers) => {
+                encoder.write_u32(1)?;
+                peers.encode(encoder)
+            }
             Self::Status(status) => {
                 encoder.write_u32(2)?;
                 status.encode(encoder)
             }
         }
+    }
+}
+
+// #115 0x5aaa630 and the inline tree row at 0x5200688.
+impl Encode for crate::peers::Peer {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u32(0)?;
+        // The sizing pass checks room for the entire key before adding four.
+        encoder.write_bytes(&self.key)?;
+        self.flag.encode(encoder)?;
+        encoder.write_u64(self.value)
+    }
+}
+
+impl Encode for crate::peers::PeerSet {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Small(rows) => {
+                encoder.write_usize(rows.len())?;
+                for row in rows {
+                    row.encode(encoder)?;
+                }
+            }
+            Self::Tree(rows) => {
+                encoder.write_usize(rows.len())?;
+                for (&key, &(value, flag)) in rows {
+                    crate::peers::Peer { key, value, flag }.encode(encoder)?;
+                }
+            }
+        }
+        Ok(())
     }
 }
