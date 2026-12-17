@@ -1,0 +1,103 @@
+fact	n.tag	0x29f7346	movzx ebp, word ptr [r14 + 0xd8]
+fact	n.port	0x29f73d0	movzx r12d, word ptr [rsp + 0x168]
+fact	n.exempt	0x29f7434	cmp r13d, 0x100007f
+fact	n.exempt_family	0x29f743e	or dl, bpl
+fact	n.cap	0x29f7444	cmp rcx, 2
+fact	n.saturate	0x29f74fd	cmovne rdx, rcx
+fact	n.spawn	0x29f7671	call 0x2b13a30
+fact	x.input	0x29f7791	mov r14, rdi
+fact	x.registry	0x29f7812	mov rbx, qword ptr [r14 + 0x118]
+fact	x.tag	0x29f7836	movzx ebp, word ptr [r14 + 0x98]
+fact	x.v4	0x29f783e	mov edx, dword ptr [r14 + 0x9a]
+fact	x.family	0x29f787b	test bpl, 1
+fact	x.v6_head	0x29f78a4	shld r13d, edx, 0x10
+fact	x.v4_addr	0x29f78b1	mov r13d, edx
+fact	x.flag	0x29f78b4	movzx eax, byte ptr [r14 + 0x130]
+fact	x.port	0x29f78c0	movzx r12d, word ptr [rsp + 0x168]
+fact	x.lock	0x29f78d1	lock cmpxchg byte ptr [rbx + 0x10], cl
+fact	x.key_variant	0x29f78f2	mov byte ptr [rsp + 0x4c], r15b
+fact	x.key_addr	0x29f78f7	mov dword ptr [rsp + 0x4d], r13d
+fact	x.key_port	0x29f78fc	mov word ptr [rsp + 0x5e], r12w
+fact	x.entry	0x29f7912	call 0x2db50f0
+fact	x.insert	0x29f791f	call 0x2423f70
+fact	x.exempt	0x29f7924	cmp r13d, 0x100007f
+fact	x.exempt_family	0x29f792e	or dl, bpl
+fact	x.cap	0x29f7934	cmp rcx, 2
+fact	x.branch	0x29f7943	jne 0x29f79a9
+fact	x.inc	0x29f79a9	inc rcx
+fact	x.saturate	0x29f79b3	cmovne rdx, rcx
+fact	x.store	0x29f79b7	mov qword ptr [rax], rdx
+fact	x.unlock	0x29f79be	lock cmpxchg byte ptr [r14], cl
+fact	x.location	0x29f7b0d	lea rsi, [rip + 0x3a4c4dc] => 0x6443ff0
+fact	x.spawn	0x29f7b17	call 0x2b13c40
+fact	tn.registry	0x2af96d8	mov r15, qword ptr [rbx + 0x138]
+fact	tn.key_head	0x2af9701	movdqu xmm0, xmmword ptr [rbx + 0x393]
+fact	tn.key_port	0x2af9712	movzx eax, word ptr [rbx + 0x390]
+fact	tn.floor	0x2af97bb	cmp rcx, 1
+fact	tn.decrement	0x2af97bf	adc rcx, -1
+fact	t.state	0x2af9c24	movzx eax, byte ptr [rdi + 0x394]
+fact	t.registry	0x2af9e6e	mov r15, qword ptr [rbx + 0x128]
+fact	t.lock	0x2af9e7d	lock cmpxchg byte ptr [r15 + 0x10], cl
+fact	t.key_last	0x2af9e89	movzx eax, byte ptr [rbx + 0x393]
+fact	t.key_head	0x2af9e94	movups xmm0, xmmword ptr [rbx + 0x383]
+fact	t.key_port	0x2af9ea0	movzx eax, word ptr [rbx + 0x380]
+fact	t.form	0x2af9eba	cmp r13, rax
+fact	t.tree_lookup	0x2af9ed4	call 0x1d662d0
+fact	t.ring_lookup	0x2af9efc	call 0x24c9eb0
+fact	t.floor	0x2af9f2d	cmp rcx, 1
+fact	t.decrement	0x2af9f31	adc rcx, -1
+fact	t.store	0x2af9f35	mov qword ptr [rax], rcx
+fact	t.unlock	0x2af9f3c	lock cmpxchg byte ptr [r12], cl
+fact	s.dispatch	0x2afa3c8	jmp rcx
+fact	s.registry	0x2afa4ac	mov r14, qword ptr [rbx + 0x108]
+fact	s.registry_input	0x2afa54d	mov qword ptr [rsp + 0x1c0], r14
+fact	s.tag_input	0x2afa575	mov word ptr [rsp + 0x140], ax
+fact	s.addr_input	0x2afa581	mov dword ptr [rsp + 0x142], eax
+fact	s.flag0	0x2afa5a2	mov byte ptr [rsp + 0x1d8], 0
+fact	s.arm0_builder	0x2afa5b2	call 0x29f7780
+fact	s.arm1_family	0x2afa64d	test r13b, 1
+fact	s.arm1_exempt	0x2afa760	cmp r15d, 0x100007f
+fact	s.arm1_label	0x2afa76d	lea rcx, [rip - 0x21bf1b3] => 0x93b5c1
+fact	s.arm1_gate	0x2afa7d1	call 0x4f0e050
+fact	s.arm1_close	0x2afa7d8	je 0x2afa657
+fact	s.flag1	0x2afaa6e	mov byte ptr [rsp + 0x1e8], 1
+fact	s.arm1_builder	0x2afaa79	call 0x29f7280
+fact	s.callsite	0x2afac9d	call qword ptr [rip + 0x39e4d4d] => 0x64df9f0
+fact	s.callsite_back	0x2afaca3	jmp 0x2afa3f3
+fact	c.bind_a	0x2b13db2	call 0x2b3f4e0
+fact	c.bind_b	0x2b13dc4	call 0x2b3fd40
+fact	c.harness_a	0x2b27589	call 0x2af9c10
+fact	c.harness_b	0x2b28019	call 0x2af9c10
+fact	c.cell_a	0x2b3f508	call 0x2cd0cf0
+fact	c.cell_b	0x2b3fd6f	call 0x2cd2020
+fact	a.delay	0x2cc058b	mov qword ptr [rbx + 0xf8], rax
+fact	a.family	0x2cc0a9a	test r15b, 1
+fact	a.v4_path	0x2cc0a9e	je 0x2cc0c6d
+fact	a.message	0x2cc0aa4	lea rdi, [rip - 0x26b120d] => 0x60f89e
+fact	a.message_len	0x2cc0aab	mov esi, 9
+fact	a.tag	0x2cc0bff	mov word ptr [rbx + 0xc8], 0
+fact	a.err	0x2cc0c34	cmp r12, 2
+fact	a.err_delay	0x2cc0c38	je 0x2cc057a
+fact	c.vtable_a	0x2cd0d64	lea rax, [rip + 0x3779655] => 0x644a3c0
+fact	c.vtable_b	0x2cd2094	lea rax, [rip + 0x3777bf5] => 0x6449c90
+literal	server_is_node_ip	0x93b5c1	17
+literal	ip not v4	0x60f89e	9
+literal	external_tx	0x6061ae	11
+literal	consensus external tx	0x6061ec	21
+literal	consensus network	0x606201	17
+literal	error_delay_f64	0x2cc0581	1.0
+table	dispatch	0x604384	0x2afa3ca,0x2afa632,0x2afa5bc,0x2afad17
+census	arm0_transfers	0x2afa3ca..0x2afa5b7+0x2afac5c..0x2afaca8	0x2afa3df:call qword ptr [rip + 0x39e5123] => 0x64df508 | 0x2afa3ed:jne 0x2afac5c | 0x2afa3fe:jle 0x2afa303 | 0x2afa40f:jle 0x2afa303 | 0x2afa426:jle 0x2afa303 | 0x2afa440:jle 0x2afa303 | 0x2afa456:jle 0x2afa303 | 0x2afa48f:jle 0x2afa303 | 0x2afa4b7:jle 0x2afa303 | 0x2afa4d2:call qword ptr [rip + 0x39e5030] => 0x64df508 | 0x2afa5b2:call 0x29f7780 | 0x2afac9d:call qword ptr [rip + 0x39e4d4d] => 0x64df9f0 | 0x2afaca3:jmp 0x2afa3f3
+census	server_refs	0x2afa140..0x2afae1e	0x29f7780@0x2afa5b2 0x29f7280@0x2afaa79 0x4f0e050@0x2afa7d1
+census	acceptor_tag_stores	rbx+0xc8	0x2cc0bff
+vtable	0x644a3c0	slot0=0x2b273f0	trailer=0x3d0,0x20,0x28
+vtable	0x6449c90	slot0=0x2b27e80	trailer=0x3d0,0x20,0x28
+census	spawn_chain_refs	.text	0x2af9c10@0x2b27589,0x2b28019 0x2b13c40@0x29f7b17 0x2b3f4e0@0x2b13db2 0x2b3fd40@0x2b13dc4 0x2cd0cf0@0x2b3f508 0x2cd2020@0x2b3fd6f 0x6449c90@0x2cd2094 0x644a3c0@0x2cd0d64
+census	drop_glue_no_count	0x2aac510..0x2aac7ca	153 instructions
+census	select_acceptor_calls	0x2cde180..0x2cde425	0x2cde24e,0x2cde26b,0x2cde285,0x2cde2d0,0x2cde2ee,0x2cde309,0x2cde35d,0x2cde398,0x2cde3c9
+local_decode	byte_cmpxchg	0x29f73e1	f00fb04b10
+local_decode	byte_cmpxchg	0x29f745d	f0410fb00e
+local_decode	byte_cmpxchg	0x29f7508	f0410fb00e
+local_decode	byte_cmpxchg	0x29f78d1	f00fb04b10
+local_decode	byte_cmpxchg	0x29f7949	f0410fb00e
+local_decode	byte_cmpxchg	0x29f79be	f0410fb00e
