@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 41,432 | 99 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 45,041 | 116 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 164,548 | 566 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 52,454 | 280 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 53,264 | 281 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 645,582 | 1,824 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,178,846 | 2,372 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 215,444 | 275 |
@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 498,002 | 506 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 212,248 | 414 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 31,077 | 122 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 88,225 | 333 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 88,448 | 334 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 64,511 | 219 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,653 | 61 |
 
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,287,080/5,359,957 (98.64%) | 5,439/8,228 (66.10%) | 8,141/8,228 (98.94%) |
-| node115 | rust-core | 5,377,025/5,457,412 (98.53%) | 9,179/13,611 (67.44%) | 13,525/13,611 (99.37%) |
+| node115 | rust-core | 5,388,406/5,469,100 (98.52%) | 9,181/13,640 (67.31%) | 13,554/13,640 (99.37%) |
 | node115 | rust-std | 460,048/475,429 (96.76%) | 588/1,142 (51.49%) | 1,135/1,142 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 13,347,449/13,734,707 (97.18%) | 36,112/46,738 (77.26%) | 46,450/46,738 (99.38%) |
+| node115 | vendored-crates | 13,347,495/13,734,765 (97.18%) | 36,112/46,739 (77.26%) | 46,451/46,739 (99.38%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 38,074,146/83,719,936 bytes (45.47799%). Raw-equal positions: 37,168,745/83,719,936 (44.39653%). Whole ELF reproduced: no.
+Compared .text: 38,086,925/83,719,936 bytes (45.49326%). Raw-equal positions: 37,181,165/83,719,936 (44.41136%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 94,359 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 94,391 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90910,6 +90910,38 @@ Of 135,313 node #115 unwind-index entries, 94,359 start at the address of a comp
 | [drop_in_place of the nested 38-variant error enum inside error tag 352 (0x36dfe60) [FDE twin of 0x36dfe60; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows-component.json) | `0x38fcfe0..0x38fd0c2` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 (reused for an FDE twin) | 210/226 (92.92%) |
 | [drop_in_place of a begin-block enum: VecDeque of 21-byte align-1 entries or BTreeMap<[u8;20],()> (0x2c87230) [FDE twin of 0x2c87230; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows-component.json) | `0x3b5f0b0..0x3b5f0db` | first-party clean-room rebuild (reused for an FDE twin) | 35/43 (81.40%) |
 | [drop_in_place of a begin-block enum: VecDeque of 21-byte align-1 entries or BTreeMap<[u8;20],()> (0x2c87230) [FDE twin of 0x2c87230; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows-component.json) | `0x3b5f460..0x3b5f48b` | first-party clean-room rebuild (reused for an FDE twin) | 36/43 (83.72%) |
+| [info request FileSnapshot field visitor visit_str (0x21d3670)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x21d3670..0x21d374f` | function of the linked src/hl-node executable | 187/223 (83.86%) |
+| [slice sort insertion_sort_shift_left (0x26d3950)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x26d3950..0x26d3ab4` | function of the linked src/hl-node executable | 352/356 (98.88%) |
+| [slice sort median3_rec (0x4361450)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4361450..0x436177a` | function of the linked src/hl-node executable | 802/810 (99.01%) |
+| [slice sort sort4_stable (0x4365220)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4365220..0x4365418` | function of the linked src/hl-node executable | 492/504 (97.62%) |
+| [slice sort sort4_stable (0x4366350)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4366350..0x4366b33` | function of the linked src/hl-node executable | 1,927/2,019 (95.44%) |
+| [slice sort insertion_sort_shift_left (0x4372d90)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4372d90..0x4372ef4` | function of the linked src/hl-node executable | 352/356 (98.88%) |
+| [slice sort merge (0x4766210)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4766210..0x476650e` | function of the linked src/hl-node executable | 758/766 (98.96%) |
+| [slice sort insert_tail (0x4767d70)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4767d70..0x476805b` | function of the linked src/hl-node executable | 747/747 (100.00%) |
+| [slice sort sort4_stable (0x4768430)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4768430..0x47689a4` | function of the linked src/hl-node executable | 1,396/1,396 (100.00%) |
+| [slice sort median3_rec (0x4e62730)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e62730..0x4e627f7` | function of the linked src/hl-node executable | 191/199 (95.98%) |
+| [slice sort median3_rec (0x4e628d0)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e628d0..0x4e62a00` | function of the linked src/hl-node executable | 296/304 (97.37%) |
+| [slice sort median3_rec (0x4e62e60)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e62e60..0x4e62f90` | function of the linked src/hl-node executable | 296/304 (97.37%) |
+| [slice sort median3_rec (0x4e63380)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e63380..0x4e634b0` | function of the linked src/hl-node executable | 296/304 (97.37%) |
+| [slice sort median3_rec (0x4e64290)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e64290..0x4e6435b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e64b90)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e64b90..0x4e64c57` | function of the linked src/hl-node executable | 191/199 (95.98%) |
+| [slice sort median3_rec (0x4e64c60)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e64c60..0x4e64d2b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e64d30)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e64d30..0x4e64e60` | function of the linked src/hl-node executable | 296/304 (97.37%) |
+| [slice sort median3_rec (0x4e65040)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e65040..0x4e6510b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e65760)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e65760..0x4e6582b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e65900)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e65900..0x4e659cb` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e66520)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e66520..0x4e665eb` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e66ab0)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e66ab0..0x4e66b77` | function of the linked src/hl-node executable | 191/199 (95.98%) |
+| [slice sort median3_rec (0x4e672b0)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e672b0..0x4e6737b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e67520)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e67520..0x4e675e7` | function of the linked src/hl-node executable | 191/199 (95.98%) |
+| [slice sort median3_rec (0x4e67830)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e67830..0x4e678fb` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e67cc0)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e67cc0..0x4e67d8b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort median3_rec (0x4e67e60)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e67e60..0x4e67f27` | function of the linked src/hl-node executable | 191/199 (95.98%) |
+| [slice sort median3_rec (0x4e68f90)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4e68f90..0x4e6905b` | function of the linked src/hl-node executable | 195/203 (96.06%) |
+| [slice sort insertion_sort_shift_left (0x53ebfa0)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x53ebfa0..0x53ec104` | function of the linked src/hl-node executable | 352/356 (98.88%) |
+| [gossip config file field visitor visit_bytes (0x5473200)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5473200..0x547352a` | function of the linked src/hl-node executable | 806/810 (99.51%) |
+| [&T Display (0x5c3ed40)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c3ed40..0x5c3edc9` | function of the linked src/hl-node executable | 114/137 (83.21%) |
+| [arrayvec CapacityError Debug (0x5c45d20)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c45d20..0x5c45d5a` | function of the linked src/hl-node executable | 46/58 (79.31%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
