@@ -1,0 +1,446 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3922-jsonrpc-result-deserialize",
+ "component": "evm-rpc",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2, alloy-primitives 1.6.1; JsonRpcResult is flattened into a placeholder outer struct",
+ "summary": {
+  "windows": 5,
+  "total_bytes": 2933,
+  "raw_equal_bytes": 2734,
+  "relocation_bytes": 216,
+  "relocation_qualified_windows": 5,
+  "non_relocation_differences": 0
+ },
+ "records": [
+  {
+   "symbol_key": "JsonRpcResult$GT$11deserialize17h",
+   "type": "JsonRpcResult::deserialize::<FlatMapDeserializer<serde_json::Error>>",
+   "start": 24449920,
+   "end": 24450262,
+   "source_offset": 0,
+   "start_va": "0x1751380",
+   "end_va": "0x17514d6",
+   "size": 342,
+   "target_body_sha256": "88db64695fb557ae826e8b211efa8a0ba9f94151c643db8d9db13c508f6e61ce",
+   "source_body_sha256": "5938e34c05ceae14cc4578422a3880c0142a9a6ed3d6864bdd9e0ca5fef1a8ec",
+   "raw_equal_bytes": 298,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 143,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 170,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 183,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 200,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 217,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 299,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 332,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 338,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x17074ee"
+   ],
+   "caller_note": "outer response visitor FDE 0x1707010..0x17077b2"
+  },
+  {
+   "symbol_key": "deserialize_any17h226e22345d29e4c4",
+   "type": "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant",
+   "start": 24107936,
+   "end": 24108930,
+   "source_offset": 342,
+   "start_va": "0x16fdba0",
+   "end_va": "0x16fdf82",
+   "size": 994,
+   "target_body_sha256": "12a4e82b20981e20545a6f9326cca50c7bd2796cc0edd893c4328e1e76aefa63",
+   "source_body_sha256": "ade4a3e3d7c16244de927fd29e33bcf463da05c2a1db4d1cdbb51de78b74e184",
+   "raw_equal_bytes": 941,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 67,
+     "type": 2,
+     "addend": 84,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 424,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 455,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 467,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 477,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 862,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 878,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 920,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 951,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 963,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 975,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 988,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x175140e"
+   ],
+   "caller_note": "JsonRpcResult::deserialize FDE 0x1751380..0x17514d6"
+  },
+  {
+   "symbol_key": "deserialize_any17h4e5e6ea900b91943",
+   "type": "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant",
+   "start": 24108944,
+   "end": 24110290,
+   "source_offset": 1336,
+   "start_va": "0x16fdf90",
+   "end_va": "0x16fe4d2",
+   "size": 1346,
+   "target_body_sha256": "cece69e22b4e9c6c40b7ae8cbc3128beff34e3b354dc262d348f48924c09cf27",
+   "source_body_sha256": "6cd8ac92955ba7a3bb50e64f66934b0b1d23767e4037ba6ec463224ba12a6c39",
+   "raw_equal_bytes": 1276,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 26,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 103,
+     "type": 2,
+     "addend": 84,
+     "width": 4
+    },
+    {
+     "offset": 320,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 517,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 557,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 569,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 579,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1007,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1023,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1079,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1119,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1131,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1141,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1186,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1199,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1253,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1284,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1328,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1336,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1342,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x1751436"
+   ],
+   "caller_note": "JsonRpcResult::deserialize FDE 0x1751380..0x17514d6"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$core..result..Result$LT$h1751380..rpc..JsonRpcResult$C$serde_json..error..Error$GT$$GT$17h",
+   "type": "drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy)",
+   "start": 24132896,
+   "end": 24133092,
+   "source_offset": 2682,
+   "start_va": "0x1703d20",
+   "end_va": "0x1703de4",
+   "size": 196,
+   "target_body_sha256": "d1c40637ab9a7be7eba92fd678ae886024b80817250f5a1504e928c02a7439be",
+   "source_body_sha256": "3fa5540214ab203040cb67b0f280220958282c50e898f7240ed54c24e612ef97",
+   "raw_equal_bytes": 172,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 65,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 90,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 133,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x1707725",
+    "0x170775d"
+   ],
+   "caller_note": "outer response visitor FDE 0x1707010..0x17077b2"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$h1751380..rpc..JsonRpcError$GT$17h",
+   "type": "drop_in_place::<JsonRpcError>",
+   "start": 24135872,
+   "end": 24135927,
+   "source_offset": 2878,
+   "start_va": "0x17048c0",
+   "end_va": "0x17048f7",
+   "size": 55,
+   "target_body_sha256": "7a6eba72ca1157d6018ee8af0c3d3eda7bd9c2ba9cf6729ff8aa9c3369aef793",
+   "source_body_sha256": "90ac7825b1ee0b5794f4a8c0300f9debb6ee7b319c1d0f1f639fdfc7e44fa091",
+   "raw_equal_bytes": 47,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 51,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x16fe4bf",
+    "0x16ff30f",
+    "0x16ff321",
+    "0x1700d5f"
+   ],
+   "caller_note": "JsonRpcError visitors FDE 0x16fe920..0x16ff3b2 and 0x1700bd0..0x1700d8d; landing pad of 0x16fdf90"
+  }
+ ]
+}

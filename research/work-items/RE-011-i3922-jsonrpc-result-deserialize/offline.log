@@ -1,0 +1,56 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0000000001(751380|6fdba0|6fdf90|703d20|7048c0|6fe920|707010)"
+00021aa0 000000000000004c 00021aa4 FDE cie=00000000 pc=00000000016fdba0..00000000016fdf82
+00021f14 000000000000001c 00021f18 FDE cie=00000000 pc=00000000017048c0..00000000017048f7
+003d0a00 0000000000000050 0003a2d8 FDE cie=0039672c pc=00000000016fdf90..00000000016fe4d2
+003d0a54 0000000000000050 0003a32c FDE cie=0039672c pc=00000000016fe920..00000000016ff3b2
+003d1030 0000000000000044 0003a908 FDE cie=0039672c pc=0000000001703d20..0000000001703de4
+003d1624 0000000000000050 0003aefc FDE cie=0039672c pc=0000000001707010..00000000017077b2
+003d89e0 0000000000000030 000422b8 FDE cie=0039672c pc=0000000001751380..00000000017514d6
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x17074ee --stop-address=0x17074f3 artifacts/node/115/hl-node | grep -E "^ +1707" | cut -c1-60
+ 17074ee:	call   1751380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1751406 --stop-address=0x175143b artifacts/node/115/hl-node | grep -E "call" | cut -c1-60
+ 175140e:	call   16fdba0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 1751429:	call   174d1d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 1751436:	call   16fdf90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x16feb05 --stop-address=0x16feba5 artifacts/node/115/hl-node | grep -E "cmp" | cut -c1-60
+ 16feb05:	cmp    rcx,0x7
+ 16feb0f:	cmp    rcx,0x4
+ 16feb15:	cmp    DWORD PTR [rax],0x65646f63
+ 16feb21:	cmp    DWORD PTR [rax],0x61746164
+ 16feb38:	cmp    rcx,0x7
+ 16feb3e:	cmp    rcx,0x4
+ 16feb4b:	cmp    ecx,0x64
+ 16feb54:	cmp    ecx,0x63
+ 16feb5d:	cmp    BYTE PTR [rax+0x1],0x6f
+ 16feb67:	cmp    BYTE PTR [rax+0x2],0x64
+ 16feb71:	cmp    BYTE PTR [rax+0x3],0x65
+ 16feb87:	cmp    rcx,0x7
+ 16feb8d:	cmp    BYTE PTR [rax],0x6d
+ 16feb96:	cmp    BYTE PTR [rax+0x1],0x65
+ 16feba0:	cmp    BYTE PTR [rax+0x2],0x73
+$ grep -l "node115-w4-thinlto-vendored-crates-16fd8b0" research/byte-windows/*.json
+research/byte-windows/dep-vendored-crates-01.json
+$ grep -l "node115-fp-i3922-jsonrpc-result-drop-174d1d0" research/byte-windows/*.json
+research/byte-windows/fp-evm-rpc.json
+$ grep -cE "node115-[a-z0-9-]*-(1751380|16fdba0|16fdf90|1703d20|17048c0|16fd260|1700d90)\"" research/byte-windows/*.json | grep -v :0 || echo "none of the seven starts is registered"
+none of the seven starts is registered
+$ python3 research/work-items/RE-011-i3922-jsonrpc-result-deserialize/verify.py --rebuild
+PASS (REBUILD): 5 window bodies rebuilt byte-identical to bodies.bin with identical relocations
+window 0x1751380..0x17514d6  342 B raw_equal  298 relocs 11 callers 1  JsonRpcResult::deserialize::<FlatMapDeserializer<serde_json::Error>>
+window 0x16fdba0..0x16fdf82  994 B raw_equal  941 relocs 14 callers 1  ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant
+window 0x16fdf90..0x16fe4d2 1346 B raw_equal 1276 relocs 20 callers 1  ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant
+window 0x1703d20..0x1703de4  196 B raw_equal  172 relocs 7 callers 2  drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy)
+window 0x17048c0..0x17048f7   55 B raw_equal   47 relocs 2 callers 4  drop_in_place::<JsonRpcError>
+0x16fe920 compares field names inline: code at 0x16feb15, data at 0x16feb21
+caller 0x1751380 passes data did not match any variant of untagged enum JsonRpcResult (61 B) at 0x480c41
+PASS (SELF-TEST): 5/5 windows relocation-qualified, 2933 B, raw_equal 2734, relocation bytes 216; per-window flipped-byte and unmasked negative controls rejected
+$ python3 research/work-items/RE-011-i3922-jsonrpc-result-deserialize/variants.py
+variant final           0x1751380:342B=ok 0x16fdba0:994B=ok 0x16fdf90:1346B=ok 0x1703d20:196B=ok 0x17048c0:55B=ok
+unclaimed 0x16fd260 1607B relocation-qualified ContentRefDeserializer::deserialize_any::<serde_json ValueVisitor>
+unclaimed 0x1700d90 365B relocation-qualified serde_json::from_str::<Value>
+unclaimed 0x16fd8b0 740B relocation-qualified ContentRefDeserializer::deserialize_any, B256 field visitor (already registered)
+variant outer_id_value  0x1751380:342B=ok 0x16fdba0:994B=ok 0x16fdf90:1346B=ok 0x1703d20:196B=ok 0x17048c0:55B=ok
+variant no_flatten      0x1751380:306B!=342B 0x16fdba0:994B=ok 0x16fdf90:1346B=ok 0x1703d20:196B=ok 0x17048c0:55B=ok
+variant code_i32        0x1751380:342B=ok 0x16fdba0:994B=ok 0x16fdf90:1346B=ok 0x1703d20:196B=ok 0x17048c0:55B=ok
