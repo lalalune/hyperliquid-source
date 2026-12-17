@@ -39,7 +39,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,265 | 1,134 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **55%** | 178 of 213 | 138 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **48%** | 126 of 176 | 128 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **48%** | 653 of 793 | 453 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **48%** | 653 of 792 | 453 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 718 of 847 | 631 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **40%** | 76 of 100 | 177 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 417 of 567 | 483 KB |
