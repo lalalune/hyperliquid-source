@@ -1,0 +1,139 @@
+artifacts/node/115/hl-node: OK
+RE-010 #3919 Linux x86-64 #115
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fc7c9c8ee82474997cc7be629583fce38be67b4664566e85cef79f6d13d2b862  research/work-items/RE-010-node115-exchange-funding/read-frontier/probe.py
+162b42dd40fa1cede2295f8260b1f5d735bbe5c67c3f5dfe092d6f5fb550e559  research/work-items/RE-010-node115-exchange-funding/read-frontier/compare.rs
+18bb5878408c4ab4622220f3f3069b2c47684d0c7f3c211c12401d8e0d6fb483  src/node115-funding-read-reset/lib.rs
+4e4da7295fbd8035370b5d5326ee8c2f8008fc86ef6951623ee80f8a0d3e8221  src/node115-funding-read-reset/producer.rs
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+66e50c75adac0731f447082877d9a0ea61f1e4c068e353b295053f93655e1fd7  src/node115-funding-rate/lib.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+98ed2d88afa0eae69abc57c2c404007855d6a54fef11f136137e9b4c13638b26  tools/funding_rate115.py
+33c766c81b50bdb9f2561add49976b5132be3f84cdbb584c2b1916292030154f  research/work-items/RE-010-node115-exchange-transitions/periodic.py
+00000000064df520  0000000000000008 R_X86_64_RELATIVE                         1681da0
+00000000064df870  0000000000000008 R_X86_64_RELATIVE                         1681dc0
+00000000064e7898  0000000000000008 R_X86_64_RELATIVE                         44d8590
+ 2bdfbb8:	48 8b 8b d0 3a 00 00 	mov    rcx,QWORD PTR [rbx+0x3ad0]
+ 2bdfbbf:	48 3b 8b d0 07 00 00 	cmp    rcx,QWORD PTR [rbx+0x7d0]
+ 2bdfbc6:	74 2c                	je     2bdfbf4
+ 2bdfbc8:	48 8d 35 a9 bd 8a 03 	lea    rsi,[rip+0x38abda9]        # 648b978
+ 2bdfbcf:	bf 05 00 00 00       	mov    edi,0x5
+ 2bdfbd4:	ff 15 ce 52 90 03    	call   QWORD PTR [rip+0x39052ce]        # 64e4ea8
+ 2bdfbda:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfbdf:	48 8b 88 d0 3a 00 00 	mov    rcx,QWORD PTR [rax+0x3ad0]
+ 2bdfbe6:	48 8b 80 d0 07 00 00 	mov    rax,QWORD PTR [rax+0x7d0]
+ 2bdfbed:	48 39 c8             	cmp    rax,rcx
+ 2bdfbf0:	48 0f 42 c8          	cmovb  rcx,rax
+ 2bdfbf4:	89 ac 24 e8 01 00 00 	mov    DWORD PTR [rsp+0x1e8],ebp
+ 2bdfbfb:	4c 89 bc 24 20 01 00 00 	mov    QWORD PTR [rsp+0x120],r15
+ 2bdfc03:	48 85 c9             	test   rcx,rcx
+ 2bdfc06:	0f 84 9d 01 00 00    	je     2bdfda9
+ 2bdfc0c:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfc11:	48 8b 90 c8 3a 00 00 	mov    rdx,QWORD PTR [rax+0x3ac8]
+ 2bdfc18:	48 89 54 24 28       	mov    QWORD PTR [rsp+0x28],rdx
+ 2bdfc1d:	48 8b 80 c8 07 00 00 	mov    rax,QWORD PTR [rax+0x7c8]
+ 2bdfc24:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 2bdfc29:	31 c0                	xor    eax,eax
+ 2bdfc2b:	48 89 4c 24 58       	mov    QWORD PTR [rsp+0x58],rcx
+ 2bdfc30:	eb 21                	jmp    2bdfc53
+ 2bdfc32:	66 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 2bdfc40:	48 8b 4c 24 58       	mov    rcx,QWORD PTR [rsp+0x58]
+ 2bdfc45:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 2bdfc4a:	48 39 c8             	cmp    rax,rcx
+ 2bdfc4d:	0f 84 56 01 00 00    	je     2bdfda9
+ 2bdfc53:	48 8d 48 01          	lea    rcx,[rax+0x1]
+ 2bdfc57:	48 89 4c 24 20       	mov    QWORD PTR [rsp+0x20],rcx
+ 2bdfc5c:	48 69 c8 10 05 00 00 	imul   rcx,rax,0x510
+ 2bdfc63:	48 c1 e0 09          	shl    rax,0x9
+ 2bdfc67:	48 8b 54 24 40       	mov    rdx,QWORD PTR [rsp+0x40]
+ 2bdfc6c:	4c 8d 3c 0a          	lea    r15,[rdx+rcx*1]
+ 2bdfc70:	48 8b 6c 0a 10       	mov    rbp,QWORD PTR [rdx+rcx*1+0x10]
+ 2bdfc75:	48 8b 4c 24 28       	mov    rcx,QWORD PTR [rsp+0x28]
+ 2bdfc7a:	4c 8d 24 01          	lea    r12,[rcx+rax*1]
+ 2bdfc7e:	49 83 c4 18          	add    r12,0x18
+ 2bdfc82:	45 31 ed             	xor    r13d,r13d
+ 2bdfc85:	eb 2f                	jmp    2bdfcb6
+ 2bdfc87:	48 8b 84 24 88 02 00 00 	mov    rax,QWORD PTR [rsp+0x288]
+ 2bdfc8f:	4a 89 1c f0          	mov    QWORD PTR [rax+r14*8],rbx
+ 2bdfc93:	49 ff c6             	inc    r14
+ 2bdfc96:	4c 89 b4 24 90 02 00 00 	mov    QWORD PTR [rsp+0x290],r14
+ 2bdfc9e:	66 90                	xchg   ax,ax
+ 2bdfca0:	49 ff c5             	inc    r13
+ 2bdfca3:	48 8d 7c 24 60       	lea    rdi,[rsp+0x60]
+ 2bdfca8:	48 89 de             	mov    rsi,rbx
+ 2bdfcab:	f2 0f 10 44 24 30    	movsd  xmm0,QWORD PTR [rsp+0x30]
+ 2bdfcb1:	e8 ea 16 1e 00       	call   2dc13a0
+ 2bdfcb6:	49 39 ed             	cmp    r13,rbp
+ 2bdfcb9:	74 85                	je     2bdfc40
+ 2bdfcbb:	b8 10 27 00 00       	mov    eax,0x2710
+ 2bdfcc0:	49 f7 67 50          	mul    QWORD PTR [r15+0x50]
+ 2bdfcc4:	0f 80 5c 2b 00 00    	jo     2be2826
+ 2bdfcca:	48 89 c3             	mov    rbx,rax
+ 2bdfccd:	4c 01 eb             	add    rbx,r13
+ 2bdfcd0:	0f 82 62 2b 00 00    	jb     2be2838
+ 2bdfcd6:	4c 89 e7             	mov    rdi,r12
+ 2bdfcd9:	48 89 de             	mov    rsi,rbx
+ 2bdfcdc:	ff 15 b6 7b 90 03    	call   QWORD PTR [rip+0x3907bb6]        # 64e7898
+ 2bdfce2:	f2 0f 11 44 24 30    	movsd  QWORD PTR [rsp+0x30],xmm0
+ 2bdfce8:	48 83 f8 01          	cmp    rax,0x1
+ 2bdfcec:	74 b2                	je     2bdfca0
+ 2bdfcee:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2bdfcf2:	f2 0f 11 44 24 30    	movsd  QWORD PTR [rsp+0x30],xmm0
+ 2bdfcf8:	48 81 fb 0f 27 00 00 	cmp    rbx,0x270f
+ 2bdfcff:	77 9f                	ja     2bdfca0
+ 2bdfd01:	49 8b 87 c8 04 00 00 	mov    rax,QWORD PTR [r15+0x4c8]
+ 2bdfd08:	48 85 c0             	test   rax,rax
+ 2bdfd0b:	74 73                	je     2bdfd80
+ 2bdfd80:	4c 8b b4 24 90 02 00 00 	mov    r14,QWORD PTR [rsp+0x290]
+ 2bdfd88:	4c 3b b4 24 80 02 00 00 	cmp    r14,QWORD PTR [rsp+0x280]
+ 2bdfd90:	0f 85 f1 fe ff ff    	jne    2bdfc87
+ 2bdfd96:	48 8d bc 24 80 02 00 00 	lea    rdi,[rsp+0x280]
+ 2bdfd9e:	ff 15 fc 7a 90 03    	call   QWORD PTR [rip+0x3907afc]        # 64e78a0
+ 2bdfda4:	e9 de fe ff ff       	jmp    2bdfc87
+ 2be2826:	48 8d 3d 63 b1 86 03 	lea    rdi,[rip+0x386b163]        # 644d990
+ 2be282d:	ff 15 3d d0 8f 03    	call   QWORD PTR [rip+0x38fd03d]        # 64df870
+ 2be2833:	e9 42 7c 00 00       	jmp    2bea47a
+ 2be2838:	48 8d 3d 51 b1 86 03 	lea    rdi,[rip+0x386b151]        # 644d990
+ 2be283f:	ff 15 db cc 8f 03    	call   QWORD PTR [rip+0x38fccdb]        # 64df520
+FDE 0x2bdf8f0 0x2beafa1
+FDE 0x44d8590 0x44d8a0f
+FDE 0x2dc13a0 0x2dc17e2
+FDE 0x1681dc0 0x1681dd9
+FDE 0x1681da0 0x1681db9
+0 0 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+0 1 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+0 3 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1 2 1
+1 0 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+1 1 : 0 0 0 4 10003 4555553152671842042 10000 4555553152671842042 1 2 1
+1 3 : 0 0 0 6 30006 4555553152671842042 10002 4555553152671842042 1 2 1
+1844674407370955 0 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+1844674407370955 1 : 0 0 0 4 18446744073709550003 4555553152671842042 18446744073709550000 4555553152671842042 1 2 1
+1844674407370955 3 : 0 0 0 6 18446744073709546774 4555553152671842042 18446744073709550002 4555553152671842042 1 2 1
+1844674407370955 1615 : 0 0 0 1618 18446744073708245084 4555553152671842042 18446744073709551614 4555553152671842042 1 2 1
+1844674407370955 1616 : 0 0 0 1619 18446744073708245083 4555553152671842042 18446744073709551615 4555553152671842042 1 2 1
+1844674407370955 1617 : 2 1 1616 1619 18446744073708245083 4548743710035257852 18446744073709551615 4548743710035257852 1 2
+1844674407370956 0 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+1844674407370956 1 : 1 1 0 3 3 4548743710035257852 2 4548743710035257852 1 2
+1844674407370956 3 : 1 1 0 3 3 4548743710035257852 2 4548743710035257852 1 2
+18446744073709551615 0 : 0 0 0 3 3 4555553152671842042 2 4555553152671842042 1 2 1
+18446744073709551615 1 : 1 1 0 3 3 4548743710035257852 2 4548743710035257852 1 2
+18446744073709551615 3 : 1 1 0 3 3 4548743710035257852 2 4548743710035257852 1 2
+diverged 0x2bdfcc5 128 129 1 0 0 0 0 -1 -1 0
+diverged 0x2bdfcd1 130 131 2 0 0 0 0 -1 -1 0
+diverged 0x2bdfcbc 16 17 0 0 0 6 30009 4555553152671842042 10003 4555553152671842042 1 2 1
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+adebe491dcbb49dd3bc749cbea231e90e8a6120e378602bb86ea5515c9fd1c29  work/i3919/frontier/target
+adebe491dcbb49dd3bc749cbea231e90e8a6120e378602bb86ea5515c9fd1c29  work/i3919/frontier/debug.txt
+adebe491dcbb49dd3bc749cbea231e90e8a6120e378602bb86ea5515c9fd1c29  work/i3919/frontier/release.txt
