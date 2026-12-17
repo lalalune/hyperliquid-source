@@ -40,6 +40,8 @@ LAYOUTS = {
     "g_u64_n88": {"key": "u64", "value": "N88", "targets": [0x2DB48C0]},
     "g_u64_n40": {"key": "u64", "value": "N40", "targets": [0x3CCEF30, 0x3CD0950]},
     "g_p20_l": {"key": "[u8; 20]", "value": "L1Map<u64, (String, [u64; 8])>", "targets": [0x2DB3010, 0x3CC73D0, 0x4DCD720]},
+    "g_i32_q2": {"key": "NonZeroI32", "value": "[u64; 2]", "targets": [0x3CD2DD0, 0x3CD6230]},
+    "g_i32_u64": {"key": "NonZeroI32", "value": "u64", "targets": [0x2DBBE70, 0x4DC7560]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
@@ -49,7 +51,11 @@ GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480:
 CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"binary_search_by", 0x24C9AA0),
            ("g_p20_q4", r"BTreeMap.*FromIterator.*from_iter", 0x23A99D0), ("g_u32_u8", r"binary_search_by", 0x4553C50),
            ("g_u32_u8", r"BTreeMap.*FromIterator.*from_iter", 0x38921E0),
-           ("g_u64_q8", r"BTreeMap.*FromIterator.*from_iter", 0x388E7C0), ("g_u64_q8", r"vec\.\.spec_from_iter", 0x3DB0EA0)]
+           ("g_u64_q8", r"BTreeMap.*FromIterator.*from_iter", 0x388E7C0), ("g_u64_q8", r"vec\.\.spec_from_iter", 0x3DB0EA0),
+           ("g_i32_q2", r"binary_search_by", 0x4551C20), ("g_i32_q2", r"BTreeMap.*FromIterator.*from_iter", 0x387DF20),
+           ("g_i32_q2", r"BTreeMap.*FromIterator.*from_iter", 0x3880090),
+           ("g_i32_u64", r"binary_search_by", 0x24C7E50), ("g_i32_u64", r"binary_search_by", 0x57F5390),
+           ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x23AC100), ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x5160660)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 
@@ -323,10 +329,12 @@ def main():
             reports.append(rep)
             recs.append(rec)
     for name, pattern, start in CALLEES:
-        entry_start = LAYOUTS[name]["targets"][0]
-        entry_rep = next(r for r in reports if r["fde"][0] == hex(entry_start))
         sym = built[(name, pattern)][0]
-        assert {r["resolved_va"] for r in entry_rep["relocations"] if r["symbol"] == sym} == {hex(start)}, sym
+        callers = [t for t in LAYOUTS[name]["targets"]
+                   if {r["resolved_va"] for r in next(rp for rp in reports if rp["fde"][0] == hex(t))["relocations"]
+                       if r["symbol"] == sym} == {hex(start)}]
+        assert callers, (sym, hex(start))
+        entry_start = callers[0]
         label = "callee " + sym + " of " + hex(entry_start)
         rep, rec = compare(data, fdes, by_start, built[(name, pattern)], start, "source-" + hex(start)[2:] + ".hex", label)
         reports.append(rep)
