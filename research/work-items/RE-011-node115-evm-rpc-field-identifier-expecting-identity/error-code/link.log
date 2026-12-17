@@ -1,0 +1,37 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 source 44d6855b39ff0720bb98bdb503fefeb4c3a1a817e133895c171794e22fa9af64
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+000215b8 0000000000000010 000215bc FDE cie=00000000 pc=00000000016f0f90..00000000016f0fa9
+field.o:     file format elf64-x86-64
+
+RELOCATION RECORDS FOR [.text._ZN13code_expected11CodeVisitor9expecting17hb7836ab5a2fae062E]:
+OFFSET           TYPE              VALUE
+000000000000000e R_X86_64_PC32     .rodata..Lanon.cdbca79922f17e88582bb85a325ab270.0-0x0000000000000004
+
+
+RELOCATION RECORDS FOR [.eh_frame]:
+OFFSET           TYPE              VALUE
+0000000000000020 R_X86_64_PC32     .text._ZN13code_expected11CodeVisitor9expecting17hb7836ab5a2fae062E
+0x16f0f90 before 488b3e488b4608488b4018488d3500000000ba03000000ffe0 target 488b3e488b4608488b4018488d35e14125ffba03000000ffe0
+linked 488b3e488b4608488b4018488d35e24125ffba03000000ffe0 destination 0x945184 693332
+linked 488b3e488b4608488b4018488d35e14125ffba03000000ffe0 destination 0x945183 693332
+offset 0 length 25 body 6f2c0be5baea7c31b0a18749a64f794ecc0f89d97550b2b86177088725646938
+field.o:     file format elf64-x86-64
+
+RELOCATION RECORDS FOR [.text._ZN13code_expected11CodeVisitor9expecting17hb7836ab5a2fae062E]:
+OFFSET           TYPE              VALUE
+000000000000000e R_X86_64_PC32     .rodata..Lanon.cdbca79922f17e88582bb85a325ab270.0-0x0000000000000004
+
+
+RELOCATION RECORDS FOR [.eh_frame]:
+OFFSET           TYPE              VALUE
+0000000000000020 R_X86_64_PC32     .text._ZN13code_expected11CodeVisitor9expecting17hb7836ab5a2fae062E
+0x16f0f90 before 488b3e488b4608488b4018488d3500000000ba03000000ffe0 target 488b3e488b4608488b4018488d35e14125ffba03000000ffe0
+linked 488b3e488b4608488b4018488d35e24125ffba03000000ffe0 destination 0x945184 693332
+linked 488b3e488b4608488b4018488d35e14125ffba03000000ffe0 destination 0x945183 693332
+offset 0 length 25 body 6f2c0be5baea7c31b0a18749a64f794ecc0f89d97550b2b86177088725646938
+{"raw_before": 21, "raw_after": 25, "total": 25, "masks": [], "fdes": 1, "builds": 2, "sha256": "6f2c0be5baea7c31b0a18749a64f794ecc0f89d97550b2b86177088725646938"}
