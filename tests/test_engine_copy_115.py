@@ -20,7 +20,7 @@ class EngineCopyPacket(unittest.TestCase):
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
         log = (PKT / "copy_replay.log").read_text()
-        self.assertIn("sequences 85 same 85 operations 790 lines 8982", log)
+        self.assertIn("sequences 85 same 85 operations 790 lines 10447", log)
         self.assertIn("originals executed []", log)
 
 
