@@ -124,6 +124,13 @@
      5
     ]
    ],
+   "logged": {
+    "0x10": 2,
+    "0x8000000000000000": 0,
+    "0x8000000000000001": 1,
+    "0x8000000000000002": 2,
+    "0x8000000000000003": 3
+   },
    "names": [
     "network upgrade",
     "fresh",
@@ -134,32 +141,42 @@
     "0x10": [
      2,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000000": [
      0,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": false
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "fall"
+     },
+     "0x2cc1523"
     ],
     "0x8000000000000001": [
      1,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "taken"
+     },
+     "0x2cc1649"
+    ],
+    "0x8000000000000002": [
+     2,
+     {
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000003": [
      3,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ]
-   }
+   },
+   "stored": "0x8000000000000001"
   },
   "drops": {
    "box_drop_rets": [],
@@ -947,7 +964,8 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "loader fresh arm",
+    "dispatch"
    ],
    "bytes": "01->02",
    "va": "0x2cc2bd1",
@@ -1057,7 +1075,7 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "halt: verify failed: name length 7809558913194160243"
    ],
    "bytes": "36->3e",
    "va": "0x2cc1366",
@@ -1154,6 +1172,62 @@
    "bytes": "28->30",
    "va": "0x2cbbc7c",
    "what": "parent r14 definition self+0x28 -> self+0x30"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->01",
+   "va": "0x2cc1482",
+   "what": "dispatch cmp rcx, 2 -> 1"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc1473",
+   "what": "dispatch default index mov eax, 2 -> 3"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "80->40",
+   "va": "0x2cc146b",
+   "what": "dispatch movabs 2^63 -> 2^62"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "fe->fd",
+   "va": "0x2cc147e",
+   "what": "dispatch lea rcx, [rax-2] -> [rax-3]"
+  },
+  {
+   "broken": [
+    "halt: verify failed: name length 21474836480"
+   ],
+   "bytes": "c1->81",
+   "va": "0x2cc136d",
+   "what": "name-length table scale 8 -> 4"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "82->c2",
+   "va": "0x2cc1378",
+   "what": "name-offset table scale 4 -> 8"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc135b",
+   "what": "logged default index mov eax, 2 -> 3"
   }
  ],
  "slots": {

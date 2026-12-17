@@ -48,12 +48,13 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
   concretely, it derives the outcome and requires it to equal the stated one (3 branches, Evidence 6);
 - walks the three drops that receive a pointer into their caller's state from their entry to their `ret`, with
   the caller's argument and the bytes the caller's walk knows at the call (6 branches, all derived);
-- evaluates the enum dispatch on the stored tag and decodes the variant names;
+- executes the decoded enum dispatch, its logged copy and the name-table reads on concrete inputs (the
+  stored tag among them), with every immediate, displacement, scale and table base taken from the bytes;
 - builds five CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under twenty-seven one-byte patches.
+- reruns the analysis under thirty-four one-byte patches.
 
-It takes about 25 s.
+It takes about 40 s.
 
 ## Evidence
 
@@ -117,13 +118,27 @@ as a pointer to offset 0 of itself.
    jne 0x2cc1649
    ```
 
-   - The index is `tag ^ 2^63` when the tag's sign bit is set, and 2 otherwise.
-   - The stored tag selects index 1. The decoded condition codes then give exactly the stated outcomes (both
-     branches taken).
+   - `verify.py` executes these decoded instructions (operands, immediates, condition codes and branch
+     targets all from the bytes) with `[rsp]` = self and `self+0x18` = the tag, until one of `0x2cc1489`,
+     `0x2cc1523` or `0x2cc1649`. The result is the index `tag ^ 2^63` when the tag's sign bit is set, and 2
+     otherwise:
+
+     | tag | index | `0x2cc1483` | `0x2cc151d` | reaches |
+     | --- | --- | --- | --- | --- |
+     | `2^63` | 0 | taken | fall | `0x2cc1523` |
+     | `2^63+1` (stored by the walk) | 1 | taken | taken | `0x2cc1649` |
+     | `2^63+2` | 2 | fall | | `0x2cc1489` |
+     | `2^63+3` | 3 | fall | | `0x2cc1489` |
+     | `0x10` | 2 | fall | | `0x2cc1489` |
+
+   - The stored tag is the walk's `self+0x18`, and its outcomes equal the stated ones.
    - Index 1 goes to `0x2cc1649` (clears `self+0x4a`) and falls into `0x2cc1651`. Index 0 goes to `0x2cc1523`
      (clears `self+0x49`) and jumps to the same `r15 = self+0x20` read. Indices 2 and 3 go to `0x2cc1489`.
-   - The tables at `0x60fa04` (rel32 offsets) and `0x4588a0` (lengths) name the variants 0 `network upgrade`,
-     1 `fresh`, 2 `stale` and 3 `missing`.
+   - The logged copy `0x2cc1349..0x2cc1363`, executed with the walk's `rbx = 2^63`, gives the same index for
+     every tag above.
+   - Executing `0x2cc1363..0x2cc137c` for indices 0..3 reads the length table at `0x4588a0` (scale 8) and the
+     rel32 table at `0x60fa04` (scale 4) and yields the names 0 `network upgrade`, 1 `fresh`, 2 `stale` and
+     3 `missing`.
 3. Loader census, from the CFG of the whole FDE:
    - Explicit writers through a self-derived register:
      - `self+0x20`: only `0x2cc12a0`.
@@ -199,12 +214,13 @@ as a pointer to offset 0 of itself.
    - In the twin `0x2aeaef0`, the only definition at `0x2aec3e9` is `[rsp+0x760]` (`0x2aec184`). That is word
      `+0x380` of `0x2af0660`'s result, because `rdi = rsp+0x3e0` (`0x2aec141`) at the call `0x2aec151`.
 
-Controls (`facts.json`): twenty-seven one-byte patches each break a claim. They cover:
+Controls (`facts.json`): thirty-four one-byte patches each break a claim. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
 - the result-slot store and load, and the result field;
-- the dispatch condition and the name-table base;
+- the dispatch condition, its compare immediate, default index, sign constant and `lea` displacement, the
+  logged copy's default index, the name-table base and both table scales;
 - the parent's copy size and source, and the child drop's state compare;
 - the poller's box load, `rdi` register and parent `rsi`;
 - the twin's parent-result address;
@@ -250,6 +266,10 @@ Review of `9fcbf4d04a` (the first version of this packet):
   state 3 that drop would free the box. `verify.py` now seeds `r12` (and the parent's `r14`, which hid the
   same kind of call to `0x2ca66b0` at `0x2cbc520`) from a reaching-definition census, and walks the drops
   with the state bytes the callers store (Evidence 1, 4 and 5).
+- Finding 3. The dispatch check hard-coded the index formula, the threshold and the table scales and read
+  only mnemonics and condition codes from the bytes, so six one-byte patches of those operands went
+  undetected. `verify.py` now executes the decoded instructions and the decoded table reads (Evidence 2), and
+  those six patches are controls.
 - Finding 2. The poller path stated `0x2cb77e8` taken, which runs the state-4 arm and its call `0x2ca66b0` at
   `0x2cb7824`. The tested byte is the parent's state byte, which the walked Ready path sets to 1, so that path
   was infeasible. The path now falls through `0x2cb77e8` and `0x2cb77ed` and takes `0x2cb77f1` to `0x2cb7830`,
