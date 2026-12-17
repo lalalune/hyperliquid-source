@@ -15,7 +15,7 @@ struct Store {
     log: Log,
     fail: bool,
     fail_after: bool,
-    aws_name: Option<u8>,
+    aws_name: u8,
     panic_at: Option<&'static str>,
 }
 
@@ -68,11 +68,11 @@ impl EvmMaintenance for Store {
         }
     }
 
-    fn archive_prune_aws_name(&self) -> Option<u8> {
-        if self.aws_name.is_some() {
-            self.record("config");
-        }
-        self.aws_name
+    fn archive_prune_name_reader() -> Option<fn(&Self) -> u8> {
+        Some(|store| {
+            store.record("config");
+            store.aws_name
+        })
     }
 
     fn after_archive_failed(&self, error: Tracked) {
@@ -93,14 +93,14 @@ impl EvmMaintenance for Store {
 }
 
 fn events(daily: bool, fail: bool, panic_on_ready: bool) -> Vec<&'static str> {
-    run(daily, fail, fail, None, panic_on_ready.then_some("ready"))
+    run(daily, fail, fail, 21, panic_on_ready.then_some("ready"))
 }
 
 fn run(
     daily: bool,
     fail: bool,
     fail_after: bool,
-    aws_name: Option<u8>,
+    aws_name: u8,
     panic_at: Option<&'static str>,
 ) -> Vec<&'static str> {
     let log = Log::default();
@@ -123,7 +123,7 @@ fn run(
 #[test]
 fn daily_releases_files_before_followup() {
     assert_eq!(
-        run(true, false, false, Some(21), None),
+        run(true, false, false, 21, None),
         ["archive", "ready", "drop batch", "after"]
     );
 }
@@ -137,6 +137,7 @@ fn daily_warns_and_continues_after_error() {
             "warn archive",
             "drop archive error",
             "after",
+            "config",
             "warn after",
             "drop after error",
         ]
@@ -169,10 +170,10 @@ fn archive_prune_warning_uses_only_the_two_solo_tags() {
             expected.push("warn after");
         }
         expected.push("drop after error");
-        assert_eq!(run(true, false, true, Some(tag), None), expected, "{tag}");
+        assert_eq!(run(true, false, true, tag, None), expected, "{tag}");
     }
     assert_eq!(
-        run(true, true, true, Some(19), None),
+        run(true, true, true, 19, None),
         [
             "archive",
             "warn archive",
@@ -192,6 +193,6 @@ fn config_and_warning_unwind_release_the_error_and_task() {
             expected.push(stage);
         }
         expected.push("drop after error");
-        assert_eq!(run(true, false, true, Some(21), Some(stage)), expected);
+        assert_eq!(run(true, false, true, 21, Some(stage)), expected);
     }
 }

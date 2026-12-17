@@ -16,10 +16,14 @@ pub trait EvmMaintenance {
     fn archive_failed(&self, error: &Self::Error);
     /// Prune tarred checkpoints even if creating yesterday's archive failed.
     fn after_archive(&self) -> Result<(), Self::Error>;
-    /// Read STATIC_CONFIG's AwsName byte (+0x48), forcing initialization
-    /// if needed. Return None when the external error handler owns this
-    /// check itself, as in the standalone dispatcher comparison.
-    fn archive_prune_aws_name(&self) -> Option<u8> {
+    /// Select the reader for STATIC_CONFIG's AwsName byte (+0x48).
+    /// Only the reader may access or initialize the configuration.
+    /// Return None when the external handler owns the lookup.
+    #[inline(always)]
+    fn archive_prune_name_reader() -> Option<fn(&Self) -> u8>
+    where
+        Self: Sized,
+    {
         None
     }
     fn after_archive_failed(&self, error: Self::Error);
@@ -40,14 +44,23 @@ fn run<M: EvmMaintenance>(store: &M, daily: bool) {
             Ok(_archive) => store.archive_ready(),
             Err(error) => store.archive_failed(&error),
         }
+        let reader = M::archive_prune_name_reader();
         if let Err(error) = store.after_archive() {
-            // SoloTestnet and SoloMainnet bypass only the warning. Keep
-            // ownership through the lookup so unwinding also drops the error.
-            if !matches!(store.archive_prune_aws_name(), Some(19 | 20)) {
-                store.after_archive_failed(error);
+            match reader {
+                Some(read_name) => warn_unless_solo(store, read_name, error),
+                None => store.after_archive_failed(error),
             }
         }
     } else if let Err(error) = store.prune_lowest(PRUNE_KEEP_EVM_CHECKPOINTS) {
         store.prune_failed(&error);
+    }
+}
+
+// Like 0x1564120, own the error before looking up the configuration.
+// Unwinding through the lookup drops it before the dispatcher releases the task.
+#[inline(never)]
+fn warn_unless_solo<M: EvmMaintenance>(store: &M, read_name: fn(&M) -> u8, error: M::Error) {
+    if !matches!(read_name(store), 19 | 20) {
+        store.after_archive_failed(error);
     }
 }
