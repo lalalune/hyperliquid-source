@@ -361,6 +361,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     check_a10 = virt["check_a10"]
     bucket_for = virt["bucket_for"]
     dispatch = virt["dispatch"]
+    if not callable(dispatch):
+        raise ValueError("dispatch must be callable")
     insert = virt["insert"]
     once = virt["once"]
     stats = virt.get("stats")
