@@ -212,7 +212,8 @@ def register():
     q = ROOT / "research/byte-windows.json"; reg = json.loads(q.read_text())
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
     for x in (ev, src): reg["evidence_sha256"][x] = h256((ROOT / x).read_bytes())
-    q.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n"); print("registered", len(doc["records"]))
+    raw = q.read_text(); fmt = {"indent": 2} if raw.startswith("{\n") else {"separators": (",", ":")}
+    q.write_text(json.dumps(reg, ensure_ascii=False, **fmt) + "\n"); print("registered", len(doc["records"]))
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
