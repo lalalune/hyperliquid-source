@@ -1,0 +1,4327 @@
+{
+ "alloc_failure": {
+  "chain": [
+   {
+    "function": "0x141e264",
+    "sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b0",
+      "0x141e280"
+     ],
+     [
+      "slot",
+      "0x64df490",
+      "0x141e251"
+     ]
+    ]
+   },
+   {
+    "function": "0x141e251",
+    "sha256": "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6a8",
+      "0x5c827a0"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c827a0",
+    "sha256": "0c812a743791010c3c3ec26bb02400d2081851a700c58237af89161da151228e",
+    "transfers": [
+     [
+      "slot",
+      "0x64ec700",
+      "0x5c9af00"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c9af00",
+    "sha256": "71d3421bd0a2be2d3ac71aa5d26d74f6bb647ed7eb9cb1a3c3924c7dab35fd6d",
+    "transfers": [
+     [
+      "slot",
+      "0x64ec5d0",
+      "0x5c78370"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c78370",
+    "sha256": "7655560c10ae61ab9744b6dac73d3ab0f2536f13f4dd489c126ebcd3708a726c",
+    "transfers": [
+     [
+      "direct",
+      null,
+      "0x5c81140"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c81140",
+    "sha256": "ecd4b360b5387302906e0724ffa7ceb23dd2ef8156ab0249c1253048667e788a",
+    "transfers": [
+     [
+      "reg",
+      null,
+      null
+     ],
+     [
+      "slot",
+      "0x64e02e8",
+      "0x5c9b050"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c9b050",
+    "sha256": "9e27300457b45ae66341022ad40498bf01c8b1fbf58209919116f8d65ae68faf",
+    "transfers": [
+     [
+      "direct",
+      null,
+      "0x5c9fd70"
+     ]
+    ]
+   },
+   {
+    "function": "0x5c9fd70",
+    "sha256": "a3ed5e2a7b55c9e5765e13fda4d5e5a4202d39268b85109df38680ac9d12eee5",
+    "transfers": [
+     [
+      "slot",
+      "0x64ec518",
+      "abort"
+     ]
+    ]
+   }
+  ],
+  "default_hook_references": [
+   [
+    "via-word:mov",
+    "0x5c8114f",
+    "0x64ec6a0"
+   ],
+   [
+    "word",
+    "0x64ec6a0",
+    null
+   ]
+  ],
+  "default_hook_transfers": [
+   "0x5cad560",
+   "0x5c731f0",
+   "0x5cad560",
+   "0x5c731f0",
+   "0x5c9d130",
+   "0x5c9af30",
+   "jump-table",
+   "0x5cad560",
+   "0x5c731f0",
+   "0x5cad560",
+   "0x5c731f0",
+   "0x5cad560",
+   "0x5c731f0",
+   "0x5c74d60",
+   "0x5c74d60",
+   "0x63f0a50"
+  ],
+  "hook_word": "0x64fffb8",
+  "hook_word_references": [
+   [
+    "via-word:mov",
+    "0x5c81140",
+    "0x64ec698"
+   ],
+   [
+    "word",
+    "0x64ec698",
+    null
+   ]
+  ],
+  "hook_word_section": ".bss"
+ },
+ "controls": {
+  "digest": "rejected",
+  "hook word store injected": "rejected",
+  "panic_fmt can_unwind cleared": "rejected",
+  "promotion threshold changed": "rejected",
+  "rust_oom abort call removed": "rejected",
+  "second-write call retargeted": "rejected",
+  "writer register call redirected": "rejected"
+ },
+ "entry_census": {
+  "call_site_rows": {
+   "0x2c1d3a8": "none",
+   "0x2cf8e45": "no-lsda",
+   "0x469fe49": "no-lsda",
+   "0x46a0288": "no-lsda",
+   "0x46a02b6": "no-lsda",
+   "0x54f5d28": "none",
+   "0x552c638": "none",
+   "0x58c0725": "no-lsda",
+   "0x58c0815": "no-lsda"
+  },
+  "finalize": {
+   "0x2c1d3a8": "0x2c1d070",
+   "0x2cf8e45": "0x2cf8e00",
+   "0x54f5d28": "0x54f56c0",
+   "0x552c638": "0x552bfd0",
+   "0x58c0725": "0x58c06e0",
+   "0x58c0815": "0x58c07d0"
+  },
+  "request": {
+   "0x2c787ac": "0x2c78640",
+   "0x5611b8c": "0x5611a20",
+   "0x5611d3c": "0x5611bd0"
+  },
+  "writer": {
+   "0x469fe49": "0x469fa60",
+   "0x46a0288": "0x469fe90",
+   "0x46a02b6": "0x469fe90"
+  }
+ },
+ "panic": {
+  "messages": {
+   "0x1680c10": "called `Option::unwrap()` on a `None` value",
+   "0x1680cab": "panic in a destructor during cleanup",
+   "0x1686060": "user-provided comparison function does not correctly implement a total order",
+   "0x3ce1552": "Out of bounds access"
+  },
+  "routes": [
+   {
+    "function": "0x1680e80",
+    "sha256": "28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3",
+    "transfers": [
+     [
+      "slot",
+      "0x64e1f30",
+      "0x5c826c0"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680bd0",
+    "sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680e60",
+    "sha256": "2c4e17b271b60cd074de9b63a359b89c8f04f3c59e8c076b156618dc7fba2aee",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680c10",
+    "sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e",
+    "transfers": [
+     [
+      "slot",
+      "0x64df730",
+      "0x1680e60"
+     ]
+    ]
+   },
+   {
+    "function": "0x1686060",
+    "sha256": "3e5328f1c8865b0147abe8169dc51b3c6c4a0ef80e980dbe103a66e1e4e02d63",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ]
+    ]
+   },
+   {
+    "function": "0x141e280",
+    "sha256": "c4fe38d0a9a537a5e54f13c759da6082e0f29b5952c078c86ebce3ed2686f4d1",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ]
+    ]
+   },
+   {
+    "function": "0x16817e0",
+    "sha256": "002f50151d50c9884dc671db9023071d4db87bb150a52d4b510e653c39a293ba",
+    "transfers": [
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      "slot",
+      "0x64df6b8",
+      "0x1680e80"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680cab",
+    "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7",
+    "transfers": [
+     [
+      "slot",
+      "0x64e1f28",
+      "0x1680e40"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680e40",
+    "sha256": "8506c2e60ef3206c2566cee1c87d5709e1a0b4651094519c2d07355a9deec427",
+    "transfers": [
+     [
+      "slot",
+      "0x64e1f20",
+      "0x1680d00"
+     ]
+    ]
+   },
+   {
+    "function": "0x1680d00",
+    "sha256": "fed1c69d22e287bfa88709c2e1a31dddfc3206ff60c64bcece490dc9e747fed3",
+    "transfers": [
+     [
+      "slot",
+      "0x64e1f30",
+      "0x5c826c0"
+     ],
+     [
+      "slot",
+      "0x64e0588",
+      "0x1680e23"
+     ]
+    ]
+   }
+  ],
+  "set_hook_message_present": false,
+  "writer_panic_location": "base/src/l1_map/entry.rs:64:17"
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "upward": {
+  "catch_frames": [
+   [
+    "0x2b1df60",
+    "0x2b1e3ee",
+    "0x2b1f26b"
+   ],
+   [
+    "0x565dd80",
+    "0x565de5a",
+    "0x565dfba"
+   ],
+   [
+    "0x56696e0",
+    "0x56697b8",
+    "0x5669999"
+   ]
+  ],
+  "chain_function_files": {
+   "0x231bf90": [],
+   "0x27048a0": [],
+   "0x2774590": [
+    "<rustc>/library/std/src/sync/once.rs"
+   ],
+   "0x2a92960": [],
+   "0x2b1df60": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "<vendor>/tokio/src/runtime/blocking/task.rs",
+    "<vendor>/tokio/src/runtime/task/core.rs",
+    "<vendor>/tokio/src/runtime/task/state.rs",
+    "net_utils/src/channel.rs",
+    "node/src/startup.rs"
+   ],
+   "0x2bda7c0": [],
+   "0x2c1d070": [
+    "<vendor>/indexmap/src/map.rs"
+   ],
+   "0x2d23610": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "base/src/l1_map/entry.rs",
+    "l1/src/abci/engine.rs",
+    "l1/src/exchange/exchange.rs"
+   ],
+   "0x4e47900": [
+    "<rustc>/library/std/src/thread/local.rs",
+    "<vendor>/tokio/src/runtime/context/runtime_mt.rs",
+    "base/src/u.rs",
+    "net_utils/src/rw_lock.rs"
+   ],
+   "0x4f122c0": [
+    "<rustc>/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ],
+   "0x4f152a0": [
+    "<rustc>/library/std/src/thread/local.rs",
+    "base/src/lock_id.rs"
+   ],
+   "0x4fcac10": [],
+   "0x4fcb590": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/exchange/exchange.rs"
+   ],
+   "0x5443930": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/exchange/exchange.rs",
+    "node/src/node.rs"
+   ],
+   "0x5486720": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "<vendor>/chrono/src/naive/date/mod.rs",
+    "base/src/bucket_guard.rs",
+    "l1/src/evm/hyper_evm.rs",
+    "l1/src/exchange/exchange.rs",
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs",
+    "l1/src/simulate_panic.rs",
+    "l1/src/spot_meta.rs"
+   ],
+   "0x54897e0": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "<vendor>/chrono/src/naive/date/mod.rs",
+    "base/src/bucket_guard.rs",
+    "l1/src/evm/hyper_evm.rs",
+    "l1/src/exchange/exchange.rs",
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs",
+    "l1/src/simulate_panic.rs",
+    "l1/src/spot_meta.rs"
+   ],
+   "0x54a2f90": [],
+   "0x54a3a00": [],
+   "0x54f56c0": [
+    "<vendor>/indexmap/src/map.rs"
+   ],
+   "0x552bfd0": [
+    "<vendor>/indexmap/src/map.rs"
+   ],
+   "0x5601e50": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/evm/hyper_evm.rs",
+    "l1/src/exchange/end_block.rs",
+    "l1/src/qtys/mod.rs"
+   ],
+   "0x5605ee0": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/evm/hyper_evm.rs",
+    "l1/src/exchange/end_block.rs",
+    "l1/src/qtys/mod.rs"
+   ],
+   "0x56185e0": [
+    "<rustc>/library/std/src/sync/once.rs"
+   ],
+   "0x56186c0": [
+    "<rustc>/library/std/src/sync/once.rs"
+   ],
+   "0x565dd80": [
+    "<vendor>/rayon-core/src/job.rs",
+    "<vendor>/rayon-core/src/registry.rs"
+   ],
+   "0x56696e0": [
+    "<vendor>/rayon-core/src/job.rs",
+    "<vendor>/rayon-core/src/registry.rs"
+   ],
+   "0x59ec200": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/exchange/exchange.rs",
+    "node/src/node.rs"
+   ],
+   "0x5a04e40": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/abci/engine.rs",
+    "l1/src/exchange/exchange.rs"
+   ],
+   "0x5a06600": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "l1/src/abci/engine.rs",
+    "l1/src/exchange/exchange.rs"
+   ],
+   "0x5a34440": [
+    "<vendor>/tokio/src/runtime/park.rs",
+    "<vendor>/tokio/src/runtime/scheduler/multi_thread/worker.rs",
+    "<vendor>/tokio/src/sync/mpsc/unbounded.rs",
+    "net_utils/src/channel.rs",
+    "node/src/abci_latency_sampler.rs",
+    "node/src/node.rs"
+   ],
+   "0x5a6e1e0": [
+    "<rustc>/library/std/src/sync/once.rs",
+    "<rustc>/library/std/src/sys/thread/unix.rs",
+    "<vendor>/tokio/src/sync/mpsc/block.rs",
+    "node/src/abci_latency_sampler.rs",
+    "node/src/node.rs"
+   ]
+  },
+  "chains": {
+   "0x2a92960": [
+    [
+     "0x552bfd0",
+     "0x552c638"
+    ],
+    [
+     "0x54a2f90",
+     "0x54a334c"
+    ],
+    [
+     "0x5601e50",
+     "0x56052ea"
+    ],
+    [
+     "0x5486720",
+     "0x5486d62"
+    ],
+    [
+     "0x5a06600",
+     "0x5a06db6"
+    ],
+    [
+     "0x56186c0",
+     "0x5618710"
+    ],
+    [
+     "0x4fcb590",
+     "0x4fcb795"
+    ],
+    [
+     "0x4f122c0",
+     "0x4f1234c"
+    ],
+    [
+     "0x5a6e1e0",
+     "0x5a6ea10"
+    ],
+    [
+     "0x2a92960",
+     "0x2a929ba"
+    ]
+   ],
+   "0x2b1df60": [
+    [
+     "0x2c1d070",
+     "0x2c1d3a8"
+    ],
+    [
+     "0x2bda7c0",
+     "0x2bdab7c"
+    ],
+    [
+     "0x27048a0",
+     "0x2704c0c"
+    ],
+    [
+     "0x231bf90",
+     "0x231c058"
+    ],
+    [
+     "0x2d23610",
+     "0x2d23819"
+    ],
+    [
+     "0x2774590",
+     "0x27745e0"
+    ],
+    [
+     "0x2b1df60",
+     "0x2b1e3ee"
+    ]
+   ],
+   "0x565dd80": [
+    [
+     "0x54f56c0",
+     "0x54f5d28"
+    ],
+    [
+     "0x54a3a00",
+     "0x54a3dbc"
+    ],
+    [
+     "0x5605ee0",
+     "0x56092d9"
+    ],
+    [
+     "0x54897e0",
+     "0x5489ea6"
+    ],
+    [
+     "0x5a04e40",
+     "0x5a055b0"
+    ],
+    [
+     "0x56185e0",
+     "0x5618630"
+    ],
+    [
+     "0x5443930",
+     "0x54439ad"
+    ],
+    [
+     "0x565dd80",
+     "0x565de5a"
+    ]
+   ],
+   "0x56696e0": [
+    [
+     "0x54f56c0",
+     "0x54f5d28"
+    ],
+    [
+     "0x54a3a00",
+     "0x54a3dbc"
+    ],
+    [
+     "0x5605ee0",
+     "0x56092d9"
+    ],
+    [
+     "0x54897e0",
+     "0x5489ea6"
+    ],
+    [
+     "0x5a04e40",
+     "0x5a055b0"
+    ],
+    [
+     "0x56185e0",
+     "0x5618630"
+    ],
+    [
+     "0x5443930",
+     "0x54439ad"
+    ],
+    [
+     "0x56696e0",
+     "0x56697b8"
+    ]
+   ],
+   "0x5a34440": [
+    [
+     "0x54f56c0",
+     "0x54f5d28"
+    ],
+    [
+     "0x54a3a00",
+     "0x54a3dbc"
+    ],
+    [
+     "0x5605ee0",
+     "0x56092d9"
+    ],
+    [
+     "0x54897e0",
+     "0x5489ea6"
+    ],
+    [
+     "0x5a04e40",
+     "0x5a055b0"
+    ],
+    [
+     "0x56185e0",
+     "0x5618630"
+    ],
+    [
+     "0x59ec200",
+     "0x59ec2a8"
+    ],
+    [
+     "0x4fcac10",
+     "0x4fcae48"
+    ],
+    [
+     "0x4f152a0",
+     "0x4f1532c"
+    ],
+    [
+     "0x4e47900",
+     "0x4e47a7c"
+    ],
+    [
+     "0x5a34440",
+     "0x5a34f0d"
+    ]
+   ]
+  },
+  "edges": [
+   {
+    "callee": "0x469fe90",
+    "caller": "0x2c1d070",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2c1d3a8",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x469fe90",
+    "caller": "0x2cf8e00",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "no-lsda",
+    "site": "0x2cf8e45",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x469fe90",
+    "caller": "0x54f56c0",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54f5d28",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x469fe90",
+    "caller": "0x552bfd0",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x552c638",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x469fe90",
+    "caller": "0x58c06e0",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "no-lsda",
+    "site": "0x58c0725",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x469fe90",
+    "caller": "0x58c07d0",
+    "depth": 0,
+    "landing_pad": null,
+    "row": "no-lsda",
+    "site": "0x58c0815",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x2c1d070",
+    "caller": "0x2bda7c0",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2bdab7c",
+    "via": "call"
+   },
+   {
+    "callee": "0x2cf8e00",
+    "caller": "0x2bdbaa0",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2bdc014",
+    "via": "call"
+   },
+   {
+    "callee": "0x54f56c0",
+    "caller": "0x54a3a00",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54a3dbc",
+    "via": "call"
+   },
+   {
+    "callee": "0x552bfd0",
+    "caller": "0x54a2f90",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54a334c",
+    "via": "call"
+   },
+   {
+    "callee": "0x58c06e0",
+    "caller": "0x55faa80",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55fafe0",
+    "via": "call"
+   },
+   {
+    "callee": "0x58c07d0",
+    "caller": "0x55f99b0",
+    "depth": 1,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55f9f10",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bda7c0",
+    "caller": "0x27048a0",
+    "depth": 2,
+    "landing_pad": "0x2704e16",
+    "row": "cleanup",
+    "site": "0x2704c0c",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bda7c0",
+    "caller": "0x27048a0",
+    "depth": 2,
+    "landing_pad": "0x2704e16",
+    "row": "cleanup",
+    "site": "0x2704c54",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bda7c0",
+    "caller": "0x2c69220",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2c69574",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bda7c0",
+    "caller": "0x2c69220",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2c69744",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bda7c0",
+    "caller": "0x2c71250",
+    "depth": 2,
+    "landing_pad": "0x2c71dc2",
+    "row": "cleanup",
+    "site": "0x2c719c3",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bdbaa0",
+    "caller": "0x2bdbaa0",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2bdc843",
+    "via": "call"
+   },
+   {
+    "callee": "0x2bdbaa0",
+    "caller": "0x2c12690",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2c129f7",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a3a00",
+    "caller": "0x55f4d60",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55f50b4",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a3a00",
+    "caller": "0x55f4d60",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55f5281",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a3a00",
+    "caller": "0x5605ee0",
+    "depth": 2,
+    "landing_pad": "0x5609ba6",
+    "row": "cleanup",
+    "site": "0x56092d9",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a3a00",
+    "caller": "0x5863ab0",
+    "depth": 2,
+    "landing_pad": "0x5864026",
+    "row": "cleanup",
+    "site": "0x5863e1c",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a3a00",
+    "caller": "0x5863ab0",
+    "depth": 2,
+    "landing_pad": "0x5864026",
+    "row": "cleanup",
+    "site": "0x5863e64",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a2f90",
+    "caller": "0x55f4760",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55f4abb",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a2f90",
+    "caller": "0x55f4760",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55f4c8c",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a2f90",
+    "caller": "0x5601e50",
+    "depth": 2,
+    "landing_pad": "0x5605c7a",
+    "row": "cleanup",
+    "site": "0x56052ea",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a2f90",
+    "caller": "0x5866cb0",
+    "depth": 2,
+    "landing_pad": "0x586729d",
+    "row": "cleanup",
+    "site": "0x5866fda",
+    "via": "call"
+   },
+   {
+    "callee": "0x54a2f90",
+    "caller": "0x5866cb0",
+    "depth": 2,
+    "landing_pad": "0x586729d",
+    "row": "cleanup",
+    "site": "0x586702e",
+    "via": "call"
+   },
+   {
+    "callee": "0x55faa80",
+    "caller": "0x551cb40",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x551d1e4",
+    "via": "call"
+   },
+   {
+    "callee": "0x55faa80",
+    "caller": "0x55faa80",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55fb827",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f99b0",
+    "caller": "0x5536770",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x5536e14",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f99b0",
+    "caller": "0x55f99b0",
+    "depth": 2,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x55fa757",
+    "via": "call"
+   },
+   {
+    "callee": "0x27048a0",
+    "caller": "0x231bf90",
+    "depth": 3,
+    "landing_pad": "0x231c08b",
+    "row": "cleanup",
+    "site": "0x231c058",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c69220",
+    "caller": "0x22ec9b0",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x22ecfa1",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c69220",
+    "caller": "0x2c70fe0",
+    "depth": 3,
+    "landing_pad": "0x2c71236",
+    "row": "cleanup",
+    "site": "0x2c71076",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c71250",
+    "caller": "0x2c71eb0",
+    "depth": 3,
+    "landing_pad": "0x2c7485e",
+    "row": "cleanup",
+    "site": "0x2c72050",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c71250",
+    "caller": "0x2c71eb0",
+    "depth": 3,
+    "landing_pad": "0x2c7485e",
+    "row": "cleanup",
+    "site": "0x2c72560",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c12690",
+    "caller": "0x2bda7c0",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x2bdb08a",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f4d60",
+    "caller": "0x54848e0",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x5484f4d",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f4d60",
+    "caller": "0x5601be0",
+    "depth": 3,
+    "landing_pad": "0x5601e36",
+    "row": "cleanup",
+    "site": "0x5601c76",
+    "via": "call"
+   },
+   {
+    "callee": "0x5605ee0",
+    "caller": "0x54897e0",
+    "depth": 3,
+    "landing_pad": "0x548c634",
+    "row": "cleanup",
+    "site": "0x5489ea6",
+    "via": "call"
+   },
+   {
+    "callee": "0x5605ee0",
+    "caller": "0x54897e0",
+    "depth": 3,
+    "landing_pad": "0x548c634",
+    "row": "cleanup",
+    "site": "0x548a3ad",
+    "via": "call"
+   },
+   {
+    "callee": "0x5863ab0",
+    "caller": "0x5b30f30",
+    "depth": 3,
+    "landing_pad": "0x5b31025",
+    "row": "cleanup",
+    "site": "0x5b30ff5",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f4760",
+    "caller": "0x54851a0",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x548580d",
+    "via": "call"
+   },
+   {
+    "callee": "0x55f4760",
+    "caller": "0x5601970",
+    "depth": 3,
+    "landing_pad": "0x5601bc6",
+    "row": "cleanup",
+    "site": "0x5601a06",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601e50",
+    "caller": "0x5486720",
+    "depth": 3,
+    "landing_pad": "0x5489540",
+    "row": "cleanup",
+    "site": "0x5486d62",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601e50",
+    "caller": "0x5486720",
+    "depth": 3,
+    "landing_pad": "0x5489540",
+    "row": "cleanup",
+    "site": "0x548726d",
+    "via": "call"
+   },
+   {
+    "callee": "0x5866cb0",
+    "caller": "0x5b2f290",
+    "depth": 3,
+    "landing_pad": "0x5b2f385",
+    "row": "cleanup",
+    "site": "0x5b2f355",
+    "via": "call"
+   },
+   {
+    "callee": "0x551cb40",
+    "caller": "0x54a2f90",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54a385d",
+    "via": "call"
+   },
+   {
+    "callee": "0x5536770",
+    "caller": "0x54a3a00",
+    "depth": 3,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54a42cd",
+    "via": "call"
+   },
+   {
+    "callee": "0x231bf90",
+    "caller": "0x2d23610",
+    "depth": 4,
+    "landing_pad": "0x2d25426",
+    "row": "cleanup",
+    "site": "0x2d23819",
+    "via": "call"
+   },
+   {
+    "callee": "0x22ec9b0",
+    "caller": "0x2705280",
+    "depth": 4,
+    "landing_pad": "0x2705882",
+    "row": "cleanup",
+    "site": "0x270549d",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c70fe0",
+    "caller": "0x2c71250",
+    "depth": 4,
+    "landing_pad": "0x2c71dbd",
+    "row": "cleanup",
+    "site": "0x2c7196a",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c70fe0",
+    "caller": "0x2c71250",
+    "depth": 4,
+    "landing_pad": "0x2c71da1",
+    "row": "cleanup",
+    "site": "0x2c71c9a",
+    "via": "call"
+   },
+   {
+    "callee": "0x2c71eb0",
+    "caller": "0x22ed900",
+    "depth": 4,
+    "landing_pad": "0x22ee0b1",
+    "row": "cleanup",
+    "site": "0x22ede0b",
+    "via": "call"
+   },
+   {
+    "callee": "0x54848e0",
+    "caller": "0x5867480",
+    "depth": 4,
+    "landing_pad": "0x586794f",
+    "row": "cleanup",
+    "site": "0x5867742",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601be0",
+    "caller": "0x5605ee0",
+    "depth": 4,
+    "landing_pad": "0x5609ba1",
+    "row": "cleanup",
+    "site": "0x5609274",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601be0",
+    "caller": "0x5605ee0",
+    "depth": 4,
+    "landing_pad": "0x5609b85",
+    "row": "cleanup",
+    "site": "0x56095cd",
+    "via": "call"
+   },
+   {
+    "callee": "0x54897e0",
+    "caller": "0x5a04e40",
+    "depth": 4,
+    "landing_pad": "0x5a063db",
+    "row": "cleanup",
+    "site": "0x5a055b0",
+    "via": "call"
+   },
+   {
+    "callee": "0x5b30f30",
+    "caller": "0x5483850",
+    "depth": 4,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x5483e87",
+    "via": "call"
+   },
+   {
+    "callee": "0x54851a0",
+    "caller": "0x5865d80",
+    "depth": 4,
+    "landing_pad": "0x586624f",
+    "row": "cleanup",
+    "site": "0x5866042",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601970",
+    "caller": "0x5601e50",
+    "depth": 4,
+    "landing_pad": "0x5605c7f",
+    "row": "cleanup",
+    "site": "0x560529f",
+    "via": "call"
+   },
+   {
+    "callee": "0x5601970",
+    "caller": "0x5601e50",
+    "depth": 4,
+    "landing_pad": "0x5605c5e",
+    "row": "cleanup",
+    "site": "0x56056a7",
+    "via": "call"
+   },
+   {
+    "callee": "0x5486720",
+    "caller": "0x5a06600",
+    "depth": 4,
+    "landing_pad": "0x5a07c80",
+    "row": "cleanup",
+    "site": "0x5a06db6",
+    "via": "call"
+   },
+   {
+    "callee": "0x5b2f290",
+    "caller": "0x5483f50",
+    "depth": 4,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54845a7",
+    "via": "call"
+   },
+   {
+    "callee": "0x2d23610",
+    "caller": "0x2774590",
+    "depth": 5,
+    "landing_pad": "0x2774658",
+    "row": "cleanup",
+    "site": "0x27745e0",
+    "via": "call"
+   },
+   {
+    "callee": "0x2705280",
+    "caller": "0x231b9c0",
+    "depth": 5,
+    "landing_pad": "0x231bab3",
+    "row": "cleanup",
+    "site": "0x231ba6c",
+    "via": "call"
+   },
+   {
+    "callee": "0x22ed900",
+    "caller": "0x2d23610",
+    "depth": 5,
+    "landing_pad": "0x2d2534b",
+    "row": "cleanup",
+    "site": "0x2d242fd",
+    "via": "call"
+   },
+   {
+    "callee": "0x5867480",
+    "caller": "0x5b31fc0",
+    "depth": 5,
+    "landing_pad": "0x5b320b3",
+    "row": "cleanup",
+    "site": "0x5b3206c",
+    "via": "call"
+   },
+   {
+    "callee": "0x5a04e40",
+    "caller": "0x56185e0",
+    "depth": 5,
+    "landing_pad": "0x56186a8",
+    "row": "cleanup",
+    "site": "0x5618630",
+    "via": "call"
+   },
+   {
+    "callee": "0x5483850",
+    "caller": "0x5a04e40",
+    "depth": 5,
+    "landing_pad": "0x5a063f1",
+    "row": "cleanup",
+    "site": "0x5a04fe9",
+    "via": "call"
+   },
+   {
+    "callee": "0x5865d80",
+    "caller": "0x5b324b0",
+    "depth": 5,
+    "landing_pad": "0x5b325a3",
+    "row": "cleanup",
+    "site": "0x5b3255c",
+    "via": "call"
+   },
+   {
+    "callee": "0x5a06600",
+    "caller": "0x56186c0",
+    "depth": 5,
+    "landing_pad": "0x5618788",
+    "row": "cleanup",
+    "site": "0x5618710",
+    "via": "call"
+   },
+   {
+    "callee": "0x5483f50",
+    "caller": "0x5a06600",
+    "depth": 5,
+    "landing_pad": "0x5a07c96",
+    "row": "cleanup",
+    "site": "0x5a067ad",
+    "via": "call"
+   },
+   {
+    "actions": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      null
+     ]
+    ],
+    "callee": "0x2774590",
+    "caller": "0x2b1df60",
+    "depth": 6,
+    "landing_pad": "0x2b1f26b",
+    "row": "action:catch+cleanup",
+    "site": "0x2b1e3ee",
+    "via": "call"
+   },
+   {
+    "callee": "0x231b9c0",
+    "caller": "0x2706500",
+    "depth": 6,
+    "landing_pad": "0x270682f",
+    "row": "cleanup",
+    "site": "0x270671e",
+    "via": "call"
+   },
+   {
+    "callee": "0x5b31fc0",
+    "caller": "0x58679a0",
+    "depth": 6,
+    "landing_pad": "0x5867ce6",
+    "row": "cleanup",
+    "site": "0x5867bcf",
+    "via": "call"
+   },
+   {
+    "callee": "0x56185e0",
+    "caller": "0x5443930",
+    "depth": 6,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x54439ad",
+    "via": "call"
+   },
+   {
+    "callee": "0x56185e0",
+    "caller": "0x59ec200",
+    "depth": 6,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x59ec2a8",
+    "via": "call"
+   },
+   {
+    "callee": "0x5b324b0",
+    "caller": "0x5868030",
+    "depth": 6,
+    "landing_pad": "0x5868376",
+    "row": "cleanup",
+    "site": "0x586825f",
+    "via": "call"
+   },
+   {
+    "callee": "0x56186c0",
+    "caller": "0x4fcb590",
+    "depth": 6,
+    "landing_pad": "0x4fcbd45",
+    "row": "cleanup",
+    "site": "0x4fcb795",
+    "via": "call"
+   },
+   {
+    "callee": "0x2706500",
+    "caller": "0x22ed710",
+    "depth": 7,
+    "landing_pad": "0x22ed8a3",
+    "row": "cleanup",
+    "site": "0x22ed7e5",
+    "via": "call"
+   },
+   {
+    "callee": "0x58679a0",
+    "caller": "0x5961480",
+    "depth": 7,
+    "landing_pad": "0x59615a0",
+    "row": "cleanup",
+    "site": "0x59614c4",
+    "via": "call"
+   },
+   {
+    "actions": [
+     [
+      1,
+      0
+     ]
+    ],
+    "callee": "0x5443930",
+    "caller": "0x565dd80",
+    "depth": 7,
+    "landing_pad": "0x565dfba",
+    "row": "action:catch",
+    "site": "0x565de5a",
+    "via": "call"
+   },
+   {
+    "actions": [
+     [
+      1,
+      0
+     ]
+    ],
+    "callee": "0x5443930",
+    "caller": "0x56696e0",
+    "depth": 7,
+    "landing_pad": "0x5669999",
+    "row": "action:catch",
+    "site": "0x56697b8",
+    "via": "call"
+   },
+   {
+    "callee": "0x59ec200",
+    "caller": "0x4fcac10",
+    "depth": 7,
+    "landing_pad": "0x4fcb086",
+    "row": "cleanup",
+    "site": "0x4fcae48",
+    "via": "call"
+   },
+   {
+    "callee": "0x5868030",
+    "caller": "0x59618e0",
+    "depth": 7,
+    "landing_pad": "0x5961a00",
+    "row": "cleanup",
+    "site": "0x5961924",
+    "via": "call"
+   },
+   {
+    "callee": "0x4fcb590",
+    "caller": "0x4f122c0",
+    "depth": 7,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x4f1234c",
+    "via": "call"
+   },
+   {
+    "callee": "0x4fcb590",
+    "caller": "0x4f122c0",
+    "depth": 7,
+    "landing_pad": "0x4f12bd7",
+    "row": "cleanup",
+    "site": "0x4f12b02",
+    "via": "call"
+   },
+   {
+    "callee": "0x22ed710",
+    "caller": "0x2d23610",
+    "depth": 8,
+    "landing_pad": "0x2d253de",
+    "row": "cleanup",
+    "site": "0x2d23b15",
+    "via": "call"
+   },
+   {
+    "callee": "0x5961480",
+    "caller": "0x5486610",
+    "depth": 8,
+    "landing_pad": "0x54866da",
+    "row": "cleanup",
+    "site": "0x54866be",
+    "via": "call"
+   },
+   {
+    "callee": "0x4fcac10",
+    "caller": "0x4f152a0",
+    "depth": 8,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x4f1532c",
+    "via": "call"
+   },
+   {
+    "callee": "0x4fcac10",
+    "caller": "0x4f152a0",
+    "depth": 8,
+    "landing_pad": "0x4f15bb7",
+    "row": "cleanup",
+    "site": "0x4f15ae2",
+    "via": "call"
+   },
+   {
+    "callee": "0x59618e0",
+    "caller": "0x54864a0",
+    "depth": 8,
+    "landing_pad": "0x54865d1",
+    "row": "cleanup",
+    "site": "0x54865a3",
+    "via": "call"
+   },
+   {
+    "callee": "0x4f122c0",
+    "caller": "0x5a6e1e0",
+    "depth": 8,
+    "landing_pad": "0x5a70365",
+    "row": "cleanup",
+    "site": "0x5a6ea10",
+    "via": "call"
+   },
+   {
+    "callee": "0x5486610",
+    "caller": "0x5a04e40",
+    "depth": 9,
+    "landing_pad": "0x5a06413",
+    "row": "cleanup",
+    "site": "0x5a052ed",
+    "via": "call"
+   },
+   {
+    "callee": "0x4f152a0",
+    "caller": "0x4e47900",
+    "depth": 9,
+    "landing_pad": null,
+    "row": "none",
+    "site": "0x4e47a7c",
+    "via": "call"
+   },
+   {
+    "callee": "0x4f152a0",
+    "caller": "0x4e47900",
+    "depth": 9,
+    "landing_pad": "0x4e47c53",
+    "row": "cleanup",
+    "site": "0x4e47b9b",
+    "via": "call"
+   },
+   {
+    "callee": "0x54864a0",
+    "caller": "0x5a06600",
+    "depth": 9,
+    "landing_pad": "0x5a07cca",
+    "row": "cleanup",
+    "site": "0x5a06af4",
+    "via": "call"
+   },
+   {
+    "callee": "0x5a6e1e0",
+    "caller": "0x2a92960",
+    "depth": 9,
+    "landing_pad": "0x2a929d0",
+    "row": "cleanup",
+    "site": "0x2a929ba",
+    "via": "via-word:call"
+   },
+   {
+    "callee": "0x4e47900",
+    "caller": "0x5a34440",
+    "depth": 10,
+    "landing_pad": "0x5a35204",
+    "row": "cleanup",
+    "site": "0x5a34f0d",
+    "via": "call"
+   }
+  ],
+  "functions": 70,
+  "roots": [
+   {
+    "function": "0x2a92960",
+    "section": ".data.rel.ro",
+    "word": "0x64471b8"
+   },
+   {
+    "function": "0x5a34440",
+    "section": ".data.rel.ro",
+    "word": "0x64b8a18"
+   }
+  ],
+  "row_counts": {
+   "action:catch": 2,
+   "action:catch+cleanup": 1,
+   "cleanup": 62,
+   "no-lsda": 3,
+   "none": 34
+  },
+  "terminals_by_finalize_entry": {
+   "0x2c1d070": [
+    "catch 0x2b1df60"
+   ],
+   "0x2cf8e00": [
+    "catch 0x2b1df60"
+   ],
+   "0x54f56c0": [
+    "catch 0x565dd80",
+    "catch 0x56696e0",
+    "root 0x5a34440"
+   ],
+   "0x552bfd0": [
+    "root 0x2a92960"
+   ],
+   "0x58c06e0": [
+    "root 0x2a92960"
+   ],
+   "0x58c07d0": [
+    "catch 0x565dd80",
+    "catch 0x56696e0",
+    "root 0x5a34440"
+   ]
+  }
+ },
+ "writer_closure": {
+  "class_counts": {
+   "alloc-failure": 15,
+   "allocator": 32,
+   "import": 76,
+   "internal": 36,
+   "nounwind-panic": 3,
+   "panic": 21,
+   "unwind-resume": 10
+  },
+  "failure_sites": [
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "slice_index_fail",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1232:35",
+    "row": "cleanup",
+    "site": "0x34dc744",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "slice_index_fail",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1299:36",
+    "row": "cleanup",
+    "site": "0x34dc760",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1027:9",
+    "message": "assertion failed: edge.height == self.node.height - 1",
+    "row": "none",
+    "site": "0x34dc77e",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x34dba60",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "none",
+    "site": "0x34dc78e",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1876:5",
+    "message": "assertion failed: src.len() == dst.len()",
+    "row": "cleanup",
+    "site": "0x34dc7a7",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "slice_index_fail",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1232:35",
+    "row": "cleanup",
+    "site": "0x34dc7c0",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x34dba60",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "none",
+    "site": "0x34dc7d2",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "unwrap_failed",
+    "location": "<rustc>/library/alloc/src/collections/btree/map/entry.rs:416:46",
+    "row": "none",
+    "site": "0x34dc7df",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x34dba60",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x34dc7ef",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "unwrap_failed",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:240:77",
+    "row": "cleanup",
+    "site": "0x34dc7fe",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:694:9",
+    "message": "assertion failed: edge.height == self.height - 1",
+    "row": "none",
+    "site": "0x34dc819",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x34dba60",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:698:9",
+    "message": "assertion failed: idx < CAPACITY",
+    "row": "none",
+    "site": "0x34dc832",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3572370",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:367:9",
+    "message": "assertion failed: len > 0",
+    "row": "none",
+    "site": "0x3572cdd",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3572370",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3572ced",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3572370",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:1538:13",
+    "message": "assertion failed: old_left_len >= count",
+    "row": "none",
+    "site": "0x3572d08",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3572370",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3572d18",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3572370",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:698:9",
+    "message": "assertion failed: idx < CAPACITY",
+    "row": "cleanup",
+    "site": "0x3572d33",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3572370",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3572d45",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3572370",
+    "label": "unwrap_failed",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:240:77",
+    "row": "cleanup",
+    "site": "0x3572d54",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x36e94a0",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "none",
+    "site": "0x36e94f9",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x36e94a0",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "none",
+    "site": "0x36e9574",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x370caf0",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "no-lsda",
+    "site": "0x370cc18",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x370caf0",
+    "label": "panic (constant message)",
+    "location": "<rustc>/library/alloc/src/collections/btree/node.rs:670:9",
+    "message": "assertion failed: idx < CAPACITY",
+    "row": "no-lsda",
+    "site": "0x370cc31",
+    "writer_calls": [
+     "0x3ce1517"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3892d40",
+    "label": "handle_alloc_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3892e8d",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3909130",
+    "label": "unwrap_failed",
+    "location": "<rustc>/library/alloc/src/collections/btree/navigate.rs:600:48",
+    "row": "cleanup",
+    "site": "0x39094c3",
+    "writer_calls": [
+     "0x3ce1145",
+     "0x3ce11c6",
+     "0x3ce13a6"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3909130",
+    "label": "unwrap_failed",
+    "location": "<rustc>/library/alloc/src/collections/btree/navigate.rs:198:39",
+    "row": "none",
+    "site": "0x39094d2",
+    "writer_calls": [
+     "0x3ce1145",
+     "0x3ce11c6",
+     "0x3ce13a6"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x3ce1080",
+    "label": "expect_failed",
+    "location": "base/src/l1_map/entry.rs:64:17",
+    "message": "Out of bounds access",
+    "row": "none",
+    "site": "0x3ce1565",
+    "writer_calls": [
+     "self"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3db11a0",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3db11cd",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x3dc74f0",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x3dc7524",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "nounwind-panic",
+    "function": "0x3dc74f0",
+    "label": "panic_in_cleanup (non-unwinding)",
+    "location": null,
+    "row": "uncovered",
+    "site": "0x3dc7726",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "nounwind-panic",
+    "function": "0x3dc74f0",
+    "label": "panic_in_cleanup (non-unwinding)",
+    "location": null,
+    "row": "none",
+    "site": "0x3dc7758",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "nounwind-panic",
+    "function": "0x3dc74f0",
+    "label": "panic_in_cleanup (non-unwinding)",
+    "location": null,
+    "row": "none",
+    "site": "0x3dc77ab",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x42b7120",
+    "label": "panic_fmt (unwinding)",
+    "location": "<rustc>/library/core/src/slice/sort/stable/quicksort.rs:77:31",
+    "row": "no-lsda",
+    "site": "0x42b7764",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x42b7120",
+    "label": "slice_index_fail",
+    "location": "<rustc>/library/core/src/slice/sort/stable/quicksort.rs:71:23",
+    "row": "no-lsda",
+    "site": "0x42b7777",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x43830b0",
+    "label": "panic_on_ord_violation",
+    "location": null,
+    "row": "cleanup",
+    "site": "0x438383e",
+    "writer_calls": [
+     "0x3ce126a"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x43bc7c0",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "no-lsda",
+    "site": "0x43bc81e",
+    "writer_calls": [
+     "0x3ce1317"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x43bd910",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "no-lsda",
+    "site": "0x43bd921",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "alloc-failure",
+    "function": "0x43bd910",
+    "label": "raw_vec handle_error",
+    "location": null,
+    "row": "no-lsda",
+    "site": "0x43bd998",
+    "writer_calls": [
+     "0x3ce1145"
+    ]
+   },
+   {
+    "class": "panic",
+    "function": "0x4546140",
+    "label": "panic_fmt (unwinding)",
+    "location": "<rustc>/library/alloc/src/collections/vec_deque/mod.rs:2431:9",
+    "row": "no-lsda",
+    "site": "0x454623f",
+    "writer_calls": [
+     "0x3ce1317"
+    ]
+   }
+  ],
+  "functions": [
+   {
+    "bytes": 3603,
+    "calls": [
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbb21",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbb7a",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbbfe",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbc99",
+      "target": "memcpy",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbcc4",
+      "target": "memcpy",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbd7e",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbdbf",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dbf65",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc009",
+      "target": "memcpy",
+      "via": "register rax"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc034",
+      "target": "memcpy",
+      "via": "register r15"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc0cb",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc1ad",
+      "target": "memmove",
+      "via": "register rax"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc201",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc253",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc429",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc57b",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc5c2",
+      "target": "memmove",
+      "via": "register r15"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc613",
+      "target": "memmove",
+      "via": "register r15"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "slice_index_fail",
+      "landing_pad": "0x34dc856",
+      "row": "cleanup",
+      "site": "0x34dc744",
+      "target": "0x16817e0",
+      "via": "slot 0x64df570"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "slice_index_fail",
+      "landing_pad": "0x34dc858",
+      "row": "cleanup",
+      "site": "0x34dc760",
+      "target": "0x16817e0",
+      "via": "slot 0x64df570"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc77e",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc78e",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": "0x34dc858",
+      "row": "cleanup",
+      "site": "0x34dc7a7",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "slice_index_fail",
+      "landing_pad": "0x34dc84c",
+      "row": "cleanup",
+      "site": "0x34dc7c0",
+      "target": "0x16817e0",
+      "via": "slot 0x64df570"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc7d2",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "unwrap_failed",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc7df",
+      "target": "0x1680c10",
+      "via": "slot 0x64df830"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": "0x34dc84a",
+      "row": "cleanup",
+      "site": "0x34dc7ef",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "unwrap_failed",
+      "landing_pad": "0x34dc838",
+      "row": "cleanup",
+      "site": "0x34dc7fe",
+      "target": "0x1680c10",
+      "via": "slot 0x64df830"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc819",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc832",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc842",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc865",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x34dc86e",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x34dc873",
+    "lsda": "0x2b2468",
+    "sha256": "cd4fc6c80028ad55df2276d2749f246a2bb1ef80dcb5e7b70806356b1ce1a2bf",
+    "start": "0x34dba60"
+   },
+   {
+    "bytes": 2609,
+    "calls": [
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572716",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572767",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x35727a5",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572983",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572a48",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572a71",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572ab2",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572add",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572c0a",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572c29",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572cdd",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": "0x3572d9f",
+      "row": "cleanup",
+      "site": "0x3572ced",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572d08",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": "0x3572d72",
+      "row": "cleanup",
+      "site": "0x3572d18",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": "0x3572d70",
+      "row": "cleanup",
+      "site": "0x3572d33",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": "0x3572d6e",
+      "row": "cleanup",
+      "site": "0x3572d45",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "unwrap_failed",
+      "landing_pad": "0x3572d5c",
+      "row": "cleanup",
+      "site": "0x3572d54",
+      "target": "0x1680c10",
+      "via": "slot 0x64df830"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572d66",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572d91",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3572d9a",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x3572da1",
+    "lsda": "0x2b5bd0",
+    "sha256": "8851026e50f8a68d45164f78cacb9f027508957d31773394d1b83d087f50b53d",
+    "start": "0x3572370"
+   },
+   {
+    "bytes": 254,
+    "calls": [
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e94f9",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e9515",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x36e957a",
+      "row": "cleanup",
+      "site": "0x36e953d",
+      "target": "0x3e5ed50",
+      "via": "rel32"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e9555",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e9574",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e9590",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x36e9599",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x36e959e",
+    "lsda": "0x2bd624",
+    "sha256": "e287429c057112b79cf85ab791545e3b538305b6f22baab74df209eebcee3ea0",
+    "start": "0x36e94a0"
+   },
+   {
+    "bytes": 327,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x370cb4b",
+      "target": "0x34dba60",
+      "via": "rel32"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x370cb6f",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x370cc18",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic (constant message)",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x370cc31",
+      "target": "0x1680e60",
+      "via": "slot 0x64df730"
+     }
+    ],
+    "end": "0x370cc37",
+    "lsda": null,
+    "sha256": "d0b05006c7a062d8e23ad511a5d54bc904e05fbde237bd549dc09bd64033dfd7",
+    "start": "0x370caf0"
+   },
+   {
+    "bytes": 408,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892d6c",
+      "target": "0x3db11a0",
+      "via": "rel32"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892da2",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892e0b",
+      "target": "0x3572370",
+      "via": "rel32"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892e4b",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892e79",
+      "target": "0x43723b0",
+      "via": "rel32"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "handle_alloc_error",
+      "landing_pad": "0x3892eb5",
+      "row": "cleanup",
+      "site": "0x3892e8d",
+      "target": "0x141e251",
+      "via": "slot 0x64df490"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3892eab",
+      "row": "cleanup",
+      "site": "0x3892ea0",
+      "target": "0x36e94a0",
+      "via": "slot 0x64e90e0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892eca",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3892ed3",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x3892ed8",
+    "lsda": "0x2cd69c",
+    "sha256": "442a728a110eadd8d320b75cd980f87b5f6f1b0ac8a191119458386750fae479",
+    "start": "0x3892d40"
+   },
+   {
+    "bytes": 938,
+    "calls": [
+     {
+      "class": "allocator",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3909235",
+      "target": "0x635de30",
+      "via": "register rbx"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3909258",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3909356",
+      "target": "0x635de30",
+      "via": "register rbx"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x39094b6",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "unwrap_failed",
+      "landing_pad": "0x39094d8",
+      "row": "cleanup",
+      "site": "0x39094c3",
+      "target": "0x1680c10",
+      "via": "slot 0x64df830"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "unwrap_failed",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x39094d2",
+      "target": "0x1680c10",
+      "via": "slot 0x64df830"
+     }
+    ],
+    "end": "0x39094da",
+    "lsda": "0x2d329c",
+    "sha256": "75749a2010c37cc3ed06bfe24da6a6a54582d8bfa134af2f89663e74caf8694e",
+    "start": "0x3909130"
+   },
+   {
+    "bytes": 1325,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1145",
+      "target": "0x3dc74f0",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3ce158e",
+      "row": "cleanup",
+      "site": "0x3ce11c6",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1208",
+      "target": "0x4559130",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce126a",
+      "target": "0x3892d40",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1317",
+      "target": "0x4546140",
+      "via": "rel32"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce133c",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3ce156b",
+      "row": "cleanup",
+      "site": "0x3ce13a6",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1448",
+      "target": "memcmp",
+      "via": "register r14"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1517",
+      "target": "0x370caf0",
+      "via": "rel32"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "expect_failed",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1565",
+      "target": "0x1680bd0",
+      "via": "slot 0x64df770"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce1589",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3ce15a8",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x3ce15ad",
+    "lsda": "0x3001e8",
+    "sha256": "eff6d70abc69f54c6e4c1d3b4bc95f91749f824b9940ccabe502df76d3d785aa",
+    "start": "0x3ce1080"
+   },
+   {
+    "bytes": 706,
+    "calls": [
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": "0x3db143b",
+      "row": "cleanup",
+      "site": "0x3db11cd",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3db11e7",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3db1410",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3db1454",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3db145d",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x3db1462",
+    "lsda": "0x30c384",
+    "sha256": "2d59c5f0eccd8da4c179a3c5841f57214e6d1a17333b6f3ad3bc5dee15547d11",
+    "start": "0x3db11a0"
+   },
+   {
+    "bytes": 705,
+    "calls": [
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": "0x3dc7788",
+      "row": "cleanup",
+      "site": "0x3dc7524",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "uncovered",
+      "site": "0x3dc753a",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc772c",
+      "row": "cleanup",
+      "site": "0x3dc7616",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc775e",
+      "row": "cleanup",
+      "site": "0x3dc76a6",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc7701",
+      "row": "cleanup",
+      "site": "0x3dc76ed",
+      "target": "0x43bd910",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc7726",
+      "row": "action:filter",
+      "site": "0x3dc7717",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "nounwind-panic",
+      "kind": "call",
+      "label": "panic_in_cleanup (non-unwinding)",
+      "landing_pad": null,
+      "row": "uncovered",
+      "site": "0x3dc7726",
+      "target": "0x1680cab",
+      "via": "slot 0x64df4c0"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc7758",
+      "row": "action:filter",
+      "site": "0x3dc7746",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "nounwind-panic",
+      "kind": "call",
+      "label": "panic_in_cleanup (non-unwinding)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3dc7758",
+      "target": "0x1680cab",
+      "via": "slot 0x64df4c0"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator release entry",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3dc777a",
+      "target": "0x635de30",
+      "via": "slot 0x64df4a0"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3dc7783",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": "0x3dc77ab",
+      "row": "action:filter",
+      "site": "0x3dc7796",
+      "target": "0x3909130",
+      "via": "rel32"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3dc77a6",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     },
+     {
+      "class": "nounwind-panic",
+      "kind": "call",
+      "label": "panic_in_cleanup (non-unwinding)",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x3dc77ab",
+      "target": "0x1680cab",
+      "via": "slot 0x64df4c0"
+     }
+    ],
+    "end": "0x3dc77b1",
+    "lsda": "0x30d8d8",
+    "sha256": "9b5c887b1c36ac069841de28d49b0faef2678e59f18b89d9c2ac80caefd8eb56",
+    "start": "0x3dc74f0"
+   },
+   {
+    "bytes": 1857,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5eeed",
+      "target": "0x42b7120",
+      "via": "slot 0x64e9fb8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5ef55",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5efac",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5effc",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f18b",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f25f",
+      "target": "0x42b7120",
+      "via": "slot 0x64e9fb8"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f2bc",
+      "target": "0x42b7120",
+      "via": "slot 0x64e9fb8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f30a",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f344",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f3bb",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x3e5f479",
+      "target": "0x42b7120",
+      "via": "slot 0x64e9fb8"
+     }
+    ],
+    "end": "0x3e5f491",
+    "lsda": null,
+    "sha256": "cb420f2bef68ccebfd2164149caf0e22159243e4491fffc2d127a4b75fe7c5fa",
+    "start": "0x3e5ed50"
+   },
+   {
+    "bytes": 1629,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7160",
+      "target": "0x43830b0",
+      "via": "rel32"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b71cf",
+      "target": "memcmp",
+      "via": "register rbx"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b71df",
+      "target": "memcmp",
+      "via": "register rbx"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b71fe",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7231",
+      "target": "0x435f610",
+      "via": "rel32"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7292",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b730e",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b73af",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b74c5",
+      "target": "0x42b7120",
+      "via": "slot 0x64e9fb8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7540",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7609",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7727",
+      "target": "0x3e5ed50",
+      "via": "rel32"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic_fmt (unwinding)",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7764",
+      "target": "0x1680e80",
+      "via": "slot 0x64df6b8"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "slice_index_fail",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x42b7777",
+      "target": "0x16817e0",
+      "via": "slot 0x64df570"
+     }
+    ],
+    "end": "0x42b777d",
+    "lsda": null,
+    "sha256": "de22d7b66d023ee5c989a2f30d710f92ab9ce7387bf8ed47468d9feda8048624",
+    "start": "0x42b7120"
+   },
+   {
+    "bytes": 220,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f657",
+      "target": "0x435f610",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f671",
+      "target": "0x435f610",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f68f",
+      "target": "0x435f610",
+      "via": "rel32"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f6a9",
+      "target": "memcmp",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f6b9",
+      "target": "memcmp",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x435f6cb",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     }
+    ],
+    "end": "0x435f6ec",
+    "lsda": null,
+    "sha256": "8480d637a9c92f814a54ad926f201a5853fa7d8dafa5f5ac771fb315a14947cf",
+    "start": "0x435f610"
+   },
+   {
+    "bytes": 304,
+    "calls": [
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4372453",
+      "target": "memcmp",
+      "via": "register rbp"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43724bd",
+      "target": "memcmp",
+      "via": "register rbp"
+     }
+    ],
+    "end": "0x43724e0",
+    "lsda": null,
+    "sha256": "7e8636ca236d99262cb2da1f4c8157e5a5902e27427c1008435047cd8346e5be",
+    "start": "0x43723b0"
+   },
+   {
+    "bytes": 1972,
+    "calls": [
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383110",
+      "target": "memcmp",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383133",
+      "target": "memcmp",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383172",
+      "target": "memcmp",
+      "via": "register r8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383183",
+      "target": "memcmp",
+      "via": "register r14"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x43831b4",
+      "target": "memcmp",
+      "via": "register r14"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x438326a",
+      "target": "memcmp",
+      "via": "register r8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x438329c",
+      "target": "memcmp",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x43832de",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x43832fa",
+      "target": "memcmp",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383333",
+      "target": "memcmp",
+      "via": "register rcx"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x43834dc",
+      "target": "memcmp",
+      "via": "register r14"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x438354f",
+      "target": "memcmp",
+      "via": "register r14"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383613",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x438367e",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x43836fe",
+      "target": "memcmp",
+      "via": "register r15"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383757",
+      "target": "memcmp",
+      "via": "register r8"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic_on_ord_violation",
+      "landing_pad": "0x4383846",
+      "row": "cleanup",
+      "site": "0x438383e",
+      "target": "0x1686060",
+      "via": "slot 0x64dfb58"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x4383856",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     },
+     {
+      "class": "unwind-resume",
+      "kind": "call",
+      "label": "_Unwind_Resume@plt",
+      "landing_pad": null,
+      "row": "none",
+      "site": "0x438385f",
+      "target": "0x63f0a50",
+      "via": "rel32"
+     }
+    ],
+    "end": "0x4383864",
+    "lsda": "0x3360b8",
+    "sha256": "e1ace5c39720e1b74ecebe0a913e5c3ce1b3dd09d290e06be957c71dd05600c9",
+    "start": "0x43830b0"
+   },
+   {
+    "bytes": 100,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bc7f5",
+      "target": "0x43bd550",
+      "via": "rel32"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bc81e",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     }
+    ],
+    "end": "0x43bc824",
+    "lsda": null,
+    "sha256": "2e701b87b9799d6a9f0c680226a3713d6a3e6a813487abbb045ccd14b4c6e710",
+    "start": "0x43bc7c0"
+   },
+   {
+    "bytes": 233,
+    "calls": [
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd5bd",
+      "target": "0x635a790",
+      "via": "slot 0x64df580"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd5cb",
+      "target": "0x635a7a0",
+      "via": "slot 0x64df588"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd5f6",
+      "target": "0x63577f0",
+      "via": "slot 0x64df590"
+     },
+     {
+      "class": "allocator",
+      "kind": "call",
+      "label": "allocator entry",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd601",
+      "target": "0x6355830",
+      "via": "slot 0x64df480"
+     }
+    ],
+    "end": "0x43bd639",
+    "lsda": null,
+    "sha256": "0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd",
+    "start": "0x43bd550"
+   },
+   {
+    "bytes": 142,
+    "calls": [
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd921",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd96f",
+      "target": "0x43bd550",
+      "via": "rel32"
+     },
+     {
+      "class": "alloc-failure",
+      "kind": "call",
+      "label": "raw_vec handle_error",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x43bd998",
+      "target": "0x141e264",
+      "via": "slot 0x64df498"
+     }
+    ],
+    "end": "0x43bd99e",
+    "lsda": null,
+    "sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+    "start": "0x43bd910"
+   },
+   {
+    "bytes": 261,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4546169",
+      "target": "0x455f010",
+      "via": "slot 0x64eabb0"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x45461b1",
+      "target": "0x4572f70",
+      "via": "rel32"
+     },
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x45461e2",
+      "target": "0x4572f70",
+      "via": "rel32"
+     },
+     {
+      "class": "panic",
+      "kind": "call",
+      "label": "panic_fmt (unwinding)",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x454623f",
+      "target": "0x1680e80",
+      "via": "slot 0x64df6b8"
+     }
+    ],
+    "end": "0x4546245",
+    "lsda": null,
+    "sha256": "29fcd1512976d6b50c32eab057d63e5d039c266b339851131b11a1be5b2182ff",
+    "start": "0x4546140"
+   },
+   {
+    "bytes": 571,
+    "calls": [
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4559172",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x455922d",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4559266",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x45592fd",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memcmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x455933a",
+      "target": "memcmp",
+      "via": "slot 0x64dfb50"
+     }
+    ],
+    "end": "0x455936b",
+    "lsda": null,
+    "sha256": "25d8c0dbc8102d0e5f80cbea5a99eafbb87cf41f4b50c53586dc8c535846bfae",
+    "start": "0x4559130"
+   },
+   {
+    "bytes": 164,
+    "calls": [
+     {
+      "class": "internal",
+      "kind": "call",
+      "label": null,
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x455f01b",
+      "target": "0x43bc7c0",
+      "via": "slot 0x64e64e8"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x455f082",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "tail-jmp",
+      "label": "memcpy",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x455f0ae",
+      "target": "memcpy",
+      "via": "slot 0x64df508"
+     }
+    ],
+    "end": "0x455f0b4",
+    "lsda": null,
+    "sha256": "9706b4b501915bf8421484c30ceb3d224cc9ce967dc1f56f627bb3dc5f6ed725",
+    "start": "0x455f010"
+   },
+   {
+    "bytes": 815,
+    "calls": [
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4572ff3",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x457301b",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x45730bb",
+      "target": "memmove",
+      "via": "register r13"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4573117",
+      "target": "memmove",
+      "via": "register rbp"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x457312d",
+      "target": "memmove",
+      "via": "register rbp"
+     },
+     {
+      "class": "import",
+      "kind": "tail-jmp",
+      "label": "memmove",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x457317f",
+      "target": "memmove",
+      "via": "slot 0x64df568"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x45731bc",
+      "target": "memmove",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x4573215",
+      "target": "memmove",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "call",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x457326a",
+      "target": "memmove",
+      "via": "register r12"
+     },
+     {
+      "class": "import",
+      "kind": "indirect-jmp",
+      "landing_pad": null,
+      "row": "no-lsda",
+      "site": "0x457329d",
+      "target": "memmove",
+      "via": "register rax"
+     }
+    ],
+    "end": "0x457329f",
+    "lsda": null,
+    "sha256": "faa3f8c9e56c537c63d4cb6fd9ff6741fe60dbfb58833a002d93be5aa9f901b3",
+    "start": "0x4572f70"
+   }
+  ],
+  "reach_by_writer_call": {
+   "0x3ce1145": [
+    "0x3909130",
+    "0x3dc74f0",
+    "0x43bd550",
+    "0x43bd910"
+   ],
+   "0x3ce11c6": [
+    "0x3909130"
+   ],
+   "0x3ce1208": [
+    "0x4559130"
+   ],
+   "0x3ce126a": [
+    "0x3572370",
+    "0x36e94a0",
+    "0x3892d40",
+    "0x3db11a0",
+    "0x3e5ed50",
+    "0x42b7120",
+    "0x435f610",
+    "0x43723b0",
+    "0x43830b0"
+   ],
+   "0x3ce1317": [
+    "0x43bc7c0",
+    "0x43bd550",
+    "0x4546140",
+    "0x455f010",
+    "0x4572f70"
+   ],
+   "0x3ce13a6": [
+    "0x3909130"
+   ],
+   "0x3ce1517": [
+    "0x34dba60",
+    "0x370caf0"
+   ]
+  },
+  "row_counts": {
+   "action:filter": 3,
+   "cleanup": 23,
+   "no-lsda": 68,
+   "none": 97,
+   "uncovered": 2
+  },
+  "unwinding_panic_sites": 21
+ },
+ "writer_guards": {
+  "direct_call_rows": {
+   "0x3ce1145": "none",
+   "0x3ce11c6": "cleanup",
+   "0x3ce1208": "none",
+   "0x3ce126a": "none",
+   "0x3ce1317": "none",
+   "0x3ce13a6": "cleanup",
+   "0x3ce1517": "none"
+  },
+  "direct_internal_calls": {
+   "0x3ce1145": "0x3dc74f0",
+   "0x3ce11c6": "0x3909130",
+   "0x3ce1208": "0x4559130",
+   "0x3ce126a": "0x3892d40",
+   "0x3ce1317": "0x4546140",
+   "0x3ce13a6": "0x3909130",
+   "0x3ce1517": "0x370caf0"
+  },
+  "windows": {
+   "compact_miss_with_64_or_more_rows_test": {
+    "end": "0x3ce1229",
+    "instructions": [
+     "call 0x4559130",
+     "test rax, rax",
+     "setne cl",
+     "mov rsi, qword ptr [r12 + 0x18]",
+     "cmp rsi, 0x40",
+     "setae dil",
+     "test cl, dil",
+     "je 0x3ce12c2"
+    ],
+    "start": "0x3ce1208"
+   },
+   "finalize_between_writes": {
+    "end": "0x46a02b6",
+    "instructions": [
+     "mov eax, dword ptr [rbx + 0x10]",
+     "mov dword ptr [rsp + 0x21], eax",
+     "movups xmm0, xmmword ptr [rbx]",
+     "movups xmmword ptr [rsp + 0x11], xmm0",
+     "mov byte ptr [rsp + 0x10], 2",
+     "lea rdi, [rsp + 0x50]",
+     "lea rdx, [rsp + 0x80]",
+     "lea rcx, [rsp + 0x10]",
+     "mov rsi, r13"
+    ],
+    "start": "0x46a028d"
+   },
+   "take_rows_then_build_tree": {
+    "end": "0x3ce126f",
+    "instructions": [
+     "movups xmm0, xmmword ptr [r12]",
+     "movups xmm1, xmmword ptr [r12 + 0x10]",
+     "movaps xmmword ptr [rsp + 0x30], xmm1",
+     "movaps xmmword ptr [rsp + 0x20], xmm0",
+     "mov qword ptr [r12], 0",
+     "lea rbx, [r12 + 8]",
+     "mov qword ptr [r12 + 8], 1",
+     "xorps xmm0, xmm0",
+     "movups xmmword ptr [r12 + 0x10], xmm0",
+     "lea rdi, [rsp + 0xc0]",
+     "lea rsi, [rsp + 0x20]",
+     "call 0x3892d40"
+    ],
+    "start": "0x3ce1229"
+   },
+   "tree_with_fewer_than_32_rows_test": {
+    "end": "0x3ce10c5",
+    "instructions": [
+     "mov r15, qword ptr [rsi]",
+     "mov rax, qword ptr [rsi + 0x18]",
+     "mov rcx, r15",
+     "neg rcx",
+     "seto cl",
+     "cmp rax, 0x20",
+     "setb dl",
+     "and dl, cl",
+     "cmp dl, 1",
+     "jne 0x3ce11ed"
+    ],
+    "start": "0x3ce10a3"
+   }
+  }
+ }
+}
