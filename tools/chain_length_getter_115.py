@@ -26,7 +26,12 @@ binary has no null checks and would fault on a dangling pointer,
 and a chain that never returns to its head would loop forever;
 the model raises KeyError for a missing link (mirroring a fault
 on an out-of-range read) and ValueError for a cycle that never
-returns to head (mirroring the unbounded loop). Pointer spellings
+returns to head (mirroring the unbounded loop). A null head or a
+null link the walk actually dereferences faults the same way,
+even when a record is filed under the null address in the chain
+map: only returning to the head ends the +0x1028 walk, so null
+is not a terminator, and a null-address record the walk never
+reaches stays unread. Pointer spellings
 that would alias a distinct node in the chain map (floats and int
 subclasses, which hash/compare equal to plain ints) and containers
 aliasing the documented plain dict/list shapes are refused with
@@ -82,10 +87,20 @@ def chain_length(head, chain):
     """
     chain = _masked_map(chain, "node address")
     head = _ptr(head, "head")
+    # The counter's first read is [head + 0x1028] with no null
+    # check: a null head faults instead of reading a record filed
+    # under the null address.
+    if head is None or head == 0:
+        raise KeyError("null head dereferenced at +0x1028")
     count = 0
     node = _ptr(chain[head], "link")
     seen = set()
     while node != head:
+        # Likewise each step reads [node + 0x1028] unguarded: a
+        # null link faults instead of following into the record
+        # filed under the null address.
+        if node is None or node == 0:
+            raise KeyError("null link dereferenced at +0x1028")
         if node in seen:
             raise ValueError("chain never returns to head")
         seen.add(node)
