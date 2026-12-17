@@ -82,7 +82,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,503,645/83,719,936 bytes (36.43534%). Raw-equal positions: 30,019,204/83,719,936 (35.85670%). Whole ELF reproduced: no.
+Compared .text: 30,503,645/83,719,936 bytes (36.43534%). Raw-equal positions: 30,019,482/83,719,936 (35.85703%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 79,127 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -63310,8 +63310,8 @@ Of 135,313 node #115 unwind-index entries, 79,127 start at the address of a comp
 | [alloc String Display for exhausted listener (0x2a5e310)](../research/work-items/RE-012-node115-listener-retry/records.json) | `0x2a5e310..0x2a5e324` | sysroot-crate rebuild | 16/20 (80.00%) |
 | [ABCI evm checkpoint select (0x3d5dca0)](../research/work-items/RE-009-node115-abci-maintenance-identity/collector.json) | `0x3d5dca0..0x3d5dfb0` | first-party clean-room rebuild | 712/784 (90.82%) |
 | [Rust 1.95.0 ABCI EVM checkpoint drop prefix (0x3d54b40)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x3d54b40..0x3d54b92` | published-artifact | 78/82 (95.12%) |
-| [ABCI EVM checkpoint message (0x41ca900)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41ca900..0x41ca978` | first-party clean-room rebuild | 100/120 (83.33%) |
-| [ABCI EVM checkpoint directory (0x41ca800)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41ca800..0x41ca878` | first-party clean-room rebuild | 101/120 (84.17%) |
+| [ABCI EVM checkpoint message (0x41ca900)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x41ca900..0x41ca978` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI EVM checkpoint directory (0x41ca800)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x41ca800..0x41ca878` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
 | [Rust 1.95.0 ABCI EVM checkpoint write char (0x41c6bb0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41c6bb0..0x41c6cab` | published-artifact | 251/251 (100.00%) |
 | [Rust 1.95.0 ABCI EVM checkpoint write fmt (0x41c6cf0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41c6cf0..0x41c6d03` | published-artifact | 11/19 (57.89%) |
 | [VoteL1Hash recovery, height check and tracker handoff](../research/work-items/RE-010-node115-digest-votes/comparison.json) | `0x283ad10..0x283af1e` | first-party clean-room rebuild | 514/526 (97.72%) |
@@ -63320,22 +63320,22 @@ Of 135,313 node #115 unwind-index entries, 79,127 start at the address of a comp
 | [foundation file metadata error (0x1505d60)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x1505d60..0x1505dd3` | first-party clean-room rebuild | 90/115 (78.26%) |
 | [foundation modification timestamp error (0x1505ce0)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x1505ce0..0x1505d53` | first-party clean-room rebuild | 90/115 (78.26%) |
 | [foundation SystemTimeError display (0x5caab50)](../research/work-items/RE-001-node115-foundation-file-age/records.json) | `0x5caab50..0x5caab69` | sysroot-crate rebuild | 21/25 (84.00%) |
-| [ABCI state diagnostic message (0x2600610)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2600610..0x2600688` | first-party clean-room rebuild | 100/120 (83.33%) |
-| [ABCI state diagnostic message (0x582a220)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x582a220..0x582a298` | first-party clean-room rebuild | 103/120 (85.83%) |
-| [ABCI state diagnostic directory (0x2600890)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2600890..0x2600908` | first-party clean-room rebuild | 101/120 (84.17%) |
-| [ABCI state diagnostic directory (0x5829ea0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5829ea0..0x5829f18` | first-party clean-room rebuild | 102/120 (85.00%) |
-| [ABCI state diagnostic text (0x2600690)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2600690..0x2600708` | first-party clean-room rebuild | 100/120 (83.33%) |
-| [ABCI state diagnostic text (0x5829ba0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5829ba0..0x5829c18` | first-party clean-room rebuild | 102/120 (85.00%) |
-| [ABCI state diagnostic integer (0x2600210)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2600210..0x2600288` | first-party clean-room rebuild | 100/120 (83.33%) |
-| [ABCI state diagnostic integer (0x5829da0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5829da0..0x5829e18` | first-party clean-room rebuild | 102/120 (85.00%) |
-| [ABCI state diagnostic list (0x2600790)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2600790..0x2600808` | first-party clean-room rebuild | 100/120 (83.33%) |
-| [ABCI state diagnostic list (0x5829ca0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5829ca0..0x5829d18` | first-party clean-room rebuild | 103/120 (85.83%) |
-| [ABCI state diagnostic duration (0x2600490)](../research/work-items/RE-009-node115-abci-evm-filter-identity/live.json) | `0x2600490..0x2600508` | first-party clean-room rebuild | 101/120 (84.17%) |
-| [ABCI state diagnostic duration (0x5829d20)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5829d20..0x5829d98` | first-party clean-room rebuild | 102/120 (85.00%) |
-| [ABCI state diagnostic quoted (0x2d48220)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x2d48220..0x2d48234` | first-party clean-room rebuild | 16/20 (80.00%) |
-| [ABCI state diagnostic quoted (0x4f0d8d0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x4f0d8d0..0x4f0d8e4` | first-party clean-room rebuild | 16/20 (80.00%) |
-| [ABCI state diagnostic quoted text (0x24a7460)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x24a7460..0x24a7473` | first-party clean-room rebuild | 15/19 (78.95%) |
-| [ABCI state diagnostic quoted text (0x5615af0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5615af0..0x5615b03` | first-party clean-room rebuild | 16/19 (84.21%) |
+| [ABCI state diagnostic message (0x2600610)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600610..0x2600688` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic message (0x582a220)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x582a220..0x582a298` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic directory (0x2600890)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600890..0x2600908` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic directory (0x5829ea0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5829ea0..0x5829f18` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic text (0x2600690)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600690..0x2600708` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic text (0x5829ba0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5829ba0..0x5829c18` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic integer (0x2600210)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600210..0x2600288` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic integer (0x5829da0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5829da0..0x5829e18` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic list (0x2600790)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600790..0x2600808` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic list (0x5829ca0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5829ca0..0x5829d18` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic duration (0x2600490)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2600490..0x2600508` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic duration (0x5829d20)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5829d20..0x5829d98` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
+| [ABCI state diagnostic quoted (0x2d48220)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x2d48220..0x2d48234` | Rust ABCI diagnostics with independently placed RELA fields | 20/20 (100.00%) |
+| [ABCI state diagnostic quoted (0x4f0d8d0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x4f0d8d0..0x4f0d8e4` | Rust ABCI diagnostics with independently placed RELA fields | 20/20 (100.00%) |
+| [ABCI state diagnostic quoted text (0x24a7460)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x24a7460..0x24a7473` | Rust ABCI diagnostics with independently placed RELA fields | 19/19 (100.00%) |
+| [ABCI state diagnostic quoted text (0x5615af0)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x5615af0..0x5615b03` | Rust ABCI diagnostics with independently placed RELA fields | 19/19 (100.00%) |
 | [ABCI state diagnostic quoted duration (0x2772a90)](../research/work-items/RE-009-node115-abci-evm-filter-identity/live.json) | `0x2772a90..0x2772bb8` | first-party clean-room rebuild | 264/296 (89.19%) |
 | [ABCI state diagnostic quoted duration (0x5615f60)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x5615f60..0x561619f` | first-party clean-room rebuild | 504/575 (87.65%) |
 | [Rust 1.95.0 ABCI state diagnostic write char (0x25f79f0)](../research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json) | `0x25f79f0..0x25f7aeb` | published-artifact | 251/251 (100.00%) |
