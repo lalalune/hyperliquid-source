@@ -1,0 +1,332 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+Cargo.lock c4682aaad56a61e95ebc02fb9d6ef1f80b1b111e4f6866212720812a3eba5f23
+Cargo.toml 5392e227047b576b895eeafea619583b75463e3bf7c43a19d5c455c0a76a1b52
+probe.rs 781f640fc14eb5217e43a3733b42b8037b8ae6be9594a936ca4a04a6405680af
+raw_type.rs 31d79e77c4b8b76cbfccbbffd4771ebd98fc953181e0b6072df01f5d9d843eab
+0033879c 0000000000000014 003387a0 FDE cie=00000000 pc=0000000005c54bd0..0000000005c54c2e 246de2b566106293b6fc92a9b84400dc4f78d37e73546b24a627a5346365cd43
+0x5c54c24 e8d7010000 call 0x5c54e00
+003387cc 0000000000000030 003387d0 FDE cie=00000000 pc=0000000005c54e00..0000000005c54e86 cc995ae12f30d34d8d81103101e1e3ac42b10d3f4ef50a009fe69b75bfb4e260
+0x5c54e00 4157 push r15
+0x5c54e02 4156 push r14
+0x5c54e04 53 push rbx
+0x5c54e05 4883ec20 sub rsp, 0x20
+0x5c54e09 4889f3 mov rbx, rsi
+0x5c54e0c 4989fe mov r14, rdi
+0x5c54e0f f6c301 test bl, 1
+0x5c54e12 7513 jne 0x5c54e27
+0x5c54e14 488d7c2408 lea rdi, [rsp + 8]
+0x5c54e19 4c89f6 mov rsi, r14
+0x5c54e1c 4889da mov rdx, rbx
+0x5c54e1f ff15c3a88800 call qword ptr [rip + 0x88a8c3]
+0x5c54e25 eb3c jmp 0x5c54e63
+0x5c54e27 48d1eb shr rbx, 1
+0x5c54e2a 7422 je 0x5c54e4e
+0x5c54e2c 4889df mov rdi, rbx
+0x5c54e2f ff154ba68800 call qword ptr [rip + 0x88a64b]
+0x5c54e35 4885c0 test rax, rax
+0x5c54e38 743e je 0x5c54e78
+0x5c54e3a 4989c7 mov r15, rax
+0x5c54e3d 4889c7 mov rdi, rax
+0x5c54e40 4c89f6 mov rsi, r14
+0x5c54e43 4889da mov rdx, rbx
+0x5c54e46 ff15bca68800 call qword ptr [rip + 0x88a6bc]
+0x5c54e4c eb06 jmp 0x5c54e54
+0x5c54e4e 41bf01000000 mov r15d, 1
+0x5c54e54 48895c2408 mov qword ptr [rsp + 8], rbx
+0x5c54e59 4c897c2410 mov qword ptr [rsp + 0x10], r15
+0x5c54e5e 48895c2418 mov qword ptr [rsp + 0x18], rbx
+0x5c54e63 488d7c2408 lea rdi, [rsp + 8]
+0x5c54e68 ff1582c68800 call qword ptr [rip + 0x88c682]
+0x5c54e6e 4883c420 add rsp, 0x20
+0x5c54e72 5b pop rbx
+0x5c54e73 415e pop r14
+0x5c54e75 415f pop r15
+0x5c54e77 c3 ret
+0x5c54e78 bf01000000 mov edi, 1
+0x5c54e7d 4889de mov rsi, rbx
+0x5c54e80 ff1512a68800 call qword ptr [rip + 0x88a612]
+00000000064df6e8  0000000000000008 R_X86_64_RELATIVE                         141e3a0
+00396fb8 000000000000002c 00000890 FDE cie=0039672c pc=000000000141e3a0..000000000141e538 aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe
+0x141e3a0 55 push rbp
+0x141e3a1 4889e5 mov rbp, rsp
+0x141e3a4 4157 push r15
+0x141e3a6 4156 push r14
+0x141e3a8 4154 push r12
+0x141e3aa 53 push rbx
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00386970 0000000000000010 00386974 FDE cie=00000000 pc=0000000006355830..00000000063558f2 72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af
+0x6355830 f30f1efa endbr64
+0x6355834 4881ff00100000 cmp rdi, 0x1000
+0x635583b 0f877f000000 ja 0x63558c0
+0x6355841 488d15781f3d00 lea rdx, [rip + 0x3d1f78]
+0x6355848 488d4707 lea rax, [rdi + 7]
+0x635584c 48c7c158efffff mov rcx, 0xffffffffffffef58
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064e14f0  0000000000000008 R_X86_64_RELATIVE                         5c53f00
+00723e68 0000000000000050 0038d740 FDE cie=0039672c pc=0000000005c53f00..0000000005c54718 965d4f233ed623cd3f6ce6809df960a8b0fefc2d8279a4b33b64f5ce84cede28
+0x5c53f00 55 push rbp
+0x5c53f01 4157 push r15
+0x5c53f03 4156 push r14
+0x5c53f05 4155 push r13
+0x5c53f07 4154 push r12
+0x5c53f09 53 push rbx
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000330 0000000000000018 00000334 FDE cie=00000000 pc=000000000141e264..000000000141e279 0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0
+0x141e264 55 push rbp
+0x141e265 4889e5 mov rbp, rsp
+0x141e268 4885ff test rdi, rdi
+0x141e26b 7506 jne 0x141e273
+0x141e26d ff153d140c05 call qword ptr [rip + 0x50c143d]
+0x141e273 ff1517120c05 call qword ptr [rip + 0x50c1217]
+
+"null" invalid type: null, expected raw value at line 1 column 38
+"[" invalid type: sequence, expected raw value at line 1 column 34
+"{" invalid type: map, expected raw value at line 1 column 34
+"0" invalid type: integer `0`, expected raw value at line 1 column 35
+"-0" invalid type: floating point `-0.0`, expected raw value at line 1 column 36
+"-1" invalid type: integer `-1`, expected raw value at line 1 column 36
+"18446744073709551615" invalid type: integer `18446744073709551615`, expected raw value at line 1 column 54
+"18446744073709551616" invalid type: floating point `1.8446744073709552e+19`, expected raw value at line 1 column 54
+"-9223372036854775808" invalid type: integer `-9223372036854775808`, expected raw value at line 1 column 54
+"-9223372036854775809" invalid type: floating point `-9.223372036854776e+18`, expected raw value at line 1 column 54
+"1e" invalid number at line 1 column 37
+"nul" expected ident at line 1 column 38
+"truE" expected ident at line 1 column 38
+"-" invalid number at line 1 column 36
+"01" invalid number at line 1 column 36
+"" expected value at line 1 column 35
+"1e0" invalid type: floating point `1.0`, expected raw value at line 1 column 37
+"1e1" invalid type: floating point `10.0`, expected raw value at line 1 column 37
+"1e2" invalid type: floating point `100.0`, expected raw value at line 1 column 37
+"1e3" invalid type: floating point `1000.0`, expected raw value at line 1 column 37
+"1e4" invalid type: floating point `10000.0`, expected raw value at line 1 column 37
+"1e5" invalid type: floating point `100000.0`, expected raw value at line 1 column 37
+"1e6" invalid type: floating point `1000000.0`, expected raw value at line 1 column 37
+"1e7" invalid type: floating point `10000000.0`, expected raw value at line 1 column 37
+"1e8" invalid type: floating point `100000000.0`, expected raw value at line 1 column 37
+"1e9" invalid type: floating point `1000000000.0`, expected raw value at line 1 column 37
+syntax 96 data 77394
+
+_ZN9typed39225owned17h0edb49db77aa1602E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	49 89 fe             	mov    %rdi,%r14
+   f:	f6 c3 01             	test   $0x1,%bl
+  12:	75 13                	jne    27 <_ZN9typed39225owned17h0edb49db77aa1602E+0x27>
+  14:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  19:	4c 89 f6             	mov    %r14,%rsi
+  1c:	48 89 da             	mov    %rbx,%rdx
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN9typed39225owned17h0edb49db77aa1602E+0x25>
+			21: R_X86_64_GOTPCREL	_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner-0x4
+  25:	eb 3c                	jmp    63 <_ZN9typed39225owned17h0edb49db77aa1602E+0x63>
+  27:	48 d1 eb             	shr    $1,%rbx
+  2a:	74 22                	je     4e <_ZN9typed39225owned17h0edb49db77aa1602E+0x4e>
+  2c:	48 89 df             	mov    %rbx,%rdi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN9typed39225owned17h0edb49db77aa1602E+0x35>
+			31: R_X86_64_GOTPCREL	malloc-0x4
+  35:	48 85 c0             	test   %rax,%rax
+  38:	74 3e                	je     78 <_ZN9typed39225owned17h0edb49db77aa1602E+0x78>
+  3a:	49 89 c7             	mov    %rax,%r15
+  3d:	48 89 c7             	mov    %rax,%rdi
+  40:	4c 89 f6             	mov    %r14,%rsi
+  43:	48 89 da             	mov    %rbx,%rdx
+  46:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 4c <_ZN9typed39225owned17h0edb49db77aa1602E+0x4c>
+			48: R_X86_64_GOTPCREL	memcpy-0x4
+  4c:	eb 06                	jmp    54 <_ZN9typed39225owned17h0edb49db77aa1602E+0x54>
+  4e:	41 bf 01 00 00 00    	mov    $0x1,%r15d
+  54:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  59:	4c 89 7c 24 10       	mov    %r15,0x10(%rsp)
+  5e:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  63:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  68:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6e <_ZN9typed39225owned17h0edb49db77aa1602E+0x6e>
+			6a: R_X86_64_GOTPCREL	_ZN9typed39226custom6Custom13from_rendered17h78b6e071e0dba08dE-0x4
+  6e:	48 83 c4 20          	add    $0x20,%rsp
+  72:	5b                   	pop    %rbx
+  73:	41 5e                	pop    %r14
+  75:	41 5f                	pop    %r15
+  77:	c3                   	ret
+  78:	bf 01 00 00 00       	mov    $0x1,%edi
+  7d:	48 89 de             	mov    %rbx,%rsi
+  80:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 86 <.Lanon.c12d7e3e40211377fa65bdb9104bffc9.5+0x68>
+			82: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+single byte controls 114
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	49 89 fe             	mov    %rdi,%r14
+   f:	f6 c3 01             	test   $0x1,%bl
+  12:	75 13                	jne    27 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x27>
+  14:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  19:	4c 89 f6             	mov    %r14,%rsi
+  1c:	48 89 da             	mov    %rbx,%rdx
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x25>
+			21: R_X86_64_GOTPCREL	_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner-0x4
+  25:	eb 3c                	jmp    63 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x63>
+  27:	48 d1 eb             	shr    $1,%rbx
+  2a:	74 22                	je     4e <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x4e>
+  2c:	48 89 df             	mov    %rbx,%rdi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x35>
+			31: R_X86_64_GOTPCREL	malloc-0x4
+  35:	48 85 c0             	test   %rax,%rax
+  38:	74 3e                	je     78 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x78>
+  3a:	49 89 c7             	mov    %rax,%r15
+  3d:	48 89 c7             	mov    %rax,%rdi
+  40:	4c 89 f6             	mov    %r14,%rsi
+  43:	48 89 da             	mov    %rbx,%rdx
+  46:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 4c <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x4c>
+			48: R_X86_64_GOTPCREL	memcpy-0x4
+  4c:	eb 06                	jmp    54 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x54>
+  4e:	41 bf 01 00 00 00    	mov    $0x1,%r15d
+  54:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  59:	4c 89 7c 24 10       	mov    %r15,0x10(%rsp)
+  5e:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  63:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  68:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6e <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x6e>
+			6a: R_X86_64_GOTPCREL	_ZN10serde_json5error10make_error17h258936e50efa6d64E-0x4
+  6e:	48 83 c4 20          	add    $0x20,%rsp
+  72:	5b                   	pop    %rbx
+  73:	41 5e                	pop    %r14
+  75:	41 5f                	pop    %r15
+  77:	c3                   	ret
+  78:	bf 01 00 00 00       	mov    $0x1,%edi
+  7d:	48 89 de             	mov    %rbx,%rsi
+  80:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 86 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x86>
+			82: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+single byte controls 114
+
+"null" invalid type: null, expected raw value at line 1 column 38
+"[" invalid type: sequence, expected raw value at line 1 column 34
+"{" invalid type: map, expected raw value at line 1 column 34
+"0" invalid type: integer `0`, expected raw value at line 1 column 35
+"-0" invalid type: floating point `-0.0`, expected raw value at line 1 column 36
+"-1" invalid type: integer `-1`, expected raw value at line 1 column 36
+"18446744073709551615" invalid type: integer `18446744073709551615`, expected raw value at line 1 column 54
+"18446744073709551616" invalid type: floating point `1.8446744073709552e+19`, expected raw value at line 1 column 54
+"-9223372036854775808" invalid type: integer `-9223372036854775808`, expected raw value at line 1 column 54
+"-9223372036854775809" invalid type: floating point `-9.223372036854776e+18`, expected raw value at line 1 column 54
+"1e" invalid number at line 1 column 37
+"nul" expected ident at line 1 column 38
+"truE" expected ident at line 1 column 38
+"-" invalid number at line 1 column 36
+"01" invalid number at line 1 column 36
+"" expected value at line 1 column 35
+"1e0" invalid type: floating point `1.0`, expected raw value at line 1 column 37
+"1e1" invalid type: floating point `10.0`, expected raw value at line 1 column 37
+"1e2" invalid type: floating point `100.0`, expected raw value at line 1 column 37
+"1e3" invalid type: floating point `1000.0`, expected raw value at line 1 column 37
+"1e4" invalid type: floating point `10000.0`, expected raw value at line 1 column 37
+"1e5" invalid type: floating point `100000.0`, expected raw value at line 1 column 37
+"1e6" invalid type: floating point `1000000.0`, expected raw value at line 1 column 37
+"1e7" invalid type: floating point `10000000.0`, expected raw value at line 1 column 37
+"1e8" invalid type: floating point `100000000.0`, expected raw value at line 1 column 37
+"1e9" invalid type: floating point `1000000000.0`, expected raw value at line 1 column 37
+syntax 96 data 77394
+
+_ZN9typed39225owned17h0edb49db77aa1602E
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	49 89 fe             	mov    %rdi,%r14
+   f:	f6 c3 01             	test   $0x1,%bl
+  12:	75 13                	jne    27 <_ZN9typed39225owned17h0edb49db77aa1602E+0x27>
+  14:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  19:	4c 89 f6             	mov    %r14,%rsi
+  1c:	48 89 da             	mov    %rbx,%rdx
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN9typed39225owned17h0edb49db77aa1602E+0x25>
+			21: R_X86_64_GOTPCREL	_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner-0x4
+  25:	eb 3c                	jmp    63 <_ZN9typed39225owned17h0edb49db77aa1602E+0x63>
+  27:	48 d1 eb             	shr    $1,%rbx
+  2a:	74 22                	je     4e <_ZN9typed39225owned17h0edb49db77aa1602E+0x4e>
+  2c:	48 89 df             	mov    %rbx,%rdi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN9typed39225owned17h0edb49db77aa1602E+0x35>
+			31: R_X86_64_GOTPCREL	malloc-0x4
+  35:	48 85 c0             	test   %rax,%rax
+  38:	74 3e                	je     78 <_ZN9typed39225owned17h0edb49db77aa1602E+0x78>
+  3a:	49 89 c7             	mov    %rax,%r15
+  3d:	48 89 c7             	mov    %rax,%rdi
+  40:	4c 89 f6             	mov    %r14,%rsi
+  43:	48 89 da             	mov    %rbx,%rdx
+  46:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 4c <_ZN9typed39225owned17h0edb49db77aa1602E+0x4c>
+			48: R_X86_64_GOTPCREL	memcpy-0x4
+  4c:	eb 06                	jmp    54 <_ZN9typed39225owned17h0edb49db77aa1602E+0x54>
+  4e:	41 bf 01 00 00 00    	mov    $0x1,%r15d
+  54:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  59:	4c 89 7c 24 10       	mov    %r15,0x10(%rsp)
+  5e:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  63:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  68:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6e <_ZN9typed39225owned17h0edb49db77aa1602E+0x6e>
+			6a: R_X86_64_GOTPCREL	_ZN9typed39226custom6Custom13from_rendered17h78b6e071e0dba08dE-0x4
+  6e:	48 83 c4 20          	add    $0x20,%rsp
+  72:	5b                   	pop    %rbx
+  73:	41 5e                	pop    %r14
+  75:	41 5f                	pop    %r15
+  77:	c3                   	ret
+  78:	bf 01 00 00 00       	mov    $0x1,%edi
+  7d:	48 89 de             	mov    %rbx,%rsi
+  80:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 86 <.Lanon.c12d7e3e40211377fa65bdb9104bffc9.5+0x68>
+			82: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+single byte controls 114
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	48 89 f3             	mov    %rsi,%rbx
+   c:	49 89 fe             	mov    %rdi,%r14
+   f:	f6 c3 01             	test   $0x1,%bl
+  12:	75 13                	jne    27 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x27>
+  14:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  19:	4c 89 f6             	mov    %r14,%rsi
+  1c:	48 89 da             	mov    %rbx,%rdx
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x25>
+			21: R_X86_64_GOTPCREL	_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner-0x4
+  25:	eb 3c                	jmp    63 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x63>
+  27:	48 d1 eb             	shr    $1,%rbx
+  2a:	74 22                	je     4e <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x4e>
+  2c:	48 89 df             	mov    %rbx,%rdi
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x35>
+			31: R_X86_64_GOTPCREL	malloc-0x4
+  35:	48 85 c0             	test   %rax,%rax
+  38:	74 3e                	je     78 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x78>
+  3a:	49 89 c7             	mov    %rax,%r15
+  3d:	48 89 c7             	mov    %rax,%rdi
+  40:	4c 89 f6             	mov    %r14,%rsi
+  43:	48 89 da             	mov    %rbx,%rdx
+  46:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 4c <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x4c>
+			48: R_X86_64_GOTPCREL	memcpy-0x4
+  4c:	eb 06                	jmp    54 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x54>
+  4e:	41 bf 01 00 00 00    	mov    $0x1,%r15d
+  54:	48 89 5c 24 08       	mov    %rbx,0x8(%rsp)
+  59:	4c 89 7c 24 10       	mov    %r15,0x10(%rsp)
+  5e:	48 89 5c 24 18       	mov    %rbx,0x18(%rsp)
+  63:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  68:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 6e <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x6e>
+			6a: R_X86_64_GOTPCREL	_ZN10serde_json5error10make_error17h258936e50efa6d64E-0x4
+  6e:	48 83 c4 20          	add    $0x20,%rsp
+  72:	5b                   	pop    %rbx
+  73:	41 5e                	pop    %r14
+  75:	41 5f                	pop    %r15
+  77:	c3                   	ret
+  78:	bf 01 00 00 00       	mov    $0x1,%edi
+  7d:	48 89 de             	mov    %rbx,%rsi
+  80:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 86 <_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780+0x86>
+			82: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+single byte controls 114
+{"label": "_ZN9typed39225owned17h0edb49db77aa1602E", "address": "0x5c54e00", "size": 134, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "source_sha256": "31d79e77c4b8b76cbfccbbffd4771ebd98fc953181e0b6072df01f5d9d843eab", "dependency": "shared error conversion", "compiler_hex": "41574156534883ec204889f34989fef6c3017513488d7c24084c89f64889daff1500000000eb3c48d1eb74224889dfff15000000004885c0743e4989c74889c74c89f64889daff1500000000eb0641bf0100000048895c24084c897c241048895c2418488d7c2408ff15000000004883c4205b415e415fc3bf010000004889deff1500000000", "compiler_size": 134, "offset": 0, "raw_equal": false, "target_body_sha256": "cc995ae12f30d34d8d81103101e1e3ac42b10d3f4ef50a009fe69b75bfb4e260", "raw_difference_offsets": [33, 34, 35, 49, 50, 51, 72, 73, 74, 106, 107, 108, 130, 131, 132], "relocations": [{"offset": 33, "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df6e8"}, {"offset": 49, "symbol": "malloc", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df480"}, {"offset": 72, "symbol": "memcpy", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df508"}, {"offset": 106, "symbol": "_ZN9typed39226custom6Custom13from_rendered17h78b6e071e0dba08dE", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64e14f0"}, {"offset": 130, "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df498"}], "non_relocation_equal": 114}
+{"label": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h5edb0a968281b9ffE.llvm.8761758633440341780", "address": "0x5c54e00", "size": 134, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "source_sha256": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6", "dependency": "serde_json 1.0.154 package", "compiler_hex": "41574156534883ec204889f34989fef6c3017513488d7c24084c89f64889daff1500000000eb3c48d1eb74224889dfff15000000004885c0743e4989c74889c74c89f64889daff1500000000eb0641bf0100000048895c24084c897c241048895c2418488d7c2408ff15000000004883c4205b415e415fc3bf010000004889deff1500000000", "compiler_size": 134, "offset": 0, "raw_equal": false, "target_body_sha256": "cc995ae12f30d34d8d81103101e1e3ac42b10d3f4ef50a009fe69b75bfb4e260", "raw_difference_offsets": [33, 34, 35, 49, 50, 51, 72, 73, 74, 106, 107, 108, 130, 131, 132], "relocations": [{"offset": 33, "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df6e8"}, {"offset": 49, "symbol": "malloc", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df480"}, {"offset": 72, "symbol": "memcpy", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df508"}, {"offset": 106, "symbol": "_ZN10serde_json5error10make_error17h258936e50efa6d64E", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64e14f0"}, {"offset": 130, "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error", "kind": "R_X86_64_GOTPCREL", "addend": -4, "slot": "0x64df498"}], "non_relocation_equal": 114}

@@ -1152,3 +1152,97 @@ impl VolumeLedger for IndexedVolumes {
         Ok(self.aggregate.entry(Self::key(key)?))
     }
 }
+
+/// Physical user map at fill state +0x370. Keep the hash supplied by
+/// 0x4717440 distinct from the 20-byte identity compared by 0x3ee69c0.
+pub struct VolumeBucketRow {
+    pub hash: u64,
+    pub user: [u8; 20],
+    pub volume: UserVolume<VolumeIndex>,
+}
+
+/// Borrowed table in slot order (bucket i lives at ctrl - 8*(i+1)).
+/// Controls include the trailing 16-byte mirror. Row storage must have
+/// spare capacity for a miss. Allocation and rehash are separate boundaries.
+pub struct VolumeTable<'a> {
+    pub controls: &'a mut [u8],
+    pub buckets: &'a mut [usize],
+    pub growth: usize,
+    pub items: usize,
+    pub rows: &'a mut alloc::vec::Vec<VolumeBucketRow>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TableStop {
+    Layout,
+    ProbeBounds(usize),
+    Rehash,
+    ItemOverflow,
+    GrowRows,
+    EntryBounds(usize),
+}
+
+impl VolumeTable<'_> {
+    /// Probe, then complete the occupied or vacant entry (0x4717fb0).
+    /// Returns the index in the 0x70-byte target vector. A boundary
+    /// after a partial write is terminal for this snapshot.
+    pub fn resolve(&mut self, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
+        let n = self.buckets.len();
+        if n < 4 || !n.is_power_of_two() || self.controls.len() != n + 16 {
+            return Err(TableStop::Layout);
+        }
+        let mask = n - 1;
+        let tag = (hash >> 57) as u8;
+        let mut start = hash as usize & mask;
+        let mut vacant = None;
+        for group in 1..=n.div_ceil(16) {
+            let block = &self.controls[start..start + 16];
+            for (bit, &byte) in block.iter().enumerate() {
+                if byte == tag {
+                    let index = self.buckets[(start + bit) & mask];
+                    let row = self.rows.get(index).ok_or(TableStop::ProbeBounds(index))?;
+                    if row.user == user {
+                        return Ok(index);
+                    }
+                }
+            }
+            // Push probes from the same hash, retaining the first deleted
+            // slot even if lookup must visit later groups to exclude a hit.
+            if vacant.is_none() {
+                vacant = block
+                    .iter()
+                    .position(|&b| b >= 128)
+                    .map(|i| (start + i) & mask);
+            }
+            if block.contains(&255) {
+                let mut slot = vacant.ok_or(TableStop::Layout)?;
+                if self.controls[slot] < 128 {
+                    slot = self.controls[..n]
+                        .iter()
+                        .position(|&c| c >= 128)
+                        .ok_or(TableStop::Layout)?;
+                }
+                let cost = usize::from(self.controls[slot] & 1);
+                self.growth = self.growth.checked_sub(cost).ok_or(TableStop::Rehash)?;
+                self.controls[slot] = tag;
+                self.controls[(slot.wrapping_sub(16) & mask) + 16] = tag;
+                let index = self.items;
+                self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
+                self.buckets[slot] = index;
+                if self.rows.len() == self.rows.capacity() {
+                    return Err(TableStop::GrowRows);
+                }
+                self.rows.push(VolumeBucketRow {
+                    user,
+                    hash,
+                    volume: UserVolume::default(),
+                });
+                return (index < self.rows.len())
+                    .then_some(index)
+                    .ok_or(TableStop::EntryBounds(index));
+            }
+            start = (start + group * 16) & mask;
+        }
+        Err(TableStop::Layout)
+    }
+}
