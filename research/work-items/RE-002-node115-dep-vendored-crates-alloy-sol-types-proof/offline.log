@@ -1,0 +1,59 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+0x435b77 src/abi/encoder.rs
+0x43d0ee src/types/function.rs
+0x43e27f src/utils.rs
+0x44248d src/abi/token.rs
+batch6 tree verified, Cargo.lock 61298a0fc4b0ecee8f33ddb92f8ef8217923bed77b3d5e0d364f1613c7b467d0
+alloy-sol-types-1.6.1 token.rs 1ccc24afd4574634d1708628212a39448b4dd6c5f38317ac854ce8d66f305491 [90, 702]
+alloy-sol-types-1.7.3 token.rs 402c8e406bfe0ef23f79c84a2b64925cf64a64761687ae86e6ab2c6d7f64e431 [93, 761]
+location 0x646a908 src/abi/token.rs 702 1
+location 0x646e200 src/abi/token.rs 90 9
+location 0x646e218 src/abi/encoder.rs 104 22
+location 0x646e230 src/abi/encoder.rs 104 13
+location 0x646e248 src/utils.rs 28 5
+location 0x646e260 src/abi/encoder.rs 85 44
+location 0x646e278 src/types/function.rs 59 9
+FDE 0xcc3294 0x1681da0 0x1681db9 25 e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54
+0x64df520 0x1681da0 attempt to add with overflow next 0x1680e80
+FDE 0xcc32b0 0x1681dc0 0x1681dd9 25 488afecb60b49b1c2deb8ae50f0b3b7aa71773ba4cdf26c6d9a5ab92f97e89a1
+0x64df870 0x1681dc0 attempt to multiply with overflow next 0x1680e80
+FDE 0xe07b94 0x37be710 0x37be78e 126 fd440b82521fb96e4e0f4a7a7511298fd836af9a6cb9099af22a25ace6ee079e
+branches (decimal offsets) [(5, 'jae', 100), (11, 'je', 113), (28, 'jb', 87), (34, 'je', 87), (40, 'je', 87), (53, 'jb', 87), (62, 'jb', 87), (71, 'jb', 87), (80, 'jb', 87)]
+FDE 0x121fddc 0x38e93e0 0x38ea5b4 4564 fd0bfe5c622ec7979503921f33f67b9b33a4d6fe5e45893726d9770a9c8e54b0
+0x38e9ba5 mov rdi, r12
+0x38e9ba8 mov rsi, qword ptr [rsp + 0x90]
+0x38e9bb0 call 0x37be710
+0x38e9bb5 mov r13, rax
+0x38e9bb8 mov qword ptr [rsp + 0x88], r14
+0x38e9bc0 cmp rax, -1
+0x38e9bc4 je 0x38ea3fa
+0x38e9bca add r13, 2
+0x38e9bce je 0x38ea3fa
+0x38e9cbf mov rdi, rbp
+0x38e9cc2 mov rsi, qword ptr [rsp + 0x90]
+0x38e9cca call 0x37be710
+0x38e9ccf mov rcx, qword ptr [rsp + 0x38]
+0x38e9cd4 test rcx, rcx
+0x38e9cd7 je 0x38e9d0c
+0x38e9cd9 movabs rdx, 0x7ffffffffffffff
+0x38e9ce3 cmp rax, rdx
+0x38e9ce6 ja 0x38ea411
+0x38e9cec mov rdx, qword ptr [rsp + 0x30]
+0x38e9cf1 shl rax, 5
+0x38e9cf5 add rax, qword ptr [rdx + rcx*8 - 8]
+0x38e9cfa jb 0x38ea44f
+0x38e9d00 mov qword ptr [rdx + rcx*8 - 8], rax
+caller 0x38e9bc4 0x38ea3fa ('src/abi/token.rs', 90, 9) 0x64df520
+caller 0x38e9ce6 0x38ea411 ('src/abi/encoder.rs', 104, 22) 0x64df870
+caller 0x38e9cfa 0x38ea44f ('src/abi/encoder.rs', 104, 13) 0x64df520
+rebuilt 126 bed40398c3e91aaeed156c251e5e47080097269afd1d793edea5f3c6d802aafa
+relocation 90 2 0x646a908
+relocation 96 9 0x64df520
+relocation 103 2 0x646e248
+relocation 109 9 0x64df520
+relocation 116 2 0x646e200
+relocation 122 9 0x64df520
+equal outside six disp32 fields 102 / 126
+corrupt branch rejected unmasked mismatch +0x6
+reversed fields 130 1c37a71f2473712ab7fc4622f06a034f05b523ec2e24ed9d679a245caa0af9e3 different

@@ -1,6 +1,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! Bounded 32-byte row selection from node115 `0x2af756d`.
+//! Execution result selection from node115 `0x2af756d` and `0x2af74b0`.
+
+mod wide;
+pub use wide::select_64;
 
 fn first_word(row: &[u8; 32]) -> u64 {
     let mut bytes = [0_u8; 8];
