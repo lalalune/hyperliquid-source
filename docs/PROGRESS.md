@@ -92,7 +92,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,221,214/83,719,936 bytes (36.09799%). Raw-equal positions: 29,757,483/83,719,936 (35.54408%). Whole ELF reproduced: no.
+Compared .text: 30,221,214/83,719,936 bytes (36.09799%). Raw-equal positions: 29,757,544/83,719,936 (35.54416%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 78,889 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -79005,6 +79005,6 @@ Of 135,313 node #115 unwind-index entries, 78,889 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
-| [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-1/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with opaque insertion and error layout probe | 342/403 (84.86%) |
+| [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-2/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with independent RELA placement | 403/403 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
