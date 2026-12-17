@@ -53,3 +53,24 @@ fn encoded_spot_selects_book_after_reverse_lookup() {
         }
     );
 }
+
+#[test]
+fn snapshot_rejects_missing_and_overflowing_book_records() {
+    let mut image = [0u8; 24 + 0x120];
+    image[8..16].copy_from_slice(&24u64.to_le_bytes());
+    image[16..24].copy_from_slice(&u64::MAX.to_le_bytes());
+    assert_eq!(
+        SpotBook::from_snapshot(&image, 0, 0, 0)
+            .unwrap()
+            .fallback_price(),
+        0
+    );
+    assert_eq!(
+        SpotBook::from_snapshot(&image[..image.len() - 1], 0, 0, 0),
+        None
+    );
+    assert_eq!(SpotBook::from_snapshot(&image, 0, 0, usize::MAX - 1), None);
+    assert_eq!(SpotBook::from_snapshot(&image, 1, 0, 0), None);
+    image[8..16].copy_from_slice(&u64::MAX.to_le_bytes());
+    assert_eq!(SpotBook::from_snapshot(&image, 0, 0, 0), None);
+}
