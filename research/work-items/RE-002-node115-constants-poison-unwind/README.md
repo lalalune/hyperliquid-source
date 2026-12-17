@@ -11,7 +11,7 @@ Component constants. All addresses are linked ELF VAs.
 but left action chains open. The catalogue already identifies the
 by-reference io::Error drop. [After](offline.log), matching the RCX
 descriptors to the cleanup calls separates two failures and a nested
-exception. The dispatch lead was commit 0df08c76b. The replay reads
+exception. See the [Once dispatch trace](../RE-002-node115-constants-once-dispatch/README.md). The replay reads
 the ELF directly and assumes the initial cell and table from the
 0x1568d80 accessor, including the +0x20 callback slot.
 

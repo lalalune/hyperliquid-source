@@ -3,7 +3,7 @@
 Transport, Linux x86-64 node #115, ELF virtual addresses.
 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Baseline 016ecc764dbf4951b64fbe938efef13ec4246e26 returns typed Delays.
-Rendering lead 2edc17abb706b80cb41c47bc82796740be5ea94d.
+[Rendering evidence](../RE-012-node115-lock-report-key/README.md).
 This packet starts at rendered rows and leaves src/net-utils unchanged.
 
 ## Observed data flow

@@ -1,5 +1,6 @@
 set -euo pipefail
 export LC_ALL=C
+export RUSTUP_TOOLCHAIN=1.95.0
 p=$(dirname "$0")
 w=work/coll
 mkdir -p "$w"
