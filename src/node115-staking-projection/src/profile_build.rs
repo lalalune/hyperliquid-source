@@ -35,13 +35,14 @@ pub fn build_in<'a>(
     address: u64,
 ) -> Result<[u8; 24], Stop> {
     let mut header = [0; 24];
+    let mut used = growth::LEAF;
     let mut reason = Stop::InvalidView;
     project_members(epoch, resolve, |row| {
         reason = match insert(&mut header, arena, address, Some(address), row)? {
             Outcome::Inserted => return Some(()),
             Outcome::Duplicate => Stop::DuplicateAssertion,
             Outcome::NeedsSplit => {
-                if growth::split(&mut header, arena, address, row)? {
+                if growth::split(&mut header, arena, address, row, &mut used)? {
                     return Some(());
                 }
                 Stop::NeedsSplit
