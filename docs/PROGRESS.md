@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,364,478 | 3,198 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 553,133 | 573 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 387,576 | 447 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 280,657 | 624 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 281,178 | 626 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 223,897 | 674 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 434,881 | 474 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 180,623 | 255 |
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,483,874/83,719,936 | 66.27319% |
-| Target .text bytes raw-equal | 53,434,874/83,719,936 | 63.82575% |
-| Target .text bytes relocation-qualified | 55,275,430/83,719,936 | 66.02421% |
-| Whole-ELF bytes compared | 55,483,874/105,896,032 | 52.39467% |
-| Whole-ELF bytes raw-equal | 53,434,874/105,896,032 | 50.45975% |
-| First-party .text bytes compared | 13,175,338/83,719,936 | 15.73740% |
-| Indexed unwind starts with a comparison window at the same address | 112,723/135,313 | 83.30537% |
+| Target .text bytes compared | 55,484,395/83,719,936 | 66.27381% |
+| Target .text bytes raw-equal | 53,435,349/83,719,936 | 63.82631% |
+| Target .text bytes relocation-qualified | 55,275,951/83,719,936 | 66.02484% |
+| Whole-ELF bytes compared | 55,484,395/105,896,032 | 52.39516% |
+| Whole-ELF bytes raw-equal | 53,435,349/105,896,032 | 50.46020% |
+| First-party .text bytes compared | 13,175,859/83,719,936 | 15.73802% |
+| Indexed unwind starts with a comparison window at the same address | 112,725/135,313 | 83.30685% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,870/8,985 | 98.72% |
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,483,874/83,719,936 bytes (66.27319%). Raw-equal positions: 53,434,874/83,719,936 (63.82575%). Whole ELF reproduced: no.
+Compared .text: 55,484,395/83,719,936 bytes (66.27381%). Raw-equal positions: 53,435,349/83,719,936 (63.82631%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,723 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,725 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105284,6 +105284,8 @@ Of 135,313 node #115 unwind-index entries, 112,723 start at the address of a com
 | [SideMap crossed-market diagnostic formatter (0x22f4120)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x22f4120..0x22f4164` | first-party rebuild | 57/68 (83.82%) |
 | [SideMap crossed-market diagnostic formatter (0x22f4ee0)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x22f4ee0..0x22f4f24` | first-party rebuild | 57/68 (83.82%) |
 | [Book resting order original size update by order ID (0x23ddcc0)](../research/work-items/RE-006-i3915-orderbook-orig-size/README.md) | `0x23ddcc0..0x23ddd8d` | first-party rebuild | 194/205 (94.63%) |
+| [Cancel linked orders with reason 2, borrowed user (0x23def70)](../research/work-items/RE-006-i3915-linked-cancel-loops/README.md) | `0x23def70..0x23df06a` | first-party rebuild | 227/250 (90.80%) |
+| [Cancel linked orders with reason 2, copied user (0x23df070)](../research/work-items/RE-006-i3915-linked-cancel-loops/README.md) | `0x23df070..0x23df17f` | first-party rebuild | 248/271 (91.51%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |

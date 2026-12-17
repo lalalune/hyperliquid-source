@@ -22940,6 +22940,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3915-linked-cancel-23def70",
+      "label": "Cancel linked orders with reason 2, borrowed user (0x23def70)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 37613424,
+      "end": 37613674,
+      "target_body_sha256": "ab1eab3de4db310221326f73320536dc0358d76f5a3ba8f4c183e169ac019530",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-linked-cancel-loops/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5fda95e75b2f43204c82006a797a30417bf8ac97404c04c6099627815da9854d"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .text FDE called from 0x2c26ca0 and full unlinked Rust 1.95.0 STT_FUNC with distinct tree, cleanup and unwind bindings",
+      "evidence": "research/work-items/RE-006-i3915-linked-cancel-loops/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-linked-cancel-loops/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3915-linked-cancel-23df070",
+      "label": "Cancel linked orders with reason 2, copied user (0x23df070)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 37613680,
+      "end": 37613951,
+      "target_body_sha256": "1b4f8b9482e25f1fccf43d585971b1dac9f9b2e75eb579e957256cd3d5375dc5",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-linked-cancel-loops/bodies.bin",
+        "encoding": "binary",
+        "offset": 250,
+        "body_sha256": "bec7fc14346043c8ba846c709ac9b2f8516a4afd3df0dc72dddd35b18966e04d"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .text FDE called from 0x2c26ca0 and full unlinked Rust 1.95.0 STT_FUNC with distinct tree, cleanup and unwind bindings",
+      "evidence": "research/work-items/RE-006-i3915-linked-cancel-loops/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-linked-cancel-loops/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
