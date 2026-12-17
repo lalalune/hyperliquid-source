@@ -71,10 +71,12 @@ it right once the records are right.
 
 LLVM pads each FDE to four bytes and the last one of an object to eight. In the 326 sysroot objects with code
 (3,595 FDEs), the 215 FDEs with four extra `DW_CFA_nop` bytes are all the last of their object, and no other FDE
-has them. LLD keeps the bytes. The result `padding` is this difference only: the function is the last of its
-codegen unit on one side and not on the other. The earlier unwind packets strip the same bytes.
-457 FDEs of the node carry the mark. Each one ends an input object. Objects whose last FDE needs no extra bytes
-are not marked, so 457 is a lower bound for the number of objects with FDEs.
+has them. LLD keeps the bytes. The result `padding` is this difference only: the marked side is the last FDE of its
+codegen unit, but the unmarked side can also be last when its record already ends at eight-byte alignment. The
+[padding-position packet](../RE-002-i11364-padding-positions/README.md) classifies all 149 current rows (70 node-padded,
+79 rebuild-padded) and preserves a fresh final-but-unmarked rebuild at node VA `0x5cf0700`. The earlier unwind packets
+strip the same bytes. 457 FDEs of the node carry the mark. Each one ends an input object. Objects whose last FDE needs
+no extra bytes are not marked, so 457 is a lower bound for the number of objects with FDEs.
 
 ## Method
 
