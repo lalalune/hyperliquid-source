@@ -56,3 +56,8 @@ The twins differ only in their relocation targets (each copy points at its own p
 Toolchain: rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen-units=256 for hl_qa_l1; only external crate
 tikv-jemallocator =0.6.0 (global allocator, kept from the RE-004 harness template). Harness source is
 `forbid(unsafe_code)` clean-room Rust under MIT.
+
+## Commit title correction (audit 2026-12-17)
+
+The landing commit fb1df22493 says "byte-for-byte". The evidence (table above, offline.log) is a
+relocation-qualified match: 462/490 (0x22f0280) and 469/490 (0x5afb3b0) bytes raw-equal, every differing byte inside a relocation field.
