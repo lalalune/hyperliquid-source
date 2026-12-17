@@ -44,3 +44,10 @@ for r in json.load(open(sys.argv[1]))["records"]:
         fn = got.get(d, d)
         print(hex(r["start"]), b["offset"], b["symbol"][:60] or "(section-local)", hex(d), hex(fn), label(fn))
 PY
+echo "$ small-tier candidates rejected by the label gate (start, bytes, template symbol, relocation symbols)"
+python3 -B - "$y/census.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+for r in d["rejected_small_unbound_candidates"]:
+    print(hex(r["start"]), r["bytes"], r["source_symbol"][:80], r["relocation_symbols"])
+PY

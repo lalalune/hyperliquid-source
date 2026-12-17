@@ -8,15 +8,24 @@ This census matches rebuilt functions only against the 31 FDEs listed in the
 [storage residual census](../RE-009-i3910-storage-residual-fdes/README.md)
 (storage-disjoint, unregistered at commit `813e94283`). Restricting the targets
 keeps the census from tagging identical generic instantiations owned by other
-components as `storage`. It registers **1 new window, 100 B** (84 B raw-equal,
-relocation-qualified). The window is a library-version match of anyhow 1.0.86
-(dependency `vendored-crates`), not storage glue.
+components as `storage`. It registers **5 windows, 153 B** (122 B raw-equal,
+relocation-qualified): the anyhow 1.0.86 window registered earlier (100 B,
+dependency `vendored-crates`) and **4 new small sysroot-generic thunks, 53 B**
+(dependency `rust-core`). None of them is storage glue; they are library code
+instantiated in storage call paths.
 
 ## Observation (from `offline.log`)
 
 | Target extent | Bytes | Raw-equal | Rebuilt symbol |
 | --- | ---: | ---: | --- |
+| 0x1695cd0-0x1695cdc | 12 | 8 | `<&anyhow::Error as Debug>::fmt` (small tier) |
 | 0x1696120-0x1696184 | 100 | 84 | `anyhow::kind::Adhoc::new::<String>` |
+| 0x1698d10-0x1698d27 | 23 | 19 | `<&String as Display>::fmt` (small tier) |
+| 0x46dcf90-0x46dcf99 | 9 | 5 | `<&std::io::Error as Debug>::fmt` (small tier) |
+| 0x56161a0-0x56161a9 | 9 | 6 | `<&std::io::Error as Debug>::fmt` (small tier) |
+
+The four small windows were already listed in the storage residual census and
+are newly registered here (none of the extents was in `research/byte-windows.json`).
 
 Relocation bindings in the target, with GOT slots resolved through `.rela.dyn`:
 
@@ -29,6 +38,32 @@ Relocation bindings in the target, with GOT slots resolved through `.rela.dyn`:
 
 The function is referenced twice from 0x1698c00, the checkpoint removal-retry
 helper in the residual list.
+
+Small-tier bindings (each thunk has one GOT tail call):
+
+| Window | Relocation symbol | Target destination | Registered label at destination |
+| --- | --- | --- | --- |
+| 0x1695cd0 | anyhow `ErrorImpl::debug` | GOT 0x64dfc18 to 0x14566a0 | anyhow (1.0.86) `ErrorImpl::debug` |
+| 0x1698d10 | `core::fmt::Formatter::pad` | GOT 0x64df720 to 0x167fa70 | rustc 1.95.0 `Formatter::pad` |
+| 0x46dcf90, 0x56161a0 | std `io::error::repr_bitpacked::Repr` Debug fmt | GOT 0x64e1878 to 0x5ca7ea0 | std (rustc-1.95.0-sysroot) same symbol |
+
+Negative control in the same run: the harness also emits anyhow's
+`<anyhow::Error as Debug>::fmt`, whose 9 B body has the same bytes as the
+`&io::Error` thunks once the relocation is masked. The label gate rejects it at
+0x46dcf90 and 0x56161a0 because its callee (`ErrorImpl::debug`) is not the
+registered function at 0x5ca7ea0 (`rejected_small_unbound_candidates` in
+`census.json`, last section of `offline.log`).
+
+## Small tier gate
+
+Below 48 B, masked bytes alone do not identify a function (many thunks share a
+shape). A small FDE (8 to 47 B) is accepted only when: the template comes from
+the harness crate objects (not build-script crates); every relocation is a code
+binding; and each binding, resolved through its `.rela.dyn` GOT slot, lands in
+a registered node115 window whose label names the same symbol (legacy
+`17h...E` hash removed, since crate metadata hashes differ between builds).
+Templates with equal masked bytes but different relocation symbols are kept as
+separate candidates. `--verify` recomputes the label for every small binding.
 
 ## Inference
 
@@ -55,5 +90,12 @@ python3 tools/register_census_delta.py research/work-items/RE-009-i3910-storage-
 
 ## Unknowns
 
-- The other 30 residual FDEs (27,999 B) still have no reproducing rebuild.
+- The other 20 residual FDEs still have no reproducing rebuild here (6 of the 31
+  are registered by other packets, see the residual census `--check`).
+- `DebugSet::entries` for `btree_set::Iter<String>` (0x25f8440, 0x41c6d50,
+  0x50ede10, 585 B each) is not reproduced. Observation: the target calls an
+  outlined `btree_map::Iter<String, SetValZST>::next` (0x2389250, 534 B; it
+  returns the key in rax and the zero-sized value address node+0x114 in rdx)
+  and an outlined `<&String as Debug>::fmt` (0x2d48220, 20 B). Scratch builds
+  (not logged) inline the iterator and give `entries` 848 to 896 B.
   Add crate rules and harness code here as they are reproduced.

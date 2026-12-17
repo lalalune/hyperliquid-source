@@ -6,6 +6,12 @@ Targets are only the FDEs listed in research/work-items/RE-009-i3910-storage-res
 rustc 1.95.0 harness; a symbol is attributed by crate (CRATE_RULES). Same gates as the RE-009
 rocksdb crate census: exact FDE extent, at least 48 B, relocation-qualified comparison, no
 first-party Location and the relocation-binding gate.
+
+Small tier: FDEs of 8 to 47 B are accepted only from templates of the harness crate objects and
+only when every relocation is a code binding whose destination (resolved through the .rela.dyn
+GOT slot) lies in a registered node115 window whose label names the same symbol, legacy hash
+removed. Templates with equal masked bytes but different relocation symbols are kept apart; the
+candidates that fail the label gate are listed in census.json (rejected_small_unbound_candidates).
 """
 import argparse
 import bisect
@@ -35,9 +41,14 @@ RESIDUAL = "research/work-items/RE-009-i3910-storage-residual-fdes/residual.json
 WINDOW_PREFIX = "node115-i3910-resid-"
 MIN_BYTES = 48
 MIN_UNMASKED_BYTES = 36
+SMALL_MIN_BYTES = 8
+SMALL_MIN_UNMASKED_BYTES = 4
+LEGACY_HASH = re.compile(r"17h[0-9a-f]{16}E")
 
 CRATE_RULES = [
     ("_ZN6anyhow", ("vendored-crates:anyhow", "anyhow", "1.0.86", "MIT OR Apache-2.0")),
+    ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
+    ("_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
 ]
 
 FIRST_PARTY_PREFIXES = (
@@ -46,7 +57,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import load_registry, RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -242,7 +253,10 @@ def parse_templates_from_deps(deps_dir: Path):
                     {"offset": r_off, "width": 4, "kind": r_typ, "addend": r_add}
                     for r_off, r_typ, r_add, _ in rels if r_typ in (2, 4, 9, 41, 42)]))
             sym = next((n for n in names if classify_symbol(n) is not None), None)
-            if not sym or len(body) < MIN_BYTES:
+            if not sym or len(body) < SMALL_MIN_BYTES:
+                continue
+            small = len(body) < MIN_BYTES
+            if small and not obj_p.name.startswith("hl_resid_probe-"):
                 continue
             rel_dicts = []
             masked = set()
@@ -259,7 +273,10 @@ def parse_templates_from_deps(deps_dir: Path):
                 masked.update(range(lo, hi))
             if not valid:
                 continue
-            if len(body) - len(masked) < MIN_UNMASKED_BYTES or len(masked) * 2 > len(body):
+            if small:
+                if not rel_dicts or len(body) - len(masked) < SMALL_MIN_UNMASKED_BYTES:
+                    continue
+            elif len(body) - len(masked) < MIN_UNMASKED_BYTES or len(masked) * 2 > len(body):
                 continue
             rel_dicts.sort(key=lambda r: (r["offset"], r["kind"], r["addend"]))
             reloc_symbols = [r.pop("symbol") for r in rel_dicts]
@@ -267,7 +284,7 @@ def parse_templates_from_deps(deps_dir: Path):
             for k in masked:
                 mb[k] = 0
             rel_key = tuple((r["offset"], r["width"], r["kind"], r["addend"]) for r in rel_dicts)
-            key = (len(body), bytes(mb), rel_key)
+            key = (len(body), bytes(mb), rel_key) + ((tuple(reloc_symbols),) if small else ())
             if key not in templates:
                 dep, crate, ver, lic = classify_symbol(sym)
                 templates[key] = {
@@ -280,6 +297,7 @@ def parse_templates_from_deps(deps_dir: Path):
                     "relocations": rel_dicts,
                     "reloc_symbols": reloc_symbols,
                     "masked": masked,
+                    "small": small,
                 }
     return templates, callee_bodies
 
@@ -288,6 +306,44 @@ def binding_destination(data, text, start, rel):
     off = text["offset"] + (start - text["address"]) + rel["offset"]
     disp = struct.unpack_from("<i", data, off)[0]
     return start + rel["offset"] + disp - rel["addend"]
+
+
+def got_targets(data):
+    rd = [x for x in sections(data) if x["name"] == ".rela.dyn"][0]
+    got = {}
+    for pos in range(rd["offset"], rd["offset"] + rd["size"], 24):
+        r_off, r_info, r_add = struct.unpack_from("<QQq", data, pos)
+        if (r_info & 0xFFFFFFFF) == 8:
+            got[r_off] = r_add
+    return got
+
+
+def registered_labels():
+    bw = load_registry(ROOT)
+    return sorted((w["start"], w["end"], w["label"]) for w in bw["windows"]
+                  if w.get("target") == "node115" and not w["id"].startswith(WINDOW_PREFIX))
+
+
+def label_at(labels, va):
+    for s, e, lab in labels:
+        if s <= va < e:
+            return lab
+        if s > va:
+            break
+    return None
+
+
+def label_bound(sym, dest, got, labels):
+    """Small-tier gate: the relocation symbol (legacy hash removed) must be named by the
+    registered window that the binding (resolved through a GOT slot) lands on."""
+    if not is_named(sym):
+        return None
+    fn = got.get(dest, dest)
+    lab = label_at(labels, fn)
+    if lab is None:
+        return None
+    want = LEGACY_HASH.sub("", re.sub(r"\.llvm\.\d+$", "", sym))
+    return lab if want in LEGACY_HASH.sub("", lab) else None
 
 
 def is_named(sym):
@@ -303,6 +359,8 @@ def classify_bindings(data, text, records, callee_bodies, fde_by_start):
     t_va, t_off = text["address"], text["offset"]
     for r in records:
         for b in r["bindings"]:
+            if b.get("status") == "label-bound":
+                continue
             if not is_named(b["symbol"]):
                 b["status"] = "section-local"
             elif len(dests[b["symbol"]]) == 1:
@@ -356,7 +414,7 @@ def build_delta(records, bodies_sha: str, census_sha: str):
             "id": r["id"],
             "label": f"{r['crate']} ({r['crate_version']}) {r['source_symbol'][:96]}",
             "component": "storage",
-            "dependency": "vendored-crates",
+            "dependency": r["dependency"],
             "target": "node115",
             "start": r["start"],
             "end": r["end"],
@@ -368,7 +426,7 @@ def build_delta(records, bodies_sha: str, census_sha: str):
                 "length": r["bytes"],
                 "body_sha256": r["source_body_sha256"],
             },
-            "source_kind": "published-crate rebuild",
+            "source_kind": "published-crate rebuild" if r["dependency"] == "vendored-crates" else "sysroot generic rebuild",
             "boundary_basis": (
                 f"Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO "
                 f"unmodified crates.io {r['crate']} {r['crate_version']} with PIE .data.rel.ro Location gate"
@@ -412,12 +470,16 @@ def generate(deps_dir: Path, delta_path: Path | None):
         if f["section"] != ".text":
             continue
         s, e = f["start"], f["end"]
-        if e - s < MIN_BYTES or overlaps_any(occupied, s, e) or residual.get(s) != e:
+        if e - s < SMALL_MIN_BYTES or overlaps_any(occupied, s, e) or residual.get(s) != e:
             continue
         fdes_by_len.setdefault(e - s, []).append((s, e))
 
     matched = {}
     rejected_loc = 0
+    rejected_small = 0
+    rejected_small_rows = []
+    got = got_targets(data)
+    labels = registered_labels()
     for tpl in templates.values():
         body = tpl["body"]
         sz = len(body)
@@ -447,6 +509,14 @@ def generate(deps_dir: Path, delta_path: Path | None):
             if locs is None:
                 rejected_loc += 1
                 continue
+            if tpl["small"]:
+                named = [(rel, sn) for rel, sn in zip(adj_rels, tpl["reloc_symbols"]) if rel["kind"] in (2, 4, 9, 41, 42)]
+                if len(named) != len(adj_rels) or not named or any(
+                        label_bound(sn, binding_destination(data, text, s, rel), got, labels) is None for rel, sn in named):
+                    rejected_small += 1
+                    rejected_small_rows.append({"start": s, "bytes": sz, "source_symbol": tpl["symbol"],
+                                                "relocation_symbols": tpl["reloc_symbols"]})
+                    continue
             matched[s] = (s, e, tpl, adj_rels, res, locs, sha(tgt))
 
     rows = sorted(matched.values(), key=lambda x: x[0])
@@ -483,8 +553,9 @@ def generate(deps_dir: Path, delta_path: Path | None):
             "id": f"{WINDOW_PREFIX}{s:x}",
             "target": "node115",
             "component": "storage",
-            "dependency": "vendored-crates",
+            "dependency": tpl["dependency"].split(":")[0],
             "dependency_identity": tpl["dependency"],
+            "tier": "label-bound-small" if tpl["small"] else "standard",
             "crate": tpl["crate"],
             "crate_version": tpl["crate_version"],
             "license": tpl["license"],
@@ -502,7 +573,9 @@ def generate(deps_dir: Path, delta_path: Path | None):
             "source_body_len": blen,
             "relocations": adj_rels,
             "bindings": [
-                {"offset": rel["offset"], "symbol": sym_name, "destination": binding_destination(data, text, s, rel)}
+                dict({"offset": rel["offset"], "symbol": sym_name, "destination": binding_destination(data, text, s, rel)},
+                     **({"status": "label-bound", "label": label_bound(sym_name, binding_destination(data, text, s, rel), got, labels)}
+                        if tpl["small"] else {}))
                 for rel, sym_name in zip(adj_rels, tpl["reloc_symbols"])
                 if rel["kind"] in (2, 4, 9, 41, 42)
             ],
@@ -530,6 +603,8 @@ def generate(deps_dir: Path, delta_path: Path | None):
         "tls_relaxed_windows": tls_windows,
         "location_proven_windows": loc_proven_w,
         "rejected_first_party_location": rejected_loc,
+        "rejected_small_unbound": rejected_small,
+        "rejected_small_unbound_candidates": sorted(rejected_small_rows, key=lambda x: (x["start"], x["source_symbol"])),
         "total_bytes": total_bytes,
         "raw_equal_bytes": raw_bytes,
         "unique_bodies": len(body_index),
@@ -546,7 +621,7 @@ def generate(deps_dir: Path, delta_path: Path | None):
         f"Generated {len(records)} residual FDEs ({total_bytes:,} B, "
         f"{raw_bytes:,} raw-equal, {raw_equal_w} raw-equal FDEs, "
         f"{tls_windows} TLS-relaxed, {loc_proven_w} Location-proven, "
-        f"rejected_1p={rejected_loc})"
+        f"rejected_1p={rejected_loc}, rejected_small_unbound={rejected_small})"
     )
     for c, info in doc["by_crate"].items():
         print(f"  {c:20s}: {info['windows']:4d} FDEs, {info['bytes']:8,d} B")
@@ -568,6 +643,8 @@ def verify():
     t_va, t_off = text["address"], text["offset"]
     occupied = load_occupied_intervals()
     residual = residual_starts()
+    got = got_targets(data)
+    labels = registered_labels()
 
     recs = doc["records"]
     assert len(recs) == doc["window_count"]
@@ -584,8 +661,11 @@ def verify():
         assert fde_by_start.get(s) == e, f"not exact FDE at {hex(s)}"
         assert residual.get(s) == e, f"not a storage residual FDE at {hex(s)}"
         assert not overlaps_any(occupied, s, e), f"occupied overlap at {hex(s)}"
-        assert r["dependency"] == "vendored-crates" and r["component"] == "storage"
-        assert classify_symbol(r["source_symbol"]) is not None
+        meta = classify_symbol(r["source_symbol"])
+        assert meta is not None and r["component"] == "storage"
+        assert r["dependency"] == meta[0].split(":")[0] == r["dependency_identity"].split(":")[0]
+        small = r["bytes"] < MIN_BYTES
+        assert r["tier"] == ("label-bound-small" if small else "standard") and r["bytes"] >= SMALL_MIN_BYTES
         body = bodies[r["source_offset"]:r["source_offset"] + r["source_body_len"]]
         assert len(body) == e - s == r["bytes"]
         assert sha(body) == r["source_body_sha256"]
@@ -599,7 +679,11 @@ def verify():
         for b in r["bindings"]:
             rel = next(x for x in r["relocations"] if x["offset"] == b["offset"])
             assert binding_destination(data, text, s, rel) == b["destination"], f"binding moved at {hex(s)}"
-            assert b["status"] in ("consistent", "local-copy", "section-local")
+            assert b["status"] in ("consistent", "local-copy", "section-local", "label-bound")
+            assert (b["status"] == "label-bound") == small
+            if small:
+                lab = label_bound(b["symbol"], b["destination"], got, labels)
+                assert lab is not None and lab == b["label"], f"label binding lost at {hex(s)}"
             if b["status"] == "local-copy":
                 assert fde_by_start.get(b["destination"]) is not None, f"local copy is not an FDE start at {hex(s)}"
             dest_by_symbol.setdefault((b["symbol"], b["status"]), set()).add(b["destination"])
