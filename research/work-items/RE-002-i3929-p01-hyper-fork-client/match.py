@@ -273,7 +273,7 @@ class Follow:
         return label, dest, self.pointee(o, shn, val, ssize, add + tail, dest + add + tail, 0)
 
 
-CRATE_DIR = re.compile(rb"(?:[^ ]*/registry/src/[^/]+/|z_vendor/|z_forks/|(?<![^ ]))([a-z0-9_-]+?)(?:-[0-9][^/]*|-fork)?/src/")
+CRATE_DIR = re.compile(rb"(?:[^ ]*/registry/src/[^/]+/|(?:[^ ]*/)?z_vendor/|(?:[^ ]*/)?z_forks/|(?<![^ ]))([a-z0-9_-]+?)(?:-[0-9][^/]*|-fork)?/src/")
 
 
 def crate_path(path):
