@@ -50,6 +50,13 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         }
         self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
                           for r in fp_rows if r['id'] in risk}, risk)
+        # RE-015-node115-constants-lazy-selectors (#3909): two raw-equal FDEs.
+        constants = {
+            'node115-constants-scheduled-factor-15474d0': (0x15474d0, 89, 89),
+            'node115-constants-scratch-name-pair-1568d80': (0x1568d80, 86, 86),
+        }
+        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
+                          for r in fp_rows if r['id'] in constants}, constants)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
@@ -72,6 +79,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(endpoint['sha256'], ep['target_body_sha256'])
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
+        rebuilt_ids.update(constants)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
