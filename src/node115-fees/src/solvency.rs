@@ -152,3 +152,46 @@ pub fn check_combined_subaccount_volume_gate(
         Err(0x119)
     }
 }
+
+/// Word at +0 and the two f64s at +8/+16 on the 0x560f4fa rejection path.
+#[derive(Debug, PartialEq)]
+pub struct VolumeGateRejection {
+    pub code: u16,
+    pub volume_threshold: f64,
+    pub signed_threshold: f64,
+}
+
+/// #115 0x560f166, tag 4, on the nonnegative return path at 0x560f241.
+/// The two signed inputs are already resolved (stack +0x130 and R14).
+/// Ok means continue at 0x560f513. The action can still fail later.
+pub fn check_tag_four_volume_gate<'a>(
+    leading: crate::UserAddress,
+    middle: &[[u8; 64]],
+    resolve: impl FnMut(crate::UserAddress) -> (&'a [crate::UserVolumeTotals], crate::UserVolumeTotals),
+    (base, adjustment): (i64, i64),
+    (volume_floor, signed_floor): (ScaledVlm, i64),
+    sink: &mut impl OverflowSink,
+) -> Result<(), VolumeGateRejection> {
+    use crate::vlm::{VolumeSegments, fold_volume_segments};
+    let segments = VolumeSegments {
+        leading_tag: 1,
+        leading,
+        range_tag: 1,
+        first: &[],
+        middle,
+        last: &[],
+    };
+    let volume = fold_volume_segments(ScaledVlm::ZERO, &segments, resolve, sink);
+    let total = base.checked_add(adjustment).unwrap_or_else(|| {
+        sink.report(node115_assets::qtys::OverflowKind::SignedAdd);
+        base.saturating_add(adjustment)
+    });
+    if volume >= volume_floor || total >= signed_floor {
+        return Ok(());
+    }
+    Err(VolumeGateRejection {
+        code: 0x187,
+        volume_threshold: volume_floor.0 as f64 / 100.0,
+        signed_threshold: signed_floor as f64 / 1_000_000.0,
+    })
+}
