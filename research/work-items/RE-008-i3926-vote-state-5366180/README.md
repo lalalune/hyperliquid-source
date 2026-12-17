@@ -85,11 +85,16 @@ counted once. Multiple matching symbols in a build are alternatives only.
 
 ## Registration after reconciliation
 
-At fe3cb2e3e6458ea72f1e93535bfaa52a2fd1c5cd the exact-copies shard already
-owns 0x53697e0, 0x536ab40, 0x536af70 and 0x536baa0. Their complete source
-hashes agree. Keep the independent caller and helper tests across all 12,
-and omit those four from build_delta. The eight new windows add 6,103 bytes,
-5,794 raw equal and 5,735/5,735 equal outside the relocation fields.
+At b0289aa420 the exact-copies shard owns 0x53697e0, 0x536ab40, 0x536af70
+and 0x536baa0. The differing-callees shard owns seven more, including the
+buffered V134 parent. The earlier eight-window registration was rejected
+for overlap. Retain these eleven independent comparisons and their helper
+bindings as evidence only. At 6ea16226ba a concurrent registration
+(node115-re008-vote-tracker-rmp-536b400) also covers 0x536b400, so this
+packet registers no windows. The vector V134 comparison independently gives
+984/1,021 raw equal and 973/973 equal outside twelve relocation fields.
+The payload packet RE-008-i3926-global-vote-53b2db0 follows its call at
+0x536b517 and the corresponding buffered call at 0x536a031.
 
 ## Results and limitations
 

@@ -165,25 +165,8 @@ def analyze(build):
 
 
 def build_delta(records, bodies_sha, census_sha):
-    prefix = HERE.relative_to(ROOT).as_posix()
-    path, evidence = prefix + '/bodies.bin', prefix + '/census.json'
-    windows = []
-    for n, r in enumerate(records):
-        va = r['start']
-        # Already registered by RE-001 in exact-copies.json. Keep the
-        # independent rebuild and caller evidence without duplicate credit.
-        if va in (0x53697e0, 0x536ab40, 0x536af70, 0x536baa0):
-            continue
-        windows.append(dict(
-            id=WINDOW_PREFIX + f'{va:x}', component='consensus', target='node115',
-            label=f"{r['label']} RMP serialize ({va:#x})", start=va, end=r['end'],
-            target_body_sha256=r['target_body_sha256'],
-            source=dict(path=path, encoding='binary', offset=r['source_offset'],
-                        length=r['end']-va, body_sha256=r['source_body_sha256']),
-            source_kind='first-party clean-room rebuild (Rust 1.95.0 batch 31 ThinLTO)',
-            boundary_basis='Full #115 .text FDE and complete Rust STT_FUNC',
-            evidence=evidence, relocations=dict(path=evidence, pointer=['records', n, 'relocations'])))
-    return dict(windows=windows, evidence_sha256={path: bodies_sha, evidence: census_sha})
+    # All twelve parents now have registrations in other packets.
+    return dict(windows=[], evidence_sha256={})
 
 
 if __name__ == '__main__':
