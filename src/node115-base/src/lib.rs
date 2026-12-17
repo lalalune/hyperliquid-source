@@ -32,6 +32,8 @@ pub mod lock_id;
 pub mod log_settings;
 pub mod iso_calendar_date;
 pub mod occurrences;
+#[cfg(feature = "tokio-supervision")]
+pub mod production;
 pub mod quorum_policy;
 pub mod record_writer;
 pub mod registration;
@@ -42,7 +44,11 @@ pub mod posix_recurrence;
 pub mod runtime_utils;
 pub mod scheduled;
 pub mod short_string;
+#[cfg(feature = "tokio-supervision")]
+pub mod supervision;
 pub mod time;
+#[cfg(feature = "tokio-supervision")]
+pub mod worker;
 pub mod wallet_result;
 
 pub use node115_billion_remainder as billion_remainder;
