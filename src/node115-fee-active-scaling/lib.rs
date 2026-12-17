@@ -536,3 +536,41 @@ impl FillRoute<'_> {
         fill_distribution(self.side, allocate, copy_rows).map_err(FillFailure::Clone)
     }
 }
+
+/// At 0x3c102a0 the low bit of the helper tag qualifies its proposed
+/// replacement. Paths joining directly at 0x3c102ba supply no proposal.
+pub fn fill_base(original: u64, proposal: Option<(u8, u64)>) -> u64 {
+    match proposal {
+        Some((tag, value)) if tag & 1 != 0 && value < 0x028f_5c28_f5c2_8f5c => value,
+        _ => original,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillAmount {
+    /// Saved at stack +0x158 before the lookup.
+    pub scaled: u64,
+    /// Saved at stack +0x10 after a successful classification.
+    pub credit: u64,
+}
+
+/// None denotes the signed conversion failure at 0x3c1121b.
+/// The mode is the low return byte from 0x3d4e450.
+pub fn fill_amount(base: u64, mode: u8, factor: f64) -> Option<FillAmount> {
+    let scaled = match mode {
+        0 => base,
+        1 => base / 5,
+        _ => {
+            let product = i64::try_from(base).ok()? as f64 * factor;
+            if product.is_finite() {
+                (product as i64).max(0) as u64
+            } else {
+                0
+            }
+        }
+    };
+    Some(FillAmount {
+        scaled,
+        credit: scaled / 1_000_000,
+    })
+}
