@@ -313,3 +313,29 @@ impl WithdrawalTracker {
         .expect("success has no error selector")
     }
 }
+
+impl WithdrawalTracker {
+    /// Project 0x4526e60 through the return of 0x154ad50 on a stable
+    /// registry snapshot. A miss is None. The caller unwraps it separately.
+    /// Modes outside the four Chain formatter arms are invalid inputs.
+    pub fn withdrawal_contract(
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+    ) -> Option<[u8; 20]> {
+        let suffix: &[u8] = match mode {
+            0 => b"Local",
+            1 => b"Sandbox",
+            2 => b"Testnet",
+            3 => b"Mainnet",
+            _ => panic!("unknown Chain formatter arm"),
+        };
+        let mut name = [0; 16];
+        name[..7].copy_from_slice(b"Bridge2");
+        name[7..7 + suffix.len()].copy_from_slice(suffix);
+        let network = if mode == 3 { 2 } else { 3 };
+        registry
+            .get(&network)?
+            .get(&u128::from_le_bytes(name))
+            .copied()
+    }
+}
