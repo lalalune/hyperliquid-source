@@ -324,3 +324,63 @@ fn missing_block_precedes_reward_underflow() {
     let response = fee_history(backend, params);
     assert!(response.contains(r#""code":-32603"#), "{response}");
 }
+
+#[test]
+fn positional_count_zero_skips_bad_pairs_and_omits_reward() {
+    // 0x29fe020 selects the radix. Empty magnitudes and separators can reach 0x2a1ff90.
+    for count in [
+        "0",
+        "",
+        "_",
+        "0x",
+        "0X_0",
+        "0o_",
+        "0B00",
+        "0x00000000000000000",
+    ] {
+        let params = format!(r#"["{count}","0x6",[90,10]]"#);
+        assert_eq!(
+            fee_history(stored(&[]), &params),
+            r#"{"jsonrpc":"2.0","id":7,"result":{"gasUsedRatio":[],"oldestBlock":"0x0"}}"#,
+            "{params}"
+        );
+    }
+}
+
+#[test]
+fn positional_count_selects_rows_before_reward_encoding() {
+    for (count, oldest, reward) in [
+        ("_1_", "0x6", "[[]]"),
+        ("0b1_0", "0x5", "[[],[]]"),
+        ("0O3", "0x4", "[[],[],[]]"),
+        ("0x00000000000000004", "0x3", "[[],[],[],[]]"),
+        ("18_446_744_073_709_551_615", "0x2", "[[],[],[],[],[]]"),
+        ("0o1777777777777777777777", "0x2", "[[],[],[],[],[]]"),
+    ] {
+        let params = format!(r#"["{count}","0x6",[]]"#);
+        let response = fee_history(stored(&[1, 2, 3, 4, 5, 6]), &params);
+        let suffix = format!(r#""oldestBlock":"{oldest}","reward":{reward}}}}}"#);
+        assert!(response.ends_with(&suffix), "{params} -> {response}");
+    }
+}
+
+#[test]
+fn positional_count_rejects_invalid_digits_and_overflow_before_capping() {
+    for count in [
+        "0x+1",
+        "0b2",
+        "0o8",
+        "0xg",
+        "-1",
+        "18446744073709551616",
+        "0x1_0000000000000000",
+        "0o2000000000000000000000",
+    ] {
+        let params = format!(r#"["{count}","0x6"]"#);
+        let response = fee_history(stored(&[1, 2, 3, 4, 5, 6]), &params);
+        assert!(
+            response.contains(r#""code":-32602"#),
+            "{params} -> {response}"
+        );
+    }
+}
