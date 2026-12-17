@@ -51,6 +51,19 @@ behind them. The boundary at 2^259 + 1 ulp now holds only for values of
 1 and above. The Rust model was not changed: it already gives `0.0` for
 these values.
 
+## Correction after the round-3 review: the Grisu exit
+
+The round-2 version said that the rows below 1 that do not stop on
+vfrac == 0 get their result from `possibly_round` called at `0x1683246`, and
+`verify.py` checked only that instruction. A reviewer replaced each call
+site with `ud2` and showed that no row runs `0x1683246`, while 14 rows halt
+at `0x168317a`. This reproduces on #115: `0x1682ee0` calls `0x1686300`
+twice, and the rows below 1 reach it through the exp <= limit exit
+`jle 0x1683143` at `0x16830a1`, with len 0. `verify.py` now checks both call
+sites and the branches to them, and records the return address of every
+`possibly_round` call in every run. The texts and round counts did not
+change.
+
 ## Reproduce
 
 From the repository root on Linux x86-64, with Python 3.12.3, Capstone 5.0.7
@@ -217,15 +230,31 @@ The vectors show:
 
 ### Values below 1
 
-`0x1682ee0` (Grisu) is tried first. Its bytes have two ways to give up:
+`0x1682ee0` (Grisu) is tried first. `verify.py` checks these exits in its
+bytes:
 
 - `and r13, rax` at `0x1682fb7` masks the fraction bits (vfrac). If they are
   zero, `je 0x1682fde` leads to `cmp r15, 0xa; ja 0x1682ff2` and the only
   None store of the function, `mov qword ptr [rax], 0` at `0x1682ff6`.
-- Otherwise the result comes from `possibly_round` `0x1686300` (RE-002 name),
-  called at `0x1683246`.
+  `0x1682fde` follows an unconditional `jmp`, and only that `je` targets it.
+- `cmp r8w, bx; jle 0x1683143` at `0x16830a1` is the exit for exp <= limit.
+  `0x1683143` computes v.f / 10 (`0xcccccccccccccccd`, `shr rax, 3`) and
+  calls `possibly_round` `0x1686300` (RE-002 name) at `0x168317a` with len 0
+  (`xor ecx, ecx`). The call returns to `0x168317f`.
+- The other call to `0x1686300` is at `0x1683246` (return `0x168324b`). It
+  is reached by `jmp` from `0x16831ba` in the integral part and from the
+  fraction loop at `0x1683228`.
+- `jne 0x1682ff2` at `0x16831ec` is the only other branch to the None store.
 
-`verify.py` records which of these instructions each run executes:
+Inference from the RE-002 source match: the `0x168317a` exit is taken when
+Grisu cannot produce one digit, and `possibly_round` then returns an empty
+result or gives up. `0x1683246` is the buffer-full call, and `0x16831ec` is
+the fraction loop's give-up.
+
+`verify.py` records which of these exits each run takes, with the return
+address of each `possibly_round` call. No row runs `0x1683246`. The 315 rows
+from 2^259 up give up through the None store without vfrac == 0, so through
+`0x16831ec`. The 20 rows below 1:
 
 | Rows | Grisu exit | `0x1685dbd` shift, digits | Rounds |
 | --- | --- | --- | ---: |
@@ -233,13 +262,13 @@ The vectors show:
 | `v0-4.35e-308` (`001f48593f5930ef`) | vfrac == 0 | 308, 25 | 3 |
 | `v0-sub-2.92e-310` (`000035ba0d41e3e5`) and its negative | vfrac == 0 | 310, 24 | 2 |
 | `v0-sub-8.89e-310` (`0000a3af39f3d8f1`) | vfrac == 0 | 309, 24 | 2 |
-| `5e-87` | `possibly_round` | 87, 8 | 0 |
-| `5e-88` and its negative, `5e-100` | `possibly_round` | 88 or 100, 9 | 1 |
-| `5e-96` | `possibly_round` | 96, 9 | 0 |
-| `5e-200`, `5e-300`, `5e-323` and its negative | `possibly_round` | 200 to 323, 17 to 24 | 2 |
-| `5e-308` | `possibly_round` | 308, 25 | 3 |
-| `5e-320` | `possibly_round` | 320, 24 | 0 |
-| `below-v0-1.1008e-88` (`2dac0794d9d40e95`), `1e-300`, `5e-324` | Grisu result | no call | 0 |
+| `5e-87` | `0x168317a`, gives up | 87, 8 | 0 |
+| `5e-88` and its negative, `5e-100` | `0x168317a`, gives up | 88 or 100, 9 | 1 |
+| `5e-96` | `0x168317a`, gives up | 96, 9 | 0 |
+| `5e-200`, `5e-300`, `5e-323` and its negative | `0x168317a`, gives up | 200 to 323, 17 to 24 | 2 |
+| `5e-308` | `0x168317a`, gives up | 308, 25 | 3 |
+| `5e-320` | `0x168317a`, gives up | 320, 24 | 0 |
+| `below-v0-1.1008e-88` (`2dac0794d9d40e95`), `1e-300`, `5e-324` | `0x168317a`, returns a result | no call | 0 |
 
 All 17 rows that reach `0x1683960` take the negative-exponent branch: their
 first call is `0x1683ae5` on the one-digit scale, then `0x1685dbd` with
@@ -319,8 +348,10 @@ loop rows, both consistency checks and 6 of 6 controls rejected. The
 `quantity_text_bignum` test passed 2 tests. The `replies` (8) and
 `order_statuses` (4) tests still passed. After the round-2 correction, on
 base `099b828aa`, `verify.py` passed with 335 rows, 326 loop rows, both
-consistency checks and 6 of 6 controls rejected (`verify.log`), and
-`quantity_text_bignum` passed 3 tests.
+consistency checks and 6 of 6 controls rejected, and
+`quantity_text_bignum` passed 3 tests. After the round-3 Grisu exit
+correction, on base `dfc4badd5`, `verify.py` passed with the same counts and
+the recorded exits (`verify.log`).
 
 Proof of change: before this packet, values from 2^259 + 1 ulp up had no
 target-derived text, and the shared decoder stops on all 312 of those loop
