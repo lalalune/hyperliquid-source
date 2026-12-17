@@ -243,6 +243,33 @@ def test_native_width_exactness():
         raise AssertionError("bool hash result not refused")
 
 
+def test_short_or_non_bytearray_out_refused_before_resolving():
+    # Slice assignment would grow a short bytearray to the store
+    # width instead of writing into an existing 8-byte slot.
+    for bad_out in (bytearray(b"\xaa\xaa"), [0xAA] * 16, b"\xaa" * 16):
+        calls = []
+        try:
+            resolve_and_store(8, bad_out, hash_fn=lambda d, s: 0,
+                              calls=calls)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out not refused: %r" % (bad_out,))
+        assert calls == []
+    short = bytearray(b"\xaa\xaa")
+    try:
+        resolve_and_store(8, short, value=0x1122334455667788)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("short out not refused on direct path")
+    assert short == bytearray(b"\xaa\xaa")
+    # Arms that store nothing never read out.
+    assert resolve_and_store(0, short, value=7) == (False, None)
+    stored, _ = resolve_and_store(3, short, value=7)
+    assert not stored and short == bytearray(b"\xaa\xaa")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

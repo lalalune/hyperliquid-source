@@ -28,7 +28,7 @@ use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::selection::DispatchError;
-use bridge::Bridge2State;
+use bridge::{Bridge2State, canonical_bridge2_address};
 use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::registry::Pdi;
@@ -51,6 +51,7 @@ use crate::epochs::EpochTracker;
 use crate::engine::chain_to_staking_chain;
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
+use crate::isolated_margin;
 use crate::leverage;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
@@ -60,6 +61,7 @@ use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::usd;
 use crate::withdraw3;
+use crate::withdrawal_votes;
 use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -122,6 +124,7 @@ enum Step {
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
     Leverage(leverage::Request),
+    IsolatedMargin(isolated_margin::Request),
     /// In milliseconds. `None` removes the time.
     ScheduleCancel(Option<u64>),
     Modify(modify::Request),
@@ -129,6 +132,7 @@ enum Step {
     Validator(validators::Request),
     Signer(JailingAction),
     DepositVote(l1_validators::Request),
+    WithdrawalVote(withdrawal_votes::Request),
 }
 
 #[derive(Debug)]
@@ -242,6 +246,17 @@ pub(crate) fn plan(
                     l1_validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
+            // The signature is for a contract, and #115 panics if a decision finds
+            // no DEX.
+            ("ValidatorSignWithdrawalAction" | "VoteEthFinalizedWithdrawalAction", _)
+                if ledgers.l1_validators.store.is_some()
+                    && !ledgers.perps.markets.is_empty()
+                    && canonical_bridge2_address(chain).is_some() =>
+            {
+                Step::WithdrawalVote(
+                    withdrawal_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                )
+            }
             // #115 panics without a DEX.
             ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => {
                 match body.user_signed().map(|signed| signed.action) {
@@ -313,6 +328,12 @@ pub(crate) fn plan(
             ("updateLeverage", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
                 Some(L1Action::UpdateUserLeverage { asset, is_cross, leverage }) if leverage != 0 => {
                     Step::Leverage(leverage::Request { asset, is_cross, leverage })
+                }
+                _ => return Err(refuse("malformed")),
+            },
+            ("updateIsolatedMargin", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
+                Some(L1Action::UpdateIsolatedMargin { asset, ntli, .. }) => {
+                    Step::IsolatedMargin(isolated_margin::Request { asset, ntli })
                 }
                 _ => return Err(refuse("malformed")),
             },
@@ -693,11 +714,13 @@ impl Planned {
             | Step::DustingOptOut(_)
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
+            | Step::IsolatedMargin(_)
             | Step::ScheduleCancel(_)
             | Step::Delegate(_)
             | Step::Validator(_)
             | Step::Signer(_)
-            | Step::DepositVote(_) => ActionWeight::ONE,
+            | Step::DepositVote(_)
+            | Step::WithdrawalVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -754,6 +777,10 @@ impl Planned {
                 l1_validators::vote(validators, bridge, house, state.staking.spot, clock, signer, request)
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            Step::WithdrawalVote(request) => {
+                withdrawal_votes::run(state.l1_validators, state.bridge, clock, signer, &request)
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
@@ -806,6 +833,8 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
+                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::IsolatedMargin(request) => isolated_margin::update(state.venue, signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::ScheduleCancel(time) => {
                 schedule_cancel::request(state.scheduled_cancels, state.venue, signer, time, state.time_ms)

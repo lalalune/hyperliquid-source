@@ -49,6 +49,23 @@ def main():
     check("fresh plain call", calls == [(PLAIN_ALLOC, (0xC0,))])
     check("fresh plain result", words(result) == (0, NEW_PTR, 0xC0))
 
+    # 1b. An int subclass is not a qword spelling: its __and__
+    # could spell count/align/return as a different word, so it
+    # refuses before any allocator call, like bool.
+    class Spelling(int):
+        def __and__(self, other):
+            return 0
+
+    for args in ((0, OLD_PTR, Spelling(3), 8, 0x40, NEW_PTR),
+                 (0, OLD_PTR, 3, Spelling(8), 0x40, NEW_PTR),
+                 (0, OLD_PTR, 3, 8, 0x40, Spelling(NEW_PTR))):
+        try:
+            run(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass qword accepted: %r" % (args,))
+
     # 2. Null return: tag 1, +0x08 = alignment, +0x10 = size.
     result, calls = run(0, OLD_PTR, 3, 8, 0x40, 0)
     check("fresh null result", words(result) == (1, 8, 0xC0))
