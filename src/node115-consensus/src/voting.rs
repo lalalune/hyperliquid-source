@@ -6,6 +6,7 @@
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
 pub mod proposal_order;
+mod proposal_time;
 use proposal_order::ProposalBatch;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -179,6 +180,16 @@ impl<E> ProposalStep<E> {
         rows.retain(|row| {
             !excluded.contains(&row.hash) && !state.excluded_batches.contains(&row.hash)
         });
+        Self::select_survivors(state, rows, current_round, last_proposed_round, empty_flag)
+    }
+
+    fn select_survivors(
+        state: &HotStuffVoteState,
+        mut rows: Vec<ProposalBatch>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
         proposal_order::order_proposal_batches(&mut rows);
         Self::select_prefix(
             state,
