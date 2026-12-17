@@ -54,10 +54,7 @@ class VaultsI3925RelocationsTest(unittest.TestCase):
         placed, rejected, comp, _delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
         self.assertEqual(placed, self.placed)
         self.assertEqual(rejected, self.rejected)
-        self.assertEqual(
-            {k: v for k, v in comp["summary"].items() if k != "total_vaults_windows_scanned"},
-            {k: v for k, v in self.comp["summary"].items() if k != "total_vaults_windows_scanned"},
-        )
+        self.assertEqual(comp["summary"], self.comp["summary"])
         self.assertEqual(comp["records"], self.comp["records"])
         s = self.comp["summary"]
         self.assertEqual(s["upgraded_windows"], 113)
@@ -66,6 +63,22 @@ class VaultsI3925RelocationsTest(unittest.TestCase):
         self.assertEqual(s["accepted_relocations"], 357)
         self.assertEqual(s["rejected_relocations"], 0)
         self.assertEqual(s["raw_equal_byte_gain"], 1413)
+
+    def test_original_census_order_and_input_controls(self) -> None:
+        rows = self.mod.wave1_windows(vreg.load()["windows"])
+        self.assertEqual(len(rows), 129)
+        self.assertEqual(sum(w["end"] - w["start"] for w in rows), 27806)
+        self.assertEqual([w["id"] for w in rows[:113]], [r["id"] for r in self.comp["records"]])
+        self.assertEqual(self.mod.wave1_windows(rows[::-1]), rows)
+        bad_source = {**rows[0]["source"], "body_sha256": "0" * 64}
+        for name, altered in (
+            ("missing unplaced row", rows[:-1]),
+            ("duplicate", rows + rows[:1]),
+            ("unlinked body", [{**rows[0], "source": bad_source}, *rows[1:]]),
+            ("census pointer", [{**rows[0], "relocations": rows[1]["relocations"]}, *rows[1:]]),
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "vaults census"):
+                self.mod.wave1_windows(altered)
 
     def test_reversibility_shift_and_corruption_controls(self) -> None:
         for rec in self.comp["records"]:
