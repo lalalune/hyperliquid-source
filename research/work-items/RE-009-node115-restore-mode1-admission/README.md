@@ -93,3 +93,6 @@ FIFO would block a plain read, whereas the native reports `missing file`.
 
 Next question: where does the composer's row (`rdx` of `0x434b9f0`, from `0x3c2e860` at
 `0x3c2ec16`) come from? Which scan selects it, and does that scan require the typed marker?
+Answered in [mode-one row source](../RE-009-node115-restore-mode1-row-source/README.md): an
+exact-height pick from the checkpoint scan, which needs either marker as a regular file. That
+packet also traces the base field `0x64f06c0 + 0x18` to `STATIC_CONFIG.cham_dir`.
