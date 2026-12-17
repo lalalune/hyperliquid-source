@@ -117,6 +117,7 @@ class AssetsI3908B18LegMarketAndTotalsTest(unittest.TestCase):
         staged = dict(base)
         staged['evidence_sha256'] = ev
         staged['windows'] = wins
+        (ROOT / 'work').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='i3908-b18-stage-', dir=ROOT / 'work') as td:
             reg_path = Path(td) / 'byte-windows.json'
             reg_path.write_text(json.dumps(staged), encoding='utf-8')

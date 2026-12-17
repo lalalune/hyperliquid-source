@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 115,648 | 394 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 144,563 | 476 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 159,072 | 596 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 135,403 | 395 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 136,382 | 397 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 64,509 | 194 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 107,597 | 232 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 45,607,493/83,719,936 bytes (54.47626%). Raw-equal positions: 44,159,081/83,719,936 (52.74620%). Whole ELF reproduced: no.
+Compared .text: 45,608,472/83,719,936 bytes (54.47743%). Raw-equal positions: 44,160,010/83,719,936 (52.74731%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 101,536 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 101,538 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -101639,5 +101639,7 @@ Of 135,313 node #115 unwind-index entries, 101,536 start at the address of a com
 | [Consensus bincode_fork Vec<(ConsensusTxHash, Tx)> decoder (0x5824840)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824840..0x5824b5b` | first-party clean-room rebuild | 745/795 (93.71%) |
 | [Consensus bincode_fork Vec<Arc<Block>> decoder (0x5824c60)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824c60..0x5824f18` | first-party clean-room rebuild | 646/696 (92.82%) |
 | [Result<(), ActionError>: outcome deploy rate limit. Err(0x191, "too many outcomes deployed today") when (+0x188).saturating_sub(+0x178) < n; Ok for the zero address; else looks the deployer up in the L1Map<Address, 0x50-byte record> at +0x140 (sorted VecDeque path through VecDeque::binary_search_by 0x4554ae0, BTreeMap path inlined with memcmp) and returns Err(0x191, "too many outcomes deployed today for deployer") when (+0x190).saturating_sub(record+0x38, else 0) < n; Ok tag 0x1a2 (0x3c0a180)](../research/work-items/RE-010-node115-exchange-outcome-deploy-limit/records.json) | `0x3c0a180..0x3c0a35c` | first-party clean-room rebuild | 461/476 (96.85%) |
+| [product::scaled_product (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/README.md) | `0x3c201e0..0x3c20385` | first-party clean-room rebuild | 397/421 (94.30%) |
+| [resolve::asset (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/README.md) | `0x46aac00..0x46aae2e` | first-party clean-room rebuild | 532/558 (95.34%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
