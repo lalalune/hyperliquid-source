@@ -441,7 +441,7 @@ fn handle_info_request(
                     sz_decimals: spec.sz_decimals,
                     wei_decimals: spec.wei_decimals,
                     index: idx as u64,
-                    token_id: [0u8; 16],
+                    token_id: eng.spot_token_id(idx),
                     is_canonical: idx == 0,
                     evm_contract: None,
                     full_name: None,

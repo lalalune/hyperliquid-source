@@ -1182,6 +1182,19 @@ impl NodeEngine {
         idx
     }
 
+    /// Set the identifier that names `token` in a `spotSend` and in `spotMeta`.
+    pub fn set_spot_token_id(&mut self, token: usize, id: [u8; 16]) {
+        self.ledgers.token_ids.retain(|_, other| *other != token);
+        self.ledgers.token_ids.insert(id, token);
+        self.refresh_state_root();
+    }
+
+    /// Zero if it is not known.
+    pub fn spot_token_id(&self, token: usize) -> [u8; 16] {
+        let ids = &self.ledgers.token_ids;
+        ids.iter().find(|&(_, other)| *other == token).map_or([0; 16], |(id, _)| *id)
+    }
+
     pub fn spot_token_count(&self) -> usize {
         self.ledgers.spot.tokens.len()
     }
@@ -1543,7 +1556,7 @@ impl NodeEngine {
                 sz_decimals: spec.sz_decimals,
                 wei_decimals: spec.wei_decimals,
                 index: index as u64,
-                token_id: [0u8; 16],
+                token_id: self.spot_token_id(index),
                 is_canonical: index == 0,
                 evm_contract: None,
                 full_name: Some(spec.name.as_str()),

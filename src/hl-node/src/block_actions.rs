@@ -44,6 +44,7 @@ use node115_staking::withdrawal_queue::{
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
+use crate::spot_send::{self, TokenIds};
 use crate::usd;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -96,6 +97,7 @@ enum Step {
     Deposit { wei: u64 },
     ClassTransfer { amount: String, to_perp: bool },
     UsdSend(usd::Send),
+    SpotSend(spot_send::Send),
 }
 
 #[derive(Debug)]
@@ -203,6 +205,20 @@ pub(crate) fn plan(
                     _ => return Err(refuse("malformed")),
                 }
             }
+            // As for `usdSend`.
+            ("spotSend", _) if !ledgers.perps.markets.is_empty() && !ledgers.spot.tokens.is_empty() => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::SpotSend { destination, token, amount, time }) => {
+                        Step::SpotSend(spot_send::Send {
+                            destination: destination.to_owned(),
+                            token: token.to_owned(),
+                            amount: amount.to_owned(),
+                            time,
+                        })
+                    }
+                    _ => return Err(refuse("malformed")),
+                }
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -271,7 +287,7 @@ impl Plan {
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         begin_block(ledgers, self.time_ms, now);
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -282,6 +298,7 @@ impl Plan {
                 ex,
                 approvals: builder_approvals,
                 usd_sends,
+                token_ids,
                 staking: Staking { chain: self.chain, now, native_token, withdrawals, spot },
             };
             let run = |(index, action): (usize, Planned)| {
@@ -303,6 +320,7 @@ struct State<'a> {
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
     usd_sends: &'a mut BTreeMap<Address, u64>,
+    token_ids: &'a TokenIds,
     staking: Staking<'a>,
 }
 
@@ -418,7 +436,8 @@ impl Planned {
             | Step::Withdraw { .. }
             | Step::Deposit { .. }
             | Step::ClassTransfer { .. }
-            | Step::UsdSend(_) => ActionWeight::ONE,
+            | Step::UsdSend(_)
+            | Step::SpotSend(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -462,6 +481,12 @@ impl Planned {
                 let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
                 usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, signer, &request)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::SpotSend(request) => {
+                let dex = state.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let Staking { spot, native_token, .. } = &mut state.staking;
+                spot_send::send(&dex.clearinghouse, spot, state.token_ids, *native_token, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Order(batch) => {
