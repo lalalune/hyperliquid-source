@@ -1,0 +1,4 @@
+# RE-002-i3929-zforks-closure-and-license-audit offline replay log
+$ python3 research/work-items/RE-002-i3929-zforks-closure-and-license-audit/audit.py --self-test
+Verified z_forks audit: 8/8 forks, 8/8 permissive upstream licenses, 1/8 reconstructed, 7/8 bounded open (rr02_status=open), 180/382 Location-FDEs matched (110910/611166 B, 53 raw-equal).
+Negative controls rejected (7/7): invalid_unmatched_fde_span, missing_zfork_from_provenance, non_permissive_upstream_license, premature_rr02_closure_claim, reconstructed_fork_missing_crate, regressed_matched_fde_count, tampered_target_sha256

@@ -1118,3 +1118,79 @@ impl<C> DexRegistry<C> {
         self.slots.iter()
     }
 }
+
+/// Target slot for clearinghouse mutation (`0x38b4700`).
+///
+/// `New` owns a heap-allocated `(PerpDex, Clearinghouse)` pair that has not
+/// been appended yet; `Existing` borrows parallel slices and indexes by `Pdi`.
+#[derive(Debug)]
+pub enum ClearinghouseSlot<'a, P, C> {
+    New {
+        boxed: Box<(P, C)>,
+    },
+    Existing {
+        pdi: Pdi,
+        perps: &'a mut [P],
+        houses: &'a mut [C],
+    },
+}
+
+/// Failure modes of [`apply_clearinghouse_slot`] (`0x38b4700`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SlotApplyError<E> {
+    /// `Existing` failed the clearinghouse bounds check first (`clearinghouses.rs:17`).
+    ClearinghouseOutOfBounds { pdi: Pdi, len: usize },
+    /// `Existing` passed clearinghouses but failed the perp dex bounds check (`perp_dex.rs:34`).
+    PerpDexOutOfBounds { pdi: Pdi, len: usize },
+    /// Either the prepare or apply step returned an error.
+    Step(E),
+}
+
+/// Run the two-phase prepare/apply clearinghouse step observed at node #115 `0x38b4700`.
+///
+/// - For `Existing`: checks `houses` bounds before `perps` bounds (matching `0x38b4734`
+///   and `0x38b475d`). On error, the borrowed slices remain intact.
+/// - For `New`: skips registry bounds checks, passes `&mut boxed.1` as the clearinghouse,
+///   and drops the boxed `(P, C)` in field order (`P` then `C`) if either step fails,
+///   returning `Ok(slot)` intact when both succeed.
+pub fn apply_clearinghouse_slot<'a, P, C, A, Prep, E>(
+    mut slot: ClearinghouseSlot<'a, P, C>,
+    arg: &A,
+    house_word_58: impl FnOnce(&C) -> u64,
+    prepare: impl FnOnce(&A, u64) -> Result<Prep, E>,
+    apply: impl FnOnce(&mut C, Prep) -> Result<(), E>,
+) -> Result<ClearinghouseSlot<'a, P, C>, SlotApplyError<E>> {
+    let house: &mut C = match &mut slot {
+        ClearinghouseSlot::New { boxed } => &mut boxed.1,
+        ClearinghouseSlot::Existing { pdi, perps, houses } => {
+            let hlen = houses.len();
+            let house = houses
+                .get_mut(pdi.0)
+                .ok_or(SlotApplyError::ClearinghouseOutOfBounds {
+                    pdi: *pdi,
+                    len: hlen,
+                })?;
+            let plen = perps.len();
+            if pdi.0 >= plen {
+                return Err(SlotApplyError::PerpDexOutOfBounds {
+                    pdi: *pdi,
+                    len: plen,
+                });
+            }
+            house
+        }
+    };
+    let w58 = house_word_58(house);
+    let prepared = match prepare(arg, w58) {
+        Ok(p) => p,
+        Err(e) => {
+            drop(slot);
+            return Err(SlotApplyError::Step(e));
+        }
+    };
+    if let Err(e) = apply(house, prepared) {
+        drop(slot);
+        return Err(SlotApplyError::Step(e));
+    }
+    Ok(slot)
+}

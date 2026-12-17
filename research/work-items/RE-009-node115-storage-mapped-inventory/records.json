@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-node115-storage-mapped-inventory",
+  "component": "storage",
+  "issue": 3910,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "unified_first_party_fdes": 176,
+    "unified_first_party_bytes": 127957,
+    "db_src_files": 5,
+    "db_src_locations_verified": 28,
+    "db_closure_fdes": 21,
+    "db_closure_bytes": 32810,
+    "registered_fp_storage_windows": 113,
+    "registered_fp_storage_bytes": 50599,
+    "registered_fp_extent_mismatches": 0,
+    "src_cited_storage_fdes": 77,
+    "bracketed_residual_fdes": 17,
+    "bracketed_residual_bytes": 16019,
+    "outside_db_closure_fdes": 155,
+    "dec11_named_outside_closure_verified": 4,
+    "rocksdb_dep_storage_windows": 312,
+    "rocksdb_dep_storage_bytes": 90404,
+    "rocksdb_dep_by_bucket": {
+      "rust-alloc": 60,
+      "rust-core": 208,
+      "vendored-crates": 44
+    },
+    "rocksdb_src_locations_verified": 8,
+    "rocksdb_c_api_ffi_targets_called": 41,
+    "librocksdb_sys_registry_windows": 10221,
+    "librocksdb_sys_c_api_registry_windows": 66,
+    "external_callers_excluded": 7,
+    "external_callers_excluded_bytes": 53158,
+    "rodata_literals_verified": 19,
+    "instruction_anchors_verified": 11,
+    "data_table_anchors_verified": 1,
+    "internal_e8_edges": 58,
+    "outbound_sibling_e8_edges": {
+      "abci": 9,
+      "evm": 2,
+      "foundation": 17
+    },
+    "outbound_dependency_e8_edges": {
+      "action-wire:rust-core": 1,
+      "foundation:rust-alloc": 48,
+      "foundation:rust-core": 66,
+      "foundation:rust-std": 15,
+      "foundation:vendored-crates": 67,
+      "storage:rust-alloc": 23,
+      "storage:rust-core": 53,
+      "storage:vendored-crates": 15,
+      "transport:vendored-crates": 1
+    },
+    "distinct_uncompared_outbound_e8_callees": 76,
+    "legacy_residual_packet_total": 31,
+    "legacy_residual_now_registered": 26,
+    "legacy_residual_still_unregistered": [
+      "0x25d3f20",
+      "0x2b2be60",
+      "0x4468e30",
+      "0x57c6530",
+      "0x59ffa30"
+    ],
+    "total_function_windows_for_identity": null
+  },
+  "db_src_locations": [
+    {
+      "va": "0x64089c8",
+      "file": "db/src/db_hub.rs",
+      "line": 62,
+      "col": 41
+    },
+    {
+      "va": "0x64089e0",
+      "file": "db/src/db_hub.rs",
+      "line": 66,
+      "col": 14
+    },
+    {
+      "va": "0x64089f8",
+      "file": "db/src/db_hub.rs",
+      "line": 68,
+      "col": 14
+    },
+    {
+      "va": "0x6408bd0",
+      "file": "db/src/owned_db_home.rs",
+      "line": 21,
+      "col": 9
+    },
+    {
+      "va": "0x6432db8",
+      "file": "db/src/db_home.rs",
+      "line": 21,
+      "col": 24
+    },
+    {
+      "va": "0x6445168",
+      "file": "db/src/block_reader.rs",
+      "line": 45,
+      "col": 114
+    },
+    {
+      "va": "0x6445180",
+      "file": "db/src/block_reader.rs",
+      "line": 27,
+      "col": 70
+    },
+    {
+      "va": "0x644ab80",
+      "file": "db/src/block_reader.rs",
+      "line": 29,
+      "col": 26
+    },
+    {
+      "va": "0x646e320",
+      "file": "db/src/owned_db_home.rs",
+      "line": 72,
+      "col": 37
+    },
+    {
+      "va": "0x646e338",
+      "file": "db/src/db_hub.rs",
+      "line": 25,
+      "col": 38
+    },
+    {
+      "va": "0x646e350",
+      "file": "db/src/db_hub.rs",
+      "line": 51,
+      "col": 18
+    },
+    {
+      "va": "0x648b868",
+      "file": "db/src/db_home.rs",
+      "line": 286,
+      "col": 44
+    },
+    {
+      "va": "0x648b890",
+      "file": "db/src/db_home.rs",
+      "line": 317,
+      "col": 27
+    },
+    {
+      "va": "0x648b8a8",
+      "file": "db/src/db_home.rs",
+      "line": 291,
+      "col": 13
+    },
+    {
+      "va": "0x648b8c0",
+      "file": "db/src/db_home.rs",
+      "line": 291,
+      "col": 88
+    },
+    {
+      "va": "0x648b8d8",
+      "file": "db/src/db_home.rs",
+      "line": 302,
+      "col": 21
+    },
+    {
+      "va": "0x648b8f0",
+      "file": "db/src/db_home.rs",
+      "line": 302,
+      "col": 106
+    },
+    {
+      "va": "0x648b908",
+      "file": "db/src/db_home.rs",
+      "line": 309,
+      "col": 29
+    },
+    {
+      "va": "0x648b920",
+      "file": "db/src/db_home.rs",
+      "line": 310,
+      "col": 34
+    },
+    {
+      "va": "0x648b948",
+      "file": "db/src/db_home.rs",
+      "line": 21,
+      "col": 24
+    },
+    {
+      "va": "0x648b960",
+      "file": "db/src/db_home.rs",
+      "line": 85,
+      "col": 13
+    },
+    {
+      "va": "0x648f260",
+      "file": "db/src/rocks_db.rs",
+      "line": 58,
+      "col": 49
+    },
+    {
+      "va": "0x649d948",
+      "file": "db/src/db_hub.rs",
+      "line": 25,
+      "col": 38
+    },
+    {
+      "va": "0x649d960",
+      "file": "db/src/db_hub.rs",
+      "line": 51,
+      "col": 18
+    },
+    {
+      "va": "0x64b0a78",
+      "file": "db/src/owned_db_home.rs",
+      "line": 72,
+      "col": 37
+    },
+    {
+      "va": "0x64b0a90",
+      "file": "db/src/rocks_db.rs",
+      "line": 58,
+      "col": 49
+    },
+    {
+      "va": "0x64b7e78",
+      "file": "db/src/db_home.rs",
+      "line": 21,
+      "col": 24
+    },
+    {
+      "va": "0x64b7e90",
+      "file": "db/src/db_home.rs",
+      "line": 85,
+      "col": 13
+    }
+  ],
+  "rocksdb_src_locations": [
+    {
+      "va": "0x64301c0",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_iterator.rs",
+      "line": 109,
+      "col": 51,
+      "sample_referrers": [
+        "0x2698000"
+      ]
+    },
+    {
+      "va": "0x646eda8",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db.rs",
+      "line": 629,
+      "col": 60,
+      "sample_referrers": []
+    },
+    {
+      "va": "0x64938a8",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_iterator.rs",
+      "line": 109,
+      "col": 51,
+      "sample_referrers": [
+        "0x2698000"
+      ]
+    },
+    {
+      "va": "0x649e8d0",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_iterator.rs",
+      "line": 109,
+      "col": 51,
+      "sample_referrers": [
+        "0x2698000"
+      ]
+    },
+    {
+      "va": "0x64c0f00",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs",
+      "line": 3065,
+      "col": 13,
+      "sample_referrers": [
+        "0x3d5ed10",
+        "0x4524660",
+        "0x57c6530"
+      ]
+    },
+    {
+      "va": "0x64c0f18",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs",
+      "line": 3195,
+      "col": 9,
+      "sample_referrers": [
+        "0x2a0e680",
+        "0x3d5eba0"
+      ]
+    },
+    {
+      "va": "0x64c0f30",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs",
+      "line": 56,
+      "col": 86,
+      "sample_referrers": [
+        "0x4524660",
+        "0x57c6530"
+      ]
+    },
+    {
+      "va": "0x64c0f48",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs",
+      "line": 650,
+      "col": 9,
+      "sample_referrers": [
+        "0x4524660",
+        "0x57c6530"
+      ]
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "db_hub_subdir",
+      "va": "0x443e3b",
+      "ascii": "/hyperliquid_data/db_hub"
+    },
+    {
+      "name": "ckpt_outer_missing",
+      "va": "0x433a08",
+      "ascii": "checkpoint outer dir does not exist "
+    },
+    {
+      "name": "no_ckpts_to_load",
+      "va": "0x435938",
+      "ascii": "no checkpoints to load: "
+    },
+    {
+      "name": "unable_load_ckpt",
+      "va": "0x436988",
+      "ascii": "unable to load any current checkpoint from "
+    },
+    {
+      "name": "ckpt_complete_path",
+      "va": "0x44bb46",
+      "ascii": "/CHECKPOINT_COMPLETE"
+    },
+    {
+      "name": "ckpt_subdir_path",
+      "va": "0x43473b",
+      "ascii": "/checkpoint"
+    },
+    {
+      "name": "db_kind_prefixes_29",
+      "va": "0x7bd4ed",
+      "ascii": "cAlunfbiPsufaTrhetfHaHohtsthupuasegPdedrvbEtEnEbsosqEaEcEs"
+    },
+    {
+      "name": "evm_state_dir",
+      "va": "0x459a58",
+      "ascii": "EvmState"
+    },
+    {
+      "name": "evm_state_cf_accounts",
+      "va": "0x456bf0",
+      "ascii": "EvmStateAccounts"
+    },
+    {
+      "name": "evm_state_cf_contracts",
+      "va": "0x7bd710",
+      "ascii": "EvmStateContracts"
+    },
+    {
+      "name": "evm_state_cf_storage",
+      "va": "0x7bd721",
+      "ascii": "EvmStateStorage"
+    },
+    {
+      "name": "exchange_dir",
+      "va": "0x4595c0",
+      "ascii": "Exchange"
+    },
+    {
+      "name": "rpc_dir",
+      "va": "0x47b428",
+      "ascii": "Rpc"
+    },
+    {
+      "name": "invalid_marker_write",
+      "va": "0x7bd730",
+      "ascii": "InvalidMarkerWrite"
+    },
+    {
+      "name": "invalid_data_write",
+      "va": "0x451bf0",
+      "ascii": "InvalidDataWrite"
+    },
+    {
+      "name": "rocksdb_read_opts_err",
+      "va": "0x7bd742",
+      "ascii": "Unable to create RocksDB read options"
+    },
+    {
+      "name": "rocksdb_write_opts_err",
+      "va": "0x94440f",
+      "ascii": "Could not create RocksDB write options"
+    },
+    {
+      "name": "rocksdb_null_cf_err",
+      "va": "0x7bd7da",
+      "ascii": "Received null column family handle from DB."
+    },
+    {
+      "name": "rocksdb_ckpt_obj_err",
+      "va": "0x47b42b",
+      "ascii": "Could not create checkpoint object."
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "db_hub_mkdir_0777",
+      "va": "0x1692ce3",
+      "hex": "c7442428ff010000",
+      "note": "mov dword ptr [rsp+0x28], 0x1ff (0o777)"
+    },
+    {
+      "name": "db_home_reject_plus",
+      "va": "0x4469183",
+      "hex": "83fe2b",
+      "note": "cmp esi, 0x2b ('+')"
+    },
+    {
+      "name": "db_home_reject_minus",
+      "va": "0x4469188",
+      "hex": "83fe2d",
+      "note": "cmp esi, 0x2d ('-')"
+    },
+    {
+      "name": "db_home_digit_cmp",
+      "va": "0x44691d7",
+      "hex": "83fe09",
+      "note": "cmp esi, 9 (unsigned decimal digit check)"
+    },
+    {
+      "name": "db_hub_live_tier_cmp",
+      "va": "0x3d4c7fa",
+      "hex": "4080fd14",
+      "note": "cmp bpl, 0x14 (live tier kind threshold)"
+    },
+    {
+      "name": "db_hub_live_shard1_bt",
+      "va": "0x3d4c825",
+      "hex": "b80001e000440fa3f8",
+      "note": "mov eax, 0x00e00100; bt eax, r15d (shard 1 bitmask)"
+    },
+    {
+      "name": "db_hub_live_prefix_lea",
+      "va": "0x3d4c899",
+      "hex": "488d0550d572024e8b24f8",
+      "note": "lea rax, [rip+0x272d550] -> 0x6479df0 29-kind prefix pointer table"
+    },
+    {
+      "name": "db_hub_live_shard2_mov",
+      "va": "0x3d4cacb",
+      "hex": "41b502",
+      "note": "mov r13b, 2 (shard 2 tag)"
+    },
+    {
+      "name": "db_hub_slow_shard0_bt",
+      "va": "0x57c58f5",
+      "hex": "b8fffe1f03440fa3f8",
+      "note": "mov eax, 0x031ffeff; bt eax, r15d (shard 0 bitmask)"
+    },
+    {
+      "name": "db_hub_slow_shard1_bt",
+      "va": "0x57c5935",
+      "hex": "b80001e000440fa3f8",
+      "note": "mov eax, 0x00e00100; bt eax, r15d (shard 1 bitmask)"
+    },
+    {
+      "name": "db_hub_slow_prefix_lea",
+      "va": "0x57c59a9",
+      "hex": "488d0588b6ce004e8b24f8",
+      "note": "lea rax, [rip+0xceb688] -> 0x6479df0 (slow shard prefix table)"
+    }
+  ],
+  "data_table_anchors": [
+    {
+      "name": "db_hub_prefix_ptr_table_entry0",
+      "va": "0x6479df0",
+      "expected_reloc_target": "0x7bd4ed",
+      "note": "First entry of 29-kind 2-byte prefix slice table in .data.rel.ro -> .rodata 0x7bd4ed ('cA')"
+    }
+  ]
+}
