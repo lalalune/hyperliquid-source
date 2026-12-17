@@ -290,6 +290,23 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         Err(RegistryError::DexDisabled(DisabledState::UserDisabled))
     );
 
+    // Selectors reached with AL=1 after successful preparation. Include
+    // the nested selectors and both sides of the owner comparison.
+    let selectors = [9, 12, 10, 11, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7];
+    let mut enabled = reg.clone();
+    let DexMetadata::Hip3 { state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    state.disabled_state = DisabledState::Na;
+    for tag in selectors {
+        let action = Hip3DeployAction::from_tag(tag).unwrap();
+        assert!(enabled.authorize_hip3_action(pdi1, action, &deployer).is_ok());
+        assert_eq!(
+            enabled.authorize_hip3_action(pdi1, action, &stranger),
+            Err(RegistryError::UnauthorizedDeployer),
+        );
+    }
+
     // At 0x2c4835f all three nonzero bytes reject before the owner and
     // permission checks, even for a caller lacking the disable selector.
     for initial in [
@@ -302,6 +319,16 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
             unreachable!()
         };
         state.disabled_state = initial;
+        for tag in selectors {
+            let action = Hip3DeployAction::from_tag(tag).unwrap();
+            for caller in [deployer, stranger] {
+                assert_eq!(
+                    trial.authorize_hip3_action(pdi1, action, &caller),
+                    Err(RegistryError::DexDisabled(initial)),
+                    "{action:?}, {initial:?}, {caller:?}"
+                );
+            }
+        }
         for caller in [deployer, disable_sub, oracle_sub] {
             assert_eq!(
                 trial.set_disabled_state(pdi1, &caller, DisabledState::UserDisabled, false),

@@ -165,7 +165,8 @@ impl<C> DexRegistry<C> {
     }
 
     /// Checks the caller's permission and the HIP-3 DEX state.
-    /// For `DisableDex`, an already disabled DEX takes precedence.
+    /// Assumes successful action preparation. Selectors reached with
+    /// AL=1 reject a disabled HIP-3 row before testing permissions.
     pub fn authorize_hip3_action(
         &self,
         pdi: Pdi,
@@ -176,9 +177,19 @@ impl<C> DexRegistry<C> {
         match &slot.metadata {
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
-                // Raw action 14 checks the state at 0x2c4835f before
-                // comparing the owner or testing selector 0x13.
-                if action == Hip3DeployAction::DisableDex {
+                // Raw tags 2, 3, 4, 5, 14, 15 and 17 reach 0x2c48356
+                // with AL=1. Other paths can carry a helper result in AL.
+                let state_first = action.is_hip3_star()
+                    || matches!(
+                        action,
+                        Hip3DeployAction::SetOracle
+                            | Hip3DeployAction::HaltTrading
+                            | Hip3DeployAction::InsertMarginTable
+                            | Hip3DeployAction::SetFeeRecipient
+                            | Hip3DeployAction::DisableDex
+                            | Hip3DeployAction::SetPerpAnnotation
+                    );
+                if state_first {
                     Self::require_enabled(state.disabled_state)?;
                 }
                 if !schema
@@ -187,7 +198,7 @@ impl<C> DexRegistry<C> {
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
-                if action != Hip3DeployAction::DisableDex {
+                if !state_first {
                     Self::require_enabled(state.disabled_state)?;
                 }
                 Ok(schema)
