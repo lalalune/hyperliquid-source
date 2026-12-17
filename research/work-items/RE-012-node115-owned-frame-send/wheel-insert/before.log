@@ -1,0 +1,21 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: no method named `insert_timer` found for struct `node115_owned_frame_send::TimerQueue` in the current scope
+  --> tests/insert.rs:26:67
+   |
+26 |             let (level, slot, returned, registered) = match queue.insert_timer(entry) {
+   |                                                                   ^^^^^^^^^^^^ method not found in `node115_owned_frame_send::TimerQueue`
+
+error[E0599]: no method named `insert_timer` found for struct `node115_owned_frame_send::TimerQueue` in the current scope
+  --> tests/insert.rs:52:32
+   |
+52 |     let _ = TimerQueue::new(0).insert_timer(TimerRecord::new(u64::MAX, None));
+   |                                ^^^^^^^^^^^^ method not found in `node115_owned_frame_send::TimerQueue`
+
+error[E0599]: no method named `insert_timer` found for struct `node115_owned_frame_send::TimerQueue` in the current scope
+  --> tests/insert.rs:60:19
+   |
+60 |             queue.insert_timer(TimerRecord::new(tick, None)).ok(),
+   |                   ^^^^^^^^^^^^ method not found in `node115_owned_frame_send::TimerQueue`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-owned-frame-send` (test "insert") due to 3 previous errors

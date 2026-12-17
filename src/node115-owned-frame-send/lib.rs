@@ -1140,3 +1140,21 @@ impl TimerRecord {
         Task::Ready(())
     }
 }
+
+impl TimerQueue {
+    /// Insert a detached entry (0x5cf6880). Return the requested tick on
+    /// success, or transfer the elapsed entry back for immediate completion.
+    pub fn insert_timer(&mut self, mut entry: TimerRecord) -> Result<u64, TimerRecord> {
+        let tick = entry.state;
+        assert!(tick != u64::MAX, "Timer already fired");
+        entry.registered = tick;
+        let elapsed = self.elapsed();
+        if tick <= elapsed {
+            return Err(entry);
+        }
+        let level = ((tick ^ elapsed).ilog2() / 6).min(5);
+        let slot = (tick >> (6 * level)) & 63;
+        self.place(level as usize, slot as u32, entry);
+        Ok(tick)
+    }
+}
