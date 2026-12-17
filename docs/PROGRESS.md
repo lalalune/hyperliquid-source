@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 711,964 | 1,192 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 712,433 | 1,193 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,015,576/83,719,936 bytes (39.43574%). Raw-equal positions: 32,434,391/83,719,936 (38.74154%). Whole ELF reproduced: no.
+Compared .text: 33,016,045/83,719,936 bytes (39.43630%). Raw-equal positions: 32,434,980/83,719,936 (38.74224%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,959 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,960 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5495,6 +5495,7 @@ Of 135,313 node #115 unwind-index entries, 84,959 start at the address of a comp
 | [JSON line writer of (hash, null, number) (0x50dfa20)](../research/work-items/RE-012-node115-tuple-line-writers/records.json) | `0x50dfa20..0x50dfd53` | first-party clean-room rebuild | 754/819 (92.06%) |
 | [JSON line writer of (address, fill) (0x50e5300)](../research/work-items/RE-012-node115-tuple-line-writers/records.json) | `0x50e5300..0x50e55ec` | first-party clean-room rebuild | 687/748 (91.84%) |
 | [JSON line writer of (time, element) (0x50e50b0)](../research/work-items/RE-012-node115-tuple-line-writers/records.json) | `0x50e50b0..0x50e52f2` | first-party clean-room rebuild | 527/578 (91.18%) |
+| [Random one-in-N sampler (0x1562120)](../research/work-items/RE-012-node115-timed-attempt-placement/records.json) | `0x1562120..0x15622f5` | first-party clean-room rebuild (relocations placed) | 469/469 (100.00%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -7446,7 +7447,7 @@ Of 135,313 node #115 unwind-index entries, 84,959 start at the address of a comp
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-node115-ip-admission/records.json) | `0x4770f40..0x47710d9` | first-party rebuild | 363/409 (88.75%) |
 | [IpSemaphore constructor Pool::new (0x47710e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47710e0..0x477165a` | first-party rebuild | 1,196/1,402 (85.31%) |
 | [IP admission lock-site wrapper, LockId::track instance (0x4774c50)](../research/work-items/RE-012-node115-lock-site-wrapper/records.json) | `0x4774c50..0x4774eab` | first-party rebuild | 504/603 (83.58%) |
-| [Per-IP lock and acquisition, Profile::timed_acquire (0x47849c0)](../research/work-items/RE-012-node115-timed-attempt/records.json) | `0x47849c0..0x4784cf9` | first-party rebuild | 705/825 (85.45%) |
+| [Per-IP lock and acquisition, Profile::timed_acquire (0x47849c0)](../research/work-items/RE-012-node115-timed-attempt-placement/records.json) | `0x47849c0..0x4784cf9` | first-party clean-room rebuild (relocations placed) | 825/825 (100.00%) |
 | [IP registry prune (0x476c260)](../research/work-items/RE-012-node115-ip-prune/records.json) | `0x476c260..0x476c5b3` | first-party rebuild | 817/851 (96.00%) |
 | [IP registry UTC cadence (0x154ce40)](../research/work-items/RE-012-node115-utc-cadence-order/records.json) | `0x154ce40..0x154cfe0` | first-party clean-room rebuild (relocations placed) | 416/416 (100.00%) |
 | [TCP greeting BroadcastGroup Debug (0x2b415d0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x2b415d0..0x2b41603` | Rust transport formatter placement | 51/51 (100.00%) |
