@@ -1,0 +1,58 @@
+"""Check original #3914 windows and the eight exact Wave 1 promotions."""
+import hashlib
+import json
+
+WAVE = 'research/work-items/RE-010-i3914-l1-shared-relocations-wave1'
+# Indices in Wave 1 comparison.json. Index 5 is a separate nonce-check packet.
+PLACED = {0x38d2b00: 0, 0x38d2ef0: 1, 0x38d3100: 2, 0x38d7f20: 3,
+          0x421e9d0: 4, 0x43099f0: 6, 0x4e36af0: 7, 0x5b07c50: 8}
+
+
+def original_rows(case, root, base, records, registry):
+    """Return the original owners only after validating their live registrations."""
+    evidence = f'{base}/records.json'
+    starts = {r['start'] for r in records}
+    ids = {r['id'] for r in records}
+    active = [w for w in registry['windows']
+              if w['start'] in starts or w['id'] in ids or w['evidence'] == evidence
+              or w.get('prior_candidate', {}).get('evidence') == evidence]
+    case.assertCountEqual([w['start'] for w in active], starts)
+    case.assertCountEqual([w['id'] for w in active], ids)
+    by_start = {w['start']: w for w in active}
+
+    def pinned(path):
+        data = (root / path).read_bytes()
+        case.assertEqual(hashlib.sha256(data).hexdigest(), registry['evidence_sha256'][path])
+        return data
+
+    def bind(row, record, path, blob, index):
+        case.assertEqual((row['target'], row['component']), ('node115', 'l1-shared'))
+        for key in ('id', 'start', 'end', 'target_body_sha256'):
+            case.assertEqual(row[key], record[key])
+        case.assertEqual(row['evidence'], path)
+        case.assertEqual(row['relocations'], {'path': path, 'pointer': ['records', index, 'relocations']})
+        start, length = record['source_offset'], record['end'] - record['start']
+        body = pinned(blob)[start:start + length]
+        case.assertEqual(len(body), length)
+        case.assertEqual(hashlib.sha256(body).hexdigest(), record['source_body_sha256'])
+        case.assertEqual(row['source'], {'encoding': 'binary', 'path': blob, 'offset': start,
+                                         'length': length, 'body_sha256': record['source_body_sha256']})
+
+    case.assertEqual(json.loads(pinned(evidence))['records'], records)
+    wave = f'{WAVE}/comparison.json'
+    placement = json.loads(pinned(wave))
+    case.assertEqual(placement['target_sha256'], registry['targets']['node115']['sha256'])
+    placed = placement['records']
+    originals = {}
+    for index, record in enumerate(records):
+        start = record['start']
+        row = by_start[start]
+        if start in PLACED:
+            j = PLACED[start]
+            bind(row, placed[j], wave, f'{WAVE}/placed.bin', j)
+            case.assertEqual(row['target_body_sha256'], record['target_body_sha256'])
+            case.assertIn('prior_candidate', row)
+            row = row['prior_candidate']
+        bind(row, record, evidence, f'{base}/bodies.bin', index)
+        originals[start] = row
+    return originals

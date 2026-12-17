@@ -1,0 +1,111 @@
+//! Replays rows interpreted from node #115's `Vault::relationship_equity_helper` / `lockup_until`
+//! (`0x44acdc0..0x44ad02c`, RE-001-node115-vaults-behavior-followers).
+
+use std::collections::{BTreeMap, VecDeque};
+use std::time::Duration;
+
+use vaults::followers::{follower_lockup_until, FollowerLockup, FollowerMap, NaiveTimestamp};
+use vaults::Address;
+
+fn address(text: &str) -> Address {
+    let mut bytes = [0u8; 20];
+    bytes[12..].copy_from_slice(&text.parse::<u64>().unwrap().to_be_bytes());
+    bytes
+}
+
+fn hex_u32(text: &str) -> u32 {
+    u32::from_str_radix(text.trim_start_matches("0x"), 16).unwrap()
+}
+
+fn hex_u64(text: &str) -> u64 {
+    u64::from_str_radix(text.trim_start_matches("0x"), 16).unwrap()
+}
+
+fn build_map(spec: &str, entries: &[(Address, FollowerLockup)]) -> FollowerMap<FollowerLockup> {
+    if spec == "btree" {
+        let mut map = BTreeMap::new();
+        for &(key, val) in entries {
+            map.insert(key, val);
+        }
+        FollowerMap::Large(map)
+    } else {
+        let parts: Vec<&str> = spec.split(':').collect();
+        assert_eq!(parts[0], "deque", "unexpected map_kind {spec}");
+        let cap: usize = parts[1].parse().unwrap();
+        let head: usize = parts[2].parse().unwrap();
+        let mut deque = VecDeque::with_capacity(cap.max(entries.len()));
+        for _ in 0..head {
+            deque.push_back((
+                [0u8; 20],
+                FollowerLockup {
+                    lockup_start: NaiveTimestamp::UNIX_EPOCH,
+                },
+            ));
+            deque.pop_front();
+        }
+        for &(key, val) in entries {
+            deque.push_back((key, val));
+        }
+        FollowerMap::Small(deque)
+    }
+}
+
+#[test]
+fn relationship_equity_helper_matches_interpreted_binary_rows() {
+    let mut checked = 0usize;
+    let mut misses = 0usize;
+    let mut saturated = 0usize;
+    for row in include_str!("relationship_equity_helper_115.tsv").lines().skip(1) {
+        let field: Vec<&str> = row.split('\t').collect();
+        let map_spec = field[0];
+        let user = address(field[1]);
+        let entries: Vec<(Address, FollowerLockup)> = field[2]
+            .split(',')
+            .filter(|item| *item != "-")
+            .map(|item| {
+                let parts: Vec<&str> = item.split(':').collect();
+                (
+                    address(parts[0]),
+                    FollowerLockup {
+                        lockup_start: NaiveTimestamp {
+                            date_raw: hex_u32(parts[1]) as i32,
+                            secs: parts[2].parse().unwrap(),
+                            nanos: parts[3].parse().unwrap(),
+                        },
+                    },
+                )
+            })
+            .collect();
+        let lockup_secs_bits = hex_u64(field[3]);
+        let dur_secs: u64 = field[4].parse().unwrap();
+        let dur_nanos: u32 = field[5].parse().unwrap();
+        let expected = NaiveTimestamp {
+            date_raw: hex_u32(field[6]) as i32,
+            secs: field[7].parse().unwrap(),
+            nanos: field[8].parse().unwrap(),
+        };
+        let expected_called = field[9] == "1";
+
+        let followers = build_map(map_spec, &entries);
+        let mut called = false;
+        let got = follower_lockup_until(&followers, &user, f64::from_bits(lockup_secs_bits), |s| {
+            assert_eq!(s.to_bits(), lockup_secs_bits, "{row}");
+            called = true;
+            Duration::new(dur_secs, dur_nanos)
+        });
+
+        assert_eq!(got, expected, "{row}");
+        assert_eq!(called, expected_called, "{row}");
+        if !called {
+            assert_eq!(got, NaiveTimestamp::UNIX_EPOCH, "{row}");
+            misses += 1;
+        }
+        if got == NaiveTimestamp::MAX {
+            saturated += 1;
+        }
+        checked += 1;
+    }
+    assert!(checked >= 300, "unexpected row count: {checked}");
+    assert!(misses > 15, "too few non-follower misses: {misses}");
+    assert!(saturated > 10, "too few NaiveDateTime::MAX saturations: {saturated}");
+}

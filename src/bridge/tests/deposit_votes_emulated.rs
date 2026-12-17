@@ -57,7 +57,7 @@ fn or_dash(text: String) -> String {
 
 /// Validator keys are shown by index and members by address byte; both are the
 /// first address byte here.
-fn voters(set: &BTreeSet<Address>) -> String {
+fn voters<const N: usize>(set: &BTreeSet<[u8; N]>) -> String {
     joined(set.iter(), ".", |a| a[0].to_string())
 }
 
@@ -131,7 +131,7 @@ fn every_interpreted_vote_is_reproduced() {
                 f64::from_bits(u64::from_str_radix(fraction, 16).unwrap());
         }
         let validators = numbers(powers, ',').into_iter().zip(1..).map(|(power, index)| {
-            ValidatorStake { hot_address: address(index), cold_address: [0; 20], power }
+            ValidatorStake { key: [index as u8; 32], hot_address: address(index), cold_address: [0; 20], power }
         });
         let validators = ValidatorSetSnapshot { epoch: 7, validators: validators.collect() };
         let members = numbers(members, ',').into_iter().map(address).collect();
@@ -162,6 +162,7 @@ fn every_interpreted_vote_is_reproduced() {
 #[test]
 fn a_voter_has_a_bounded_number_of_open_reports() {
     let validators = [1, 2].map(|index| ValidatorStake {
+        key: [index as u8; 32],
         hot_address: address(index),
         cold_address: [0; 20],
         power: 1,

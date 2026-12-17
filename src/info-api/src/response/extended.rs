@@ -1,0 +1,1398 @@
+//! Node #115 ABCI response structures and JSON serializers for the 32 remaining
+//! `InfoRequestKind` variants, grounded directly in master `InfoResponse::serialize`
+//! (`0x2f00c30..0x2f018b9`, 55-entry jump table `0x642598`) of Linux x86-64
+//! `artifacts/node/115/hl-node`
+//! (SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
+
+use std::fmt::Write as _;
+
+use crate::handler::{PerpClearinghouseSummary, SpotBalanceSummary};
+
+fn write_json_str(out: &mut String, s: &str) {
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+fn write_opt_str(out: &mut String, opt: Option<&str>) {
+    match opt {
+        Some(s) => write_json_str(out, s),
+        None => out.push_str("null"),
+    }
+}
+
+fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
+    out.push_str("\"0x");
+    for &b in addr {
+        let _ = write!(out, "{b:02x}");
+    }
+    out.push('"');
+}
+
+fn write_str_slice(out: &mut String, items: &[String]) {
+    out.push('[');
+    for (i, item) in items.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        write_json_str(out, item);
+    }
+    out.push(']');
+}
+
+fn write_u32_slice(out: &mut String, items: &[u32]) {
+    out.push('[');
+    for (i, &v) in items.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "{v}");
+    }
+    out.push(']');
+}
+
+fn write_clearinghouse_summary(out: &mut String, ch: &PerpClearinghouseSummary) {
+    out.push_str(r#"{"marginSummary":{"accountValue":"#);
+    write_json_str(out, &ch.account_value);
+    out.push_str(r#","totalNtlPos":"#);
+    write_json_str(out, &ch.total_ntl_pos);
+    out.push_str(r#","totalRawUsd":"#);
+    write_json_str(out, &ch.total_raw_usd);
+    out.push_str(r#"},"withdrawable":"#);
+    write_json_str(out, &ch.withdrawable);
+    let _ = write!(out, r#","time":{},"assetPositions":[]}}"#, ch.time);
+}
+
+fn write_spot_balances_object(out: &mut String, balances: &[SpotBalanceSummary]) {
+    out.push_str(r#"{"balances":["#);
+    for (i, b) in balances.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"coin":"#);
+        write_json_str(out, &b.coin);
+        let _ = write!(out, r#","token":{},"total":"#, b.token);
+        write_json_str(out, &b.total);
+        out.push_str(r#","hold":"#);
+        write_json_str(out, &b.hold);
+        out.push('}');
+    }
+    out.push_str("]}");
+}
+
+// ============================================================================
+// 1. OutcomeMeta (`jt[6]`, `0x2f16a00`)
+// ============================================================================
+
+/// Outcome specification row emitted by `0x2f16b80`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeSpecEntry {
+    pub outcome: u32,
+    pub name: String,
+    pub description: String,
+    pub side_specs: Vec<String>,
+    pub quote_token: String,
+    pub venue: Option<String>,
+    pub deployer_fee_scale: String,
+}
+
+impl OutcomeSpecEntry {
+    pub fn write_json(&self, out: &mut String) {
+        let _ = write!(out, r#"{{"outcome":{},"name":"#, self.outcome);
+        write_json_str(out, &self.name);
+        out.push_str(r#","description":"#);
+        write_json_str(out, &self.description);
+        out.push_str(r#","sideSpecs":"#);
+        write_str_slice(out, &self.side_specs);
+        out.push_str(r#","quoteToken":"#);
+        write_json_str(out, &self.quote_token);
+        out.push_str(r#","venue":"#);
+        write_opt_str(out, self.venue.as_deref());
+        out.push_str(r#","deployerFeeScale":"#);
+        write_json_str(out, &self.deployer_fee_scale);
+        out.push('}');
+    }
+}
+
+/// Question row emitted by `0x2f164a0`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeQuestionEntry {
+    pub question: u32,
+    pub name: String,
+    pub description: String,
+    pub fallback_outcome: u32,
+    pub settled_named_outcomes: Vec<u32>,
+}
+
+/// Deployer row emitted by `0x2f16170`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeDeployerEntry {
+    pub deployer: [u8; 20],
+    pub venue: String,
+    pub deactivated: bool,
+    pub sub_deployers: Vec<[u8; 20]>,
+}
+
+/// Snapshot for `outcomeMeta` (`0x2f16a00`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeMetaSnapshot {
+    pub outcomes: Vec<OutcomeSpecEntry>,
+    pub questions: Vec<OutcomeQuestionEntry>,
+    pub deployers: Vec<OutcomeDeployerEntry>,
+    pub fee_scale: String,
+}
+
+impl Default for OutcomeMetaSnapshot {
+    fn default() -> Self {
+        Self {
+            outcomes: Vec::new(),
+            questions: Vec::new(),
+            deployers: Vec::new(),
+            fee_scale: "0.0".to_string(),
+        }
+    }
+}
+
+impl OutcomeMetaSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"outcomes":["#);
+        for (i, o) in self.outcomes.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            o.write_json(&mut out);
+        }
+        out.push_str(r#"],"questions":["#);
+        for (i, q) in self.questions.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let _ = write!(out, r#"{{"question":{},"name":"#, q.question);
+            write_json_str(&mut out, &q.name);
+            out.push_str(r#","description":"#);
+            write_json_str(&mut out, &q.description);
+            let _ = write!(
+                out,
+                r#","fallbackOutcome":{},"settledNamedOutcomes":"#,
+                q.fallback_outcome
+            );
+            write_u32_slice(&mut out, &q.settled_named_outcomes);
+            out.push('}');
+        }
+        out.push_str(r#"],"deployers":["#);
+        for (i, d) in self.deployers.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(r#"{"deployer":"#);
+            write_0x_addr(&mut out, &d.deployer);
+            out.push_str(r#","venue":"#);
+            write_json_str(&mut out, &d.venue);
+            let _ = write!(out, r#","deactivated":{},"subDeployers":["#, d.deactivated);
+            for (j, sub) in d.sub_deployers.iter().enumerate() {
+                if j != 0 {
+                    out.push(',');
+                }
+                write_0x_addr(&mut out, sub);
+            }
+            out.push_str("]}");
+        }
+        out.push_str(r#"],"feeScale":"#);
+        write_json_str(&mut out, &self.fee_scale);
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 2. OutcomeDeployerLimits (`jt[7]`, `0x2f170f0`)
+// ============================================================================
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OutcomeDeployerLimitsSnapshot {
+    pub n_daily_outcomes_remaining: u64,
+    pub n_active_outcomes_remaining: u64,
+}
+
+impl OutcomeDeployerLimitsSnapshot {
+    pub fn to_json(&self) -> String {
+        format!(
+            r#"{{"nDailyOutcomesRemaining":{},"nActiveOutcomesRemaining":{}}}"#,
+            self.n_daily_outcomes_remaining, self.n_active_outcomes_remaining
+        )
+    }
+}
+
+// ============================================================================
+// 3. ActiveAssetData (`jt[13]`, `0x2f13e00` + `0x2f061b0` Leverage)
+// ============================================================================
+
+/// Leverage enum matching `0x2f061b0` (`RE-011-i3921-info-api-json-serializers-wave1-115`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ActiveLeverage {
+    Cross { value: u32 },
+    Isolated { value: u32, raw_usd: String },
+}
+
+impl Default for ActiveLeverage {
+    fn default() -> Self {
+        Self::Cross { value: 1 }
+    }
+}
+
+impl ActiveLeverage {
+    pub fn write_json(&self, out: &mut String) {
+        match self {
+            Self::Cross { value } => {
+                let _ = write!(out, r#"{{"type":"cross","value":{value}}}"#);
+            }
+            Self::Isolated { value, raw_usd } => {
+                let _ = write!(out, r#"{{"type":"isolated","value":{value},"rawUsd":"#);
+                write_json_str(out, raw_usd);
+                out.push('}');
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ActiveAssetDataSnapshot {
+    pub leverage: ActiveLeverage,
+    pub max_trade_szs: [String; 2],
+    pub available_to_trade: [String; 2],
+    pub mark_px: String,
+}
+
+impl Default for ActiveAssetDataSnapshot {
+    fn default() -> Self {
+        Self {
+            leverage: ActiveLeverage::default(),
+            max_trade_szs: ["0.0".to_string(), "0.0".to_string()],
+            available_to_trade: ["0.0".to_string(), "0.0".to_string()],
+            mark_px: "0.0".to_string(),
+        }
+    }
+}
+
+impl ActiveAssetDataSnapshot {
+    pub fn to_json(&self, user: &[u8; 20], coin: &str) -> String {
+        let mut out = String::from(r#"{"user":"#);
+        write_0x_addr(&mut out, user);
+        out.push_str(r#","coin":"#);
+        write_json_str(&mut out, coin);
+        out.push_str(r#","leverage":"#);
+        self.leverage.write_json(&mut out);
+        out.push_str(r#","maxTradeSzs":["#);
+        write_json_str(&mut out, &self.max_trade_szs[0]);
+        out.push(',');
+        write_json_str(&mut out, &self.max_trade_szs[1]);
+        out.push_str(r#"],"availableToTrade":["#);
+        write_json_str(&mut out, &self.available_to_trade[0]);
+        out.push(',');
+        write_json_str(&mut out, &self.available_to_trade[1]);
+        out.push_str(r#"],"markPx":"#);
+        write_json_str(&mut out, &self.mark_px);
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 4. UserVaultEquities (`jt[16]`, `0x2ead5a0` -> `0x2ed8510`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UserVaultEquityEntry {
+    pub vault_address: [u8; 20],
+    pub equity: String,
+    pub locked_until_timestamp: u64,
+}
+
+pub fn user_vault_equities_json(rows: &[UserVaultEquityEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"vaultAddress":"#);
+        write_0x_addr(&mut out, &r.vault_address);
+        out.push_str(r#","equity":"#);
+        write_json_str(&mut out, &r.equity);
+        let _ = write!(
+            out,
+            r#","lockedUntilTimestamp":{}}}"#,
+            r.locked_until_timestamp
+        );
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 5 & 6. SubAccounts (`jt[19]`, `0x2f135d0`) & SubAccounts2 (`jt[20]`, `0x2f13750`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubAccountEntry {
+    pub name: String,
+    pub sub_account_user: [u8; 20],
+    pub master: [u8; 20],
+    pub clearinghouse_state: PerpClearinghouseSummary,
+    pub spot_balances: Vec<SpotBalanceSummary>,
+}
+
+pub fn sub_accounts_json(rows: Option<&[SubAccountEntry]>) -> String {
+    let Some(rows) = rows else {
+        return "null".to_string();
+    };
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"name":"#);
+        write_json_str(&mut out, &r.name);
+        out.push_str(r#","subAccountUser":"#);
+        write_0x_addr(&mut out, &r.sub_account_user);
+        out.push_str(r#","master":"#);
+        write_0x_addr(&mut out, &r.master);
+        out.push_str(r#","clearinghouseState":"#);
+        write_clearinghouse_summary(&mut out, &r.clearinghouse_state);
+        out.push_str(r#","spotState":"#);
+        write_spot_balances_object(&mut out, &r.spot_balances);
+        out.push('}');
+    }
+    out.push(']');
+    out
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubAccount2Entry {
+    pub name: String,
+    pub sub_account_user: [u8; 20],
+    pub master: [u8; 20],
+    pub dex_to_clearinghouse_state: Vec<(String, PerpClearinghouseSummary)>,
+    pub spot_balances: Vec<SpotBalanceSummary>,
+    pub abstraction: String,
+}
+
+pub fn sub_accounts2_json(rows: Option<&[SubAccount2Entry]>) -> String {
+    let Some(rows) = rows else {
+        return "null".to_string();
+    };
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"name":"#);
+        write_json_str(&mut out, &r.name);
+        out.push_str(r#","subAccountUser":"#);
+        write_0x_addr(&mut out, &r.sub_account_user);
+        out.push_str(r#","master":"#);
+        write_0x_addr(&mut out, &r.master);
+        out.push_str(r#","dexToClearinghouseState":["#);
+        for (j, (dex, ch)) in r.dex_to_clearinghouse_state.iter().enumerate() {
+            if j != 0 {
+                out.push(',');
+            }
+            out.push('[');
+            write_json_str(&mut out, dex);
+            out.push(',');
+            write_clearinghouse_summary(&mut out, ch);
+            out.push(']');
+        }
+        out.push_str(r#"],"spotState":"#);
+        write_spot_balances_object(&mut out, &r.spot_balances);
+        out.push_str(r#","abstraction":"#);
+        write_json_str(&mut out, &r.abstraction);
+        out.push('}');
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 7. UserFees (`jt[21]`, `0x2ed6f70` + `0x2ed7620` + `0x2ed7210` + `0x2ed73c0`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DailyUserVlmEntry {
+    pub date: String,
+    pub user_cross: String,
+    pub user_add: String,
+    pub exchange: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FeeScheduleSnapshot {
+    pub cross: String,
+    pub add: String,
+    pub spot_cross: String,
+    pub spot_add: String,
+    pub referral_discount: String,
+}
+
+impl Default for FeeScheduleSnapshot {
+    fn default() -> Self {
+        Self {
+            cross: "0.00045".to_string(),
+            add: "0.00015".to_string(),
+            spot_cross: "0.0007".to_string(),
+            spot_add: "0.0004".to_string(),
+            referral_discount: "0.04".to_string(),
+        }
+    }
+}
+
+/// Staking link enum matching `0x2ed73c0` (`RE-011-i3921-info-api-json-serializers-wave1-115`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StakingLinkStatus {
+    Requested { staking_user: [u8; 20] },
+    TradingUser { staking_user: [u8; 20] },
+    StakingUser { trading_user: [u8; 20] },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UserFeesSnapshot {
+    pub daily_user_vlm: Vec<DailyUserVlmEntry>,
+    pub fee_schedule: FeeScheduleSnapshot,
+    pub user_cross_rate: String,
+    pub user_add_rate: String,
+    pub user_spot_cross_rate: String,
+    pub user_spot_add_rate: String,
+    pub active_referral_discount: String,
+    pub trial: Option<String>,
+    pub fee_trial_escrow: String,
+    pub next_trial_available_timestamp: Option<u64>,
+    pub staking_link: Option<StakingLinkStatus>,
+    pub active_staking_discount: Option<String>,
+}
+
+impl Default for UserFeesSnapshot {
+    fn default() -> Self {
+        let fs = FeeScheduleSnapshot::default();
+        Self {
+            daily_user_vlm: Vec::new(),
+            user_cross_rate: fs.cross.clone(),
+            user_add_rate: fs.add.clone(),
+            user_spot_cross_rate: fs.spot_cross.clone(),
+            user_spot_add_rate: fs.spot_add.clone(),
+            fee_schedule: fs,
+            active_referral_discount: "0.0".to_string(),
+            trial: None,
+            fee_trial_escrow: "0.0".to_string(),
+            next_trial_available_timestamp: None,
+            staking_link: None,
+            active_staking_discount: None,
+        }
+    }
+}
+
+impl UserFeesSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"dailyUserVlm":["#);
+        for (i, d) in self.daily_user_vlm.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(r#"{"date":"#);
+            write_json_str(&mut out, &d.date);
+            out.push_str(r#","userCross":"#);
+            write_json_str(&mut out, &d.user_cross);
+            out.push_str(r#","userAdd":"#);
+            write_json_str(&mut out, &d.user_add);
+            out.push_str(r#","exchange":"#);
+            write_json_str(&mut out, &d.exchange);
+            out.push('}');
+        }
+        out.push_str(r#"],"feeSchedule":{"cross":"#);
+        write_json_str(&mut out, &self.fee_schedule.cross);
+        out.push_str(r#","add":"#);
+        write_json_str(&mut out, &self.fee_schedule.add);
+        out.push_str(r#","spotCross":"#);
+        write_json_str(&mut out, &self.fee_schedule.spot_cross);
+        out.push_str(r#","spotAdd":"#);
+        write_json_str(&mut out, &self.fee_schedule.spot_add);
+        out.push_str(r#","referralDiscount":"#);
+        write_json_str(&mut out, &self.fee_schedule.referral_discount);
+        out.push_str(r#"},"userCrossRate":"#);
+        write_json_str(&mut out, &self.user_cross_rate);
+        out.push_str(r#","userAddRate":"#);
+        write_json_str(&mut out, &self.user_add_rate);
+        out.push_str(r#","userSpotCrossRate":"#);
+        write_json_str(&mut out, &self.user_spot_cross_rate);
+        out.push_str(r#","userSpotAddRate":"#);
+        write_json_str(&mut out, &self.user_spot_add_rate);
+        out.push_str(r#","activeReferralDiscount":"#);
+        write_json_str(&mut out, &self.active_referral_discount);
+        if let Some(trial) = &self.trial {
+            out.push_str(r#","trial":"#);
+            write_json_str(&mut out, trial);
+        }
+        out.push_str(r#","feeTrialEscrow":"#);
+        write_json_str(&mut out, &self.fee_trial_escrow);
+        out.push_str(r#","nextTrialAvailableTimestamp":"#);
+        match self.next_trial_available_timestamp {
+            Some(ts) => {
+                let _ = write!(out, "{ts}");
+            }
+            None => out.push_str("null"),
+        }
+        if let Some(link) = &self.staking_link {
+            out.push_str(r#","stakingLink":"#);
+            match link {
+                StakingLinkStatus::Requested { staking_user } => {
+                    out.push_str(r#"{"type":"requested","stakingUser":"#);
+                    write_0x_addr(&mut out, staking_user);
+                    out.push('}');
+                }
+                StakingLinkStatus::TradingUser { staking_user } => {
+                    out.push_str(r#"{"type":"tradingUser","stakingUser":"#);
+                    write_0x_addr(&mut out, staking_user);
+                    out.push('}');
+                }
+                StakingLinkStatus::StakingUser { trading_user } => {
+                    out.push_str(r#"{"type":"stakingUser","tradingUser":"#);
+                    write_0x_addr(&mut out, trading_user);
+                    out.push('}');
+                }
+            }
+        }
+        if let Some(disc) = &self.active_staking_discount {
+            out.push_str(r#","activeStakingDiscount":"#);
+            write_json_str(&mut out, disc);
+        }
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 8. UserRateLimit (`jt[22]`, `0x2ed62e0`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UserRateLimitSnapshot {
+    pub cum_vlm: String,
+    pub n_requests_used: u64,
+    pub n_requests_cap: u64,
+    pub n_requests_surplus: u64,
+}
+
+impl Default for UserRateLimitSnapshot {
+    fn default() -> Self {
+        Self {
+            cum_vlm: "0.0".to_string(),
+            n_requests_used: 0,
+            n_requests_cap: 10_000,
+            n_requests_surplus: 0,
+        }
+    }
+}
+
+impl UserRateLimitSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"cumVlm":"#);
+        write_json_str(&mut out, &self.cum_vlm);
+        let _ = write!(
+            out,
+            r#","nRequestsUsed":{},"nRequestsCap":{},"nRequestsSurplus":{}}}"#,
+            self.n_requests_used, self.n_requests_cap, self.n_requests_surplus
+        );
+        out
+    }
+}
+
+// ============================================================================
+// 9, 10, 11. DeployAuctionStatus (`0x2f05cc0`) & SpotDeployState (`0x2f05e40`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeployAuctionStatusSnapshot {
+    pub start_time_seconds: u64,
+    pub duration_seconds: u64,
+    pub start_gas: String,
+    pub current_gas: Option<String>,
+    pub end_gas: Option<String>,
+}
+
+impl DeployAuctionStatusSnapshot {
+    pub fn write_json(&self, out: &mut String) {
+        let _ = write!(
+            out,
+            r#"{{"startTimeSeconds":{},"durationSeconds":{},"startGas":"#,
+            self.start_time_seconds, self.duration_seconds
+        );
+        write_json_str(out, &self.start_gas);
+        out.push_str(r#","currentGas":"#);
+        write_opt_str(out, self.current_gas.as_deref());
+        out.push_str(r#","endGas":"#);
+        write_opt_str(out, self.end_gas.as_deref());
+        out.push('}');
+    }
+}
+
+pub fn deploy_auction_status_json(opt: Option<&DeployAuctionStatusSnapshot>) -> String {
+    match opt {
+        Some(a) => {
+            let mut out = String::new();
+            a.write_json(&mut out);
+            out
+        }
+        None => "null".to_string(),
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpotDeployTokenState {
+    pub token: u32,
+    pub spec_name: String,
+    pub sz_decimals: u8,
+    pub wei_decimals: u8,
+    pub full_name: Option<String>,
+    pub deployer_trading_fee_share: String,
+    pub max_supply: Option<String>,
+    pub hyperliquidity_genesis_balance: String,
+    pub total_genesis_balance_wei: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SpotDeployStateSnapshot {
+    pub states: Vec<SpotDeployTokenState>,
+    pub gas_auction: Option<DeployAuctionStatusSnapshot>,
+}
+
+impl SpotDeployStateSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"states":["#);
+        for (i, s) in self.states.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let _ = write!(out, r#"{{"token":{},"spec":{{"name":"#, s.token);
+            write_json_str(&mut out, &s.spec_name);
+            let _ = write!(
+                out,
+                r#","szDecimals":{},"weiDecimals":{}}},"fullName":"#,
+                s.sz_decimals, s.wei_decimals
+            );
+            write_opt_str(&mut out, s.full_name.as_deref());
+            out.push_str(r#","deployerTradingFeeShare":"#);
+            write_json_str(&mut out, &s.deployer_trading_fee_share);
+            out.push_str(r#","maxSupply":"#);
+            write_opt_str(&mut out, s.max_supply.as_deref());
+            out.push_str(r#","hyperliquidityGenesisBalance":"#);
+            write_json_str(&mut out, &s.hyperliquidity_genesis_balance);
+            out.push_str(r#","totalGenesisBalanceWei":"#);
+            write_json_str(&mut out, &s.total_genesis_balance_wei);
+            out.push('}');
+        }
+        out.push_str(r#"],"gasAuction":"#);
+        match &self.gas_auction {
+            Some(a) => a.write_json(&mut out),
+            None => out.push_str("null"),
+        }
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 12. Votes (`jt[26]`, `0x2eafb90` -> `0x2ed83c0`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GovernanceVoteEntry {
+    pub id: String,
+    pub choice: String,
+    pub amount: u64,
+}
+
+pub fn votes_json(rows: &[GovernanceVoteEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"id":"#);
+        write_json_str(&mut out, &r.id);
+        out.push_str(r#","choice":"#);
+        write_json_str(&mut out, &r.choice);
+        let _ = write!(out, r#","amount":{}}}"#, r.amount);
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 13. Delegations (`jt[27]`, `0x2eb7600` -> `0x2ed8120`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DelegationEntry {
+    pub validator: [u8; 20],
+    pub amount: String,
+    pub locked_until_timestamp: u64,
+}
+
+pub fn delegations_json(rows: &[DelegationEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"validator":"#);
+        write_0x_addr(&mut out, &r.validator);
+        out.push_str(r#","amount":"#);
+        write_json_str(&mut out, &r.amount);
+        let _ = write!(
+            out,
+            r#","lockedUntilTimestamp":{}}}"#,
+            r.locked_until_timestamp
+        );
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 14. UserToMultiSigSigners (`jt[30]`, `0x2ef76e0` -> `0x2f19210`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MultiSigSignersSnapshot {
+    pub authorized_users: Vec<[u8; 20]>,
+    pub threshold: u64,
+}
+
+pub fn multisig_signers_json(opt: Option<&MultiSigSignersSnapshot>) -> String {
+    let Some(ms) = opt else {
+        return "null".to_string();
+    };
+    let mut out = String::from(r#"{"authorizedUsers":["#);
+    for (i, u) in ms.authorized_users.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        write_0x_addr(&mut out, u);
+    }
+    let _ = write!(out, r#"],"threshold":{}}}"#, ms.threshold);
+    out
+}
+
+// ============================================================================
+// 15. PerpDexLimits (`jt[36]`, `0x2ef6430` -> `0x2f15410`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PerpDexLimitsSnapshot {
+    pub total_oi_cap: String,
+    pub oi_sz_cap_per_perp: String,
+    pub max_transfer_ntl: String,
+    pub coin_to_oi_cap: Vec<(String, String)>,
+}
+
+pub fn perp_dex_limits_json(opt: Option<&PerpDexLimitsSnapshot>) -> String {
+    let Some(lim) = opt else {
+        return "null".to_string();
+    };
+    let mut out = String::from(r#"{"totalOiCap":"#);
+    write_json_str(&mut out, &lim.total_oi_cap);
+    out.push_str(r#","oiSzCapPerPerp":"#);
+    write_json_str(&mut out, &lim.oi_sz_cap_per_perp);
+    out.push_str(r#","maxTransferNtl":"#);
+    write_json_str(&mut out, &lim.max_transfer_ntl);
+    out.push_str(r#","coinToOiCap":["#);
+    for (i, (coin, cap)) in lim.coin_to_oi_cap.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('[');
+        write_json_str(&mut out, coin);
+        out.push(',');
+        write_json_str(&mut out, cap);
+        out.push(']');
+    }
+    out.push_str("]}");
+    out
+}
+
+// ============================================================================
+// 16. ValidatorL1Votes (`jt[33]`, `0x2eb6900` -> `0x2ed6430`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ValidatorL1VoteEntry {
+    pub expire_time: u64,
+    pub action: String,
+    pub votes: Vec<([u8; 20], u64)>,
+    pub quorum_reached: bool,
+}
+
+pub fn validator_l1_votes_json(rows: &[ValidatorL1VoteEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, r#"{{"expireTime":{},"action":"#, r.expire_time);
+        write_json_str(&mut out, &r.action);
+        out.push_str(r#","votes":["#);
+        for (j, (val, weight)) in r.votes.iter().enumerate() {
+            if j != 0 {
+                out.push(',');
+            }
+            out.push('[');
+            write_0x_addr(&mut out, val);
+            let _ = write!(out, ",{weight}]");
+        }
+        let _ = write!(out, r#"],"quorumReached":{}}}"#, r.quorum_reached);
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 17. MarginTable (`jt[34]`, `0x2f13b90` -> `0x2f13a70`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MarginTierEntry {
+    pub lower_bound: String,
+    pub max_leverage: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MarginTableSnapshot {
+    pub description: String,
+    pub margin_tiers: Vec<MarginTierEntry>,
+}
+
+impl MarginTableSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"description":"#);
+        write_json_str(&mut out, &self.description);
+        out.push_str(r#","marginTiers":["#);
+        for (i, t) in self.margin_tiers.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(r#"{"lowerBound":"#);
+            write_json_str(&mut out, &t.lower_bound);
+            let _ = write!(out, r#","maxLeverage":{}}}"#, t.max_leverage);
+        }
+        out.push_str("]}");
+        out
+    }
+}
+
+// ============================================================================
+// 18. PerpDexStatus (`jt[38]`, `0x2f15560`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PerpDexStatusSnapshot {
+    pub total_net_deposit: String,
+}
+
+impl Default for PerpDexStatusSnapshot {
+    fn default() -> Self {
+        Self {
+            total_net_deposit: "0.0".to_string(),
+        }
+    }
+}
+
+impl PerpDexStatusSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"totalNetDeposit":"#);
+        write_json_str(&mut out, &self.total_net_deposit);
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 19. BorrowLendUserState (`jt[39]`, `0x2f0fd90` + `0x2f0f940` + `0x2edeef0`)
+// ============================================================================
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BorrowLendHealth {
+    Healthy,
+    AtRisk,
+    PartialLiquidatable,
+    FullLiquidatable,
+}
+
+impl BorrowLendHealth {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Healthy => "healthy",
+            Self::AtRisk => "atRisk",
+            Self::PartialLiquidatable => "partialLiquidatable",
+            Self::FullLiquidatable => "fullLiquidatable",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BorrowLendAmount {
+    pub basis: String,
+    pub value: String,
+}
+
+impl Default for BorrowLendAmount {
+    fn default() -> Self {
+        Self {
+            basis: "0.0".to_string(),
+            value: "0.0".to_string(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BorrowLendTokenState {
+    pub borrow: BorrowLendAmount,
+    pub supply: BorrowLendAmount,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BorrowLendUserStateSnapshot {
+    pub token_to_state: Vec<(u32, BorrowLendTokenState)>,
+    pub health: Option<BorrowLendHealth>,
+    pub health_factor: Option<String>,
+}
+
+impl BorrowLendUserStateSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"tokenToState":["#);
+        for (i, (tok, st)) in self.token_to_state.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let _ = write!(out, r#"[{tok},{{"borrow":{{"basis":"#);
+            write_json_str(&mut out, &st.borrow.basis);
+            out.push_str(r#","value":"#);
+            write_json_str(&mut out, &st.borrow.value);
+            out.push_str(r#"},"supply":{"basis":"#);
+            write_json_str(&mut out, &st.supply.basis);
+            out.push_str(r#","value":"#);
+            write_json_str(&mut out, &st.supply.value);
+            out.push_str("}}]");
+        }
+        out.push_str(r#"],"health":"#);
+        match self.health {
+            Some(h) => write_json_str(&mut out, h.as_wire_str()),
+            None => out.push_str("null"),
+        }
+        out.push_str(r#","healthFactor":"#);
+        write_opt_str(&mut out, self.health_factor.as_deref());
+        out.push('}');
+        out
+    }
+}
+
+// ============================================================================
+// 20 & 21. BorrowLendReserveState (`0x2f0fa60`) & AllBorrowLendReserveStates (`0x2eb1f00`)
+// ============================================================================
+
+/// Matches `BoleReserveInfo` (`0x2f0fa60`, `RE-011-i3921-info-api-json-serializers-wave1-115`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BorrowLendReserveStateSnapshot {
+    pub borrow_yearly_rate: String,
+    pub supply_yearly_rate: String,
+    pub balance: String,
+    pub utilization: Option<String>,
+    pub oracle_px: Option<String>,
+    pub ltv: String,
+    pub total_supplied: Option<String>,
+    pub total_borrowed: Option<String>,
+}
+
+impl BorrowLendReserveStateSnapshot {
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"borrowYearlyRate":"#);
+        write_json_str(out, &self.borrow_yearly_rate);
+        out.push_str(r#","supplyYearlyRate":"#);
+        write_json_str(out, &self.supply_yearly_rate);
+        out.push_str(r#","balance":"#);
+        write_json_str(out, &self.balance);
+        out.push_str(r#","utilization":"#);
+        write_opt_str(out, self.utilization.as_deref());
+        out.push_str(r#","oraclePx":"#);
+        write_opt_str(out, self.oracle_px.as_deref());
+        out.push_str(r#","ltv":"#);
+        write_json_str(out, &self.ltv);
+        out.push_str(r#","totalSupplied":"#);
+        write_opt_str(out, self.total_supplied.as_deref());
+        out.push_str(r#","totalBorrowed":"#);
+        write_opt_str(out, self.total_borrowed.as_deref());
+        out.push('}');
+    }
+}
+
+pub fn borrow_lend_reserve_state_json(opt: Option<&BorrowLendReserveStateSnapshot>) -> String {
+    match opt {
+        Some(r) => {
+            let mut out = String::new();
+            r.write_json(&mut out);
+            out
+        }
+        None => "null".to_string(),
+    }
+}
+
+pub fn all_borrow_lend_reserve_states_json<'a>(
+    rows: impl IntoIterator<Item = (u32, &'a BorrowLendReserveStateSnapshot)>,
+) -> String {
+    let mut out = String::from("[");
+    for (i, (tok, r)) in rows.into_iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "[{tok},");
+        r.write_json(&mut out);
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 22..26. Annotations (`0x2f052a0`), Categories (`0x2eb5140`), Concise (`0x2f05440`)
+// ============================================================================
+
+/// Matches `CategoryInfo` (`0x2f052a0`) and `CategoryBrief` (`0x2f05440`) with exact
+/// `skip_serializing_if` predicates (`displayName` skipped on `None`, `keywords` skipped on empty).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AssetAnnotationSnapshot {
+    pub category: String,
+    pub description: String,
+    pub display_name: Option<String>,
+    pub keywords: Vec<String>,
+}
+
+impl AssetAnnotationSnapshot {
+    pub fn write_full_json(&self, out: &mut String) {
+        out.push_str(r#"{"category":"#);
+        write_json_str(out, &self.category);
+        out.push_str(r#","description":"#);
+        write_json_str(out, &self.description);
+        if let Some(dn) = &self.display_name {
+            out.push_str(r#","displayName":"#);
+            write_json_str(out, dn);
+        }
+        if !self.keywords.is_empty() {
+            out.push_str(r#","keywords":"#);
+            write_str_slice(out, &self.keywords);
+        }
+        out.push('}');
+    }
+
+    pub fn write_concise_json(&self, out: &mut String) {
+        out.push_str(r#"{"category":"#);
+        write_json_str(out, &self.category);
+        if let Some(dn) = &self.display_name {
+            out.push_str(r#","displayName":"#);
+            write_json_str(out, dn);
+        }
+        if !self.keywords.is_empty() {
+            out.push_str(r#","keywords":"#);
+            write_str_slice(out, &self.keywords);
+        }
+        out.push('}');
+    }
+}
+
+pub fn annotation_opt_json(opt: Option<&AssetAnnotationSnapshot>) -> String {
+    match opt {
+        Some(a) => {
+            let mut out = String::new();
+            a.write_full_json(&mut out);
+            out
+        }
+        None => "null".to_string(),
+    }
+}
+
+/// Emits lexical `(coin, category)` pairs per `0x2eb5140` / `RE-015-node115-perp-category-projection`.
+pub fn perp_categories_json<'a>(rows: impl IntoIterator<Item = (&'a str, &'a str)>) -> String {
+    let mut out = String::from("[");
+    for (i, (coin, cat)) in rows.into_iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('[');
+        write_json_str(&mut out, coin);
+        out.push(',');
+        write_json_str(&mut out, cat);
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+pub fn perp_concise_annotations_json<'a>(
+    rows: impl IntoIterator<Item = (&'a str, &'a AssetAnnotationSnapshot)>,
+) -> String {
+    let mut out = String::from("[");
+    for (i, (coin, ann)) in rows.into_iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('[');
+        write_json_str(&mut out, coin);
+        out.push(',');
+        ann.write_concise_json(&mut out);
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+pub fn token_concise_annotations_json<'a>(
+    rows: impl IntoIterator<Item = (u32, &'a AssetAnnotationSnapshot)>,
+) -> String {
+    let mut out = String::from("[");
+    for (i, (tok, ann)) in rows.into_iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "[{tok},");
+        ann.write_concise_json(&mut out);
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 27 & 28. SettledOutcome (`0x2f16720`) & SettledQuestion (`0x2f16880`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettledOutcomeQuestionRef {
+    pub question: u32,
+    pub name: String,
+    pub description: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettledOutcomeSnapshot {
+    pub spec: OutcomeSpecEntry,
+    pub settle_fraction: String,
+    pub details: String,
+    pub question: Option<SettledOutcomeQuestionRef>,
+}
+
+pub fn settled_outcome_json(opt: Option<&SettledOutcomeSnapshot>) -> String {
+    let Some(s) = opt else {
+        return "null".to_string();
+    };
+    let mut out = String::from(r#"{"spec":"#);
+    s.spec.write_json(&mut out);
+    out.push_str(r#","settleFraction":"#);
+    write_json_str(&mut out, &s.settle_fraction);
+    out.push_str(r#","details":"#);
+    write_json_str(&mut out, &s.details);
+    out.push_str(r#","question":"#);
+    match &s.question {
+        Some(q) => {
+            let _ = write!(out, r#"{{"question":{},"name":"#, q.question);
+            write_json_str(&mut out, &q.name);
+            out.push_str(r#","description":"#);
+            write_json_str(&mut out, &q.description);
+            out.push('}');
+        }
+        None => out.push_str("null"),
+    }
+    out.push('}');
+    out
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettledQuestionSnapshot {
+    pub question: Option<u32>,
+    pub name: String,
+    pub description: String,
+    pub fallback_outcome: u32,
+    pub named_outcomes: Vec<u32>,
+}
+
+/// Applies the `#115` `0x29738e0` rule (`crate::service::settled_question`): a record whose
+/// `question` is `None` is reported as no record (`null`).
+pub fn settled_question_json(opt: Option<&SettledQuestionSnapshot>) -> String {
+    let Some(q) = opt else {
+        return "null".to_string();
+    };
+    let Some(qid) = crate::service::settled_question(Some(q.question)) else {
+        return "null".to_string();
+    };
+    let mut out = String::new();
+    let _ = write!(out, r#"{{"question":{qid},"name":"#);
+    write_json_str(&mut out, &q.name);
+    out.push_str(r#","description":"#);
+    write_json_str(&mut out, &q.description);
+    let _ = write!(
+        out,
+        r#","fallbackOutcome":{},"namedOutcomes":"#,
+        q.fallback_outcome
+    );
+    write_u32_slice(&mut out, &q.named_outcomes);
+    out.push('}');
+    out
+}
+
+// ============================================================================
+// 29. GossipPriorityAuctionStatus (`jt[51]`, `0x2f003b0` -> `0x2eac810` + `0x2eba7a0`)
+// ============================================================================
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct GossipPriorityAuctionStatusSnapshot {
+    pub priority_slots: Vec<Option<[u8; 20]>>,
+    pub auctions: Vec<Option<DeployAuctionStatusSnapshot>>,
+}
+
+impl GossipPriorityAuctionStatusSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from("[[");
+        for (i, slot) in self.priority_slots.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            match slot {
+                Some(addr) => write_0x_addr(&mut out, addr),
+                None => out.push_str("null"),
+            }
+        }
+        out.push_str("],[");
+        for (i, auc) in self.auctions.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            match auc {
+                Some(a) => a.write_json(&mut out),
+                None => out.push_str("null"),
+            }
+        }
+        out.push_str("]]");
+        out
+    }
+}
+
+// ============================================================================
+// 30. OutcomeTemplates (`jt[52]`, `0x2eb5000` -> `0x2ee2640`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeTemplateEntry {
+    pub id: u32,
+    pub role: String,
+    pub name: String,
+    pub description: String,
+    pub keywords: Vec<String>,
+}
+
+pub fn outcome_templates_json(rows: &[OutcomeTemplateEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, r#"{{"id":{},"role":"#, r.id);
+        write_json_str(&mut out, &r.role);
+        out.push_str(r#","name":"#);
+        write_json_str(&mut out, &r.name);
+        out.push_str(r#","description":"#);
+        write_json_str(&mut out, &r.description);
+        if !r.keywords.is_empty() {
+            out.push_str(r#","keywords":"#);
+            write_str_slice(&mut out, &r.keywords);
+        }
+        out.push('}');
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 31. Aqav2InterestHistory (`jt[53]`, `0x2efbad0` -> `0x2eb7720` -> `0x2f14150`)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Aqav2InterestEntry {
+    pub timestamp: u64,
+    pub usdc_supply: String,
+    pub effective_rate: String,
+    pub interest: String,
+    pub active: bool,
+}
+
+pub fn aqav2_interest_history_json(rows: Option<&[Aqav2InterestEntry]>) -> String {
+    let Some(rows) = rows else {
+        return "null".to_string();
+    };
+    let mut out = String::from("[");
+    for (i, r) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, r#"[{},{{"usdcSupply":"#, r.timestamp);
+        write_json_str(&mut out, &r.usdc_supply);
+        out.push_str(r#","effectiveRate":"#);
+        write_json_str(&mut out, &r.effective_rate);
+        out.push_str(r#","interest":"#);
+        write_json_str(&mut out, &r.interest);
+        let _ = write!(out, r#","active":{}}}]"#, r.active);
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 32. UserStarState (`jt[54]`, `0x2f180e0` -> `0x2eb5d00` -> `0x2f181c0`)
+// ============================================================================
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct UserStarDexState {
+    pub is_reduce_only: bool,
+    pub is_backstop_liquidator_deposit_allowed: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct UserStarStateSnapshot {
+    pub dex_to_state: Vec<(String, UserStarDexState)>,
+}
+
+impl UserStarStateSnapshot {
+    pub fn to_json(&self) -> String {
+        let mut out = String::from(r#"{"dexToState":["#);
+        for (i, (dex, st)) in self.dex_to_state.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push('[');
+            write_json_str(&mut out, dex);
+            let _ = write!(
+                out,
+                r#",{{"isReduceOnly":{},"isBackstopLiquidatorDepositAllowed":{}}}]"#,
+                st.is_reduce_only, st.is_backstop_liquidator_deposit_allowed
+            );
+        }
+        out.push_str("]}");
+        out
+    }
+}

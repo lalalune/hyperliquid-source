@@ -1,0 +1,28 @@
+# Linux x86-64 node 115, test-only changes on 6c58b7f42af8bf038a5fba5b1dd00bfac389afc6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+# Pre-change assertions, exit 1
+FAIL: test_registry_entry (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_registry_entry)
+AssertionError: 'research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin' != 'research/work-items/RE-015-node115-freeze-abci-height-path/object.bin'
+FAIL: test_registry_entry (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_registry_entry)
+AssertionError: 'research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin' != 'research/work-items/RE-015-node115-periodic-abci-state-path/ours.bin'
+Ran 10 tests in 4.440s
+FAILED (failures=2)
+# After patch, exit 0
+test_controls_recorded (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_controls_recorded) ... ok
+test_live_rebuild_matches_committed (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_live_rebuild_matches_committed) ... ok
+test_manifest (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_manifest) ... ok
+test_object_relocation_qualified (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_object_relocation_qualified) ... ok
+test_registry_entry (test_constants_freeze_abci_height_path_115.FreezeAbciHeightPathTests.test_registry_entry) ... ok
+test_caller_negative_recorded (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_caller_negative_recorded) ... ok
+test_function_identity (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_function_identity) ... ok
+test_manifest (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_manifest) ... ok
+test_records_reproduce_from_node (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_records_reproduce_from_node) ... ok
+test_registry_entry (test_constants_periodic_abci_state_path_115.PeriodicAbciStatePathTests.test_registry_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.765s
+
+OK
