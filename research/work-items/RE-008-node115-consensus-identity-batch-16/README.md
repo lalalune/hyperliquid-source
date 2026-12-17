@@ -62,8 +62,9 @@ the batch 15 source.
 - The Parent, TC, inlined status and timeout list helpers are bound by symbol
   role and address, as is the stakes helper 0x2abd2a0. Of these, 0x2abd2a0,
   0x5a5bad0, 0x2cab640, 0x2dfc880 and 0x5b4e8d0 are not matched here.
-- 31 of the 32 functions are registered from this packet. #3927 registered
-  0x5a4f080 first, also as a drop of a list of 400-byte values.
+- Functions that another packet registered first are compared here but not
+  registered again. `research/byte-windows/fp-consensus.json` lists this
+  packet's windows.
 - 0x2e00b30 has the same body as the list drops, but its element type is
   unproven. It is not registered. Neither are the 43-byte bodies that occur at
   20 addresses.
