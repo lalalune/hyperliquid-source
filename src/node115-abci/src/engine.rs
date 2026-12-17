@@ -174,6 +174,7 @@ pub struct CheckpointBlockInput<'a, T> {
     pub block: &'a EngineBlock,
     pub rows: &'a [T],
     pub header_actions: u64,
+    /// Fallback for synthetic states without a compact image.
     pub chain: ChainName,
     /// None leaves the clock pair unchanged for fixtures without clock inputs.
     pub incoming_clock: Option<ClockWords>,
@@ -285,6 +286,11 @@ impl AbciEngine {
                 state_copied: self.state.inner.copied_round,
                 block_copied: block.expected_copied_round,
             });
+        }
+        if let Some(actual) = self.state.restored_chain_tag
+            && actual != crate::state::REQUIRED_REPLAY_CHAIN.tag()
+        {
+            return Err(BlockAdmissionError::RestoredChainMismatch { actual });
         }
         validate_digest_votes(&block.external_votes)
     }
@@ -846,7 +852,7 @@ pub struct ApplyBlockPipelineInput<'a> {
     pub block_parent_time: (u64, u64),
     pub header_actions: u64,
     pub payload_actions: u64,
-    /// Raw Locus `chn` tag from the restored state, under the historical field name.
+    /// Fallback Locus `chn` tag for states without a compact image.
     pub feature_version: u8,
     /// Seed for the existing raw history maximum. Drained rows can advance it.
     pub prune_watermark: Option<u64>,

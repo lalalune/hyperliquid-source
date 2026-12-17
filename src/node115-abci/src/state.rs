@@ -408,6 +408,8 @@ pub struct AbciState {
     pub actions: ActionState,
     /// Absent in legacy fixtures providing only a height, round and pair.
     pub clocks: Option<CheckpointClocks>,
+    /// Raw Locus chn from compact state. Synthetic fixtures supply it at admission.
+    pub(crate) restored_chain_tag: Option<u8>,
 }
 
 impl AbciState {
@@ -422,6 +424,7 @@ impl AbciState {
             periodic_root_cadence,
             actions: ActionState::default(),
             clocks: None,
+            restored_chain_tag: None,
         }
     }
 
@@ -468,6 +471,7 @@ impl AbciState {
             word(0x39c8),
             hardfork_height,
         );
+        state.restored_chain_tag = Some(image[0xb9a]);
         state.actions = ActionState {
             index_tag: word(0),
             index: word(8),
@@ -555,6 +559,7 @@ impl AbciState {
                 payload_actions,
             });
         }
+        let restored_chain_tag = self.restored_chain_tag.unwrap_or(restored_chain_tag);
         if restored_chain_tag != REQUIRED_REPLAY_CHAIN.tag() {
             return Err(ApplyBlockPreconditionError::FeatureVersionMismatch {
                 expected: REQUIRED_REPLAY_CHAIN.tag(),

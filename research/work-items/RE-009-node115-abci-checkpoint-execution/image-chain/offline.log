@@ -1,0 +1,95 @@
+ae7ebc875d255c0aa533dcda04b646f3e403b391
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x13a0a6c 0x5a04e40 0x5a065f8 0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388
+rejected flipped bit 0x5a04f54
+rejected flipped bit 0x5a04f58
+rejected flipped bit 0x5a04f5b
+rejected flipped bit 0x5a04fea
+ 5a04ebb:	49 8b 8c 24 50 04 00 	mov    rcx,QWORD PTR [r12+0x450]
+ 5a04ec2:	00
+ 5a04f29:	4c 8b 70 10          	mov    r14,QWORD PTR [rax+0x10]
+ 5a04f2d:	4c 89 b4 24 10 02 00 	mov    QWORD PTR [rsp+0x210],r14
+ 5a04f34:	00
+ 5a04f35:	48 8b 84 24 18 01 00 	mov    rax,QWORD PTR [rsp+0x118]
+ 5a04f3c:	00
+ 5a04f3d:	48 8b 40 10          	mov    rax,QWORD PTR [rax+0x10]
+ 5a04f41:	48 89 84 24 18 02 00 	mov    QWORD PTR [rsp+0x218],rax
+ 5a04f48:	00
+ 5a04f49:	49 39 c6             	cmp    r14,rax
+ 5a04f4c:	0f 85 3e 13 00 00    	jne    5a06290 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3421a0>
+ 5a04f52:	80 b9 9a 0b 00 00 03 	cmp    BYTE PTR [rcx+0xb9a],0x3
+ 5a04f59:	0f 85 57 13 00 00    	jne    5a062b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x34217a>
+ 5a04fde:	49 8d b4 24 50 04 00 	lea    rsi,[r12+0x450]
+ 5a04fe5:	00
+ 5a04fe6:	4c 89 e9             	mov    rcx,r13
+ 5a04fe9:	e8 62 e8 a7 ff       	call   5483850 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8c4be0>
+ 5a062b6:	48 8d 15 83 1c ab 00 	lea    rdx,[rip+0xab1c83]        # 64b7f40 <__register_atfork@plt+0xc63b0>
+ 5a062bd:	be 1d 00 00 00       	mov    esi,0x1d
+ 5a062c2:	48 8d 3d 78 43 f3 fa 	lea    rdi,[rip+0xfffffffffaf34378]        # 93a641 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x540ddef>
+ 5a062c9:	ff 15 61 94 ad 00    	call   QWORD PTR [rip+0xad9461]        # 64df730 <__register_atfork@plt+0xedba0>
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test restored_chain_controls_admission_before_begin ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test restored_chain_controls_admission_before_begin ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 7788 evidence-packet manifests and 54694 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

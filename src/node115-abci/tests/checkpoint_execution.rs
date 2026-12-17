@@ -555,6 +555,7 @@ fn compact_state_rotates_clocks_before_actions_and_publishes_updated_state() {
     ] {
         image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
     }
+    image[0xb9a] = 3;
     image[0x60..0x64].copy_from_slice(&(-1_i32).to_le_bytes());
     image[0x64..0x68].copy_from_slice(&u32::MAX.to_le_bytes());
     let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
@@ -685,4 +686,44 @@ fn both_legacy_paths_stop_before_the_round_check_at_or_past_freeze() {
         assert_eq!(e.state.inner, lower.state);
         assert_eq!(e.state.height(), 10);
     }
+}
+
+#[test]
+fn restored_chain_controls_admission_before_begin() {
+    use node115_abci::engine::ChainName;
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!("abci-chain-{}", std::process::id()));
+    fs::create_dir_all(dir.join("8")).unwrap();
+    fs::write(dir.join("8/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [(0x18, 5u64), (0x20, 500), (0x28, 8), (0x30, 500), (0x39c8, 100)] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    let b = block(500);
+    for tag in 0..=255 {
+        image[0xb9a] = tag;
+        let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
+        let mut e = AbciEngine::new(state.clone());
+        let mut i = input(&b);
+        i.header_actions = 1;
+        assert!(matches!(no_capture(&mut e, &i, vec![]),
+            Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                ApplyBlockPreconditionError::ActionCountMismatch { .. })))));
+        assert_eq!(e.state, state);
+        i.header_actions = 2;
+        if tag == 3 {
+            i.chain = ChainName::Testnet;
+            no_capture(&mut e, &i, vec![]).unwrap();
+            assert_eq!((e.state.height(), e.state.round()), (9, 501));
+        } else {
+            assert!(matches!(no_capture(&mut e, &i, vec![]),
+                Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                    ApplyBlockPreconditionError::FeatureVersionMismatch { expected: 3, actual }
+                ))) if actual == tag), "accepted or misreported image tag {tag}");
+            assert_eq!(e.state, state);
+            assert!(e.apply_block(&b, &support(), &BTreeMap::new(), 0, |_, _| panic!()).is_err());
+            assert_eq!(e.state, state);
+        }
+    }
+    fs::remove_dir_all(dir).unwrap();
 }
