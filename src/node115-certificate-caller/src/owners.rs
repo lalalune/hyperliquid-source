@@ -23,8 +23,11 @@ impl OwnerSnapshot {
         if self.strong != 0 {
             return;
         }
-        emit(contents);
-        self.release_weak(size, emit);
+        release_then(
+            emit,
+            |sink| sink(contents),
+            |sink| self.release_weak(size, sink),
+        );
     }
 
     fn release_weak(&mut self, size: usize, emit: &mut impl FnMut(OwnerEvent)) {
@@ -44,6 +47,8 @@ impl OwnerSnapshot {
 /// caller-provided filler for unspecified bytes. The adapter destination
 /// is distinct. Owners are the block and attachment allocations in order.
 /// This models native stores and release order without freeing memory.
+/// On BlockContents unwind, finish weak and attachment release before
+/// resuming. Storage observers and cleanup must return normally.
 pub fn adapt_retained(
     out: &mut [u8; 72],
     record: &[u8; 72],
@@ -57,8 +62,11 @@ pub fn adapt_retained(
         out[0] = 46;
     } else {
         *out = *record;
-        block.release(OwnerEvent::BlockContents, 0x368, &mut emit);
-        attachments.release(OwnerEvent::AttachmentContents, 0x28, &mut emit);
+        release_then(
+            &mut emit,
+            |sink| block.release(OwnerEvent::BlockContents, 0x368, sink),
+            |sink| attachments.release(OwnerEvent::AttachmentContents, 0x28, sink),
+        );
     }
 }
 
@@ -96,7 +104,8 @@ impl AttachmentList<'_> {
     /// Run retained validation with separate scratch and destination buffers.
     /// A validator unwind releases both owners without publishing a record.
     /// Err indicates an invalid harness snapshot and leaves ownership intact.
-    /// As in adapt, event observers must return normally.
+    /// On ordinary rejection the block destructor may unwind as in adapt.
+    /// During validator unwind all cleanup must return normally.
     pub fn validate<E>(
         &mut self,
         out: &mut [u8; 72],
@@ -151,4 +160,19 @@ impl AttachmentList<'_> {
             });
         }
     }
+}
+
+// Rust field drop order applies to both normal and exceptional exits.
+// The guard owns the remaining action, never the interrupted one.
+pub(super) fn release_then<S>(sink: &mut S, first: impl FnOnce(&mut S), rest: impl FnOnce(&mut S)) {
+    struct Remaining<'a, S, F: FnOnce(&mut S)>(&'a mut S, Option<F>);
+    impl<S, F: FnOnce(&mut S)> Drop for Remaining<'_, S, F> {
+        fn drop(&mut self) {
+            if let Some(rest) = self.1.take() {
+                rest(self.0);
+            }
+        }
+    }
+    let remaining = Remaining(sink, Some(rest));
+    first(remaining.0);
 }

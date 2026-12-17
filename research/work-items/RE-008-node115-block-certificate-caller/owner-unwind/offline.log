@@ -1,0 +1,130 @@
+2a3f770040e45b146a178380b8552e73035efec6267c0a85e1859efa9e4aeb9b  research/work-items/RE-008-node115-block-certificate-caller/owner-unwind/driver.rs
+b9390c619ca4194a0f75ee2b4a144d879e0c2091d2270726abcf111245d56408  src/node115-certificate-caller/src/owners.rs
+b9d432cf7cd195df7b0ae3909317993fc65970601c3f0f3e638ef5923fc11133  src/node115-certificate-caller/src/retained.rs
+8e4b45e3e09cf3e8ec6a02f79f2a43caa33615df16f52fd52cfc46a90b4e2899  src/node115-certificate-caller/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0x5b2b500 0x5b2b5df bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a
+0x5b2b500 4157 push r15
+0x5b2b502 4156 push r14
+0x5b2b504 53 push rbx
+0x5b2b505 4883ec60 sub rsp, 0x60
+0x5b2b509 4989d6 mov r14, rdx
+0x5b2b50c 4989f7 mov r15, rsi
+0x5b2b50f 4889fb mov rbx, rdi
+0x5b2b512 4889742408 mov qword ptr [rsp + 8], rsi
+0x5b2b517 4889542410 mov qword ptr [rsp + 0x10], rdx
+0x5b2b51c 488d7c2418 lea rdi, [rsp + 0x18]
+0x5b2b521 488d742408 lea rsi, [rsp + 8]
+0x5b2b526 4889ca mov rdx, rcx
+0x5b2b529 e8922748ff call 0x4fadcc0
+0x5b2b52e 807c24182e cmp byte ptr [rsp + 0x18], 0x2e
+0x5b2b533 750d jne 0x5b2b542
+0x5b2b535 4c897b08 mov qword ptr [rbx + 8], r15
+0x5b2b539 4c897310 mov qword ptr [rbx + 0x10], r14
+0x5b2b53d c6032e mov byte ptr [rbx], 0x2e
+0x5b2b540 eb56 jmp 0x5b2b598
+0x5b2b542 4c8d742410 lea r14, [rsp + 0x10]
+0x5b2b547 488b442458 mov rax, qword ptr [rsp + 0x58]
+0x5b2b54c 48894340 mov qword ptr [rbx + 0x40], rax
+0x5b2b550 0f10442418 movups xmm0, xmmword ptr [rsp + 0x18]
+0x5b2b555 0f104c2428 movups xmm1, xmmword ptr [rsp + 0x28]
+0x5b2b55a 0f10542438 movups xmm2, xmmword ptr [rsp + 0x38]
+0x5b2b55f 0f105c2448 movups xmm3, xmmword ptr [rsp + 0x48]
+0x5b2b564 0f115b30 movups xmmword ptr [rbx + 0x30], xmm3
+0x5b2b568 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+0x5b2b56c 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0x5b2b570 0f1103 movups xmmword ptr [rbx], xmm0
+0x5b2b573 f049ff0f lock dec qword ptr [r15]
+0x5b2b577 750b jne 0x5b2b584
+0x5b2b579 488d7c2408 lea rdi, [rsp + 8]
+0x5b2b57e ff15149a9b00 call qword ptr [rip + 0x9b9a14]
+0x5b2b584 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x5b2b589 f048ff08 lock dec qword ptr [rax]
+0x5b2b58d 7509 jne 0x5b2b598
+0x5b2b58f 4c89f7 mov rdi, r14
+0x5b2b592 ff15089a9b00 call qword ptr [rip + 0x9b9a08]
+0x5b2b598 4889d8 mov rax, rbx
+0x5b2b59b 4883c460 add rsp, 0x60
+0x5b2b59f 5b pop rbx
+0x5b2b5a0 415e pop r14
+0x5b2b5a2 415f pop r15
+0x5b2b5a4 c3 ret
+0x5b2b5a5 4889c3 mov rbx, rax
+0x5b2b5a8 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x5b2b5ad f048ff08 lock dec qword ptr [rax]
+0x5b2b5b1 751e jne 0x5b2b5d1
+0x5b2b5b3 4c89f7 mov rdi, r14
+0x5b2b5b6 ff15e4999b00 call qword ptr [rip + 0x9b99e4]
+0x5b2b5bc eb13 jmp 0x5b2b5d1
+0x5b2b5be ff15fc3e9b00 call qword ptr [rip + 0x9b3efc]
+0x5b2b5c4 4889c3 mov rbx, rax
+0x5b2b5c7 488d7c2408 lea rdi, [rsp + 8]
+0x5b2b5cc e84f00feff call 0x5b0b620
+0x5b2b5d1 4889df mov rdi, rbx
+0x5b2b5d4 e877548c00 call 0x63f0a50
+0x5b2b5d9 ff15e13e9b00 call qword ptr [rip + 0x9b3ee1]
+0x5b2b500 0x13b9fd8 38000000d8c9370020157704df00000004bba203ff 0x3f42a4 ff9b2501201c12c40100790ba5010084012f0000b30109be0101c7010ad90101d1010e0000 [(28, 18, 196, 0), (121, 11, 165, 0), (132, 47, 0, 0), (179, 9, 190, 1), (199, 10, 217, 1), (209, 14, 0, 0)]
+corrupt pad rejected 0x5b2b500
+corrupt pad rejected 0x5a4c3b0
+corrupt pad rejected 0x5a4fc50
+corrupt pad rejected 0x5a59df0
+corrupt pad rejected 0x5a8d7c0
+90 maps, 5578 ordered page frees matched and 90 count mutations rejected
+90 maps, 5578 ordered page frees matched and 90 count mutations rejected
+1596 envelope drops matched, 1596 capacity corruptions detected
+1596 envelope drops matched, 1596 capacity corruptions detected
+placed 155/155, 143 outside relocations, rejected 155 single-bit changes
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+placed 57/57, 49 outside relocations, 57 corruptions rejected 53488b1f488b73104885f6740c488b7b1831d2ff15c70ca5004883fbff7418f048ff4b087511be280000004889df31d25bff25a90ca5005bc3
+7936 cases passed, all ordered storage arguments and weak/child strong counts
+adapt compiler text, relocation roles and LSDA identical
+drop_in_place compiler text, relocation roles and LSDA identical
+2160 comparisons passed (2070 rejection, 45 transfer, 45 unwind)
+FDE 0x5b2b500 0x5b2b5df bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a
+FDE 0x5b0b620 0x5b0b687 5bf43e0e9fc4909a1abdbcfee5dfae5fca0bc7429ed3789607c28d43a518d09c
+FDE 0x13b9fd8 38000000d8c9370020157704df00000004bba203ff LSDA 0x3f42a4 ff9b2501201c12c40100790ba5010084012f0000b30109be0101c7010ad90101d1010e00007f000000000000
+certificate adapter raw differences [42, 43, 44, 45, 128, 129, 130, 148, 149, 150, 184, 185, 186, 192, 193, 194, 205, 207, 208, 213, 214, 215, 219, 220, 221] placed differences []
+FDE 0x13b3478 38000000785e3700a08175046700000004e7e403ff LSDA 0x3f1970 ff9b15011010093f001937000050096101590e00007f000000000000
+owner pair drop raw differences [21, 22, 23, 51, 52, 53, 85, 86, 87, 93, 94, 95, 99, 100, 101] placed differences []
+3864 adapter unwind comparisons passed
+3864 adapter unwind comparisons passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

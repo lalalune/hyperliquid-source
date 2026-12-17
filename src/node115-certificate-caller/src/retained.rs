@@ -1,6 +1,8 @@
 //! Retained-row validator at 0x4fadcc0. Initialized synthetic snapshots only.
 //! Neither the owner nor descriptor pointer fields are dereferenced.
 
+use super::owners::release_then;
+
 const ABSENT: u64 = (1 << 63) + 1;
 
 fn word(bytes: &[u8], offset: usize) -> u64 {
@@ -224,19 +226,4 @@ impl RetainedRow<'_> {
             });
         }
     }
-}
-
-// Rust field drop order applies to both normal and exceptional exits.
-// The guard owns the remaining action, never the interrupted one.
-pub(super) fn release_then<S>(sink: &mut S, first: impl FnOnce(&mut S), rest: impl FnOnce(&mut S)) {
-    struct Remaining<'a, S, F: FnOnce(&mut S)>(&'a mut S, Option<F>);
-    impl<S, F: FnOnce(&mut S)> Drop for Remaining<'_, S, F> {
-        fn drop(&mut self) {
-            if let Some(rest) = self.1.take() {
-                rest(self.0);
-            }
-        }
-    }
-    let remaining = Remaining(sink, Some(rest));
-    first(remaining.0);
 }
