@@ -1,0 +1,20 @@
+[
+  {
+    "command": [
+      "make",
+      "doctor",
+      "verify"
+    ],
+    "exit_code": 2,
+    "log": "work/worker30/followup/final-0.log",
+    "log_sha256": "ad39850646fe36793e56ba25a5a1d8253c88bf331d8a913a3b270dc56c5e6ae4",
+    "tail": [
+      "Pinned upstream binary, signature and public key match.",
+      "python3 tools/verify_imports.py",
+      "Verified 39 imported files and all pinned source repositories.",
+      "python3 tools/verify_packets.py",
+      "verify_packets: Packet file digest mismatch: src/node115-vault-redistribution/lib.rs",
+      "make: *** [Makefile:14: verify] Error 1"
+    ]
+  }
+]

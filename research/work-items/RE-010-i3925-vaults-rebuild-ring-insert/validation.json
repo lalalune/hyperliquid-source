@@ -1,0 +1,145 @@
+[
+  {
+    "command": [
+      "make",
+      "doctor",
+      "verify"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-0.log",
+    "log_sha256": "d0c2028e3e1e7d0f400da7e76b288ab75e194eabf9d11a2193202a53e643f9c9",
+    "tail": [
+      "Valid signature: artifacts/visor/captured/hl-visor",
+      "Pinned upstream binary, signature and public key match.",
+      "python3 tools/verify_imports.py",
+      "Verified 39 imported files and all pinned source repositories.",
+      "python3 tools/verify_packets.py",
+      "Verified 9659 evidence-packet manifests and 70591 entries (1 grandfathered rows reference no committed file)."
+    ]
+  },
+  {
+    "command": [
+      "make",
+      "reproduce"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-1.log",
+    "log_sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+    "tail": [
+      "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+      "Valid signature: artifacts/node/115/hl-node",
+      "Valid signature: artifacts/visor/captured/hl-visor",
+      "Pinned upstream binary, signature and public key match.",
+      "Reproduced hl-node-115 inventory.",
+      "Reproduced hl-visor inventory."
+    ]
+  },
+  {
+    "command": [
+      "python3",
+      "research/work-items/RE-001-node115-vault-redistribution/verify.py"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-2.log",
+    "log_sha256": "4af8d3ad065c2fe6af631a21a701d98a18245e31d3d4aeaa34dc5d520450bc40",
+    "tail": [
+      "    \"changed denominator threshold\",",
+      "    \"changed infinity literal\",",
+      "    \"substitute overflow callback\"",
+      "  ],",
+      "  \"scope\": \"selected static windows, not full component or runtime equivalence\"",
+      "}"
+    ]
+  },
+  {
+    "command": [
+      "python3",
+      "research/work-items/RE-010-i3925-vaults-rebuild-ring-insert/replay.py"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-3.log",
+    "log_sha256": "7203a2ee5bb21b4093e756755a9fd32e8b3107302aeb84ccac17af5d31f561e2",
+    "tail": [
+      "      \"both-forward\": 6825,",
+      "      \"both-backward\": 5915",
+      "    }",
+      "  },",
+      "  \"elf_support_sha256\": \"3798c2fbd2844466ba4cd20877080be88b45ef0355036a55f721b1c103723079\"",
+      "}"
+    ]
+  },
+  {
+    "command": [
+      "python3",
+      "research/work-items/RE-010-i3925-vaults-rebuild-ring-insert/check_rust.py"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-4.log",
+    "log_sha256": "b561224fa46ce0ff5920622577f98d99323ab3fd230769fadfe165b86f74662e",
+    "tail": [
+      "      \"exit\": 101,",
+      "      \"failed_test\": \"every_small_ring_matches_snapshot_insertion_and_physical_writes\"",
+      "    }",
+      "  }",
+      "}",
+      ""
+    ]
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "src/node115-vault-redistribution/Cargo.toml"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-5.log",
+    "log_sha256": "cd2362a2ac4706cab255eaded978a789a647588ae8d639823a9cecd56e2f8e0b",
+    "tail": [
+      "   Doc-tests node115_vault_redistribution",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--release",
+      "--manifest-path",
+      "src/node115-vault-redistribution/Cargo.toml"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-6.log",
+    "log_sha256": "8f2231d7e126960ed7cf82e8fb09e1bbe987bb82dd7d07fae121b0f7a5f2824e",
+    "tail": [
+      "   Doc-tests node115_vault_redistribution",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  {
+    "command": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "src/node115-vault-redistribution/Cargo.toml",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "work/worker30/followup/verified-7.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tail": []
+  }
+]
