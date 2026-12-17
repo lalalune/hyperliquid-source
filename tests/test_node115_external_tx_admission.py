@@ -36,6 +36,14 @@ class ExternalTxAdmission(unittest.TestCase):
             self.assertEqual(r["outcome"] == "admitted", int(r["count_in"]) < 2 or exempt, r)
             self.assertEqual(r["key_port"], r["listener_port"], r)
 
+    def test_mapped_loopback_keeps_the_full_ipv6_key(self):
+        rows = [r for r in table("vectors.tsv") if r["address"] == "::ffff:7f00:1"]
+        self.assertCountEqual([r["builder"] for r in rows], ["network", "external_tx"])
+        for row in rows:
+            self.assertEqual((row["family"], row["key_variant"], row["key_addr"]),
+                             ("v6", "1", "00000000000000000000ffff7f000001"))
+            self.assertEqual((row["count_in"], row["outcome"]), ("2", "rejected"))
+
     def test_teardown_saturates_at_zero(self):
         for r in table("teardown.tsv"):
             if r["lookup"] == "found":
