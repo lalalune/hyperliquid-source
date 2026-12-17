@@ -1,0 +1,151 @@
+target 0x5a55220: 55 push rbp
+target 0x5a55221: 4157 push r15
+target 0x5a55223: 4156 push r14
+target 0x5a55225: 4155 push r13
+target 0x5a55227: 4154 push r12
+target 0x5a55229: 53 push rbx
+target 0x5a5522a: 50 push rax
+target 0x5a5522b: 4c8b27 mov r12, qword ptr [rdi]
+target 0x5a5522e: 4d85e4 test r12, r12
+target 0x5a55231: 0f8891000000 js 0x5a552c8
+target 0x5a55237: 49be0000000000000080 movabs r14, 0x8000000000000000
+target 0x5a55241: 488b5f08 mov rbx, qword ptr [rdi + 8]
+target 0x5a55245: 4c8b6f10 mov r13, qword ptr [rdi + 0x10]
+target 0x5a55249: 49ffc5 inc r13
+target 0x5a5524c: 488b2d4da2a800 mov rbp, qword ptr [rip + 0xa8a24d]
+target 0x5a55253: 4989df mov r15, rbx
+target 0x5a55256: eb17 jmp 0x5a5526f
+target 0x5a55258: 0f1f840000000000 nop dword ptr [rax + rax]
+target 0x5a55260: 4c8dbf28010000 lea r15, [rdi + 0x128]
+target 0x5a55267: 49ffcd dec r13
+target 0x5a5526a: e8c1910c00 call 0x5b1e430
+target 0x5a5526f: 4983fd01 cmp r13, 1
+target 0x5a55273: 742e je 0x5a552a3
+target 0x5a55275: 4c89ff mov rdi, r15
+target 0x5a55278: 498bb7a8000000 mov rsi, qword ptr [r15 + 0xa8]
+target 0x5a5527f: 4c39f6 cmp rsi, r14
+target 0x5a55282: 74dc je 0x5a55260
+target 0x5a55284: 4885f6 test rsi, rsi
+target 0x5a55287: 74d7 je 0x5a55260
+target 0x5a55289: 488b87b0000000 mov rax, qword ptr [rdi + 0xb0]
+target 0x5a55290: 48c1e605 shl rsi, 5
+target 0x5a55294: 4989ff mov r15, rdi
+target 0x5a55297: 4889c7 mov rdi, rax
+target 0x5a5529a: 31d2 xor edx, edx
+target 0x5a5529c: ffd5 call rbp
+target 0x5a5529e: 4c89ff mov rdi, r15
+target 0x5a552a1: ebbd jmp 0x5a55260
+target 0x5a552a3: 4d85e4 test r12, r12
+target 0x5a552a6: 7420 je 0x5a552c8
+target 0x5a552a8: 4969f428010000 imul rsi, r12, 0x128
+target 0x5a552af: 4889df mov rdi, rbx
+target 0x5a552b2: 31d2 xor edx, edx
+target 0x5a552b4: 4883c408 add rsp, 8
+target 0x5a552b8: 5b pop rbx
+target 0x5a552b9: 415c pop r12
+target 0x5a552bb: 415d pop r13
+target 0x5a552bd: 415e pop r14
+target 0x5a552bf: 415f pop r15
+target 0x5a552c1: 5d pop rbp
+target 0x5a552c2: ff25d8a1a800 jmp qword ptr [rip + 0xa8a1d8]
+target 0x5a552c8: 4883c408 add rsp, 8
+target 0x5a552cc: 5b pop rbx
+target 0x5a552cd: 415c pop r12
+target 0x5a552cf: 415d pop r13
+target 0x5a552d1: 415e pop r14
+target 0x5a552d3: 415f pop r15
+target 0x5a552d5: 5d pop rbp
+target 0x5a552d6: c3 ret
+target 0x5a552d7: 4989c6 mov r14, rax
+target 0x5a552da: 660f1f440000 nop word ptr [rax + rax]
+target 0x5a552e0: 49ffcd dec r13
+target 0x5a552e3: 7414 je 0x5a552f9
+target 0x5a552e5: 498daf28010000 lea rbp, [r15 + 0x128]
+target 0x5a552ec: 4c89ff mov rdi, r15
+target 0x5a552ef: e8dc9d0c00 call 0x5b1f0d0
+target 0x5a552f4: 4989ef mov r15, rbp
+target 0x5a552f7: ebe7 jmp 0x5a552e0
+target 0x5a552f9: 4d85e4 test r12, r12
+target 0x5a552fc: 7412 je 0x5a55310
+target 0x5a552fe: 4969f428010000 imul rsi, r12, 0x128
+target 0x5a55305: 4889df mov rdi, rbx
+target 0x5a55308: 31d2 xor edx, edx
+target 0x5a5530a: ff1590a1a800 call qword ptr [rip + 0xa8a190]
+target 0x5a55310: 4c89f7 mov rdi, r14
+target 0x5a55313: e838b79900 call 0x63f0a50
+target 0x5a55318: ff15a2a1a800 call qword ptr [rip + 0xa8a1a2]
+source 0x61c60: 55 push rbp
+source 0x61c61: 4157 push r15
+source 0x61c63: 4156 push r14
+source 0x61c65: 4155 push r13
+source 0x61c67: 4154 push r12
+source 0x61c69: 53 push rbx
+source 0x61c6a: 50 push rax
+source 0x61c6b: 4c8b27 mov r12, qword ptr [rdi]
+source 0x61c6e: 4d85e4 test r12, r12
+source 0x61c71: 0f8882000000 js 0x61cf9
+source 0x61c77: 488b5f08 mov rbx, qword ptr [rdi + 8]
+source 0x61c7b: 4c8b6f10 mov r13, qword ptr [rdi + 0x10]
+source 0x61c7f: 49ffc5 inc r13
+source 0x61c82: 4c8b351f4e0500 mov r14, qword ptr [rip + 0x54e1f]
+source 0x61c89: 4989df mov r15, rbx
+source 0x61c8c: eb11 jmp 0x61c9f
+source 0x61c8e: 6690 nop
+source 0x61c90: 4c8dbf28010000 lea r15, [rdi + 0x128]
+source 0x61c97: 49ffcd dec r13
+source 0x61c9a: e821010000 call 0x61dc0
+source 0x61c9f: 4983fd01 cmp r13, 1
+source 0x61ca3: 742f je 0x61cd4
+source 0x61ca5: 4c89ff mov rdi, r15
+source 0x61ca8: 498bb7a8000000 mov rsi, qword ptr [r15 + 0xa8]
+source 0x61caf: 4889f0 mov rax, rsi
+source 0x61cb2: 48f7d8 neg rax
+source 0x61cb5: 70d9 jo 0x61c90
+source 0x61cb7: 73d7 jae 0x61c90
+source 0x61cb9: 488b87b0000000 mov rax, qword ptr [rdi + 0xb0]
+source 0x61cc0: 48c1e605 shl rsi, 5
+source 0x61cc4: 4989ff mov r15, rdi
+source 0x61cc7: 4889c7 mov rdi, rax
+source 0x61cca: 31d2 xor edx, edx
+source 0x61ccc: 41ffd6 call r14
+source 0x61ccf: 4c89ff mov rdi, r15
+source 0x61cd2: ebbc jmp 0x61c90
+source 0x61cd4: 4d85e4 test r12, r12
+source 0x61cd7: 7420 je 0x61cf9
+source 0x61cd9: 4969f428010000 imul rsi, r12, 0x128
+source 0x61ce0: 4889df mov rdi, rbx
+source 0x61ce3: 31d2 xor edx, edx
+source 0x61ce5: 4883c408 add rsp, 8
+source 0x61ce9: 5b pop rbx
+source 0x61cea: 415c pop r12
+source 0x61cec: 415d pop r13
+source 0x61cee: 415e pop r14
+source 0x61cf0: 415f pop r15
+source 0x61cf2: 5d pop rbp
+source 0x61cf3: ff25af4d0500 jmp qword ptr [rip + 0x54daf]
+source 0x61cf9: 4883c408 add rsp, 8
+source 0x61cfd: 5b pop rbx
+source 0x61cfe: 415c pop r12
+source 0x61d00: 415d pop r13
+source 0x61d02: 415e pop r14
+source 0x61d04: 415f pop r15
+source 0x61d06: 5d pop rbp
+source 0x61d07: c3 ret
+source 0x61d08: 4989c6 mov r14, rax
+source 0x61d0b: 0f1f440000 nop dword ptr [rax + rax]
+source 0x61d10: 49ffcd dec r13
+source 0x61d13: 7414 je 0x61d29
+source 0x61d15: 498daf28010000 lea rbp, [r15 + 0x128]
+source 0x61d1c: 4c89ff mov rdi, r15
+source 0x61d1f: e85c000000 call 0x61d80
+source 0x61d24: 4989ef mov r15, rbp
+source 0x61d27: ebe7 jmp 0x61d10
+source 0x61d29: 4d85e4 test r12, r12
+source 0x61d2c: 7412 je 0x61d40
+source 0x61d2e: 4969f428010000 imul rsi, r12, 0x128
+source 0x61d35: 4889df mov rdi, rbx
+source 0x61d38: 31d2 xor edx, edx
+source 0x61d3a: ff15684d0500 call qword ptr [rip + 0x54d68]
+source 0x61d40: 4c89f7 mov rdi, r14
+source 0x61d43: e808c70400 call 0xae450
+source 0x61d48: ff157a4e0500 call qword ptr [rip + 0x54e7a]
