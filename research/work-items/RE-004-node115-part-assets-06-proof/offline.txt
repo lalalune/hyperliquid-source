@@ -1,0 +1,89 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x55ff9e0 0x55ffa44 100 c7eae84020e629ae599eb400ad0d31b78d3a037651d47d2cdc3ce4a83995acf0
+55ff9e0 8b4760               mov eax, dword ptr [rdi + 0x60]
+55ff9e3 488b4f28             mov rcx, qword ptr [rdi + 0x28]
+55ff9e7 3b8794420000         cmp eax, dword ptr [rdi + 0x4294]
+55ff9ed 0f9cc0               setl al
+55ff9f0 751b                 jne 0x55ffa0d
+55ff9f2 8b4764               mov eax, dword ptr [rdi + 0x64]
+55ff9f5 3b8798420000         cmp eax, dword ptr [rdi + 0x4298]
+55ff9fb 0f92c0               setb al
+55ff9fe 750d                 jne 0x55ffa0d
+55ffa00 8b4768               mov eax, dword ptr [rdi + 0x68]
+55ffa03 3b879c420000         cmp eax, dword ptr [rdi + 0x429c]
+55ffa09 7306                 jae 0x55ffa11
+55ffa0b eb0f                 jmp 0x55ffa1c
+55ffa0d 84c0                 test al, al
+55ffa0f 750b                 jne 0x55ffa1c
+55ffa11 b002                 mov al, 2
+55ffa13 483b8f28420000       cmp rcx, qword ptr [rdi + 0x4228]
+55ffa1a 7327                 jae 0x55ffa43
+55ffa1c 488b4710             mov rax, qword ptr [rdi + 0x10]
+55ffa20 4889c2               mov rdx, rax
+55ffa23 4881ea78ecffff       sub rdx, -0x1388
+55ffa2a 7211                 jb 0x55ffa3d
+55ffa2c 480588130000         add rax, 0x1388
+55ffa32 48c7c2ffffffff       mov rdx, 0xffffffffffffffff
+55ffa39 480f43d0             cmovae rdx, rax
+55ffa3d 4839d1               cmp rcx, rdx
+55ffa40 0f93c0               setae al
+55ffa43 c3                   ret
+inputs.jsonl 88744406c22f558845eac5d3d6223e4947927d5b80b33c2ec9e72c70f199c6ab
+FDE 0x57c9f60 0x57ca54e 1518 7ba80dc49c89b4dc8fa8297dcec312eb111c3dcf1faa7d84997bda87fbbe1cdc
+57ca0c6 4889f8               mov rax, rdi
+57ca0c9 4881c4c8000000       add rsp, 0xc8
+57ca0d0 5b                   pop rbx
+57ca0d1 415c                 pop r12
+57ca0d3 415d                 pop r13
+57ca0d5 415e                 pop r14
+57ca0d7 415f                 pop r15
+57ca0d9 5d                   pop rbp
+57ca0da c3                   ret
+57ca43e 4939c6               cmp r14, rax
+57ca441 7633                 jbe 0x57ca476
+57ca476 488b7c2410           mov rdi, qword ptr [rsp + 0x10]
+57ca47b e86055e3ff           call 0x55ff9e0
+57ca480 3c02                 cmp al, 2
+57ca482 750f                 jne 0x57ca493
+57ca484 488b7c2418           mov rdi, qword ptr [rsp + 0x18]
+57ca489 66c707a201           mov word ptr [rdi], 0x1a2
+57ca48e e933fcffff           jmp 0x57ca0c6
+57ca493 488b7c2418           mov rdi, qword ptr [rsp + 0x18]
+57ca498 66c7077800           mov word ptr [rdi], 0x78
+57ca49d 884702               mov byte ptr [rdi + 2], al
+57ca4a0 e921fcffff           jmp 0x57ca0c6
+caller 0 22 instructions [('0 55aacc', 128), ('2 a201cc', 2356), ('3 780000', 2307), ('3 780001', 1542)]
+FDE 0x57ca550 0x57caa3a 1258 d60f4465dca7362ad36dcbe6da75cb4cb8f3cfca9ca5c335d9a4b2a1befdf7b1
+57ca591 4889f8               mov rax, rdi
+57ca594 4881c498000000       add rsp, 0x98
+57ca59b 5b                   pop rbx
+57ca59c 415c                 pop r12
+57ca59e 415d                 pop r13
+57ca5a0 415e                 pop r14
+57ca5a2 415f                 pop r15
+57ca5a4 5d                   pop rbp
+57ca5a5 c3                   ret
+57ca874 488b842490000000     mov rax, qword ptr [rsp + 0x90]
+57ca87c 4889c1               mov rcx, rax
+57ca87f 48c1e90a             shr rcx, 0xa
+57ca883 4881f9f9029500       cmp rcx, 0x9502f9
+57ca88a 7355                 jae 0x57ca8e1
+57ca8e1 48b900406352bfc60100 movabs rcx, 0x1c6bf52634000
+57ca8eb 4839c8               cmp rax, rcx
+57ca8ee 0f8699000000         jbe 0x57ca98d
+57ca98d 4889df               mov rdi, rbx
+57ca990 e84b50e3ff           call 0x55ff9e0
+57ca995 3c02                 cmp al, 2
+57ca997 750f                 jne 0x57ca9a8
+57ca999 488b7c2418           mov rdi, qword ptr [rsp + 0x18]
+57ca99e 66c707a201           mov word ptr [rdi], 0x1a2
+57ca9a3 e9e9fbffff           jmp 0x57ca591
+57ca9a8 488b7c2418           mov rdi, qword ptr [rsp + 0x18]
+57ca9ad 66c7077800           mov word ptr [rdi], 0x78
+57ca9b2 884702               mov byte ptr [rdi + 2], al
+57ca9b5 e9d7fbffff           jmp 0x57ca591
+caller 1 28 instructions [('0 55aacc', 128), ('2 a201cc', 2251), ('3 780000', 2277), ('3 780001', 1517)]
+12506 rows, input e45ee66ba7fb37c9609b20f8d7534ef4cdc05a42305b9d2e927fe1e4c6678d19 expected and Rust f02692b380be3c0e4b20c7693183ab8d4858c60c78be2f58b84494dcc56f71bf mismatches 0
+mutant 0x57ca441 0x76 0x72 rejected, differing boundary rows 96
+mutant 0x57ca9b4 0x2 0x1 rejected, differing boundary rows 44

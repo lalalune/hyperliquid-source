@@ -1,0 +1,31 @@
+RE-008 #3928 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x3c3d480 0x3c3f412 1517 74118fa323cf9da3a0631dc6cf84989bb916f799685601d1bca0176fe1c457af
+FDE 0x3c36ba0 0x3c374dd 460 7393c0327d70771185157c6ad56c6450897e7fedb469ab3bd375ba07ef6231d6
+0x3c3ea49 e85281ffff call 0x3c36ba0
+0x3c3e77b e82084ffff call 0x3c36ba0
+0x3c3e780 4c8ba424d0000000 mov r12, qword ptr [rsp + 0xd0]
+0x3c3e788 6641c70424a201 mov word ptr [r12], 0x1a2
+0x3c36bbb 4989fe mov r14, rdi
+0x3c36bbe 488b4748 mov rax, qword ptr [rdi + 0x48]
+0x3c36bc2 4889c1 mov rcx, rax
+0x3c36bc5 48f7d9 neg rcx
+0x3c36bc8 0f81fd000000 jno 0x3c36ccb
+0x3c36e72 48c7042400000000 mov qword ptr [rsp], 0
+0x3c36ccb 498b4e60 mov rcx, qword ptr [r14 + 0x60]
+0x3c36ccf 4885c9 test rcx, rcx
+0x3c36cd2 0f849a010000 je 0x3c36e72
+0x3c36cd8 498b5658 mov rdx, qword ptr [r14 + 0x58]
+0x3c36cdc 4801d1 add rcx, rdx
+0x3c36cdf 48ffc9 dec rcx
+0x3c36ce2 31d2 xor edx, edx
+0x3c36ce4 4839c1 cmp rcx, rax
+0x3c36ce7 480f43d0 cmovae rdx, rax
+0x3c36ceb 4829d1 sub rcx, rdx
+0x3c36cee 488d0489 lea rax, [rcx + rcx*4]
+0x3c36cf2 48c1e004 shl rax, 4
+0x3c36cf6 49034650 add rax, qword ptr [r14 + 0x50]
+0x3c36cfa 488b00 mov rax, qword ptr [rax]
+0x3c36cfd 48890424 mov qword ptr [rsp], rax
+rustc 1.95.0 (59807616e 2026-04-14)
+stride 80 width 8 cases 1939 mismatches 0 Rust output SHA256 361d197800c5b54c2824d671df2bdaed9d67c4dfd56341b43815050df803fddb
+corruption 480f47d0 cmova rdx, rax mismatches 136 first [(2, 1, 2, 16195404420207683079, None)]

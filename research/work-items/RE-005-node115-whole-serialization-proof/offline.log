@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x4e45e70 -> 0x5823210 sites 0x4e45f03 0x4e45fa5
+0x4e454e0 -> 0x58235d0 sites 0x4e45573 0x4e45615
+0x581dc30 1824 0x935b00 tags 0..8 0x581dc72 0x581df4f 0x581dd9a 0x581de49 0x581dd1f 0x581df8c 0x581e03d 0x581defa 0x581e12c
+0x581d360 2244 0x935adc tags 0..8 0x581d3a4 0x581d69c 0x581d4ce 0x581d56c 0x581d452 0x581d6ea 0x581d79c 0x581d61e 0x581d862
+0x5823210 target/rebuilt 621 629 instructions 149 branches 17 cleanup indices [([94], 139), ([107], 140)]
+call/slot VAs 0x5822b90 0x581dc30 0x64df480 0x64df498 0x5822910 0x581d360 0x64df4a0 0x64df498 0x64df4a0 0x63f0a50
+extent mismatch, no byte credit. Stack rsp, 0x88 rsp, 0xa8
+0x58235d0 target/rebuilt 372 372 instructions 92 branches 9 cleanup indices [([27, 32, 64, 77], 83)]
+call/slot VAs 0x64df480 0x5821f30 0x5821f30 0x64df4a0 0x5963a10 0x64df498 0x64df4a0 0x63f0a50
+CFI program equal, LSDA equal ffff010b5cdc01d20200b8023c000000 placed differences 0xe5 0xe6 0xe7 0xe8 0xe9 0xea 0xeb 0xec 0xed 0xee 0xef 0xf0 0xf1 0xf2 0xf3 0xf4 0xf5 0xf6 0xf7 0xf8
+error stores mov rcx, qword ptr [rsp + 0x40] / mov qword ptr [rbx + 0x18], rcx / movaps xmm0, xmmword ptr [rsp + 0x30] / movups xmmword ptr [rbx + 8], xmm0 / mov qword ptr [rbx], rax
+error stores mov qword ptr [rbx], rax / mov rax, qword ptr [rsp + 0x40] / mov qword ptr [rbx + 0x18], rax / movaps xmm0, xmmword ptr [rsp + 0x30] / movups xmmword ptr [rbx + 8], xmm0
+rejected file offset 0x935adc xor 0x1
+rejected file offset 0x45a05c xor 0x1
+rejected file offset 0x4e44574 xor 0x1
+rejected file offset 0x5820fd2 xor 0x8
+Body9 writer offset/type/VA 37/2/935adc ac/4/59681d0 c9/4/5967060 11e/4/5822910 13b/4/5966a30 165/4/51ffde0 1d0/4/59681d0 1ee/4/5966b90 274/4/59681d0 295/4/59676c0 2f1/4/5822910 32c/9/64df508 367/4/4fb65f0 3f2/4/59681d0 413/4/5b561e0 495/4/59681d0 4b3/4/5b5b360 52e/4/5822910 6cd/4/58263c0 73b/4/5963a10 760/4/5963a10 782/4/5963a10 7a3/4/5963a10 7c5/4/5963a10 7e7/4/5963a10 809/4/5963a10 82b/4/5963a10 84c/4/5963a10 871/4/5963a10 895/4/5963a10 8b7/4/5963a10
+writer unplaced 1bd233f86cc085ecd6f796630a4848fdd01f3fe6592644cedeb31a5920eb504c raw differences 92 placed cc7b887ac868c1d4323f43a08b35dea328b1ab48a504545a1a545cb345b7de89
+writer placed 2244/2244, table 36/36, FDE size 72 CFI program equal
+rejected writer corruption 0xac
+rejected writer corruption 0x4b2
+mapped 209 same extent 202 raw equal 159 qualified 202 missing 0x24e8860 0x298f160 0x2ce1dc0 0x4eff5f0 0x5823210 0x58235d0 0x59d5ea0
+0x141e264 foundation
+0x4e454e0 foundation
+0x4e45e70 foundation
+0x4fb65f0 serialization
+0x51ffde0 consensus
+0x581d360 -
+0x581dc30 serialization
+0x5821f30 serialization
+0x58220e0 serialization
+0x5822910 serialization
+0x5822b90 serialization
+0x5823210 -
+0x58235d0 -
+0x58263c0 consensus
+0x5963a10 foundation
+0x5966a30 consensus
+0x5966b90 consensus
+0x5967060 consensus
+0x59676c0 consensus
+0x59681d0 consensus
+0x5b561e0 consensus
+0x5b5b360 consensus
+0x6355830 foundation
+0x635de30 foundation

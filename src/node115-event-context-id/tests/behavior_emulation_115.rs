@@ -37,3 +37,41 @@ fn emulated_event_context_id_matches_node115() {
     }
     assert_eq!(count, 20);
 }
+
+#[path = "../paired.rs"]
+mod paired;
+
+#[test]
+fn paired_call_selection() {
+    use paired::paired_event_context;
+
+    // Compare selected calls with the existing #115 callee vectors.
+    let mut count = 0;
+    for row in include_str!("../../../research/work-items/RE-010-node115-l1-shared-behavior-emulation/vectors.tsv")
+        .lines()
+        .filter(|row| row.starts_with("event_context_id\t"))
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        let args: Vec<u64> = fields[1].split(':').map(|s| s.parse().unwrap()).collect();
+        let call = |index, base, tag, extra| {
+            paired_event_context(index, base, tag, args[0] as u8, args[1], args[2], extra)
+        };
+        let expected = Some(decode_hex_32(fields[3]));
+        let high = 1u64 << 63;
+        // Bit 63 clear masks even a nonzero sum. Setting it enables wrapping.
+        assert_eq!(call(high - 1, 2, 1, args[3]), expected);
+        assert_eq!(call(high, high - 1, 1, args[3]), expected);
+        if args[3] == 0 {
+            assert_eq!(call(high, high, 1, u64::MAX), expected);
+        }
+        for tag in [0, 0x101, u32::MAX] {
+            assert_eq!(call(u64::MAX, 0, tag, 7), Some([0; 32]));
+            assert_eq!(call(u64::MAX, 1, tag, 7), Some([0; 32]));
+            assert_eq!(call(u64::MAX, 2, tag, 7), None);
+        }
+        assert_eq!(call(high, high + 1, 1, args[3]), None);
+        assert_eq!(call(high, high - 2, 1, args[3]), None);
+        count += 1;
+    }
+    assert_eq!(count, 20);
+}
