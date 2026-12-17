@@ -1,0 +1,159 @@
+RE-008 QC prefix, offline Linux x86-64 static checks
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5085b42f5a8465087653b4c4974b338ab82300e860fbd7fbcbe89a2ebf4af94f  src/node115-consensus/src/certificate_decode.rs
+ee60abf7defa697792db01411d2d2701fb870aafee4e7b42626023e0703b342c  src/node115-consensus/tests/certificate_decode.rs
+$ cargo +1.95.0 test --offline --locked [--release] --manifest-path src/$pkg/Cargo.toml
+Isolated Cargo home. node115-certificate-caller debug then release, node115-consensus debug then release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test huge_counts_and_overflow_do_not_consume_a_row ... ok
+test malformed_limbs_preserve_marker_specific_state ... ok
+test optional_certificate_consumes_exactly_one_discriminant ... ok
+test nested_certificate_keeps_a_suffix_and_round_trips_through_the_block_writer ... ok
+test vector_precharge_and_partial_row_refunds ... ok
+test storage_and_last_row_depend_on_distinct_voters ... ok
+L=research/work-items/RE-008-node115-consensus-qc-reader
+l=work/re008-qc
+rustfmt +1.95.0 --edition 2024 --check src/node115-consensus/{src,tests}/{signature_decode,certificate_decode}.rs
+rustfmt +1.95.0 --edition 2021 --check --config skip_children=true $L/qc.rs $L/cases.rs
+$ python3 -B $L/replay_qc.py --write
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `secp256k1-sys` (lib) generated 101 warnings
+    Finished `release` profile [optimized] target(s) in 1m 02s
+running 3 tests
+test discriminants_and_short_payloads ... ok
+test every_limit_and_truncation ... ok
+test normalization_and_overflow ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json b0a851db92b8c5f39660d3f4275bfec3bdae86553f75f3e9e988973e54f586b2
+75 instructions across 7 FDEs
+QC comparison, excluded from registry {'bytes': 494, 'raw_equal_bytes': 433, 'relocation_bytes': 28, 'non_relocation_bytes': 466, 'equal_non_relocation_bytes': 433, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [13, 29, 30, 31, 32, 60, 61, 62, 63, 91, 92, 93, 94, 122, 123, 124, 125, 153, 154, 155, 156, 175, 185, 186, 187, 188, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 376, 377, 378, 379, 393, 403, 413, 418, 433, 438, 484], 'non_relocation_difference_offsets': [13, 175, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 393, 403, 413, 418, 433, 438, 484]}
+$ python3 -B $L/replay_qc.py
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 1m 02s
+running 3 tests
+test discriminants_and_short_payloads ... ok
+test every_limit_and_truncation ... ok
+test normalization_and_overflow ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 records.json b0a851db92b8c5f39660d3f4275bfec3bdae86553f75f3e9e988973e54f586b2
+75 instructions across 7 FDEs
+QC comparison, excluded from registry {'bytes': 494, 'raw_equal_bytes': 433, 'relocation_bytes': 28, 'non_relocation_bytes': 466, 'equal_non_relocation_bytes': 433, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [13, 29, 30, 31, 32, 60, 61, 62, 63, 91, 92, 93, 94, 122, 123, 124, 125, 153, 154, 155, 156, 175, 185, 186, 187, 188, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 376, 377, 378, 379, 393, 403, 413, 418, 433, 438, 484], 'non_relocation_difference_offsets': [13, 175, 212, 214, 217, 219, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 263, 265, 266, 267, 332, 359, 361, 364, 366, 393, 403, 413, 418, 433, 438, 484]}
+Integration validation with the new QC reader
+$ cargo +1.95.0 check --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Checking action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 37s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/exchange/Cargo.toml
+    Checking exchange v0.1.0 (src/exchange)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 22s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 15s
+Consensus files via tools.run_tests.test_command
+Testing test_consensus_bincode_decode_and_staking_byte_matches_115.py
+Ran 2 tests in 7.826s
+OK
+Testing test_consensus_bincode_encode_byte_matches_115.py
+Ran 2 tests in 6.734s
+OK
+Testing test_consensus_block_batch_115.py
+Ran 23 tests in 5.652s
+OK
+Testing test_consensus_closure_115.py
+Ran 2 tests in 4.680s
+OK
+Testing test_consensus_round_floor_115.py
+Ran 24 tests in 43.271s
+OK
+Testing test_consensus_signer_front_115.py
+Ran 24 tests in 9.775s
+OK
+Testing test_consensus_staking_byte_matches_115.py
+Ran 2 tests in 8.131s
+OK
+Testing test_consensus_staking_debug_byte_matches_115.py
+Ran 2 tests in 25.370s
+OK
+Testing test_consensus_staking_logic_byte_matches_115.py
+Ran 2 tests in 5.497s
+OK
+Testing test_node115_consensus_address_count_admission.py
+Ran 4 tests in 6.893s
+OK
+Testing test_node115_consensus_crate_map.py
+Ran 4 tests in 0.681s
+OK
+Testing test_node115_consensus_liner_abbreviation.py
+Ran 4 tests in 15.092s
+OK
+Testing test_node115_consensus_listener_peer_admission.py
+Ran 4 tests in 13.440s
+OK
+Testing test_node115_consensus_local_delivery.py
+Ran 4 tests in 13.783s
+OK
+Testing test_node115_consensus_outbound_age_gates.py
+Ran 4 tests in 12.189s
+OK
+Testing test_node115_consensus_override_descent.py
+Ran 4 tests in 12.788s
+OK
+Testing test_node115_consensus_three_way_poll.py
+Ran 4 tests in 14.216s
+OK
+Testing test_node115_consensus_timeout_flow.py
+Ran 58 tests in 0.058s
+OK
+Testing test_node115_consensus_timer_conversion.py
+Ran 13 tests in 0.470s
+OK
+attempted 19 failed 0 []
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 39.044s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Earlier shared-tree verification failures, in order
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/tcp/incoming.rs
+verify_packets: Packet file digest mismatch: records.json
+$ make verify catalogue-check (before sealing this packet)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5968 evidence-packet manifests and 40917 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
