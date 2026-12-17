@@ -130,8 +130,6 @@ def pipeline_prologue(count, groups, flag, steps=None):
     ("tail 0x5f880b0",). final is "tail-direct" when the flag byte
     is nonzero and "via-0x5f6d700" otherwise.
     """
-    if type(flag) is not int:
-        raise PipelineTrimError("flag is not an integer: %r" % (flag,))
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)
@@ -141,6 +139,12 @@ def pipeline_prologue(count, groups, flag, steps=None):
     seq.append(("0x5f9c7b0", trimmed))
     seq.append(("0x5f801f0",))
     seq.append(("0x5f6bc90",))
+    # The flag byte at arg2 + 0x193 is read only here, at step 8:
+    # the trim and the six preceding calls have already run, so a
+    # malformed flag spelling refuses with those steps recorded,
+    # exactly as a trim failure above leaves its partial sequence.
+    if type(flag) is not int:
+        raise PipelineTrimError("flag is not an integer: %r" % (flag,))
     if flag & 0xFF:
         seq.append(("tail 0x5f880b0",))
         return trimmed, seq, "tail-direct"
