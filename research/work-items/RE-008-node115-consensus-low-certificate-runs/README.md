@@ -82,3 +82,12 @@ lengths and FDE coordinates remained equal. Replay requires the complete
 Vec::dedup_by prefix, a valid compiler suffix, and identical full symbols
 across the two clean builds. Only the suffix may differ from the original
 build's name. See the second comparison in offline.log.
+
+### Registry reconciliation
+
+While this packet was under review, upstream commit 166a594cb0 registered
+these exact ranges as node115-xcopy-2318520 and node115-xcopy-2319ad0.
+Their target hashes agree with both independent compilations here.
+The upstream entries retain their original attribution. This packet adds
+the direct reader evidence and isolated keep-first counterexample with
+zero additional registered bytes for either compactor.
