@@ -37,6 +37,8 @@ UNITS = {
                "needle": "spec_from_iter_nested..SpecFromIterNested"},
     "blockdrop": {"start": 0x176BF90, "bin": "built-blockdrop.bin",
                   "needle": "drop_in_place$LT$hlevm..EvmBlock$GT$"},
+    "hashinit": {"start": 0x176ECF0, "bin": "built-hashinit.bin",
+                 "needle": "once_cell3imp17OnceCell$LT$T$GT$10initialize28_$u7b$$u7b$closure"},
 }
 CRATE = "evm_block_node_176cc20"
 
