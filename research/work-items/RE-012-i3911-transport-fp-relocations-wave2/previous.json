@@ -1,0 +1,705 @@
+[
+  {
+    "id": "node115-fp-gossip-greeting-2c7bc50",
+    "label": "TCP greeting TcpId Debug (0x2c7bc50)",
+    "component": "transport",
+    "target": "node115",
+    "start": 46644304,
+    "end": 46644329,
+    "target_body_sha256": "fc2e67427529cbefb1973751022c78cbb830922d95570b70dec916d7141e42a8",
+    "source": {
+      "path": "research/work-items/RE-012-node115-gossip-tcp-greeting/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 51,
+      "body_sha256": "445d5f528ad0bc72ae4685d2fff5219fbc7953a6d2306fac3aad222a290778df"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete .eh_frame FDE bound by the TcpGreeting field vtable and complete Rust FUNC in two ThinLTO builds",
+    "evidence": "research/work-items/RE-012-node115-gossip-tcp-greeting/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-gossip-tcp-greeting/records.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-2674690",
+    "label": "NodeIp::visit_str (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 40322704,
+    "end": 40322751,
+    "target_body_sha256": "b903dbbfd48924ca520c07d30dccf9c9c0bf2b0bd13fef1a5577022126c0f2e7",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        3,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-41fd130",
+    "label": "NodeIp::visit_str (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 69194032,
+    "end": 69194079,
+    "target_body_sha256": "31e0860a6554bce982de6c5e354279c647acbb3d0bd8c848aa98dfb275b6ab2c",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        27,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-59fc350",
+    "label": "NodeIp::visit_str (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 94356304,
+    "end": 94356351,
+    "target_body_sha256": "3385d74da98ea73579deb5647b4850fdadb24f883895613da7d9408eeee86730",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        65,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-gossip-greeting-2b415d0",
+    "label": "TCP greeting BroadcastGroup Debug (0x2b415d0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 45356496,
+    "end": 45356547,
+    "target_body_sha256": "4063290b97de88d86e6436d431a5f7f9822c6fc8eb64da043bf63337891eb158",
+    "source": {
+      "path": "research/work-items/RE-012-node115-gossip-tcp-greeting/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "8fba471044e592985a4f27e9bbed90048b8db682d14396bf4b6bc0f0deb5e6f9"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete .eh_frame FDE bound by the TcpGreeting field vtable and complete Rust FUNC in two ThinLTO builds",
+    "evidence": "research/work-items/RE-012-node115-gossip-tcp-greeting/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-gossip-tcp-greeting/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-lock-profiles-4770c30",
+    "label": "Profiled lock access formatter (0x4770c30)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74910768,
+    "end": 74910862,
+    "target_body_sha256": "3eaf22f50c60b64cb2e560fd2e6aa199ff8f39b703278d86516065d5242046ea",
+    "source": {
+      "path": "research/work-items/RE-012-node115-lock-profiles/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "b78e12a60a168f593b9c26e9f70217312ccb1e0708b618a7a3c65829d7d5f1ae"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-lock-profiles/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-lock-profiles/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-rateconfig-50dd4f0",
+    "label": "IP config read failure (0x50dd4f0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 84792560,
+    "end": 84792675,
+    "target_body_sha256": "d3fb34164e1d177df186ca5cf67dac77c9c9a0b32c532a9729c28442fddd39ad",
+    "source": {
+      "path": "research/work-items/RE-012-node115-ip-config-file/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "f783039fac2399c0e104104c258b9cc6cfffee0d768f4b4f159b611d510e229e"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with IP configuration call path",
+    "evidence": "research/work-items/RE-012-node115-ip-config-file/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-ip-config-file/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-wst-w1-transport-26a7660",
+    "label": "NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)",
+    "component": "transport",
+    "target": "node115",
+    "start": 40531552,
+    "end": 40531700,
+    "target_body_sha256": "2a00cbe11fa1972faaca10ae60cde97807e845f7ff8c5a81eca052b9fa7824b7",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 2292,
+      "body_sha256": "b716ea129e5b0843129e9c3d1da374abd255bc1d648fd7f0a61d51caee460445"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO first-party Visitor/Serialize/Debug Wave-19 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json",
+      "pointer": [
+        "windows",
+        17,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-26745e0",
+    "label": "NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 40322528,
+    "end": 40322698,
+    "target_body_sha256": "29f0d9c5d48ed42f1457974bd32ae54b6da5d22a34d52e7c2522d5072078930d",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        2,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-41fd080",
+    "label": "NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 69193856,
+    "end": 69194026,
+    "target_body_sha256": "1a14418945d3f8ada07c412df3af0f295cd01c332a33885ef398bc6c3fa79fff",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        26,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-dbg-w2-transport-59fc2a0",
+    "label": "NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)",
+    "component": "transport",
+    "target": "node115",
+    "start": 94356128,
+    "end": 94356298,
+    "target_body_sha256": "3d5353947f7c4174b16f740a9cbf6e5b0af85514847f5e237d3277d64ffcc02e",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 locked offline ThinLTO first-party Display/FieldVisitor Wave-2 rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-debug-wave2-census/windows.json",
+      "pointer": [
+        "windows",
+        64,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-rateconfig-50dd610",
+    "label": "IP config JSON failure (0x50dd610)",
+    "component": "transport",
+    "target": "node115",
+    "start": 84792848,
+    "end": 84793046,
+    "target_body_sha256": "67b447914c123b719ba27ef79fb84f4072bdc76c3cd3ed6dea42d45b26d7390a",
+    "source": {
+      "path": "research/work-items/RE-012-node115-ip-config-file/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 115,
+      "body_sha256": "e5746092cf9c7e6907253a47c20b3b02b3cfd815d68506c8f1a1916f66341465"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with IP configuration call path",
+    "evidence": "research/work-items/RE-012-node115-ip-config-file/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-ip-config-file/records.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-w8-transport-2b40880",
+    "label": "transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 1, 0x2b40880) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)",
+    "component": "transport",
+    "target": "node115",
+    "start": 45353088,
+    "end": 45353341,
+    "target_body_sha256": "08a57170ee0a0d9cd77270ba27b23d6b18acfaca2dd9b246773d33d214522078",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin",
+      "encoding": "binary",
+      "offset": 30591,
+      "body_sha256": "b84fbe1eef3b03446f618f6effcbddde758c0cf19610d3f23738a17e835913a8"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-wave2-byte-matches",
+    "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+      "pointer": [
+        "records",
+        72,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-w7-transport-5aac6a0",
+    "label": "transport transport gossip <GossipRpcRequest as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x5aac6a0) (RE-005-node115-transport-runtime-logic-byte-matches)",
+    "component": "transport",
+    "target": "node115",
+    "start": 95078048,
+    "end": 95078327,
+    "target_body_sha256": "1cf55e47440548478e74ecf07ca6b1622a37e73d88b6d3d2f7bcabfd6023de42",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+      "encoding": "binary",
+      "offset": 11816,
+      "body_sha256": "0512f2fdd06891e337e63a6e37d894aa5b39fdbaf1be9062068175f33394f2d2"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+    "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "pointer": [
+        "records",
+        33,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-ser2-transport-53caf10",
+    "label": "transport struct serialize BroadcasterBundle (0x53caf10)",
+    "component": "transport",
+    "target": "node115",
+    "start": 87863056,
+    "end": 87863382,
+    "target_body_sha256": "0f06c9a780910e5d7e5e349dc261e2d72899999606cdb211f603e73f5c7deb63",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 79232,
+      "body_sha256": "3b0019c95ad8de32585d28bc3850a00add29b11f129840856b2b968c5ea2e160"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+    "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "pointer": [
+        "records",
+        172,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-ser3-transport-4771750",
+    "label": "transport struct serialize ProfiledRwLockStats (0x4771750)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74913616,
+    "end": 74913942,
+    "target_body_sha256": "928eff493623257efc89421fa012435d5e7a2a49ccf01d670a68cca9fdbedf23",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 64562,
+      "body_sha256": "2dd3786d873e2af4b82f6da258a31b86d955aa851335275223b359a3286b7175"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+    "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "pointer": [
+        "records",
+        110,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-w7-transport-2e464f0",
+    "label": "transport transport gossip <ClientBlocksError as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x2e464f0) (RE-005-node115-transport-runtime-logic-byte-matches)",
+    "component": "transport",
+    "target": "node115",
+    "start": 48522480,
+    "end": 48522919,
+    "target_body_sha256": "596ace0c6aeaffc3e642b6872825fa667cbee29804bf24cfbea08057f6e4f5ca",
+    "source": {
+      "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+      "encoding": "binary",
+      "offset": 1293,
+      "body_sha256": "60456f229d6933ab41e74b142f66cd68e5f9fa49f2a757f6a139335b3b27164b"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE consolidated from RE-005-node115-transport-runtime-logic-byte-matches",
+    "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "pointer": [
+        "records",
+        5,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-i3911-rwlock-record-delay-4771f70",
+    "label": "net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74915696,
+    "end": 74916329,
+    "target_body_sha256": "c81db3b4bb2aa99031e3f8c19e1adfa0f270021285b5440c4487b24ef6fa4c1b",
+    "source": {
+      "path": "research/work-items/RE-012-i3911-rwlock-delay-entry/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 633,
+      "body_sha256": "e4758dc61b8aa78e609c5e64d069a49e92674e0a51c67259ed5501e3cf40d714"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 offline rebuild",
+    "evidence": "research/work-items/RE-012-i3911-rwlock-delay-entry/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-i3911-rwlock-delay-entry/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-tcp-4785a10",
+    "label": "Compression::get (0x4785a10)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74996240,
+    "end": 74997261,
+    "target_body_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58",
+    "source": {
+      "path": "research/work-items/RE-012-node115-registry-keys/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 1058,
+      "body_sha256": "17d4bb52dbdc725b9da884babdc30a6530ddbcfa882773c09c4093ab8b39ead5"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-registry-keys/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-registry-keys/records.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-tcp-4781450",
+    "label": "Traffic::get (0x4781450)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74978384,
+    "end": 74979442,
+    "target_body_sha256": "58511d755ffc5b14a47847c83c5bc143e4836c79f60ff90479967433a58834a3",
+    "source": {
+      "path": "research/work-items/RE-012-node115-registry-keys/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "ae648c76402c695abbdaa10fb740c462f153c645d055bbf9ba161546f9814ae3"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-registry-keys/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-registry-keys/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-tcp-client-5ab3b90",
+    "label": "Outbound Stream connect poll (0x5ab3b90)",
+    "component": "transport",
+    "target": "node115",
+    "start": 95107984,
+    "end": 95110022,
+    "target_body_sha256": "0cf71e69ae27874f6b69c3767be7b893e4c8ca16e491b9683bc1167eb2172e60",
+    "source": {
+      "path": "research/work-items/RE-012-node115-tcp-client/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "f6544b279c9b463188c08226d85147576ba4a445ef490fe2b000be78e65d687d"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-tcp-client/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-tcp-client/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-lock-profiles-4770c90",
+    "label": "Runtime-bound per-minute lock call counter (0x4770c90)",
+    "component": "transport",
+    "target": "node115",
+    "start": 74910864,
+    "end": 74911539,
+    "target_body_sha256": "01483c34ec1c0f3a95f2ea8576682b37cab1d5cd1ee72113c1bcbfe3c3a0900e",
+    "source": {
+      "path": "research/work-items/RE-012-node115-lock-profiles/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 133,
+      "body_sha256": "5a40f6d9c1009054e2bcd8c7dc0204faad2c2c6c07d40bd5d2d929c9a35cc6a5"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-lock-profiles/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-lock-profiles/records.json",
+      "pointer": [
+        "records",
+        3,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-channels-2ced6b0",
+    "label": "Metered unbounded receive poll (0x2ced6b0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 47109808,
+    "end": 47110421,
+    "target_body_sha256": "4b4edd5572609ff8329a4dc3a4217eeb621756348601be3bd0b08c0b5f4ae4a6",
+    "source": {
+      "path": "research/work-items/RE-012-node115-receive-select/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "651120c2f6650b44ba15710ea6f00ed595208575fec4f789766cbc5811f4892c"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+    "evidence": "research/work-items/RE-012-node115-receive-select/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-receive-select/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-frame-read-582a1a0",
+    "label": "RPC frame length diagnostic (0x582a1a0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 92447136,
+    "end": 92447256,
+    "target_body_sha256": "472a219db95f59b86ff6f9d7dfd131d3976c5ad9eaa708c3017cca089ae45fbd",
+    "source": {
+      "path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 0,
+      "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP read or cancellation call path",
+    "evidence": "research/work-items/RE-012-node115-frame-read/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-frame-read-2600090",
+    "label": "Listener frame length diagnostic (0x2600090)",
+    "component": "transport",
+    "target": "node115",
+    "start": 39846032,
+    "end": 39846152,
+    "target_body_sha256": "67d0e82ec804bb40ff4d9fe03b8d5df397ed79aa1dbef63d5f8193fd39237a44",
+    "source": {
+      "path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 120,
+      "body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP read or cancellation call path",
+    "evidence": "research/work-items/RE-012-node115-frame-read/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "pointer": [
+        "records",
+        1,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-greeting-write-58238a0",
+    "label": "TCP inline rejection greeting two-pass encoding (0x58238a0)",
+    "component": "transport",
+    "target": "node115",
+    "start": 92420256,
+    "end": 92420578,
+    "target_body_sha256": "bbea293aa9d3c08dbb7e5bb8ef646dd49a66cecbda3a78c5f02814e35511d04d",
+    "source": {
+      "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 823,
+      "body_sha256": "9a6cb92f2c0faa22fa317b93a47e735fdc5fa2733881060d26066de9c796b0b4"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
+    "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-greeting-write/records.json",
+      "pointer": [
+        "records",
+        3,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-fp-greeting-write-232b860",
+    "label": "TCP shared ABCI greeting two-pass encoding (0x232b860)",
+    "component": "transport",
+    "target": "node115",
+    "start": 36878432,
+    "end": 36878761,
+    "target_body_sha256": "62e405eeb863a131740d2b389cd5aa12cf5b7b2b9b16d6e59759b754d4e0f0a1",
+    "source": {
+      "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 494,
+      "body_sha256": "8bc6bdec5557b1ce1199a6fbda0ff0c7b647ead0294ceb733b16aced4eec916b"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
+    "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-greeting-write/records.json",
+      "pointer": [
+        "records",
+        2,
+        "relocations"
+      ]
+    }
+  }
+]

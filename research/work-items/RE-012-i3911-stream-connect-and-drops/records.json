@@ -1,0 +1,881 @@
+{
+  "work_item": "RE-012-i3911-stream-connect-and-drops",
+  "issue": 3911,
+  "component": "transport",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "fdes": 9,
+    "first_party_fdes": 7,
+    "dependency_fdes": 2,
+    "total_bytes": 2748,
+    "first_party_bytes": 2494,
+    "dependency_bytes": 254,
+    "raw_equal_bytes": 2276,
+    "relocation_count": 126,
+    "relocation_bytes": 504,
+    "non_relocation_bytes": 2244,
+    "equal_non_relocation_bytes": 2244,
+    "all_relocation_qualified": true,
+    "call_graph_proofs": {
+      "stream_connect_calls_connect_mio_0x2b13800": true,
+      "stream_connect_calls_connect_drop_0x2a9e630_x2": true,
+      "stream_connect_calls_tcpstream_drop_0x2ab8760": true,
+      "stream_drop_0x2ab9750_calls_traffic_and_compression": true,
+      "stream_drop_0x2c9d280_calls_traffic_and_compression": true,
+      "compression_1_arc_type_vs_traffic_2_arc_types_verified": true
+    },
+    "negative_controls": {
+      "bitflips_tested": 2244,
+      "bitflips_rejected": 2244,
+      "bitflips_ok": true,
+      "shifts_tested": 126,
+      "shifts_rejected": 126,
+      "shifts_ok": true,
+      "truncations_tested": 9,
+      "truncations_rejected": 9,
+      "truncations_ok": true
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3911-stream-connect-2b782e0",
+      "label": "Outbound Stream connect poll with outlined connect_mio (0x2b782e0)",
+      "component": "transport",
+      "dependency": null,
+      "start": 45581024,
+      "end": 45582558,
+      "start_hex": "0x2b782e0",
+      "end_hex": "0x2b788de",
+      "length": 1534,
+      "source_offset": 0,
+      "source_symbol": "_ZN9net_utils3tcp6client54_$LT$impl$u20$net_utils..tcp..asynchronous..Stream$GT$7connect28_$u7b$$u7b$closure$u7d$$u7d$17h867dfcba5bee6f74E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "49da32952f36ba3b80dd7af6c8c9a1064dc0b828cf5a87cb2810bd61e3965b80",
+      "target_body_sha256": "0efc07af79d5f7edaff41580f98c7ebdbc6e7ea98bb1d8e0a294cec2fc5bb8bc",
+      "raw_equal_bytes": 1330,
+      "relocation_count": 51,
+      "relocation_bytes": 204,
+      "non_relocation_bytes": 1330,
+      "equal_non_relocation_bytes": 1330,
+      "relocations": [
+        {
+          "offset": 38,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 321,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "kind": 2,
+          "addend": 32
+        },
+        {
+          "offset": 392,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 453,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 481,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 527,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 577,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 608,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 665,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 807,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 867,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 917,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 970,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1007,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1021,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1071,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1081,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1094,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1109,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1119,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1183,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1226,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1261,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1341,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1359,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1369,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1380,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1398,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1411,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1434,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1460,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1468,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1518,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1530,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-stream-drop-2ab9750",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Stream> CGU 0x2ab (0x2ab9750)",
+      "component": "transport",
+      "dependency": null,
+      "start": 44799824,
+      "end": 44800008,
+      "start_hex": "0x2ab9750",
+      "end_hex": "0x2ab9808",
+      "length": 184,
+      "source_offset": 1534,
+      "source_symbol": "_ZN4core3ptr57drop_in_place$LT$net_utils..tcp..asynchronous..Stream$GT$17hd6526ecc63687b01E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "8a5a65f915186b5e34c3af8c4ebefbd96d6dacf845f0125c8ca7570377059b63",
+      "target_body_sha256": "5350d490b07ff84c7b3bf12990ff4935fba1bc17f959ea600362d54ec9b64698",
+      "raw_equal_bytes": 132,
+      "relocation_count": 16,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 22,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 113,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-stream-drop-2c9d280",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Stream> CGU 0x2c9 (0x2c9d280)",
+      "component": "transport",
+      "dependency": null,
+      "start": 46781056,
+      "end": 46781240,
+      "start_hex": "0x2c9d280",
+      "end_hex": "0x2c9d338",
+      "length": 184,
+      "source_offset": 1718,
+      "source_symbol": "_ZN4core3ptr57drop_in_place$LT$net_utils..tcp..asynchronous..Stream$GT$17hd6526ecc63687b01E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "8a5a65f915186b5e34c3af8c4ebefbd96d6dacf845f0125c8ca7570377059b63",
+      "target_body_sha256": "dd544c64a2eaad01e450d709657559967bb5792cf39b3e85862e7e2b79783b38",
+      "raw_equal_bytes": 132,
+      "relocation_count": 16,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 22,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 113,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-traffic-drop-2abc8b0",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Traffic> CGU 0x2ab (0x2abc8b0)",
+      "component": "transport",
+      "dependency": null,
+      "start": 44812464,
+      "end": 44812612,
+      "start_hex": "0x2abc8b0",
+      "end_hex": "0x2abc944",
+      "length": 148,
+      "source_offset": 1902,
+      "source_symbol": "_ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h7c0a634b4cb1dcc0E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "7c34ecbc19b2872e6ed439aede035204f3964aaceac32df7e1e19ceac6af0735",
+      "target_body_sha256": "e9deaa813839439261071fa495c8eceac0d9383c6d502e921d6c4fa429d55f94",
+      "raw_equal_bytes": 120,
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-compression-drop-2ab8d80",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Compression> CGU 0x2ab (0x2ab8d80)",
+      "component": "transport",
+      "dependency": null,
+      "start": 44797312,
+      "end": 44797460,
+      "start_hex": "0x2ab8d80",
+      "end_hex": "0x2ab8e14",
+      "length": 148,
+      "source_offset": 2050,
+      "source_symbol": "_ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h07494daa3a96f892E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "7c34ecbc19b2872e6ed439aede035204f3964aaceac32df7e1e19ceac6af0735",
+      "target_body_sha256": "e56c8c469e5fb2b073304bbc323fd79edcab8feb8c3ebb1e9163be4c775461e7",
+      "raw_equal_bytes": 120,
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-traffic-drop-2ca0820",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Traffic> CGU 0x2c9 (0x2ca0820)",
+      "component": "transport",
+      "dependency": null,
+      "start": 46794784,
+      "end": 46794932,
+      "start_hex": "0x2ca0820",
+      "end_hex": "0x2ca08b4",
+      "length": 148,
+      "source_offset": 2198,
+      "source_symbol": "_ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h7c0a634b4cb1dcc0E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "7c34ecbc19b2872e6ed439aede035204f3964aaceac32df7e1e19ceac6af0735",
+      "target_body_sha256": "da050d651c39ed4901291694f504bedc72465f1f547bef9b2787f47e1cdb0484",
+      "raw_equal_bytes": 120,
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3911-compression-drop-2c9cb10",
+      "label": "drop_in_place::<net_utils::tcp::asynchronous::Compression> CGU 0x2c9 (0x2c9cb10)",
+      "component": "transport",
+      "dependency": null,
+      "start": 46779152,
+      "end": 46779300,
+      "start_hex": "0x2c9cb10",
+      "end_hex": "0x2c9cba4",
+      "length": 148,
+      "source_offset": 2346,
+      "source_symbol": "_ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h07494daa3a96f892E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_body_sha256": "7c34ecbc19b2872e6ed439aede035204f3964aaceac32df7e1e19ceac6af0735",
+      "target_body_sha256": "8bf495003ca3369568c7edf4b4df433f42645e86f5d3892f8b885a41827fbb7b",
+      "raw_equal_bytes": 120,
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 120,
+      "equal_non_relocation_bytes": 120,
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tokio-connect-drop-2a9e630",
+      "label": "drop_in_place::<tokio::net::TcpStream::connect<SocketAddr>> callee of 0x2b782e0 (0x2a9e630)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 44688944,
+      "end": 44689118,
+      "start_hex": "0x2a9e630",
+      "end_hex": "0x2a9e6de",
+      "length": 174,
+      "source_offset": 2494,
+      "source_symbol": "_ZN4core3ptr135drop_in_place$LT$tokio..net..tcp..stream..TcpStream..connect$LT$core..net..socket_addr..SocketAddr$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h58ee7d2d15483c06E",
+      "source_kind": "licensed vendored-crates rebuild (tokio 1.52.3)",
+      "source_body_sha256": "bba22f3a14292b8fcf79721147df903f52f36303c8d46bff5b0ab5386e9a48c0",
+      "target_body_sha256": "07478c74003814894c8811867d89993c859e740b49a0dceb1658f01748eb5913",
+      "raw_equal_bytes": 146,
+      "relocation_count": 8,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 142,
+      "equal_non_relocation_bytes": 142,
+      "relocations": [
+        {
+          "offset": 35,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tokio-tcpstream-drop-2ab8760",
+      "label": "drop_in_place::<tokio::net::TcpStream> callee of 0x2b782e0 (0x2ab8760)",
+      "component": "transport",
+      "dependency": "vendored-crates",
+      "start": 44795744,
+      "end": 44795824,
+      "start_hex": "0x2ab8760",
+      "end_hex": "0x2ab87b0",
+      "length": 80,
+      "source_offset": 2668,
+      "source_symbol": "_ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$17h631220aafe2b4782E",
+      "source_kind": "licensed vendored-crates rebuild (tokio 1.52.3)",
+      "source_body_sha256": "db26b3f11d5b8e3b4c8ded6b0d4f34898dabca6b85ce740c1cd1ac623b7a8d7e",
+      "target_body_sha256": "766e1f2e67cdbd39e17c5ed134add7b2d190801d04ccfc46fe0186e3cf1834c1",
+      "raw_equal_bytes": 56,
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 52,
+      "equal_non_relocation_bytes": 52,
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 22,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
