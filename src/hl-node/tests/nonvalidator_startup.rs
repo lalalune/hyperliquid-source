@@ -513,6 +513,7 @@ mod checkpoint {
             Ok(CheckpointHandoff::Fresh(restored()))
         );
         assert_eq!(select(Chain::Sandbox), Err(NodeError::Chain));
+        assert!(select(Chain::Testnet).unwrap().catch_up_peers().is_none());
 
         let CheckpointHandoff::Missing(config) = ready
             .select_checkpoint(None, Duration::MAX, no_query, no_wait)
@@ -574,7 +575,19 @@ mod checkpoint {
             |_| panic!("two valid distinct replies"),
         );
         drop(ready);
-        let CheckpointHandoff::Stale(config) = result.unwrap() else {
+        let handoff = result.unwrap();
+        let mut peers = handoff.catch_up_peers().unwrap();
+        let mut draws = 0;
+        for (last, count) in [(9, 3), (4, 5), (7, 6), (4, 6), (9, 9)] {
+            let (ip, chain) = peers
+                .select_peer(|| {
+                    draws += 1;
+                    0
+                })
+                .unwrap();
+            assert_eq!((ip.octets(), chain, draws), ([192, 0, 2, last], Chain::Mainnet, count));
+        }
+        let CheckpointHandoff::Stale(config) = handoff else {
             panic!("expected stale");
         };
         assert_eq!(
