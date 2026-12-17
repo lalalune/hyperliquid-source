@@ -467,7 +467,12 @@ class AlignedBuffer:
         self.capacity = capacity
         self.cursize = cursize
         self.data = bytearray(capacity)
-        self.data[:cursize] = data[:cursize]
+        # A short initial payload is zero-padded (as make_writer
+        # pads a short buf_hex): assigning it over the whole
+        # cursize span would shrink data below capacity, breaking
+        # the capacity-length invariant above.
+        initial = bytes(data)[:cursize]
+        self.data[:len(initial)] = initial
 
     def remaining(self):
         return self.capacity - self.cursize
