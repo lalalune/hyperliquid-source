@@ -75,15 +75,25 @@ def _lookup(chain, node):
     returns to the head without touching them. Two spellings of the
     reached node itself still collide, as before.
     """
+    # Ordinary dict lookup hashes before calling equality. Keep that
+    # barrier for opaque tokens so an unrelated unreachable key's
+    # equality method is never called. Normalized integer addresses
+    # are the exception: a wide integer alias need not share the
+    # masked node's hash.
     matches = []
+    node_hash = hash(node)
     for key, value in chain.items():
         try:
             masked = _ptr(key, "node address")
         except ValueError:
-            if key == node:
+            if hash(key) == node_hash and key == node:
                 raise
             continue
-        if masked == node:
+        if type(masked) is int and type(node) is int:
+            matched = masked == node
+        else:
+            matched = hash(masked) == node_hash and masked == node
+        if matched:
             matches.append(value)
     if len(matches) > 1:
         raise ValueError("node address keys collide at %r" % (node,))
