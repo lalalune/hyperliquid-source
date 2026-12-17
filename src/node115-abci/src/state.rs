@@ -14,6 +14,7 @@ use std::io::{self, Write};
 use std::path::Path;
 
 pub mod restore;
+pub mod save_link;
 
 use node115_db::db_home::find_checkpoint;
 

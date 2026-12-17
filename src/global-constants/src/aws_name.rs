@@ -416,6 +416,14 @@ impl AwsName {
         self.matches_bitmask(0x20, Self::SOLO_HEAVY_LOCKER_MASK)
     }
 
+    /// Scratch-host predicate verified at node #115 FDE `0x1568d80..0x1568dd6`
+    /// (`RE-015-i3909-static-config-factor-and-predicates`, 100% raw-equal):
+    /// selects `ScratchDummy` (62) and `ScratchCron` (63).
+    #[inline]
+    pub const fn is_scratch(self) -> bool {
+        matches!(self, Self::ScratchDummy | Self::ScratchCron)
+    }
+
     /// Helper matching LLVM's `cmp reg, max; ja false; bt mask, reg` pattern
     /// used across `STATIC_CONFIG.aws_name` call sites.
     #[inline]

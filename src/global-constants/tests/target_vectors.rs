@@ -333,3 +333,14 @@ fn lazy_lock_concurrency_and_poisoning_and_home_dir_resolution() {
     let resolved = global_constants::home_dir();
     assert!(!resolved.is_empty());
 }
+
+#[test]
+fn aws_name_is_scratch_matches_1568d80_predicate() {
+    let mut scratch = Vec::new();
+    for v in AwsName::ALL {
+        if v.is_scratch() {
+            scratch.push(v);
+        }
+    }
+    assert_eq!(scratch, vec![AwsName::ScratchDummy, AwsName::ScratchCron]);
+}
