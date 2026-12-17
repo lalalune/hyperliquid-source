@@ -237,6 +237,15 @@ def load_occupied_intervals():
     return merged
 
 
+def load_registry_intervals():
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    rows = list(bw["windows"])
+    for shard in bw.get("shards", []):
+        rows.extend(json.loads((ROOT / shard).read_text())["windows"])
+    return sorted((w["start"], w["end"]) for w in rows
+                  if w.get("target") == "node115" and not w.get("id", "").startswith(WINDOW_PREFIX))
+
+
 def overlaps_any(merged, s: int, e: int) -> bool:
     idx = bisect.bisect_right(merged, (s, float("inf")))
     if idx > 0 and merged[idx - 1][1] > s:
@@ -463,7 +472,7 @@ def verify():
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    occupied = load_registry_intervals()
     try:
         import capstone  # noqa: F401
         have_cs = True

@@ -17,7 +17,10 @@
     inferred.
   - Open: the register-level route of the dispatcher's out pointer through the adapter `0x29467e0`
     for raw 11. Its arms move `r13`, `rbx` and `[rsp]` around before the call at `0x294767d`. The
-    route from `0x2c70fe0` down to `0x29467e0` is checked below.
+    route from `0x2c70fe0` down to `0x29467e0` is checked below. Closed by
+    [`RE-010-node115-set-sub-deployers-adapter`](../RE-010-node115-set-sub-deployers-adapter/README.md):
+    arm 11 saves `r13` at `[rsp]` (`0x2946b1b`), restores it (`0x2946bda`) and joins past
+    `mov r13, rbx`, so the dispatcher's `rdi` is the adapter's own.
   - `SetSubDeployersActionError::message` is independently written and only compared with
     `messages.tsv`.
 - Scope included: the 22 error records of the action packet (statuses 0x158, 0x156, 0xf3, 0x178,
@@ -121,4 +124,7 @@ statuses.
   the insert packet's models.
 - **Next question:** how does the adapter `0x29467e0` build the raw 11 action image (tag 11, name at
   +8, items at +0x20) from its input? Emulate its raw 11 arm from the entry, and confirm that the
-  dispatcher's out pointer is its own `rdi`.
+  dispatcher's out pointer is its own `rdi`. Answered in
+  [`RE-010-node115-set-sub-deployers-adapter`](../RE-010-node115-set-sub-deployers-adapter/README.md):
+  arm 11 (`0x5fe548[11]` = `0x2946ad2`) clones the value's name (+0x10, +0x18) and items (+0x28,
+  +0x30) into fresh buffers with capacity = length and writes tag 11 as an immediate.

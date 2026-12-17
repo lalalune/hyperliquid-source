@@ -1,0 +1,49 @@
+"""An unreadable registry is an error, never a clean overlap report."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+TOOL = Path(__file__).resolve().parents[1] / 'tools/byte_window_overlaps.py'
+
+
+class ByteWindowOverlapsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / 'research').mkdir()
+        (self.root / 'research/byte-windows.json').write_text(
+            json.dumps({'windows': []}))
+        env = dict(os.environ, GIT_CONFIG_NOSYSTEM='1')
+        for args in (['init', '-q', '.'], ['add', '-A'],
+                     ['-c', 'user.email=a@b', '-c', 'user.name=a',
+                      'commit', '-qm', 'x']):
+            subprocess.run(['git'] + args, cwd=self.root, env=env,
+                           check=True, capture_output=True)
+
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, str(TOOL)] + list(args),
+                              cwd=self.root, capture_output=True, text=True)
+
+    def test_unknown_revision_is_not_a_clean_report(self):
+        proc = self.run_tool('deadbeefdeadbeef')
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('unknown revision', proc.stderr)
+
+    def test_valid_revision_and_worktree_still_report_clean(self):
+        self.assertEqual(self.run_tool('HEAD').returncode, 0)
+        self.assertEqual(self.run_tool().returncode, 0)
+
+    def test_missing_worktree_registry_is_not_a_clean_report(self):
+        (self.root / 'research/byte-windows.json').unlink()
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('not readable', proc.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -153,7 +153,9 @@ def run():
         key = int(re.search(r"typed\.\.A([0-9a-f]+)\$", ref)[1], 16)
         row = rows[key]
         require(key not in bodies and img.relative()[row["builder_slot"]] == key, "builder")
-        row.update(lsda=previous[row["start"]][1]["lsda"], struct_sha256=sha(span(img, row["struct_hash"])),
+        record = previous[row["start"]][1]
+        row.update(lsda=record["lsda"], source_offset=record["source_offset"],
+                   struct_sha256=sha(span(img, row["struct_hash"])),
                    builder_sha256=sha(span(img, key)))
         bodies[key] = measure(img, row, elf, sym, section, linked, repeat)
         if row["multi"]:
@@ -161,13 +163,29 @@ def run():
     require(not multi and len(bodies) == 40, "wrapper family")
     counts = []
     records = sorted(rows.values(), key=lambda r: r["start"])
+    # All twenty 870-byte instances have the same unplaced instruction
+    # bytes. The typed struct-hash call at +0x13b distinguishes them.
+    fixed = [r for r in records if r["cid"] == 0]
+    require(len(fixed) == len({r["slot"] for r in fixed}) == 20, "fixed wrappers")
+    require(len({bodies[r["builder"]] for r in fixed}) == 1, "unplaced shape")
+    for r in fixed:
+        body = bodies[r["builder"]]
+        native = span(img, r["start"])
+        require(len(body) == 870 and destination(native, r["start"], 0x13b) == r["slot"],
+                "typed call offset")
+        for peer in fixed:
+            if peer is r:
+                continue
+            wrong = place(body, r["start"], peer["relocations"])
+            diff = {j for j, (a, b) in enumerate(zip(wrong, native)) if a != b}
+            require(diff and diff <= set(range(0x13b, 0x13f)), "wrong specialization")
+    print("20 fixed-layout methods rejected all 380 other action-slot placements")
     for r in records:
         body = bodies[r["builder"]]
         checks = validate(img, previous, r, methods, body)
         counts.extend(checks.values())
         r["checks"] = checks
-        for key in ("symbol", "source_body_sha256", "target_body_sha256", "target_hex",
-                    "lsda", "lsda_hex", "relocations", "comparison"):
+        for key in ("target_hex", "lsda", "lsda_hex", "comparison"):
             del r[key]
         print(f"{r['start']:#x} -> {r['struct_hash']:#x} -> {r['builder']:#x} "
               f"{r['action']} {'multi' if r['multi'] else 'direct'} cid +{r['cid']:#x}, "
@@ -177,7 +195,7 @@ def run():
     equal = sum(c["raw_equal"] for c in counts)
     operands = sum(c["relocations"] for c in counts)
     unwind = sum(len(c["lsda_hex"])//2 for c in counts)
-    print(f"120 previously registered bodies, {equal}/{total} raw, {total-4*operands} unmasked")
+    print(f"120 independently rebuilt bodies, {equal}/{total} raw, {total-4*operands} unmasked")
     print(f"{operands} prior placements, {total} placed bytes, {unwind} LSDA bytes and mutations")
     print("40 digest methods rejected 31624 instruction mutations, 840 shifted operands and 40 truncations")
     doc = dict(target_sha256=model.SHA256, compiler=compiler, lock_sha256=sha((LOCKED/"Cargo.lock").read_bytes()),

@@ -244,7 +244,7 @@ Every target control changes a result. Each patch is applied in memory after its
 ## Implementation and comparison
 
 `verify.py --write` generates `src/node115-staking/tests/profile_clock_deadline_115.rs` from the interpreted
-rows. It has two tests.
+rows. It has two tests. Check mode requires the whole file, test code included, to equal that rendering.
 
 `imported_cooldowns_match_node115_conversion` calls `set_profile_cooldowns(x, x)` for every row. It requires both
 imported `(secs, nanos)` pairs to equal `0x15ed960`'s output.
@@ -286,6 +286,12 @@ chrono-based wrapper. The crate's `JailingTime::cooldown_deadline` was not cover
   state writes that field (key `lsc`) as the parsed time, or `1970-01-01T00:00:00` when the key is absent. The
   model's `None`, which skips the global check, differs from #115 when the global cooldown reaches past `now` from
   1970.
+- Correction after review of `2bcb4e77ce`: that commit made `last_global_signer_or_ip_change` a `JailingTime` and
+  edited line 497 of the generated test by hand, but the generator still wrote `Some(start)`. Check mode compared
+  only the table and the case count, so it passed while `verify.py --write` produced a test that failed to
+  compile (E0308). The generator now writes `= start`, its tail is in rustfmt's form, and check mode compares the
+  whole file. `--write`, with or without rustfmt, reproduces the committed test byte for byte; records.json and
+  `results_sha256` are unchanged. The rerun is at the end of `offline.log`.
 - Not identified: `0x5543ac0`/`0x5513620` and their callers `0x54a3a00`/`0x54a2f90`, and state type A.
 
 Next question: answered by RE-008-node115-profile-clock-global-default. The field starts at

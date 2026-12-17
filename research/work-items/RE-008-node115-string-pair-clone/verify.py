@@ -143,6 +143,45 @@ def destination(target, slots, actual, r):
     return dest, "PLT %x -> JUMP_SLOT %x %s" % (dest, slot, name)
 
 
+def check_host_link(elf, va, body, rel):
+    """Check the live harness displacements against its own symbols, independently of #115."""
+    slots = elf.dynamic_slots()
+    text = elf.s[".text"]["address"]
+    for r in rel:
+        off, sym = r["offset"], r["symbol"]
+        dest = va + off + 4 + struct.unpack_from("<i", body, off)[0]
+        if OPAQUE in sym:
+            check(dest == text + r["addend"] + 4 == function(elf, OPAQUE)[1], "host field clone")
+        elif sym == "_Unwind_Resume":
+            stub = elf.read(dest, 6)
+            check(stub[:2] == b"\xff\x25", "host PLT")
+            slot = dest + 6 + struct.unpack_from("<i", stub, 2)[0]
+            check(slots[slot][:2] == (7, sym), "host JUMP_SLOT")
+        elif "12handle_error" in sym:
+            check(slots[dest] == (8, None, function(elf, sym)[1]), "host RELATIVE")
+        else:
+            check(slots[dest][:2] == (6, sym), ("host GLOB_DAT", sym))
+        print("host +%d -> %#x %s addend %d" % (off, dest, sym, r["addend"]))
+
+
+def packet_layout(body, fields):
+    """Undo only the observed 16-byte host layout shift. Never consult target bytes."""
+    check([f["offset"] for f in fields] == [40, 63, 86, 118, 149, 171, 179], "host offsets")
+    shift = fields[2]["addend"] - 39164  # section-relative clone addend in records.json
+    check(shift in (0, 16), "unexpected host layout")
+    if shift:
+        out = bytearray(body)
+        for off in (40, 63, 118, 149, 171, 179):
+            disp = struct.unpack_from("<i", body, off)[0]
+            struct.pack_into("<i", out, off, disp + shift)
+        body = bytes(out)
+        fields = [dict(f) for f in fields]
+        fields[2]["addend"] -= shift
+    check(sha(body) == "ca454c001b55f8ade6cc07382a4b41ddff7dbc99a9596912b656e4b8aae3589e",
+          "archived harness body")
+    return body, fields
+
+
 def main():
     target = Elf((ROOT / "artifacts/node/115/hl-node").read_bytes())
     check(sha(target.data) == SHA, "node 115 SHA-256")
@@ -162,6 +201,10 @@ def main():
     check(elf2.read(va2, s2) == body, "two cargo builds differ in the function body")
     check(len(body) == len(actual), (len(body), len(actual)))
     rel = relocs(elf, va, size)
+    check(name == n2 and rel == relocs(elf2, va2, s2), "two builds differ in symbol or relocations")
+    print("host pair %#x .text %#x body %s" % (va, elf.s[".text"]["address"], sha(body)))
+    print("host raw bytes", body.hex())
+    check_host_link(elf, va, body, rel)
     linked = bytearray(body)
     notes = []
     for r in rel:
@@ -180,6 +223,9 @@ def main():
     print("%x %d B raw %d/%d, non-reloc %d/%d, linked equal, %d mutation controls, caller %s" % (
         TARGET, len(actual), result["raw_equal_bytes"], result["bytes"], result["equal_non_relocation_bytes"],
         result["non_relocation_bytes"], len(body), ",".join(hex(c) for c in CALLERS)))
+    # Preserve both the live raw comparison above and the original packet byte-for-byte.
+    body, fields = packet_layout(body, fields)
+    check(compare(body, actual, fields) == result, "archived and live comparisons differ")
     harness = {str(p.relative_to(HERE)): sha(p.read_bytes())
                for p in sorted((HERE / "harness").rglob("*")) if p.is_file()}
     record = dict(name="derived Clone for {String, 0xb0-byte field} (%x)" % TARGET, start=TARGET,

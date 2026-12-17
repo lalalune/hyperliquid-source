@@ -18,6 +18,7 @@ DEP = '--dependency' in sys.argv  # public-library canonicals owned by other com
 COMP = '--component' in sys.argv  # first-party canonicals (no dependency tag) of components other than foundation, lower .text half only
 assert not (DEP and COMP)
 PREFIX = 'node115-fde-deptwin-' if DEP else 'node115-fde-comptwin-' if COMP else 'node115-fde-twin-'
+HOLD = PACKET / 'windows-component-promoted-hold.json'  # rule (h) failing twins kept only because another packet promoted them
 RECORDS = PACKET / ('windows-dependency.json' if DEP else 'windows-component.json' if COMP else 'windows.json')
 SHARD = ('research/byte-windows/fde-twins-dependency.json' if DEP else 'research/byte-windows/fde-twins-component.json' if COMP
          else 'research/byte-windows/fde-twins-foundation.json')
@@ -99,15 +100,26 @@ def destinations(va, relocs):
         S = P + val - r['addend']; out.append((r.get('kind', r.get('type')), section(S), S))
     return out
 
-STRICT_COMPONENTS = {'action-wire'}  # AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's
+# AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's. Since the
+# 2026-12-17 audit follow-up (#3929) this applies to every component in --component mode (earlier only
+# action-wire and abci); a component twin with any relocation field resolving elsewhere is rejected.
+# FDEs whose owning component is named by another packet: rule (h) attribution goes to that owner, not to
+# the canonical component a twin would inherit. RE-008-node115-consensus-identity-batch-17 names these
+# drop_in_place::<Option<messages::L1Map<[u8; 32], ()>>> (consensus) and compared them without registering
+# because earlier component twins held the extents.
+LEFT_TO_OWNER = {0x2a9eec0: 'RE-008-node115-consensus-identity-batch-17', 0x2c8be50: 'RE-008-node115-consensus-identity-batch-17',
+                 0x2ddf590: 'RE-008-node115-consensus-identity-batch-17'}
 def STRICT(w):
-    return COMP and w.get('component') in STRICT_COMPONENTS
+    return COMP
 
+PREV_CANON = set(r['canonical'] for r in json.loads(RECORDS.read_text())['records']) if COMP and RECORDS.exists() else set()
 if "--reregister" not in sys.argv:
     def canonical(w):
         if DEP:
             return w['component'] != 'foundation' and w.get('dependency') and not w['id'].startswith('node115-fde-twin-')
         if COMP:
+            if w['id'] in PREV_CANON:  # keep canonicals of existing records even if later re-tagged as dependency
+                return True
             return (w.get('component') not in (None, 'foundation') and not w.get('dependency')
                     and 'twin' not in w['id'] and 'reused for an FDE twin' not in w.get('source_kind', ''))
         return w['component'] == 'foundation'
@@ -115,6 +127,7 @@ if "--reregister" not in sys.argv:
              and w['end'] - w['start'] >= 24]
     by_len = collections.defaultdict(list)
     for s, e in fdes:
+        if s in LEFT_TO_OWNER: continue
         if not overlaps(s, e) and not ((DEP or COMP) and s >= UPPER_HALF): by_len[e - s].append(s)
     groups = collections.defaultdict(list)
     for w in found:
@@ -185,7 +198,7 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
     keep = []
     for i, r in enumerate(records):
         c = versions(canon_by_id[r['canonical']])[r.get('canonical_version', 0)]
-        w = {'id': r['id'], 'label': c['label'] + ' [FDE twin of %#x; relocation destinations unverified]' % c['start'],
+        w = {'id': r['id'], 'label': c['label'] + (' [FDE twin of %#x; every relocation destination equals the canonical one]' if COMP else ' [FDE twin of %#x; relocation destinations unverified]') % c['start'],
              'component': c['component']}
         if 'dependency' in c: w['dependency'] = c['dependency']
         w.update({'target': 'node115', 'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
@@ -194,6 +207,35 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
                   'evidence': ev})
         if r['relocations']: w['relocations'] = {'path': ev, 'pointer': ['records', i, 'relocations']}
         keep.append(w)
+    if COMP and Path(SHARD).exists():
+        # Keep in-place promotions (prior_candidate) made by other packets, e.g. the RE-002 *-link placed bodies
+        # of 1f24c4dd8b, which are under the placed-operand policy review. A promoted twin that the strict
+        # rule (h) filter drops is not retired here: its pre-filter record moves to HOLD so the promotion
+        # keeps a valid prior_candidate pointer until the owner decides on placed credit.
+        prev = [w for w in json.loads(Path(SHARD).read_text())['windows'] if 'prior_candidate' in w]
+        hold_doc = json.loads(HOLD.read_text()) if HOLD.exists() else {'schema_version': 1, 'records': []}
+        hold_ids = [r['id'] for r in hold_doc['records']]
+        idx = dict((r['id'], i) for i, r in enumerate(records))
+        pos = dict((w['id'], i) for i, w in enumerate(keep))
+        for w in prev:
+            pc = w['prior_candidate']
+            if w['id'] in idx:
+                where = (ev, idx[w['id']])
+            elif w['id'] in hold_ids:
+                where = (str(HOLD), hold_ids.index(w['id']))
+            else:
+                print('WARNING: promoted twin %s has no record; promotion dropped' % w['id']); continue
+            if isinstance(pc.get('relocations'), dict) and 'pointer' in pc['relocations']:
+                pc['relocations'] = {'path': where[0], 'pointer': ['records', where[1], 'relocations']}
+            if 'evidence' in pc:
+                pc['evidence'] = where[0]
+            if w['id'] in pos:
+                keep[pos[w['id']]] = w
+            else:
+                keep.append(w)
+        keep.sort(key=lambda w: w['start'])
+        if hold_ids:
+            reg['evidence_sha256'][str(HOLD)] = hashlib.sha256(HOLD.read_bytes()).hexdigest()
     Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False) + '\n')
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = hashlib.sha256(RECORDS.read_bytes()).hexdigest()

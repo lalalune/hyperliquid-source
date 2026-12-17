@@ -1,0 +1,181 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": {
+  "start": "0x1500c10",
+  "end": "0x1500d1a",
+  "size": 266,
+  "node_sha256": "9c3d5ea1824737db7a68eea06b71b8f4603d52ba1f42c12aebd8f2d8cce38108",
+  "ours_symbol": "_ZN4awsb12expand_tilde17h037e29b301ac0eaeE",
+  "ours_sha256": "f612737a255f84da1a6b97ead550cf76003439005f32ffe9143c86781f56f259",
+  "relocation_fields": 11,
+  "raw_equal_bytes": 225,
+  "relocation_qualified": true,
+  "internal_branches": 1
+ },
+ "relocations": [
+  {
+   "offset": 52,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc"
+  },
+  {
+   "offset": 79,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "memcpy"
+  },
+  {
+   "offset": 130,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN16global_constants13static_config13STATIC_CONFIG17h808f0c5204928254E"
+  },
+  {
+   "offset": 150,
+   "width": 4,
+   "kind": 2,
+   "addend": 5020,
+   "symbol": ""
+  },
+  {
+   "offset": 172,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h748b46110d6d6965E"
+  },
+  {
+   "offset": 184,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": ".Lanon.4e5822a5bcf2904fad1578722a6f091b.5"
+  },
+  {
+   "offset": 198,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner"
+  },
+  {
+   "offset": 223,
+   "width": 4,
+   "kind": 2,
+   "addend": 220,
+   "symbol": ""
+  },
+  {
+   "offset": 230,
+   "width": 4,
+   "kind": 2,
+   "addend": 260,
+   "symbol": ""
+  },
+  {
+   "offset": 246,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 262,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+  }
+ ],
+ "operands": [
+  {
+   "field": 52,
+   "mnem": "call",
+   "node_target": "0x64df480",
+   "section": ".got",
+   "got_destination": "0x6355830",
+   "check": "registered window node115-native-w3-tls-0315 (foundation)"
+  },
+  {
+   "field": 79,
+   "mnem": "call",
+   "node_target": "0x64df508",
+   "section": ".got",
+   "got_destination": "memcpy",
+   "check": "GLOB_DAT import memcpy"
+  },
+  {
+   "field": 130,
+   "mnem": "mov",
+   "node_target": "0x64e0918",
+   "section": ".got",
+   "got_destination": "0x64f06c0",
+   "check": "STATIC_CONFIG LazyLock cell"
+  },
+  {
+   "field": 150,
+   "mnem": "lea",
+   "node_target": "0x14fcb40",
+   "section": ".text",
+   "check": "code address; registered window node115-foundation-restart-14fcb40 (foundation)"
+  },
+  {
+   "field": 172,
+   "mnem": "lea",
+   "node_target": "0x15ebba0",
+   "section": ".text",
+   "check": "code address; registered window node115-sysroot-storage-shard-15ebba0 (storage)"
+  },
+  {
+   "field": 184,
+   "mnem": "lea",
+   "node_target": "0x43aa84",
+   "section": ".rodata",
+   "check": "rodata format template 5 B equal to the harness: c0012fc000"
+  },
+  {
+   "field": 198,
+   "mnem": "call",
+   "node_target": "0x64df6e8",
+   "section": ".got",
+   "got_destination": "0x141e3a0",
+   "check": "registered window node115-thinlto-141e3a0 (foundation)"
+  },
+  {
+   "field": 223,
+   "mnem": "lea",
+   "node_target": "0x63fc070",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 230,
+   "mnem": "lea",
+   "node_target": "0x63fc008",
+   "section": ".data.rel.ro",
+   "check": "force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+  },
+  {
+   "field": 246,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 262,
+   "mnem": "call",
+   "node_target": "0x64df498",
+   "section": ".got",
+   "got_destination": "0x141e264",
+   "check": "registered window node115-std-141e264 (foundation)"
+  }
+ ],
+ "masked_equal_twins": []
+}

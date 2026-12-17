@@ -45,7 +45,11 @@
    "instance_bytes": 1895,
    "start": "0x465e1c0",
    "role": "serialize_entry::<str, pair list> for field sotq of SettledOutcomeHistory (0x3c03df0): 24-byte elements written as [u64 at +0x8, u64 at +0x10], both through the itoa u64 writer 0x3d169d0; the qword at +0x0 is not read",
-   "attribution": "Field order and offsets from RE-001-node115-settled-outcome-history-text (sotq at +0x48, rows of 24 bytes, first qword ignored). A 24-byte Bucket<u64, u64> {hash, key, value} keeps declaration order, which explains the ignored first qword (inference). The value is a derived u64 newtype in the rebuild; a plain u64 value gives 1815 B (offline.log)."
+   "attribution": "Field order and offsets from RE-001-node115-settled-outcome-history-text (sotq at +0x48, rows of 24 bytes, first qword ignored). A 24-byte Bucket<u64, u64> {hash, key, value} keeps declaration order, which explains the ignored first qword (inference). The value is a derived u64 newtype in the rebuild; a plain u64 value gives 1815 B (offline.log).",
+   "distinct": [
+    "itoa",
+    1
+   ]
   },
   {
    "id": "node115-risk-question-entry-4658ca0",
@@ -62,6 +66,25 @@
    "start": "0x465a9e0",
    "role": "serialize_entry::<str, ring buffer of u64> for field sqpq of SettledOutcomeHistory (+0xf8): the contiguous tail from the head, then the wrapped prefix, each u64 through 0x3d169d0",
    "attribution": "Descriptor (capacity, pointer, head, length) and wrap behaviour as observed in RE-001-node115-settled-outcome-history-text, i.e. std VecDeque<u64>-shaped. sqp and sqpq are two distinct monomorphs with identical code (0x465a9e0 is reached through the key-folded serialize_field 0x3d2dc70); the rebuild uses VecDeque<u64> and VecDeque<Qid>."
+  },
+  {
+   "id": "node115-risk-question-entry-4648350",
+   "function": "serialize_entry",
+   "instance_bytes": 1895,
+   "start": "0x4648350",
+   "role": "serialize_entry::<str, pair list> with 24-byte elements written as [u64 at +0x8, u64 at +0x10] (keys through the second itoa copy 0x4301950, values through 0x3d169d0); reached through the key-folded serialize_field 0x3d2bb00 (3-byte key at 0x7ba9d3) from the question/outcome book serializer 0x3c0b390",
+   "attribution": "Same instruction stream as 0x465e1c0 except that the key u64 goes through a second copy of the itoa writer (0x4301950; values use 0x3d169d0), so the key type's serializer comes from another codegen unit; the parent 0x3c0b390 (keys nou, nqu, fs, l, ndo, mut, uoa, mdo, mdod, mnd, mao, mnao, mnaq, den, utd) also holds the Question and Outcome pair lists 0x466e1a0/0x464fb00 through 0x3d2bac0/0x3d2c660. The rebuild uses PairMap<Qid, Qv> (key Qv) with a second u64 newtype defined in its own module (plus a module-local build device); the real types are unknown.",
+   "distinct": [
+    "itoa",
+    2
+   ]
+  },
+  {
+   "id": "node115-risk-question-entry-4491020",
+   "function": "..Ntt$GT$9serialize",
+   "start": "0x4491020",
+   "role": "serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline",
+   "attribution": "Reached from the question/outcome book serializer 0x3c0b390 through the registered key-folded serialize_field 0x3d2d0e0 (3-byte key at 0x7ba9ca). The field type is unknown beyond its registered serializer 0x465f2b0 (an enum over ring-buffer storage of 0x98-byte elements); the rebuild uses VecDeque<OutcomeSpec> as a stand-in, which only changes the call target. The struct name Ntt is a stand-in."
   }
  ]
 }

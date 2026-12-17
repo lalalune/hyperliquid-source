@@ -1,0 +1,91 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 4.0.2 {'end': '0x5a69c05', 'offset': 94780064, 'sha256': '7ef4223a0df3ad1e2489d38b717dfc79df37e94c6f92b32d5c651445fb257d6c'}
+seconds [5.0, 5.0, 5.0, 60.0] relative slots {'0x64e13a0': '0x5cf2150', '0x64e0b18': '0x150b310', '0x64e0988': '0x5bb9850', '0x64e7790': '0x477f8c0', '0x64e0f70': '0x15ed960', '0x64e1358': '0x5ce94c0'}
+0x5a64b25 84c0 test al, al
+0x5a64b27 0f85a9000000 jne 0x5a64bd6
+0x5a64b2d f20f10059b489ffa movsd xmm0, qword ptr [rip - 0x560b765]
+0x5a64b35 e9a4000000 jmp 0x5a64bde
+0x5a64cd8 f30f7e442420 movq xmm0, qword ptr [rsp + 0x20]
+0x5a64cde 66410fd685880f0000 movq qword ptr [r13 + 0xf88], xmm0
+0x5a64d14 f3410f7e85880f0000 movq xmm0, qword ptr [r13 + 0xf88]
+0x5a64d1d ff154dc2a700 call qword ptr [rip + 0xa7c24d]
+0x5a64d23 4989c4 mov r12, rax
+0x5a64d26 4189d7 mov r15d, edx
+0x5a64d4c bf01000000 mov edi, 1
+0x5a64d51 e88af52100 call 0x5c842e0
+0x5a64d56 4989c6 mov r14, rax
+0x5a64d59 4d01e6 add r14, r12
+0x5a64ddc 4c89b424c8090000 mov qword ptr [rsp + 0x9c8], r14
+0x5a64de4 89ac24d0090000 mov dword ptr [rsp + 0x9d0], ebp
+0x5a64e89 f30f6f8424c8090000 movdqu xmm0, xmmword ptr [rsp + 0x9c8]
+0x5a64e92 660f7f8424d0030000 movdqa xmmword ptr [rsp + 0x3d0], xmm0
+0x5a64e9b 4c8db42480140000 lea r14, [rsp + 0x1480]
+0x5a64ea3 488db42470030000 lea rsi, [rsp + 0x370]
+0x5a64eab ba50050000 mov edx, 0x550
+0x5a64eb0 4c89f7 mov rdi, r14
+0x5a64eb3 ffd3 call rbx
+0x5a64eb5 498dbd200a0000 lea rdi, [r13 + 0xa20]
+0x5a64ebc ba50050000 mov edx, 0x550
+0x5a64ec1 4c89f6 mov rsi, r14
+0x5a64ec4 ffd3 call rbx
+0x5a64ec6 49bf0000000000000080 movabs r15, 0x8000000000000000
+0x5a64ed0 498d85200a0000 lea rax, [r13 + 0xa20]
+0x5a64ed7 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x5a664eb e8a0d60400 call 0x5ab3b90
+0x5a664f0 83bc24a00f000003 cmp dword ptr [rsp + 0xfa0], 3
+0x5a664f8 0f84660b0000 je 0x5a67064
+0x5a66926 e8b5030500 call 0x5ab6ce0
+0x5a6692b 4989c4 mov r12, rax
+0x5a6692e 4989d6 mov r14, rdx
+0x5a66931 4883f801 cmp rax, 1
+0x5a66935 0f85cc010000 jne 0x5a66b07
+0x5a6693b c60303 mov byte ptr [rbx], 3
+0x5a6693e 41bc01000000 mov r12d, 1
+0x5a66944 41f6c401 test r12b, 1
+0x5a66948 0f85f7010000 jne 0x5a66b45
+0x5a66b45 b004 mov al, 4
+0x5a66b47 e91a050000 jmp 0x5a67066
+0x5a66c2e e85dd70400 call 0x5ab4390
+0x5a66c33 4c8bb42470030000 mov r14, qword ptr [rsp + 0x370]
+0x5a66c3b 498d4701 lea rax, [r15 + 1]
+0x5a66c3f 4939c6 cmp r14, rax
+0x5a66c42 0f8410040000 je 0x5a67058
+0x5a67058 488b442428 mov rax, qword ptr [rsp + 0x28]
+0x5a6705d c60003 mov byte ptr [rax], 3
+0x5a67060 b005 mov al, 5
+0x5a67062 eb02 jmp 0x5a67066
+0x5a67064 b003 mov al, 3
+0x5a67066 4188850e0c0000 mov byte ptr [r13 + 0xc0e], al
+0x5a6706d 0fb6442438 movzx eax, byte ptr [rsp + 0x38]
+0x5a67072 0a442448 or al, byte ptr [rsp + 0x48]
+0x5a67076 0fb6f8 movzx edi, al
+0x5a67079 83e701 and edi, 1
+0x5a6707c 488bb42488000000 mov rsi, qword ptr [rsp + 0x88]
+0x5a67084 488b542410 mov rdx, qword ptr [rsp + 0x10]
+0x5a67089 ff15c9a2a700 call qword ptr [rip + 0xa7a2c9]
+0x5a6708f 84c0 test al, al
+0x5a67091 7429 je 0x5a670bc
+0x5a67093 488b442458 mov rax, qword ptr [rsp + 0x58]
+0x5a67098 c60003 mov byte ptr [rax], 3
+0x5a6709b 488b842480000000 mov rax, qword ptr [rsp + 0x80]
+0x5a670a3 c60003 mov byte ptr [rax], 3
+0x5a670a6 488b842498020000 mov rax, qword ptr [rsp + 0x298]
+0x5a670ae 48c70004000000 mov qword ptr [rax], 4
+0x5a670b5 b003 mov al, 3
+0x5a670b7 e958240000 jmp 0x5a69514
+0x5a670bc 41bf02000000 mov r15d, 2
+0x5a670f7 488bbc2488000000 mov rdi, qword ptr [rsp + 0x88]
+0x5a670ff e83c7efdff call 0x5a3ef40
+0x5a67104 4983ff02 cmp r15, 2
+0x5a67108 755c jne 0x5a67166
+0x5a672a5 4983ff02 cmp r15, 2
+0x5a672a9 0f85b4010000 jne 0x5a67463
+0x5a67456 b034 mov al, 0x34
+0x5a67458 41bf03000000 mov r15d, 3
+0x5a6745e e9f3100000 jmp 0x5a68556
+0x5a68556 488b8c2498020000 mov rcx, qword ptr [rsp + 0x298]
+0x5a6855e 4c8939 mov qword ptr [rcx], r15
+0x5a68561 884108 mov byte ptr [rcx + 8], al
+rejected 0x4593d6 delay scalars
+rejected 0x5a66c44 edge 0x5a66c42
+rejected 0x5a67091 instruction 0x5a67091
+rejected 0x5a67457 instruction 0x5a67456

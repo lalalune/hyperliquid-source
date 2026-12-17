@@ -113,6 +113,32 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertFalse(check(owner, dict(row, sha256='b' * 64)))
         self.assertFalse(check(dict(owner, source=dict(body_sha256='b' * 64)), row))
 
+    def test_reader_replays_require_original_model_and_linked_owner(self):
+        check = self.mod.repeats_reader_model
+        live = byte_progress.load_registry(ROOT)['windows']
+        for packet, start, end in (
+            ('RE-002-node115-elf-json-small-map', 0x23a5040, 0x23a51b7),
+            ('RE-002-node115-elf-rmp-struct-readers', 0x5ca92d0, 0x5ca933c),
+        ):
+            data = json.loads((PACKET.parent / packet / 'records.json').read_bytes())
+            row, = [r for r in data['records'] if r['start'] == start]
+            model = data['models'][row['model']]
+            original, = [w for w in self.doc['windows'] if w['start'] == start]
+            owner, = [w for w in live if w['start'] < end and start < w['end']]
+            src = owner['source']
+            offset = self.text['offset'] + start - self.text['address']
+            linked = (ROOT / src['path']).read_bytes()[src['offset']:src['offset'] + src['length']]
+            self.assertEqual(self.fde_by_start[start], end)
+            self.assertEqual(linked, self.target[offset:offset + end - start])
+            self.assertTrue(check(row, model, owner, original))
+            for bad in (None, dict(owner, id='other'), dict(owner, end=end - 1),
+                        dict(owner, target='other'), dict(owner, source=dict(body_sha256='0' * 64))):
+                self.assertFalse(check(row, model, bad, original))
+            for bad in (dict(row, id='new'), dict(row, sha256='0' * 64), dict(row, start=start + 1)):
+                self.assertFalse(check(bad, model, owner, original))
+            for bad in (dict(model, body=model['body'][2:]), dict(model, fields=model['fields'][1:])):
+                self.assertFalse(check(row, bad, owner, original))
+
     def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
         check = self.mod.raw_length_mismatch
         packet = dict(target=self.mod.TARGET_SHA256, masks=[])

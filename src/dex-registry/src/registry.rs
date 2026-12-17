@@ -358,6 +358,31 @@ pub const OI_CAP_MIN: u64 = 1_000_000;
 /// at 0x2c489db (raw 11 body).
 pub const SET_SUB_DEPLOYERS_MAX_LEN: usize = 100;
 
+/// Status the #115 deploy adapter `0x29467e0` returns when its account gate
+/// refuses the caller: out +0 = 0xf and this word at out +0x10
+/// (`0x294682b`). It is action-error tag 389, whose Display arm `0x46f1c40`
+/// writes `Action disabled when unified account is active`.
+pub const DEPLOY_ACCOUNT_GATE_STATUS: u16 = 0x185;
+
+/// Account gate of the #115 deploy adapter `0x29467e0`
+/// (RE-010-node115-set-sub-deployers-adapter). The adapter applies it to the
+/// `Hip3DeployAction` value it receives from `0x2c1c680`, before it reads the
+/// value or calls the deploy dispatcher; a refusal is
+/// [`DEPLOY_ACCOUNT_GATE_STATUS`].
+///
+/// `record_byte` is byte +0x3c of the caller's record from `0x2a8a770`;
+/// `flag_7b8` and `flag_7b9` are the state bytes +0x7b8 and +0x7b9, set when
+/// nonzero. Record byte 4 needs +0x7b8 (`0x2946821`). Any other byte passes
+/// below 3 (`cmp al, 3; setb al` at `0x294683c`) or with +0x7b9
+/// (`0x2946841`). The registration gate that
+/// [`AssetRegistration::check_creation_class`] models uses the bound 2.
+pub const fn deploy_account_gate_allows(record_byte: u8, flag_7b8: u8, flag_7b9: u8) -> bool {
+    match record_byte {
+        4 => flag_7b8 != 0,
+        byte => byte < 3 || flag_7b9 != 0,
+    }
+}
+
 /// Rejections of the raw 11 (`setSubDeployers`) action, in the order the
 /// #115 deploy dispatcher `0x2c47660` reaches them
 /// (RE-010-node115-set-sub-deployers-action).

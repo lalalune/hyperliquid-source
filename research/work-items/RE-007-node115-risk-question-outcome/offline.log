@@ -100,3 +100,8 @@ variant g3 size=0x53 difflines=5
 variant g4 size=0x51 difflines=21
 variant g5 size=0x56 difflines=4
 variant g6 size=0x56 difflines=4
+
+$ python3 research/work-items/RE-007-node115-risk-question-outcome/callers.py 3c0a5b0   (2026-12-17 attribution review)
+0x3c0a5b0 call/jmp rel32 sites 0 []
+0x3c0a5b0 R_X86_64_RELATIVE pointers 1 ['00000000064e7e40']
+0x3c0a5b0 indirect call/jmp [rip] via 0x64e7e40 3 [('0x2c60a74', '0x2c607e0', 1919), ('0x55dd1a4', '0x55dcf10', 1919), ('0x55dd924', '0x55dd690', 1919)]

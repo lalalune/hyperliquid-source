@@ -1,0 +1,17 @@
+[package]
+name = "abci_rmp_w9"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+base_l1map = { path = "base_l1map" }
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+rmp-serde = "=1.3.0"
+rmp = "=0.8.15"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

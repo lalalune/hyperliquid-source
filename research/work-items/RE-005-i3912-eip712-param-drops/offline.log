@@ -24,3 +24,12 @@ PASS: 9/9 drop-glue FDEs relocation-qualified (1324 B); new 8 FDEs, 1192 B; 9/9 
 $ overlaps.py  (swarm overlap checker after registering the 8 windows; empty output = no overlap)
 
 (exit status 0)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 8. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py f82a63b7c1   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

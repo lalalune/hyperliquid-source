@@ -124,6 +124,13 @@
      5
     ]
    ],
+   "logged": {
+    "0x10": 2,
+    "0x8000000000000000": 0,
+    "0x8000000000000001": 1,
+    "0x8000000000000002": 2,
+    "0x8000000000000003": 3
+   },
    "names": [
     "network upgrade",
     "fresh",
@@ -134,36 +141,125 @@
     "0x10": [
      2,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000000": [
      0,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": false
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "fall"
+     },
+     "0x2cc1523"
     ],
     "0x8000000000000001": [
      1,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "taken"
+     },
+     "0x2cc1649"
+    ],
+    "0x8000000000000002": [
+     2,
+     {
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000003": [
      3,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ]
-   }
+   },
+   "stored": "0x8000000000000001"
+  },
+  "drops": {
+   "box_drop_rets": [],
+   "box_drop_tail": [
+    [
+     "0x2ca7760",
+     "mov",
+     "esi, 0x42c8"
+    ],
+    [
+     "0x2ca7765",
+     "mov",
+     "rdi, rbp"
+    ],
+    [
+     "0x2ca7778",
+     "jmp",
+     "qword ptr [rip + 0x3837d22]"
+    ]
+   ],
+   "box_drop_tail_slot": "0x64df4a0",
+   "sub_drop_state_3": [
+    [
+     "0x2c826a4",
+     "cmp",
+     "byte ptr [rdi + 0xf8a], 3"
+    ],
+    [
+     "0x2c826ab",
+     "jne",
+     "0x2c82700"
+    ],
+    [
+     "0x2c826ed",
+     "mov",
+     "rdi, qword ptr [rbx + 0x90]"
+    ],
+    [
+     "0x2c826f4",
+     "call",
+     "0x2ca6e30"
+    ]
+   ],
+   "wrapper_state_3": [
+    [
+     "0x2ca66c7",
+     "lea",
+     "rdi, [rbx + 0x40]"
+    ],
+    [
+     "0x2ca66cb",
+     "call",
+     "0x2ca5a00"
+    ]
+   ]
   },
   "hops": {
+   "child drop": {
+    "branches": 3,
+    "call": "0x2cbc4e1",
+    "callee": "0x2ca5a00",
+    "calls": [],
+    "contradicted": [],
+    "derived": {
+     "0x2ca5a12": "fall",
+     "0x2ca5a1b": "fall",
+     "0x2ca5a20": "taken"
+    },
+    "ends": "ret",
+    "rdi": "*in:rbx+0x68",
+    "state": {
+     "0x2ca5a0c": [
+      "caller:*in:rbx+0xb6",
+      1
+     ]
+    },
+    "stores": []
+   },
    "loader fresh arm": {
     "branches": 23,
+    "byte_reads": {},
+    "contradicted": [],
+    "derived": {},
     "function": "0x2cc1120",
     "indexed": [
      [
@@ -181,7 +277,15 @@
     ],
     "indexed_stores": [],
     "into_box": [],
-    "into_calls": [],
+    "into_calls": [
+     [
+      "0x2cc12ab",
+      "0x2c826a0",
+      "rdi",
+      "*at:rsp+0x0",
+      "0x50"
+     ]
+    ],
     "materialize": [
      [
       "*0x64e73a0",
@@ -200,6 +304,14 @@
      ]
     ],
     "rsp_20": "ret:*0x64e73a0@0x2cc19ea:rax",
+    "self bytes at the end": {
+     "0x49": 0,
+     "0x4a": 0,
+     "0x4b": 0,
+     "0x4c": 0,
+     "0x4d": 0,
+     "0x4e": 1
+    },
     "self_18": "*imm:0x8000000000000000+0x1",
     "self_20": "ret:*0x64e73a0@0x2cc19ea:rax",
     "self_e0": "ret:*0x64e73a0@0x2cc19ea:rax",
@@ -212,6 +324,7 @@
    },
    "parent ready": {
     "branches": 2,
+    "byte_reads": {},
     "checked_box": "at:rsp+0xa20",
     "child": [
      [
@@ -223,6 +336,8 @@
       }
      ]
     ],
+    "contradicted": [],
+    "derived": {},
     "drops": [
      [
       "0x2cbc4e1",
@@ -239,6 +354,33 @@
      "all": true,
      "word_380": "at:rsp+0xa20"
     },
+    "self bytes at the end": {
+     "0x21": 1,
+     "0x23": 0
+    },
+    "self_calls": [
+     [
+      "0x2cbc4b4",
+      "0x2cc1120",
+      "rsi",
+      "*in:rbx",
+      "0x68"
+     ],
+     [
+      "0x2cbc4e1",
+      "0x2ca5a00",
+      "rdi",
+      "*in:rbx",
+      "0x68"
+     ],
+     [
+      "0x2cbc520",
+      "0x2ca66b0",
+      "rdi",
+      "*in:rbx",
+      "0x28"
+     ]
+    ],
     "start": "0x2cbc4a2",
     "stop": "0x2cbdb13",
     "watch": {
@@ -246,7 +388,19 @@
     }
    },
    "poller": {
-    "branches": 3,
+    "branches": 5,
+    "byte_reads": {
+     "0x2cb77de": [
+      "*in:rbx+0x1749",
+      1
+     ]
+    },
+    "contradicted": [],
+    "derived": {
+     "0x2cb77e8": "fall",
+     "0x2cb77ed": "fall",
+     "0x2cb77f1": "taken"
+    },
     "function": "0x2cb6500",
     "indexed": [],
     "indexed_stores": [],
@@ -264,6 +418,15 @@
     "rdi": "at:rsp+0xab0",
     "rdx": "w4:at:*in:rbx+0x2a1a",
     "rsi": "rsp+0x730",
+    "self_calls": [
+     [
+      "0x2cb7771",
+      "0x2cbbbe0",
+      "rsi",
+      "*in:rbx",
+      "0x1728"
+     ]
+    ],
     "setter_copy": [
      [
       "0x2cb779e",
@@ -284,6 +447,45 @@
     "start": "0x2cb775a",
     "stop": "0x2cb7a0f",
     "watch": {}
+   },
+   "sub-future drop": {
+    "branches": 1,
+    "call": "0x2cc12ab",
+    "callee": "0x2c826a0",
+    "calls": [],
+    "contradicted": [],
+    "derived": {
+     "0x2c826ab": "taken"
+    },
+    "ends": "ret",
+    "rdi": "*at:rsp+0x0+0x50",
+    "state": {
+     "0x2c826a4": [
+      "caller:*at:rsp+0x0+0xfda",
+      1
+     ]
+    },
+    "stores": []
+   },
+   "wrapper drop": {
+    "branches": 2,
+    "call": "0x2cbc520",
+    "callee": "0x2ca66b0",
+    "calls": [],
+    "contradicted": [],
+    "derived": {
+     "0x2ca66c0": "fall",
+     "0x2ca66c5": "taken"
+    },
+    "ends": "ret",
+    "rdi": "*in:rbx+0x28",
+    "state": {
+     "0x2ca66b7": [
+      "caller:*in:rbx+0x112a",
+      1
+     ]
+    },
+    "stores": []
    }
   },
   "loader": {
@@ -475,6 +677,53 @@
     ]
    ],
    "rsp leas below +0x28 after 0x2cc16ae": [],
+   "seed r12": {
+    "bases": {
+     "0x2cc11c1": {
+      "0x2cc1154 rsi": {
+       "defs": [],
+       "entry": true
+      },
+      "defs": [
+       [
+        "0x2cc1154",
+        "mov",
+        "r15, rsi"
+       ]
+      ],
+      "entry": false,
+      "reg": "r15"
+     },
+     "0x2cc11db": {
+      "0x2cc1154 rsi": {
+       "defs": [],
+       "entry": true
+      },
+      "defs": [
+       [
+        "0x2cc1154",
+        "mov",
+        "r15, rsi"
+       ]
+      ],
+      "entry": false,
+      "reg": "r15"
+     }
+    },
+    "defs": [
+     [
+      "0x2cc11c1",
+      "lea",
+      "r12, [r15 + 0x50]"
+     ],
+     [
+      "0x2cc11db",
+      "lea",
+      "r12, [r15 + 0x50]"
+     ]
+    ],
+    "entry": false
+   },
    "self address leas below +0x28": [
     [
      "0x2cc7e57",
@@ -566,7 +815,81 @@
      "mov",
      "qword ptr [rax], 2"
     ]
-   ]
+   ],
+   "rbx at the walk start": {
+    "defs": [
+     [
+      "0x2cbbc21",
+      "mov",
+      "rbx, rsi"
+     ]
+    ],
+    "entry": false
+   },
+   "ready state store": [
+    [
+     "0x2cbc563",
+     "mov",
+     "al, 1"
+    ],
+    [
+     "0x2cbc565",
+     "jmp",
+     "0x2cbdb10"
+    ],
+    [
+     "0x2cbdb10",
+     "mov",
+     "byte ptr [rbx + 0x21], al"
+    ]
+   ],
+   "seed r14": {
+    "bases": {
+     "0x2cbbc79": {
+      "0x2cbbc21 rsi": {
+       "defs": [],
+       "entry": true
+      },
+      "defs": [
+       [
+        "0x2cbbc21",
+        "mov",
+        "rbx, rsi"
+       ]
+      ],
+      "entry": false,
+      "reg": "rbx"
+     },
+     "0x2cbbcf3": {
+      "0x2cbbc21 rsi": {
+       "defs": [],
+       "entry": true
+      },
+      "defs": [
+       [
+        "0x2cbbc21",
+        "mov",
+        "rbx, rsi"
+       ]
+      ],
+      "entry": false,
+      "reg": "rbx"
+     }
+    },
+    "defs": [
+     [
+      "0x2cbbc79",
+      "lea",
+      "r14, [rbx + 0x28]"
+     ],
+     [
+      "0x2cbbcf3",
+      "lea",
+      "r14, [rbx + 0x28]"
+     ]
+    ],
+    "entry": false
+   }
   },
   "pollers": {
    "0x2aeaef0 rbp at 0x2aec3e9": {
@@ -641,7 +964,8 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "loader fresh arm",
+    "dispatch"
    ],
    "bytes": "01->02",
    "va": "0x2cc2bd1",
@@ -733,7 +1057,9 @@
   },
   {
    "broken": [
-    "poller"
+    "self calls",
+    "poller",
+    "poller state"
    ],
    "bytes": "f6->de",
    "va": "0x2cb776b",
@@ -749,7 +1075,7 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "halt: verify failed: name length 7809558913194160243"
    ],
    "bytes": "36->3e",
    "va": "0x2cc1366",
@@ -757,14 +1083,155 @@
   },
   {
    "broken": [
+    "drops",
     "child drop"
    ],
    "bytes": "04->01",
    "va": "0x2ca5a1f",
    "what": "child drop compares state 1 instead of 4"
+  },
+  {
+   "broken": [
+    "poller state",
+    "parent census"
+   ],
+   "bytes": "01->04",
+   "va": "0x2cbc564",
+   "what": "parent Ready path stores state 4 instead of 1"
+  },
+  {
+   "broken": [
+    "poller state"
+   ],
+   "bytes": "49->4a",
+   "va": "0x2cb77e1",
+   "what": "poller state read rbx+0x1749 -> rbx+0x174a"
+  },
+  {
+   "broken": [
+    "poller state"
+   ],
+   "bytes": "04->01",
+   "va": "0x2cb77e7",
+   "what": "poller compares the state with 1 instead of 4"
+  },
+  {
+   "broken": [
+    "drops"
+   ],
+   "bytes": "01->03",
+   "va": "0x2cc2bdb",
+   "what": "fresh arm leaves the sub-future state self+0xfda at 3"
+  },
+  {
+   "broken": [
+    "drops",
+    "drop facts"
+   ],
+   "bytes": "03->01",
+   "va": "0x2c826aa",
+   "what": "sub-future drop frees in state 1 instead of 3"
+  },
+  {
+   "broken": [
+    "loader fresh arm",
+    "drops"
+   ],
+   "bytes": "e7->ff",
+   "va": "0x2cc12aa",
+   "what": "the join passes self (r15) instead of r12 to 0x2c826a0"
+  },
+  {
+   "broken": [
+    "drops"
+   ],
+   "bytes": "01->03",
+   "va": "0x2cbc501",
+   "what": "parent sets the wrapper state self+0x112a to 3"
+  },
+  {
+   "broken": [
+    "drops"
+   ],
+   "bytes": "03->01",
+   "va": "0x2ca66c4",
+   "what": "wrapper drop runs its child drop in state 1 instead of 3"
+  },
+  {
+   "broken": [
+    "loader census"
+   ],
+   "bytes": "50->58",
+   "va": "0x2cc11c4",
+   "what": "r12 definition self+0x50 -> self+0x58"
+  },
+  {
+   "broken": [
+    "parent census"
+   ],
+   "bytes": "28->30",
+   "va": "0x2cbbc7c",
+   "what": "parent r14 definition self+0x28 -> self+0x30"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->01",
+   "va": "0x2cc1482",
+   "what": "dispatch cmp rcx, 2 -> 1"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc1473",
+   "what": "dispatch default index mov eax, 2 -> 3"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "80->40",
+   "va": "0x2cc146b",
+   "what": "dispatch movabs 2^63 -> 2^62"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "fe->fd",
+   "va": "0x2cc147e",
+   "what": "dispatch lea rcx, [rax-2] -> [rax-3]"
+  },
+  {
+   "broken": [
+    "halt: verify failed: name length 21474836480"
+   ],
+   "bytes": "c1->81",
+   "va": "0x2cc136d",
+   "what": "name-length table scale 8 -> 4"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "82->c2",
+   "va": "0x2cc1378",
+   "what": "name-offset table scale 4 -> 8"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc135b",
+   "what": "logged default index mov eax, 2 -> 3"
   }
  ],
  "slots": {
+  "0x64df4a0": "0x635de30",
   "0x64df508": "memcpy",
   "0x64e73a0": "0x3c13610",
   "0x64e7440": "0x5a6bfb0"

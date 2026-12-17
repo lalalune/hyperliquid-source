@@ -124,6 +124,45 @@ fn explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_abse
 }
 
 #[test]
+fn selected_override_timestamp_errors_precede_json_and_chain_defaults() {
+    use std::time::Duration;
+
+    let dir = directory();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    fs::write(&path, b"{").unwrap();
+    let file = fs::File::open(&path).unwrap();
+    let resolve = |stamp| {
+        file.set_modified(stamp).unwrap();
+        assert_eq!(file.metadata().unwrap().modified().unwrap(), stamp);
+        GossipStartup::resolve(&dir, Chain::Testnet, None).unwrap_err()
+    };
+    let errors = [
+        resolve(UNIX_EPOCH - Duration::from_nanos(1)),
+        resolve(UNIX_EPOCH + Duration::from_secs(1 << 32)),
+    ];
+    // The same malformed JSON reaches the decoder at both accepted endpoints.
+    for seconds in [0, u64::from(u32::MAX)] {
+        let error = resolve(UNIX_EPOCH + Duration::from_secs(seconds));
+        assert!(matches!(error, NodeError::InvalidConfigFln { err, .. }
+            if err.starts_with("serde_json::from_str: ")));
+    }
+    fs::remove_dir_all(dir).unwrap();
+
+    // #115 Display slices at 0x94a328 and 0x478ea4, respectively.
+    assert_eq!(
+        errors,
+        [
+            "second time provided was later than self",
+            "out of range integral type conversion attempted",
+        ]
+        .map(|detail| NodeError::InvalidConfigFln {
+            fln: path.display().to_string(),
+            err: detail.into(),
+        })
+    );
+}
+
+#[test]
 fn non_validator_startup_uses_the_fatal_error_adapter() {
     let dir = directory();
     let result =

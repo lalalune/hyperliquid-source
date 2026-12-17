@@ -1,0 +1,79 @@
+RE-001 struct-with-Vec drop-glue layout variants: raw log (static only; the captured binary is never executed)
+2026-12-17T11:39Z
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/build.py --generate
+
+$ git diff --stat -- research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/harness/bin/src/main.rs
+
+$ python3 research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/build.py --build
+   Compiling hl_structvec_bin v0.0.0 (/home/user/hl/research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/harness/bin)
+    Finished `release` profile [optimized] target(s) in 2.05s
+bodies 3 bytes 585 lengths [195]
+
+$ sha256sum research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/bodies.bin
+2f08198322381e8c28544df06d387c94a79632d7ae60da010880e3db7466abfa  research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/bodies.bin
+
+$ python3 research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/build.py --match
+{
+ "windows": 11,
+ "bytes": 2145,
+ "raw_equal_bytes": 1911,
+ "layouts": [
+  "vec 0x10, element 0x148, field 0x10",
+  "vec 0x10, element 0x168, field 0x10",
+  "vec 0x18, element 0x160, field 0x10"
+ ],
+ "compiled_layouts": 3,
+ "already_registered_controls": 14,
+ "rejected": 0
+}
+
+$ python3 -c import json;d=json.load(open('research/work-items/RE-001-node115-foundation-struct-vec-drop-variants/windows.json'));print(json.dumps(d['fixed_destinations'],indent=1));[print(hex(c['start']),c['registered_by'],c['comparison']['raw_equal_bytes']) for c in d['already_registered_controls']];[print(r['id'],hex(r['vec_offset']),hex(r['element_size']),r['comparison']['raw_equal_bytes'],r['comparison']['relocation_bytes']) for r in d['records']]
+{
+ "_rjem_sdallocx": "0x64df4a0",
+ "_Unwind_Resume": "0x63f0a50",
+ "panic_in_cleanup": "0x64df4c0"
+}
+0x1879dc0 ['node115-i3929-hse-1879dc0'] 173
+0x188b190 ['node115-i3929-hse-188b190'] 173
+0x22f9b80 ['node115-i3929-hse-22f9b80'] 175
+0x2303430 ['node115-i3929-hse-2303430'] 171
+0x24aa000 ['node115-i3929-hse-24aa000'] 171
+0x24ad970 ['node115-i3929-hse-24ad970'] 171
+0x2774f80 ['node115-i3929-hse-2774f80'] 171
+0x277a460 ['node115-i3929-hse-277a460'] 171
+0x30015f0 ['node115-i3929-hse-30015f0'] 173
+0x3012b80 ['node115-i3929-hse-3012b80'] 173
+0x34a35e0 ['node115-i3929-hse-34a35e0'] 173
+0x34a5610 ['node115-i3929-hse-34a5610'] 173
+0x36cd9e0 ['node115-i3929-hse-36cd9e0'] 173
+0x36d35d0 ['node115-i3929-hse-36d35d0'] 173
+node115-structvecdrop-variant-3d54010 0x10 0x148 173 24
+node115-structvecdrop-variant-3d55930 0x18 0x160 173 24
+node115-structvecdrop-variant-452bd10 0x10 0x148 171 24
+node115-structvecdrop-variant-452ea50 0x18 0x160 171 24
+node115-structvecdrop-variant-484ea90 0x10 0x148 171 24
+node115-structvecdrop-variant-485fac0 0x18 0x160 171 24
+node115-structvecdrop-variant-4f2d140 0x10 0x168 173 24
+node115-structvecdrop-variant-57d6cd0 0x10 0x148 177 24
+node115-structvecdrop-variant-57daa90 0x18 0x160 177 24
+node115-structvecdrop-variant-5945590 0x10 0x148 177 24
+node115-structvecdrop-variant-594ceb0 0x18 0x160 177 24
+
+$ overlaps.py (node115 overlapping windows; empty = none)
+
+$ python3 -m unittest tests/test_foundation_struct_vec_drop_variants_115.py
+/usr/lib/python3.12/unittest/suite.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/hl/work/index/node-115-fde.tsv' mode='r' encoding='UTF-8'>
+  setUpClass()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.522s
+
+OK
+

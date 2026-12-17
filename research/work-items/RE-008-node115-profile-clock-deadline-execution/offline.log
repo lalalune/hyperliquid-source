@@ -147,3 +147,72 @@ $ cargo clippy --offline --locked --manifest-path src/node115-staking/Cargo.toml
 warning: items after a test module
 warning: `node115-staking` (lib test) generated 1 warning (run `cargo clippy --fix --lib -p node115-staking --tests -- ` to apply 1 suggestion)
     Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# Review fix for 2bcb4e77ce: the generator's tail still wrote Some(start) after that commit made
+# last_global_signer_or_ip_change a JailingTime and hand-edited the generated test.
+# base 112135eab plus this fix; Python 3.12.3; capstone 5.0.7; numpy 2.3.5
+# rustc 1.95.0 (59807616e 2026-04-14); rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+# binary never executed; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+## the finding, reproduced with the generator as committed in 2bcb4e77ce
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write
+ok: 416 cases interpreted; the Rust table and records.json match
+$ git diff --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json
+ src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test profile_clock_deadline_115
+error[E0308]: mismatched types
+   --> tests/profile_clock_deadline_115.rs:497:53
+    |             -------------------------------------   ^^^^^^^^^^^ expected `JailingTime`, found `Option<JailingTime>`
+error: could not compile `node115-staking` (test "profile_clock_deadline_115") due to 1 previous error
+exit 101
+
+## the fixed generator
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py
+ok: 416 cases interpreted; the Rust table and records.json match
+exit 0
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write && git diff --exit-code --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json
+ok: 416 cases interpreted; the Rust table and records.json match
+no difference: test and records.json reproduced byte for byte
+$ PATH=/usr/bin:/bin python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write && git diff --exit-code --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json  # no rustfmt
+rustfmt on PATH: None
+ok: 416 cases interpreted; the Rust table and records.json match
+no difference: test and records.json reproduced byte for byte
+$ sha256sum src/node115-staking/tests/profile_clock_deadline_115.rs
+ab135fd51b4d9ebde305d136e1bab4a459d9e89b188279cf6f0c19338946f023  src/node115-staking/tests/profile_clock_deadline_115.rs
+
+## check-mode controls (each edit restored with git checkout)
+control line 497 set back to Some(start), the 2bcb4e77ce drift:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)
+  exit 1
+control global-clock tag 0x136 -> 0x135 in the test code:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)
+  exit 1
+control half_late deadline nanos + 1 in the table:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust table differs from the interpreted results
+  exit 1
+
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --cargo
+ok: 416 cases interpreted; the Rust table and records.json match
+test imported_cooldowns_match_node115_conversion ... ok
+test profile_clocks_unlock_exactly_at_node115_deadline ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ok: set_profile_cooldowns and the profile clocks reproduce all 416 interpreted results
+exit 0
+$ sh research/work-items/RE-008-node115-profile-clock-deadline-execution/mutants.sh
+mutant fraction_dropped_on_import: generated test fails as required
+mutant fallback_high_clamp_to_zero: generated test fails as required
+mutant leap_second_never_kept: generated test fails as required
+mutant no_i64_nanosecond_cap: generated test fails as required
+validator_lifecycle.rs and jailing.rs restored
+exit 0
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+32 suites: 122 passed, 0 failed
+exit 0
+status:  M research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py

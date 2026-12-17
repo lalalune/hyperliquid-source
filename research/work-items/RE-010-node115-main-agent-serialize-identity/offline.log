@@ -1,0 +1,17 @@
+RE-010 #3914 Linux x86-64 #115 python3 -B research/work-items/RE-010-node115-main-agent-serialize-identity/verify.py --controls
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+{"direct_callers": ["0x4149ab8"], "got_targets": ["0x2eabb50"], "newtype_callee_size": 172}
+{"probe_main_agent_serialize_sizes": [544]}
+{"control": "l1 codegen-units = 16", "main_agent_serialize_instances": [{"size": 374, "calls_outlined_newtype": false}, {"size": 549, "calls_outlined_newtype": false}, {"size": 580, "calls_outlined_newtype": false}], "target_size": 544}
+[544, 504, 504]
+second run, read-only (records.json and body.bin must not drift):
+{"direct_callers": ["0x4149ab8"], "got_targets": ["0x2eabb50"], "newtype_callee_size": 172}
+{"probe_main_agent_serialize_sizes": [544]}
+[544, 504, 504]
+registry overlap check (python3 overlaps.py; empty output = no overlapping node115 windows):
+unit test:
+Ran 2 tests in 45.910s
+
+OK

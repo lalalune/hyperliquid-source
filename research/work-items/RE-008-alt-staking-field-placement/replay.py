@@ -140,7 +140,7 @@ def replay(write):
                 bodies[start] = fn["body"]
     plans = resolve(target, requests)
     check(len(plans) == 36 and sum(map(len, plans.values())) == 189, "plan count")
-    registry = json.loads(REGISTRY.read_bytes())
+    registry = json.loads(REGISTRY.read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     indices = {r["start"]: i for i, r in enumerate(registry["windows"])}
     originals = json.loads((ORIGINAL / "windows.json").read_bytes())
     prior = {r["start"]: r for r in originals["records"]}

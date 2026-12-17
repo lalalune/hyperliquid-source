@@ -1,0 +1,20 @@
+running 1 test
+test perp_metadata_renders_the_snapshot_token_as_an_unsigned_number ... FAILED
+
+failures:
+
+---- perp_metadata_renders_the_snapshot_token_as_an_unsigned_number stdout ----
+
+thread 'perp_metadata_renders_the_snapshot_token_as_an_unsigned_number' (64078) panicked at tests/handler_and_variants.rs:191:9:
+assertion `left == right` failed
+  left: "{\"universe\":[],\"collateralToken\":4294967295}"
+ right: "{\"universe\":[],\"collateralToken\":18446744073709551615}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    perp_metadata_renders_the_snapshot_token_as_an_unsigned_number
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handler_and_variants`

@@ -308,6 +308,51 @@ pub fn write_frame<W: Write>(
     Ok((written as usize, compressed))
 }
 
+#[cfg(test)]
+mod send_traffic;
+
+fn write_recorded<W: Write>(
+    writer: &mut W,
+    payload: &[u8],
+    port: u16,
+    peer: IpAddr,
+    traffic: &mut TrafficRecorder,
+) -> Result<(usize, bool), TcpError> {
+    struct Metered<'a, W> {
+        inner: &'a mut W,
+        peer: IpAddr,
+        traffic: &'a mut TrafficRecorder,
+        start_chunk: bool,
+    }
+
+    impl<W: Write> Write for Metered<'_, W> {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            // FrameSender offers the whole remaining chunk on each attempt.
+            // #115 0x2b7af90 charges before I/O. Short writes and retries
+            // re-enter below the add until the chunk is exhausted.
+            if self.start_chunk {
+                self.traffic.record(Direction::Out, self.peer, buf.len());
+                self.start_chunk = false;
+            }
+            let n = self.inner.write(buf)?;
+            self.start_chunk = n == buf.len();
+            Ok(n)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.inner.flush()
+        }
+    }
+
+    let mut metered = Metered {
+        inner: writer,
+        peer,
+        traffic,
+        start_chunk: true,
+    };
+    write_frame(&mut metered, payload, port)
+}
+
 /// Read a single 5-byte framed message from `reader`, using node #115's
 /// `node115-tcp-frame-plan` admission and `CHUNK_BYTES = 4_000_000` chunked reads,
 /// followed by size-checked LZ4 decompression when `header.flag == 1`.
@@ -316,8 +361,16 @@ pub fn read_frame<R: Read>(
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
 ) -> Result<(Vec<u8>, Header), TcpError> {
+    read_frame_with(max_wire_bytes, max_decoded_bytes, |buf| reader.read_exact(buf))
+}
+
+fn read_frame_with(
+    max_wire_bytes: u64,
+    max_decoded_bytes: u64,
+    mut read_exact: impl FnMut(&mut [u8]) -> io::Result<()>,
+) -> Result<(Vec<u8>, Header), TcpError> {
     let mut hdr_bytes = [0u8; 5];
-    reader.read_exact(&mut hdr_bytes).map_err(TcpError::Read)?;
+    read_exact(&mut hdr_bytes).map_err(TcpError::Read)?;
     let header = decode_header(&hdr_bytes);
     let plan = admit(header, max_wire_bytes).map_err(|OverLimit| TcpError::OverLimit {
         payload_len: header.payload_len,
@@ -328,9 +381,7 @@ pub fn read_frame<R: Read>(
     let mut completed = 0u64;
     while let Some((start, end)) = next_chunk(plan.payload_len, completed) {
         debug_assert!(end - start <= CHUNK_BYTES);
-        reader
-            .read_exact(&mut raw[start as usize..end as usize])
-            .map_err(TcpError::Read)?;
+        read_exact(&mut raw[start as usize..end as usize]).map_err(TcpError::Read)?;
         completed = end;
     }
 
@@ -379,7 +430,74 @@ pub struct FramedTcpStream {
     max_decoded_bytes: u64,
 }
 
+// Socket timeouts apply per syscall. Charge partial headers, bodies and
+// writes to the same absolute deadline without extending a tighter guard.
+struct TimedExchange<'a> {
+    socket: &'a StdTcpStream,
+    deadline: Instant,
+    read_limit: Option<Duration>,
+    write_limit: Option<Duration>,
+}
+
+impl TimedExchange<'_> {
+    fn remaining(&self, limit: Option<Duration>) -> io::Result<Duration> {
+        let left = self.deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        Ok(left.min(limit.unwrap_or(left)))
+    }
+}
+
+impl Read for TimedExchange<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.socket
+            .set_read_timeout(Some(self.remaining(self.read_limit)?))?;
+        self.socket.read(buf)
+    }
+}
+
+impl Write for TimedExchange<'_> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.socket
+            .set_write_timeout(Some(self.remaining(self.write_limit)?))?;
+        self.socket.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.socket.flush()
+    }
+}
+
 impl FramedTcpStream {
+    /// Bound one greeting exchange and restore the stream's original
+    /// socket timeouts before handing it to the long-lived reader.
+    pub fn exchange_until<E: Encode, D: Decode>(
+        &mut self,
+        request: E,
+        limit: u64,
+        deadline: Instant,
+    ) -> Result<D, TcpError> {
+        let mut io = TimedExchange {
+            socket: &self.stream,
+            deadline,
+            read_limit: self.stream.read_timeout().map_err(TcpError::Io)?,
+            write_limit: self.stream.write_timeout().map_err(TcpError::Io)?,
+        };
+        let result = write_bincode_frame(&mut io, request, self.context_port).and_then(|_| {
+            read_bincode_frame(
+                &mut io,
+                self.max_wire_bytes.min(limit),
+                self.max_decoded_bytes.min(limit),
+                Some(limit),
+            )
+        });
+        let read = self.stream.set_read_timeout(io.read_limit);
+        let write = self.stream.set_write_timeout(io.write_limit);
+        read.and(write).map_err(TcpError::Io)?;
+        result
+    }
+
     pub fn new(stream: StdTcpStream, max_wire_bytes: u64, max_decoded_bytes: u64) -> io::Result<Self> {
         let peer_addr = stream.peer_addr()?;
         Ok(Self::with_context(stream, peer_addr, peer_addr.port(), max_wire_bytes, max_decoded_bytes))
@@ -407,34 +525,47 @@ impl FramedTcpStream {
         self.peer_addr
     }
 
+    /// Traffic counts each attempted wire chunk once, even on failure.
+    /// LZ4 statistics still require a successfully flushed frame.
     pub fn send_bytes(
         &mut self,
         payload: &[u8],
         lz4_stats: Option<&mut Lz4Stats>,
         traffic: Option<&mut TrafficRecorder>,
     ) -> Result<(), TcpError> {
-        let (wire_len, compressed) = write_frame(&mut self.stream, payload, self.context_port)?;
+        let (wire_len, compressed) = match traffic {
+            Some(rec) => write_recorded(
+                &mut self.stream,
+                payload,
+                self.context_port,
+                self.peer_addr.ip(),
+                rec,
+            ),
+            None => write_frame(&mut self.stream, payload, self.context_port),
+        }?;
         if let Some(stats) = lz4_stats {
             stats.record(Direction::Out, payload.len(), wire_len, compressed);
-        }
-        if let Some(rec) = traffic {
-            rec.record(Direction::Out, self.peer_addr.ip(), wire_len);
         }
         Ok(())
     }
 
+    /// Traffic counts each requested span, including a failed read. LZ4
+    /// statistics still require a successfully decoded frame.
     pub fn recv_bytes(
         &mut self,
         lz4_stats: Option<&mut Lz4Stats>,
-        traffic: Option<&mut TrafficRecorder>,
+        mut traffic: Option<&mut TrafficRecorder>,
     ) -> Result<Vec<u8>, TcpError> {
-        let (payload, hdr) = read_frame(&mut self.stream, self.max_wire_bytes, self.max_decoded_bytes)?;
+        let (payload, hdr) = read_frame_with(self.max_wire_bytes, self.max_decoded_bytes, |buf| {
+            // 0x5ab3a80 charges once before I/O, outside the short-read loop.
+            if let Some(rec) = traffic.as_deref_mut() {
+                rec.record(Direction::In, self.peer_addr.ip(), buf.len());
+            }
+            self.stream.read_exact(buf)
+        })?;
         let wire_len = 5 + hdr.payload_len as usize;
         if let Some(stats) = lz4_stats {
             stats.record(Direction::In, payload.len(), wire_len, hdr.flag == 1);
-        }
-        if let Some(rec) = traffic {
-            rec.record(Direction::In, self.peer_addr.ip(), wire_len);
         }
         Ok(payload)
     }

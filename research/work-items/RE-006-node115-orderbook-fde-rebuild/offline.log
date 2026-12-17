@@ -555,3 +555,118 @@ CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-reloca
 CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
 $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
 PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+$ git rev-parse --short HEAD (base)
+b8cd80bb81
+$ add topord module (0x22eea60 / 0x22eef90) to lib_jem.rs, KEEP gains topord::ob_top_orders_a / _b; jem shim externs renamed to _rjem_malloc / _rjem_mallocx / _rjem_sdallocx; census.py gains TWINS = 0x22eef90 -> 0x22eea60 with twin_check
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ twin control: census.twin_check on the committed 0x22eea60 body and relocations (the checks of tests/test_orderbook_fde_rebuild_115.py test_twin_check_controls, run inline)
+twin_check(0x22eef90, 0x22eea60): None
+twin_check(0x50bcc80, 0x22eea60): twin target bytes are not relocation-qualified against the canonical body
+relocated fields: 15 kinds: [2, 4, 9]
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py (all node115 windows in research/byte-windows.json and shards)
+(no output)
+NEGATIVE RESULTS while fitting 0x22eea60 (scratch builds of lib_jem.rs variants, census comparator; built size, non-relocation differing bytes / changed normalized lines vs target 1316 B):
+  single module copy, derive(Clone) types, btree next as external declaration, plain malloc shim: 1283 B / 928 bytes / 201 lines (no store of the advanced ring pointer, user bytes copied after malloc)
+  + getter private behind a pair caller (no sret in rax): 1301 B / 831 / 135
+  same with -Z inline-mir=no (RUSTC_BOOTSTRAP scratch only): 1502 B / 1212 / 428
+  iterator kept alive to the end of the function (let mut it), tail-expression form: 1301 B / 831 / 135 (store kept, user copy still late)
+  manual #[inline] / #[inline(always)] BookOrder::clone, User without Copy, Book with a Cell field: 1301 B / 831 / 135 each
+  + prefixed allocator names (_rjem_*): iterator alive to the end 1331 B / 867 / 141; let-statement iterator 1319 B / 850 / 37
+  Linked field orders: (w18, legs, user) 1319 B / 37 lines; (legs, w18, user) 1308 B / 204; (w18, user, legs) and (user, w18, legs) 1317 B / 30 (kept)
+  btree next as local generic inline(never) fn (captures(none) inferred, ring store removed): 1290 B / 918 / 171
+  two copies from a macro_rules! body: Terms clone outlined, 589 B; with Terms::clone #[inline(always)]: 1353 B / 798; generic over a phantom owner from the macro: 1290 B / 50 bytes (three unwrap panics merged, one Location per expansion)
+  generic helper + two named instantiation wrappers: 0x22eea60 1316 B / 0 (kept); the B instance is folded by MergeFunctions -> twin registration
+$ after rebase onto 2d5bec9ad9 (ordnew near miss by another worker): census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+$ near misses with the prefixed allocator names (unchanged): census.py --diff 0x2360700 / 0x2415580 / 0x469f430 / 0x46a6370 | head -1
+0x2360700 target 307 B, built 315 B, 45 changed lines
+0x2415580 target 635 B, built 623 B, 63 changed lines
+0x469f430 target 991 B, built 975 B, 248 changed lines
+0x46a6370 target 1260 B, built 1290 B, 337 changed lines
+$ census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py (register.py now leaves unchanged shards alone; research/byte-windows/fp-dex-registry.json does not round-trip)
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py
+(no output)
+$ git show HEAD:research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py > census.py   (occupied_intervals before the fix: index list only)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 141 (723266 B)
+0x22e7590 138 orderbook:l1/src/books.rs:19:47
+0x5af0640 138 orderbook:l1/src/books.rs:19:47
+0x5af06d0 138 orderbook:l1/src/books.rs:19:47
+$ (restore fixed census.py: occupied_intervals reads the index list plus every shard)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 111 (712275 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
+0x5938ac0 635 orderbook:l1/src/books.rs:14:16
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+REVIEW FIX (2026-12-17): the line "$ add sweep module (0x3d987f0) to lib_jem.rs" above is a narrative note (the module was edited by hand), not a command, and the census --diff after it had no captured output. Rerun on current main:
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+0x3d987f0 target 834 B, built _ZN6ob_jem5sweep17ob_sweep_t3d987f017h4bcd3ca3be1d5254E 834 B, 0 changed lines
+
+$ git rev-parse --short HEAD (base for the act module)
+81b9ef8562
+$ add act module, near miss for 0x2c6ad70, to lib_jem.rs; ExM/ExL fields at +0x7c0/+0xb58/+0x4278/+0x42ac (ExM), Book user map at +0x38, L1Err gains Oid 0xc9 and SpotOff 0x108; KEEP gains act::cancel_drive and act::drop_err
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c6ad70
+0x2c6ad70 target 1589 B, built _ZN6ob_jem3act29_$LT$impl$u20$ob_jem..ExM$GT$17ob_timed_t2c6ad7017h0dea3f966978ea31E 1589 B, 2 changed lines
+--- target
++++ built
+@@ -231,3 +231,2 @@
+ je 0x498
+-mov rax, qword ptr [r15 + 0x4280]
+ xor edx, edx
+@@ -235,2 +234,3 @@
+ setne dl
++mov rax, qword ptr [r15 + 0x4280]
+ lea rsi, [rsp + 0x20]
+exit 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+exit 0
+NEGATIVE AND INTERMEDIATE RESULTS, scratch builds of the act module (same toolchain and jem pool flags),
+built size / non-relocation differing bytes / changed lines of a normalized side-by-side
+(changed lines count relocation-only operand spellings too), vs target 0x2c6ad70 1589 B:
+  v1  closure with lets, on_book(b) generic, keys by reference              1658 B / 1360 B / 424
+  v2  keys by value, perp cancel key read-only                               1480 B / 1180 B / 382
+  v3  book fetched inside the generic helper                                 1480 B / 1176 B / 368
+  v4  validate<B> (book, oid, check) nested in on_book<B>, Ok((book, oid))   358 lines
+  v9  validate returns only the oid                                          1375 B / 1132 B / 198
+  v13 mode argument as three-variant enum (test dl,dl)                       197 lines
+  v14 closure copies its captured references to locals first                 1508 B / 1215 B / 81
+  v15 observer and counter inside the generic helper                         1587 B / 1278 B / 377
+  v16 failed = r.is_err() before the observer test                           1479 B / 1205 B / 34
+  v20 validate returns Result<u64, E>, L1Err::Oid built by the caller        34 lines
+  v22 perp cancel reads the key through str::from_utf8 (copy kept post-link) 1562 B / 961 B / 199
+  v23 static mut flag, plain write to the key under it (callee stays read-only pre-link)  34 lines
+  v24 pub static mut flag, escaping write (never folds)                      check read-only: 1589 B / 19 B (keys of check and cancel swapped); check mutable: 1562 B / 961 B / 197
+  v25 private static mut, unreferenced pub writer (folds post-link)          1589 B / 17 B / 18  (committed)
+  v26/w1/w2/w4 observer argument r.is_err() inline, counter on r              1589 B / 488 B / 81
+  v27 observer fat pointer read before failed                                1589 B / 569 B / 112
+  w3  match on the observer instead of if let                                1589 B / 17 B / 18
+  w5  counter as select instead of branch                                    1589 B / 156 B / 26
+  v32/v33 observer and counter in a per-arm finish helper                    1618 B / 1309 B / 376 and 1611 B / 1285 B / 377
+  observer as Option<&'static dyn _> instead of Box                         1589 B / 17 B (no change)
+  rlib with -C codegen-units=16 (v20 source)                                 967 B (different inlining), not pursued
+  bin step -C target-cpu x86-64-v2 / x86-64-v3 / haswell (v25 source)        1589 B / 17 B each (no change)
+  -C llvm-args=-enable-misched=false (diagnostic only)                       vtable load before setne as in the target, 50 B elsewhere
+  Pre-misched machine IR (print-before=machine-scheduler): CodeGenPrepare sinks the shared
+  compare of the result tag to the start of the observer block, so SETCC precedes the vtable
+  load; the target order needs the compare after the vtable load. Not resolved.

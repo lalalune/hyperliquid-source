@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import importlib.util
 import json
+import re
 import struct
 
 from flow import HERE, ROOT, LABEL, CLAIM, RELEASE, MEMBER, MARK, x, require
@@ -64,6 +65,20 @@ FIELDS = {RING:{}, TREE:{
     2832:RESUME}}
 
 
+LEGACY_HASH = re.compile(r'17h[0-9a-f]{16}E$')
+
+
+def stable(name):
+    """Drop the legacy symbol hash, which follows crate metadata rather than the body."""
+    return LEGACY_HASH.sub('', name)
+
+
+def definitions(objects, caller, label):
+    """Body and relocation rows of each FUNC named label, from the caller's object first."""
+    own = [(b, f) for ns, b, f in caller.funcs if label in ns]
+    return own or [(b, f) for o in objects for ns, b, f in o.funcs if label in ns]
+
+
 def context(im):
     rel=im.relative()
     for slot,target in SLOTS.items():
@@ -87,48 +102,66 @@ def context(im):
 
 
 def compiled(im,root):
+    """Select each search body and its callers by function-body identity.
+
+    Symbol hashes, anonymous CGU labels and ThinLTO suffixes follow crate
+    metadata, and LLVM may merge the two binary-search monomorphizations
+    under either alias. The records therefore name functions without the
+    legacy hash, bind each caller field to a FUNC with the matched body,
+    and describe data operands by their verified content.
+    """
     records,raw,other = [],bytearray(),[]
     objects=[cli.Object(f.read_bytes()) for f in sorted((root/'child-4').glob('probe.probe.*rcgu.o'))]
     for start,targets in FIELDS.items():
         _,end=im.exact_fde(start)
         match='insert_recursing' if start==TREE else 'binary_search_by'
-        # get_mut and entry use two symbols sharing one binary search body.
-        (obj,aliases),=[(o,ns) for o in objects for ns,b,_ in o.funcs
-                        if len(b)==end-start and any(match in n for n in ns)]
+        found=[(o,ns,b,f) for o in objects for ns,b,f in o.funcs
+               if len(b)==end-start and any(match in n for n in ns)]
+        require(found and len({(b,tuple(f)) for _,_,b,f in found})==1,'one candidate body')
+        obj,aliases,body,rows=found[0]
         callers = [('child_get',186),('5entry17h',627)] if start==RING else [('12insert_entry',82)]
         refs=[]
         for token,off in callers:
             (caller,name),=[(o,n) for o in objects for ns,b,_ in o.funcs for n in ns if token in n]
             kind,delta,target,_,_=caller.function(name)[2][off]
             require(kind==4 and delta==-4,'caller relocation')
-            refs.append(dict(caller=name,offset=off,source=target))
-        require({a['source'] for a in refs}==set(aliases),'alias callers')
-        symbol=refs[0]['source']
+            bodies=definitions(objects,caller,target)
+            require(bodies and all(d==(body,rows) for d in bodies),'caller target body')
+            refs.append(dict(caller=stable(name),offset=off,source=stable(target),
+                             source_body_sha256=digest(body)))
+        symbol=aliases[0]
         def kind(dest):
             return 2 if dest in LOCS or dest in LITERALS else 4 if dest==RESUME else 9
         fields={off:(kind(dest),dest) for off,dest in targets.items()}
         helpers={off:HELPERS[dest] for off,dest in targets.items() if dest in HELPERS}
         row,code=cli.compare_one(im,obj,symbol,start,fields,helpers)
+        require(code==body,'selected body')
+        row['symbol']=stable(row['symbol'])
         row["callers"]=refs
         refs=obj.function(symbol)[2]
+        content={}
         for off,dest in targets.items():
             sec=refs[off][3]
             if dest in LITERALS:
                 require(obj.data[sec]==LITERALS[dest],'source literal')
+                content[off]='literal '+LITERALS[dest].decode('ascii','backslashreplace')
             if dest in LOCS:
                 length,line,col=struct.unpack_from('<QII',obj.data[sec],8)
                 k,disp,_,path,base=obj.refs(sec)[0]
                 name=obj.data[path][base+disp:base+disp+length].decode()
                 suffix,a,b=LOCS[dest]
                 require(k==1 and name.endswith(suffix) and (line,col)==(a,b),'rebuild location')
+                content[off]=f'location {suffix}:{line}:{col}'
+        for binding in row['bindings']:
+            binding['source']=content.get(binding['offset'],stable(binding['source']))
         row['source_offset']=len(raw)
         records.append(row)
         raw.extend(code)
     for obj in objects:
         for names,body,_ in obj.funcs:
-            n=names[0]
-            if 'l1_map' in n or n.startswith('child_'):
-                other.append(dict(symbol=n,bytes=len(body),raw=body.hex()))
+            if any('l1_map' in n or n.startswith('child_') for n in names):
+                other.append(dict(symbols=sorted({stable(n) for n in names}),bytes=len(body),raw=body.hex()))
+    other.sort(key=lambda r:(r['symbols'],r['raw']))
     return records,raw,other
 
 

@@ -1,0 +1,79 @@
+RE-001 VecDeque<T>::insert_mut layout variants: raw log (static only; the captured binary is never executed)
+2026-12-17T11:35Z
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/build.py --generate
+
+$ git diff --stat -- research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/harness/probe.rs
+
+$ python3 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/build.py --units-control
+codegen-units 1 insert_mut body lengths [291, 291, 291, 291, 291, 291, 291, 291] target family length 282
+
+$ python3 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/build.py --build
+bodies 8 bytes 2256
+
+$ sha256sum research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/bodies.bin
+49594938327cce01e4b8cb68e92a08cd0b97724145eefa1662f0d28a843cf4f0  research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/bodies.bin
+
+$ python3 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/build.py --match
+{
+ "windows": 10,
+ "bytes": 2820,
+ "raw_equal_bytes": 2465,
+ "element_sizes": [
+  "0x110",
+  "0x130",
+  "0x198",
+  "0x98",
+  "0xb0",
+  "0xd0"
+ ],
+ "compiled_layouts": 8,
+ "already_registered_controls": 4,
+ "rejected": 0
+}
+
+$ python3 -c import json;d=json.load(open('research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json'));print(json.dumps(d['fixed_destinations'],indent=1));[print(hex(c['start']),c['registered_by'],c['comparison']['relocation_qualified'],c['comparison']['raw_equal_bytes']) for c in d['already_registered_controls']];[print(r['id'],hex(r['element_size']),r['comparison']['raw_equal_bytes'],r['comparison']['relocation_bytes']) for r in d['records']]
+{
+ "memcpy": "0x64df508",
+ "message": "index out of bounds",
+ "location": {
+  "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+  "line": 2431,
+  "column": 9
+ },
+ "panic_fmt": "0x64df6b8",
+ "_Unwind_Resume": "0x63f0a50",
+ "panic_in_cleanup": "0x64df4c0"
+}
+0x24ba700 ['node115-rsc-24ba700'] True 244
+0x24bab70 ['node115-rsc-24bab70'] True 244
+0x57ec4d0 ['node115-rsc-57ec4d0'] True 250
+0x57ef980 ['node115-foundation-accumulator-57ef980'] True 250
+node115-vdinsert-variant-24b98a0 0xb0 244 40
+node115-vdinsert-variant-24ba4d0 0x130 244 40
+node115-vdinsert-variant-24bc8f0 0xd0 244 40
+node115-vdinsert-variant-24bcc30 0x110 244 40
+node115-vdinsert-variant-4546360 0x98 244 40
+node115-vdinsert-variant-454a1f0 0x130 244 40
+node115-vdinsert-variant-57e9bc0 0x198 250 40
+node115-vdinsert-variant-57ea950 0x130 250 40
+node115-vdinsert-variant-57ed710 0x110 250 40
+node115-vdinsert-variant-57ef400 0xd0 251 40
+
+$ overlaps.py (node115 overlapping windows; empty = none)
+
+$ python3 -m unittest tests/test_foundation_vecdeque_insert_variants_115.py
+/usr/lib/python3.12/unittest/suite.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/hl/work/index/node-115-fde.tsv' mode='r' encoding='UTF-8'>
+  setUpClass()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.633s
+
+OK
+

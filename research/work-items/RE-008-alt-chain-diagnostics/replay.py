@@ -142,7 +142,7 @@ def replay(write):
     image = (ROOT / ELF["TARGET_REL"]).read_bytes()
     check(sha(image) == DIGEST, "wrong target")
     target = ELF["Target"](image)
-    registry = json.loads(REGISTRY.read_bytes())
+    registry = json.loads(REGISTRY.read_bytes()) if write else ELF["byte_progress"].load_registry(ROOT)
     methods = compile_methods()
     if write:
         check(compile_methods() == methods, "independent rebuild")

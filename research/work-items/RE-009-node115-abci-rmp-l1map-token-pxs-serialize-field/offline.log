@@ -1,0 +1,50 @@
+== 2026-12-17T11:57:48Z, tree e0806f4e56 ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-token-pxs-serialize-field/record.py --out /tmp/pxrec --write
+    Finished `release` profile [optimized] target(s) in 20.35s
+    Finished `release` profile [optimized] target(s) in 19.01s
+    Finished `release` profile [optimized] target(s) in 23.06s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5aaf000 rmp_l1map_token_pxs_serialize_field_5aaf000 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h871ca79c91adaf0fE 280 {'bytes': 280, 'raw_equal_bytes': 268, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.d001e0cea8cf926f6d1731ef8ca69104.120.llvm.15662599134218124812 0x93a26c
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hc04860cc8e5870c2E 0x52b2d80
+  call sites [('0x5a28689', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  census 280 ['0x293c520', '0x3d35430', '0x5aaf000']
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291, 300] relocation_qualified False
+control token_to_approx_usdc_pxs rows L1Map<u32, u32> (8-byte rows) [277] relocation_qualified False
+bodies.bin fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772
+compiled.json d75f92573e19f2a394e7f202722f745e008aacb9e43b38f4b9d50951d485fc75
+exit 0
+
+$ python3 -B (four-level direct-call tree of 0x52b2d80, script text below)
+    import sys, capstone
+    sys.path.insert(0, 'research/work-items/RE-009-node115-abci-maintenance-identity')
+    from dispatch import Target
+    t = Target(); md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    seen = {0x52b2d80: 0}; fr = [0x52b2d80]
+    for d in range(4):
+        nx = []
+        for a in fr:
+            if a not in t.fdes: continue
+            b = t.body(a)
+            for i in md.disasm(b, a):
+                if i.mnemonic in ('call', 'jmp') and i.op_str.startswith('0x'):
+                    x = int(i.op_str, 16)
+                    if not (a <= x < a + len(b)) and x not in seen: seen[x] = d + 1; nx.append(x)
+        fr = nx
+    marks = dict([(0x57ceba0, 'rmp array header'), (0x57d00b0, 'rmp write_uint'), (0x4e380c0, 'rmp f64 writer'), (0x57cf860, 'rmp str writer'), (0x5320910, 'Address writer')])
+    print('tree of 0x52b2d80:', len(seen), 'functions,', len(t.body(0x52b2d80)), 'B root')
+    for a, n in marks.items(): print(' ', hex(a), n, 'reached' if a in seen else 'not reached')
+tree of 0x52b2d80: 21 functions, 2253 B root
+  0x57ceba0 rmp array header reached
+  0x57d00b0 rmp write_uint reached
+  0x4e380c0 rmp f64 writer not reached
+  0x57cf860 rmp str writer not reached
+  0x5320910 Address writer not reached

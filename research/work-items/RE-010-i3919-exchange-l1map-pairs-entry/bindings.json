@@ -1,0 +1,140 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "pairs_entry",
+      "start": 84389712,
+      "end": 84390061,
+      "source_offset": 0,
+      "source_body_sha256": "718460780d08cafd6f370bff33613f2395ab9ccdedb17b128d9b785d8065be16",
+      "target_body_sha256": "fd0eb9cdc3e1207ecdda5ff38e23b3ff3f9988cf113763b3ca984d69078e06d5",
+      "target_hex": "41574156534883ec504989ce4889fbe8cc220900803b010f8406010000488b5b084c8b3b498b07498b77104829f04883f8010f8604010000498b470866c704303a204883c60249897710498b064889c148f7d97124498b460831c94889c64885c0400f95c77404498b7618498b56104088f931ff4989c8eb59498b56184885d27428498b4e1031f64839c1480f43f04829f14889c74829cf4889d64829fe77104801ca31f64889d0eb0631c931c031f6498b5608488d0c89488d3cca488d0480488d04c2488d0cb6488d0cca41b8020000004c8944240848897c24104889442418488954242048894c242848c744243000000000488944243848895424404889742448488d7424084889dfe8207ffcff4885c07504c64320014883c4505b415e415fc3488d3dd7118afb488d15376e4201be28000000ff15a4464601ba02000000b90100000041b8010000004c89ffe86c898e00498b7710e9dbfeffff",
+      "relocations": [
+        {
+          "offset": 16,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 268,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 294,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 301,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 336,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 16,
+          "kind": 4,
+          "symbol": ".text._ZN8exch_ctx3key",
+          "address": "0x510d230",
+          "callee_window": "node115-w5-thinlto-vendored-crates-510d230"
+        },
+        {
+          "offset": 268,
+          "kind": 4,
+          "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+          "address": "0x5042f80"
+        },
+        {
+          "offset": 294,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x91c251"
+        },
+        {
+          "offset": 301,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x64a1eb8"
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "address": "0x64df730",
+          "slot_value": "0x1680e60",
+          "callee_window": "node115-std-1680e60"
+        },
+        {
+          "offset": 336,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x5963a10",
+          "callee_window": "node115-coll-w12-5963a10"
+        }
+      ],
+      "comparison": {
+        "bytes": 349,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 325,
+        "equal_non_relocation_bytes": 325,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          16,
+          17,
+          18,
+          268,
+          269,
+          270,
+          271,
+          294,
+          295,
+          296,
+          297,
+          301,
+          302,
+          303,
+          304,
+          312,
+          313,
+          314,
+          315,
+          336,
+          337,
+          338
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 325,
+        "linked operand": 24,
+        "source symbol": 6
+      },
+      "direct_callers": [
+        "0x55e8924"
+      ],
+      "caller_windows": [
+        "node115-fp-ser4-exchange-55e88c0"
+      ]
+    }
+  ]
+}

@@ -193,7 +193,7 @@ def replay(write=False, deps=None):
     peers = S["peers"](target, {r["start"]: r for r in original})
     slots = runtime(target, census)
     plans = plan(target, rows, meta, slots, peers)
-    registry = json.loads(M["REGISTRY"].read_bytes())
+    registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     linked, results = bytearray(), []

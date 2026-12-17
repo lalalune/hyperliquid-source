@@ -4,7 +4,7 @@ use crate::{
     ActiveValidatorStake, Address, DelegationState, JailingAction, JailingError, JailingTime,
     ValidatorLifecycleState,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Fields consumed by 0x4224b30 in a resolved history value.
 #[derive(Default)]
@@ -37,6 +37,16 @@ impl SignerError {
     }
 }
 
+/// Inputs from one historical row for reward staging (0x422c320).
+pub struct RewardSnapshot {
+    pub round: u64,
+    /// Stake sum for the rate calculation before eligibility filtering. None means overflow.
+    pub current_total: Option<u64>,
+    /// The staging iterator visits all owners, even those outside the cap.
+    pub minimum_stakes: BTreeMap<Address, u64>,
+    pub active_signers: BTreeSet<Address>,
+}
+
 impl StakingView<'_> {
     fn weights(
         &self,
@@ -48,6 +58,25 @@ impl StakingView<'_> {
             None => (&self.delegations.active_stakes, self.live_limit),
         };
         state.signer_weights(&state.select_epoch_owners(active, limit, self.delegations))
+    }
+
+    /// Read on a stage bucket advance, before the same tick's capture.
+    /// Both 0x3c3837d and 0x422c396 use the stored round. Neither falls
+    /// back to live stakes. The immutable view lets us share the lookup.
+    pub fn reward_snapshot(&self, state: &ValidatorLifecycleState) -> Option<RewardSnapshot> {
+        let (&round, row) = self.history.resolve(self.clock)?;
+        Some(RewardSnapshot {
+            round,
+            current_total: crate::rewards::checked_epoch_stake_total(
+                row.active.values().map(|stake| stake.current_stake),
+            ),
+            minimum_stakes: row
+                .active
+                .iter()
+                .map(|(&owner, stake)| (owner, stake.epoch_min_stake))
+                .collect(),
+            active_signers: self.weights(state, Some(row)).into_keys().collect(),
+        })
     }
 
     /// An absent history row falls back to the live prefix at 0x3c3b2ea.

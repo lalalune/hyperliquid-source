@@ -46,6 +46,16 @@ TARGETS = [
          start=0x2ab4880, end=0x2ab4921, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt$GT$$GT$",)),
     dict(name="drop_in_place of a struct { Z, String, Wv with an upstream Drop impl over a Vec<u8> } (second copy)",
          start=0x2c9a120, end=0x2c9a1c1, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt5$GT$$GT$",)),
+    dict(name="drop_in_place of Box<enum> with a 0xe8-byte enum (u32 tag; variant 1 owns a payload with outlined drop)",
+         start=0x2aad8a0, end=0x2aad8e7, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$",)),
+    dict(name="drop_in_place of a struct { Arc<A>, Arc<B>, Arc<B> } whose Arc payload drops can unwind",
+         start=0x5a56f00, end=0x5a56f94, symbol=(b"drop_in_place$LT$nested_future_drop..T3$GT$",)),
+    dict(name="drop_in_place of a struct { Option<A> with outlined drop, String, Wv with an upstream Drop impl over a Vec<u8> }",
+         start=0x2df9c40, end=0x2df9ce3, symbol=(b"drop_in_place$LT$nested_future_drop..Sq$GT$",)),
+    dict(name="drop_in_place of a struct { 32-byte value whose Drop zeroes it and then stores the constant [1, 0, 0, 0], Arc<A> } (first copy)",
+         start=0x2aba8d0, end=0x2aba915, symbol=(b"drop_in_place$LT$nested_future_drop..Sk$GT$",)),
+    dict(name="drop_in_place of a struct { 32-byte value whose Drop zeroes it and then stores the constant [1, 0, 0, 0], Arc<B> } (second copy)",
+         start=0x2c9dc30, end=0x2c9dc75, symbol=(b"drop_in_place$LT$nested_future_drop..Sk2$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
@@ -54,7 +64,8 @@ DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "n
           0x5b0aa00: "nested_future_drop..Bg$GT$", 0x2a973a0: "nested_future_drop..Bg2$GT$",
           0x2c85400: "nested_future_drop..Bg3$GT$", 0x2a931a0: "nested_future_drop..Zt$GT$",
           0x2c820f0: "nested_future_drop..Zt2$GT$", 0x2abbcc0: "nested_future_drop..Zt$GT$",
-          0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$"}
+          0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$",
+          0x2a95c40: "nested_future_drop..Pl$GT$", 0x2df6940: "nested_future_drop..G$GT$", 0x2dfcf60: "..Wv$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
@@ -129,6 +140,16 @@ def got_relative(data, slot):
     return found
 
 
+def source_data_bytes(binary, va, body, relocs):
+    """16 bytes the rebuilt symbol reads through each PC32 data reference (resolved in the linked rebuild)."""
+    out = {}
+    for r in relocs:
+        if r["type"] == 2:
+            disp = struct.unpack_from("<i", body, r["offset"])[0]
+            out[str(r["offset"])] = va_bytes(binary, va + r["offset"] + 4 + disp, 16).hex()
+    return out
+
+
 def target_destinations(data, relocs, START):
     rows = []
     for r in relocs:
@@ -137,6 +158,9 @@ def target_destinations(data, relocs, START):
         dest = pc + 4 + disp
         if va_bytes(data, pc - 1, 1) in (b"\xe8", b"\xe9"):
             rows.append(dict(offset=r["offset"], direct_call=dest))
+            continue
+        if r["type"] == 2:
+            rows.append(dict(offset=r["offset"], data_ref=dest, target_bytes=va_bytes(data, dest, 16).hex()))
             continue
         dyn = got_relative(data, dest)
         rows.append(dict(offset=r["offset"], got_slot=dest, slot_disk_value=struct.unpack("<Q", va_bytes(data, dest, 8))[0],
@@ -212,6 +236,7 @@ def build():
                       source_relocation_symbols=[r["symbol"] for r in relocs],
                       relocation_kinds=sorted(set(KINDS.get(r["type"], str(r["type"])) for r in relocs)),
                       target_relocation_destinations=target_destinations(data, relocs, START),
+                      source_data_bytes=source_data_bytes(built, va, body, relocs),
                       comparison=cmp,
                       controls=[dict(control_row(b, tgt, t["symbol"]), name=c["name"]) for c, b in controls],
                       direct_callers=direct_callers(data, START), fde=fde_extent(data, START)))
@@ -245,7 +270,9 @@ def check():
         dest = target_destinations(data, rec["relocations"], START)
         assert dest == rec["target_relocation_destinations"]
         for d, sym in zip(dest, rec["source_relocation_symbols"]):
-            if "direct_call" in d:
+            if "data_ref" in d:
+                assert d["target_bytes"] == rec["source_data_bytes"][str(d["offset"])], d
+            elif "direct_call" in d:
                 ok = (d["direct_call"], sym) == (UNWIND_RESUME, "_Unwind_Resume") or (
                     d["direct_call"] in DIRECT and DIRECT[d["direct_call"]] in sym)
                 assert ok, (d, sym)
