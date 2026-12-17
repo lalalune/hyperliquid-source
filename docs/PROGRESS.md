@@ -8,13 +8,13 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 712,433 | 1,193 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 713,843 | 1,195 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,155 | 313 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 355,569 | 1,140 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 322,578 | 1,102 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 683,765 | 1,449 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 196,132 | 217 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 63,438 | 297 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,050,091/83,719,936 bytes (39.47697%). Raw-equal positions: 32,467,066/83,719,936 (38.78057%). Whole ELF reproduced: no.
+Compared .text: 33,018,510/83,719,936 bytes (39.43924%). Raw-equal positions: 32,437,319/83,719,936 (38.74504%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 85,002 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,966 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1180,44 +1180,6 @@ Of 135,313 node #115 unwind-index entries, 85,002 start at the address of a comp
 | [ABCI batch output vector drop (0x5b16ef0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b16ef0..0x5b16ff5` | first-party clean-room rebuild | 261/261 (100.00%) |
 | [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x5b26420..0x5b264f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [abci_digest_fmt_5b555e0](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x5b555e0..0x5b55705` | first-party clean-room rebuild | 262/293 (89.42%) |
-| [Root ordered-set or deque visitor (0x229ed10)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x229ed10..0x229f175` | Independent Rust 1.95.0 layout model | 1,069/1,125 (95.02%) |
-| [Root ordered-set or deque visitor (0x229f180)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x229f180..0x229f5e5` | Independent Rust 1.95.0 layout model | 1,070/1,125 (95.11%) |
-| [Root ordered-set or deque visitor (0x229f5f0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x229f5f0..0x229fa25` | Independent Rust 1.95.0 layout model | 1,021/1,077 (94.80%) |
-| [Root ordered-set or deque visitor (0x229fa30)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x229fa30..0x229fe95` | Independent Rust 1.95.0 layout model | 1,069/1,125 (95.02%) |
-| [Root ordered-set or deque visitor (0x2485400)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x2485400..0x2485696` | Independent Rust 1.95.0 layout model | 622/662 (93.96%) |
-| [Root ordered-set or deque visitor (0x24856a0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x24856a0..0x2485926` | Independent Rust 1.95.0 layout model | 606/646 (93.81%) |
-| [Root ordered-set or deque visitor (0x2485930)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x2485930..0x2485bc6` | Independent Rust 1.95.0 layout model | 622/662 (93.96%) |
-| [Root ordered-set or deque visitor (0x2485bd0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x2485bd0..0x2485e66` | Independent Rust 1.95.0 layout model | 622/662 (93.96%) |
-| [Root ordered-set or deque visitor (0x45070f0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x45070f0..0x450747c` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x4507490)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4507490..0x4507870` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x450e130)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450e130..0x450e327` | Independent Rust 1.95.0 layout model | 463/503 (92.05%) |
-| [Root ordered-set or deque visitor (0x450e330)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450e330..0x450e537` | Independent Rust 1.95.0 layout model | 479/519 (92.29%) |
-| [Root ordered-set or deque visitor (0x450e540)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450e540..0x450e737` | Independent Rust 1.95.0 layout model | 463/503 (92.05%) |
-| [Root ordered-set or deque visitor (0x450e740)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450e740..0x450e947` | Independent Rust 1.95.0 layout model | 479/519 (92.29%) |
-| [Root ordered-set or deque visitor (0x450eb50)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450eb50..0x450ed47` | Independent Rust 1.95.0 layout model | 463/503 (92.05%) |
-| [Root ordered-set or deque visitor (0x450eda0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450eda0..0x450f180` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x450f180)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450f180..0x450f50c` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x450f510)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450f510..0x450f89c` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x450f8a0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450f8a0..0x450fc2c` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x450fc30)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450fc30..0x450ffbc` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x450ffc0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x450ffc0..0x45103a0` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x45103a0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x45103a0..0x451072c` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x4510730)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4510730..0x4510abc` | Independent Rust 1.95.0 layout model | 852/908 (93.83%) |
-| [Root ordered-set or deque visitor (0x4510ac0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4510ac0..0x4510ea0` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4510ea0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4510ea0..0x4511280` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4511280)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4511280..0x4511660` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4511660)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4511660..0x4511a40` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4511a40)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4511a40..0x4511e20` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4511e20)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4511e20..0x4512200` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x4512200)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x4512200..0x45125e0` | Independent Rust 1.95.0 layout model | 936/992 (94.35%) |
-| [Root ordered-set or deque visitor (0x5330270)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x5330270..0x53306a5` | Independent Rust 1.95.0 layout model | 1,021/1,077 (94.80%) |
-| [Root ordered-set or deque visitor (0x53306b0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x53306b0..0x5330b15` | Independent Rust 1.95.0 layout model | 1,069/1,125 (95.02%) |
-| [Root ordered-set or deque visitor (0x5330b20)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x5330b20..0x5330f85` | Independent Rust 1.95.0 layout model | 1,069/1,125 (95.02%) |
-| [Root ordered-set or deque visitor (0x5330f90)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x5330f90..0x53313f5` | Independent Rust 1.95.0 layout model | 1,069/1,125 (95.02%) |
-| [Root ordered-set or deque visitor (0x57b9970)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x57b9970..0x57b9bf6` | Independent Rust 1.95.0 layout model | 616/646 (95.36%) |
-| [Root ordered-set or deque visitor (0x57b9c00)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x57b9c00..0x57b9e96` | Independent Rust 1.95.0 layout model | 632/662 (95.47%) |
-| [Root ordered-set or deque visitor (0x57b9ea0)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x57b9ea0..0x57ba136` | Independent Rust 1.95.0 layout model | 632/662 (95.47%) |
-| [Root ordered-set or deque visitor (0x57ba140)](../research/work-items/RE-002-node115-elf-root-sets/records.json) | `0x57ba140..0x57ba3d6` | Independent Rust 1.95.0 layout model | 632/662 (95.47%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -5536,6 +5498,8 @@ Of 135,313 node #115 unwind-index entries, 85,002 start at the address of a comp
 | [JSON line writer of (address, fill) (0x50e5300)](../research/work-items/RE-012-node115-tuple-line-writers/records.json) | `0x50e5300..0x50e55ec` | first-party clean-room rebuild | 687/748 (91.84%) |
 | [JSON line writer of (time, element) (0x50e50b0)](../research/work-items/RE-012-node115-tuple-line-writers/records.json) | `0x50e50b0..0x50e52f2` | first-party clean-room rebuild | 527/578 (91.18%) |
 | [Random one-in-N sampler (0x1562120)](../research/work-items/RE-012-node115-timed-attempt-placement/records.json) | `0x1562120..0x15622f5` | first-party clean-room rebuild (relocations placed) | 469/469 (100.00%) |
+| [foundation base/src/l1_map L1Map<u64, V>::pop_first, ABCI history instance (0x3ceb040)](../research/work-items/RE-009-node115-abci-history-pop-first/compiled.json) | `0x3ceb040..0x3ceb2ee` | first-party clean-room rebuild | 663/686 (96.65%) |
+| [foundation base/src/l1_map L1Map<u64, V>::pop_first, ABCI history instance (0x3ceb5a0)](../research/work-items/RE-009-node115-abci-history-pop-first/compiled.json) | `0x3ceb5a0..0x3ceb874` | first-party clean-room rebuild | 702/724 (96.96%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
