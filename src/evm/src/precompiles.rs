@@ -190,10 +190,7 @@ pub fn dispatch_read_precompile(
     l1_block_number: u64,
     state_read: impl FnOnce(u16, &[u8], u64) -> ReadPrecompileOutput,
 ) -> Option<ReadPrecompileOutput> {
-    let suffix = u16::from_be_bytes([address[18], address[19]]);
-    if address[..18] != [0; 18] || !READ_PRECOMPILE_SUFFIXES.contains(&suffix) {
-        return None;
-    }
+    let suffix = read_suffix(address)?;
     Some(if disabled.contains(address) {
         ReadPrecompileOutput::OutOfGas
     } else if suffix == 0x0809 {
@@ -201,6 +198,99 @@ pub fn dispatch_read_precompile(
     } else {
         state_read(suffix, input, gas_limit)
     })
+}
+
+fn read_suffix(address: &[u8; 20]) -> Option<u16> {
+    let suffix = u16::from_be_bytes([address[18], address[19]]);
+    (address[..18] == [0; 18] && READ_PRECOMPILE_SUFFIXES.contains(&suffix)).then_some(suffix)
+}
+
+/// Offline provider result. Missing capture bytes must never trigger another provider.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SnapshotRead {
+    Miss,
+    Unavailable,
+    Output(ReadPrecompileOutput),
+}
+
+/// Follow the node #115 dispatcher at 0x38be030 in a contiguous capture.
+/// The remaining callbacks receive the original input and gas. They return
+/// None if their state is unavailable.
+pub fn dispatch_snapshot_read(
+    image: &[u8],
+    base: u64,
+    context: u64,
+    address: &[u8; 20],
+    input: &[u8],
+    gas_limit: u64,
+    other: impl FnOnce(u16, &[u8], u64) -> Option<ReadPrecompileOutput>,
+) -> SnapshotRead {
+    use SnapshotRead::{Miss, Output, Unavailable};
+    let Some(suffix) = read_suffix(address) else {
+        return Miss;
+    };
+    let capture = SpotSnapshot {
+        image,
+        base,
+        state: 0,
+    };
+    match capture.read_disabled(context, address) {
+        None => return Unavailable,
+        Some(true) => return Output(ReadPrecompileOutput::OutOfGas),
+        Some(false) => {}
+    }
+    let result = match suffix {
+        0x0808 => SpotSnapshot::execute_context(image, base, context, input, gas_limit),
+        0x0809 => {
+            // 0x38e3b9d reads the block only after phase one, even
+            // when phase two will reject the output.
+            if !read_precompile_preflight_gas(input.len()).is_some_and(|cost| cost <= gas_limit) {
+                return Output(ReadPrecompileOutput::OutOfGas);
+            }
+            capture
+                .word(context, 0x30)
+                .and_then(|block| capture.word(block, 0x28))
+                .map(|number| execute_l1_block_number_precompile(input, gas_limit, number))
+        }
+        _ => other(suffix, input, gas_limit),
+    };
+    result.map_or(Unavailable, Output)
+}
+
+impl SpotSnapshot<'_> {
+    // 0x38be398 borrows the disabled set from the provider context.
+    fn read_disabled(&self, context: u64, address: &[u8; 20]) -> Option<bool> {
+        self.base
+            .checked_add(self.image.len().checked_sub(1)? as u64)?;
+        let set = self.word(context, 0x38)?;
+        let mut node = self.word(set, 0)?;
+        if node == 0 {
+            return Some(false);
+        }
+        let mut height = self.word(set, 8)?;
+        if height >= 64 {
+            return None;
+        }
+        loop {
+            let count = usize::from(u16::from_le_bytes(self.read(node, 0xe6)?));
+            if count > 11 {
+                return None;
+            }
+            let mut edge = 0;
+            while edge < count {
+                match address.cmp(&self.read(node, 8 + edge * 20)?) {
+                    std::cmp::Ordering::Equal => return Some(true),
+                    std::cmp::Ordering::Less => break,
+                    std::cmp::Ordering::Greater => edge += 1,
+                }
+            }
+            if height == 0 {
+                return Some(false);
+            }
+            node = self.word(node, 0xe8 + 8 * edge)?;
+            height -= 1;
+        }
+    }
 }
 
 /// Logical views of the tables used by 0x46aa570 and 0x3c087b0. Keys and

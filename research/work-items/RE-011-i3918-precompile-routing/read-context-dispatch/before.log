@@ -1,0 +1,33 @@
+676badd6cb579bd97f48a9e01c146dbee497e1a71d9afd2f915642514c4dd470  src/evm/src/precompiles.rs
+1ef4e04679cd3f4b9a201007bd379d6e7a2a75486e51917a09e3b55b73266a82  src/evm/tests/spot_dense.rs
+41753a7cc6ae5df78655e7a68d50d9324fbf30bd0fb3d6494abeaeab95a584d5  src/evm/Cargo.lock
+65847c7132bbad776440957fc69e190aa22ec20e9f7ae38ab34191916bcd702e  -
+debug
+error[E0432]: unresolved import `SnapshotRead`
+ --> research/work-items/RE-011-i3918-precompile-routing/read-context-dispatch/oracle.rs:3:5
+  |
+3 | use SnapshotRead::{Miss, Output, Unavailable};
+  |     ^^^^^^^^^^^^ use of undeclared type `SnapshotRead`
+
+error[E0425]: cannot find type `SnapshotRead` in this scope
+ --> research/work-items/RE-011-i3918-precompile-routing/read-context-dispatch/oracle.rs:4:39
+  |
+4 | fn word(gas_used: u64, value: u64) -> SnapshotRead {
+  |                                       ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `dispatch_snapshot_read` in this scope
+  --> research/work-items/RE-011-i3918-precompile-routing/read-context-dispatch/oracle.rs:33:9
+   |
+33 |         dispatch_snapshot_read(img, BASE, BASE + 0xc00, key, input, limit, |_, _, _| {
+   |         ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `dispatch_snapshot_read` in this scope
+  --> research/work-items/RE-011-i3918-precompile-routing/read-context-dispatch/oracle.rs:56:26
+   |
+56 |             let result = dispatch_snapshot_read(
+   |                          ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error: aborting due to 4 previous errors
+
+Some errors have detailed explanations: E0425, E0432.
+For more information about an error, try `rustc --explain E0425`.
