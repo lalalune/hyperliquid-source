@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 29);
+        assert_eq!(report.missing_slots().count(), 27);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30, 33, 37, 38,
-                42, 43, 45, 46, 47, 50, 51, 54, 55
+                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30, 33, 37,
+                38, 42, 43, 44, 45, 46, 47, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 29/59 slots"));
+        assert!(text.contains("missing 27/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -659,6 +659,101 @@ fn all_three_gas_auctions_share_the_nested_option_and_six_group_layout() {
                 Node115RootReport::from_compact_exchange(&poisoned, 41).unwrap(),
                 report
             );
+        }
+    }
+}
+
+fn set_descriptor(image: &mut [u8], base: usize, root: u64, height: u64, count: u64) {
+    for (i, value) in [root, height, count].into_iter().enumerate() {
+        let start = base + 8 * i;
+        image[start..start + 8].copy_from_slice(&value.to_le_bytes());
+    }
+}
+fn set_node(parent: u64, edge: u16, keys: &[u8], children: &[u64]) -> Vec<u8> {
+    let mut b = vec![0x7b; 0xe8 + 8 * children.len()];
+    b[..8].copy_from_slice(&parent.to_le_bytes());
+    b[0xe4..0xe6].copy_from_slice(&edge.to_le_bytes());
+    b[0xe6..0xe8].copy_from_slice(&(keys.len() as u16).to_le_bytes());
+    for (i, k) in keys.iter().enumerate() {
+        b[8 + i * 20..8 + (i + 1) * 20].fill(*k);
+    }
+    for (i, k) in children.iter().enumerate() {
+        b[0xe8 + i * 8..0xf0 + i * 8].copy_from_slice(&k.to_le_bytes());
+    }
+    b
+}
+
+#[test]
+fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
+    let mut image = compact_image();
+    for (slot, offset) in [(7, 0x41e8), (44, 0x4250)] {
+        set_descriptor(&mut image, offset, 7, u64::MAX, 0);
+        let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert_eq!(captured(&report, slot), &branch([(1, reference_word(0))]));
+        set_descriptor(&mut image, offset, 7, 0, 1);
+        let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert!(report.slots().nth(slot).unwrap().capture.is_none());
+    }
+    let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    assert_eq!(report.missing_slots().count(), 29);
+}
+
+#[test]
+fn both_address_sets_stream_all_twenty_bytes_in_tree_order() {
+    use std::collections::BTreeMap;
+    let mut image = compact_image();
+    let parent = set_node(0, 0, &[6], &[2, 3]);
+    let left = set_node(1, 0, &[1, 2, 3, 4, 5], &[]);
+    let right = set_node(1, 1, &[7, 8, 9, 10, 11], &[]);
+    let nodes = BTreeMap::from([
+        (1, parent.as_slice()),
+        (2, left.as_slice()),
+        (3, right.as_slice()),
+    ]);
+    let stream: Vec<u8> = (1u8..=11).flat_map(|key| [key; 20]).collect();
+    let expected = branch([
+        (0, ReductionNode::Leaf(blake3_hash(&stream))),
+        (1, ReductionNode::Leaf(blake3_hash(&11u64.to_le_bytes()))),
+    ]);
+    for (slot, offset) in [(7, 0x41e8), (44, 0x4250)] {
+        set_descriptor(&mut image, offset, 1, 1, 11);
+        let report =
+            Node115RootReport::from_compact_exchange_with_address_nodes(&image, 41, &nodes)
+                .unwrap();
+        assert_eq!(captured(&report, slot), &expected);
+    }
+}
+
+#[test]
+fn partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest() {
+    use std::collections::BTreeMap;
+    let mut image = compact_image();
+    let root = set_node(0, 0, &[6], &[2, 3]);
+    let left = set_node(1, 0, &[1, 2, 3, 4, 5], &[]);
+    let right = set_node(1, 1, &[7, 8, 9, 10, 11], &[]);
+    for (height, count) in [(1, 11), (1, 10), (1, 12), (u64::MAX, 11), (1, u64::MAX)] {
+        set_descriptor(&mut image, 0x41e8, 1, height, count);
+        for issue in 0..8 {
+            let mut a = root.clone();
+            let mut b = left.clone();
+            let mut c = right.clone();
+            match issue {
+                0 => a[0xe6] = 12,
+                1 => a[0xe8] = 1,
+                2 => b[0] = 99,
+                3 => c[0xe4] = 0,
+                4 => c.truncate(0xe7),
+                5 => c[8..28].fill(6),
+                6 => a[0xf0] = 4,
+                _ if (height, count) != (1, 11) => {}
+                _ => continue,
+            }
+            let nodes = BTreeMap::from([(1, a.as_slice()), (2, b.as_slice()), (3, c.as_slice())]);
+            let report =
+                Node115RootReport::from_compact_exchange_with_address_nodes(&image, 41, &nodes)
+                    .unwrap();
+            assert!(report.slots().nth(7).unwrap().capture.is_none());
+            assert_eq!(captured(&report, 44), &branch([(1, reference_word(0))]));
         }
     }
 }

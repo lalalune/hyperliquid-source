@@ -4,6 +4,7 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
+mod address_sets;
 mod auctions;
 mod bucket_guards;
 mod clocks;
@@ -13,7 +14,7 @@ mod initial_balance;
 mod pmi;
 mod risk_settings;
 
-use std::fmt;
+use std::{collections::BTreeMap, fmt};
 
 use crate::engine::NodeEngine;
 use node115_abci::abci_hash::{
@@ -126,6 +127,18 @@ impl Node115RootReport {
     /// height, before startup rewriting. This does not decode a serialized file,
     /// authenticate that object or associate it with a running engine.
     pub fn from_compact_exchange(image: &[u8], height: u64) -> Result<Self, FragmentError> {
+        Self::from_compact_exchange_with_address_nodes(image, height, &BTreeMap::new())
+    }
+
+    /// Also inspect slots 7 and 44 using borrowed B-tree node images. A key
+    /// is a fixture ID matching the corresponding stored pointer word. No
+    /// pointer is followed. Missing or inconsistent node images leave just
+    /// that set unavailable. An empty set requires no external bytes.
+    pub fn from_compact_exchange_with_address_nodes(
+        image: &[u8],
+        height: u64,
+        nodes: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
         let mut slots = std::array::from_fn(|_| None);
         // The checked compact decoder validates extent, height and tags
         // before any additional offset is read from this image.
@@ -140,6 +153,7 @@ impl Node115RootReport {
             .chain(risk_settings::rows(image))
             .chain(hil::rows(image))
             .chain(auctions::rows(image))
+            .chain(address_sets::rows(image, nodes))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
