@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+a5d2af33b7cf638a64fba08405cc1a50beb246afea9434fa66c5cf3bfd95da4b  work/fnet9a/src/types.rs
+538cd858f5f31c2d74d21c46a7bade2a784cd1e8d27137e9b7c7db7160632fe5  work/fnet9a/src/payloads.rs
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/fnet9a/src/bytes.rs
+0000000000810080 0000000000000596 t node115_alt_trading_action_serialize::payloads::net_child_vault_positions::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::net_child_vault_positions::NetChildVaultPositionsAction>::serialize
+0000000000923184 0000000000000541 t node115_alt_trading_action_serialize::payloads::net_child_vault_positions::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::net_child_vault_positions::NetChildVaultPositionsAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+a5d2af33b7cf638a64fba08405cc1a50beb246afea9434fa66c5cf3bfd95da4b  work/fnet9b/src/types.rs
+538cd858f5f31c2d74d21c46a7bade2a784cd1e8d27137e9b7c7db7160632fe5  work/fnet9b/src/payloads.rs
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/fnet9b/src/bytes.rs
+0000000000810080 0000000000000596 t node115_alt_trading_action_serialize::payloads::net_child_vault_positions::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::net_child_vault_positions::NetChildVaultPositionsAction>::serialize
+0000000000923184 0000000000000541 t node115_alt_trading_action_serialize::payloads::net_child_vault_positions::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::net_child_vault_positions::NetChildVaultPositionsAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 596 60c646f808c0261bb8fa192fa48e1ccee97928dd48bb454e4bb96955776ad196
+NetChildVaultPositions 0x46d8280 552/596 raw, 552 non-relocation flips, 11 destination changes and short extent rejected, CFI OK
+Source controls: {'original_set': {'length': 580, 'sha256': '31cf40cd887b9fa95a0e537fa3c7bdf371877b9d900a6ba112ea860178ac1200'}, 'fifteen_units': {'length': 541, 'sha256': '320543a59f7166b5af2f538e0752082a2b0598c3e1f763fcd6c361d664c6f95b'}}
+0x4161ca0 collect_seq 1174 692 extent mismatch
+0x419d250 serialize_newtype_struct 937 658 extent mismatch
+0x43bd910 do_reserve_and_handle 142 142 relocation-qualified, CFI equal
+0x41c6610 write_str 532 532 relocation-qualified, CFI equal

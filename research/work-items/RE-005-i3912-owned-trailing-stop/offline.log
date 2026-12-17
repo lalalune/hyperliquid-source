@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+c17b4e585d3174ad74a4e36dad4d599fbaf34bb8326b2053b5886b5848098eac  work/ts9a/src/types.rs
+384001b120bafa8770beb5a000d009273d88a36b7b05c5610fda14d5bdeef4b4  work/ts9a/src/payloads.rs
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/ts9a/src/bytes.rs
+0000000000878336 0000000000001104 t node115_alt_trading_action_serialize::payloads::trailing_stop_order::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::trailing_stop_order::TrailingStopOrderAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+c17b4e585d3174ad74a4e36dad4d599fbaf34bb8326b2053b5886b5848098eac  work/ts9b/src/types.rs
+384001b120bafa8770beb5a000d009273d88a36b7b05c5610fda14d5bdeef4b4  work/ts9b/src/payloads.rs
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/ts9b/src/bytes.rs
+0000000000878336 0000000000001104 t node115_alt_trading_action_serialize::payloads::trailing_stop_order::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::trailing_stop_order::TrailingStopOrderAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+resolved import _ZN3rmp6marker6Marker5to_u817h14fd784f33c7c77bE.llvm.9619532995151905223
+resolved import _ZN3rmp6marker6Marker5to_u817h14fd784f33c7c77bE.llvm.9802594314587962465
+Two builds identical 1104 129a9bd2ce28dd95c77397855735ce3a3cef8929db053bda7d97330946020047
+TrailingStopOrder 0x46d3950 1005/1104 raw, 1004 non-relocation flips, 25 destination changes and short extent rejected, CFI OK
+Source controls: {'derived': {'length': 1015, 'sha256': '5f59fcdb7958f5c0a7fe4741c2296f062deddf0bc2108fdb359bb4331e398205'}}
+0x4199740 serialize_bool 112 112 relocation-qualified, CFI equal
+0x41a9150 serialize_newtype_variant 184 184 relocation-qualified, CFI equal
+0x41a9150 serialize_newtype_variant 184 184 relocation-qualified, CFI equal
+0x3d51450 write_uint 926 901 extent mismatch
+0x471b5e0 serialize_field 332 332 relocation-qualified, CFI equal
+0x43bd910 do_reserve_and_handle 142 142 relocation-qualified, CFI equal
+0x41c6610 write_str 532 532 relocation-qualified, CFI equal
+0x3d52310 to_u8 78 78 relocation-qualified, CFI equal

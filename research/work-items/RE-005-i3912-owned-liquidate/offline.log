@@ -1,0 +1,18 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cedb5d0fba0776240542d28719ee27c8d299d93126424812193d6ae44e8dff46  work/liquid9a/driver.rs
+0000000000414384 0000000000001056 t node115_alt_trading_action_serialize::payloads::liquidate::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::liquidate::LiquidateAction>::serialize
+0000000000416416 0000000000001047 t node115_alt_trading_action_serialize::payloads::liquidate::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::liquidate::LiquidateAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cedb5d0fba0776240542d28719ee27c8d299d93126424812193d6ae44e8dff46  work/liquid9b/driver.rs
+0000000000414384 0000000000001056 t node115_alt_trading_action_serialize::payloads::liquidate::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::liquidate::LiquidateAction>::serialize
+0000000000416416 0000000000001047 t node115_alt_trading_action_serialize::payloads::liquidate::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::liquidate::LiquidateAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1056 fe7a0755a8c0f967297939c5381934eb7675370f05f2dc620588be84b59708b5
+Liquidate 0x46db320 960/1056 raw, 960 non-relocation flips, 24 destination changes and short extent rejected, CFI OK
+Source controls: {'six_units': {'length': 1047, 'sha256': '065ad69957190ea3e31852975a4929753f6723c2c6face792c5ac7c5c9f294ab'}}
+0x2eabb50 to_hex_raw 558 398 extent mismatch
+0x4128080 serialize_field 375 375 relocation-qualified, CFI equal
+0x4128df0 serialize_field 134 134 relocation-qualified, CFI equal
+0x41a7820 serialize_struct_variant 236 236 relocation-qualified, CFI equal
+0x43bd910 do_reserve_and_handle 127 142 extent mismatch
+0x41c6610 write_str 650 532 extent mismatch
