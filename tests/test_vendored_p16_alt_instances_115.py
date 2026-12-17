@@ -16,7 +16,7 @@ class TestVendoredP16AltInstances115(unittest.TestCase):
         proc = subprocess.run([sys.executable, "-B", str(PKT / "select.py"), "--verify"],
                               cwd=str(ROOT), capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("verified 9 windows 8361 bytes", proc.stdout)
+        self.assertIn("verified 11 windows 9911 bytes", proc.stdout)
 
     def test_windows_are_part_functions_and_registered_once(self):
         self.assertNotIn("registry+", (PKT / "harness/Cargo.lock").read_text(encoding="utf-8"))
