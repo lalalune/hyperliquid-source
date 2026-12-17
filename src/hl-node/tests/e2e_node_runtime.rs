@@ -419,7 +419,12 @@ fn e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue() {
         Err(WithdrawalQueueError::InsufficientBalance)
     );
     assert!(eng.drain_mature_staking_withdrawals(t0).is_empty());
-    let drained = eng.drain_mature_staking_withdrawals(maturity);
+    // #115 0x3d5c5d0 pays only keys strictly below the drain time.
+    assert!(eng.drain_mature_staking_withdrawals(maturity).is_empty());
+    let drained = eng.drain_mature_staking_withdrawals(JailingTime {
+        nanos: maturity.nanos + 1,
+        ..maturity
+    });
     assert_eq!(drained.len(), 1);
     assert_eq!(drained[0].wei, 400);
 
