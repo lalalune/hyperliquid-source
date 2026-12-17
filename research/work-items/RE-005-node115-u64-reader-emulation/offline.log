@@ -1,0 +1,33 @@
+$ python3 research/work-items/RE-005-node115-u64-reader-emulation/verify.py
+src/node115-gossip-rpc-request/reader/tests/target_emulation.tsv: 2571 rows, equal in both copies
+0x2cd7ac0: 69/69 instructions interpreted
+0x2cd7d90: 140/144 instructions interpreted
+0x5821250: 69/69 instructions interpreted
+0x5821540: 126/130 instructions interpreted
+0x58225c0: 85/95 instructions interpreted
+0x5822700: 5/5 instructions interpreted
+controls: 21
+
+$ python3 -m unittest -v tests/test_node115_u64_reader_emulation.py
+test_imported_source_is_the_maintained_reader (tests.test_node115_u64_reader_emulation.U64ReaderEmulation.test_imported_source_is_the_maintained_reader) ... ok
+test_rows_rederive_from_target (tests.test_node115_u64_reader_emulation.U64ReaderEmulation.test_rows_rederive_from_target) ... ok
+test_source_matches_and_wrong_sources_fail (tests.test_node115_u64_reader_emulation.U64ReaderEmulation.test_source_matches_and_wrong_sources_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 13.546s
+
+OK
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-rpc-request/reader/Cargo.toml --test target_emulation
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-gossip-rpc-request/reader/Cargo.toml --test target_emulation
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
