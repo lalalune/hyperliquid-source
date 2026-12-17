@@ -1,5 +1,7 @@
 //! Selected funding read-then-reset handoff from node #115.
 //! Rows are a logical projection; native allocation/tree shapes are premises.
+mod distribution;
+pub use distribution::FundingTime;
 mod producer;
 pub use producer::{CollectedPremium, SampleInterval};
 
