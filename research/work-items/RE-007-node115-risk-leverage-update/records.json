@@ -1,0 +1,152 @@
+{
+  "work_item": "RE-007-node115-risk-leverage-update",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-leverage-update",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "-q",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "recon",
+    "(cwd src/node115-risk-leverage-update, CARGO_TARGET_DIR=TMPDIR)"
+  ],
+  "sources": {
+    "src/node115-risk-leverage-update/Cargo.toml": "13651c4c921095b25cb408351e3a2afca79e20260c2cf72e44780ca086f509ad",
+    "src/node115-risk-leverage-update/Cargo.lock": "8ae586942611fcd5c43707838d99d2b9ca7f2f2e308930210bd95918636d72cb",
+    "src/node115-risk-leverage-update/l1/Cargo.toml": "85a478cbd6b8a4ac15353f8728e91047c6e9fb131ef05e9d4465b3c59707d4e1",
+    "src/node115-risk-leverage-update/l1/src/lib.rs": "4d2ff8cf22b63a5c62643df441ca382f06c6df85fa620e4c1ac9eebbb33613d6",
+    "src/node115-risk-leverage-update/l1/src/qtys/mod.rs": "4d0631efe6b7f7e0ca7bf3900d2b5209cadf07474502d7a3f0ae63191a9d7f7d",
+    "src/node115-risk-leverage-update/l1/src/qtys/impl_sz.rs": "02fb3e9e8b9f6021f780d7e987903491fe57859ac8caf678aef6dfed43ad1099",
+    "src/node115-risk-leverage-update/l1/src/qtys/impl_ntl.rs": "98882b0106702e99e8ea5addbf6ddb3c06b769bc2bbdb9ea0e3cd639cde871b0",
+    "src/node115-risk-leverage-update/sink/Cargo.toml": "011a9a13d80a35ea302574067476df703752a93daab89b750aae39b2d09ae895",
+    "src/node115-risk-leverage-update/sink/src/lib.rs": "539469709d4c2ec51f27dbeaa5ae2cc97109756f18d72cb5a437f12b3ba42996",
+    "src/node115-risk-leverage-update/bin/Cargo.toml": "6083d8e2ad4d052adcc6ce4f1f35f443ebc6ffc06c8428362cbe1ee74a38616c",
+    "src/node115-risk-leverage-update/bin/src/main.rs": "c277ffeaeeb87f962e92fb6fdb937fd833448612d211dc045911d097c3fe55f6"
+  },
+  "records": [
+    {
+      "id": "node115-risk-leverage-update-44831a0",
+      "component": "risk",
+      "role": "Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B)",
+      "function": "leverage_update_l1::update_leverage",
+      "start": 71840160,
+      "end": 71841011,
+      "fde": {
+        "fde": 15452332,
+        "cie": 13266648,
+        "start": 71840160,
+        "end": 71841011,
+        "lsda": null
+      },
+      "file_offset": 71836064,
+      "source_offset": 0,
+      "built_bytes": 1125,
+      "target_fde_bytes": 851,
+      "source_body_sha256": "55ceb27fe61e93e8c04f0cb3f66426ddcb4bf9ba3502587c93ed6582694dcfd5",
+      "target_body_sha256": "31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91",
+      "status": "unmatched-extent",
+      "relocations": null,
+      "target_calls": [
+        {
+          "at": "0x44831b8",
+          "dest": "0x4717860",
+          "role": "IndexMap<[u8; 20], _>::get_mut (user map), registered vendored window"
+        },
+        {
+          "at": "0x4483205",
+          "dest": "0x47172c0",
+          "role": "RandomState hash_one for a u64 key, registered vendored window"
+        },
+        {
+          "at": "0x4483215",
+          "dest": "0x3ed2d10",
+          "role": "IndexMapCore<u64, _>::get_index_of (position map), registered vendored window"
+        },
+        {
+          "at": "0x44833ee",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "at": "0x4483433",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "at": "0x4483465",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "at": "0x44834b4",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "at": "0x44834ed",
+          "slot": "0x64df620",
+          "dest": "0x1680cbf"
+        }
+      ],
+      "target_locations": [
+        {
+          "at": "0x44833e5",
+          "location": [
+            "l1/src/qtys/impl_ntl.rs",
+            26,
+            1
+          ]
+        },
+        {
+          "at": "0x448342a",
+          "location": [
+            "l1/src/qtys/mod.rs",
+            833,
+            1
+          ]
+        },
+        {
+          "at": "0x4483449",
+          "location": [
+            "l1/src/qtys/impl_sz.rs",
+            9,
+            1
+          ]
+        },
+        {
+          "at": "0x4483498",
+          "location": [
+            "l1/src/qtys/impl_sz.rs",
+            9,
+            1
+          ]
+        },
+        {
+          "at": "0x44834dd",
+          "location": [
+            "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+            820,
+            30
+          ]
+        }
+      ],
+      "build_calls": [
+        "indexmap::map::IndexMap<K,V,S>::get_mut",
+        "core::hash::impls::<impl core::hash::Hash for u64>::hash",
+        "indexmap::map::core::IndexMapCore<K,V>::get_index_of",
+        "GOT",
+        "GOT",
+        "GOT",
+        "GOT"
+      ],
+      "note": "Target keeps IndexMap::get_index_of inlined but calls the u64 hash_one 0x47172c0 (371 B, about ten direct callers) and the core lookup 0x3ed2d10 (244 B, six callers) out of line. This small harness calls the core lookup (a 244 B instance, same size) but inlines the SipHash finish of hash_one and calls only <u64 as Hash>::hash, so the extents differ. Extent mismatch only: no byte comparison or credit."
+    }
+  ]
+}

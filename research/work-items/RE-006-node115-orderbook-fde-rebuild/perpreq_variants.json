@@ -1177,6 +1177,93 @@
      "pub s: Vec<String>,\n        pub x: Option<Box<u64>>,\n        pub y: u64,\n    }"
     ]
    ]
+  ],
+  [
+   "ff_whole",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(e) => Resp::Failed(e), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ]
+   ]
+  ],
+  [
+   "ff_rebuild",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(e) => Resp::Failed(Fail { head: e.head, tail: e.tail }), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ]
+   ]
+  ],
+  [
+   "ff_rebuild_destr",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(Fail { head, tail }) => Resp::Failed(Fail { head, tail }), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ]
+   ]
   ]
  ]
 }

@@ -44,6 +44,7 @@ LAYOUTS = {
     "ka32_vm72": {"key": "[u8; 32]", "value": "(L1Map<u64, [u64; 3]>, [u64; 5])", "targets": [0x3CC8AF0], "binding": "T"},
     "knz_vr128": {"key": "NonZeroI64", "value": "R128", "targets": [0x2DB1040, 0x2DB9E30, 0x4DC42F0, 0x4DC52B0], "binding": "T"},
     "k64_vm160": {"key": "u64", "value": "(L1Map<u64, [u32; 2]>, [u64; 16])", "targets": [0x4DC31D0], "binding": "T"},
+    "ki32_vv16": {"key": "i32", "value": "Vec<[u64; 2]>", "targets": [0x4DC2420], "binding": "T"},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

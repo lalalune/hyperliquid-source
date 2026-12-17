@@ -12,6 +12,7 @@ use clearinghouse::margin_user_state::MarginTier;
 use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
+use hl_node::funding::Funding;
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
 use hl_node::perp_ledger::PerpMarket;
 use hl_node::trades::{TradeTerms, Trading};
@@ -180,7 +181,7 @@ fn a_block_that_needs_missing_state_changes_nothing() {
     // The hour before its end is fine, and then the positions need funding.
     let rest = [orders(vec![order(true, 9_000, 2_000)])];
     apply(&mut engine, NOW + HOUR - 1, &rest).unwrap();
-    refused(&mut engine, NOW + HOUR, &rest, "funding of open positions");
+    refused(&mut engine, NOW + HOUR, &rest, "funding of open positions needs its terms");
 
     // The balance of a builder would count its position.
     let approve = |builder| {
@@ -288,4 +289,40 @@ fn a_scheduled_cancel_is_the_same_after_a_restart() {
     straight.perps_mut().balances.insert(signer(&record), 1);
     let error = block(&mut straight, NOW + 20_001, &[record]).unwrap_err().to_string();
     assert!(error.contains("scheduleCancel is not implemented"), "{error}");
+}
+
+#[test]
+fn funding_is_the_same_with_restarts_between_blocks() {
+    let (one, two) = (Dir::new("funding"), Dir::new("funding-restarted"));
+    let (mut straight, mut restarted) = (one.open(), two.open());
+    let trade = [orders(vec![order(false, 10_100, 3_000)]), orders(vec![order(true, 10_100, 1_500), order(true, 10_050, 2_000)])];
+    let mut users = Vec::new();
+    for engine in [&mut straight, &mut restarted] {
+        list_market(engine);
+        engine.begin_block_guard_mut().bucket_millis = 1_000;
+        let funding = Funding::new(BucketGuard::new(5_000), 10_000_000, true, 0.0005);
+        engine.perps_mut().trading.as_mut().unwrap().funding = Some(funding);
+        users = apply(engine, NOW + 5_000, &trade).unwrap();
+    }
+    let samples = |engine: &NodeEngine| {
+        engine.perps().trading.as_ref().unwrap().funding.as_ref().unwrap().samples(0).len()
+    };
+    // The book was empty in the begin-block work of the first block.
+    assert_eq!(samples(&straight), 0);
+    for (time, count) in [(NOW + 9_999, 0), (NOW + 10_000, 1), (NOW + 15_000, 2), (NOW + HOUR, 1)] {
+        restarted.persist_checkpoint().unwrap();
+        drop(restarted);
+        restarted = two.open();
+        let height = straight.latest_height() + 1;
+        let tx_payload = encode_payload(time, &[]).unwrap();
+        let block = NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] };
+        let before = users.iter().map(|user| straight.perps().balances[user]).collect::<Vec<_>>();
+        assert_eq!(straight.apply_block(block.clone()).unwrap(), restarted.apply_block(block).unwrap());
+        assert_eq!(samples(&restarted), count);
+        let after = users.iter().map(|user| restarted.perps().balances[user]).collect::<Vec<_>>();
+        // Both prices are above the oracle price: 1.005 bid is 0.005 above it.
+        // Less 0.0005, the rate is 0.0045 / 8 of 15 USD, which longs pay.
+        let paid = if time == NOW + HOUR { 8_437 } else { 0 };
+        assert_eq!([after[0] - before[0], before[1] - after[1]], [paid; 2]);
+    }
 }

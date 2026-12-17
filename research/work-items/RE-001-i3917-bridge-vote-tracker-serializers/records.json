@@ -1072,6 +1072,594 @@
     }
    ],
    "build": "probe_inline_newtype"
+  },
+  "buffered_votes_struct": {
+   "start": "0x3681900",
+   "end": "0x3681cf6",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 1014,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5",
+   "distinct_call_targets": 3,
+   "relocations": [
+    {
+     "offset": 285,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+     "destination": "0x44d5d30",
+     "check": "fde-start"
+    },
+    {
+     "offset": 599,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "destination": "0x4185510",
+     "check": "fde-start"
+    },
+    {
+     "offset": 670,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 703,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 739,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 776,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 815,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 852,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 885,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 924,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 961,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 997,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    }
+   ],
+   "build": "control_inlined_writers"
+  },
+  "buffered_votes_h256": {
+   "start": "0x367fc60",
+   "end": "0x3680086",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 1062,
+   "relocation_fields": 13,
+   "relocation_bytes": 52,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900",
+   "distinct_call_targets": 3,
+   "relocations": [
+    {
+     "offset": 324,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw",
+     "destination": "0x64e4d08",
+     "check": "got-relative-fde:0x2eabb50"
+    },
+    {
+     "offset": 335,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<alloc::vec::Vec<u8>>",
+     "destination": "0x41c6610",
+     "check": "fde-start"
+    },
+    {
+     "offset": 637,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "destination": "0x4165370",
+     "check": "fde-start"
+    },
+    {
+     "offset": 712,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 745,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 781,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 818,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 857,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 894,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 927,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 969,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1009,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1045,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    }
+   ],
+   "build": "control_inlined_writers"
+  },
+  "buffered_votes_sig": {
+   "start": "0x367f3a0",
+   "end": "0x367f82a",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 1162,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c",
+   "distinct_call_targets": 2,
+   "relocations": [
+    {
+     "offset": 544,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "destination": "0x417e6e0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 620,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 668,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 723,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 775,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 826,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 878,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 929,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 984,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1036,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1084,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1139,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    }
+   ],
+   "build": "control_inlined_writers"
+  },
+  "buffered_votes_unit": {
+   "start": "0x367d400",
+   "end": "0x367d88a",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 1162,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c",
+   "distinct_call_targets": 2,
+   "relocations": [
+    {
+     "offset": 544,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "destination": "0x4182200",
+     "check": "fde-start"
+    },
+    {
+     "offset": 620,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 668,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 723,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 775,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 826,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 878,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 929,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 984,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1036,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1084,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1139,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    }
+   ],
+   "build": "control_inlined_writers"
+  },
+  "buffered_vote": {
+   "start": "0x44d5d30",
+   "end": "0x44d5f63",
+   "object": "lto.cgu.09.rcgu.o",
+   "bytes": 563,
+   "relocation_fields": 8,
+   "relocation_bytes": 32,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "20af8aa34f3fe2e12f720e355a9b2814619fcd22df4676eeca75f9d31083a94f",
+   "distinct_call_targets": 3,
+   "relocations": [
+    {
+     "offset": 187,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw",
+     "destination": "0x64e4d08",
+     "check": "got-relative-fde:0x2eabb50"
+    },
+    {
+     "offset": 198,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<alloc::vec::Vec<u8>>",
+     "destination": "0x41c6610",
+     "check": "fde-start"
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>",
+     "destination": "0x3d51450",
+     "check": "fde-start"
+    },
+    {
+     "offset": 376,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 412,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 458,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 501,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    },
+    {
+     "offset": 543,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x43bd910",
+     "check": "fde-start"
+    }
+   ],
+   "build": "control_inlined_writers"
   }
  },
  "control_no_adapter": {
@@ -1265,6 +1853,63 @@
    "unlinked_sha256": "da4137e308e65d8cc4addf88552b06e740987ce04f8f2b7f78857d09793e47a9"
   }
  },
+ "control_outlined_writers": {
+  "buffered_votes_struct": {
+   "start": "0x3681900",
+   "end": "0x3681cf6",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 640,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 942,
+   "first_difference": "0x3681900",
+   "unlinked_sha256": "8c0cab8596430e4c96ec57ee609e3c570593da0c664ad3fc84a1941f28895cc7"
+  },
+  "buffered_votes_h256": {
+   "start": "0x367fc60",
+   "end": "0x3680086",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 640,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 994,
+   "first_difference": "0x367fc60",
+   "unlinked_sha256": "714c44ceb320d461d6b71f76619e49562e13b650832eea86c0ed907ecd49d1f7"
+  },
+  "buffered_votes_sig": {
+   "start": "0x367f3a0",
+   "end": "0x367f82a",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 630,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 1097,
+   "first_difference": "0x367f3a0",
+   "unlinked_sha256": "a3de09c4049e921355b0798d56c56b2bdf58399d2080ecebe4049ba995f3c61b"
+  },
+  "buffered_votes_unit": {
+   "start": "0x367d400",
+   "end": "0x367d88a",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 630,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 1097,
+   "first_difference": "0x367d400",
+   "unlinked_sha256": "a3de09c4049e921355b0798d56c56b2bdf58399d2080ecebe4049ba995f3c61b"
+  },
+  "buffered_vote": {
+   "start": "0x44d5d30",
+   "end": "0x44d5f63",
+   "object": "lto.cgu.09.rcgu.o",
+   "bytes": 306,
+   "relocation_fields": 9,
+   "relocation_bytes": 36,
+   "non_relocation_differences": 518,
+   "first_difference": "0x44d5d30",
+   "unlinked_sha256": "d962c40b900ad41e39b6e91d1d2fd1a6c8c9b1aafdfd996ce5a982c03a77022f"
+  }
+ },
  "call_chain": {
   "validator_set_row48_a": {
    "collect_seq": "0x4160910",
@@ -1285,6 +1930,26 @@
    "collect_seq": "0x4186fd0",
    "calls": "0x3680740",
    "at": "0x4187352"
+  },
+  "validator_set_row48_a_buffered": {
+   "collect_seq": "0x4160910",
+   "calls": "0x367f3a0",
+   "at": "0x4160e1b"
+  },
+  "validator_set_row48_b_buffered": {
+   "collect_seq": "0x41964c0",
+   "calls": "0x367d400",
+   "at": "0x41969cb"
+  },
+  "withdrawal_row104_b_buffered": {
+   "collect_seq": "0x41625c0",
+   "calls": "0x367fc60",
+   "at": "0x4162acb"
+  },
+  "withdrawal_row104_a_buffered": {
+   "collect_seq": "0x4186fd0",
+   "calls": "0x3681900",
+   "at": "0x41874db"
   }
  },
  "shared_callees": {
@@ -1293,7 +1958,11 @@
   "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>": "0x41c6110",
   "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>": "0x41ab1d0",
   "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>": "0x44d6240",
-  "rmp::encode::uint::write_uint::<&mut alloc::vec::Vec<u8>>": "0x3d517e0"
+  "rmp::encode::uint::write_uint::<&mut alloc::vec::Vec<u8>>": "0x3d517e0",
+  "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>": "0x44d5d30",
+  "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>": "0x43bd910",
+  "rmp::encode::str::write_str::<alloc::vec::Vec<u8>>": "0x41c6610",
+  "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>": "0x3d51450"
  },
  "own_collect_seq": {
   "withdrawal_row104_a": "0x4186fd0",
@@ -1303,6 +1972,10 @@
   "validator_set_votes_sig": "0x4170970",
   "validator_set_votes_unit": "0x416d870",
   "withdrawal_votes_h256": "0x414b670",
-  "withdrawal_votes_struct": "0x414da30"
+  "withdrawal_votes_struct": "0x414da30",
+  "buffered_votes_struct": "0x4185510",
+  "buffered_votes_h256": "0x4165370",
+  "buffered_votes_sig": "0x417e6e0",
+  "buffered_votes_unit": "0x4182200"
  }
 }

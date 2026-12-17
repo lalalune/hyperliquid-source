@@ -1,0 +1,8 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py   (two clean builds, compare, byte and symbol controls, pinned call site in registered exchange window; archives must match)
+exchange_ok_or_forward 0x2c6bad0 285 bytes, 277 / 277 outside 2 operands, {'instruction mismatch': 277, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2c77af7'] two builds agree
+exit=0
+$ python3 tools/byte_window_overlaps.py   (after registering 0x2c6bad0; prints nothing when no node115 windows overlap)
+exit=0

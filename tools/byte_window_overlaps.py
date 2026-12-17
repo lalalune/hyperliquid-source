@@ -42,7 +42,17 @@ for p in files():
         sys.exit(2)
     d = json.loads(t)
     for x in (d.get('windows', []) if isinstance(d, dict) else []):
-        if x.get('target') == 'node115': ws.append((x['start'], x['end'], x['id'], p))
+        if not isinstance(x, dict) or x.get('target') != 'node115': continue
+        start, end = x.get('start'), x.get('end')
+        # An inverted or empty window (end <= start) can never
+        # overlap anything in the sweep below, so it read as a
+        # clean report while hiding whatever it was meant to cover.
+        # A malformed window is an error, never a clean result.
+        if type(start) is not int or type(end) is not int or end <= start:
+            print(f"byte_window_overlaps: {p} window {x.get('id')!r} "
+                  f"has malformed range [{start!r}, {end!r})", file=sys.stderr)
+            sys.exit(2)
+        ws.append((start, end, x['id'], p))
 ws.sort()
 bad = 0
 a = None

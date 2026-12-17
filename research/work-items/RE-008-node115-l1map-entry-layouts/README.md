@@ -1,7 +1,7 @@
-# RE-008 node 115: twenty-two L1Map::entry instances and four callees from layout sweeps
+# RE-008 node 115: twenty-three L1Map::entry instances and four callees from layout sweeps
 
-Status: **twenty-six functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces twenty-two complete `L1Map<K, V>::entry` FDEs (twelve layouts) and four complete std callees
+Status: **twenty-seven functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty-three complete `L1Map<K, V>::entry` FDEs (thirteen layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -36,12 +36,13 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x4dc42f0..0x4dc46ba` | 970 | same compiled body | 14 | 64 B equal |
 | `0x4dc52b0..0x4dc567a` | 970 | same compiled body | 14 | 64 B equal |
 | `0x4dc31d0..0x4dc3589` | 953 | `L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>::entry`, global instance (see below) | 10 | 40 B equal |
+| `0x4dc2420..0x4dc29c8` | 1448 | `L1Map<i32, Vec<[u64; 2]>>::entry`, global instance (see below) | 14 | 56 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 | `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 24,329 bytes, 0 differences outside relocation fields in every row. None of the twenty-six starts had a
+* Total 25,777 bytes, 0 differences outside relocation fields in every row. None of the twenty-seven starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -54,7 +55,7 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   which this packet does not match. offline.log shows which windows were registered at the recorded run. The
   registration state is reported only; it is not part of records.json, because other packets keep registering. The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
   here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
-* All entry symbols are local (`t`) in the build, except `ka32_vm72`, `knz_vr128` and `k64_vm160` (`T`, see below). The three callees are global (`T`).
+* All entry symbols are local (`t`) in the build, except `ka32_vm72`, `knz_vr128`, `k64_vm160` and `ki32_vv16` (`T`, see below). The three callees are global (`T`).
 
 ## Sweep driver and the 0x3cccb60 addition (review follow-up, issue #3906)
 
@@ -157,6 +158,24 @@ Inferences: the value starts with a nested map of 16-byte plain rows. In a scrat
 `L1Map<u64, u64>` inside the full packet build gave a 903-byte body: that build also has the `k64_v64` users, a direct
 entry user of the inner map type, which changes inlining. `[u32; 2]` rows have the same layout and no direct user in
 this build. The node types are unknown.
+
+## Global signed 32-bit key, Vec value (0x4dc2420; twin 0x4dc46c0 not registered, issue #3906)
+
+Observations (sweep.log, offline.log, verify-output.json):
+
+* `0x4dc2420` and `0x4dc46c0` (1448 B each) have leaf `len` at 0x13e (= 8 + 11 * 28 + 2), keys compared signed
+  (`setl`/`setg` on 32-bit keys at leaf offset 0x118), and a 24-byte value whose drop frees `cap * 16` bytes.
+* Stand-in: key `i32`, value `Vec<[u64; 2]>`. `sweep.py v16bare` (internal) builds 1432 bytes, no hit. `v16far`
+  (global entry) builds 1448 bytes and hits both FDEs outside relocation fields. `v16u32far` (`u32` key) builds 1448
+  bytes with 33 differences. `v16nzfar` (`NonZeroI32` key) builds the same hit as `i32`.
+* verify.py asserts `0x4dc2420` (14 relocation fields, 0 other differences, 56-byte LSDA equal) and the global binding.
+* `0x4dc46c0` is **not registered**. Its direct calls (offline.log, objdump) go to the same `dying_next` (`0x51dcbd0`)
+  and `binary_search_by` (`0x57f6ed0`) as `0x4dc2420`, but to other `Vec` `from_iter` (`0x5b9ed90` vs `0x5b908b0`)
+  and tree `from_iter` (`0x51652e0` vs `0x515cfe0`) instances. One build symbol cannot stand for both: with one
+  layout the build shares all callees; with a second key/element type it shares none (scratch build, not recorded).
+
+Inferences: the pair looks like the same K/V instantiated twice, for example in two crates, where shared callees come
+from a common upstream copy. A two-crate build would be needed to register `0x4dc46c0`. The node types are unknown.
 
 ## Inferences
 

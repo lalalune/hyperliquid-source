@@ -27,7 +27,10 @@ class InfoApiRequestFutureDropsTest(unittest.TestCase):
             self.assertEqual((row['id'], row['end'], row['component']),
                              (record['id'], record['end'], 'info-api'))
             self.assertEqual(row['target_body_sha256'], record['target_sha256'])
-            self.assertEqual(row['evidence'], str((PACKET / 'records.json').relative_to(ROOT)))
+            own = str((PACKET / 'records.json').relative_to(ROOT))
+            if row['evidence'] != own:
+                # a later relocation-placement packet may take over the row; it must name this window
+                self.assertIn(record['id'], (ROOT / row['evidence']).read_text())
 
 
 if __name__ == '__main__':

@@ -5,7 +5,9 @@ callee tree holds per-CGU copies of rmp_serde serialize_field helpers whose earl
 each matched by a committed clean-room build. A copy here reuses its twin window source bytes only when all of these hold:
 the FDE body has the twin size and instruction shape (branch/call targets and rip displacements masked); the key literal
 (first rip-relative lea, length from mov edx imm) has the same bytes; every call destination is either a known CGU copy of
-rmp write_str (bound by probe symbol in earlier packets) or is shape-equal to the twin callee at the same position; the
+rmp write_str (bound by probe symbol in earlier packets) or is shape-equal to the twin callee at the same position, or (tier 2) equal after collapsing nop encodings and the operand
+size of cmp against memory while its direct callees have the same multiset of exact shapes (tier2_cross_check lists other
+registered L1Map twin value callees that also pass tier 2, so a non-discriminating binding is visible); the
 twin source body is relocation-qualified against the copy under the twin relocation list; and every direct caller path of
 the copy ends in an abci window (abci_chain); and the key is the only rip-relative data reference in copy and twin. Copies that fail any check are listed with the reason and not registered.
 Nothing executes the node binary.
@@ -68,6 +70,20 @@ def info(target, addr):
     return key, calls
 
 
+def norm_shape(target, addr):
+    """shape() with two codegen forms collapsed: all nop encodings, and the operand size of cmp against memory."""
+    return ["nop" if x.startswith("nop") else re.sub(r"^cmp (dword|qword) ptr", "cmp W ptr", x) for x in shape(target, addr)]
+
+
+def tier2(target, a, b):
+    """Normalized shape equal and the direct callees of both have equal multisets of exact shapes."""
+    if a not in target.fdes or b not in target.fdes or norm_shape(target, a) != norm_shape(target, b):
+        return False
+    sa = sorted(shape(target, z) for z in callees(target, a))
+    sb = sorted(shape(target, z) for z in callees(target, b))
+    return sa == sb
+
+
 def rip_data_refs(target, addr):
     return [i.address for i in MD.disasm(target.body(addr), addr) if "rip" in i.op_str and i.mnemonic != "call"]
 
@@ -82,6 +98,13 @@ def callees(target, addr):
     return sorted(set(int(i.op_str, 16) for i in MD.disasm(body, addr)
                       if i.mnemonic in ("call", "jmp") and i.op_str.startswith("0x")
                       and not addr <= int(i.op_str, 16) < addr + len(body) and int(i.op_str, 16) in target.fdes))
+
+
+def build_source(w):
+    """The twin window, or the first prior_candidate in its chain, whose source is not a placed-operand body."""
+    while w is not None and w["source"]["path"].endswith("placed.bin"):
+        w = w.get("prior_candidate")
+    return w
 
 
 def audit(write):
@@ -109,6 +132,8 @@ def audit(write):
     for w in windows:
         if w["component"] == "abci" and w["start"] in target.fdes and len(target.body(w["start"])) == w["end"] - w["start"]:
             twins_by_size.setdefault(w["end"] - w["start"], []).append(w)
+    twin_values = dict((w["id"], [x for x in info(target, w["start"])[1] if x not in WRITE_STR and x in target.fdes])
+                       for ws in twins_by_size.values() for w in ws if w["end"] - w["start"] in (280, 286, 289, 295, 298))
     print("writer", hex(WRITER), len(target.body(WRITER)), "B, two-level callee tree", len(seen), "functions")
     records, rejected = [], []
     for c in sorted(seen):
@@ -136,15 +161,20 @@ def audit(write):
                     pairs.append((hex(a), hex(b), "rmp write_str copy"))
                 elif a in target.fdes and b in target.fdes and shape(target, a) == shape(target, b):
                     pairs.append((hex(a), hex(b), "shape-equal callee, %d B" % len(target.body(a))))
+                elif tier2(target, a, b):
+                    pairs.append((hex(a), hex(b), "tier-2 callee (normalized shape, equal callee shapes), %d B" % len(target.body(a))))
                 else:
                     ok = False
                     break
             if not ok:
                 continue
-            src = (ROOT / w["source"]["path"]).read_bytes()
-            off = w["source"].get("offset", 0)
-            body = src[off:off + w["source"].get("length", size)]
-            ref = w["relocations"]
+            b = build_source(w)
+            if b is None or b["start"] != w["start"] or b["end"] != w["end"]:
+                continue
+            src = (ROOT / b["source"]["path"]).read_bytes()
+            off = b["source"].get("offset", 0)
+            body = src[off:off + b["source"].get("length", size)]
+            ref = b["relocations"]
             rel = json.loads((ROOT / ref["path"]).read_text())
             for k in ref["pointer"]:
                 rel = rel[k]
@@ -154,23 +184,30 @@ def audit(write):
             cmp = compare(body, native, rel)
             if not cmp["relocation_qualified"]:
                 continue
-            good = (w, pairs, body, rel, cmp)
+            good = (w, pairs, body, rel, cmp, b)
             break
         if not good:
             rejected.append(dict(copy=hex(c), bytes=size, reason="same-key twin callees not shape-equal or body not qualified",
                                  key=repr(key[1]), twins=[w["id"] for w in same_key][:4]))
             continue
-        w, pairs, body, rel, cmp = good
+        w, pairs, body, rel, cmp, b = good
+        t2 = [p for p in pairs if p[2].startswith("tier-2")]
+        cross = []
+        if t2:
+            others = sorted(set(x for v in twin_values.values() for x in v))
+            cross = [dict(copy_callee=p[0], twin_callee=p[1],
+                          also_tier2_equal_to=[hex(o) for o in others if o != int(p[1], 16) and tier2(target, int(p[0], 16), o)])
+                     for p in t2]
         refs = (len(rip_data_refs(target, c)), len(rip_data_refs(target, w["start"])))
         if refs != (1, 1):
             rejected.append(dict(copy=hex(c), bytes=size, reason="rip-relative data references other than the key", refs=refs))
             continue
         chain = abci_chain(target, c, reg["windows"], depth=4)
         records.append(dict(start=c, end=c + size, key=key[1].decode(), key_address=hex(key[0]), twin=w["id"],
-                            twin_start=hex(w["start"]), source=w["source"], source_offset=w["source"].get("offset", 0),
+                            twin_start=hex(w["start"]), source=b["source"], source_offset=b["source"].get("offset", 0),
                             source_body_sha256=sha(body), target_body_sha256=sha(native), relocations=rel,
                             comparison=dict((k, v) for k, v in cmp.items() if not isinstance(v, list)),
-                            callee_pairs=pairs, rip_data_refs="key only", caller_chain=chain))
+                            callee_pairs=pairs, tier2_cross_check=cross, rip_data_refs="key only", caller_chain=chain))
         print(hex(c), size, key[1].decode(), "twin", w["id"], cmp["raw_equal_bytes"], "raw-equal", pairs,
               "chain", [(p["path"], p["site"]) for p in chain])
     for r in rejected:
