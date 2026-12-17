@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 577,222 | 787 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,283 | 75 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,433,770/83,719,936 bytes (36.35188%). Raw-equal positions: 29,946,409/83,719,936 (35.76975%). Whole ELF reproduced: no.
+Compared .text: 30,433,948/83,719,936 bytes (36.35209%). Raw-equal positions: 29,946,591/83,719,936 (35.76996%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,047 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,051 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63146,7 +63146,7 @@ Of 135,313 node #115 unwind-index entries, 79,047 start at the address of a comp
 | [Action dispatch inner_set handler at 0x2399970](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2399970..0x2399a03` | first-party rebuild | 144/147 (97.96%) |
 | [Storage is_file (0x1500d20)](../research/work-items/RE-009-node115-checkpoint-home-selection/records.json) | `0x1500d20..0x1500e43` | first-party clean-room rebuild | 243/291 (83.51%) |
 | [TCP greeting BroadcastGroup Debug (0x2b415d0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x2b415d0..0x2b41603` | Rust transport formatter placement | 51/51 (100.00%) |
-| [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-gossip-tcp-greeting/records.json) | `0x2c7bc50..0x2c7bc69` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2c7bc50..0x2c7bc69` | Rust transport formatter placement | 25/25 (100.00%) |
 | [IP rate-bucket reset (0x59db990)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db990..0x59dbc1d` | first-party rebuild | 622/653 (95.25%) |
 | [Vec collection of IP rate-limit rows (0x5b98500)](../research/work-items/RE-002-node115-hashbrown-rate-collectors-link/linked-comparison.json) | `0x5b98500..0x5b98a86` | Rust rate bucket collection | 1,414/1,414 (100.00%) |
 | [20-byte key rate-bucket reset (0x59db700)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db700..0x59db98d` | first-party rebuild | 622/653 (95.25%) |
@@ -79138,6 +79138,10 @@ Of 135,313 node #115 unwind-index entries, 79,047 start at the address of a comp
 | [ABCI apply depth exit (0x150d9b0)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x150d9b0..0x150d9c8` | first-party clean-room rebuild | 18/24 (75.00%) |
 | [Consensus timeout_count (0x5200810)](../research/work-items/RE-008-node115-consensus-tree-writers/associated.json) | `0x5200810..0x5200b30` | independent Rust bincode-fork ordered key and certificate encoders | 775/800 (96.88%) |
 | [Consensus timeout_write (0x51ffde0)](../research/work-items/RE-008-node115-consensus-timed-map/records.json) | `0x51ffde0..0x520018c` | independent Rust bincode-fork timed vote map writer | 920/940 (97.87%) |
+| [TCP greeting BroadcastGroup Debug (0x2cd48d0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2cd48d0..0x2cd4903` | Rust transport formatter placement | 51/51 (100.00%) |
+| [TCP greeting TcpId Debug (0x57d1010)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x57d1010..0x57d1029` | Rust transport formatter placement | 25/25 (100.00%) |
+| [TCP greeting BroadcastGroup Debug (0x581ea50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x581ea50..0x581ea83` | Rust transport formatter placement | 51/51 (100.00%) |
+| [TCP greeting BroadcastGroup Debug (0x5aa92e0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x5aa92e0..0x5aa9313` | Rust transport formatter placement | 51/51 (100.00%) |
 | [HIP-3 sub_deployers field writer (0x2ce6f90)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2ce6f90..0x2ce7055` | Independent Rust HIP-3 field writer projection | 186/197 (94.42%) |
 | [HIP-3 sub_deployers field writer (0x44f8ed0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44f8ed0..0x44f8f95` | Independent Rust HIP-3 field writer projection | 185/197 (93.91%) |
 | [HIP-3 sub_deployers field writer (0x56746c0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x56746c0..0x5674785` | Independent Rust HIP-3 field writer projection | 187/197 (94.92%) |
