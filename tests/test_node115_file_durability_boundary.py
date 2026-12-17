@@ -1,4 +1,5 @@
 """Target-grounded static replay and independently corrupted coordinates/bytes."""
+import os
 import copy
 import importlib.util
 import json
@@ -94,6 +95,35 @@ class BoundaryTests(unittest.TestCase):
             self.fail('native relocation absent')
         with self.assertRaisesRegex(ValueError, 'fsync JUMP_SLOT'):
             v.observe(data)
+
+
+
+class Node115FileDurabilityBoundaryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-file-durability-boundary', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.sections(_B(b'x'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.code_checks(_B(b'x'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.verify(_B(b'x'), _D({}))
+        self.assertIsNone(tool.require(True, 'msg'))
+
 
 
 if __name__ == '__main__':
