@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 159,985 | 437 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 22,363 | 96 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,779 | 25 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,143 | 57 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,812,830/83,719,936 bytes (39.19357%). Raw-equal positions: 32,216,090/83,719,936 (38.48079%). Whole ELF reproduced: no.
+Compared .text: 32,813,570/83,719,936 bytes (39.19445%). Raw-equal positions: 32,216,798/83,719,936 (38.48163%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,402 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,403 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -84502,5 +84502,6 @@ Of 135,313 node #115 unwind-index entries, 84,402 start at the address of a comp
 | [rayon drop of the in_worker_cold StackJob for the action recovery collect (0x3f30f00)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x3f30f00..0x3f310d7` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 423/471 (89.81%) |
 | [drop_in_place of the 418-variant signer recovery error (0x36dae30)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dae30..0x36db17a` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 788/842 (93.59%) |
 | [drop_in_place of the nested 38-variant error enum inside error tag 352 (0x36dfe60)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dfe60..0x36dff42` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 210/226 (92.92%) |
+| [decimal to integer units with three rounding modes](../research/work-items/RE-010-node115-l1-shared-decimal-scaler-byte-match/records.json) | `0x421e9d0..0x421ecb4` | first-party clean-room rebuild | 708/740 (95.68%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
