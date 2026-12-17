@@ -17,6 +17,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decod
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --rebuild
 # scripted negative variants (about 5 min):
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --negatives
+# post-link input block order (needs llvm-tools for 1.95.0):
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --prelink-order
 ```
 
 `--rebuild` compiles the fork primitives already used by the cross-CGU packet
@@ -61,7 +63,7 @@ semantic difference: both builds implement the same claim/unclaim charging.
 
 **Scripted and logged (run 3):** `repro.py --negatives` rebuilds 19 variants and fails if any is
 byte-identical to `0x5821540`. Their measured length, raw-equal count, bytes at +20 and non-relocation diffs
-are in `offline.log` (the raw output of `repro.py --self-test --rebuild --block-order --negatives`). In
+are in `offline.log` (the raw output of `repro.py --self-test --rebuild --block-order --prelink-order --negatives`). In
 summary: the unclaim forms `limit.is_some()` (field), `!matches!(.., None)`, `is_none() {} else`, the claim
 `match` with `None` first, `#[inline]` on `limit()` / claim / unclaim, no LTO, `panic=abort`, `debuginfo=1`
 and a `RUSTC_BOOTSTRAP=1` control all give 479 B with diffs `[20, 22, 23]`; `!= None` gives the `if let`
@@ -134,6 +136,24 @@ hoisted limit load and flips later unclaims (476 B, as in run 1); claim as a non
 (Run 2 concluded from the -Z diagnostics that MIR does not matter; see the run 3 correction above.)
 
 Reproduce: `PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --block-order`.
+
+## Post-link input order (run 4)
+
+`--prelink-order` rebuilds the `is_some` variant the same way and takes the ThinLTO **post-link input**
+(`sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc`, the per-crate pre-link pipeline output after import).
+It names the values with `opt -passes=instnamer` and replays the post-link pipeline itself with
+`opt -passes='thinlto<O3>'` followed by `llc -O3 -relocation-model=pic`:
+
+| post-link input given to `opt` | diffs vs `0x5821540` outside direct-call rel32 fields |
+| --- | --- |
+| as built (control: the replay gives the same `[20, 22, 23]` residual as rustc) | `[20, 22, 23]` |
+| entry false successor (`bb6`, the no-limit preheader) moved to just after the `LimitExceeded` Err block (`bb18`) | none |
+
+**Observation (offline.log):** the 3-byte residual is already decided in the post-link input. Moving one
+block there, from right after the entry to between the Err block and the limit-ok block, gives the #115
+body up to the four call displacements. The scripted `no_lto` negative (448/479, `[20, 22, 23]`) agrees
+that ThinLTO is not the cause. So the shape comes from the per-crate (pre-link) pipeline acting on the
+caller crate's monomorphization. An IR edit is not a source, so this is still no byte claim.
 
 ## Results and limitations
 
