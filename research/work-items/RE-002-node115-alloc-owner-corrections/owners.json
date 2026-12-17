@@ -1,0 +1,915 @@
+{
+ "schema_version": 1,
+ "issue": 3929,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "corrections": [
+  {
+   "start": "0x161a9e0",
+   "end": "0x161a9fe",
+   "id": "node115-fde-comptwin-161a9e0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-001-node115-foundation-fde-twins/windows-component.json",
+    "quote": "\"canonical\": \"node115-fp-consensus-5a8c0f0\""
+   }
+  },
+  {
+   "start": "0x2321e30",
+   "end": "0x2321ece",
+   "id": "node115-i3919-w5-exchange-2321e30",
+   "allocation": "exchange",
+   "dependency": "rust-alloc",
+   "function": "Vec::clone",
+   "proof": {
+    "file": "research/work-items/RE-010-i3919-exchange-dedup-s22-wave5/README.md",
+    "quote": "<Vec<S22> as Clone>::clone"
+   }
+  },
+  {
+   "start": "0x2325ab0",
+   "end": "0x2325b64",
+   "id": "node115-fp-consensus-2325ab0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x2328280",
+   "end": "0x2328334",
+   "id": "node115-fp-consensus-2328280",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x23377f0",
+   "end": "0x23378a5",
+   "id": "node115-fp-i3910-storage-btreeset-string-debug-23377f0",
+   "allocation": "storage",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::fmt",
+   "proof": {
+    "file": "research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/records.json",
+    "quote": "_ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h47bc599f395d2224E"
+   }
+  },
+  {
+   "start": "0x235b5b0",
+   "end": "0x235b851",
+   "id": "node115-fp-exchange-btree-collect-235b5b0",
+   "allocation": "exchange",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter over btree_map::IntoIter",
+   "proof": {
+    "file": "research/work-items/RE-010-i3919-exchange-btree-collect-235b5b0/README.md",
+    "quote": "FromIterator<btree_map::IntoIter<[u8; 20], NaiveDateTime>>"
+   }
+  },
+  {
+   "start": "0x247f880",
+   "end": "0x247f957",
+   "id": "node115-fp-exchange-bb-btree-into-iter-drop-247f880",
+   "allocation": "exchange",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-010-i3919-exchange-begin-block-drops-wave6/verify.py",
+    "quote": "btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x24fee80",
+   "end": "0x24fef20",
+   "id": "node115-fp-exchange-bb-vec-deque-drop-v104-24fee80",
+   "allocation": "exchange",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::drop",
+   "proof": {
+    "file": "research/work-items/RE-010-i3919-exchange-begin-block-drops-wave2/verify.py",
+    "quote": "VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x26d4280",
+   "end": "0x26d4376",
+   "id": "node115-fp-consensus-26d4280",
+   "allocation": "consensus",
+   "dependency": "rust-core",
+   "function": "insertion_sort_shift_left",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-30/records.json",
+    "quote": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left"
+   }
+  },
+  {
+   "start": "0x2e6f370",
+   "end": "0x2e6f38e",
+   "id": "node115-fde-comptwin-2e6f370",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-001-node115-foundation-fde-twins/windows-component.json",
+    "quote": "\"canonical\": \"node115-fp-consensus-5a8c0f0\""
+   }
+  },
+  {
+   "start": "0x34c8cd0",
+   "end": "0x34ca290",
+   "id": "node115-i3917-bridge-w8-34c8cd0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree insert_recursing",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json",
+    "quote": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h3004a63423d88929E"
+   }
+  },
+  {
+   "start": "0x34e97b0",
+   "end": "0x34eab8e",
+   "id": "node115-i3917-bridge-w8-34e97b0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree insert_recursing",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json",
+    "quote": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h8d5e6f16f3699ecbE"
+   }
+  },
+  {
+   "start": "0x34f1740",
+   "end": "0x34f2b05",
+   "id": "node115-i3917-bridge-w8-34f1740",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree insert_recursing",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json",
+    "quote": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h339c3aacdf551b67E"
+   }
+  },
+  {
+   "start": "0x35ab4e0",
+   "end": "0x35abe5a",
+   "id": "node115-i3917-bridge-b24-35ab4e0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree::remove::Handle::remove_leaf_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/verify.py",
+    "quote": "btree::remove::Handle::remove_leaf_kv (EthKey, FinishedDeposit)"
+   }
+  },
+  {
+   "start": "0x35ad220",
+   "end": "0x35adf39",
+   "id": "node115-i3917-bridge-map-removal-35ad220",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree remove_leaf_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x35adf40",
+   "end": "0x35aec59",
+   "id": "node115-i3917-bridge-map-removal-35adf40",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree remove_leaf_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x35bd510",
+   "end": "0x35bd563",
+   "id": "node115-staking-i3928-w2-btree-unit-jailing-search-tree",
+   "allocation": "staking",
+   "dependency": "rust-alloc",
+   "function": "btree search_tree",
+   "proof": {
+    "file": "research/work-items/RE-001-i3928-core-logic-wave2/records.json",
+    "quote": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hb6614a09ba9a57d3E"
+   }
+  },
+  {
+   "start": "0x35be700",
+   "end": "0x35be878",
+   "id": "node115-i3917-bridge-b25-35be700",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree search_tree",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/verify.py",
+    "quote": "btree::search::NodeRef::search_tree (EthKey, FinishedDeposit)"
+   }
+  },
+  {
+   "start": "0x35beca0",
+   "end": "0x35bee18",
+   "id": "node115-i3917-bridge-b25-35beca0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree search_tree",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-25/verify.py",
+    "quote": "btree::search::NodeRef::search_tree (EthKey, UniqueKeyState<UserUsd>)"
+   }
+  },
+  {
+   "start": "0x35c0820",
+   "end": "0x35c0a06",
+   "id": "node115-i3917-bridge-b24-35c0820",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree::navigate::NodeRef::lower_bound",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/verify.py",
+    "quote": "btree::navigate::NodeRef::lower_bound (WithdrawKey, BridgeTime)"
+   }
+  },
+  {
+   "start": "0x35c11e0",
+   "end": "0x35c1498",
+   "id": "node115-i3917-bridge-b24-35c11e0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree::navigate::NodeRef::lower_bound",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/verify.py",
+    "quote": "btree::navigate::NodeRef::lower_bound (EthKey, FinishedDeposit)"
+   }
+  },
+  {
+   "start": "0x3712690",
+   "end": "0x37127ee",
+   "id": "node115-i3917-bridge-map-removal-3712690",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::OccupiedEntry::remove_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x37127f0",
+   "end": "0x371294e",
+   "id": "node115-i3917-bridge-map-removal-37127f0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::OccupiedEntry::remove_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x387ee10",
+   "end": "0x387efe5",
+   "id": "node115-i3917-bridge-map-entry-387ee10",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "BTreeMap::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-23/verify.py",
+    "quote": "(\"btree..map..BTreeMap\", \"9from_iter17\", 0x387ee10)"
+   }
+  },
+  {
+   "start": "0x388d4b0",
+   "end": "0x388d68b",
+   "id": "node115-i3917-bridge-map-entry-388d4b0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "BTreeMap::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-23/verify.py",
+    "quote": "(\"btree..map..BTreeMap\", \"9from_iter17\", 0x388d4b0)"
+   }
+  },
+  {
+   "start": "0x38f5cc0",
+   "end": "0x38f5e03",
+   "id": "node115-i3917-bridge-map-removal-38f5cc0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter DropGuard::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x38f61e0",
+   "end": "0x38f6320",
+   "id": "node115-i3917-bridge-map-removal-38f61e0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter DropGuard::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x393b810",
+   "end": "0x393b963",
+   "id": "node115-i3917-bridge-map-removal-393b810",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x393ed40",
+   "end": "0x393ee96",
+   "id": "node115-i3917-bridge-map-removal-393ed40",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x393f900",
+   "end": "0x393fa48",
+   "id": "node115-i3917-bridge-w7-393f900",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave7/comparison.json",
+    "quote": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha418b2c5b94d86d6E"
+   }
+  },
+  {
+   "start": "0x3db4bb0",
+   "end": "0x3db4e3d",
+   "id": "node115-i3917-bridge-map-removal-3db4bb0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter over btree_map::IntoIter",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x3dbbcd0",
+   "end": "0x3dbbf5d",
+   "id": "node115-i3917-bridge-map-removal-3dbbcd0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter over btree_map::IntoIter",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-21/README.md",
+    "quote": "are standard library code or drop glue for the bridge key and entry types."
+   }
+  },
+  {
+   "start": "0x3dd16a0",
+   "end": "0x3dd19a1",
+   "id": "node115-i3917-bridge-b24-3dd16a0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "Vec<(EthKey, FinishedDeposit)>::from_iter(btree_map::IntoIter)",
+   "proof": {
+    "file": "research/work-items/RE-011-node115-bridge-identity-batch-24/verify.py",
+    "quote": "Vec<(EthKey, FinishedDeposit)>::from_iter(btree_map::IntoIter)"
+   }
+  },
+  {
+   "start": "0x457dcf0",
+   "end": "0x457dda5",
+   "id": "node115-fp-i3910-storage-btreeset-string-debug-457dcf0",
+   "allocation": "storage",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::fmt",
+   "proof": {
+    "file": "research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/records.json",
+    "quote": "_ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h47bc599f395d2224E"
+   }
+  },
+  {
+   "start": "0x4587370",
+   "end": "0x45875b1",
+   "id": "node115-i3914-l1-shared-votes-4587370",
+   "allocation": "l1-shared",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::clone",
+   "proof": {
+    "file": "research/work-items/RE-010-node115-signature-votes-identity/README.md",
+    "quote": "VecDeque<(Address, Time)>::clone"
+   }
+  },
+  {
+   "start": "0x4d1f5f0",
+   "end": "0x4d20329",
+   "id": "node115-i3917-bridge-w8-4d1f5f0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree remove_leaf_kv",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json",
+    "quote": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h2f38fb590ef4cc27E"
+   }
+  },
+  {
+   "start": "0x5153d20",
+   "end": "0x5153ed3",
+   "id": "node115-i3915-w6-orderbook-5153d20",
+   "allocation": "orderbook",
+   "dependency": "rust-alloc",
+   "function": "BTreeMap::from_iter over VecDeque",
+   "proof": {
+    "file": "research/work-items/RE-006-i3915-orderbook-vecdeque-btree-wave6/verify.py",
+    "quote": "as FromIterator>::from_iter::<VecDeque>"
+   }
+  },
+  {
+   "start": "0x515c470",
+   "end": "0x515c623",
+   "id": "node115-i3915-w6-orderbook-515c470",
+   "allocation": "orderbook",
+   "dependency": "rust-alloc",
+   "function": "BTreeMap::from_iter over VecDeque",
+   "proof": {
+    "file": "research/work-items/RE-006-i3915-orderbook-vecdeque-btree-wave6/verify.py",
+    "quote": "as FromIterator>::from_iter::<VecDeque>"
+   }
+  },
+  {
+   "start": "0x5255360",
+   "end": "0x52553de",
+   "id": "node115-i3917-bridge-w2-5255360",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "btree_map::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json",
+    "quote": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd052a271dfdbf804E"
+   }
+  },
+  {
+   "start": "0x53e5830",
+   "end": "0x53e5901",
+   "id": "node115-fp-consensus-53e5830",
+   "allocation": "consensus",
+   "dependency": "rust-core",
+   "function": "insertion_sort_shift_left",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-14/records.json",
+    "quote": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h4774cc486ab57151E.llvm.7501494874139405685"
+   }
+  },
+  {
+   "start": "0x5431b10",
+   "end": "0x5431bc5",
+   "id": "node115-fp-i3910-storage-btreeset-string-debug-5431b10",
+   "allocation": "storage",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::fmt",
+   "proof": {
+    "file": "research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/records.json",
+    "quote": "_ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h47bc599f395d2224E"
+   }
+  },
+  {
+   "start": "0x59504c0",
+   "end": "0x5950539",
+   "id": "node115-fp-consensus-59504c0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "vec::IntoIter::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-24/records.json",
+    "quote": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x5a8b3e0",
+   "end": "0x5a8b47b",
+   "id": "node115-fp-consensus-5a8b3e0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8b480",
+   "end": "0x5a8b502",
+   "id": "node115-fp-consensus-5a8b480",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-29/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8b510",
+   "end": "0x5a8b622",
+   "id": "node115-fp-consensus-5a8b510",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8bb00",
+   "end": "0x5a8bcf5",
+   "id": "node115-fp-consensus-5a8bb00",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8bdb0",
+   "end": "0x5a8bebc",
+   "id": "node115-fp-consensus-5a8bdb0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8c0f0",
+   "end": "0x5a8c10e",
+   "id": "node115-fp-consensus-5a8c0f0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8cf40",
+   "end": "0x5a8d05c",
+   "id": "node115-fp-consensus-5a8cf40",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d060",
+   "end": "0x5a8d150",
+   "id": "node115-fp-consensus-5a8d060",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-29/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d2d0",
+   "end": "0x5a8d2ee",
+   "id": "node115-fp-consensus-5a8d2d0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-29/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d2f0",
+   "end": "0x5a8d418",
+   "id": "node115-fp-consensus-5a8d2f0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d420",
+   "end": "0x5a8d48d",
+   "id": "node115-fp-consensus-5a8d420",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-29/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d490",
+   "end": "0x5a8d5a2",
+   "id": "node115-fp-consensus-5a8d490",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d5b0",
+   "end": "0x5a8d6c2",
+   "id": "node115-fp-consensus-5a8d5b0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8d900",
+   "end": "0x5a8da16",
+   "id": "node115-fp-consensus-5a8d900",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8ddb0",
+   "end": "0x5a8dde9",
+   "id": "node115-fp-consensus-5a8ddb0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-29/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5a8ddf0",
+   "end": "0x5a8df83",
+   "id": "node115-fp-consensus-5a8ddf0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Arc::drop_slow",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-15/records.json",
+    "quote": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+   }
+  },
+  {
+   "start": "0x5b48af0",
+   "end": "0x5b48bad",
+   "id": "node115-i3919-w5-exchange-5b48af0",
+   "allocation": "exchange",
+   "dependency": "rust-alloc",
+   "function": "Vec::clone",
+   "proof": {
+    "file": "research/work-items/RE-010-i3919-exchange-dedup-s22-wave5/README.md",
+    "quote": "<Vec<S22> as Clone>::clone"
+   }
+  },
+  {
+   "start": "0x5b4c550",
+   "end": "0x5b4c604",
+   "id": "node115-fp-consensus-5b4c550",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x5b4db60",
+   "end": "0x5b4dc17",
+   "id": "node115-fp-consensus-5b4db60",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-16/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x5b4e8d0",
+   "end": "0x5b4ea07",
+   "id": "node115-fp-consensus-5b4e8d0",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-17/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x5b50990",
+   "end": "0x5b50a47",
+   "id": "node115-fp-consensus-5b50990",
+   "allocation": "consensus",
+   "dependency": "rust-alloc",
+   "function": "Vec::drop",
+   "proof": {
+    "file": "research/work-items/RE-008-node115-consensus-identity-batch-16/records.json",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x5b779f0",
+   "end": "0x5b77c94",
+   "id": "node115-i3915-w6-orderbook-5b779f0",
+   "allocation": "orderbook",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter over vec_deque::IntoIter",
+   "proof": {
+    "file": "research/work-items/RE-006-i3915-orderbook-vecdeque-btree-wave6/verify.py",
+    "quote": "SpecFromIter<_, VecDeque::IntoIter>>::from_iter"
+   }
+  },
+  {
+   "start": "0x5b79ef0",
+   "end": "0x5b7a194",
+   "id": "node115-i3915-w6-orderbook-5b79ef0",
+   "allocation": "orderbook",
+   "dependency": "rust-alloc",
+   "function": "Vec::from_iter over vec_deque::IntoIter",
+   "proof": {
+    "file": "research/work-items/RE-006-i3915-orderbook-vecdeque-btree-wave6/verify.py",
+    "quote": "SpecFromIter<_, VecDeque::IntoIter>>::from_iter"
+   }
+  }
+ ],
+ "held": [
+  {
+   "start": "0x2318720",
+   "id": "node115-fp-consensus-2318720",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x2706500",
+   "id": "node115-fp-abci-batch-fold-2706500",
+   "allocation": "abci",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x3877fa0",
+   "id": "node115-i3917-bridge-b24-3877fa0",
+   "allocation": "bridge",
+   "why": "predicate is inlined"
+  },
+  {
+   "start": "0x3878410",
+   "id": "node115-i3917-bridge-b24-3878410",
+   "allocation": "bridge",
+   "why": "predicate is inlined"
+  },
+  {
+   "start": "0x3da3970",
+   "id": "node115-i3917-bridge-map-entry-3da3970",
+   "allocation": "bridge",
+   "why": "Vec or slice release not told apart"
+  },
+  {
+   "start": "0x3da77d0",
+   "id": "node115-i3917-bridge-map-entry-3da77d0",
+   "allocation": "bridge",
+   "why": "Vec or slice release not told apart"
+  },
+  {
+   "start": "0x451db50",
+   "id": "node115-i3914-l1-shared-votes-451db50",
+   "allocation": "l1-shared",
+   "why": "iterator over first-party vote keys is inlined"
+  },
+  {
+   "start": "0x451f3b0",
+   "id": "node115-i3917-bridge-b25-451f3b0",
+   "allocation": "bridge",
+   "why": "iterator over a first-party SmallMap is inlined"
+  },
+  {
+   "start": "0x4550fd0",
+   "id": "node115-i3917-bridge-w7-4550fd0",
+   "allocation": "bridge",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x4557cc0",
+   "id": "node115-i3917-bridge-map-removal-4557cc0",
+   "allocation": "bridge",
+   "why": "key comparison closure is inlined"
+  },
+  {
+   "start": "0x5345700",
+   "id": "node115-i3917-bridge-w4-5345700",
+   "allocation": "bridge",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x53492e0",
+   "id": "node115-fp-consensus-53492e0",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5863ab0",
+   "id": "node115-fp-action-dispatch-timed-stream-caller-5863ab0",
+   "allocation": "action-dispatch",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x59615d0",
+   "id": "node115-fp-consensus-59615d0",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5acc370",
+   "id": "node115-fp-consensus-5acc370",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b2d1d0",
+   "id": "node115-fp-consensus-5b2d1d0",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b2e330",
+   "id": "node115-fp-consensus-5b2e330",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b2e870",
+   "id": "node115-fp-consensus-5b2e870",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b7bc60",
+   "id": "node115-fp-consensus-5b7bc60",
+   "allocation": "consensus",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b9ccf0",
+   "id": "node115-i3917-bridge-w5-5b9ccf0",
+   "allocation": "bridge",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  },
+  {
+   "start": "0x5b9dab0",
+   "id": "node115-i3917-bridge-w4-5b9dab0",
+   "allocation": "bridge",
+   "why": "library adapter or predicate around an inlined closure; the closure owner is not settled"
+  }
+ ]
+}
