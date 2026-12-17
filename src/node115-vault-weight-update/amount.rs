@@ -237,3 +237,35 @@ impl ThirdIndex {
         found.unwrap_or(fallback.get_or_init(ThirdValue::default))
     }
 }
+
+/// Second address fallback at 0x64fd958. Only the leading store has an
+/// established role here. The second empty header and tail are opaque.
+pub struct HeldFallback {
+    pub balances: AmountStore<3>,
+    _header: AmountStore<0>,
+    _field_40: u64,
+    _field_48: u64,
+}
+
+impl Default for HeldFallback {
+    #[inline(never)]
+    fn default() -> Self {
+        Self {
+            balances: AmountStore::Ring(VecDeque::new()),
+            _header: AmountStore::Ring(VecDeque::new()),
+            _field_40: 0,
+            _field_48: 0,
+        }
+    }
+}
+
+#[test]
+fn held_fallback_is_empty() {
+    use std::mem::{offset_of, size_of};
+    assert_eq!(size_of::<HeldFallback>(), 80);
+    assert_eq!(offset_of!(HeldFallback, balances), 0);
+    assert_eq!(offset_of!(HeldFallback, _header), 32);
+    let fallback = HeldFallback::default();
+    assert_eq!(fallback.balances.held(), 0);
+    assert!(matches!(fallback._header, AmountStore::Ring(r) if r.is_empty()));
+}
