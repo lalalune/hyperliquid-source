@@ -1,0 +1,117 @@
+ISOLATED ROOT /home/user/jobs/3/work/counter-paths-8s2931ig/a exact packet hashes verified
+
+running 1 test
+7168 candidate ABI cases passed; captured target never executed
+test tests::all_flag_bytes_and_result_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+5 complete FDE/body records and direct caller sets verified
+rustc 1.95.0 (59807616e 2026-04-14)
+complete native comparison: target=91 candidate=91; raw unequal; only PLT32 operands [35:39],[60:64] normalized
+target sha256=bfd00bff4706df1c525b595f430233359d8e8279c3d4b2294dc3d101970663cf
+candidate sha256=d49a530d997297aaf32fbdae3001f82fa50aef6e93b1ea01e5958c4da05b7fed
+normalized sha256=d49a530d997297aaf32fbdae3001f82fa50aef6e93b1ea01e5958c4da05b7fed
+
+<candidate.o>:     file format elf64-x86-64
+
+
+Disassembly of section .text.counter_field:
+
+0000000000000000 <counter_field>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 cb             	mov    rbx,rcx
+   8:	49 89 f6             	mov    r14,rsi
+   b:	80 7e 0b 00          	cmp    BYTE PTR [rsi+0xb],0x0
+   f:	74 1f                	je     30 <counter_field+0x30>
+  11:	48 89 d0             	mov    rax,rdx
+  14:	ba 01 00 00 00       	mov    edx,0x1
+  19:	49 89 ff             	mov    r15,rdi
+  1c:	4c 89 f7             	mov    rdi,r14
+  1f:	48 89 c6             	mov    rsi,rax
+  22:	e8 00 00 00 00       	call   27 <counter_field+0x27>
+			23: R_X86_64_PLT32	emit_key-0x4
+  27:	4c 89 ff             	mov    rdi,r15
+  2a:	48 83 f8 02          	cmp    rax,0x2
+  2e:	75 10                	jne    40 <counter_field+0x40>
+  30:	48 89 de             	mov    rsi,rbx
+  33:	4c 89 f2             	mov    rdx,r14
+  36:	5b                   	pop    rbx
+  37:	41 5e                	pop    r14
+  39:	41 5f                	pop    r15
+  3b:	e9 00 00 00 00       	jmp    40 <counter_field+0x40>
+			3c: R_X86_64_PLT32	emit_value-0x4
+  40:	48 b9 00 00 00 00 00 	movabs rcx,0x8000000000000000
+  47:	00 00 80
+  4a:	48 89 0f             	mov    QWORD PTR [rdi],rcx
+  4d:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+  51:	48 89 57 10          	mov    QWORD PTR [rdi+0x10],rdx
+  55:	5b                   	pop    rbx
+  56:	41 5e                	pop    r14
+  58:	41 5f                	pop    r15
+  5a:	c3                   	ret
+
+93 corruption controls rejected (91 byte mutations, 2 extent mutations)
+PASS: static replay; only independently authored test executable ran
+
+ISOLATED ROOT /home/user/jobs/3/work/counter-paths-8s2931ig/longer-independent-root-b exact packet hashes verified
+
+running 1 test
+7168 candidate ABI cases passed; captured target never executed
+test tests::all_flag_bytes_and_result_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+5 complete FDE/body records and direct caller sets verified
+rustc 1.95.0 (59807616e 2026-04-14)
+complete native comparison: target=91 candidate=91; raw unequal; only PLT32 operands [35:39],[60:64] normalized
+target sha256=bfd00bff4706df1c525b595f430233359d8e8279c3d4b2294dc3d101970663cf
+candidate sha256=d49a530d997297aaf32fbdae3001f82fa50aef6e93b1ea01e5958c4da05b7fed
+normalized sha256=d49a530d997297aaf32fbdae3001f82fa50aef6e93b1ea01e5958c4da05b7fed
+
+<candidate.o>:     file format elf64-x86-64
+
+
+Disassembly of section .text.counter_field:
+
+0000000000000000 <counter_field>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 cb             	mov    rbx,rcx
+   8:	49 89 f6             	mov    r14,rsi
+   b:	80 7e 0b 00          	cmp    BYTE PTR [rsi+0xb],0x0
+   f:	74 1f                	je     30 <counter_field+0x30>
+  11:	48 89 d0             	mov    rax,rdx
+  14:	ba 01 00 00 00       	mov    edx,0x1
+  19:	49 89 ff             	mov    r15,rdi
+  1c:	4c 89 f7             	mov    rdi,r14
+  1f:	48 89 c6             	mov    rsi,rax
+  22:	e8 00 00 00 00       	call   27 <counter_field+0x27>
+			23: R_X86_64_PLT32	emit_key-0x4
+  27:	4c 89 ff             	mov    rdi,r15
+  2a:	48 83 f8 02          	cmp    rax,0x2
+  2e:	75 10                	jne    40 <counter_field+0x40>
+  30:	48 89 de             	mov    rsi,rbx
+  33:	4c 89 f2             	mov    rdx,r14
+  36:	5b                   	pop    rbx
+  37:	41 5e                	pop    r14
+  39:	41 5f                	pop    r15
+  3b:	e9 00 00 00 00       	jmp    40 <counter_field+0x40>
+			3c: R_X86_64_PLT32	emit_value-0x4
+  40:	48 b9 00 00 00 00 00 	movabs rcx,0x8000000000000000
+  47:	00 00 80
+  4a:	48 89 0f             	mov    QWORD PTR [rdi],rcx
+  4d:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+  51:	48 89 57 10          	mov    QWORD PTR [rdi+0x10],rdx
+  55:	5b                   	pop    rbx
+  56:	41 5e                	pop    r14
+  58:	41 5f                	pop    r15
+  5a:	c3                   	ret
+
+93 corruption controls rejected (91 byte mutations, 2 extent mutations)
+PASS: static replay; only independently authored test executable ran
+
+PASS: two distinct absolute roots; exact packet file digests and all three compiled/target body digests agree

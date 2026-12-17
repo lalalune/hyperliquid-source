@@ -1,0 +1,62 @@
+[
+  {
+    "start_va": "0x4d95850",
+    "end_va": "0x4d95d0f",
+    "size": "1215",
+    "compared": "0",
+    "class": "lead",
+    "owner": "component:action-wire",
+    "rule": "inventory",
+    "evidence": "only this inventory lists it",
+    "registered_as": "",
+    "inventories": "action-wire"
+  },
+  {
+    "start_va": "0x4e0dbf0",
+    "end_va": "0x4e0dc4b",
+    "size": "91",
+    "compared": "0",
+    "class": "lead",
+    "owner": "component:action-wire",
+    "rule": "callers-first-party",
+    "evidence": "all 1 callers",
+    "registered_as": "",
+    "inventories": ""
+  },
+  {
+    "start_va": "0x5184a30",
+    "end_va": "0x5184bb8",
+    "size": "392",
+    "compared": "0",
+    "class": "unknown",
+    "owner": "",
+    "rule": "none",
+    "evidence": "no evidence of its own; its callers have different owners",
+    "registered_as": "",
+    "inventories": ""
+  },
+  {
+    "start_va": "0x52d4c90",
+    "end_va": "0x52d5499",
+    "size": "2057",
+    "compared": "0",
+    "class": "lead",
+    "owner": "crate:rmp_serde",
+    "rule": "library-location",
+    "evidence": "Locations of crate:rmp_serde",
+    "registered_as": "",
+    "inventories": ""
+  },
+  {
+    "start_va": "0x5679120",
+    "end_va": "0x5679523",
+    "size": "1027",
+    "compared": "1",
+    "class": "lead",
+    "owner": "component:abci",
+    "rule": "registered-claim",
+    "evidence": "component of the window; its label names no type or path that agrees",
+    "registered_as": "abci",
+    "inventories": ""
+  }
+]

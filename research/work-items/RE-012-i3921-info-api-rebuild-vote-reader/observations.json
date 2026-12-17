@@ -1,0 +1,256 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "functions": [
+    {
+      "fde": 17982172,
+      "cie": 17028612,
+      "start": 40267744,
+      "end": 40268085,
+      "lsda": 2270064,
+      "fde_bytes": "28000000dc8c0e00fc0c54015501000004834010ff410e10440e800183020319010e10410e08410e80010000",
+      "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "body_sha256": "a67650d5f66c3372cfbf9afec2c20ef50c31e1cf5c1acb7745d272ce6b1af188"
+    },
+    {
+      "fde": 18276128,
+      "cie": 17028612,
+      "start": 44406832,
+      "end": 44408461,
+      "lsda": 2438600,
+      "fde_bytes": "500000002009130008b98e015d0600000497560eff410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602030c050e38410e30420e28420e20420e18420e10410e08410e90020000",
+      "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "body_sha256": "c84f0cd35f84ad63497f64c0ab31b1db0909c761ad3f21089c4dcb5b378b243c"
+    },
+    {
+      "fde": 17811708,
+      "cie": 17028612,
+      "start": 37096880,
+      "end": 37098656,
+      "lsda": 2173744,
+      "fde_bytes": "50000000fcf20b00ac442601f006000004236211ff410e10420e18420e20420e28420e30410e38470ef00783078c068d058e048f03860203a3010e38410e30420e28420e20420e18420e10410e08410ef0070000",
+      "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "body_sha256": "5de6d92aaae68bf0cbd776a8c0187b266364b8722c755b4f0ce65a9c53654331"
+    },
+    {
+      "fde": 13909408,
+      "cie": 13266648,
+      "start": 40705728,
+      "end": 40705985,
+      "lsda": null,
+      "fde_bytes": "48000000ccce090018e198010101000000410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860202e50e38410e30420e28420e20420e18420e10410e08000000",
+      "cie_bytes": "1400000000000000017a5200017810011b0c070890010000",
+      "body_sha256": "1c7a6716115f589c2d81f95cfbb9bdb79baca4c6f82467d3e39e7e9bf4e4510f"
+    },
+    {
+      "fde": 18009104,
+      "cie": 17028612,
+      "start": 40534032,
+      "end": 40534124,
+      "lsda": 2283368,
+      "fde_bytes": "3800000010f60e00f8b357015c00000004470b10ff420e10410e18410e2083038e02610e18410e10420e08460e20440e18410e10420e08410e200000",
+      "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "body_sha256": "3b0adc8b7609ff668249566274ca1b4dbd1b2678c4430bd2569ed65d575446fa"
+    }
+  ],
+  "xrefs": [
+    {
+      "va": 44407090,
+      "bytes": "e8a9d6c0ff"
+    },
+    {
+      "va": 44407374,
+      "bytes": "e88dd5c0ff"
+    }
+  ],
+  "dynamic_relocations": [
+    {
+      "r_offset": 105772224,
+      "r_info": 8,
+      "r_info_sym": 0,
+      "r_info_type": 8,
+      "r_addend": 23596203
+    },
+    {
+      "r_offset": 105799616,
+      "r_info": 8,
+      "r_info_sym": 0,
+      "r_info_type": 8,
+      "r_addend": 83098704
+    }
+  ],
+  "anchors": {
+    "40267752": [
+      "mov",
+      "rax, qword ptr [rsi + 0x4bc8]"
+    ],
+    "40267762": [
+      "neg",
+      "rcx"
+    ],
+    "40267765": [
+      "jno",
+      "0x2667024"
+    ],
+    "40267782": [
+      "setne",
+      "r8b"
+    ],
+    "40267786": [
+      "je",
+      "0x2667013"
+    ],
+    "40267788": [
+      "mov",
+      "rdi, qword ptr [rsi + 0x4be0]"
+    ],
+    "40267795": [
+      "mov",
+      "rdx, qword ptr [rsi + 0x4bd8]"
+    ],
+    "40267812": [
+      "mov",
+      "rdx, qword ptr [rsi + 0x4be0]"
+    ],
+    "40267822": [
+      "je",
+      "0x266705b"
+    ],
+    "40267833": [
+      "cmp",
+      "rcx, rax"
+    ],
+    "40267836": [
+      "cmovae",
+      "rdi, rax"
+    ],
+    "40267840": [
+      "sub",
+      "rcx, rdi"
+    ],
+    "40267846": [
+      "sub",
+      "r8, rcx"
+    ],
+    "40267852": [
+      "sub",
+      "rdi, r8"
+    ],
+    "40267855": [
+      "ja",
+      "0x2667061"
+    ],
+    "40267857": [
+      "add",
+      "rdx, rcx"
+    ],
+    "40267880": [
+      "imul",
+      "rsi, rcx, 0x130"
+    ],
+    "40267890": [
+      "imul",
+      "rax, rax, 0x130"
+    ],
+    "40267900": [
+      "imul",
+      "rcx, rdi, 0x130"
+    ],
+    "40267910": [
+      "mov",
+      "r8d, 2"
+    ],
+    "40267941": [
+      "mov",
+      "qword ptr [rsp + 0x50], 0"
+    ],
+    "40267960": [
+      "mov",
+      "qword ptr [rsp + 0x68], rdi"
+    ],
+    "40267975": [
+      "call",
+      "0x2360db0"
+    ],
+    "40268000": [
+      "cmp",
+      "rsi, 2"
+    ],
+    "40268004": [
+      "jae",
+      "0x2667100"
+    ],
+    "40268032": [
+      "cmp",
+      "rsi, 0x15"
+    ],
+    "40268036": [
+      "jae",
+      "0x266710d"
+    ],
+    "40268038": [
+      "call",
+      "0x26d1ec0"
+    ],
+    "40268050": [
+      "call",
+      "qword ptr [rip + 0x3e7eea8]"
+    ],
+    "40268066": [
+      "call",
+      "0x26a8010"
+    ],
+    "40268074": [
+      "call",
+      "0x63f0a50"
+    ],
+    "40268079": [
+      "call",
+      "qword ptr [rip + 0x3e7838b]"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "query_record": {
+    "request": "validatorL1Votes",
+    "variant": 33,
+    "inner_poll": "0x2a59830",
+    "reader": "0x2666fe0",
+    "source": "research/work-items/RE-015-node115-info-api-query-map/README.md"
+  },
+  "scope": "Complete 341-byte reader FDE and direct caller/callee identity records; no transitive identity.",
+  "helper_bindings": [
+    {
+      "source_symbol": "collect",
+      "native_call": "0x26670c7",
+      "destination": "0x2360db0",
+      "kind": "direct",
+      "status": "helper contract; no helper code identity"
+    },
+    {
+      "source_symbol": "small_sort",
+      "native_call": "0x2667106",
+      "destination": "0x26d1ec0",
+      "kind": "direct",
+      "status": "helper contract; no helper code identity"
+    },
+    {
+      "source_symbol": "large_sort",
+      "native_call": "0x2667112",
+      "destination": "0x4f3fc50",
+      "slot": "0x64e5fc0",
+      "kind": "R_X86_64_RELATIVE",
+      "status": "helper contract; no helper code identity"
+    },
+    {
+      "source_symbol": "release",
+      "native_call": "0x2667122",
+      "destination": "0x26a8010",
+      "kind": "direct",
+      "status": "cleanup contract; concrete destructor unproved"
+    }
+  ]
+}
