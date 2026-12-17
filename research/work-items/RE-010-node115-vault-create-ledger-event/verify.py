@@ -6,6 +6,10 @@ Review correction: the vaultCreate `fee` (+0x10) is 10000.0 on the path where th
 Vault::new's r8 is zero (the path that charges 0x2540be400), and 0.0 when it is non-zero. The first version ran
 only the non-zero path's tail and called the fee a constant 0.0.
 
+Review correction 2: the flag test compares the whole byte with zero. `static.fee_branch` records each test
+instruction and its `je`, and `flag_test_runs` runs those two real instructions for all 256 byte values: only 0
+reaches the flag-0 side (2 and 0x80 included in the non-zero side).
+
 Static reads plus interpretation of the real #115 bytes with tools/x86_115.py. The target is never executed.
 `--write` regenerates records.json; the default mode recomputes everything and requires equality.
 """
@@ -20,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from x86_115 import (Halt, Machine, decode, load_image, MARK_BASE, POISON, STACK_TOP, HEAP_BASE,  # noqa: E402
-                     RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8)
+                     RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8, R12)
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TOP = (1 << 64) - 1
@@ -228,10 +232,93 @@ def fee_branch(image, name, patches=None):
     provenance["on_path_instructions"] = len(on_path)
     provenance["rsp_moves_on_path"] = [list(m) for m in rsp_moves]
     preds = sorted(h(at) for at, t in succ.items() if xor_at in t)
-    return {"test": [h(test.address), h(jcc.address)], "zero_side": h(zero), "nonzero_side": h(nonzero),
+    return {"test": [h(test.address), h(jcc.address)], "test_insn": [test.mnemonic, test.op_str, test.bytes.hex()],
+            "jcc_insn": [jcc.mnemonic, jcc.op_str], "zero_side": h(zero), "nonzero_side": h(nonzero),
             "fee_load": [h(load.address), h(FEE_CONST), const.hex(), h(b["join"])], "xorpd": h(xor_at),
             "xorpd_predecessors": preds, "fee_store": h(store.address), "charges_zero_side": charges,
             "flag": provenance, "reached": {"zero_side": len(rz), "nonzero_side": len(rnz)}}
+
+
+def flag_test_runs(image, name, patches=None):
+    """The real flag test and its jcc, run for every byte value (review correction 2).
+
+    The inner bodies hold the flag in r12, zero-extended by `movzx r12d, byte [rsp+0xb0]`; the run sets r12 to
+    the value. The arm compares the frame byte [rsp+0x18]; the run writes the value into a patterned frame, so
+    the neighbouring bytes are not zero. Each run stops at the first of the jcc's two successors.
+    """
+    b = BODIES[name]
+    s, e, body = insns(image, b["start"], patches)
+    by = {i.address: i for i in body}
+    nxt = {i.address: body[n + 1].address for n, i in enumerate(body[:-1])}
+    jcc = by[nxt[b["test"]]]
+    zero, nonzero = int(jcc.op_str, 16), nxt[jcc.address]
+    ends = []
+    for value in range(0x100):
+        rig = Rig(image, patches)
+        rig.put(FRAME, pattern("flag-frame:" + name, 0x40))
+        regs = {RSP: FRAME}
+        if name == "arm":
+            rig.m.memory.write(FRAME + 0x18, 1, value)
+        else:
+            regs[R12] = value
+        ends.append(rig.drive(b["test"], regs, {zero, nonzero}, limit=2))
+    require(all(end in (zero, nonzero) for end in ends), name + ": every flag run ends at a successor of the jcc")
+    return {"from": h(b["test"]), "flag": "byte [rsp+0x18]" if name == "arm" else "r12 (zero-extended byte)",
+            "zero_side": h(zero), "nonzero_side": h(nonzero), "values_run": len(ends),
+            "zero_side_values": [v for v, end in enumerate(ends) if end == zero],
+            "nonzero_side_count": sum(1 for end in ends if end == nonzero)}
+
+
+def path_between(body, succ, start, end):
+    """Instructions on some intra-FDE path from `start` to `end`, `end` excluded."""
+    pred = {}
+    for at, targets in succ.items():
+        for t in targets:
+            pred.setdefault(t, []).append(at)
+    seen = reach(succ, [start], {end}) & reach(pred, [end], set())
+    require(end in succ and start in seen | {end}, "%#x reaches %#x" % (start, end))
+    return [i for i in body if i.address in seen]
+
+
+def mode_word(image):
+    """Review correction 2, the byte's domain: Vault::new widens its r8b into the +0 word of the context it passes
+    to the move core, which compares that word with 1 and with 2."""
+    s, e, body = insns(image, VAULT_NEW, detail=True)
+    by, (succ, _) = {i.address: i for i in body}, successors(body)
+    widen, store, arg, call = by[0x44AE4ED], by[0x44AE577], by[0x44AE596], by[0x44AE5AD]
+    require([(i.mnemonic, i.op_str) for i in (widen, store, arg)] == [
+        ("movzx", "edx, r8b"), ("mov", "qword ptr [rsp + 0xc8], rdx"), ("lea", "rsi, [rsp + 0xc8]")],
+        "Vault::new: movzx edx,r8b; mov [rsp+0xc8],rdx; lea rsi,[rsp+0xc8]")
+    rdx = {"rdx", "edx", "dx", "dl", "dh"}
+    require(not [i for i in path_between(body, succ, widen.address + widen.size, store.address) if writes(i, rdx)],
+            "Vault::new: rdx is not written between the widening and the store")
+    rest = path_between(body, succ, store.address + store.size, call.address)
+    require(arg in rest and not [i for i in rest if writes(i, {"rsp"})]
+            and not [i for i in rest if i.address > arg.address and writes(i, {"rsi", "esi", "si", "sil"})],
+            "Vault::new: rsi = rsp+0xc8 at the move-core call, rsp fixed after the store")
+    import capstone.x86 as x86
+    covering = [h(i.address) for i in rest for op in i.operands if op.type == x86.X86_OP_MEM and op.access & 2
+                and i.reg_name(op.mem.base) == "rsp" and op.mem.disp < 0xD0 and 0xC8 < op.mem.disp + op.size]
+    require(not covering, "Vault::new: no store over [rsp+0xc8..0xd0] before the move-core call")
+    s2, e2, core = insns(image, MOVE_CORE, detail=True)
+    by2, (succ2, _) = {i.address: i for i in core}, successors(core)
+    load, cmp1, cmp2 = by2[0x44AE82A], by2[0x44AE82D], by2[0x44AE911]
+    require([(i.mnemonic, i.op_str) for i in (load, cmp1, cmp2)] == [
+        ("mov", "r15, qword ptr [rsi]"), ("cmp", "r15, 1"), ("cmp", "r15d, 2")],
+        "move core: r15 = [rsi], cmp r15,1, cmp r15d,2")
+    require(not [i for i in core if i.address < load.address and writes(i, {"rsi", "esi", "si", "sil"})],
+            "move core: rsi is the incoming context at the load")
+    require(not [i for i in path_between(core, succ2, cmp1.address, cmp2.address) if writes(i, {"r15", "r15d"})],
+            "move core: r15 is not written between the two compares")
+    return {"widen": [h(widen.address), widen.mnemonic, widen.op_str], "store": [h(store.address), store.op_str],
+            "context_arg": [h(arg.address), arg.op_str], "move_core_call": h(call.address),
+            "move_core_load": [h(load.address), load.op_str],
+            "move_core_compares": [[h(i.address), i.mnemonic, i.op_str] for i in (cmp1, cmp2)]}
+
+
+def check_flag_runs(name, row):
+    require(row["values_run"] == 0x100 and row["zero_side_values"] == [0] and row["nonzero_side_count"] == 0xFF,
+            name + ": only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not")
 
 
 def calls_of(body, slots, direct):
@@ -531,7 +618,8 @@ def check_vault_new(ok, err):
 # ---------------------------------------------------------------- controls
 def controls(image):
     originals = {0x559BA02: 0x03, 0x559F6F2: 0x03, 0x2C3E458: 0x9B, 0x44AE5BD: 0x19, 0x559B910: 0x7C,
-                 0x2C3E288: 0x91, 0x559B413: 0x08, 0x559B414: 0x01}
+                 0x2C3E288: 0x91, 0x559B413: 0x08, 0x559B414: 0x01, 0x2C3DEB3: 0x80, 0x2C3DEB4: 0x7C,
+                 0x2C3DEB7: 0x00, 0x559B412: 0x84}
     for va, byte in originals.items():
         require(image.blob[image.offset(va)] == byte, "control site %#x holds %#x" % (va, byte))
 
@@ -562,6 +650,12 @@ def controls(image):
     # The static side: inner A's je retargeted to its own fall-through sends flag 0 to the xorpd side.
     out.append(["inner_a flag je retargeted to the non-zero side (0x559b413 rel32 -> 0)",
                 detected(lambda: fee_branch(image, "inner_a", {0x559B413: 0x00, 0x559B414: 0x00}))])
+    # Review correction 2: the flag runs must see a test that reads only some bits of the byte.
+    out.append(["arm cmp byte [rsp+0x18],0 -> test byte [rsp+0x18],1 (0x2c3deb3 80 7c -> f6 44, 0x2c3deb7 0 -> 1)",
+                detected(lambda: check_flag_runs("arm", flag_test_runs(
+                    image, "arm", {0x2C3DEB3: 0xF6, 0x2C3DEB4: 0x44, 0x2C3DEB7: 0x01})))])
+    out.append(["inner_a je -> jns after test r12b,r12b (0x559b412 0x84 -> 0x89)",
+                detected(lambda: check_flag_runs("inner_a", flag_test_runs(image, "inner_a", {0x559B412: 0x89})))])
     require(all(r[1] for r in out), "every control is detected: %r" % out)
     return out
 
@@ -572,6 +666,10 @@ def run(write):
     static = statics(image)
     static["fee_branch"] = {name: fee_branch(image, name) for name in BODIES}
     static["vault_new_result"] = {name: new_result_branch(image, name) for name in BODIES}
+    static["mode_word"] = mode_word(image)
+    flag_runs = {name: flag_test_runs(image, name) for name in BODIES}
+    for name, row in flag_runs.items():
+        check_flag_runs(name, row)
     head = pattern("state-head", 0x80)
     a, b = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
     CONTEXT[(a, b)] = context_id(image, 2, a, b, 0)
@@ -595,15 +693,17 @@ def run(write):
     ok, err = vault_new_tail(image, NICHE + 4), vault_new_tail(image, EMPTY)
     check_vault_new(ok, err)
     doc = {"target_sha256": SHA, "static": static, "bodies": bodies, "vault_new": {"ok": ok, "err": err},
-           "controls": controls(image)}
+           "flag_test_runs": flag_runs, "controls": controls(image)}
     text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if write:
         path.write_text(text)
     else:
         require(path.read_text() == text, "records.json reproduces byte for byte")
-    print("ok: %d create-vault runs (fee 10000.0 on the flag-0 tail, 0.0 on the other), Vault::new Ok/Err tails, "
-          "%d/%d controls detected" % (len(bodies), sum(1 for r in doc["controls"] if r[1]), len(doc["controls"])))
+    print("ok: %d create-vault runs (fee 10000.0 on the flag-0 tail, 0.0 on the other), %d flag-test runs (only 0 "
+          "takes the flag-0 side), Vault::new Ok/Err tails, %d/%d controls detected"
+          % (len(bodies), sum(r["values_run"] for r in flag_runs.values()),
+             sum(1 for r in doc["controls"] if r[1]), len(doc["controls"])))
 
 
 if __name__ == "__main__":

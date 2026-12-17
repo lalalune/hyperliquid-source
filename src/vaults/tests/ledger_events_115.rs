@@ -2,9 +2,10 @@
 //! that node #115's vault body A (`0x5594f60`) made in real-byte runs, the rows `0x51fb310` /
 //! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets. Also replays
 //! `RE-010-node115-vault-create-ledger-event/records.json`: the `vaultCreate` the three create bodies
-//! build on both fee tails, and `Vault::new`'s Ok tail.
+//! build on both fee tails, the flag test that picks the tail (its instruction and its real-byte runs for all
+//! 256 byte values), and `Vault::new`'s Ok tail.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vaults::deposit::{MoveOutcome, MoveRequest};
 use vaults::ledger_events::*;
@@ -731,15 +732,93 @@ fn create_doc() -> Json {
     Json::parse(CREATE_RECORDS)
 }
 
+fn byte_register(name: &str) -> bool {
+    matches!(
+        name,
+        "al" | "bl" | "cl" | "dl" | "sil" | "dil" | "bpl" | "spl"
+    ) || name
+        .strip_prefix('r')
+        .and_then(|r| r.strip_suffix('b'))
+        .is_some_and(|n| n.parse::<u8>().is_ok())
+}
+
+/// The byte values whose real-byte run of `body`'s flag test reaches the flag-0 side (the 10000.0 tail).
+///
+/// Review finding (flag 2): the test reads the whole byte. `static.fee_branch` records the instruction
+/// (`test r12b,r12b` in the inner bodies, `cmp byte [rsp+0x18],0` in the arm) and its `je` to the flag-0
+/// side; `flag_test_runs` holds those two real instructions run for all 256 byte values.
+fn flag_zero_side(doc: &Json, body: &str) -> BTreeSet<u8> {
+    let branch = doc.at("static").at("fee_branch").at(body);
+    let insn: Vec<&str> = branch.at("test_insn").arr().iter().map(Json::str).collect();
+    let ops: Vec<&str> = insn[1].split(", ").collect();
+    match insn[0] {
+        // `test` of one byte register with itself: ZF only when all eight bits are 0.
+        "test" => assert!(
+            ops.len() == 2 && ops[0] == ops[1] && byte_register(ops[0]),
+            "{body}: {insn:?}"
+        ),
+        // `cmp byte [m], 0`: ZF only when the byte is 0.
+        "cmp" => assert!(
+            ops.len() == 2 && ops[0].starts_with("byte ptr [") && ops[1] == "0",
+            "{body}: {insn:?}"
+        ),
+        other => panic!("{body}: unexpected flag test {other}"),
+    }
+    let jcc = branch.at("jcc_insn").arr();
+    assert_eq!(jcc[0].str(), "je", "{body}");
+    assert_eq!(jcc[1].str(), branch.at("zero_side").str(), "{body}");
+    let runs = doc.at("flag_test_runs").at(body);
+    assert_eq!(
+        runs.at("from").str(),
+        branch.at("test").arr()[0].str(),
+        "{body}"
+    );
+    assert_eq!(
+        runs.at("zero_side").str(),
+        branch.at("zero_side").str(),
+        "{body}"
+    );
+    assert_eq!(
+        runs.at("nonzero_side").str(),
+        branch.at("nonzero_side").str(),
+        "{body}"
+    );
+    assert_eq!(runs.at("values_run").uint(), 256, "{body}");
+    let zero: BTreeSet<u8> = runs
+        .at("zero_side_values")
+        .arr()
+        .iter()
+        .map(|v| u8::try_from(v.uint()).unwrap())
+        .collect();
+    assert_eq!(
+        runs.at("nonzero_side_count").uint(),
+        256 - zero.len() as u64,
+        "{body}"
+    );
+    zero
+}
+
 #[test]
 fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
     let doc = create_doc();
     let bodies = doc.at("bodies");
     let hash = context_hash(1, MODE, CREATE_A, CREATE_B);
-    let mut runs = 0;
+    let mut runs = BTreeSet::new();
     for body in ["inner_a", "inner_b", "arm"] {
-        // "" is the xorpd tail (non-zero flag), "fee/" the movsd [0x459380] tail (flag 0).
-        for (tail, flag) in [("", 1u8), ("fee/", 0u8)] {
+        let zero_side = flag_zero_side(&doc, body);
+        // The review's values: 2 has bit 0 clear, 0x80 only the top bit set; neither is the flag-0 side.
+        assert!(
+            !zero_side.contains(&2) && !zero_side.contains(&0x80),
+            "{body}"
+        );
+        // Every byte value takes the tail its flag-test run reached: "fee/" is the movsd [0x459380] tail
+        // (flag-0 side), "" the xorpd tail.
+        for flag in 0..=u8::MAX {
+            let tail = if zero_side.contains(&flag) {
+                "fee/"
+            } else {
+                ""
+            };
             for amount in [0x2540be400u64, 0x8000000000000401] {
                 let key = format!("{body}/{tail}{amount:#x}");
                 let run = bodies.at(&key);
@@ -751,12 +830,16 @@ fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
                 let mut buf = [0xee; DELTA_LEN];
                 buf[0x2c..].copy_from_slice(&stale);
                 let event = VaultCreate::from_frame(amount, flag, vault());
-                assert_eq!(event.fee, if flag == 0 { 10_000.0 } else { 0.0 }, "{key}");
+                assert_eq!(
+                    event.fee,
+                    if tail == "fee/" { 10_000.0 } else { 0.0 },
+                    "{key} flag {flag:#x}"
+                );
                 let mut image = buf;
                 LedgerDelta::VaultCreate(event).write_image(&mut image);
                 assert_eq!(
                     image, delta,
-                    "{key}: head 2^63+3, usdc, fee, vault; tail kept"
+                    "{key} flag {flag:#x}: head 2^63+3, usdc, fee, vault; tail kept"
                 );
                 assert_eq!(
                     LedgerDelta::from_image(&delta),
@@ -783,18 +866,19 @@ fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
                     assert_eq!(calls.len(), 1);
                     assert_eq!(calls[0].site, SITE_CREATE);
                     assert_eq!(calls[0].row.users, vec![creator(), vault()]);
-                    assert_eq!(calls[0].row.delta, delta, "{key}");
+                    assert_eq!(calls[0].row.delta, delta, "{key} flag {flag:#x}");
                 } else {
                     assert_eq!(
                         (s.at("sink").str(), s.at("receiver").str()),
                         ("discard", "0xb9b")
                     );
                 }
-                runs += 1;
+                runs.insert(key);
             }
         }
     }
-    assert_eq!(runs, 12);
+    // All 12 tail runs (3 bodies x 2 tails x 2 amounts) are reached by some flag value.
+    assert_eq!(runs.len(), 12);
     // 2^63 + 1025 rounds once to 2^63 + 2048 before the division by 1e6.
     let big: [u8; DELTA_LEN] = arr(sinks_of(bodies.at("inner_a/0x8000000000000401"))[0]
         .at("delta")
@@ -906,7 +990,17 @@ fn vault_creation_records_vault_create_not_the_move_core_deposit() {
         deposit_events(&req, &accepted)[0].delta,
         LedgerDelta::VaultDeposit(_)
     ));
-    for (flag, fee) in [(0u8, 10_000.0), (1, 0.0)] {
+    // Every flag byte, with the fee its real flag-test run selects; the three bodies agree.
+    let zero_side = flag_zero_side(&doc, "inner_a");
+    for body in ["inner_b", "arm"] {
+        assert_eq!(flag_zero_side(&doc, body), zero_side, "{body}");
+    }
+    for flag in 0..=u8::MAX {
+        let fee = if zero_side.contains(&flag) {
+            VAULT_CREATE_FEE
+        } else {
+            0.0
+        };
         let events = create_events(creator(), vault(), 0x2540be400, flag, &accepted);
         assert_eq!(
             events,
@@ -917,7 +1011,8 @@ fn vault_creation_records_vault_create_not_the_move_core_deposit() {
                     fee,
                     vault: vault(),
                 }),
-            }]
+            }],
+            "flag {flag:#x}"
         );
     }
     // Err: only the Ok side of Vault::new's result test reaches the sink call, in all three bodies.

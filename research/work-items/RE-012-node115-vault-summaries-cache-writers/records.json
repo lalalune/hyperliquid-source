@@ -569,6 +569,11 @@
   "slot_load_sites": 21,
   "va": "0x64fdc1c"
  },
+ "handler_C": {
+  "C": "O + 0x708 (0x29695ce)",
+  "C_in_arc_inner": "0x708",
+  "load": "O = [[future + 8] + 8] (0x29695c6, 0x29695ca)"
+ },
  "lock_census": {
   "0x6a8": {
    "on +0x6a8 / exclusive_acquire": [
@@ -729,15 +734,8 @@
     "0x2b0cc50"
    ]
   },
+  "0xda0": {},
   "0xdb0": {
-   "loaded pointer / other expected=['cmpxchg', 'load [rdi]'] new=['load [rsp + 0x330]']": [
-    "0x17457f0"
-   ],
-   "loaded pointer / other expected=['const 0xcc'] new=['const 0x84']": [
-    "0x17457f0"
-   ]
-  },
-  "0xdc0": {
    "loaded pointer / other expected=['cmpxchg', 'load [rdi]'] new=['load [rsp + 0x330]']": [
     "0x17457f0"
    ],
@@ -1843,7 +1841,51 @@
  },
  "startup_construction": [
   {
-   "C_minus_O": "0x708",
+   "arc_drop": {
+    "argument": "rsp + 0x3e0",
+    "call": "0x2aef359 call 0x2a966c0",
+    "fde": "0x2a966c0",
+    "fields": [
+     "+0x10 -> 0x2aa1fe0",
+     "+0x708 -> 0x2a9d3c0",
+     "+0xdd8 -> 0x2a9da10"
+    ]
+   },
+   "arc_inner": {
+    "allocation": "0x1498 bytes at 0x2aedc76 (slot 0x64df480 -> 0x6355830)",
+    "copy_into_allocation": "0x2aedc98",
+    "fields": [
+     {
+      "arc_offset": "0x10",
+      "copy": "0x2aedc14",
+      "from": "self + 0xcd8",
+      "object": "user-role cache",
+      "size": "0x6f8"
+     },
+     {
+      "arc_offset": "0x708",
+      "copy": "0x2aedc2b",
+      "from": "self + 0x13e0",
+      "object": "C",
+      "size": "0x6d0"
+     },
+     {
+      "arc_offset": "0xdd8",
+      "copy": "0x2aedc43",
+      "from": "rsp + 0x3e0",
+      "object": "X",
+      "size": "0x6c0"
+     }
+    ],
+    "image": "rsp + 0x3e0: strong = 1, weak = 1, data from rsp + 0x3f0",
+    "staging": "rsp + 0x3210",
+    "strong_increment": "0x2aedca6"
+   },
+   "built_in_future": {
+    "C": "self + 0x13e0",
+    "X": "rsp + 0x3e0",
+    "user-role cache": "self + 0xcd8"
+   },
    "constructor_args": {
     "r8": [
      "lea [rip->0x6446358]"
@@ -1862,11 +1904,13 @@
     ]
    },
    "constructor_call": "0x2aed998",
+   "constructor_flags": {
+    "C": "0x6c8",
+    "X": "0x6b8",
+    "user-role cache": "0x6f0"
+   },
    "future": "0x2aeaef0",
    "inner_poll": "0x2979c10",
-   "owner_constructor_rdi": [
-    "lea [rbx + 0xcd8]"
-   ],
    "poll_call": "0x2aed8cc",
    "poll_rax": [
     "lea [rip->0x6442ac0]",
@@ -1884,7 +1928,51 @@
    ]
   },
   {
-   "C_minus_O": "0x708",
+   "arc_drop": {
+    "argument": "rsp + 0x730",
+    "call": "0x2cba91d call 0x2c84910",
+    "fde": "0x2c84910",
+    "fields": [
+     "+0x10 -> 0x2c8dee0",
+     "+0x708 -> 0x2c8a8e0",
+     "+0xdd8 -> 0x2c8abe0"
+    ]
+   },
+   "arc_inner": {
+    "allocation": "0x1498 bytes at 0x2cb9260 (slot 0x64df480 -> 0x6355830)",
+    "copy_into_allocation": "0x2cb9282",
+    "fields": [
+     {
+      "arc_offset": "0x10",
+      "copy": "0x2cb91fe",
+      "from": "self + 0xcd8",
+      "object": "user-role cache",
+      "size": "0x6f8"
+     },
+     {
+      "arc_offset": "0x708",
+      "copy": "0x2cb9215",
+      "from": "self + 0x13e0",
+      "object": "C",
+      "size": "0x6d0"
+     },
+     {
+      "arc_offset": "0xdd8",
+      "copy": "0x2cb922d",
+      "from": "rsp + 0x730",
+      "object": "X",
+      "size": "0x6c0"
+     }
+    ],
+    "image": "rsp + 0x730: strong = 1, weak = 1, data from rsp + 0x740",
+    "staging": "rsp + 0x3210",
+    "strong_increment": "0x2cb9290"
+   },
+   "built_in_future": {
+    "C": "self + 0x13e0",
+    "X": "rsp + 0x730",
+    "user-role cache": "self + 0xcd8"
+   },
    "constructor_args": {
     "r8": [
      "lea [rip->0x644ca00]"
@@ -1903,11 +1991,13 @@
     ]
    },
    "constructor_call": "0x2cb8fb8",
+   "constructor_flags": {
+    "C": "0x6c8",
+    "X": "0x6b8",
+    "user-role cache": "0x6f0"
+   },
    "future": "0x2cb6500",
    "inner_poll": "0x2979c10",
-   "owner_constructor_rdi": [
-    "lea [rbx + 0xcd8]"
-   ],
    "poll_call": "0x2cb8eec",
    "poll_rax": [
     "lea [rip->0x6442ac0]",
