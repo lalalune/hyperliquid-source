@@ -153,5 +153,52 @@ class MapRemoveTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = subject
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(b'x', 0, 'x', 'l'),
+                     lambda: m._pins(b'x', AliasDict({}), 'r'),
+                     lambda: m._pins(b'x', {'a': [0, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {}, AliasStr('r')),
+                     lambda: m._slot_call(b'x', 0, True, 'l'),
+                     lambda: m._relocations(b'x', AliasStr('.rela.dyn')),
+                     lambda: m._dynsym_names('x'),
+                     lambda: m.slot_bindings(LyingBytes(b'x')),
+                     lambda: m._text('x'),
+                     lambda: m._fde_bodies(LyingBytes(b'x')),
+                     lambda: m._body_of(AliasList([]), {}, 0),
+                     lambda: m._body_of([], AliasDict({}), 0),
+                     lambda: m._body_of([], {}, True),
+                     lambda: m.direct_call_census(b'x', [1]),
+                     lambda: m.direct_call_census(b'x', (True,)),
+                     lambda: m.slot_call_census(b'x', 1.0),
+                     lambda: m.riprel_census('x', (1,)),
+                     lambda: m.fnv_bodies(b'x', (), {}),
+                     lambda: m.byte_imm_stores(LyingBytes(b'x'), 0x80),
+                     lambda: m.byte_imm_stores(b'x', True),
+                     lambda: m._has_imul58('x'),
+                     lambda: m.tied_erase_candidates(b'x', ()),
+                     lambda: m.tzcnt_bsr_bodies(b'x', AliasList([])),
+                     lambda: m.mov80_imul58_bodies('x', []),
+                     lambda: m.cluster_imm_stores(b'x', {}),
+                     lambda: m.rela_addend_census(b'x', 1.0),
+                     lambda: m.absolute_word_census(b'x', True),
+                     lambda: m.analyze('x'),
+                     lambda: m._objdump(1, 0, 1),
+                     lambda: m.generate(1, 'out'),
+                     lambda: m.generate('bin', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.byte_imm_stores(b'', 0x80), [])
+        self.assertFalse(m._has_imul58(b''))
+
+
 if __name__ == '__main__':
     unittest.main()
