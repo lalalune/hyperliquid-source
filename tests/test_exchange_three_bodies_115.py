@@ -1,0 +1,50 @@
+"""RE-010 #3919: archived cooldown, vote and minimum-leg comparisons."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ITEMS = ROOT / "research/work-items"
+sys.path.insert(0, str(ROOT / "tools"))
+from bole_rate115 import load_image
+from byte_progress import compare, load_registry
+
+
+class ExchangeThreeBodies(unittest.TestCase):
+    def test_three_bodies(self):
+        self.check("RE-010-node115-exchange-three-bodies", [0x2420b60, 0x2c59360, 0x36939f0], 1034)
+
+    def test_cleared_group_vote(self):
+        self.check("RE-010-node115-exchange-cleared-group", [0x2420c90], 457)
+
+    def check(self, name, starts, size):
+        packet = ITEMS / name
+        image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        code = bytes.fromhex((packet / "rebuilt.hex").read_text())
+        records = json.loads((packet / "bindings.json").read_text())["records"]
+        windows = {w["start"]: w for w in load_registry(
+            ROOT, "research/byte-windows.json")["windows"] if w["evidence"].startswith(str(packet.relative_to(ROOT)) + "/")}
+        self.assertEqual(sorted(windows), starts)
+        total = 0
+        for row in records:
+            start, end = row["start"], row["end"]
+            self.assertEqual(image.exact_fde(start), (start, end))
+            at = image.offset(start)
+            linked = image.blob[at:at + end - start]
+            source = code[row["source_offset"]:][:end - start]
+            metrics = compare(source, linked, row["relocations"])
+            self.assertTrue(metrics["relocation_qualified"])
+            masked = {i for r in row["relocations"] for i in range(r["offset"], r["offset"] + 4)}
+            self.assertEqual(masked, {i for b in row["bindings"] for i in range(b["offset"], b["offset"] + 4)})
+            window = windows[start]
+            self.assertEqual(window["end"], end)
+            self.assertEqual(window["component"], "exchange")
+            self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
+            total += end - start
+        self.assertEqual((len(records), total, len(code)), (len(starts), size, size))
+
+
+if __name__ == "__main__":
+    unittest.main()
