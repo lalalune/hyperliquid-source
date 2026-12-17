@@ -153,7 +153,11 @@ def replay(write=False):
     t = ELF["Target"](image)
     path = ROOT / "research/byte-windows.json"
     registry = json.loads(path.read_bytes())
-    rows = registry["windows"]
+    shards = {name: json.loads((ROOT / name).read_bytes()) for name in registry.get("shards", [])}
+    slots = [(doc["windows"], j, name) for name, doc in shards.items() for j in range(len(doc["windows"]))]
+    slots += [(registry.get("windows", []), j, None) for j in range(len(registry.get("windows", [])))]
+    rows = [lst[j] for lst, j, _ in slots]
+    dirty = set()
     dest = helpers(t, {r["start"]: r for r in rows})
     objects = compile_inputs()
     sections = {x["wrapper_symbol"]: x["compiled_section"] for x in
@@ -218,6 +222,9 @@ def replay(write=False):
         new = dict(old, prior_candidate=old, source=src, evidence=REPORT, relocations=None)
         if write:
             rows[i] = new
+            lst, j, name = slots[i]
+            lst[j] = new
+            dirty.add(name)
         else:
             require(current == new, "registry drift")
         linked.extend(body)
@@ -231,6 +238,8 @@ def replay(write=False):
         else:
             require((ROOT / name).read_bytes() == data and registry["evidence_sha256"][name] == sha(data), name)
     if write:
+        for name in sorted(n for n in dirty if n is not None):
+            (ROOT / name).write_text(json.dumps(shards[name], separators=(",", ":"), ensure_ascii=False)+"\n")
         path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
     print(HERE.name, DIGEST, stats, "shift, opcode and reversal controls passed")
     return result

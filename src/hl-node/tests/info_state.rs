@@ -3,10 +3,11 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::{Arc, RwLock};
 
-use clearinghouse::spot_clearinghouse::SpotTokenSpec;
+use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
 use global_constants::ChainName;
 use hl_node::engine::NodeEngine;
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+use hl_node::spot_state;
 
 #[test]
 fn requests_without_backing_state_fail_instead_of_reporting_zero() {
@@ -58,20 +59,72 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     assert_eq!(ask("approvedBuilders").body, "[]");
     {
         let mut state = engine.write().unwrap();
-        state.approve_builder_fee([7; 20], [0xfe; 20], 0.00012).unwrap();
-        state.approve_builder_fee([8; 20], [0x33; 20], 0.00023).unwrap();
-        state.approve_builder_fee([7; 20], [0x0a; 20], 0.00034).unwrap();
+        state.approve_builder_fee([7; 20], [0xfe; 20], 12);
+        state.approve_builder_fee([8; 20], [0x33; 20], 23);
+        state.approve_builder_fee([7; 20], [0x0a; 20], 34);
     }
     assert_eq!(
         ask("approvedBuilders").body,
         format!(r#"["0x{}","0x{}"]"#, "0a".repeat(20), "fe".repeat(20))
     );
-    engine.write().unwrap().approve_builder_fee([7; 20], [0x0a; 20], 0.0).unwrap();
+    engine.write().unwrap().approve_builder_fee([7; 20], [0x0a; 20], 0);
     assert_eq!(ask("approvedBuilders").body, format!(r#"["0x{}"]"#, "fe".repeat(20)));
+
+    // The fee is a bare number, and 0 for a builder without an approval.
+    let fee = |builder: &str| {
+        let builder = builder.repeat(20);
+        let user = "07".repeat(20);
+        send(&format!(r#"{{"type":"maxBuilderFee","user":"0x{user}","builder":"0x{builder}"}}"#)).body
+    };
+    assert_eq!([fee("fe"), fee("33"), fee("0a")], ["12", "0", "0"]);
 
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     engine.write().unwrap().register_spot_token(usdc);
     assert!(ask("spotMeta").body.contains(r#""name":"USDC""#));
     server.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn spot_balances_are_answered_in_the_json_of_node_115() {
+    let dir = std::env::temp_dir().join(format!("hl-spot-state-{}", std::process::id()));
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+    let user = [7; 20];
+    let ask = |engine: &NodeEngine| {
+        spot_state::json(engine.spot_tokens(), engine.spot_user_balances(&user))
+    };
+    assert_eq!(ask(&engine).unwrap(), r#"{"balances":[]}"#);
+    for (name, wei_decimals) in [("first", 8), ("PURR", 5), ("a\"b", 0), ("WIDE", 18)] {
+        engine.register_spot_token(SpotTokenSpec { name: name.into(), sz_decimals: 0, wei_decimals });
+    }
+    // Credited out of order. Token 2 is credited with nothing.
+    for (token, wei) in [(3, 1_234_567_891_500_000_000), (2, 0), (1, 100_000), (0, 1)] {
+        engine.credit_spot_user_balance(user, token, wei).unwrap();
+    }
+    let row = |coin: &str, token: usize, total: &str| {
+        format!(r#"{{"coin":"{coin}","token":{token},"total":"{total}","hold":"0.0","entryNtl":"0.0"}}"#)
+    };
+    // Token 0 is always called USDC. Ten decimals are kept.
+    let rows = [row("USDC", 0, "0.00000001"), row("PURR", 1, "1.0"), row("WIDE", 3, "1.2345678915")];
+    assert_eq!(ask(&engine).unwrap(), format!(r#"{{"balances":[{}]}}"#, rows.join(",")));
+    engine.credit_spot_user_balance(user, 2, u64::MAX).unwrap();
+    assert!(ask(&engine).unwrap().contains(&row(r#"a\"b"#, 2, "18446744073709551616.0")));
+    // A balance of a token that does not exist has no name or unit.
+    engine.credit_spot_user_balance(user, 4, 1).unwrap();
+    assert_eq!(ask(&engine), Err("no token 4".into()));
+
+    // `hold` is in units of the token and `entryNtl` always has eight decimals. A
+    // row needs one of `total` and `hold`.
+    let balances = [(0, 0, 9), (0, 250_000, 0), (300_000, 100_000, 1_250_000_000)];
+    let balances = balances.map(|(total, hold, entry_ntl)| SpotBalance { total, hold, entry_ntl });
+    let purr = engine.spot_tokens()[1].clone();
+    let tokens = [purr.clone(), purr.clone(), purr];
+    assert_eq!(
+        spot_state::json(&tokens, balances.into_iter().enumerate()).unwrap(),
+        concat!(
+            r#"{"balances":[{"coin":"PURR","token":1,"total":"0.0","hold":"2.5","entryNtl":"0.0"},"#,
+            r#"{"coin":"PURR","token":2,"total":"3.0","hold":"1.0","entryNtl":"12.5"}]}"#
+        )
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -1,0 +1,28 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-json",
+ "windows": [
+  {
+   "id": "node115-risk-question-json-3c03c10",
+   "function": "..QuestionSpec$GT$9serialize",
+   "start": "0x3c03c10",
+   "role": "serde-derived Serialize of a 4-field question struct (rebuilt as QuestionSpec) into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (String +0x0), D (String +0x18), u (u64 +0x30), o (collection +0x38) through serialize_entry 0x4663600 (x2), 0x4649740 and 0x4644880, then SerializeStruct::end 0x3d2dd80",
+   "attribution": "Same keys, field offsets and serialize_entry callees as the 5-key Question serializer 0x3c0c1e0 minus its s field; offsets +0x0/+0x18/+0x30/+0x38 equal the Question layout of the registered question-settle/add packets. That this struct is QuestionSpec (struct QuestionSpec is a rodata literal) is an inference only."
+  },
+  {
+   "id": "node115-risk-question-json-3c0c1e0",
+   "function": "..Question$GT$9serialize",
+   "start": "0x3c0c1e0",
+   "role": "serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80",
+   "attribution": "Field offsets +0x0/+0x18/+0x30/+0x38/+0x50 equal the Question layout established by the registered question clone 0x3d37ae0 (whose +0x50 field is a BTreeSet) and question-settle/add packets; key literals N 0x7bb1cc, D 0x7bad69, u 0x7ba759, o 0x7b9b9a, s 0x7ba255."
+  },
+  {
+   "id": "node115-risk-question-json-3c05360",
+   "function": "..TaggedName$GT$9serialize",
+   "start": "0x3c05360",
+   "role": "serde-derived Serialize of the 0x20-byte 2-key struct (rebuilt as TaggedName) into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: key t (+0x18 field, serialize_entry 0x4646890) and key n (String +0x0, serialize_entry 0x4663600), then the object end inline",
+   "attribution": "Same keys t/n and field offsets as the registered rmp-serde serializer 0x3c057a0 (RE-007-node115-risk-question-rmp); placement in the risk question-book serializer cluster. The type name is unknown."
+  }
+ ]
+}

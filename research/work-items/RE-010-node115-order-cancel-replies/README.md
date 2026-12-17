@@ -492,8 +492,11 @@ from the ELF bytes. No network, keys or chain actions were used.
   not reach the loop. For larger values `quantity_text` relies on the
   inference that the target formats with the same `core` algorithm.
   Update: [RE-010-node115-quantity-text-bignum](../RE-010-node115-quantity-text-bignum/README.md)
-  decodes the loop's three register forms locally. The loop first runs at
-  2^259 + 1 ulp, and its 315 texts up to `f64::MAX` equal `quantity_text`.
+  decodes the loop's three register forms locally. From 1 up, the loop
+  first runs at 2^259 + 1 ulp. Values up to 2^-290 whose Grisu attempt
+  gives up, subnormals included, also reach it, through `0x1685dbd`, and
+  print `0.0`. None of the 80 texts here is such a value (corrected after
+  the round-2 review). Its 335 texts equal `quantity_text`.
 - Unknown:
   - which handlers produce filled and resting items (since answered by
     [RE-010-node115-order-status-writers](../RE-010-node115-order-status-writers/README.md));

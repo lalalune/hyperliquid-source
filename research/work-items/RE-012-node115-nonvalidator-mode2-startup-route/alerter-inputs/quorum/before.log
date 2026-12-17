@@ -1,0 +1,10 @@
+error[E0432]: unresolved imports `node_runtime::time_lock::TimeLockRecord`, `node_runtime::time_lock::check_active`
+ --> tests/time_lock_quorum.rs:2:40
+  |
+2 | use node_runtime::time_lock::{Release, TimeLockRecord, check_active};
+  |                                        ^^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `check_active` in `time_lock`
+  |                                        |
+  |                                        no `TimeLockRecord` in `time_lock`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node-runtime` (test "time_lock_quorum") due to 1 previous error

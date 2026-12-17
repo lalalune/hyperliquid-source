@@ -12,8 +12,8 @@ registered yet. This packet does not close the staking identity gate.
 | Target | `artifacts/node/115/hl-node`, SHA-256 `a6e2897c...5301` |
 | FDE | `0x387d5c0..0x387d75b`, has an LSDA |
 | Only rel32 caller | `0x3c3eddf`, inside `c_staking_validator_lifecycle` FDE `0x3c3d480..0x3c3f412` |
-| Direct calls | `0x3db7f00` (unregistered), `0x35525a0` (`node115-rsc-35525a0`), `0x436d110` (`node115-coll-w12-436d110`), `_Unwind_Resume` PLT `0x63f0a50` |
-| GOT calls | `0x64df480` -> `0x6355830` (`_rjem_malloc` window), `0x64df4a0` -> `0x635de30` (`_rjem_sdallocx` window), `0x64df490` -> `0x141e251` (`node115-reserve-failure-141e251`), `0x64e9140` -> `0x36eb580` (unregistered) |
+| Direct calls | `0x3db7f00` (not matched here), `0x35525a0` (`node115-rsc-35525a0`), `0x436d110` (`node115-coll-w12-436d110`), `_Unwind_Resume` PLT `0x63f0a50` |
+| GOT calls | `0x64df480` -> `0x6355830` (`_rjem_malloc` window), `0x64df4a0` -> `0x635de30` (`_rjem_sdallocx` window), `0x64df490` -> `0x141e251` (`node115-reserve-failure-141e251`), `0x64e9140` -> `0x36eb580` (not matched here) |
 | `0x36eb580` rel32 callers | none (reached only through GOT slot `0x64e9140`) |
 | Compiled body | 411 bytes, 0 differences outside relocation fields, every relocation resolves to the destination above |
 | LSDA | byte-equal, no relocations in the source `.gcc_except_table` section |

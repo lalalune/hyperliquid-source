@@ -17,9 +17,7 @@ byte-windows (strictly disjoint from `RE-001-i3906-foundation-relocations` and
   3. `rodata_unique_hex` / `rodata_unique_utf8` / `rodata_unique_const8`: Pure ELF
      `.rodata` unique literal and 8-byte-aligned IEEE-754 `f64` constant lookups
      (`count == 1` across `.rodata`).
-  4. `panic_loc_unique`: Pure ELF `.data.rel.ro` + `.rela.dyn` `R_X86_64_RELATIVE`
-     unique `core::panic::Location` `(file, line, col)` lookup (`count == 1`).
-  5. `cgu_band_heldout_anchor`: Strictly held-out anchor window #0 per multi-window
+  4. `cgu_band_heldout_anchor`: Strictly held-out anchor window #0 per multi-window
      `(packet, cgu_band)` in `BAND_ANCHOR_PKTS` (`lock-snapshot`, `lock-owned`,
      `lock-results`, `lock-shared`, `lock-info`, `lock-release`, `lu-boxed-spawn`),
      transferring only monomorphic `.Lanon.*` / `lubin` constants to distinct sibling
@@ -129,44 +127,6 @@ def load_source_bytes(root: Path, bcache: dict[str, bytes], w: dict) -> bytes:
     return raw[off : off + (w["end"] - w["start"])]
 
 
-def parse_relative_table(blob: bytes, secs: dict[str, dict]) -> dict[int, int]:
-    rela = secs[".rela.dyn"]
-    rel_map: dict[int, int] = {}
-    for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
-        r_offset, r_info, r_addend = struct.unpack_from("<QQq", blob, off)
-        if (r_info & 0xFFFFFFFF) == 8:
-            rel_map[r_offset] = r_addend
-    return rel_map
-
-
-def build_panic_location_index(blob: bytes, secs: dict[str, dict], rel_map: dict[int, int]) -> dict[tuple[str, int, int], set[int]]:
-    ro = secs[".rodata"]
-    ro_va, ro_off, ro_sz = ro["address"], ro["offset"], ro["size"]
-    rodata = blob[ro_off : ro_off + ro_sz]
-    dr = secs[".data.rel.ro"]
-    dr_va, dr_off, dr_sz = dr["address"], dr["offset"], dr["size"]
-    dr_data = blob[dr_off : dr_off + dr_sz]
-
-    loc_index: dict[tuple[str, int, int], set[int]] = defaultdict(set)
-    for slot_va, ptr_va in rel_map.items():
-        if dr_va <= slot_va <= dr_va + dr_sz - 24 and ro_va <= ptr_va < ro_va + ro_sz:
-            rel_off = slot_va - dr_va
-            flen, line, col = struct.unpack_from("<QII", dr_data, rel_off + 8)
-            if 1 <= flen <= 256 and 1 <= line <= 100_000 and 1 <= col <= 500:
-                ro_pos = ptr_va - ro_va
-                if ro_pos + flen <= ro_sz:
-                    raw_s = rodata[ro_pos : ro_pos + flen]
-                    if all(32 <= b < 127 for b in raw_s):
-                        s = raw_s.decode("ascii")
-                        if ".rs" in s:
-                            loc_index[(s, line, col)].add(slot_va)
-                            if "/library/" in s:
-                                tail = s.split("/library/", 1)[1]
-                                loc_index[(tail, line, col)].add(slot_va)
-                                loc_index[("library/" + tail, line, col)].add(slot_va)
-    return loc_index
-
-
 def apply_relocation(buf: bytearray, w_start: int, r: dict, dest: int) -> None:
     off = r["offset"]
     kind = r["kind"]
@@ -212,9 +172,6 @@ def run_placement(root: Path):
     ro = secs[".rodata"]
     ro_va, ro_off, ro_sz = ro["address"], ro["offset"], ro["size"]
     rodata = blob[ro_off : ro_off + ro_sz]
-
-    rel_map = parse_relative_table(blob, secs)
-    loc_index = build_panic_location_index(blob, secs, rel_map)
 
     # Phase 1: Independent external bindings (tlto + lsr) and held-out CGU-band anchors
     tlto = json.loads(
@@ -338,9 +295,11 @@ def run_placement(root: Path):
                     pred, rule = tlto_exact[(kind, sym)], "tlto_exact"
                 if pred is None and ns and (kind, ns) in tlto_norm:
                     pred, rule = tlto_norm[(kind, ns)], "tlto_norm"
-                if pred is None and (kind, sym) in lsr_exact:
+                # The lsr table was read from this anchor, so it cannot predict it.
+                own = w["start"] == lsr["anchor"]
+                if pred is None and not own and (kind, sym) in lsr_exact:
                     pred, rule = lsr_exact[(kind, sym)], "lsr_exact"
-                if pred is None and ns and (kind, ns) in lsr_norm:
+                if pred is None and not own and ns and (kind, ns) in lsr_norm:
                     pred, rule = lsr_norm[(kind, ns)], "lsr_norm"
                 if pred is None and kind == 2 and isinstance(b.get("constant_hex"), str):
                     cb = bytes.fromhex(b["constant_hex"])
@@ -368,11 +327,6 @@ def run_placement(root: Path):
                             if i1 != -1 and rodata.find(cb, i1 + 1) == -1:
                                 pred, rule = ro_va + i1, "rodata_unique_" + tag
                                 break
-                if pred is None and kind == 2 and isinstance(b.get("location"), list) and len(b["location"]) == 3:
-                    key = (b["location"][0], int(b["location"][1]), int(b["location"][2]))
-                    locs = sorted(loc_index.get(key, set()))
-                    if len(locs) == 1:
-                        pred, rule = locs[0], "panic_loc_unique"
                 if pred is None and w["id"] not in band_anchor_ids and (kind, sym) in band_anchors.get((pkt, b_id), {}):
                     pred, rule = band_anchors[(pkt, b_id)][(kind, sym)], "cgu_band_heldout_anchor"
 
@@ -487,6 +441,7 @@ def run_placement(root: Path):
                 "end": e_va,
                 "bytes": length,
                 "placed_offset": placed_off,
+                "source_offset": placed_off,
                 "source_body_sha256": sha256_bytes(placed_bytes),
                 "prior_source_body_sha256": w["source"]["body_sha256"],
                 "target_body_sha256": w["target_body_sha256"],

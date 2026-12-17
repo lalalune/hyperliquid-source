@@ -1,6 +1,6 @@
 {
  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
- "unmutated_tests_passed": 18,
+ "unmutated_tests_passed": 19,
  "mutations": [
   {
    "mutation": "loader: no original refresh on a slow-path hit (0x4e33680/0x433bcf0)",
@@ -104,7 +104,8 @@
     "cache_database_matches_executed_0x5441fe0",
     "family_b_loader_with_inline_state_read_matches_validated_model",
     "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
-    "folding_state_reads_from_0x43c89a0_and_0x43c8f80"
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
    ]
   },
   {
@@ -175,7 +176,8 @@
     "cache_database_matches_executed_0x5441fe0",
     "cache_database_rules_from_0x5441fe0",
     "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
-    "folding_state_reads_from_0x43c89a0_and_0x43c8f80"
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80",
+    "state_reads_match_executed_0x3d48970_and_0x3d48700"
    ]
   },
   {
@@ -279,7 +281,12 @@
   },
   {
    "control": "occupied slot treated as vacant (0x5442102 je -> nop)",
-   "generator_rejected": "Halt: read outside every mapping: 0x0"
+   "changed_vectors": [
+    "emulated-cache.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0"
+   ]
   },
   {
    "control": "storage tag odd test -> bit 1 (0x43c8ab3)",
@@ -294,7 +301,14 @@
   },
   {
    "control": "basic read Some tag 1 -> 0 (0x43c902d)",
-   "generator_rejected": "Fail: balance outside the pool"
+   "changed_vectors": [
+    "emulated-cache.txt",
+    "emulated-reads.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80"
+   ]
   },
   {
    "control": "account absent read as found (0x43c8a20 je -> jne)",
@@ -336,15 +350,36 @@
   },
   {
    "control": "tag 8 undo writes the original (0x5be3972)",
-   "generator_rejected": "Fail: word outside the pool"
+   "changed_vectors": [
+    "emulated-undo.txt"
+   ],
+   "failing_tests": [
+    "undo_arms_match_executed_0x5be3400"
+   ]
   },
   {
    "control": "SLOAD A modern from spec 6 (0x2994025)",
-   "generator_rejected": "Fail: handler skip flag equals the row's"
+   "changed_vectors": [
+    "emulated-sload-rows.txt",
+    "emulated-sload.txt"
+   ],
+   "failing_tests": [
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
+    "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
+   ]
   },
   {
    "control": "SLOAD A skip when gas <= price (0x29942ac setb -> setbe)",
-   "generator_rejected": "Fail: handler skip flag equals the row's"
+   "changed_vectors": [
+    "emulated-sload-rows.txt",
+    "emulated-sload.txt"
+   ],
+   "failing_tests": [
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
+    "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
+   ]
   },
   {
    "control": "SLOAD A cold test bit 1 (0x2994389)",

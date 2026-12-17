@@ -1,0 +1,14 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py   (two clean builds, compare, byte and symbol controls, direct callers, archive check)
+drop_option_store 0x2ca2d10 57 bytes, 49 / 49 outside 2 operands, {'instruction mismatch': 49, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae44'] two builds agree
+drop_set21 0x2c87230 43 bytes, 35 / 35 outside 2 operands, {'instruction mismatch': 35, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae6b'] two builds agree
+drop_pair16 0x2c8b060 56 bytes, 48 / 48 outside 2 operands, {'instruction mismatch': 48, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae51'] two builds agree
+vec_deque_drop_e104 0x24fee80 160 bytes, 152 / 152 outside 2 operands, {'instruction mismatch': 152, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x23654b1', '0x2365520', '0x2be759e', '0x2c8c881', '0x2c8cef8', '0x2dc85fe'] two builds agree
+drop_store112 0x2c8c860 102 bytes, 82 / 82 outside 5 operands, {'instruction mismatch': 82, 'linked operand': 20, 'source symbol': 5}
+  direct call/jmp sites ['0x2beaab9'] two builds agree
+exit=0

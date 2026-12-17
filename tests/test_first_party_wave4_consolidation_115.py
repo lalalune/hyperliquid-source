@@ -112,7 +112,7 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
     def test_io_error_imports_match_the_constants_body(self):
         packet = PACKET.parent / 'RE-002-node115-rmp-cleanup-link'
         proof = json.loads((packet / 'linked-comparison.json').read_bytes())
-        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        db = byte_progress.load_registry(ROOT)
         row, = [r for r in db['windows'] if r['id'] == 'node115-fp-w4-1778770']
         link = proof['io_by_value'][str(row['start'])]
         self.assertEqual(row['dependency'], 'rust-core')

@@ -1,0 +1,10 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-reserve-weight-handlers/verify.py
+{"placed_equal": ["0x285e2d0", "0x58c2300", "0x58c23a0"], "raw_equal_unplaced": [150, 149, 149]}
+exit=0
+$ python3 -c (records summary)
+{"start": "0x285e2d0", "end": "0x285e369", "sha256": "996ec7994191026535deb0d542b647c37a624e2b4a60f682140dcb3afde05780", "callee": "0x2c69b70", "router_call": "0x2bdbcac", "router": "direct 0x2bdbaa0", "raw_equal_unplaced": 150, "placed_equal": true, "bit_flips_rejected": 1224}
+{"start": "0x58c2300", "end": "0x58c2399", "sha256": "6ae6e334b97344c512eba1eac2d56be58923839eb843b359e09735786566b4e9", "callee": "0x55f5cc0", "router_call": "0x55f9ba8", "router": "timed 0x55f99b0", "raw_equal_unplaced": 149, "placed_equal": true, "bit_flips_rejected": 1224}
+{"start": "0x58c23a0", "end": "0x58c2439", "sha256": "063fab9616331342ca506389e88002729d0305a428540295e920cd494de6c52c", "callee": "0x55f5af0", "router_call": "0x55fac78", "router": "timed 0x55faa80", "raw_equal_unplaced": 149, "placed_equal": true, "bit_flips_rejected": 1224}
+{"symbol": "_ZN2rw22reserve_request_weight17h0892c420c5aa1d2dE", "size": 153, "sha256": "b8bd98975c3ec0bf38a46c3621cc675ed0cbda6dce575f16d4b7d9aa80533e02", "relocations": [{"offset": 43, "kind": 4, "symbol": ".text._ZN2rw7reserve17h3e5c42ca6651b7c4E", "addend": -4}]}

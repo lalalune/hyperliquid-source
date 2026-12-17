@@ -1,0 +1,75 @@
+RE-015 (issue 3909): node #115 STATIC_CONFIG consumer 0x38d8100, the periodic ABCI state path
+==============================================================================================
+
+Status: **partial identity packet** for the constants component. It matches one function (315 B).
+It does not close the gate.
+
+Target: `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Static analysis only. The node binary is never executed.
+
+Result
+------
+
+| node FDE | size | result |
+|---|---|---|
+| 0x38d8100..0x38d823b | 315 B | **matches**: masked-equal to the harness function. All 17 rip/branch operands are identified independently, and the placed bytes (`linked.bin`) equal the node bytes |
+| 0x38d8240..0x38d8416 (caller) | 470 B | **not matched**: the committed best candidate is 501 B, with 221 positionally equal masked bytes. Recorded as a negative result |
+
+Reconstructed source (`harness/abci_paths/src/lib.rs`):
+
+    pub const PERIODIC_ABCI_STATES: &str = "periodic_abci_states";
+    pub fn periodic_abci_state_path(height: u64, day: Day) -> String {
+        format!("{}/{}/{}.rmp", format!("{}/data/{}", STATIC_CONFIG.cham_dir, PERIODIC_ABCI_STATES), day, height)
+    }
+
+Observations (from `offline.log` and `records.json`)
+----------------------------------------------------
+
+- The function forces STATIC_CONFIG (GOT 0x64e0918, RELATIVE to 0x64f06c0) and reads `cham_dir` at +0x18.
+  The cold path calls `Once::call` with vtable 0x646ea50 and the once.rs Location 0x646ea38 (line 219, column 20).
+  Vtable 0x646ea50 is one of the crate-local force vtables listed in `RE-015-node115-static-config-force-instances`.
+- Template 0x448b77 is `{}/data/{}`. Template 0x432d1a is `{}/{}/{}.rmp`.
+  The `&str` static at 0x646e9f0 points at `periodic_abci_states` (length 20).
+- The second argument goes through GOT 0x64e0b68 to 0x150ce90, the registered `Day` Display (foundation, `src/node115-base/src/liner_date.rs`).
+  The third goes through GOT 0x64e0a98 to 0x1689420, `<u64 as Display>::fmt`.
+- The two local Display helpers, 0x37be6f0 (`String`) and 0x46dd7f0 (`&str`), are equal to the harness copies modulo one rip field each.
+  Both were already registered by other lanes and get no credit here.
+- Frees go through `_rjem_sdallocx` (GOT 0x64df4a0 to 0x635de30). Unwinding goes through PLT 0x63f0a50, `_Unwind_Resume`.
+- Caller 0x38d8240 calls 0x38d8100 through GOT 0x64e9568. It computes `Utc::now().naive_local().date()`,
+  which panics with the chrono message `Local time out of range for NaiveDateTime`.
+  It returns `(state_path, format!("{}/{}/{}", data_dir("periodic_abci_state_statuses"), Day(date), height))`.
+
+Inferences (not proven by bytes alone)
+--------------------------------------
+
+- The name is a `const` (or another promotable constant) passed directly to `format!`. A `&str` parameter
+  produces a stack copy instead of the static 0x646e9f0.
+- The parameter is typed `Day`. A `NaiveDate` parameter wrapped inside the body keeps the date in `ebp`;
+  the node instead spills `edx` to its own stack slot at entry.
+- 0x38d8100 lives in a different crate from its caller: the call goes through the GOT, and the node keeps the
+  sret `mov rax, rbx` return. Built inside the same binary crate, ThinLTO internalised the function and dropped that return.
+- The harness crate names (`abci_paths`, `liner_date`) are placeholders. The node symbols are stripped.
+
+Unknowns
+--------
+
+- The exact shape of the caller 0x38d8240. Other attempted shapes, run in a scratch harness and not committed, scored lower than the committed candidate.
+- Which crate owns 0x38d8100 in the node.
+
+Reproduce
+---------
+
+    python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --check   # no compiler needed
+    python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --build   # cargo +1.95.0 --offline --locked
+    python3 -m unittest tests/test_constants_periodic_abci_state_path_115.py
+
+`--build` compiles `harness/`, a ThinLTO + tikv-jemallocator workspace. It reuses `global_constants` from
+`RE-015-node115-constants-cgu-order/harness` and chrono from `src/node115-base/vendor`. It then extracts
+`ours.bin`, `ours_caller.bin` and `ours.json` (the operand table, with harness symbol names and data bytes).
+`--check` recomputes `records.json` and `linked.bin` from the node and the committed `ours.*` files.
+
+Credit
+------
+
+One newly registered window: `node115-constants-periodic-abci-state-path-38d8100` (315 B) in
+`research/byte-windows/fp-constants.json`. `overlaps.py` printed nothing. Callees and helpers were already registered and are not credited.

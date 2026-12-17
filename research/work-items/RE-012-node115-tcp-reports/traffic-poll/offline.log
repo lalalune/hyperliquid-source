@@ -1,0 +1,40 @@
+$ CARGO_TARGET_DIR=work/tpb cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-reports/traffic-poll/Cargo.toml --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 12.26s
+$ python3 -B research/work-items/RE-012-node115-tcp-reports/traffic-poll/replay.py work/tpa work/tpb
+RE-012 #3911 traffic poll a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+target 0x4781880 size 1673 instructions 353 call-sites 20
+prior rebuild size 587 instructions 129 changed-lines 422 stackless 392
+work/tpa size 1692 instructions 353 changed-lines 62 stackless 8 same-mnemonics False prefix 74 call-sites 19
+  --- target
+  +++ rebuilt
+  @@ -220 +220 @@
+  -mov rsi,QWORD PTR [rip+X]
+  +mov WORD PTR [rsp+N],dx
+  @@ -225,2 +225,2 @@
+  -mov WORD PTR [rsp+N],dx
+  -mov QWORD PTR [rsp+N],rsi
+  +mov rax,QWORD PTR [rip+X]
+  +mov QWORD PTR [rsp+N],rax
+  @@ -306 +305,0 @@
+  -jmp L
+  @@ -345,0 +345 @@
+  +call QWORD PTR [rip+X]
+work/tpb size 1692 instructions 353 changed-lines 62 stackless 8 same-mnemonics False prefix 74 call-sites 19
+  --- target
+  +++ rebuilt
+  @@ -220 +220 @@
+  -mov rsi,QWORD PTR [rip+X]
+  +mov WORD PTR [rsp+N],dx
+  @@ -225,2 +225,2 @@
+  -mov WORD PTR [rsp+N],dx
+  -mov QWORD PTR [rsp+N],rsi
+  +mov rax,QWORD PTR [rip+X]
+  +mov QWORD PTR [rsp+N],rax
+  @@ -306 +305,0 @@
+  -jmp L
+  @@ -345,0 +345 @@
+  +call QWORD PTR [rip+X]
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42

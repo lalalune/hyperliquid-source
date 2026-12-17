@@ -75,7 +75,8 @@ MIN_VISITOR_CALLEES = 5
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
+from census_evidence import own_placements  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -228,7 +229,8 @@ def authenticate_any_num_window(data: bytes, text: dict, rodata: dict, datarelro
 def load_occupied_intervals():
     """Load all occupied intervals from live byte-windows.json and all committed sibling work-item packets."""
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -262,6 +264,11 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                # A later packet can re-link one of these registered FDEs.
+                # Skip only its digest-pinned record for that same body.
+                if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
+                        and (p, w.get('id'), s, e, w.get('sha256')) in placements):
+                    continue
                 intervals.append((s, e, p.parent.name))
     intervals.sort()
     merged = []

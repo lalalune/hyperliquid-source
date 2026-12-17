@@ -7,6 +7,8 @@
 
 pub mod annotation;
 pub mod aqav2;
+pub mod backstop_order;
+pub mod backstop_trading;
 pub mod begin_block;
 pub mod bole_liquidation;
 pub mod bole_position;
@@ -25,6 +27,7 @@ pub mod outcome_orders;
 pub mod perp_caps;
 pub mod perp_fill_size;
 pub mod perp_match_entry;
+pub mod perp_match_size;
 pub mod perp_order_ids;
 pub mod perp_pretrade;
 pub mod perp_rest_risk;

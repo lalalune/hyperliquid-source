@@ -1,10 +1,9 @@
 //! Calendar hour helper (node 115 0x1567ad0..0x1567b94, 196 B).
 //!
-//! The body matches only when the u8 conversion sits in its own function that
-//! is inlined during ThinLTO; crate::time::calendar_hour, the one-line form,
-//! compares the seconds as a 64-bit value instead. The target's two panic
-//! Locations are line 57, columns 44 and 54, so the original source shape is
-//! not established by this split.
+//! This split and the one-line version in `crate::time::calendar_hour` both
+//! reproduce the body with different ThinLTO settings. The latter needs the
+//! sink pass in the RE-001-node115-foundation-hour replay. The two panic
+//! locations at line 57, columns 44 and 54 leave the source shape open.
 
 use crate::time::NaiveDateTime;
 use chrono::Timelike;

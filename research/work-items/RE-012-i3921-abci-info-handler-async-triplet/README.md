@@ -1,5 +1,12 @@
 # RE-012 (#3921): `abci_state_info_handler.rs:53:22` async triplet `0x2968810` / `0x2968b40` / `0x2968e70`
 
+> **Status, superseded:** the four outer shells `0x2968470`, `0x2968810`, `0x2968b40` and `0x2968e70` are matched outside their
+> relocation fields and registered by `research/work-items/RE-015-node115-info-api-identity-batch-4`, commit `df19ff3c57`. That
+> packet explains the residue left here: the forwarded 16-byte context is an integer plus a pointer read after the
+> name check without rebinding, so SLP cannot join it with `self`, and the `+0x43` flag comes from a generic zero-sized argument.
+> The diff counts below are this packet history and are kept as partial and negative evidence; they claim no window.
+
+
 - Component ID: `info-api` (`info_server/src/abci_state_info_handler.rs`)
 - Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Toolchain recorded in target `.comment`: `rustc 1.95.0 (59807616e 2026-04-14)`, `LLD 22.1.2`
@@ -43,7 +50,7 @@
 
 ## Sibling outer `0x2968470` on the same harness (run 4, partial)
 
-Observations from the ELF: `0x2968470` (FDE `0x2968470..0x2968801`, 913 B, **not registered**) has the same state-0 shape as
+Observations from the ELF: `0x2968470` (FDE `0x2968470..0x2968801`, 913 B, not registered at the time of run 4) has the same state-0 shape as
 `0x2968810` with one extra `u32` capture at `+0x40`, a 128-byte result whose pending check is a 16-byte compare against tag 2, and
 an error exit that writes tag 1 plus the `u16` code `0x158`. It boxes a `0x50`-byte inner future whose vtable `0x6443410` points
 (R_X86_64_RELATIVE at `0x6443428`) to the poll `0x29832c0`, which is **already registered** (wave-2 `wa_str8_r128u128`, a
@@ -56,6 +63,14 @@ an error exit that writes tag 1 plus the `u16` code `0x158`. It boxes a `0x50`-b
 | variant | outer `0x2968470` instr | outer diff lines | inner vs `0x29832c0` diff lines |
 |---|---:|---:|---:|
 | `outer_s32k` | 213 / 213 | **18** | **0** |
+
+The `ob_str` closure of the same build (the `outer_o16` shape) compared with the other two triplet shells, whose bodies differ from
+`0x2968810` only in the inner vtable relocation (inner polls `0x29826c0` / `0x29820d0`, both already registered):
+
+| target shell (FDE) | outer diff lines |
+|---|---:|
+| `0x2968b40..0x2968e6a` | 14 |
+| `0x2968e70..0x296919a` | 14 |
 
 Inferences (not proven): the 18 remaining lines are the same three residues as `outer_o16` on `0x2968810` (target loads `this` at
 state-0 entry and keeps the `u32`, `this` and the 16-byte ctx copies separate; Vec-guard test `== 1` vs `!= 0`). So one source change
@@ -120,6 +135,31 @@ What these show (inferences, not proven):
 - Scratch negatives (builds not kept in `offline.log`, so reported without numbers): an `inline(never)` inner, no `ctx` rebinding,
   binding order `__self, ctx, req`, and a `&self` method or cross-crate check.
 
+## Aggregate (memory-ABI) context: `outer_m3` (run 5, partial)
+
+Observation from the ELF (all four outer shells): at state-0 entry `this` (`+0x18`) is loaded as one scalar before the `req` loads and the
+drop-flag stores, and the context (`+0x20`, 16 bytes) is later copied as one 16-byte `movups` into the stack-built inner future at
+`rsp+0x40`. Earlier variants copied `this` and both context words as one 24-byte run (`movups [+0x18]` plus `mov [+0x28]`), the shape the
+already-registered inner poll `0x297e360` uses when it moves `this` and its context into the next box.
+
+Inference (not proven): the context moved by the outer, and stored in the wa future, has aggregate (memory) ABI, while the inner qa fn
+receives the scalar-pair `ReqCtxPP`. `w2outer/apply.py` step 6 adds that model: `CtxM([&u8; 2])` with a no-op `Drop` in the outer,
+`into_a2` to the `Copy` array `CtxA2` for the wa fn, and macros `def_wa_str_pp_m` / `def_wa_str_sc_m` whose wa fn converts with
+`a2_pp` only when calling the inner fn. `w2outer/outer_m3.rs` uses it, binds `__self` first, and in `ob_s32` binds `n` last.
+
+| shell | variant | instr | outer diff lines (before) | outer diff lines (`outer_m3`) | inner diff lines |
+|---|---|---:|---:|---:|---:|
+| `0x2968810` | `ob_str` | 194 / 194 | 14 (`outer_o16`) | **10** | 0 vs `0x297e360` |
+| `0x2968b40` | `ob_str` | 194 / 194 | 14 | **10** | (registered `0x29826c0`, not rebuilt) |
+| `0x2968e70` | `ob_str` | 194 / 194 | 14 | **10** | (registered `0x29820d0`, not rebuilt) |
+| `0x2968470` | `ob_s32` | 213 / 213 | 18 (`outer_s32k`) | **12** | 0 vs `0x29832c0` |
+
+Remaining residue, the same in all four: (1) the target stores `req` into the inner-future temp before it clears the `+0x43` flag and
+copies the context, ours clears the flag and copies the context first; (2) the unwind cleanup tests the `+0x42` flag as
+`cmp ..,0x1 ; jne`, ours as `cmp ..,0x0 ; je`. Negative results of run 5 (scratch, not in `offline.log`): passing the droppable
+context straight into the wa fn, converting inside the wa sync wrapper, building `CtxA2` inline, an `if req.len() > 100` check in
+the body (174 lines) and binding `ctx` before `req` did not remove residue (1).
+
 ## Reproduce
 
 ```sh
@@ -130,6 +170,6 @@ bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.
 
 ## Results and limitations
 
-- Matched bytes: 0 / 2,430 (outer triplet) and 0 / 913 (`0x2968470`). No window was added and no gate is requested. Best outers so far: 14 normalized diff lines on `0x2968810` (`outer_o16`), 18 on `0x2968470` (`outer_s32k`).
+- Matched bytes: 0 / 2,430 (outer triplet) and 0 / 913 (`0x2968470`). No window was added and no gate is requested. Best outers so far (`outer_m3`): 10 normalized diff lines on each of `0x2968810`, `0x2968b40`, `0x2968e70` and 12 on `0x2968470`; inners 0.
 - Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check). Then the other inner polls `0x29826c0` / `0x29820d0`
   and the sibling `0x2968470`.

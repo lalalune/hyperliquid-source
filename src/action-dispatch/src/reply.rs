@@ -243,6 +243,40 @@ pub enum OrderStatus {
     WaitingForTrigger,
 }
 
+/// Items of a `normalTpsl` group (grouping 1) whose parent order was placed:
+/// the parent's status, then one item per child row in row order. A failed
+/// child keeps its error in place and the later children are still placed.
+///
+/// Evidence: `research/work-items/RE-010-node115-order-waiting-statuses`
+/// (consumer `0x2c28f20`, perp and spot child loops).
+pub fn normal_tpsl_items(
+    parent: OrderStatus,
+    parent_rests: bool,
+    children: impl IntoIterator<Item = Result<(), u16>>,
+) -> Vec<Result<OrderStatus, u16>> {
+    let child = OrderStatus::tpsl_child(parent_rests);
+    std::iter::once(Ok(parent))
+        .chain(children.into_iter().map(|placed| placed.map(|()| child)))
+        .collect()
+}
+
+/// Items of a `positionTpsl` group (grouping 2): `WaitingForTrigger` for each
+/// placed order (`0x2c29a4d` perp, `0x2c29ee6` spot). The first failed
+/// placement ends the group: the consumer cancels the orders placed before it,
+/// places no later row and returns that error as the only item.
+pub fn position_tpsl_items(
+    placements: impl IntoIterator<Item = Result<(), u16>>,
+) -> Vec<Result<OrderStatus, u16>> {
+    let mut items = Vec::new();
+    for placed in placements {
+        match placed {
+            Ok(()) => items.push(Ok(OrderStatus::WaitingForTrigger)),
+            Err(error) => return vec![Err(error)],
+        }
+    }
+    items
+}
+
 impl OrderStatus {
     /// The writers' tag choice: tag 0 when the placement has a fill summary
     /// (`totalSz`, `avgPx`), otherwise tag 1 with the order ID alone. Both
@@ -263,6 +297,18 @@ impl OrderStatus {
                 order_id,
                 client_order_id,
             },
+        }
+    }
+
+    /// Status of a `normalTpsl` child order placed after its parent. The
+    /// consumers store `3 ^ rests` (`0x2c2b42f` perp, `0x2c2b7fb` spot), where
+    /// `rests` is byte +0x51 of the parent's placement payload: tag 2 when the
+    /// parent rests, tag 3 otherwise.
+    pub const fn tpsl_child(parent_rests: bool) -> Self {
+        if parent_rests {
+            Self::WaitingForFill
+        } else {
+            Self::WaitingForTrigger
         }
     }
 

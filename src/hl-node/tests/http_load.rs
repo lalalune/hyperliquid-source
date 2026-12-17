@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use global_constants::ChainName;
 use hl_node::engine::{NodeBlock, NodeEngine};
 use hl_node::http_server::{
-    HttpServerConfig, LocalHttpServer, MAX_CONNECTIONS, MAX_HTTP_BODY_BYTES, http_get, http_post,
+    HttpServerConfig, LocalHttpServer, MAX_CONNECTIONS, MAX_HTTP_BODY_BYTES, http_get,
 };
 
 struct Node {
@@ -121,8 +121,7 @@ fn concurrent_readers_see_one_coherent_block_at_a_time() {
             thread::spawn(move || {
                 (0..25)
                     .map(|_| {
-                        let reply =
-                            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).unwrap();
+                        let reply = http_get(addr, "/health").unwrap();
                         assert_eq!(reply.status_code, 200);
                         let json: serde_json::Value = serde_json::from_str(&reply.body).unwrap();
                         let root = json["abciStateRoot"].as_str().unwrap().to_owned();

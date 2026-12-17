@@ -26,3 +26,9 @@ relocations (offset kind resolved_va symbol):
   399 9 0x64df4a0 _rjem_sdallocx
   407 4 0x63f0a50 _Unwind_Resume
 negative control (single crate) {"build": ["rustc", "+1.95.0", "--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=cdylib", "-C", "lto=thin", "-C", "codegen-units=16", "-C", "save-temps", "--crate-name=ctl", "control-single-crate.rs", "-o", "ctl.so"], "length": 410, "nonreloc_diffs_over_common_prefix": 42, "first_diff": "0x163", "driftsort_call_relocation_kinds": [4], "driftsort_main_defined_in_crate": true}
+
+$ python3 -B research/work-items/RE-008-node115-lifecycle-btreemap-from-vecdeque/verify.py > research/work-items/RE-008-node115-lifecycle-btreemap-from-vecdeque/verify-output.json   (rerun 2026-12-17 after making the unregistered check report-only)
+exit status 0
+verify-output.json identical on rerun
+{"destinations_unmatched_here": ["0x3db7f00", "0x36eb580"], "of_which_registered_elsewhere_now": []}
+nonreloc_diffs 0 lsda_equal True

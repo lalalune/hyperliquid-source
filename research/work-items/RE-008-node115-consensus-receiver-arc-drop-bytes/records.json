@@ -1,0 +1,150 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=1, tokio 1.53.1 (full), upstream path crate receiver-arc-up owns M, Y and the channel constructor, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of R = { rx: UnboundedReceiver of a 64-byte M, y: Arc of an 8-byte Y }",
+   "start": 94721472,
+   "end": 94721556,
+   "target_body_sha256": "0844f15d217f0be20bf95c247809b1d74e4b1714504fd26f5e53de9d99913a89",
+   "source_symbol": "_ZN4core3ptr41drop_in_place$LT$receiver_arc_drop..R$GT$17hdd101cd1f04cd735E",
+   "source_va": 215328,
+   "source_offset": 0,
+   "source_length": 84,
+   "source_body_sha256": "f9c6544e5049c3c856c193dcd342e757512457d96cc04345f535d305e0d97793",
+   "relocations": [
+    {
+     "offset": 8,
+     "width": 4,
+     "type": 4,
+     "addend": 52060
+    },
+    {
+     "offset": 38,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN4core3ptr94drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$receiver_arc_up..M$GT$$GT$17h4238af6cfdd3a7b1E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e8260ea450f4da4E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e8260ea450f4da4E",
+    "_Unwind_Resume"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 8,
+     "direct_call": 94752512
+    },
+    {
+     "offset": 38,
+     "got_slot": 105803440,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945520
+      }
+     ]
+    },
+    {
+     "offset": 72,
+     "got_slot": 105803440,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945520
+      }
+     ]
+    },
+    {
+     "offset": 80,
+     "direct_call": 104794704
+    }
+   ],
+   "comparison": {
+    "bytes": 84,
+    "raw_equal_bytes": 73,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 68,
+    "equal_non_relocation_bytes": 68,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     8,
+     9,
+     38,
+     39,
+     40,
+     72,
+     73,
+     74,
+     80,
+     81,
+     82
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr41drop_in_place$LT$receiver_arc_drop..R$GT$17h933558686bd1b8c3E",
+     "source_length": 131,
+     "same_length": false,
+     "source_body_sha256": "5cde9e5757416e5ab3a2746072739d59a1074cdcc074344c4827089a3b003528",
+     "name": "codegen-units=4"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr41drop_in_place$LT$receiver_arc_drop..R$GT$17hf0f186c2b42e576dE",
+     "source_length": 137,
+     "same_length": false,
+     "source_body_sha256": "241ab5b8bb7bb56d65bc0099f6a42dafba61b5c3974642a831da03f282af5c18",
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94884440,
+     "opcode": 232
+    },
+    {
+     "pc": 94884519,
+     "opcode": 232
+    },
+    {
+     "pc": 94888736,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94721472,
+     "end": 94721556,
+     "lsda": 4093484,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

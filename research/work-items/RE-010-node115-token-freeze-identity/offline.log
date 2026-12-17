@@ -1,0 +1,13 @@
+RE-010 #3914 Linux x86-64 #115 python3 research/work-items/RE-010-node115-token-freeze-identity/verify.py --write --controls
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+{"control": "entry_api", "size": 461, "target_size": 432, "raw_differing_bytes": null}
+[432, 404, 404]
+second run, read-only (records.json and body.bin must not drift):
+[432, 404, 404]
+registry overlap check (python3 overlaps.py; empty output = no overlapping node115 windows):
+unit test:
+Ran 2 tests in 42.106s
+
+OK

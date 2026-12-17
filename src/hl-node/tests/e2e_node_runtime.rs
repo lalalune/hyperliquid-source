@@ -33,14 +33,12 @@ use node115_abci::state::{ApplyBlockPreconditionError, REQUIRED_FEATURE_VERSION}
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{Ntl, Px, Sz};
 use node115_base::l1_map::SMALL_CAPACITY_THRESHOLD;
+use action_dispatch::builder_approval::Status;
 use node115_consensus::commit::{
     CertifiedBlockNode, RegisterBlockOutcome, TwoChainCommitOutcome,
 };
 use node115_db::rocks_db::TCP_ROCKSDB_MAX_BYTES;
 use node115_fees::fee_schedule_compose::Outcome as FeeOutcome;
-use node115_fees::lifecycle::{
-    ERR_TOO_MANY_BUILDERS, FeeLifecycleError, MAX_APPROVED_BUILDERS,
-};
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
 use node115_orderbook::matching::L2Level;
 use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
@@ -169,9 +167,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
-        assert!(info_ok.body.contains("\"type\":\"exchangeStatus\""));
-        assert!(info_ok.body.contains("\"height\":3"));
-        assert!(info_ok.body.contains(&root_hex));
+        assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
         let snap_ok = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
         assert_eq!(snap_ok.status_code, 200);
@@ -262,7 +258,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let addr = server.local_addr();
 
         let info_after =
-            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("info after restart");
+            http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
         assert_eq!(info_after.status_code, 200);
         assert!(info_after.body.contains("\"height\":3"));
         assert!(info_after.body.contains(&expected_root_hex));
@@ -613,7 +609,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let addr = server.local_addr();
 
     for (info_type, expected_substr) in [
-        (r#"{"type":"exchangeStatus"}"#, "\"ltHashes\""),
+        (r#"{"type":"exchangeStatus"}"#, "\"specialStatuses\""),
         (FILE_SNAPSHOT, "\"storageHashChecksum\""),
     ] {
         let resp = http_post(addr, "/info", info_type).expect("POST /info");
@@ -992,23 +988,19 @@ fn e2e_phase5_full_closure_runtime_integration() {
         .expect("credit spot balance");
     assert_eq!(bal.total, 500_000);
 
-    // 6. node115-fees::lifecycle 10-builder approval cap (0x13c) + zero-fee system addresses
+    // 6. node115-fees::lifecycle builder approval limit (0x13c) + zero-fee system addresses
     let fee_user = [0x77; 20];
-    for i in 0..MAX_APPROVED_BUILDERS {
+    // A user with ten approvals can still make one more.
+    for i in 0..11 {
         let mut builder = [0x80; 20];
-        builder[19] = i as u8;
-        eng.approve_builder_fee(fee_user, builder, 0.0005)
-            .expect("approve within 10-builder cap");
+        builder[19] = i;
+        assert_eq!(eng.approve_builder_fee(fee_user, builder, 50), Status::Accepted);
     }
     let overflow_builder = [
         0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80,
         0x80, 0x80, 0x80, 0x80, 0x99,
     ];
-    let cap_err = eng
-        .approve_builder_fee(fee_user, overflow_builder, 0.0005)
-        .expect_err("11th builder must hit 0x13c cap");
-    assert_eq!(cap_err, FeeLifecycleError::TooManyBuildersApproved);
-    assert_eq!(cap_err.status_word(), Some(ERR_TOO_MANY_BUILDERS));
+    assert_eq!(eng.approve_builder_fee(fee_user, overflow_builder, 50), Status::TooMany);
     assert!(NodeEngine::is_zero_fee_system_user(&HYPERLIQUIDITY_ADDRESS));
     assert!(NodeEngine::is_zero_fee_system_user(&[0xfe; 20]));
     assert!(!NodeEngine::is_zero_fee_system_user(&fee_user));

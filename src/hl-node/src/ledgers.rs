@@ -9,6 +9,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use action_dispatch::builder_approval;
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
 use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
@@ -16,10 +17,10 @@ use clearinghouse::spot_clearinghouse::{
 };
 use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
+use node115_base::bucket_guard::BucketGuard;
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
-use node115_fees::tiers::BuilderFeeRegistry;
 use node115_orderbook::matching::{Book, BookKind};
 use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::tif_name_codec::Tif;
@@ -58,7 +59,9 @@ type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
     pub spot: SpotClearinghouse,
-    pub builder_fees: BuilderFeeRegistry,
+    /// Largest fee of each builder in units of 0.001%, by approving user.
+    pub builder_approvals: builder_approval::Users,
+    pub collected_builder_fees: BTreeMap<Address, u64>,
     pub nonces: L1Map<Address, u64>,
     pub using_big_blocks: bool,
     pub triggers: TriggerBook,
@@ -71,6 +74,11 @@ pub(crate) struct Ledgers {
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
+    /// `begin_block_logic_guard`. #115 reads its period from the state. Without
+    /// one, blocks do no begin-block work.
+    pub begin_block: BucketGuard,
+    /// Time of the last `usdSend` of each user, in units of 0.001 ms.
+    pub usd_sends: BTreeMap<Address, u64>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -303,7 +311,8 @@ impl Ledgers {
         Self {
             withdrawals: WithdrawalQueueState::default(),
             spot: SpotClearinghouse::default(),
-            builder_fees: BuilderFeeRegistry::default(),
+            builder_approvals: BTreeMap::new(),
+            collected_builder_fees: BTreeMap::new(),
             nonces: L1Map::default(),
             using_big_blocks: false,
             triggers: TriggerBook::default(),
@@ -314,6 +323,8 @@ impl Ledgers {
             evm: new_evm(),
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
+            begin_block: BucketGuard::new(0),
+            usd_sends: BTreeMap::new(),
         }
     }
 
@@ -376,13 +387,12 @@ impl Ledgers {
 
         put(
             &mut out,
-            self.builder_fees
-                .approvals
+            self.builder_approvals
                 .iter()
-                .map(|(pair, rate)| (*pair, rate.to_bits()))
-                .collect::<Vec<_>>(),
+                .map(|(user, fees)| (*user, rows(fees)))
+                .collect::<Vec<(Address, Amounts)>>(),
         );
-        put(&mut out, rows(&self.builder_fees.collected_builder_fees));
+        put(&mut out, rows(&self.collected_builder_fees));
         let mut nonces: Amounts = self.nonces.iter().map(|(user, nonce)| (*user, *nonce)).collect();
         nonces.sort_unstable();
         put(&mut out, nonces);
@@ -396,6 +406,10 @@ impl Ledgers {
         put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
         put_twaps(&mut markets, &self.twaps);
         put(&mut markets, self.bole_orders);
+        let mut guard = Vec::new();
+        put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
+        let mut usd_sends = Vec::new();
+        put(&mut usd_sends, rows(&self.usd_sends));
         let mut sections = vec![
             out,
             markets,
@@ -403,6 +417,8 @@ impl Ledgers {
             encode_evm(&self.evm),
             self.replay.encode(),
             self.perps.encode(),
+            guard,
+            usd_sends,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -466,11 +482,11 @@ impl Ledgers {
         spot.spot_dusting_opted_out_users =
             take::<Vec<Address>>(input)?.into_iter().collect::<BTreeSet<_>>();
 
-        out.builder_fees.approvals = take::<Vec<((Address, Address), u64)>>(input)?
+        out.builder_approvals = take::<Vec<(Address, Amounts)>>(input)?
             .into_iter()
-            .map(|(pair, bits)| (pair, f64::from_bits(bits)))
+            .map(|(user, fees)| (user, fees.into_iter().collect()))
             .collect();
-        out.builder_fees.collected_builder_fees = take::<Amounts>(input)?.into_iter().collect();
+        out.collected_builder_fees = take::<Amounts>(input)?.into_iter().collect();
         for (user, nonce) in take::<Amounts>(input)? {
             out.nonces.insert(user, nonce);
         }
@@ -496,6 +512,12 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps = PerpLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            (out.begin_block.bucket_millis, out.begin_block.last_bucket) = take(input)?;
+        }
+        if !input.is_empty() {
+            out.usd_sends = take::<Amounts>(input)?.into_iter().collect();
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -548,8 +570,10 @@ mod tests {
         l.spot.token_to_max_supply.insert(1, 12);
         l.spot.token_fees_collected.insert(0, 13);
         l.spot.spot_dusting_opted_out_users.insert([7; 20]);
-        l.builder_fees.approvals.insert(([8; 20], [9; 20]), 0.0005);
-        l.builder_fees.collected_builder_fees.insert([9; 20], 14);
+        l.builder_approvals.insert([8; 20], BTreeMap::from([([9; 20], u64::MAX)]));
+        // A removal leaves an empty row.
+        l.builder_approvals.insert([9; 20], BTreeMap::new());
+        l.collected_builder_fees.insert([9; 20], 14);
         l.nonces.insert([0xb; 20], 16);
         l.nonces.insert([0xa; 20], 15);
         for (oid, set) in [(17, true), (18, false)] {
@@ -621,6 +645,8 @@ mod tests {
         l.evm.end_transaction();
         l.replay = ReplayLedger::sample();
         l.perps = PerpLedger::sample();
+        l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
+        l.usd_sends = [([79; 20], 80), ([81; 20], 82)].into();
         l
     }
 
@@ -660,9 +686,19 @@ mod tests {
         b
     }
 
+    /// The state before the times of `usdSend` were stored.
+    fn without_usd_sends() -> Ledgers {
+        Ledgers { usd_sends: BTreeMap::new(), ..full() }
+    }
+
+    /// The state before the begin-block guard was stored.
+    fn without_guard() -> Ledgers {
+        Ledgers { begin_block: BucketGuard::new(0), ..without_usd_sends() }
+    }
+
     /// The state before perpetual markets were stored.
     fn without_perps() -> Ledgers {
-        Ledgers { perps: PerpLedger::default(), ..full() }
+        Ledgers { perps: PerpLedger::default(), ..without_guard() }
     }
 
     /// The state before signed actions were executed.
@@ -693,7 +729,8 @@ mod tests {
         assert_eq!(after.spot.tokens, before.spot.tokens);
         assert_eq!(after.spot.user_states, before.spot.user_states);
         assert_eq!(format!("{:?}", after.spot), format!("{:?}", before.spot));
-        assert_eq!(after.builder_fees, before.builder_fees);
+        assert_eq!(after.builder_approvals, before.builder_approvals);
+        assert_eq!(after.collected_builder_fees, before.collected_builder_fees);
         assert_eq!(after.nonces.get(&[0xa; 20]), Some(&15));
         assert_eq!(after.nonces.len(), 2);
         assert!(after.triggers.iter().eq(before.triggers.iter()) && after.triggers.len() == 2);
@@ -717,6 +754,8 @@ mod tests {
         assert_eq!(after.evm, before.evm);
         assert_eq!(after.replay, before.replay);
         assert_eq!(after.perps, before.perps);
+        assert_eq!(after.begin_block, before.begin_block);
+        assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -740,6 +779,8 @@ mod tests {
             without_evm(),
             without_replay(),
             without_perps(),
+            without_guard(),
+            without_usd_sends(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

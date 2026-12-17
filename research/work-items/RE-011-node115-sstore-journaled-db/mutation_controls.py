@@ -5,9 +5,10 @@ Copies the crate under work/ (ignored), applies one binary-derived rule
 change at a time and requires `cargo test` to fail; the unchanged copy must
 pass. Then, for each code-byte control of `emulate.py`, regenerates the
 emulated vectors from the patched #115 code and requires the unchanged Rust
-crate to fail on them (or the generator's own checks to reject the patched
-code). Writes the failing tests to mutations.json in this packet. The node
-binary is never executed; its bytes are interpreted by tools/x86_115.py.
+crate to fail on them; a control the generator's own checks reject fails this
+script, because it would not reach the crate. Writes the failing tests to
+mutations.json in this packet. The node binary is never executed; its bytes
+are interpreted by tools/x86_115.py.
 Usage: python3 mutation_controls.py [--cargo "cargo +1.95.0"] [--check]
 """
 import argparse
@@ -97,7 +98,7 @@ MUTATIONS = [
     ("sload: absent account inserted and loaded (0x299419f/0x299428b -> 0x299436f, 0x2994072/0x299415e -> 0x2994309)",
      [("let account = accounts.get_mut(&address)?;", "let account = accounts.entry(address).or_default();")]),
 ]
-TESTS = 18
+TESTS = 19
 
 
 def run_tests(cargo, crate, target):
@@ -109,8 +110,8 @@ def run_tests(cargo, crate, target):
 
 
 def target_code_controls(cargo, copy):
-    """Each code-byte patch of emulate.CONTROLS must make the emulated vectors
-    fail the unchanged crate, or fail the generator's own consistency checks."""
+    """Each code-byte patch of emulate.CONTROLS must be recorded by the
+    generator and make the emulated vectors fail the unchanged crate."""
     spec = importlib.util.spec_from_file_location("re11_journaled_emulate", HERE / "emulate.py")
     emulate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(emulate)
@@ -119,8 +120,7 @@ def target_code_controls(cargo, copy):
     for control in emulate.CONTROLS:
         texts, rejected_by = emulate.build_control(image, control)
         if rejected_by:
-            yield control[0], {"generator_rejected": rejected_by}
-            continue
+            raise SystemExit(f"target-code control rejected by the generator: {control[0]} ({rejected_by})")
         changed = sorted(name for name in texts if texts[name] != originals[name])
         for name, text in texts.items():
             (copy / "tests" / name).write_text(text)

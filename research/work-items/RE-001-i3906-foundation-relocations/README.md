@@ -11,3 +11,10 @@
 - **Placed relocations:** `192/192` (`0` mismatches; `375` surviving relocations left honestly masked)
 - **Raw-equal bytes:** `15548` -> `16307` / `17684` B (`+759` B)
 - **Negative controls:** `51/51` reversibility exact, `192/192` `+8`-byte shifts rejected, `51/51` 1-bit flips rejected.
+
+## Registry
+
+The rows entered the byte-window registry after each record gained
+`source_offset`, which `tools/byte_progress.py` uses to check that a
+relocation list belongs to its window. `placed.bin` did not change. Open
+operands stay masked in their rows.

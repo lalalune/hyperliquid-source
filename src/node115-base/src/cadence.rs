@@ -22,10 +22,16 @@ pub fn duration_from_seconds(seconds: f64) -> Duration {
     })
 }
 
+/// Body of the LINER_FLUSH_PERIOD initializer at 0x14c4770: NotPresent is
+/// tested first, then Ok; any other error also yields 60 seconds.
+#[inline]
 fn parse_period(setting: Result<String, std::env::VarError>) -> f64 {
-    match setting {
-        Ok(text) => checked_period(text.parse().unwrap()).unwrap(),
-        Err(_) => 60.0,
+    if let Err(std::env::VarError::NotPresent) = setting {
+        60.0
+    } else if let Ok(text) = setting {
+        checked_period(text.parse().unwrap()).unwrap()
+    } else {
+        60.0
     }
 }
 fn checked_period(value: f64) -> Option<f64> {

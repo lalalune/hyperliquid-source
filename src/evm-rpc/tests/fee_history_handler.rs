@@ -1,6 +1,7 @@
 //! `eth_feeHistory` through the handler, compared with interpreted node #115 cases: body and
 //! tail vectors of `RE-011-node115-fee-history-block-entries` and reward vectors of
 //! `RE-011-node115-fee-history-reward-emulation` (case names in the comments).
+use evm_rpc::fee_history_block::{BaseFeeParams, BaseFeeParamsKind, ForkCondition};
 use evm_rpc::{
     EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt, RpcTransaction,
 };
@@ -77,8 +78,9 @@ fn per_block_entries_and_next_block_tail_follow_the_native_vectors() {
     backend.insert_block(block(1, (5, 7, 0), None, None, vec![]));
     // body `blob-used-max`.
     backend.insert_block(block(2, (9, 1, 2), Some(0xc0000), None, vec![]));
-    // tail `blob-over-target` under the fallback parameters (8, 2). Its body entries use the
-    // excess of body `excess-10x` (blob fee 0x560a) and the blob gas of `blob-used-max`.
+    // tail `blob-over-target` under (8, 2), the constant kind of every #115 chain spec
+    // (`BaseFeeParamsKind::HYPEREVM`, the backend default). Its body entries use the excess of
+    // body `excess-10x` (blob fee 0x560a) and the blob gas of `blob-used-max`.
     backend.insert_block(block(
         3,
         (0x64, 0xf, 0x1e),
@@ -137,6 +139,52 @@ fn rewards_subtract_the_block_base_fee() {
     );
 }
 
+/// A variable kind with London (8, 2) at `Timestamp(0)` and Cancun (250, 2) at `cancun_at`.
+fn london_then_cancun(cancun_at: u64) -> InMemoryEvmRpcBackend {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let params = |den, ela| BaseFeeParams {
+        max_change_denominator: den,
+        elasticity_multiplier: ela,
+    };
+    backend.base_fee_params = BaseFeeParamsKind::Variable(vec![
+        ("London".to_string(), params(8, 2)),
+        ("Cancun".to_string(), params(250, 2)),
+    ]);
+    backend.fork_conditions = [
+        ("London".to_string(), ForkCondition::Timestamp(0)),
+        ("Cancun".to_string(), ForkCondition::Timestamp(cancun_at)),
+    ]
+    .into_iter()
+    .collect();
+    backend
+}
+
+#[test]
+fn next_base_fee_uses_the_parameters_active_at_the_last_block() {
+    // Lookup `handler-cancun-active` of RE-011-node115-fee-history-base-fee-params: at the last
+    // block's timestamp 1_700_000_001 the reverse search selects Cancun's (250, 2). Tail
+    // `tail-66` gives 0x3b5dc100 for base fee 1 gwei, gas used 0 and limit 2 under (250, 2).
+    // (8, 2), which the first block's timestamp 1_700_000_000 would select, gives 0x342770c0.
+    let mut backend = london_then_cancun(1_700_000_001);
+    backend.insert_block(block(0, (0x64, 0, 0x1e), None, None, vec![]));
+    backend.insert_block(block(1, (0x3b9a_ca00, 0, 2), Some(0), None, vec![]));
+    let response = fee_history(backend, r#"["0x2","latest"]"#);
+    assert!(
+        response.contains(r#""baseFeePerGas":["0x64","0x3b9aca00","0x3b5dc100"]"#),
+        "{response}"
+    );
+
+    // Lookup `handler-cancun-pending`: Cancun activates one second after the block, so London's
+    // (8, 2) applies. Tail `below-target` gives 0x58 under (8, 2); (250, 2) would keep 0x64.
+    let mut backend = london_then_cancun(1_700_000_002);
+    backend.insert_block(block(1, (0x64, 0, 0x1e), None, None, vec![]));
+    let response = fee_history(backend, r#"["0x1","latest"]"#);
+    assert!(
+        response.contains(r#""baseFeePerGas":["0x64","0x58"]"#),
+        "{response}"
+    );
+}
+
 #[test]
 fn next_base_fee_overflow_is_not_a_result() {
     // tail `increase-overflow`: the native next base fee panics at eip1559/helpers.rs:125:13.
@@ -178,4 +226,101 @@ fn percentile_pairs_gate_weighted_rewards() {
         let response = request(values);
         assert!(response.contains(expected), "{values} -> {response}");
     }
+}
+
+/// Stored blocks `heights` with base fee 7, gas used 1 and gas limit 2.
+fn stored(heights: &[u64]) -> InMemoryEvmRpcBackend {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    for &number in heights {
+        backend.insert_block(block(number, (7, 1, 2), None, None, vec![]));
+    }
+    backend
+}
+
+#[test]
+fn a_block_missing_from_the_range_rejects_the_request() {
+    // Future cases of RE-011-node115-fee-history-range-rows: the #115 scan returns only the
+    // stored heights of the range, the reader 0x2a0acc0 (0x2a0b0ec) and the future (0x2a205d0)
+    // compare the row count with the range length, and tag 9 becomes code -32602 with the
+    // message `invalid block range`. No partial history is returned.
+    let invalid = r#""error":{"code":-32602,"message":"invalid block range"}"#;
+    for (case, heights, params) in [
+        ("gap-middle", &[8u64, 10][..], r#"["0x3","0xa"]"#),
+        ("gap-newest", &[8, 9], r#"["0x3","0xa"]"#),
+        ("gap-oldest", &[9, 10], r#"["0x3","0xa"]"#),
+        ("all-missing", &[1, 2, 3], r#"["0x3","0xa"]"#),
+        ("capped-gap", &[2, 3, 5, 6], r#"["0x9","0x6"]"#),
+        ("near-genesis-gap", &[1], r#"["0x5","0x1"]"#),
+        ("single-missing", &[9, 11], r#"["0x1","0xa"]"#),
+        ("gap-with-rewards", &[8, 10], r#"["0x3","0xa",[10,90]]"#),
+    ] {
+        let response = fee_history(stored(heights), params);
+        assert!(response.contains(invalid), "{case}: {response}");
+        assert!(!response.contains("oldestBlock"), "{case}: {response}");
+    }
+}
+
+#[test]
+fn complete_ranges_ignore_neighbouring_blocks() {
+    // `neighbours-outside`, `capped-complete` (count 9 capped to 5) and `near-genesis`.
+    for (case, heights, params, oldest, ratios) in [
+        (
+            "neighbours-outside",
+            &[6u64, 7, 8, 9, 10, 11, 12][..],
+            r#"["0x3","0xa"]"#,
+            "0x8",
+            3,
+        ),
+        (
+            "capped-complete",
+            &[1, 2, 3, 4, 5, 6],
+            r#"["0x9","0x6"]"#,
+            "0x2",
+            5,
+        ),
+        ("near-genesis", &[0, 1], r#"["0x5","0x1"]"#, "0x0", 2),
+    ] {
+        let response = fee_history(stored(heights), params);
+        let expected = format!(r#""gasUsedRatio":[{}],"#, vec!["0.5"; ratios].join(","));
+        assert!(response.contains(&expected), "{case}: {response}");
+        assert!(
+            response.contains(&format!(r#""oldestBlock":"{oldest}""#)),
+            "{case}: {response}"
+        );
+    }
+}
+
+#[test]
+fn percentile_order_is_checked_before_the_range_read() {
+    // The pair check 0x2a20078..0x2a200b2 precedes the read: with a gap in the range, a
+    // descending pair still yields tag 0x17, `invalid reward percentiles`.
+    let response = fee_history(stored(&[8, 10]), r#"["0x3","0xa",[60,50]]"#);
+    assert!(
+        response.contains(r#""error":{"code":-32602,"message":"invalid reward percentiles"}"#),
+        "{response}"
+    );
+}
+
+#[test]
+fn missing_block_precedes_reward_underflow() {
+    // #115 checks the range at 0x2a0b0ec and 0x2a205d0 before the first reward row.
+    // Combine the gap-newest store with the cumulative gas of underflow-1.
+    let mut backend = stored(&[9]);
+    let hashes = [[1; 32], [2; 32], [3; 32]];
+    backend.insert_block(block(8, (5, 9, 18), None, None, hashes.to_vec()));
+    for (index, (hash, gas)) in hashes.into_iter().zip([4, 3, 9]).enumerate() {
+        let (tx, receipt) = transaction(hash, 8, index as u64, 6, gas);
+        backend.insert_tx_and_receipt(tx, receipt);
+    }
+    let params = r#"[3,"0xa",[50]]"#;
+    assert_eq!(
+        fee_history(backend.clone(), params),
+        r#"{"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
+
+    // Restoring height 10 reaches the decrease at index 1. The local handler
+    // maps the panic at 0x23558a4 to an internal error as a modeling choice.
+    backend.insert_block(block(10, (7, 1, 2), None, None, vec![]));
+    let response = fee_history(backend, params);
+    assert!(response.contains(r#""code":-32603"#), "{response}");
 }

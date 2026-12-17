@@ -1,0 +1,39 @@
+== RE-001 residual twin classes, run at 9f462a3c4 + working tree, 2026-12-17T07:33:23Z ==
+$ python3 -B research/work-items/RE-001-node115-residual-twin-classes/classes.py --write
+written
+$ python3 -B research/work-items/RE-001-node115-residual-twin-classes/classes.py
+classes.py: OK 9816 twin classes, 37697 members, 19954337 redundant B
+$ python3 -c print summary.json counts
+residual_extents 51265
+residual_bytes 50025188
+undecoded_extents 0
+distinct_normalized_bodies 23384
+distinct_normalized_bytes 30070851
+singleton_extents 13568
+singleton_bytes 20412654
+twin_classes 9816
+twin_member_extents 37697
+twin_member_bytes 29612534
+twin_redundant_bytes 19954337
+class_size_histogram {'2': 4434, '3': 3109, '4': 715, '5': 227, '6': 512, '7': 109, '8': 146, '9': 96, '10': 54, '11': 45, '12': 75, '13': 32, '14': 24, '15': 34, '16': 31, '17': 9, '18': 22, '19': 6, '20': 9, '21': 12, '22': 10, '23': 7, '24': 13, '25': 3, '26': 4, '27': 6, '28': 8, '29': 1, '30': 2, '31': 4, '32': 4, '33': 5, '34': 5, '36': 5, '37': 1, '38': 4, '39': 1, '40': 2, '41': 4, '42': 2, '43': 2, '45': 1, '50': 1, '51': 2, '52': 2, '53': 1, '54': 1, '66': 1, '67': 1, '68': 1, '69': 1, '85': 1, '86': 1, '87': 1, '92': 1, '121': 1, '122': 1, '127': 1, '158': 1, '223': 1, '317': 1}
+$ python3 -c largest classes
+60709 2 ['0x1850600', '0x4827e70']
+21668 3 ['0x141ff10', '0x1441bc0', '0x5bc6d00']
+2511 24 ['0x17c8e20', '0x17c97f0', '0x17cd340']
+max members 317
+$ python3 -B research/work-items/RE-001-node115-residual-twin-classes/followups.py   [registry at 9f462a3c4]
+twin classes 9816
+classes fully registered since the census 640
+classes with a registered member and unregistered members 155
+unregistered members in those classes 766 bytes 110789
+$ objdump -d --no-show-raw-insn 0x17c8e20/0x17c97f0 +2511, addresses masked; diff; cmp -l | wc -l
+0x17c8e20 instructions 635
+0x17c97f0 instructions 635
+masked listings identical
+differing raw bytes 89
+$ python3 -B -m pytest -q tests/test_residual_twin_classes_115.py
+5 passed in 72.05s (0:01:12)
+$ git clone --depth 1; python3 -B classes.py  [shallow clone]
+classes.py: OK 9816 twin classes, 37697 members, 19954337 redundant B
+$ python3 -B -m pytest -q tests/test_residual_twin_classes_115.py  [shallow clone]
+5 passed in 71.61s (0:01:11)

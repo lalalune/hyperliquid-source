@@ -276,12 +276,27 @@ def classify_serde_err_helper(blob: bytes, text: dict, rodata: dict, va: int) ->
     return next(iter(found)) if len(found) == 1 else None
 
 
-def load_original_assets_window(w: dict) -> dict:
-    """Return the underlying unlinked assets window (unwrapping prior_candidate if already upgraded)."""
-    cur = w
-    while "prior_candidate" in cur and cur["evidence"].startswith(PACKET_REL):
-        cur = cur["prior_candidate"]
+def _unwrap_merged(w: dict, predicate=None, load_json_ev=None) -> dict:
+    """Unwrap prior_candidate chain (inline full/thin or indirect {path, pointer}) preserving outer metadata."""
+    cur = dict(w)
+    while isinstance(cur.get("prior_candidate"), dict):
+        if predicate is not None and not predicate(cur):
+            break
+        pc = cur["prior_candidate"]
+        if "path" in pc and "pointer" in pc and "source" not in pc:
+            if load_json_ev is None:
+                break
+            v = load_json_ev(pc["path"])
+            for k in pc["pointer"]:
+                v = v[k]
+            pc = v
+        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **pc}
     return cur
+
+
+def load_original_assets_window(w: dict, load_json_ev=None) -> dict:
+    """Return the underlying unlinked assets window (unwrapping prior_candidate if already upgraded)."""
+    return _unwrap_merged(w, predicate=lambda x: x.get("evidence", "").startswith(PACKET_REL), load_json_ev=load_json_ev)
 
 
 def extract_expecting_inner(w: dict, dbg_w1_by_id: dict[str, dict]) -> str | None:
@@ -370,9 +385,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     for w in wins:
         if w["component"] == "assets" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
-        cur = w
-        while "prior_candidate" in cur:
-            cur = cur["prior_candidate"]
+        cur = _unwrap_merged(w, load_json_ev=load_json_ev)
         ev_path = cur.get("evidence", w.get("evidence", ""))
         if re.search(r"-i\d+-", ev_path) or w["id"].startswith(("node115-i", "node115-fp-i")):
             continue
@@ -441,9 +454,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     for w in wins:
         if w["component"] == "assets" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
-        cur = w
-        while "prior_candidate" in cur and cur.get("relocations") is None:
-            cur = cur["prior_candidate"]
+        cur = _unwrap_merged(w, predicate=lambda x: x.get("relocations") is None, load_json_ev=load_json_ev)
         ev_name = cur.get("evidence", w["evidence"]).split("/")[-2]
         if ev_name not in (
             "RE-001-node115-first-party-serde-wave2-census",
@@ -518,12 +529,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "RE-004-i3908-assets-relocations",
     }
     raw_assets_windows = [
-        load_original_assets_window(w)
+        load_original_assets_window(w, load_json_ev=load_json_ev)
         for w in wins
         if w.get("component") == "assets"
         and "dependency" not in w
         and w.get("comparison_mode", "offset-aligned") == "offset-aligned"
-        and load_original_assets_window(w).get("evidence", "").split("/")[-2] in eligible_ev_dirs
+        and load_original_assets_window(w, load_json_ev=load_json_ev).get("evidence", "").split("/")[-2] in eligible_ev_dirs
     ]
 
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}

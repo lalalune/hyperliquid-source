@@ -388,10 +388,27 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def load_original_window(w: dict) -> dict:
+def load_original_window(w: dict, repo_root: Path | None = None, cache: dict[str, object] | None = None) -> dict:
     cur = w
-    while isinstance(cur.get("prior_candidate"), dict) and "source" in cur["prior_candidate"]:
+    while isinstance(cur.get("prior_candidate"), dict):
         pc = cur["prior_candidate"]
+        if "source" not in pc and "path" in pc and "pointer" in pc and repo_root is not None:
+            p = pc["path"]
+            if cache is None:
+                doc = json.loads((repo_root / p).read_text(encoding="utf-8"))
+            else:
+                if p not in cache:
+                    cache[p] = json.loads((repo_root / p).read_text(encoding="utf-8"))
+                doc = cache[p]
+            node = doc
+            for k in pc["pointer"]:
+                node = node[k]
+            if isinstance(node, dict):
+                pc = node
+            else:
+                break
+        if "source" not in pc and "evidence" not in pc and "relocations" not in pc:
+            break
         cur = {**cur, **pc}
         if "prior_candidate" not in pc:
             cur.pop("prior_candidate", None)
@@ -568,7 +585,7 @@ def build_phase1_oracles(repo_root: Path, img: bytes, smap: dict[str, dict], reg
     band_sets: dict[int, set[int]] = {0: set(), 1: set(), 2: set(), 3: set()}
     jcache: dict[str, object] = {}
     for raw_w in non_nr:
-        w0 = load_original_window(raw_w)
+        w0 = load_original_window(raw_w, repo_root, jcache)
         ev = w0.get("evidence", "")
         if "first-party-serialize" not in ev and "RE-001-node115-foundation-fde-twins" not in ev:
             continue
@@ -602,7 +619,8 @@ def build_packet(repo_root: Path = REPO_ROOT) -> tuple[bytes, dict, dict]:
     smap = {s["name"]: s for s in sections(img)}
     text_sec = smap[".text"]
     reg = byte_progress.load_registry(repo_root)
-    by_id = {w["id"]: load_original_window(w) for w in reg["windows"]}
+    jcache_main: dict[str, object] = {}
+    by_id = {w["id"]: load_original_window(w, repo_root, jcache_main) for w in reg["windows"]}
 
     # Phase 1: Pure ELF + held-out oracles (zero target `node-runtime` `.text` access)
     oracle, families = build_phase1_oracles(repo_root, img, smap, reg)

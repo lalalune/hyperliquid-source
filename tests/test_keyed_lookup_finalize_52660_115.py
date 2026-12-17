@@ -255,6 +255,27 @@ def test_native_width_exactness():
           and hooks.events == [])
 
 
+def test_payload_exception_still_releases():
+    class BoomHooks(RecordingHooks):
+        def payload(self, node, candidate):
+            self.events.append(("payload", node, OUT2_OFFSET, candidate,
+                                PAYLOAD_OFFSET))
+            raise RuntimeError("payload failed")
+
+    node = Node(Key(TreeNode(10)))
+    hooks = BoomHooks()
+    try:
+        lookup_52660(node.key, 5, 20, node, hooks)
+    except RuntimeError:
+        pass
+    else:
+        check("payload exception propagates", False)
+    check("payload exception still releases",
+          [event[0] for event in hooks.events]
+          == ["aux_lookup", "payload", "aux_release"]
+          and node.fields[OUT1_OFFSET] == 10)
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -271,6 +292,7 @@ def main():
     test_unsigned_max_boundaries()
     test_comparisons_at_qword_width()
     test_native_width_exactness()
+    test_payload_exception_still_releases()
     print("%d checks pass" % len(CHECKS))
 
 

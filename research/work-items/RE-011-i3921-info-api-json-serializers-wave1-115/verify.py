@@ -25,6 +25,7 @@ PACKET_DIR = Path(__file__).resolve().parent
 ROOT = PACKET_DIR.parent.parent.parent
 HL_NODE = ROOT / "artifacts" / "node" / "115" / "hl-node"
 COMPARISON_PATH = PACKET_DIR / "comparison.json"
+BODIES_PATH = PACKET_DIR / "bodies.bin"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
 # 14 uncovered first-party info-api serde_json::Serializer<&mut Vec<u8>> serializers.
@@ -388,10 +389,12 @@ def build_candidate_objects(target_dir: Path) -> dict[str, dict]:
     return found
 
 
-def evaluate_windows(built: dict[str, dict], ctx: dict) -> dict:
+def evaluate_windows(built: dict[str, dict], ctx: dict) -> tuple[dict, bytes]:
     raw = ctx["raw"]
     sec_text = ctx["sec_text"]
     records = []
+    bp_records = []
+    bodies_buf = bytearray()
     tot_bytes = 0
     tot_non_reloc_bytes = 0
     tot_non_reloc_equal = 0
@@ -402,9 +405,11 @@ def evaluate_windows(built: dict[str, dict], ctx: dict) -> dict:
 
     for name, wid, start_va, size, desc in TARGETS:
         end_va = start_va + size
-        overlaps = [owid for s, e, owid in ctx["covered_spans"] if s < end_va and e > start_va]
-        # Allow self-registration if already registered under wid
-        ext_overlaps = [o for o in overlaps if o != wid]
+        # Reject any partial overlap; exact-span self or upstream matches are skipped cleanly during shard registration.
+        ext_overlaps = [
+            owid for s, e, owid in ctx["covered_spans"]
+            if s < end_va and e > start_va and not (s == start_va and e == end_va)
+        ]
         if ext_overlaps:
             raise RuntimeError(f"target {name} ({start_va:#x}..{end_va:#x}) overlaps registered windows: {ext_overlaps}")
 
@@ -487,6 +492,21 @@ def evaluate_windows(built: dict[str, dict], ctx: dict) -> dict:
         tot_relocs += len(relocs)
         tot_relocs_placed += n_placed
 
+        src_off = len(bodies_buf)
+        bodies_buf.extend(placed)
+        src_sha = sha256_bytes(bytes(placed))
+        surviving_relocs = [{"offset": pr["offset"], "width": 4, "kind": pr["r_type"], "addend": pr["addend"]} for pr in placed_relocs if not pr["placed"]]
+        bp_records.append(
+            {
+                "id": wid,
+                "start": start_va,
+                "end": end_va,
+                "size": size,
+                "source_offset": src_off,
+                "source_body_sha256": src_sha,
+                "relocations": surviving_relocs,
+            }
+        )
         records.append(
             {
                 "id": wid,
@@ -531,8 +551,10 @@ def evaluate_windows(built: dict[str, dict], ctx: dict) -> dict:
             "raw_equal_bytes": tot_raw_equal_bytes,
             "raw_equal_pct": round(100.0 * tot_raw_equal_bytes / tot_bytes, 2),
         },
+        "bodies_sha256": sha256_bytes(bytes(bodies_buf)),
+        "records": bp_records,
         "windows": records,
-    }
+    }, bytes(bodies_buf)
 
 
 def run_negative_controls(comp: dict, ctx: dict) -> dict:
@@ -609,6 +631,7 @@ def write_manifest() -> None:
         "Cargo.lock",
         "Cargo.toml",
         "README.md",
+        "bodies.bin",
         "comparison.json",
         "src/lib.rs",
         "src/main.rs",
@@ -640,9 +663,11 @@ def verify_pinned(ctx: dict) -> dict:
                 {"offset": r["offset"], "r_type": r["r_type"], "addend": r["addend"]} for r in w["relocations"]
             ],
         }
-    recomputed = evaluate_windows(built_from_pinned, ctx)
+    recomputed, bodies = evaluate_windows(built_from_pinned, ctx)
     if recomputed != comp:
         raise RuntimeError("pinned comparison.json does not match recomputed evaluation against Node #115")
+    if not BODIES_PATH.is_file() or BODIES_PATH.read_bytes() != bodies:
+        raise RuntimeError("pinned bodies.bin mismatch")
     neg = run_negative_controls(comp, ctx)
     return {"summary": comp["summary"], "negative_controls": neg}
 
@@ -659,14 +684,15 @@ def main() -> None:
     if args.build:
         with tempfile.TemporaryDirectory(prefix="hl115_b17_1_") as td1:
             built1 = build_candidate_objects(Path(td1))
-            comp1 = evaluate_windows(built1, ctx)
+            comp1, bodies1 = evaluate_windows(built1, ctx)
             neg = run_negative_controls(comp1, ctx)
             if args.double_build:
                 with tempfile.TemporaryDirectory(prefix="hl115_b17_2_") as td2:
                     built2 = build_candidate_objects(Path(td2))
-                    comp2 = evaluate_windows(built2, ctx)
-                    if comp1 != comp2:
+                    comp2, bodies2 = evaluate_windows(built2, ctx)
+                    if comp1 != comp2 or bodies1 != bodies2:
                         raise RuntimeError("double-build nondeterminism detected")
+            BODIES_PATH.write_bytes(bodies1)
             COMPARISON_PATH.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
             write_manifest()
             print(json.dumps({"mode": "build", "double_build": args.double_build, "summary": comp1["summary"], "negative_controls": neg}, indent=2))

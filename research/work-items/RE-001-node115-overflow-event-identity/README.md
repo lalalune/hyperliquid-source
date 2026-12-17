@@ -54,6 +54,22 @@ then continue with a saturated value. One example is
 l1/src/qtys/impl_wei.rs line 6. The recorder copies 20 bytes of the
 Location (file pointer, length, line).
 
+Lead, not matched: the map insert at 0x3cded00 (1177 B). The map source
+now goes through an Entry API, mirroring base::l1_map (src/node115-base/src/l1_map.rs):
+entry demotes a tree below 32 entries, promotes a deque on a miss at 64
+entries, and the occupied and vacant paths bounds-check the deque index with
+"Out of bounds access". Observed (offline.log, "insert 0x3cded00 lead"): the
+post-ThinLTO insert is 1187 B; target and source both have 268 instructions;
+265 align with equal mnemonics and 232 of those also have equal operands. The
+only instruction-level change in control flow is the small-path dispatch on the
+search result: cmp rax,0x1 / jne in the target, test al,0x1 / je here. The other
+operand differences are stack offsets: the B-tree IntoIter, the deque-insert
+temporary and the spilled return pointer sit in different slots. No window is
+registered for 0x3cded00.
+Inference: a standalone (inline(never)) entry from the same source emits
+cmp rax,0x1, so the remaining dispatch difference likely depends on how entry
+is inlined into insert. That build is a scratch result and is not part of offline.log.
+
 Negative results from scratch builds in this run (not part of offline.log):
 - With insert private in the recorder codegen unit, LLVM specialises the
   callee on the constant EVENTS address and drops the self argument.

@@ -82,17 +82,85 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                        source={'body_sha256': record['sha256']}, evidence=path,
                        prior_candidate={'source': {'body_sha256': 'b' * 64}})
 
-            def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, **change):
+            def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, sharded=True, **change):
                 peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)])))
                 digest = hashlib.sha256(peer.read_bytes()).hexdigest()
-                registry = dict(windows=[row], evidence_sha256={path: digest if pinned else '0' * 64})
+                registry = dict(schema_version=1, windows=[row], evidence_sha256={path: digest if pinned else '0' * 64})
+                if sharded:
+                    registry['shards'] = ['research/wave17.json']
+                    (root / registry['shards'][0]).write_text(json.dumps(
+                        dict(schema_version=1, windows=registry.pop('windows'))))
                 (root / 'research/byte-windows.json').write_text(json.dumps(registry))
                 return self.mod.load_occupied_intervals()
 
+            self.assertFalse(occupied(sharded=False))
             self.assertFalse(occupied())
             for change in [dict(pinned=False), dict(target='0' * 64), dict(id='other'),
                            dict(start=record['start'] - 1), dict(end=record['end'] + 1),
                            dict(sha256='0' * 64)]:
+                with self.subTest(change=change):
+                    self.assertTrue(occupied(**change))
+
+    def test_serializer_repeats_require_the_same_pinned_source(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            path = root / 'research/work-items/RE-010-alt-action-serializers/comparison.json'
+            path.parent.mkdir(parents=True)
+            bodies = path.with_name('bodies.bin')
+            bodies.write_bytes(b'xyz')
+            sha = self.mod.sha(b'yz')
+            owner = dict(id=self.mod.WINDOW_PREFIX+'1000', start=4096, end=4098,
+                         target='node115', target_body_sha256='a'*64, source={'body_sha256': sha})
+
+            def overlaps(bad_pin=None, target=self.mod.TARGET_SHA256, **changes):
+                row = dict(start=4096, end=4098, source_offset=1, source_body_sha256=sha)
+                row.update(changes)
+                path.write_text(json.dumps(dict(target_sha256=target, records=[row])))
+                pins = {str(p.relative_to(root)): self.mod.sha(p.read_bytes()) if p != bad_pin else '0'*64
+                        for p in (path, bodies)}
+                registry = dict(schema_version=1, windows=[owner], evidence_sha256=pins)
+                (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+                return self.mod.load_occupied_intervals()
+
+            self.assertFalse(overlaps())
+            for change in [dict(bad_pin=path), dict(bad_pin=bodies), dict(target='0'*64),
+                           dict(start=4095), dict(source_offset=0), dict(source_offset=-1),
+                           dict(source_offset=2), dict(source_body_sha256='0'*64), dict(id='other')]:
+                with self.subTest(change=change):
+                    self.assertTrue(overlaps(**change))
+
+    def test_sibling_rebuild_of_own_body_is_not_a_claim(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        # Other sibling packets can list a linked or unlinked body for the same FDE.
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            path = 'research/work-items/sibling/comparison.json'
+            peer = root / path
+            peer.parent.mkdir(parents=True)
+            wid = self.mod.WINDOW_PREFIX + '24a57d0'
+            start, end, linked, unlinked = 0x24a57d0, 0x24a5842, 'a' * 64, 'b' * 64
+            prior = dict(id=wid, start=start, end=end, target_body_sha256=linked,
+                         source={'body_sha256': unlinked})
+            row = dict(id=wid, target='node115', start=start, end=end, target_body_sha256=linked,
+                       source={'body_sha256': linked}, evidence=path, prior_candidate=prior)
+            registry = dict(schema_version=1, windows=[row], evidence_sha256={path: '0' * 64})
+            (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+
+            def occupied(target=self.mod.TARGET_SHA256, **change):
+                record = dict(dict(start=start, end=end, source_body_sha256=unlinked), **change)
+                peer.write_text(json.dumps(dict(target_sha256=target, records=[record])))
+                return self.mod.load_occupied_intervals()
+
+            self.assertFalse(occupied())
+            self.assertFalse(occupied(source_body_sha256=linked))
+            self.assertFalse(occupied(id=wid))
+            for change in [dict(target='0' * 64), dict(source_body_sha256='0' * 64),
+                           dict(source_body_sha256=None), dict(id='other'),
+                           dict(start=start - 1), dict(end=end + 1)]:
                 with self.subTest(change=change):
                     self.assertTrue(occupied(**change))
 

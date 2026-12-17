@@ -1,0 +1,329 @@
+# RE-012: node #115 vault-summary cache writers: startup construction, the single runtime replacement and the builder context
+
+- Component ID: `info-api` (issue #3921, task RE-012)
+- Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (105,896,032 bytes)
+- Source commit / reference commit: repository main `524f4b8e6c3582222bc9abdcafddcd9e38e03987`; no external reference source
+- Claim status:
+  - observations are bound to instructions, relocations and data, and `verify.py` re-derives them;
+  - emulated vectors come from `tools/x86_115.py` interpreting target bytes with declared stubs;
+  - inferences are labelled, and open items are listed at the end.
+- Scope included:
+  - every function that stores the record vector of the cache object `C`: its constructor, the runtime update payload and the drop glue;
+  - how the constructor is reached at startup, and the value it stores;
+  - a census of exclusive acquisitions of `[R + 0x6a8]` lock words and of every call to the exclusive slow path;
+  - a census of every way the address of a `+0x6a8` word leaves its function, and of the writes to `+0x6a8..0x6c9` that are not lock instructions;
+  - the `.data` byte that the constructor copies into `C + 0x6c8`;
+  - the three context words the per-vault summary builder receives, the guard in front of them and the field names they belong to.
+- Scope excluded:
+  - pointers to the vector itself (`+0x6b0`) passed to callees (see [Results and limitations](#results-and-limitations));
+  - the lock-id and metrics blocks of `C` (`0x154c700`, `0x47721f0`) and the tracked-lock path of the update payload;
+  - the bodies of `Vault::vault_equity` `0x44aad40` and of the calls inside `0x44a9430`;
+  - every other request kind.
+
+This packet answers the open question of the [cache-read packet](../RE-012-node115-vault-summaries-cache-read/README.md): whether anything other than the request handler's `small_vault_summaries_update` stage writes the vector at `C + 0x6b0`. It also names the three builder context words that packet left open.
+
+## Result
+
+Names follow the cache-read packet: `O` is the info-handler state, `C = O + 0x708` the cache object, and `Q` the state that owns the vault table.
+
+### 1. Startup construction
+
+`0x2504af0` (FDE `0x2504af0..0x2505032`, 1,346 bytes) builds `C` in place at `rdi` and returns it in `rax`. Emulated with stubbed callees, it writes exactly these bytes of the `0x6d0`-byte object:
+
+| Offset | Value written |
+| --- | --- |
+| `0x00` | 0 |
+| `0x10..0x28` | a fresh copy of the name: capacity, pointer, length |
+| `0x128` | dword `1_000_000_000` (the nanosecond niche that encodes `None`) |
+| `0x12c..0x158` | 4 stack bytes, then the 0x28-byte result of `0x154c700` (GOT `0x64e1078`), which receives a second copy of the name and the caller's `r8` |
+| `0x158..0x400`, `0x400..0x6a8` | the results of `0x47721f0` (GOT `0x64e5c00`) with `ecx = 1` and `ecx = 0` |
+| `0x6a8` | lock word 0 (`movups` at `0x2504e93`) |
+| `0x6b0..0x6c8` | the 24 bytes at `rsi`: capacity, pointer, length (loaded at `0x2504b27..0x2504b36`; the capacity is stored with the lock word at `0x2504e93`, the rest at `0x2504e8b`) |
+| `0x6c8` | `setne` of the `.data` byte `0x64fdc1c` (`0x2504f46`) |
+
+Bytes `0x08..0x10`, `0x28..0x128` and `0x6c9..0x6d0` are not written. A negative name length reaches the capacity-overflow call (GOT `0x64df498`).
+
+The rel32 census finds two callers, `0x2aed998` in `0x2aeaef0` and `0x2cb8fb8` in `0x2cb6500`. Neither future is address-taken. `0x2aeaef0` is called twice from `0x2ae41e0` (`0x2ae4627`, `0x2ae548c`), and `0x2cb6500` twice from `0x2cde430` (`0x2cde6f4`, `0x2cdf58b`). Both callers cite the same eight `node/src/hl_node.rs` Locations (lines 165 to 289).
+
+Reaching definitions over every path into each call were computed through direct jumps, fallthrough and the futures' resume jump tables. They give:
+
+| Register | `0x2aeaef0` | `0x2cb6500` |
+| --- | --- | --- |
+| `rdi` (`C`) | `rbx + 0x13e0` | `rbx + 0x13e0` |
+| `rdi` of the user-role-cache constructor `0x25055d0` (`O`) | `rbx + 0xcd8` | `rbx + 0xcd8` |
+| `rsi` | `rsp + 0x1880` | `rsp + 0x3e0` |
+| `rdx`, `rcx` | `"info_handler_small_vault_summaries"` (`0x604ed9`), 34 | `0x60c298`, 34 |
+| `r8` | `0x6446358` | `0x644ca00` |
+
+So `C - O = 0x708` in both futures.
+
+The vector argument is the Ready output of one poll, copied unchanged into the argument slot:
+
+- `rsi` points to an unchanged copy of the Ready output of the poll at `0x2aed8cc` (`0x2cb8eec`). No stack store overlaps the output between the poll and the copy.
+- That poll calls `[rax + 0x18]`, where `rax` is either `0x6442ac0` or the vtable reloaded from `[rbx + 0x13f0]`. The only store to `[rbx + 0x13f0]` writes `0x6442ac0` (`0x2aed8b8`, `0x2cb8ed8`).
+- RELATIVE slot `0x6442ad8` holds `0x2979c10`, the inner compute poll of the request path. It calls `0x29b1d20` (`0x2979c5c`), which calls the compute payload `0x2a58040` on both tracking paths (`0x29b1d99`, `0x29b25a2`).
+- A first output word of `i64::MIN` means Pending; the future then stores state 3 and returns.
+
+Inference: at startup the cache already holds a complete `compute_small_vault_summaries` build, not an empty vector.
+
+### 2. The only runtime replacement
+
+`0x2a5c2e0` (FDE `0x2a5c2e0..0x2a5c7e0`, 1,280 bytes) is reached only by the jump at `0x29d5b6c` and the call at `0x29d62d3`, both in the `LockId::track` wrapper `0x29d5ae0`. The wrapper's only caller is `0x2969610` in the `vaultSummaries` handler future `0x2969340`, which is the `small_vault_summaries_update` stage.
+
+Emulation covers the untracked lock path (`[C + 0x128] = 1e9`, the value the constructor stores) in six cases:
+
+| Case | External calls, in order | Writes into `C` |
+| --- | --- | --- |
+| uncontended, flag 0 | element drop on `C + 0x6b0` (old vector, lock word 8), dealloc `(old ptr, cap * 0x78, 0)` | `0x6a8..0x6c8` |
+| flag 1, `[C + 0x3f8] = 1` | the same, then `0x1562120(0x32)` | `0x6a8..0x6c8` |
+| flag 1, `[C + 0x3f8] = 0` | element drop, dealloc | `0x6a8..0x6c8` |
+| old capacity 0 | element drop only | `0x6a8..0x6c8` |
+| a reader holds the lock (word `0x10`) | exclusive slow path `0x5bb2440(C + 0x6a8, 1e9)`, element drop, dealloc | `0x6a8..0x6c8` |
+| a parked waiter at release | slow path, element drop (word 9), dealloc, `0x5bb35f0(C + 0x6a8, 0)` | `0x6a8..0x6c8` |
+
+In every case the new 24-byte vector ends at `C + 0x6b0`, the lock word ends at 0, and no other byte of `C` changes. The old vector's elements are dropped while the write lock is held.
+
+Census of `[R + 0x6a8]` lock words: in the FDEs whose code mentions `[R + 0x6a8]`, 121 FDEs contain a qword `lock cmpxchg` whose address resolves, through reaching definitions, to `[R + 0x6a8]`:
+
+| Operation | FDEs |
+| --- | --- |
+| exclusive acquire (0 → 8) | 14 |
+| exclusive release (8 → 0) | 10, all among the 14 acquirers |
+| shared acquire (`+0x10`) | 107, none of them an acquirer |
+
+No other kind occurs on `[R + 0x6a8]`. The remaining `cmpxchg` addresses do not resolve:
+
+- 14 FDEs release 8 → 0 through a pointer reloaded from a stack spill or set in a landing pad. All 14 are the exclusive acquirers.
+- `0x1737fc0` and `0x2b0cc50` exchange `0xcc` → `0x84` on a pointer clobbered by a call (inference: the tokio join-handle state, not a lock word).
+
+The same census for `[R + 0xdb0]` (`O`-relative) and `[R + 0xdc0]` (`O` behind an `Arc` header) finds two `cmpxchg`s, and both use a pointer loaded from memory, not that displacement.
+
+Every exclusive writer reads one flag byte from the locked object before it acquires the lock:
+
+| Flag offset | Writers |
+| --- | --- |
+| `0x6c8` | `0x2a5c2e0` |
+| `0x6b8` | `0x2a5cc50` |
+| `0x6d8` | `0x4fcbe60` |
+| `0x6e8` | `0x4fca1c0`, `0x4fccd50` |
+| `0x6f0` | `0x2a5d0f0`, `0x4fcc810` |
+| `0x718` | `0x2a5c7e0`, `0x2a5d6a0`, `0x4fca680`, `0x4fcb120` |
+| `0x730` | `0x4fcc3a0` |
+| `0xb20` | `0x4fcb590` |
+| `0xb40` | `0x4fcac10` |
+
+Only `0x2a5c2e0` reads `+0x6c8`, and only it calls the summary element drop `0x23297e0`.
+
+The exclusive slow path `0x5bb2440` (GOT `0x64e0ff0`) has 40 call sites:
+
+- 28 pass `lea [R + 0x6a8]`, and all 28 are inside the 14 writers;
+- the other 12 pass a static lock (`0x64f00b0`, `0x64f0130`, `0x64f0160` or `0x64fdb00`) or `[R + 0x10]` or `[R + 0x18]`.
+
+### 3. Drop
+
+`0x2a9d3c0` and `0x2c8a8e0` (each 336 bytes) do the same three things:
+
+- call the element drop on `rdi + 0x6b0`;
+- free `[rdi + 0x6b8]` with size `cap * 0x78`;
+- reach that free through GOT `0x64df4a0`.
+
+The rel32 census finds six callers of each.
+
+### 4. The flag at `C + 0x6c8`
+
+`0x64fdc1c` is a `.data` byte with initial value 1. Its only reference is RELATIVE slot `0x64e5bf8`. All 21 RIP-relative loads of that slot, in 11 functions (among them the two constructors `0x2504af0` and `0x25055d0`), are followed by a byte read. The census found no store.
+
+In `0x2a5c2e0` the flag is copied at entry. Together with `[C + 0x3f8] == 1`, it gates a call to `0x1562120` (GOT `0x64e1028`) with `edi = 0x32` after the lock is released, and the call's result is not read. `0x1562120` uses a thread-local block buffer refilled with `esi = 6` (inference: a ChaCha-based thread RNG).
+
+### 5. Builder context
+
+The guard in the summary collector `0x2382fa0` (at `0x2383024` and `0x23833a4`) is an inlined `Clearinghouses::get(0)`:
+
+- it tests `[Q + 0x1340] != 0` and then loads `[Q + 0x1338]`;
+- its failure path builds the same error word `0x156`, message `0x7d3212`, vtable `0x648c5f8` and Location `0x648b990` (`l1/src/dex_registry/clearinghouses.rs:11:29`) as the standalone `0x446b2f0`;
+- `0x446b2f0` returns `[list + 8] + idx * 0x510` when `idx < [list + 0x10]`, and unwraps `Err(0x156)` otherwise;
+- `0x446b3f0` is the `:17:33` (`get_mut`) twin.
+
+The key `cls` (`0x92936d`) is referenced by four serializers. `0x5480950` and `0x55e9430` take `cls` from `+0x7c0`, and `0x5481900` and `0x55e98c0` from `+0x1330`, so two state layouts exist 0xb70 bytes apart. The checkpoint writer `0x5481900` serializes four three-byte keys of the `+0x1330` layout:
+
+| Key | Field offset | Serialized at |
+| --- | --- | --- |
+| `cls` | `+0x1330` | `0x5481aae` |
+| `scl` | `+0x80` | `0x5481afe` |
+| `blp` | `+0x670` | `0x5481beb`, written by `0x5674790` |
+| `vlt` | `+0x1588` | `0x5481c73`, written by `0x5673e00` |
+
+These offsets match the builder context exactly:
+
+| Context word | Value | Meaning |
+| --- | --- | --- |
+| `ctx[0]` | `[Q + 0x1338]` | `&cls[0]` (`cls` is a vector at `+0x1330`: capacity, pointer, length) |
+| `ctx[1]` | `Q + 0x80` | `&scl` |
+| `ctx[2]` | `Q + 0x670` | `&blp` |
+
+The vault table is `vlt` at `Q + 0x1588`, and its count is at `+0x15a0` (`0x2a5813d`, `0x2a58165`, `0x2a3677d`).
+
+The context pointer reaches the vault amount routine unchanged:
+
+1. `0x2383081` passes it in `rdx`;
+2. the builder keeps it in `r13` (`0x2ed78ce`);
+3. `0x2ed791f` passes it to `vault_equity` in `rsi`;
+4. `vault_equity` keeps it in `rbx` (`0x44aad4e`);
+5. `0x44aad5b` passes it to `0x44a9430` in `rdi`.
+
+In `0x44a9430`:
+
+- `ctx[0] + 0x60` goes to `0x4716be0`;
+- `ctx[0] + 0x148` goes to `0x3beb980`;
+- `ctx[1] + 0x370` goes to `0x4716cc0`;
+- `ctx[2]` goes to `0x369a210`, and `ctx[2] + 0x58` to `0x3694920`;
+- an unsigned division by 100 is added to the result.
+
+Inferences: `cls`, `scl`, `blp` and `vlt` are the clearinghouse list, the spot clearinghouse, the borrow-lend pool and the vault table. `vault_equity` combines the first clearinghouse's account value, a spot balance and a borrow-lend position. The serialized key names are observations; these meanings are not.
+
+### 6. Where a `+0x6a8` address goes, and plain writes of the word
+
+A writer could take a `C` lock inside a callee that receives the lock address, or write the word without a lock instruction. `verify.py` closes both routes for the 151 FDEs whose code mentions `[R + 0x6a8]` (R not `rsp`/`rip`):
+
+- They hold 363 `lea r, [R + 0x6a8]`.
+- `.text` has 6 `add r, 0x6a8` (not `rsp`), and their FDEs are added to the scan.
+
+For every call and tail jump, reaching definitions give each argument register that can hold such an address. Each callee is then classified by what it does with that register:
+
+- the memory offsets it accesses through the register;
+- whether it loads the qword there and dereferences it;
+- whether it reads the register at all, following unchanged copies into the calls it makes, two levels deep.
+
+C library imports are named from their GLOB_DAT symbols.
+
+| Class | Callee (argument) | Sites | Meaning |
+| --- | --- | --- | --- |
+| word only | `0x5bb1a60` (slot `0x64e0fd8`), `0x5bb2110` (`0x64e0fe8`), `0x5bb2440` (`0x64e0ff0`), `0x5bb35f0` (`0x64e1000`), all `rdi` | 107, 105, 28, 10 | the parking_lot slow paths access only `[arg + 0]`; the copies they pass on reach `sched_yield` or functions that never read them |
+| not read | `0x5bb2110` `rcx`, `0x5c842e0` `rcx` | 8, 8 | `rcx` is not read; its only onward use is `rcx` of `0x5bb6400` (not read) or of `clock_gettime` (2 arguments) |
+| pointer field | `0x5a8c9f0` (slot `0x64e7270`), `0x5ce86d0` (`0x64dfdb8`), `0x5ce8da0` (`0x64dfdc8`) | 4, 2, 2 | loads `[arg]` and dereferences it (`Arc` drop paths), so the `+0x6a8` qword is a pointer, not a lock word |
+| beyond C | `0x15b9940`, `0x172f2b0`, `0x2a9a390`, `0x5628d20` | 2 each | access `arg + 0x30..0x60` or `+0x458`/`+0x460`, past the `0x28` bytes from `C`'s lock word to its end |
+| beyond C | `memcpy` destination in constructors `0x2505040`, `0x5649680`, `0x567bd50` | 3 | copies `0x88` or `0x478` bytes, which is more than `0x28` |
+| btree node | `memmove`, fed by `add rdi, 0x6a8` in `0x1caed00`, `0x34c4f80`, `0x34df190` (twice) and `0x4c37410` | 5 | non-constant sizes, in functions whose panic Locations are `alloc/.../btree/node.rs` (inference: edge arrays of B-tree nodes) |
+
+`verify.py` fails on any other class, any unresolved callee, or any copy of such an address stored outside the stack frame. The 120 copies are all stack spills: 112 in shared readers and 8 in the exclusive writers.
+
+Of the 11 functions that read the flag byte `0x64fdc1c`, ten store it with `setne` at one object offset each, and `0x24b7920` stores none:
+
+| Flag offset | Constructors |
+| --- | --- |
+| none | `0x24b7920` |
+| `0x6b8` | `0x25034f0` |
+| `0x6c8` | `0x2504af0` |
+| `0x6d8` | `0x2504590` |
+| `0x6e8` | `0x2504010` |
+| `0x6f0` | `0x25055d0`, `0x567c260` |
+| `0x718` | `0x2503a40` |
+| `0x730` | `0x2505040` |
+| `0xb20` | `0x567bd50` |
+| `0xb40` | `0x5649680` |
+
+Every constructor offset is the entry flag offset of at least one exclusive writer in §2, and every writer's offset belongs to a constructor. Inference: the flag sits right after `RwLock<T>`, so its offset is `0x6b0 + size_of::<T>()`. Only `0x2504af0` initialises a `+0x6c8` flag, and only `0x2a5c2e0` reads one.
+
+Writes into `[R + 0x6a8, R + 0x6c9)` that are not lock instructions occur in 16 FDEs:
+
+- Seven are the constructors above. Only `0x2504af0` has flag `+0x6c8`.
+- Three write values that cannot be a lock word:
+  - `0x2ae7fd0` and `0x2cb37d0` store a `movsd` double at `+0x6a8`;
+  - `0x2cad9b0` stores a byte at `+0x6a8` and `+0x6a9` and a word at `+0x6aa`.
+- Six store a register qword at `+0x6a8`:
+  - in `0x15c5390`, `0x1737fc0` and `0x2b0cc50` (hyper-fork client, futures-util select), the same functions pass `+0x6a8` addresses to the beyond-C callees above;
+  - `0x2ad7140`, `0x5a64aa0` and `0x5a806f0` are the residue. Their panic Locations are chrono, rocksdb and tokio `poll_evented`, `base/src/lu.rs` and `net_utils/src/tcp/read.rs`. Inference: an ordinary field of another type, not a `C`.
+
+Writes through a register that holds `lea [R + 0x6a8..0x6c8]` occur in 9 FDEs:
+
+- six exclusive writers, under their lock. `0x2a5c2e0` writes `+0x6b0` and `+0x6c0` through `r12 = rbx + 0x6b0`.
+- the same three non-lock-word FDEs: `0x2ae7fd0` and `0x2cb37d0` at `+0x6c0`, and `0x2cad9b0` at `+0x6aa` and `+0x6b2`.
+
+## Reproduce
+
+Static analysis only. The binary was not executed natively; `tools/x86_115.py` interprets its bytes. No network was used.
+
+Tools:
+
+- Python 3.12.3, Capstone 5.0.7 and NumPy 2.3.5;
+- Ubuntu LLVM 18.1.3 `llvm-objdump`;
+- Linux x86-64;
+- `tools/x86_115.py` with SHA-256 `9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f`.
+
+```sh
+python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/verify.py --controls
+python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_disassembly.py   # regenerates disassembly.llvm.txt
+(cd research/work-items/RE-012-node115-vault-summaries-cache-writers && sha256sum -c MANIFEST.sha256)
+```
+
+`verify.py` fails when `records.json` differs from what it derives. `--write-records` regenerates the file. A run takes about 20 seconds; `--controls` takes about 2 minutes.
+
+## Evidence
+
+- Coordinates are linked ELF virtual addresses. FDE extents come from `.eh_frame_hdr` and are half-open. Capstone decodes each FDE linearly, and the decode must end exactly at the FDE end.
+- `verify.py` checks the following against the target:
+  - 22 FDEs with 187 instruction obligations;
+  - 11 strings;
+  - 14 RELATIVE relocation slots (GLOB_DAT imports are named from `.dynsym`);
+  - 2 panic Locations;
+  - the `.data` flag byte and every reference to it.
+- It derives the following from decoded operands rather than restating them:
+  - the startup arguments, using reaching definitions over direct jumps, fallthrough and bounded jump tables;
+  - the `C - O` relation, the poll vtable and the Ready-output copy;
+  - the lock census, the writer flags and the slow-path census;
+  - the context offsets and the field offset after every `cls` key reference;
+  - the reference census.
+- Reference census:
+  - Method: every E8/E9 rel32 and RIP-relative disp32 in `.text` (an immediate of 0, 1, 2 or 4 bytes may follow the field), decoded inside its FDE, plus RELATIVE addends.
+  - Not covered: register-indirect calls whose target is not a RELATIVE slot.
+- Reaching definitions:
+  - Calls are assumed to return and to clobber the System V volatile registers.
+  - A `nop` or `int3` with no predecessor is treated as unreachable padding.
+  - A jump table ends at the next table base of the same FDE, or at the first entry that is not an instruction start.
+  - Definitions that pass through a stack spill, a landing pad or an unlisted indirect entry are reported as unresolved.
+- `emulate.py` runs `0x2504af0` and `0x2a5c2e0`:
+  - Stubs are keyed by the authentic relocation targets (memcpy by its GLOB_DAT slot `0x64df508`) and log every external call; all memory writes are logged.
+  - It adds one local decode, `cvtsi2sd xmm, r/m32`, which the shared interpreter refuses. The shared interpreter is unchanged.
+- `disassembly.llvm.txt` holds 62 `llvm-objdump` windows:
+  - whole FDEs for the constructor, the update payload, both drop glues, `Clearinghouses::get` and `get_mut`, and `0x44a9430`;
+  - the cited call windows and each writer's entry;
+  - the pointer-census callees `0x5a8c9f0`, `0x15b9940`, `0x172f2b0` and `0x5628d20`, the entries of `0x5ce86d0` and `0x5ce8da0`, two `add rdi, 0x6a8` sites, the constructor `memcpy` and flag, and the nine non-constructor plain stores.
+
+## Implementation and comparison
+
+- No Rust change in this packet. Compiled-byte comparison is not yet measured.
+- The finding bears on `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs`. That model derives `Default` (an empty cache). The target instead starts from a full build, so a request whose vault count still equals the startup count returns startup `tvl` values instead of rebuilding.
+- Negative controls in `--controls`:
+  - 18 static controls, each rejected by the static derivation;
+  - 9 emulation controls, each of which changes a vector set.
+  - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
+    - constructor `0x2505040`'s flag moved to `+0x6c8`;
+    - its `memcpy` size cut to `0x20`;
+    - the `Arc` drop `0x5a8c9f0` made to use its argument directly instead of loading it.
+
+## Results and limitations
+
+- Measured:
+  - 2 complete FDEs emulated (constructor and update payload), with stubbed callees;
+  - 10 vectors;
+  - 121 FDEs with a resolved `[R + 0x6a8]` lock operation; the unresolved operations are in 14 of them and in 2 others;
+  - 40 slow-path sites classified;
+  - 290 argument passes of a `+0x6a8` address to 15 callee and register pairs, from 151 + 5 scanned FDEs, all classified;
+  - 120 pointer spills, all to the stack;
+  - 16 FDEs with plain writes of the word, and 9 with writes through derived pointers, all classified, with three qword stores left as residue.
+- Within this method, the vector at `C + 0x6b0` is written at three places:
+  - at startup by `0x2504af0`, with a complete build;
+  - at run time only by `0x2a5c2e0`, reached only from the request handler's update stage;
+  - when `C` is dropped, by `0x2a9d3c0` and `0x2c8a8e0`.
+- Consequence: the vault count check at `0x29694b4` is the only rebuild trigger, and a block-end refresh does not exist in the covered code.
+- Open:
+  - The pointer census covers addresses formed as `lea [R + 0x6a8]` or `add r, 0x6a8`, followed through register copies inside one function.
+    - Not covered: addresses rebuilt from a stack spill and then passed on, which the census only counts as spills.
+    - Not covered: pointers to the vector (`lea [R + 0x6b0]`) passed to callees. `0x2a5c2e0` passes one to the element drop `0x23297e0`.
+  - Callee use is followed two levels deep. The `btree node` class and the three residue stores rest on panic Locations (inference).
+  - Plain writes are found by displacement from the object base. A move of a whole `O` or `C` through `memcpy` is not seen; it preserves the contents.
+  - `C` embedded at other offsets (for example `rbx + 0x13e0 + 0x6a8 = rbx + 0x1a88` inside the startup futures) is not covered by the displacement census.
+  - Whether anything writes `0x64fdc1c` other than through the RELATIVE slot.
+  - The tracked-lock path of `0x2a5c2e0` uses a byte `lock cmpxchg` that the interpreter does not decode. Its vector store is the same code after the join at `0x2a5c3f9`, but it is not emulated.
+- No acceptance gate is requested.
+- Next question: does any `lea [R + 0x6b0]` vector pointer passed to a callee in the 121 lock-user FDEs reach code that writes it, other than the element drop in `0x2a5c2e0`?

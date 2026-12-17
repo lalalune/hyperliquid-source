@@ -356,6 +356,68 @@ pub fn register_margin_table(
     insert_custom_table(store, table)
 }
 
+/// Custom-table IDs start here; lower IDs name built-in rows. Every #115 user
+/// of the custom-map search tests an ID only when it is at least this
+/// (`cmp ..., 0x32` at 0x297c476, 0x2c44352, 0x55a61a2, 0x55a69e2, 0x28d3dcc,
+/// 0x5392e92, 0x539dcb2 and 0x3c4226b), and the resolver serves lower IDs
+/// from the built-ins (0x3c4315d).
+pub const FIRST_CUSTOM_TABLE_ID: u32 = 50;
+
+/// Result tag of a failed membership test (0x297c5c1, 0x3c42445, 0x2c44713,
+/// 0x55a6563, 0x55a6da3, 0x28d58d7, 0x539496d, 0x539f78d). The payload dword
+/// differs by site: the query 0x297c430 and asset-registration rule 5 in
+/// 0x3c42130 report the tested ID (`check_table_id`); the pair checks and the
+/// registration loops report a loop-carried value (`check_table_ids_in_order`).
+pub const TABLE_ID_NOT_FOUND_TAG: u16 = 0x16a;
+
+/// The guard each #115 user of the custom-map search runs on a margin-table
+/// ID (evidence packet RE-007-node115-margin-search-users). An ID below 50
+/// passes without a lookup, so 0 is accepted and resolves to the empty
+/// built-in table. A larger ID must be a custom key; otherwise `Err(id)`.
+/// `Err(id)` is the payload only at the per-ID sites, the query 0x297c430
+/// (`ebp` at 0x297c5bd) and rule 5 (`r13d` at 0x3c4244b), where the stored
+/// register is the one compared with 50. The batch sites report something
+/// else; see `check_table_ids_in_order`.
+pub fn check_table_id(store: &Store, id: u32) -> Result<(), u32> {
+    if id < FIRST_CUSTOM_TABLE_ID {
+        return Ok(());
+    }
+    let present = match &store.custom {
+        CustomTables::Flat(rows) => lookup(rows, &id).is_ok(),
+        CustomTables::Tree(tree) => tree.contains_key(&id),
+    };
+    if present {
+        Ok(())
+    } else {
+        Err(id)
+    }
+}
+
+/// The check the #115 pair checks (0x2c440c0, 0x55a5f10, 0x55a6750) and the
+/// registration loops in 0x28cd7a0, 0x538cd30 and 0x5397b50 run over a batch,
+/// in order: each ID passes `check_table_id`, and the first miss stops the
+/// batch with tag `TABLE_ID_NOT_FOUND_TAG`. Its payload is not the missing ID.
+/// The loop latch copies the ID of the pair just accepted (`mov r13d, r12d` at
+/// 0x2c44195; `mov [rsp+0x200], r14d` at 0x28d3c8a) before the next ID is
+/// loaded, and the miss stores that copy, so the result is
+/// `Err(Some(previous accepted ID))`. A miss on the first pair stores a value
+/// the function never set (the caller's `r13`, or the frame slot's earlier
+/// contents): `Err(None)`. IDs below 50 are accepted unchecked and count as
+/// accepted pairs.
+pub fn check_table_ids_in_order<I>(store: &Store, ids: I) -> Result<(), Option<u32>>
+where
+    I: IntoIterator<Item = u32>,
+{
+    let mut previous = None;
+    for id in ids {
+        if check_table_id(store, id).is_err() {
+            return Err(previous);
+        }
+        previous = Some(id);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -136,7 +136,7 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
                 json.dump(mini, tf)
                 tf.flush()
                 cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
-            self.assertEqual(cov["components"]["transport"]["matched_windows"], 10)
+            self.assertEqual(cov["components"]["transport"]["relocation_qualified_windows"], 10)
             return
 
         _placed, _rejected, _comp, _comp_bytes, delta = self.mod.run_placement(

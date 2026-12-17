@@ -139,11 +139,11 @@ class TransportI3911FpRelocationsWave4Test(unittest.TestCase):
             comps = json.loads(
                 (ROOT / "research/components.json").read_text(encoding="utf-8")
             )["components"]
-            wins = [
-                w
-                for w in reg["windows"]
-                if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            ]
+            # wave2 proves seven of these bodies too, so a row may cite either
+            # packet. Check all 14 windows against what this packet placed.
+            records = {r["id"]: r for r in self.comp["records"]}
+            wins = [w for w in reg["windows"] if w["id"] in records]
+            self.assertEqual(len(wins), len(records))
             mini = self.mod._mini_registry(ROOT, reg, wins)
             stage_dir = ROOT / "work/i3911"
             stage_dir.mkdir(parents=True, exist_ok=True)
@@ -153,7 +153,21 @@ class TransportI3911FpRelocationsWave4Test(unittest.TestCase):
                 json.dump(mini, tf)
                 tf.flush()
                 cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
-            self.assertEqual(cov["components"]["transport"]["raw_equal_windows"], 7)
+            for row in cov["windows"]:
+                rec = records[row["id"]]
+                n = rec["end"] - rec["start"]
+                body = self.placed[rec["source_offset"] : rec["source_offset"] + n]
+                off = self.text["offset"] + rec["start"] - self.text["address"]
+                proved = bp.compare(
+                    body, self.target[off : off + n], rec["relocations"] or []
+                )
+                self.assertTrue(row["relocation_qualified"], row["id"])
+                self.assertGreaterEqual(
+                    row["raw_equal_bytes"], proved["raw_equal_bytes"], row["id"]
+                )
+            self.assertGreaterEqual(
+                cov["components"]["transport"]["raw_equal_windows"], 7
+            )
             return
 
         _placed, comp, _comp_bytes, delta = self.mod.run_placement(

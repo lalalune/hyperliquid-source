@@ -102,7 +102,7 @@ class TestOrderbookVecRetainWave2115(unittest.TestCase):
                 "relocations": (
                     None if not rem else {
                         "path": "research/work-items/RE-006-i3915-orderbook-vec-retain-wave2/comparison.json",
-                        "pointer": ["records", idx, "remaining_relocations"],
+                        "pointer": ["records", idx, "relocations"],
                     }
                 ),
             })

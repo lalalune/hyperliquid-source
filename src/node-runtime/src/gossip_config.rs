@@ -3,6 +3,7 @@
 
 #[cfg(unix)]
 use node115_base::time::NaiveDateTime;
+use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 #[cfg(unix)]
 use std::{
@@ -27,12 +28,15 @@ pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
 
 /// Resolved form of the six fields at 0x5656a20. The last name ends
 /// at 0x92a7f5, where the slow ABCI read counter's timing label starts.
+/// `reserved_peer_ips` (+0x28) is a set in #115: its Debug impl 0x5431a50
+/// prints `{..}` over a B-tree and its drop 0x5249e80 frees 0x38/0x98-byte
+/// nodes (RE-012-node115-gossip-config-field-types).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GossipConfigInner {
     pub root_node_ips: Vec<Ipv4Addr>,
     pub try_new_peers: bool,
     pub chain: Chain,
-    pub reserved_peer_ips: Vec<Ipv4Addr>,
+    pub reserved_peer_ips: BTreeSet<Ipv4Addr>,
     pub n_gossip_peers: usize,
     pub split_client_blocks: bool,
 }
@@ -71,7 +75,7 @@ impl GossipConfigInner {
             root_node_ips,
             try_new_peers: true,
             chain,
-            reserved_peer_ips: Vec::new(),
+            reserved_peer_ips: BTreeSet::new(),
             n_gossip_peers: Self::DEFAULT_GOSSIP_PEERS,
             split_client_blocks: false,
         }

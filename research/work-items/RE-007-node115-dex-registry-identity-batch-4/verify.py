@@ -34,6 +34,16 @@ PLAN = [
 def digest(b): return hashlib.sha256(b).hexdigest()
 
 
+def stable(text):
+    """Drop symbol hashes, which depend on the checkout path and not on the code."""
+    return re.sub(r'\.llvm\.\d+', '', re.sub(r'17h[0-9a-f]{16}E', 'E', text))
+
+
+def order(hit):
+    """Sort key for equal candidates that does not depend on symbol hashes."""
+    return stable(hit[0]), stable(json.dumps(hit[4])), hit[0]
+
+
 class Obj:
     """The parts of a relocatable ELF needed to compare bodies and referenced data."""
     def __init__(self, d):
@@ -131,7 +141,7 @@ def constant(t, o, sx, at, end, dest):
         ours = o.data(fx)[fv + add:][:struct.unpack_from('<Q', raw, 8)[0]] if fx else b''
         # A registry checkout prefix is build-machine state; crate path, line and column are not.
         # The node vendors serde_json under z_vendor; only crate-relative path, line and column are compared.
-        tail = lambda x: re.sub(rb'^.*/(?:registry/src/[^/]*|z_vendor|vendor)/([a-z_]+)(?:-[0-9.]+)?/', rb'\1/', x)
+        tail = lambda x: re.sub(rb'^(?:.*/)?(?:registry/src/[^/]*|z_vendor|vendor)/([a-z_]+)(?:-[0-9.]+)?/', rb'\1/', x)
         mine = struct.unpack('<II', raw[16:])
         where = f'{tail(path).decode()}:{line}:{col}'
         bp.require(tail(ours) == tail(path) and mine == (line, col), f'Location {where} here {tail(ours)}:{mine}')
@@ -199,7 +209,7 @@ def assign(todo, calls):
     Writer instantiations can compile to equal bodies; only their callees tell them apart.
     """
     if not todo: return {}
-    for h in sorted(todo[0][7], key=lambda h: h[0]):
+    for h in sorted(todo[0][7], key=order):
         new = dict(calls)
         pairs = [p for r in h[4] if r['role'] == 'function' for p in ((('s', r['symbol']), r['function']), (('f', r['function']), r['symbol']))]
         if all(new.setdefault(k, v) == v for k, v in pairs):
@@ -251,7 +261,7 @@ def main():
                          source_body_sha256=digest(src), target_body_sha256=digest(body), relocations=rels, **stats))
         blob.extend(src)
     result = dict(work_item=HERE.name, target_sha256=SHA, records=rows, totals=bp.summarize(rows))
-    for path, data in [(HERE / 'records.json', (json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, len(rows), 'FDEs', result['totals'], controls, 'controls rejected')

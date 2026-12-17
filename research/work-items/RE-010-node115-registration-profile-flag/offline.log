@@ -1,0 +1,41 @@
+## environment
+Ubuntu 24.04.4 LTS
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+## python3 research/work-items/RE-010-node115-registration-profile-flag/verify.py
+control clone_reads_0x4f         0x2cd8558 0x50 -> 0x4f: 7 rows changed
+control primitive_reads_0x48     0x469b659 0x50 -> 0x48: 7 rows changed
+control wrapper_returns_0xd8     0x3c3ad59 0xe0 -> 0xd8: 7 rows changed
+control registration_moves_0xa0  0x3c3d878 0xa8 -> 0xa0: 7 rows changed
+control insert_reads_0x48        0x3cdd8e8 0x50 -> 0x48: 5 rows changed
+control replace_reads_0x48       0x3cddbf9 0x50 -> 0x48: 2 rows changed
+control delegate_test_inverted   0x3c3548d 0x84 -> 0x85: 7 rows changed
+control no_lockup_skip_inverted  0x3c3518a 0x85 -> 0x84: 4 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents 11 (3891 instructions), witnesses 39, call sites 7
+scenarios 7; lockup delegation refused 0x10c in flag1_profiles_empty, flag1_between_clear_rows, flag1_wrapped, flag1_replaces_clear_row
+controls detected 8/8
+flag.tsv matches
+rc=0
+## cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test validator_register
+running 9 tests
+test replays_every_interpreted_row ... ok
+test staking_front_end_agrees_with_every_row_that_reaches_or_stops_before_registration ... ok
+test wrong_models_are_rejected_by_the_table ... ok
+test self_delegation_is_the_first_ledger_mutation ... ok
+test a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row ... ok
+test registration_replaces_a_runtime_row_and_clears_its_flag ... ok
+test registration_keeps_the_action_disable_flag_that_later_delegations_meet ... ok
+test front_end_and_registration_failures_write_nothing ... ok
+test the_table_fixes_the_front_end_order_and_the_native_byte_test ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+rc=0
+## bash research/work-items/RE-010-node115-registration-profile-flag/mutants.sh
+mutant registration_drops_profile_flag: killed (registration_keeps_the_action_disable_flag_that_later_delegations_meet | tests/validator_register.rs:522)
+mutant adapter_flag_from_its_profile: killed (registration_keeps_the_action_disable_flag_that_later_delegations_meet | tests/validator_register.rs:690)
+mutant delegate_ignores_no_lockup: killed (registration_keeps_the_action_disable_flag_that_later_delegations_meet | tests/validator_register.rs:707)
+staking sources unchanged
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+rc=0

@@ -10,7 +10,7 @@ differing diff lines: 72
 comparison-inner.diff: identical to committed
 $ build wave-2 harness + w2outer/outer_o16.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hb8753d431b8895dcE 194 194
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h88b2f4c8ba6a33f3E 194 194
 differing diff lines: 14
 15d14
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -33,11 +33,11 @@ differing diff lines: 14
 > cmp    BYTE PTR [rbx+0x42],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h65d0b222c71d668bE 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h8f6831ec49a7b408E 151 151
 differing diff lines: 0
 $ build wave-2 harness + w2outer/outer_o17.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h45c083f9c6cb3527E 194 194
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hc77d75cd4e418c62E 194 194
 differing diff lines: 10
 15d14
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -55,11 +55,11 @@ differing diff lines: 10
 > cmp    BYTE PTR [rbx+0x42],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h65d0b222c71d668bE 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h8f6831ec49a7b408E 151 151
 differing diff lines: 0
 $ build wave-2 harness + w2outer/outer_o5c.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hb8753d431b8895dcE 194 194
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h88b2f4c8ba6a33f3E 194 194
 differing diff lines: 14
 15d14
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -82,11 +82,11 @@ differing diff lines: 14
 > cmp    BYTE PTR [rbx+0x42],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hdea034960df83745E 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hf465f0c214441bd8E 151 151
 differing diff lines: 4
 $ build wave-2 harness + w2outer/outer_o7c.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h45c083f9c6cb3527E 194 194
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hc77d75cd4e418c62E 194 194
 differing diff lines: 10
 15d14
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -104,11 +104,11 @@ differing diff lines: 10
 > cmp    BYTE PTR [rbx+0x42],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hdea034960df83745E 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hf465f0c214441bd8E 151 151
 differing diff lines: 4
 $ build wave-2 harness + w2outer/outer_o2r.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hc941f8fdaed422beE 194 185
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h1c56fda8a64c4557E 194 185
 differing diff lines: 29
 15c15
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -153,11 +153,11 @@ differing diff lines: 29
 > cmp    BYTE PTR [rbx+0x41],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h65d0b222c71d668bE 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h8f6831ec49a7b408E 151 151
 differing diff lines: 0
 $ build wave-2 harness + w2outer/outer_o1r.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
-_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hc941f8fdaed422beE 194 193
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h1c56fda8a64c4557E 194 193
 differing diff lines: 179
 4d3
 < push   r13
@@ -398,11 +398,11 @@ differing diff lines: 179
 ---
 > mov    BYTE PTR [rbx+0x58],0x2
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h65d0b222c71d668bE 151 151
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h8f6831ec49a7b408E 151 151
 differing diff lines: 0
 $ build wave-2 harness + w2outer/outer_s32k.rs (rustc 1.95.0, default codegen units)
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968470 0x2968801 mybin <ob_s32 closure>   (FDE extent of 0x2968470)
-_ZN5mylib20AbciStateInfoHandler6ob_s3228_$u7b$$u7b$closure$u7d$$u7d$17h0a0dc53db74ac277E 213 213
+_ZN5mylib20AbciStateInfoHandler6ob_s3228_$u7b$$u7b$closure$u7d$$u7d$17h6c845dd94766e304E 213 213
 differing diff lines: 18
 15d14
 < mov    rax,QWORD PTR [rbx+0x18]
@@ -431,5 +431,65 @@ differing diff lines: 18
 > cmp    BYTE PTR [rbx+0x46],0x0
 > je T
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x29832c0 0x298356a mybin <wa_s32_ro closure>   (inner, already registered window)
-_ZN5mylib20AbciStateInfoHandler9wa_s32_ro28_$u7b$$u7b$closure$u7d$$u7d$17hedd3d75157eb7eddE 161 161
+_ZN5mylib20AbciStateInfoHandler9wa_s32_ro28_$u7b$$u7b$closure$u7d$$u7d$17h3b9cad08a645840fE 161 161
 differing diff lines: 0
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968b40 0x2968e6a mybin <ob_str closure from the outer_s32k build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h88b2f4c8ba6a33f3E 194 194
+differing diff lines: 14
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968e70 0x296919a mybin <ob_str closure from the outer_s32k build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h88b2f4c8ba6a33f3E 194 194
+differing diff lines: 14
+== outer_m3: aggregate (memory-ABI) ctx in the outer and wa fns, converted to ReqCtxPP only for the inner fn; __self bound first ==
+$ build wave-2 harness + w2outer/outer_m3.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hab01edc5bf710024E 194 194
+differing diff lines: 10
+42a43,45
+> mov    BYTE PTR [rbx+0x43],0x0
+> movups xmm0,XMMWORD PTR [rbx+0x20]
+> movups XMMWORD PTR [rsp+0x40],xmm0
+46,47d48
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+49d49
+< movups XMMWORD PTR [rsp+0x40],xmm0
+183,184c183,184
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x42],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17h9684b106664fd044E 151 151
+differing diff lines: 0
+$ build wave-2 harness + w2outer/outer_m3.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968470 0x2968801 mybin <ob_s32 closure>   (FDE extent of 0x2968470)
+_ZN5mylib20AbciStateInfoHandler6ob_s3228_$u7b$$u7b$closure$u7d$$u7d$17h95ff9d5d0d9a68caE 213 213
+differing diff lines: 12
+46a47,49
+> mov    BYTE PTR [rbx+0x47],0x0
+> movups xmm0,XMMWORD PTR [rbx+0x20]
+> movups XMMWORD PTR [rsp+0x58],xmm0
+50,52d52
+< mov    BYTE PTR [rbx+0x47],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+< mov    QWORD PTR [rsp+0x50],rax
+54c54
+< movups XMMWORD PTR [rsp+0x58],xmm0
+---
+> mov    QWORD PTR [rsp+0x50],rax
+202,203c202,203
+< cmp    BYTE PTR [rbx+0x46],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x46],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x29832c0 0x298356a mybin <wa_s32_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_s32_ro28_$u7b$$u7b$closure$u7d$$u7d$17hb8886a7f22162e7fE 161 161
+differing diff lines: 0
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968b40 0x2968e6a mybin <ob_str closure from the outer_m3 build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hab01edc5bf710024E 194 194
+differing diff lines: 10
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968e70 0x296919a mybin <ob_str closure from the outer_m3 build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hab01edc5bf710024E 194 194
+differing diff lines: 10

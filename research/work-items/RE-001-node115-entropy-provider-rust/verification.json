@@ -3,10 +3,14 @@
   "compiled_mutants": {
     "adapter-nonzero-status-seed": {
       "failing_rows": [
+        "adapter/f-above-u32",
+        "adapter/f-below-i32",
         "adapter/f-eagain",
         "adapter/f-eof",
         "adapter/f-errno0",
         "adapter/f-overcount",
+        "adapter/g-above-u32",
+        "adapter/g-below-i32",
         "adapter/g-eagain",
         "adapter/g-efault",
         "adapter/g-enosys-cached",
@@ -18,10 +22,12 @@
         "adapter/g-zero",
         "adapter/i-poll-enomem",
         "adapter/i-poll-errno0",
+        "adapter/i-random-eagain",
         "adapter/i-random-enoent",
         "adapter/i-random-errno0",
         "adapter/i-read-eio",
         "adapter/i-urandom-eacces",
+        "adapter/i-urandom-eagain",
         "adapter/i-urandom-errno0",
         "reseed/alloc-abort-b65536",
         "reseed/alloc-abort-overflow-base",
@@ -50,6 +56,7 @@
         "adapter/g-cache-2",
         "adapter/g-eintr",
         "adapter/g-eintr-split",
+        "adapter/g-fd-cached",
         "adapter/g-full",
         "adapter/g-split",
         "adapter/i-fd0",
@@ -59,11 +66,18 @@
         "adapter/i-poll-eintr",
         "adapter/i-poll-zero",
         "adapter/i-race",
+        "adapter/p-above-i32",
+        "adapter/p-below-i32-enosys",
+        "adapter/p-eacces",
+        "adapter/p-eagain",
+        "adapter/p-eintr",
         "adapter/p-einval",
         "adapter/p-enosys",
         "adapter/p-eperm",
+        "adapter/p-errno-minus1",
         "adapter/p-errno0",
         "adapter/p-ok",
+        "adapter/p-ok-fd-cached",
         "adapter/p-positive",
         "reseed/arm-cached-avx-b-9223372036854775553",
         "reseed/arm-cached-avx-b65536",
@@ -136,6 +150,15 @@
       ],
       "models": "the adapter returns a zero seed instead of the filled buffer"
     },
+    "cached-fd-overrides-getrandom": {
+      "failing_rows": [
+        "adapter/g-fd-cached",
+        "adapter/p-ok-fd-cached",
+        "g-fd-cached",
+        "p-ok-fd-cached"
+      ],
+      "models": "a cached descriptor selects the device path although getrandom is available"
+    },
     "errno-0-not-floored": {
       "failing_rows": [
         "adapter/f-errno0",
@@ -156,6 +179,19 @@
       ],
       "models": "a cache word above 32 bits is treated as uninitialized"
     },
+    "fill-result-i32": {
+      "failing_rows": [
+        "adapter/f-above-u32",
+        "adapter/f-below-i32",
+        "adapter/g-above-u32",
+        "adapter/g-below-i32",
+        "f-above-u32",
+        "f-below-i32",
+        "g-above-u32",
+        "g-below-i32"
+      ],
+      "models": "both fill loops test only the low 32 bits of the result"
+    },
     "has-cache-only-1": {
       "failing_rows": [
         "adapter/g-cache-2",
@@ -170,12 +206,25 @@
       ],
       "models": "a descriptor published while waiting for the mutex is ignored"
     },
+    "open-retries-eagain": {
+      "failing_rows": [
+        "adapter/i-random-eagain",
+        "adapter/i-urandom-eagain",
+        "i-random-eagain",
+        "i-urandom-eagain"
+      ],
+      "models": "both open loops retry errno 11 as well as 4"
+    },
     "overcount-clamped": {
       "failing_rows": [
+        "adapter/f-above-u32",
         "adapter/f-overcount",
+        "adapter/g-above-u32",
         "adapter/g-overcount",
         "adapter/g-split-overcount",
+        "f-above-u32",
         "f-overcount",
+        "g-above-u32",
         "g-overcount",
         "g-split-overcount"
       ],
@@ -197,6 +246,13 @@
       ],
       "models": "a failed poll does not close the /dev/random descriptor"
     },
+    "probe-eagain-unavailable": {
+      "failing_rows": [
+        "adapter/p-eagain",
+        "p-eagain"
+      ],
+      "models": "probe caches 0 after errno 11"
+    },
     "probe-eperm-available": {
       "failing_rows": [
         "adapter/p-eperm",
@@ -206,10 +262,28 @@
     },
     "probe-nonpositive-unavailable": {
       "failing_rows": [
+        "adapter/p-errno-minus1",
         "adapter/p-errno0",
+        "p-errno-minus1",
         "p-errno0"
       ],
       "models": "probe caches 0 after errno <= 0"
+    },
+    "probe-result-i32": {
+      "failing_rows": [
+        "adapter/p-above-i32",
+        "adapter/p-below-i32-enosys",
+        "p-above-i32",
+        "p-below-i32-enosys"
+      ],
+      "models": "the probe tests only the low 32 bits of the result"
+    },
+    "probe-retries-eintr": {
+      "failing_rows": [
+        "adapter/p-eintr",
+        "p-eintr"
+      ],
+      "models": "the probe retries errno 4 like the fill loops"
     },
     "retry-errno-5": {
       "failing_rows": [
@@ -300,16 +374,16 @@
   "sources_sha256": {
     "Cargo.lock": "a9412a974d34f59b975d98a66d57d4451c434ff2c98cc9a7f1678897c1cec231",
     "Cargo.toml": "3a64df2e5fa7641c61537f7e28728b6547cd40dc665f54ff9beafffc70541797",
-    "src/lib.rs": "ef3b47a82ef2f63fec4c31bf967147ee578f3f75b1a187b9b76d1a8841504fb0",
+    "src/lib.rs": "50b947aaeb3de3e2f9f293f692bd1ce18ab56e5e16c69c4babde5a40a280c9cd",
     "tests/reseed_composition.rs": "ec1cd89e721e433458721cb7086be8d00d54d79246e12da169b7da69b3fc2827",
-    "tests/target_vectors.rs": "ca4c4af4aae623f0153c4ec7b8984e06ea6dca8516c98e2c071819bc8dbe4034"
+    "tests/target_vectors.rs": "b0a870dfe92c5629e509e04f1be049374a389fccef88e8005d60cf1ec461e4e5"
   },
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "vectors": {
     "emulation_executed_instructions": 196,
     "emulation_instructions": 202,
     "path": "research/work-items/RE-001-node115-entropy-provider-emulation/vectors.tsv",
-    "rows": 47,
-    "sha256": "71def4b4a12c165f198454dfbca06cce65e098b1a90c1ffde191b839e1061b4f"
+    "rows": 61,
+    "sha256": "8b727d4b27eb69f75bc8f0fc8e1331af297baa74d92cafb6c5126644c5dff0e2"
   }
 }

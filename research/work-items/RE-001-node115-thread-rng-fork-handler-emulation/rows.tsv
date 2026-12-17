@@ -1,0 +1,20 @@
+#case	entry	fork_before	flag_before	state_before	strong_before	weak_before	atfork	end	fork_after	flag_after	state_after	slot_after	strong_after	weak_after	providers	events
+handler-0	0x5bb99b0	0	1	1	1	1	0	return	1	1	1	OBJ	1	1	-	handler(0)
+handler-1	0x5bb99b0	1	1	1	1	1	0	return	2	1	1	OBJ	1	1	-	handler(1)
+handler-9223372036854775807	0x5bb99b0	9223372036854775807	1	1	1	1	0	return	9223372036854775808	1	1	OBJ	1	1	-	handler(9223372036854775807)
+handler-18446744073709551615	0x5bb99b0	18446744073709551615	1	1	1	1	0	return	0	1	1	OBJ	1	1	-	handler(18446744073709551615)
+call_mut-register	0x5bb9650	0	1	1	1	1	0	return	0	0	1	OBJ	1	1	-	atfork(handler,handler,handler)
+call_mut-atfork-12	0x5bb9650	0	1	1	1	1	12	unwound	0	0	1	OBJ	1	1	-	atfork(handler,handler,handler) panic_fmt(tpl:43b1e1,arg=12,fmt=0x1688c00,loc=0x64bd740) unwind(none)
+call_mut-flag-taken	0x5bb9650	0	0	1	1	1	0	unwound	0	0	1	OBJ	1	1	-	unwrap-none(loc=0x64bd6c8) unwind(none)
+call_once-register	0x5bb96c0	0	1	1	1	1	0	return	0	0	1	OBJ	1	1	-	atfork(handler,handler,handler)
+call_once-atfork-12	0x5bb96c0	0	1	1	1	1	12	unwound	0	0	1	OBJ	1	1	-	atfork(handler,handler,handler) panic_fmt(tpl:43b1e1,arg=12,fmt=0x1688c00,loc=0x64bd740) unwind(none)
+call_once-flag-taken	0x5bb96c0	0	0	1	1	1	0	unwound	0	0	1	OBJ	1	1	-	unwrap-none(loc=0x64bd6c8) unwind(none)
+dtor-state1-strong1-weak1	0x5bb9630	0	1	1	1	1	0	return	0	1	2	OBJ	0	0	-	drop_slow(OBJ) free(OBJ,368,0)
+dtor-state1-strong2-weak1	0x5bb9630	0	1	1	2	1	0	return	0	1	2	OBJ	1	1	-	-
+dtor-state1-strong1-weak2	0x5bb9630	0	1	1	1	2	0	return	0	1	2	OBJ	0	1	-	drop_slow(OBJ)
+dtor-state0-strong1-weak1	0x5bb9630	0	1	0	1	1	0	return	0	1	2	0x0	1	1	-	-
+dtor-state2-strong1-weak1	0x5bb9630	0	1	2	1	1	0	return	0	1	2	OBJ	1	1	-	-
+getter-alive	0x5bb9730	0	1	1	1	1	0	return(OBJ)	0	1	1	OBJ	2	1	-	-
+getter-initial	0x5bb9730	0	1	0	1	1	0	return(OBJ)	0	1	1	OBJ	2	1	E32z	init alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+getter-destroyed	0x5bb9730	0	1	2	1	1	0	unwound	0	1	2	OBJ	1	1	-	access(loc:64bd6e0) unwind(none)
+getter-strong-max	0x5bb9730	0	1	1	18446744073709551615	1	0	ud2	0	1	1	OBJ	0	1	-	-

@@ -1,0 +1,30 @@
+# work item: RE-015-node115-info-api-identity-batch-6
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-6/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: separate location for one panic
+rejected: separate query destructor
+rejected: shared query vtable
+rejected: shared lock scope
+12 negative controls rejected
+PASS: 1 FDEs, 1409 B compared, 1241 raw-equal, 176 relocation bytes, 0 other differences
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml vault_summaries
+test response::vault_summaries::tests::builder_copies_fields_and_scales_equity ... ok
+test response::vault_summaries::tests::creation_cutoff_saturates_at_zero ... ok
+test response::vault_summaries::tests::empty_vector_is_an_empty_array ... ok
+test response::vault_summaries::tests::equal_vault_count_keeps_stale_records ... ok
+test response::vault_summaries::tests::escapes_names_like_the_native_string_writer ... ok
+test response::vault_summaries::tests::keeps_leading_zero_nibbles ... ok
+test response::vault_summaries::tests::leader_filter_ignores_creation_time ... ok
+test response::vault_summaries::tests::leaderless_filter_keeps_records_at_or_after_the_cutoff ... ok
+test response::vault_summaries::tests::relationship_variants_and_sorted_children ... ok
+test response::vault_summaries::tests::separates_records_and_trims_amounts ... ok
+test response::vault_summaries::tests::writes_one_record_with_native_order_and_types ... ok

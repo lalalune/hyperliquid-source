@@ -399,6 +399,11 @@ fn dispatch_request(
     Ok((404, "Not Found", "{\"error\":\"not found\"}".to_string()))
 }
 
+fn unanswered(wire_name: &str, reason: &str) -> Response {
+    let error = serde_json::json!({ "error": format!("{wire_name}: {reason}") });
+    (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", error.to_string())
+}
+
 fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
@@ -420,23 +425,12 @@ fn handle_info_request(
 
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
-    let (acc_cs, ctr_cs, stg_cs) = eng.lt_hashes().checksums();
+    let (acc_cs, _, stg_cs) = eng.lt_hashes().checksums();
     let payload = match request {
-        InfoRequest::ExchangeStatus => format!(
-            "{{\"type\":\"exchangeStatus\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"books\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"beginBlockPhases\":{},\"ltHashes\":{{\"accounts\":\"{}\",\"contracts\":\"{}\",\"storage\":\"{}\"}}}}",
-            eng.chain_display(),
-            eng.latest_height(),
-            eng.latest_round(),
-            eng.committed_round(),
-            eng.abci_state_root_hex(),
-            eng.book_count(),
-            eng.active_trigger_count(),
-            eng.active_twap_count(),
-            eng.last_begin_block_phases().len(),
-            format_hex_32(&acc_cs),
-            format_hex_32(&ctr_cs),
-            format_hex_32(&stg_cs),
-        ),
+        // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
+        InfoRequest::ExchangeStatus => {
+            format!("{{\"specialStatuses\":null,\"time\":{}}}", eng.exchange_time_ms())
+        }
         InfoRequest::SpotMeta { .. } => {
             let tokens: Vec<SpotToken<'_>> = eng
                 .spot_tokens()
@@ -465,51 +459,22 @@ fn handle_info_request(
             String::from_utf8(out).expect("spot metadata writer emits UTF-8")
         }
         InfoRequest::SpotClearinghouseState { user: User(user), .. } => {
-            let tokens = eng.spot_tokens();
-            let balances: Vec<serde_json::Value> = eng
-                .spot_user_balances(user)
-                .into_iter()
-                .map(|(tok_idx, bal)| {
-                    let coin = tokens
-                        .get(tok_idx)
-                        .map(|t| t.name.clone())
-                        .unwrap_or_else(|| format!("@{tok_idx}"));
-                    serde_json::json!({
-                        "coin": coin,
-                        "token": tok_idx,
-                        "total": bal.total.to_string(),
-                        "hold": bal.hold.to_string(),
-                        "entryNtl": bal.entry_ntl.to_string(),
-                    })
-                })
-                .collect();
-            serde_json::json!({
-                "type": wire_name,
-                "chain": eng.chain_display(),
-                "height": eng.latest_height(),
-                "abciStateRoot": eng.abci_state_root_hex(),
-                "user": format_hex_20(user),
-                "balances": balances,
-            })
-            .to_string()
+            match crate::spot_state::json(eng.spot_tokens(), eng.spot_user_balances(user)) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
         }
         InfoRequest::OpenOrders { user: User(user), dex }
         | InfoRequest::FrontendOpenOrders { user: User(user), dex } => {
             let frontend = kind == InfoRequestKind::FrontendOpenOrders;
             match crate::open_orders::json(&eng, user, dex, frontend) {
                 Ok(json) => json,
-                Err(reason) => {
-                    return (
-                        HTTP_STATUS_INTERNAL_ERROR,
-                        "Internal Server Error",
-                        serde_json::json!({ "error": format!("{wire_name}: {reason}") }).to_string(),
-                    );
-                }
+                Err(reason) => return unanswered(wire_name, &reason),
             }
         }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
-            let rows: Vec<_> = builders.iter().map(|(builder, _)| format_hex_20(builder)).collect();
+            let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
             serde_json::json!(rows).to_string()
         }
         InfoRequest::WebData2 { user: Some(User(user)) } => {
@@ -554,16 +519,9 @@ fn handle_info_request(
                 eng.pending_staking_withdrawals_count(),
             )
         }
+        // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
-            let approved = eng.approved_builder_fee(user, builder).unwrap_or(0.0);
-            serde_json::json!({
-                "type": "maxBuilderFee",
-                "height": eng.latest_height(),
-                "user": format_hex_20(user),
-                "builder": format_hex_20(builder),
-                "maxFeeRate": approved,
-            })
-            .to_string()
+            eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
         InfoRequest::FileSnapshot { .. } => format!(
             "{{\"type\":\"fileSnapshot\",\"height\":{},\"abciStateRoot\":\"{}\",\"accountsHashChecksum\":\"{}\",\"storageHashChecksum\":\"{}\",\"restoredFrom\":{}}}",

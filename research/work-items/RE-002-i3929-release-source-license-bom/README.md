@@ -2,7 +2,7 @@
 
 Issue #3929 (Node #115 acceptance audit — Release Requirements #1, #3, and #5: first-party source ownership closure, public/vendored dependency pinning, and source/license bill of materials).
 Target: Linux x86-64 hl-node #115, 105,896,032 bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
-Baseline commit: `973d80ccc` plus the packages vendored with this refresh (first snapshot: `5554572ec84a6be06e4cc3ad5b7e0cf15863d7bf`).
+Baseline commit: `ec9a477d6` (first snapshot: `5554572ec84a6be06e4cc3ad5b7e0cf15863d7bf`).
 
 ## Bounded question and result
 
@@ -12,36 +12,43 @@ Measured directly from the live tree by [audit.py](audit.py) and recorded in [bo
 
 | Audit dimension | Measured result | Status / remaining gap |
 | --- | ---: | --- |
-| Top-level `src/` areas owned in `research/components.json` | **336 / 336** (23 components) | **Closed** (0 unlisted, 0 missing; down from 27/138 unlisted in Nov 6/12 audit) |
-| Total Cargo manifests under `src/` | **498** (336 top-level, 41 nested, 121 vendored) | **Closed**: every `src/` directory has a `Cargo.toml` (24 did not at the last snapshot) |
-| `src/hl-node/Cargo.lock` locked packages | **353** (313 top-level + 13 nested + 27 vendored) | **0** external registry/git `source` entries; **0** unresolved packages |
-| Vendored third-party crates under `src/` | **121** (27 in `hl-node/Cargo.lock`, 27 for `net-utils` optional features, 13 for the `node115-risk-spot-*` and `node115-fees/indexed-credit` rebuilds, 54 for `node115-l1-block-number-precompile` and `node115-transient-rollback-branches/physical`) | **121 / 121** permissive SPDX + bundled license file (`LICENSE*`/`COPYING`/`UNLICENSE`) |
-| First-party manifests with explicit `package.license` | **377 / 377** (`MIT`) | **Closed** (62 manifests gained the field; a missing field now fails the audit) |
-| Top-level `Cargo.toml` crates outside `hl-node/Cargo.lock` | **23** | Registered in `components.json`, not yet linked into `hl-node` |
-| External crates.io specifiers with no vendored patch | **9** of 58 | `node115-db/{archive-block,checkpoint-hash,rocksdb-checkpoint}` (`alloy-*`, `revm-bytecode`, `rocksdb`, `once_cell`, `base64`, `tokio`) |
-| Production `include_bytes!` / `include_str!` or `artifacts/node\|visor` refs | **0 / 0** | Zero proprietary binary transplantation in production code (2 test reads of `node_metadata.json` only) |
-| First-party `#![forbid(unsafe_code)]` vs prod `unsafe` files | **231** forbid / **19** prod `unsafe` files | Explicit unsafe leaf inventory recorded in `bom.json` |
+| Top-level `src/` areas owned in `research/components.json` | **343 / 343** (23 components) | **Closed** (0 unlisted, 0 missing; down from 27/138 unlisted in Nov 6/12 audit) |
+| Total Cargo manifests under `src/` | **607** (343 top-level, 47 nested, 217 vendored) | **Closed**: every `src/` directory has a `Cargo.toml` (24 did not at the last snapshot) |
+| `src/hl-node/Cargo.lock` locked packages | **369** (319 top-level + 16 nested + 34 vendored) | **0** external registry/git `source` entries; **0** unresolved packages |
+| Vendored third-party crates under `src/` | **217** (34 in `hl-node/Cargo.lock`; the others for optional features, nested crates and rebuild crates that it does not link) | **217 / 217** permissive SPDX + bundled license file (`LICENSE*`/`COPYING`/`UNLICENSE`) |
+| First-party manifests with explicit `package.license` | **388 / 388** (`MIT`) | **Closed** (a missing field fails the audit). Two more manifests are workspace roots without a package; their six members declare it |
+| Top-level `Cargo.toml` crates outside `hl-node/Cargo.lock` | **24** | Registered in `components.json`, not yet linked into `hl-node` |
+| External crates.io specifiers with no vendored patch | **0** of 69 | **Closed**: every first-party lock, top-level and nested, has 0 external sources |
+| Production `include_bytes!` / `include_str!` or `artifacts/node\|visor` refs | **0 / 0** | Zero proprietary binary transplantation in production code (2 test reads of `node_metadata.json` only; modules declared under `#[cfg(test)]` count as tests) |
+| First-party `#![forbid(unsafe_code)]` vs prod `unsafe` files | **246** forbid / **19** prod `unsafe` files | Explicit unsafe leaf inventory recorded in `bom.json` |
 | `src/hl-node/Dockerfile` base images | **2 / 2** `@sha256:` pinned | **0** forbidden download tokens (`curl`, `wget`, `binaries.hyperliquid`, `hyperliquid-dex`) |
 | Pinned provenance imports & upstream submodules | **39** imports + **6** submodules | Authenticated by `tools/verify_imports.py` (`make verify`) |
 
-### Vendored third-party SPDX license summary (121 / 121 permissive)
+### Vendored third-party SPDX license summary (217 / 217 permissive)
 
 | SPDX expression | Count | Bundled license files verified |
 | --- | ---: | --- |
-| `MIT OR Apache-2.0` | 82 | Yes (`LICENSE-APACHE`, `LICENSE-MIT`, `LICENSE.txt`) |
-| `MIT` | 18 | Yes (`LICENSE`, `LICENSE-MIT`, `LICENSE.txt`) |
-| `Unlicense OR MIT` | 2 | Yes (`COPYING`, `LICENSE-MIT`, `UNLICENSE`) |
+| `MIT OR Apache-2.0` | 141 | Yes (`LICENSE-APACHE`, `LICENSE-MIT`, `LICENSE.txt`, `LICENSES/`) |
+| `MIT` | 44 | Yes (`LICENSE`, `LICENSE-MIT`, `LICENSE.txt`) |
+| `Apache-2.0 OR MIT` | 14 | Yes (`LICENSE-APACHE`, `LICENSE-MIT`) |
+| `Unlicense OR MIT` | 4 | Yes (`COPYING`, `LICENSE-MIT`, `UNLICENSE`) |
 | `CC0-1.0` | 3 | Yes (`LICENSE`) |
-| `Apache-2.0 OR MIT` | 11 | Yes (`LICENSE-APACHE`, `LICENSE-MIT`) |
+| `BSD-3-Clause` | 2 | Yes (`COPYING`, `LICENSE`) |
+| `Apache-2.0` | 2 | Yes (`LICENSE`, `LICENSE.txt`) |
 | `BSD-2-Clause OR Apache-2.0 OR MIT` | 1 | Yes (`LICENSE-APACHE`, `LICENSE-BSD`, `LICENSE-MIT`) |
 | `(MIT OR Apache-2.0) AND Unicode-3.0` | 1 | Yes (`LICENSE-APACHE`, `LICENSE-MIT`, `LICENSE-UNICODE`) |
-| `BSD-3-Clause` | 1 | Yes (`COPYING`) |
 | `CC0-1.0 OR MIT-0 OR Apache-2.0` | 1 | Yes (`LICENSE`) |
+| `MIT/Apache-2.0/BSD-3-Clause` | 1 | Yes (`LICENSE`) |
+| `BSD-3-Clause AND BSD-2-Clause` | 1 | Yes (`LICENSE`) |
+| `ISC` | 1 | Yes (`LICENSE`) |
 | `Zlib` | 1 | Yes (`LICENSE`) |
 
-Three of the `MIT OR Apache-2.0` packages use the older Cargo spelling `MIT/Apache-2.0`, which means the same.
+The first row includes 10 packages that use the older Cargo spelling `MIT/Apache-2.0` and 3 that use
+`Apache-2.0/MIT`, which mean the same.
 Nine packages for `node115-l1-block-number-precompile` were published without a license file. Their upstream
 MIT texts were added; the [packet](../RE-011-node115-l1-block-number-precompile/README.md) lists the commits.
+The same was done for 13 [storage packages](../RE-009-node115-storage-offline-locks/README.md). `librocksdb-sys`,
+`zstd-sys`, `bzip2-sys`, `libz-sys` and `lz4-sys` bundle C and C++ sources under their own retained terms.
 `tikv-jemalloc-sys` also bundles jemalloc, which is BSD-2-Clause; its `COPYING` is retained. `audit.py` reads only
 the package license, so it does not check bundled C sources.
 
@@ -49,7 +56,7 @@ the package license, so it does not check bundled C sources.
 
 1. **Duplicate-key-safe JSON parsing** (`_unique_object` hook) and SHA-256 authentication of `provenance/artifacts.json` against target #115 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) and repo-root `LICENSE` (`3fd138dbb1142f2c6feed00884cd52ff337ba90f1ab88df69e5b37529056309e`).
 2. **Negative & corruption controls** (`audit.py --self-test` and `tests/test_audit_i8595_source_license_bom_115.py`): rejects injected external `Cargo.lock` source, unlisted `src/` directory, missing vendored license file, non-permissive vendored license, first-party manifest without a license, production `include_bytes!` transplantation, and unpinned Dockerfile `FROM` image (7/7 fail closed). An eighth control checks that the filter which exempts `#[test]` functions still audits a production function that follows one.
-3. **Limits:** This packet establishes the live SBOM and enumerates exact remaining source/dependency gaps (23 unlinked top-level crates and unvendored optional/sub-crate deps such as `rocksdb`, `alloy-*`, `revm-bytecode`). The license field states the project's own terms for project-authored source; a text scan of the 62 edited crates found no third-party notice, which does not prove authorship. The packet does not claim full-node network compatibility, component identity gate closure, or byte equivalence with `artifacts/node/115/hl-node`. No captured binary was executed.
+3. **Limits:** This packet establishes the live SBOM and enumerates exact remaining source/dependency gaps (24 unlinked top-level crates). The license field states the project's own terms for project-authored source; a text scan of the 62 edited crates found no third-party notice, which does not prove authorship. The packet does not claim full-node network compatibility, component identity gate closure, or byte equivalence with `artifacts/node/115/hl-node`. No captured binary was executed.
 
 ## Offline replay
 

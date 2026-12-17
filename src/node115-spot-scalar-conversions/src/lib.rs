@@ -930,3 +930,125 @@ impl SideTwoAccounts {
         )
     }
 }
+
+/// Side-one quantity rows (first store of 0x2d2d020, owner +56): an
+/// 8-byte key and an 88-byte value whose byte 8 is the `Option` niche.
+pub type SideOneRing = std::collections::VecDeque<(u64, [u8; 88])>;
+
+/// One account's side-one quantities. Ring keys must be sorted and unique.
+pub enum SideOneStore {
+    Ring(SideOneRing),
+    Tree(std::collections::BTreeMap<u64, [u8; 88]>),
+}
+
+impl SideOneStore {
+    /// Removal inlined in 0x2d2f510 at [0x2d2f544, 0x2d2f8fa). A ring
+    /// miss changes nothing. A tree below 32 rows becomes a ring after a
+    /// hit or a miss (0x2d2f789), and the collection 0x2346150 stops at
+    /// the first absent value. A removed absent value reads as nothing,
+    /// but its deletion stands.
+    fn remove(&mut self, key: u64) -> Option<[u8; 88]> {
+        let removed = match self {
+            Self::Ring(ring) => {
+                let index = ring.binary_search_by_key(&key, |row| row.0).ok()?;
+                ring.remove(index).map(|(_, value)| value)
+            }
+            Self::Tree(quantities) => {
+                let removed = quantities.remove(&key);
+                if quantities.len() < 32 {
+                    let rows = std::mem::take(quantities)
+                        .into_iter()
+                        .take_while(|(_, v)| v[8] != 2)
+                        .collect();
+                    *self = Self::Ring(rows);
+                }
+                removed
+            }
+        };
+        removed.filter(|value| value[8] != 2)
+    }
+
+    fn is_empty(&self) -> bool {
+        match self {
+            Self::Ring(ring) => ring.is_empty(),
+            Self::Tree(tree) => tree.is_empty(),
+        }
+    }
+}
+
+/// Side-one account map at owner +56. Keys compare as twenty unsigned
+/// bytes; ring rows must be sorted and unique.
+pub enum SideOneAccounts {
+    Ring(std::collections::VecDeque<([u8; 20], SideOneStore)>),
+    Tree(std::collections::BTreeMap<[u8; 20], SideOneStore>),
+}
+
+impl SideOneAccounts {
+    /// First store of 0x2d2d020, 0x2d2f510. Its account entry 0x2db1cb0
+    /// first turns an account tree below 32 accounts into a ring
+    /// (0x2db1cdd) and, when the account is missing, a ring of 64 or more
+    /// accounts into a tree (0x2db1dae). An account whose store is empty
+    /// after the removal is erased, even after a miss, and the map is not
+    /// demoted after that erase (0x2424e80). These changes stand whatever
+    /// the second store returns.
+    pub fn remove_quantity(&mut self, account: [u8; 20], key: u64) -> Option<[u8; 88]> {
+        if let Self::Tree(accounts) = self
+            && accounts.len() < 32
+        {
+            *self = Self::Ring(std::mem::take(accounts).into_iter().collect());
+        }
+        match self {
+            Self::Ring(rows) => match rows.binary_search_by_key(&account, |row| row.0) {
+                Ok(index) => {
+                    let removed = rows[index].1.remove(key);
+                    if rows[index].1.is_empty() {
+                        rows.remove(index);
+                    }
+                    removed
+                }
+                Err(_) => {
+                    if rows.len() >= 64 {
+                        *self = Self::Tree(std::mem::take(rows).into_iter().collect());
+                    }
+                    None
+                }
+            },
+            Self::Tree(tree) => match tree.entry(account) {
+                std::collections::btree_map::Entry::Occupied(mut entry) => {
+                    let removed = entry.get_mut().remove(key);
+                    if entry.get().is_empty() {
+                        entry.remove();
+                    }
+                    removed
+                }
+                std::collections::btree_map::Entry::Vacant(_) => None,
+            },
+        }
+    }
+}
+
+/// Value removed by 0x2d2d020, by store.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SpotRemoval {
+    /// First store: out +8 is 0 and the 88-byte value is at out +16.
+    SideOne([u8; 88]),
+    /// Second store: out +8 is 1.
+    SideTwo(RemovedQuantity),
+}
+
+/// 0x2d2d020 from its entry: the first store, then the second store only
+/// when the first returned nothing. Side-one changes made by the first
+/// store stand when the second store returns error 212.
+pub fn remove_spot_quantity(
+    side_one: &mut SideOneAccounts,
+    side_two: &mut SideTwoAccounts,
+    account: [u8; 20],
+    key: u64,
+) -> Result<SpotRemoval, u16> {
+    match side_one.remove_quantity(account, key) {
+        Some(value) => Ok(SpotRemoval::SideOne(value)),
+        None => side_two
+            .remove_quantity(account, key)
+            .map(SpotRemoval::SideTwo),
+    }
+}

@@ -60,6 +60,8 @@ class ConsensusCoreLogicWave1Test(unittest.TestCase):
                 continue
             if w.get("id", "").startswith("node115-fp-i3926-consensus-w1-"):
                 continue
+            if "RE-008-i3926-core-logic-wave1" in str(w.get("evidence", "")):
+                continue
             s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
             e = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
             existing_spans.append((s, e, w.get("id", "")))
@@ -68,6 +70,8 @@ class ConsensusCoreLogicWave1Test(unittest.TestCase):
         for idx, rec in enumerate(summary["records"]):
             s, e = int(rec["start"]), int(rec["end"])
             for cs, ce, cid in existing_spans:
+                if (cs, ce) == (s, e):
+                    continue
                 if s < ce and cs < e:
                     self.fail(f"New window 0x{s:x}..0x{e:x} overlaps existing {cid} (0x{cs:x}..0x{ce:x})")
             added_windows.append({

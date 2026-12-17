@@ -1,4 +1,4 @@
-//! Replays the 47 rows of
+//! Replays the 61 rows of
 //! `research/work-items/RE-001-node115-entropy-provider-emulation/vectors.tsv`,
 //! which interpret the node #115 bytes `0x17718f0..0x1771bdc` with hooked
 //! imports, through `fill`. The scripted `Os` reproduces that packet's hooks
@@ -7,7 +7,7 @@
 //! `0x5eed`), a positive result writes `min(result, len)` bytes of the counter
 //! pattern `0x5a + 7n`, and the trace uses the same event text. Each row
 //! compares status, both caches, the buffer and the whole trace, and fails on
-//! unscripted or unused script entries. The 43 32-byte rows also drive
+//! unscripted or unused script entries. The 57 32-byte rows also drive
 //! `entropy_outcome`, the reseed helper's request.
 
 use node115_entropy_provider::{
@@ -461,7 +461,7 @@ fn adapter_outcome_follows_target_status() {
     assert_eq!(SEED_BYTES, EntropyRequest::BYTES);
     let rows = rows();
     let requests: Vec<&Row> = rows.iter().filter(|row| row.len == SEED_BYTES).collect();
-    assert_eq!(requests.len(), 43);
+    assert_eq!(requests.len(), 57);
     let mut names = BTreeSet::new();
     for row in requests {
         for difference in adapt(row) {
@@ -475,7 +475,7 @@ fn adapter_outcome_follows_target_status() {
 #[test]
 fn target_rows_replay_exactly() {
     let rows = rows();
-    assert_eq!(rows.len(), 47);
+    assert_eq!(rows.len(), 61);
     assert_eq!(rows.iter().filter(|row| row.race.is_some()).count(), 1);
     let names = failing(&rows, None);
     assert!(
@@ -527,9 +527,14 @@ fn errno_policy_deviations_fail_target_rows() {
             &["i-read-eio"],
         ),
         (
-            "retry errno 11 in the fill loops",
+            "retry errno 11 in the fill and open loops",
             Remap { from: 11, to: 4 },
-            &["f-eagain", "g-eagain"],
+            &[
+                "f-eagain",
+                "g-eagain",
+                "i-random-eagain",
+                "i-urandom-eagain",
+            ],
         ),
         (
             "never retry errno 4",

@@ -41,7 +41,7 @@ dispatch table `0x603ef0`. Ten further byte-indexed dispatch tables select neste
 | --- | --- | --- |
 | `+0x460` height | **peer response** | `0x2ad86b2` stores `r14`; `r14` = `[rsp+0x20]` (fresh) or `+0x3a0` (resume); `[rsp+0x20]` = `F+0x260`; `F+0x260` lies in the `0xa0`-byte copy `0x2ad84cb` of `F+0x120`, which is part of the `F+0x88` image `memcpy 0x2ad8456` of the `0x2b67e50` result buffer `rsp+0xd78` |
 | `+0x448`/`+0x458` vector | **peer response** | `0x2ad869d`/`0x2ad86ab` from `F+0x300`/`F+0x310`, the result vector |
-| `+0x468..+0x4e8` hash record | **peer response** | eight `movups`/`movdqu` pairs copy `F+0x318..+0x398` to `F+0x468..+0x4e8` |
+| `+0x468..+0x4e8` hash record | **peer response** | eight `movups`/`movdqu` pairs copy `F+0x318..+0x398` to `F+0x468..+0x4e8`; `F+0x318..+0x398` is the `0x2ad861d` copy of the frame image `rsp+0x400..+0x480`, whose eight 16-byte stores `0x2ad856a..0x2ad85c2` each write the register loaded from `F+0x138..+0x1b8` (`0x2ad854c..0x2ad85b1`), the `0x2ad8456` response image |
 | `+0x508`/`+0x518` digest | **peer response** | `0x2ad8d3a`/`0x2ad8d41` from `[rbp+rax]`, `rbp = F+0x88` (result image), `rax` = `0x438` or `0x440`, i.e. hash record `+0x58`/`+0x60` |
 | `+0x959` expected byte | **local configuration** | `0x2ad8679` stores `cl`; `cl` = `[rsp+0x30]` (fresh) or `+0x3aa` (resume); `[rsp+0x30]` = `F+0x7a` = `F+0x57` = byte `+0x42` of `*[F+0x38]`; `F+0x38` is set by the constructor to point at the cloned `GossipConfigInner`, whose `+0x42` the `Debug` formatter names `chain` |
 | `+0x578..+0x590` join handle | **spawned std thread** | `0x2ad8f4e/55/5c` from the output of `0x2d46f90` (`std::thread::spawn`), whose closure takes the peer vector `F+0x448` and decodes it |
@@ -82,14 +82,17 @@ python3 research/work-items/RE-012-node115-startup-join-input-sources/verify.py 
 sha256sum -c research/work-items/RE-012-node115-startup-join-input-sources/MANIFEST.sha256
 ```
 
-`verify.py` authenticates the target digest, re-derives every record, and then runs 22 corruption
+`verify.py` authenticates the target digest, re-derives every record, and then runs 26 corruption
 controls: each patches one load-bearing byte and must be rejected for the stated reason (e.g. moving
 the `+0x959` store to `+0x95a`, reading the clone byte at `+0x41`, breaking the `GossipConfigInner`
 `Debug` label, changing the suspend state values, or altering the spawn's seventh argument). Eight of
 them change only the register a traced store writes (`+0x460` r14->r13, `+0x959` cl->dl, `+0x508`
 xmm0->xmm2, `+0x448`/`+0x468` xmm0->xmm1, `+0x578` rcx->rdx, `+0x57` cl->dl, clone `+0x42`
 r14b->r15b); before the source-operand binding the verifier accepted such patches with unchanged
-records. The run prints `22/22 corruption controls rejected`.
+records. Four more patch the record image behind `+0x468`/`+0x508`: two change the register a frame
+store writes (`0x2ad856c`, `0x2ad85c4`) and two the address a load reads (`0x2ad8557` `+0x148`->`+0x548`,
+`0x2ad85a6` `+0x198`->`+0x598`, a range inside both digest windows). The run prints
+`26/26 corruption controls rejected`.
 
 ## Evidence
 
@@ -128,13 +131,19 @@ that is the *outer future's* `+0x40` (the `Arc`), a different object from `Gossi
 ## Results and limitations
 
 - The four response-sourced fields and the local chain byte are established by single in-poll
-  reaching-definition chains plus the cross-poll join-window reads; all 22 controls reject.
+  reaching-definition chains plus the cross-poll join-window reads; all 26 controls reject.
 - Correction (review of `2651988aa`): the first version formatted store writers from address, offset
   and size only and typed the traced register by hand, so a patch that changed only the stored
   register (e.g. `0x2ad86b4 b3->ab`, `mov [rbx+0x460], r13`) still passed with byte-identical
   records. The conclusions were right on the #115 bytes but that junction was not re-derived; it is
   now (writer strings pin the source operand, hops bind the register role, and the clone's
   `+0x00..+0x10`/`+0x40`/`+0x41` stores gained the register hops they lacked).
+- Correction (same review, `+0x468`/`+0x508` provenance): the eight record-image stores at
+  `rsp+0x400..+0x480` were identified by store address only, and one cross-poll check at `0x2ad854c`
+  covered `F+0x138/0x80` without tying any of the loads `0x2ad854c..0x2ad85b1` to the address it
+  reads or to the store that writes its register. Each pair is now bound (store source, register
+  hop to the pinned load, exact load address, and the response image as the writer at each load),
+  and so are the hash-record and vector copy loads `0x2ad8696..0x2ad871b`.
 - Inferences (not byte-forced): the `std::thread::spawn` / `Box<dyn FnOnce>` identity (from the
   `RUST_MIN_STACK` string and the four-word vtable shape) and the `rmp_serde` decode-error layout.
 - Limitation: the chain byte is also reloaded on the nested resume arms (`F+0x963==0 -> +0x962`,

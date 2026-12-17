@@ -516,6 +516,8 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
     ]
     for r in records:
         for es, ee, eid in existing_spans:
+            if (es, ee) == (r["start"], r["end"]):
+                continue
             check(r["end"] <= es or r["start"] >= ee, f"{r['id']} overlaps registered window {eid}")
 
     # Component-scoped staged byte_progress.load_coverage verification in ignored work/

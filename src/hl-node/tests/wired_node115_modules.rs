@@ -209,3 +209,102 @@ fn newly_linked_class1_mit_crates_execute_natively() {
     let _thr = hl_node::node115_raw_threshold::enter(1, 2, 3, 4, 5);
     let _fwp = hl_node::node115_four_word_prefix::Decoder::new(b"abcd", Some(4), 0);
 }
+
+#[test]
+fn newly_linked_phase5_mit_crates_execute_natively() {
+    // 1. node115-alt-chain-fields: EVM legacy tx wire field selector + short-buffer guard
+    {
+        use hl_node::node115_alt_chain_fields::{DecodeError, tx_legacy_wire};
+        let mut out = Err(DecodeError::E1(0));
+        tx_legacy_wire::read(b"gasLimit", 8, &mut out);
+        assert_eq!(out, Ok(tx_legacy_wire::Field::Gas));
+        tx_legacy_wire::read(b"unknownKey", 10, &mut out);
+        assert_eq!(out, Ok(tx_legacy_wire::Field::Ignore));
+        let mut untouched = Err(DecodeError::E2(7));
+        tx_legacy_wire::read(b"gas", 99, &mut untouched);
+        assert_eq!(untouched, Err(DecodeError::E2(7)));
+    }
+
+    // 2. node115-alt-trading-action-serialize: tagged Action JSON serialization
+    {
+        use hl_node::node115_alt_trading_action_serialize::{
+            Action, to_json,
+            vote_global::{SetBole, VoteGlobalAction},
+        };
+        let bytes = to_json(&Action::VoteGlobal(VoteGlobalAction::DD(SetBole::Pmu(3)))).expect("serialize VoteGlobal");
+        assert_eq!(
+            String::from_utf8(bytes).expect("utf8"),
+            r#"{"type":"VoteGlobalAction","DD":{"pmu":3}}"#
+        );
+    }
+
+    // 3. node115-alt-trading-first-party: L1Map Ring/Tree iteration
+    {
+        use hl_node::node115_alt_trading_first_party::l1_map::L1Map;
+        use std::collections::VecDeque;
+        let map = L1Map::Ring(VecDeque::from([(10u64, 100u64), (20, 200)]));
+        let items: Vec<(u64, u64)> = match &map {
+            L1Map::Ring(v) => v.iter().copied().collect(),
+            L1Map::Tree(t) => t.iter().map(|(&k, &v)| (k, v)).collect(),
+        };
+        assert_eq!(items, vec![(10, 100), (20, 200)]);
+    }
+
+    // 4. node115-entropy-provider: constant & cache layout checks
+    {
+        use hl_node::node115_entropy_provider::{Caches, SEED_BYTES, SYS_GETRANDOM, UNINIT};
+        let caches = Caches::new();
+        assert_eq!(caches.has_getrandom, UNINIT);
+        assert_eq!(caches.fd, UNINIT);
+        assert_eq!(SYS_GETRANDOM, 318);
+        assert_eq!(SEED_BYTES, 32);
+    }
+
+    // 5. node115-overflow-event: checked-arithmetic event recorder (0x4524e40)
+    {
+        use hl_node::node115_overflow_event::overflow_event::{Kind, last_site, overflow_event, reset};
+        reset();
+        assert!(last_site(Kind::K0).is_none());
+        overflow_event(Kind::K0);
+        let site = last_site(Kind::K0).expect("recorded K0 site");
+        assert!(site.file.ends_with("wired_node115_modules.rs"));
+        reset();
+        assert!(last_site(Kind::K0).is_none());
+    }
+
+    // 6. node115-read-admission (from src/node115-l1-block-number-precompile/admission): 0x38e3b40 gas admission
+    {
+        use hl_node::node115_read_admission::{BASE_GAS, GAS_PER_BYTE, MAX_INPUT_LEN, input_charge};
+        assert_eq!(BASE_GAS, 1000);
+        assert_eq!(GAS_PER_BYTE, 33);
+        assert_eq!(input_charge(10, 1330), Some(330));
+        assert_eq!(input_charge(10, 1329), None);
+        assert_eq!(input_charge(MAX_INPUT_LEN + 1, u64::MAX), None);
+    }
+
+    // 7. node115-vaults-field-visitors: RMP/JSON field key visitors
+    {
+        use hl_node::node115_vaults_field_visitors::sub_account_tracker::{
+            Field, visit_bytes_json, visit_str_rmp,
+        };
+        assert_eq!(visit_str_rmp("user_to_sub_accounts"), Ok(Field::UserToSubAccounts));
+        assert_eq!(visit_bytes_json(b"sub_account_to_master"), Ok(Field::SubAccountToMaster));
+        assert_eq!(visit_str_rmp("nonexistent_field"), Ok(Field::Ignore));
+    }
+
+    // 8. ntl_share_l1 (from src/node115-risk-ntl-share/l1 -> qtys): 0x44dcf80 share math & zero-total guard
+    {
+        use hl_node::ntl_share_l1::{Ctx, Item, Ntl, Row, share};
+        let rows = vec![Row { w: [0; 4], px: 200, z: [0; 7] }];
+        let mut acc = Ntl(1_000);
+        let mut c = Ctx { rows: &rows, total: &1_000, other: &0, scale: &500, acc: &mut acc };
+        let mut r = &mut c;
+        let (asset, sz, delta, ntl) = share(&mut r, 10_000, &Item { a: 0, b: 0, sz: -3 }).expect("Some");
+        assert_eq!((asset, sz, delta.0, ntl.0, c.acc.0), (10_000, -3, 900, -600, 700));
+        let mut zero_acc = Ntl(42);
+        let mut zc = Ctx { rows: &rows, total: &0, other: &0, scale: &500, acc: &mut zero_acc };
+        let mut zr = &mut zc;
+        assert!(share(&mut zr, 0, &Item { a: 0, b: 0, sz: 1 }).is_none());
+        assert_eq!(zc.acc.0, 42);
+    }
+}

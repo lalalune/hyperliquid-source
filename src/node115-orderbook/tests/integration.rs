@@ -498,6 +498,8 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
     let mut book_total = Sz::ZERO;
     let mut diffs = Vec::new();
     let mut sink = RecordingOverflowSink::default();
+    // Book `asset` (`[book+0x110]`), the value both records carry at `+0x28`.
+    let asset = 10_005;
 
     let mk = |oid: u64, sz: u64| OrderRecord {
         oid,
@@ -519,27 +521,40 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
 
     // 1. Non-priority order 100 initializes `level.cursor` (first non-priority).
     let s100 = queue
-        .insert_resting(&mut slab, mk(100, 10), None, 1, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(100, 10), None, 1, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     assert_eq!(queue.level.cursor, Some(s100));
+    // Insert record `+0x28` is the book asset (`0x58df4b2`); the record has no timestamp.
+    assert_eq!(
+        diffs.last().copied(),
+        Some(LevelDiffEvent::OrderInserted {
+            oid: 100,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            sz: Sz(10),
+            insert_before_oid: None,
+            asset,
+        })
+    );
 
     // 2. Non-priority order 101 appends after 100; cursor stays at s100.
     let s101 = queue
-        .insert_resting(&mut slab, mk(101, 20), None, 2, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(101, 20), None, 2, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     assert_eq!(queue.level.cursor, Some(s100));
 
     // 3. Priority-2 order 102 splices before first non-priority (s100).
     let s102 = queue
-        .insert_resting(&mut slab, mk(102, 5), Some(2), 3, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(102, 5), Some(2), 3, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     // 4. Priority-5 order 103 splices before priority-2 (s102).
     let s103 = queue
-        .insert_resting(&mut slab, mk(103, 7), Some(5), 4, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(103, 7), Some(5), 4, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     // 5. Priority-5 order 104 (higher OID) splices after 103 and before priority-2 (s102).
     let s104 = queue
-        .insert_resting(&mut slab, mk(104, 8), Some(5), 5, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(104, 8), Some(5), 5, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
 
     // Expected queue order: [103 (p=5), 104 (p=5), 102 (p=2), 100 (none), 101 (none)].
@@ -577,15 +592,26 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
 
     // 7. Removing cursor (`s100`) advances `level.cursor` to `s101` (`0x58dfbc0`).
     let removed_100 = queue
-        .remove_order(&mut slab, s100, None, &mut book_total, &mut diffs, &mut sink)
+        .remove_order(&mut slab, s100, None, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap()
         .unwrap();
     assert!(!removed_100.level_emptied);
     assert_eq!(queue.level.cursor, Some(s101));
+    // Removal record `+0x28` is the book asset (`0x58e0017`); the record has no size.
+    assert_eq!(
+        diffs.last().copied(),
+        Some(LevelDiffEvent::OrderRemoved {
+            oid: 100,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            asset,
+        })
+    );
 
     // Removing priority order `s103` removes it from `priority_orders`.
     queue
-        .remove_order(&mut slab, s103, Some(5), &mut book_total, &mut diffs, &mut sink)
+        .remove_order(&mut slab, s103, Some(5), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap()
         .unwrap();
     assert!(!queue.priority_orders.contains_key(&PriorityKey { oid: 103, priority: 5 }));

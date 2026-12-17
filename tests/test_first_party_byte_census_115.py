@@ -69,7 +69,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text())['windows'])
         staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
         rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text())['records'])
-        for batch in (1, 2, 3):
+        for batch in (1, 2, 3, 4, 5, 6):
             vaults = ROOT / f'research/work-items/RE-007-node115-vaults-identity-batch-{batch}/windows.json'
             rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text())['windows'])
         # The 811-byte method is implemented by the local RegistryKey type.

@@ -264,3 +264,79 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --v
 PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
 $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700 (summary line)
 0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines
+
+$ add orderref module (0x2c2de60) to lib_pie.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 18 windows / 10338 B (9425 raw-equal), 15 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 18/18 complete-FDE windows relocation-qualified, 10338 B (9425/10338 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c2de60
+0x2c2de60 target 509 B, built _ZN6ob_pie8orderref21ob_order_ref_t2c2de6017hbbac105e5a1992b2E 509 B, 0 changed lines
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 18 windows / 10338 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 122 723719
+NEGATIVE RESULTS (scratch, census --diff, target 0x2c2de60 509 B; built size / changed normalized lines):
+  first spelling (bool flag, crate err::L1Err, .ok(), get(&oid)): 712 B / 213 (error drop glue inlined as jump table)
+  local 60-variant error, .ok(): 526 B / 155; u8 flag 155, u32 flag 154; heavier variant payloads: 739 B / 212
+  by-value inline(never) drop_err(e): 420 B / 110; .ok() with second glue user: 433 B / 129
+  match Err(e) => drop(e): 528 B / 116; Err(_e) => None: 116; Some(r.ok()?): 129; let-else: 125
+  scoped key temporary (block or get_by(oid) helper): 513 B / 25; match Some(&si): 118
+  + *key == x.key: 23; + u8 flag: 23; + u32 flag: 0
+
+$ add pxctx::ob_ctx_mid_t3c11290 (+ best3, mid2, KEEP entry) to lib_jem.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 19 windows / 11069 B (10110 raw-equal), 16 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 19/19 complete-FDE windows relocation-qualified, 11069 B (10110/11069 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3c11290
+0x3c11290 target 731 B, built _ZN6ob_jem5pxctx19ob_ctx_mid_t3c1129017h596adf1d733b4ce0E 731 B, 0 changed lines
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 19 windows / 11069 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 121 722988
+NEGATIVE RESULTS (scratch, census --diff, target 0x3c11290 731 B; built size / changed normalized lines):
+  literal nested if/match, books[idx] written twice, match on validate with mid2 in both arms: 721 B / 75
+  (two books[idx] panic Locations, validate-path midpoint tail-merged into the book path, key slot below buffers)
+  one books[idx] after a labelled-block bool flag: 737 B / 98 (midpoint shapes swapped between paths)
+  shared books[idx] closure (bk): 702 B / 71; validate-path spellings nzok / andok / thenok / map_or: 71
+  validate path as let-else or .ok()? closure (NonZeroU64 ?), then explicit zero tests: 729 B / 64
+  + mapped value scoped into an Option<bool> match before the calls (slot sharing): 731 B / 4 (Err test cmp 0/jne)
+  Err spellings match Err-first / Ok-first / .ok() let-else / is_err(): 4; closure returning .ok() only: 4
+  + whole validate path as an Option<u64> closure with .ok()? and NonZeroU64::new(..)?: 731 B / 0 (kept);
+    the same closure with an explicit '== 0 || == 0 -> None' test also gives 0
+
+$ add sweep module (0x3d987f0) to lib_jem.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 20 windows / 11903 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 120 722154
+NEGATIVE RESULTS (scratch, built size / non-relocation differing bytes vs target 0x3d987f0 834 B):
+  std BTreeMap<u64,u64>::get in the Large arm: search_tree inlined, 879 B / 740 (also with 3 extra callers)
+  opaque search_tree, match Found first: 816 B / 608 (repr u32, repr u64, no repr, arm order: no change)
+  3-variant search enum: 813 B / 625 (or-pattern), 817 B / 639 (unreachable arm)
+  if-let GoDown early test + r.is_none() / if let Some(s) = r: 816 B / 605 (cmp dword, 1 now matches)
+  copied tag/flag locals inline in format!: 851 B / 735; let out/tag rebinding: 843 B / 729
+  match produce(..) { Some(s) => s, None => return true } / let-else: 834 B / 37
+  scoped key temporary (block, match, helper): 834 B / 37; let line = format!(..) or fmt::format: 834 B / 37
+  inline line(t, asset, f) helper: 834 B / 6 (tag/flag byte slots swapped); line(f, asset, t): 834 B / 2
+  asset id spellings on that base: a < 10000 / a <= 9999 / range match / a < 99_900_000: 2-4;
+  a >= 10000 nested, match a > 9999: 46; a > 99_899_999 first: 820 B / 226; a + 100000 then compare: 857 B / 221;
+  a - 10000 >= 99_890_000: 2; a / 10000 == 0: 0
