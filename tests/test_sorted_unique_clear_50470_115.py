@@ -197,5 +197,44 @@ class NativeWidthExactnessTest(unittest.TestCase):
         clear_container(o, tracker)
         self.assertEqual(tracker["disposed"], [(1, 10)])
 
+
+class ValidateBeforeDisposeTest(unittest.TestCase):
+    def test_malformed_head_args_refused_before_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], head="h", head_args=(1,))
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["pairs"], [(1, 10)])
+        self.assertEqual(o["head"], "h")
+
+    def test_malformed_chain_node_refused_before_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], head="h", head_args=(1, 2),
+                chain=[{"func": "c1", "args": b"\x03\x04"}])
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertEqual(tracker["head_calls"], [])
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["pairs"], [(1, 10)])
+
+    def test_bytes_pair_refused_before_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[b"\x01\x0a"], head="h")
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertTrue(o["flag"])
+
+    def test_null_head_leaves_head_args_and_chain_unread(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], head=None, head_args=(1,),
+                chain=[{"func": "c1", "args": None}])
+        out = clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [(1, 10)])
+        self.assertEqual(out, {"freed_bytes": 64, "tail": True})
+
 if __name__ == "__main__":
     unittest.main()
