@@ -301,7 +301,72 @@ LIMITS = (
     'is enumerated or excluded.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va')
+    data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -315,15 +380,18 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -340,6 +408,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         start, end, _ = OWNERS[role]
@@ -354,6 +423,7 @@ def check_pins(data):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     secs = sections(data)
     dyn = next(s for s in secs if s['name'] == '.rela.dyn')
     out = {}
@@ -365,6 +435,7 @@ def rela_entries(data):
 
 
 def slots(data):
+    data = _exact_data(data)
     rela = rela_entries(data)
     records = {}
     for name, slot in SLOTS.items():
@@ -384,6 +455,7 @@ _FF_BYTES = re.compile(rb'\xff')
 
 
 def _fde_lookup(fdes):
+    _exact_list(fdes, 'fdes')
     starts = [f['start'] for f in fdes]
 
     def containing(va):
@@ -401,6 +473,7 @@ def reference_census(data):
     target shows exactly one validated direct call and no
     other reference of any channel.
     """
+    data = _exact_data(data)
     secs = sections(data)
     _, fdes, _ = fde_extents(data)
     containing = _fde_lookup(sorted(fdes, key=lambda f: f['start']))
@@ -561,6 +634,7 @@ def reference_census(data):
 # ---------------- LSDA call-site tables ----------------
 
 def _uleb(buf, p):
+    _exact_bytes(buf, 'buf'); _exact_int(p, 'p')
     r = 0
     s = 0
     while True:
@@ -575,6 +649,7 @@ def _uleb(buf, p):
 def _enc_read(buf, p, enc, base_va):
     """Read one DW_EH_PE value; base_va is the buffer's VA so a
     pcrel value resolves against its own field address."""
+    _exact_bytes(buf, 'buf'); _exact_int(p, 'p'); _exact_int(enc, 'enc'); _exact_int(base_va, 'base_va')
     start_p = p
     fmt = enc & 0x0F
     appl = enc & 0x70
@@ -611,6 +686,8 @@ def parse_lsda(data, lsda_va, func_start):
     Landing-pad values are absolute (lpbase defaults to the
     function start when the header omits it).
     """
+    data = _exact_data(data)
+    _exact_int(lsda_va, 'lsda_va'); _exact_int(func_start, 'func_start')
     secs = sections(data)
     tab = next(s for s in secs if s['name'] == '.gcc_except_table')
     _, raw = read(tab['address'], data, tab['size'])
@@ -690,6 +767,7 @@ EXPECTED_LSDA = {
 
 
 def lsda_tables(data):
+    data = _exact_data(data)
     _, fdes, _ = fde_extents(data)
     by_start = {f['start']: f for f in fdes}
     records = {}
@@ -706,6 +784,7 @@ def lsda_tables(data):
 
 
 def covering(entries, site):
+    _exact_list(entries, 'entries'); _exact_int(site, 'site')
     for e in entries:
         if int(e['start'], 16) <= site < int(e['end'], 16):
             return e
@@ -715,6 +794,8 @@ def covering(entries, site):
 # ---------------- objdump helpers ----------------
 
 def objdump_range(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -723,6 +804,8 @@ def objdump_range(data, start, end):
 
 
 def exports(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     start, end, _ = OWNERS[role]
     return objdump_range(data, start, end)
 
@@ -733,6 +816,7 @@ _BRANCH = re.compile(r'^(call|jmp)\s+(.*)$')
 
 def body_branches(text):
     """(va, mnemonic, operand) for call/jmp instructions in a body."""
+    _exact_str(text, 'text')
     out = []
     for line in text.splitlines():
         m = _LINE.match(line)
@@ -765,6 +849,7 @@ FAMILIES = {
 
 
 def _direct_target(operand):
+    _exact_str(operand, 'operand')
     try:
         return int(operand.split(' ')[0], 16)
     except (ValueError, IndexError):
@@ -772,6 +857,8 @@ def _direct_target(operand):
 
 
 def unwind_audit(data, census, lsda):
+    data = _exact_data(data)
+    _exact_dict(census, 'census'); _exact_dict(lsda, 'lsda')
     records = {}
     for fam, p in FAMILIES.items():
         glue_start = OWNERS[p['glue']][0]
@@ -852,6 +939,7 @@ def unwind_audit(data, census, lsda):
 
 
 def analyze(data):
+    data = _exact_data(data)
     owner_records = owners(data)
     pin_records = check_pins(data)
     census = reference_census(data)
@@ -877,6 +965,7 @@ def analyze(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
                           text=True).stdout
@@ -899,6 +988,7 @@ def manifest_lines():
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
