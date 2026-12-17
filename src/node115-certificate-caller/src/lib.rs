@@ -9,6 +9,8 @@ use node115_nested_certificate_decision::{Certificate, Context, Output, Verdict,
 use node115_varint_buffer_writer::write_u64;
 
 mod packed_time;
+mod replay;
+pub use replay::replay_caller;
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
 mod timeout_storage;
@@ -183,10 +185,34 @@ pub fn decide<F, P: StakeSetProvider, S: SignaturePrimitives>(
             ..
         } => (optional.as_ref().unwrap_or(primary).hash, *round),
     };
+    finish(
+        hash,
+        expected_parent,
+        nested.hash,
+        round,
+        caller_round,
+        || block_digest(block),
+        || {},
+    )
+}
+
+// The typed path omits external initialization effects. Replay supplies
+// the observed state-dependent call between the two digest evaluations.
+fn finish<F>(
+    hash: [u8; 32],
+    expected_parent: [u8; 32],
+    nested_hash: [u8; 32],
+    round: u64,
+    caller_round: u64,
+    mut digest: impl FnMut() -> [u8; 32],
+    mismatch: impl FnOnce(),
+) -> Decision<F> {
     if hash != expected_parent {
         return Decision::ParentDigestMismatch;
     }
-    if block_digest(block) != nested.hash {
+    if digest() != nested_hash {
+        mismatch();
+        let _ = digest();
         return Decision::BlockDigestMismatch;
     }
     if round.saturating_add(1) != caller_round.saturating_add(1) {
