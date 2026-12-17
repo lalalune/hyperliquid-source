@@ -43,3 +43,50 @@ pub fn prepare_withdrawal(
         auxiliary: input[16..88].try_into().unwrap(),
     })
 }
+
+/// Internal result of the paired hit path, separate from the wrapper tag.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SelectionUpdate {
+    SignerMissing,
+    Conflict,
+    Updated,
+    Selected,
+}
+
+impl WithdrawalInputs {
+    /// Complete a prepared tag-one withdrawal on a stable pair hit.
+    /// Supply the selection for this outer key and the signature store for
+    /// this exact pair. The predicates model membership in a resolved history entry
+    /// and the read-only threshold helper.
+    /// The tracker clone used for cleanup is outside this projection.
+    pub fn apply_paired(
+        &self,
+        selection: &mut Option<crate::WithdrawalKey>,
+        store: &mut crate::WithdrawalStore,
+        contains_signer: impl FnOnce(&[u8; 32]) -> bool,
+        mut threshold: impl FnMut(&crate::WithdrawalStore) -> bool,
+        output: &mut [u8; 112],
+    ) -> Option<SelectionUpdate> {
+        if self.tagged[0] != 1 {
+            return None;
+        }
+        let signer = self.tagged[1..].try_into().unwrap();
+        let result = if !contains_signer(signer) {
+            SelectionUpdate::SignerMissing
+        } else if selection.is_some_and(|key| key != self.keys.nested) {
+            SelectionUpdate::Conflict
+        } else {
+            let check_after = selection.is_none() && !threshold(store);
+            // Both call sites discard the previous value.
+            self.update_store(store, &mut [0; 80]);
+            if check_after && threshold(store) {
+                *selection = Some(self.keys.nested);
+                SelectionUpdate::Selected
+            } else {
+                SelectionUpdate::Updated
+            }
+        };
+        output[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        Some(result)
+    }
+}

@@ -173,7 +173,7 @@ mod reply;
 pub use reply::withdrawal_reply;
 
 mod handoff;
-pub use handoff::{prepare_withdrawal, WithdrawalInputs};
+pub use handoff::{prepare_withdrawal, SelectionUpdate, WithdrawalInputs};
 
 mod slots;
 pub use slots::{RingUpdate, SlotProbe, WithdrawalStore};
