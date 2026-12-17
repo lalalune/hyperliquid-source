@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 88,936 | 374 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 596,692 | 1,652 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,337,404 | 1,950 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 255,682 | 375 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 260,272 | 381 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 111,681 | 376 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 151,348 | 481 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 160,080 | 597 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 46,332,408/83,719,936 bytes (55.34214%). Raw-equal positions: 44,839,100/83,719,936 (53.55845%). Whole ELF reproduced: no.
+Compared .text: 46,336,998/83,719,936 bytes (55.34763%). Raw-equal positions: 44,843,571/83,719,936 (53.56379%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 102,158 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 102,164 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2229,6 +2229,12 @@ Of 135,313 node #115 unwind-index entries, 102,158 start at the address of a com
 | [Action dispatch set_amount forward and amount (timed copy) at 0x51533e0](../research/work-items/RE-010-node115-forward-and-amount-handlers/records.json) | `0x51533e0..0x515367c` | first-party rebuild | 649/668 (97.16%) |
 | [Action dispatch forward forward and amount (timed copy) at 0x54363a0](../research/work-items/RE-010-node115-forward-and-amount-handlers/records.json) | `0x54363a0..0x54365fc` | first-party rebuild | 570/604 (94.37%) |
 | [Action dispatch forward forward and amount (recording copy) at 0x5436600](../research/work-items/RE-010-node115-forward-and-amount-handlers/records.json) | `0x5436600..0x543685c` | first-party rebuild | 570/604 (94.37%) |
+| [Action dispatch vote order batch and vote (direct copy) at 0x285eb90](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x285eb90..0x285ef17` | first-party rebuild | 892/903 (98.78%) |
+| [Action dispatch orders order batch and vote (direct copy) at 0x2e41890](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x2e41890..0x2e41ad9` | first-party rebuild | 553/585 (94.53%) |
+| [Action dispatch vote order batch and vote (recording copy) at 0x58c2f60](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x58c2f60..0x58c32e7` | first-party rebuild | 893/903 (98.89%) |
+| [Action dispatch vote order batch and vote (timed copy) at 0x58c32f0](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x58c32f0..0x58c3677` | first-party rebuild | 893/903 (98.89%) |
+| [Action dispatch orders order batch and vote (recording copy) at 0x59d6660](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x59d6660..0x59d68e8` | first-party rebuild | 620/648 (95.68%) |
+| [Action dispatch orders order batch and vote (timed copy) at 0x59d68f0](../research/work-items/RE-010-node115-order-batch-and-validator-vote/records.json) | `0x59d68f0..0x59d6b78` | first-party rebuild | 620/648 (95.68%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
