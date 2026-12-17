@@ -1,0 +1,39 @@
+s/if user != validator {/if user[..16] != validator[..16] {/
+
+running 1 test
+test moving_stake_rechecks_destination_profile_after_source_unlock ... FAILED
+
+failures:
+
+---- moving_stake_rechecks_destination_profile_after_source_unlock stdout ----
+
+thread 'moving_stake_rechecks_destination_profile_after_source_unlock' (225723) panicked at tests/live_membership.rs:364:5:
+assertion failed: !live.validators[&OWNER].delegations_disabled
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    moving_stake_rechecks_destination_profile_after_source_unlock
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+s/(!no_lockup && info.profile_disabled) || //
+
+running 1 test
+test moving_stake_rechecks_destination_profile_after_source_unlock ... FAILED
+
+failures:
+
+---- moving_stake_rechecks_destination_profile_after_source_unlock stdout ----
+
+thread 'moving_stake_rechecks_destination_profile_after_source_unlock' (226902) panicked at tests/live_membership.rs:369:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(ValidatorDelegationsDisabled)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    moving_stake_rechecks_destination_profile_after_source_unlock
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s

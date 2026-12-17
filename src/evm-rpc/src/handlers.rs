@@ -1092,8 +1092,18 @@ impl EvmRpcServer {
         } else {
             format_hash_array(&b.tx_hashes)
         };
+        // #115 0x22dbc3a omits the key only when the option tag is zero.
+        let blob_gas = b
+            .blob_gas_used
+            .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
+            .unwrap_or_default();
+        // #115 0x22dbc6d checks a separate option at header +0x20.
+        let excess = b
+            .excess_blob_gas
+            .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
+            .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","transactions":{}}}"#,
+            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"transactions":{}}}"#,
             b.number,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
