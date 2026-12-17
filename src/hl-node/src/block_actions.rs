@@ -882,9 +882,10 @@ impl Planned {
             }
             Step::ApproveAgent { agent, name } => {
                 let has_account = state.has_account(&agent)?;
-                let agents = &mut *state.agents;
-                agents
-                    .approve(state.chain, state.time_ms, signer, (agent, has_account), name.as_deref())?
+                let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
+                state
+                    .agents
+                    .approve(state.chain, state.time_ms, signer, volume, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
@@ -1270,6 +1271,26 @@ mod tests {
         ledgers.perps.balances.insert(key(6), 0);
         assert_eq!(one(&mut ledgers, USER, approve(key(6), None)), rejected(0x55));
         assert_eq!(at(&mut ledgers, START, vec![(key(6), START, Step::BigBlocks(true))]), [APPLIED]);
+    }
+
+    #[test]
+    fn volume_allows_more_named_agents() {
+        let mut ledgers = traded();
+        let mut allowed = |owner, first: u8| {
+            let names = (first..).map(|byte| ([byte; 20], format!("agent {byte}")));
+            let mut steps = names.map(|(key, name)| approve(key, Some(&name)));
+            let mut nonce = START + 10;
+            loop {
+                nonce += 1;
+                match at(&mut ledgers, START, vec![(owner, nonce, steps.next().unwrap())]).remove(0) {
+                    ActionResult::Applied => {}
+                    refused => break (nonce - START - 11, refused),
+                }
+            }
+        };
+        // `OWNER` has traded for more than 100,000 USD, and `AGENT` for one cent less.
+        assert_eq!(allowed(OWNER, 20), (23, ActionResult::Rejected(0x5a)));
+        assert_eq!(allowed(AGENT, 80), (3, ActionResult::Rejected(0x5a)));
     }
 
     #[test]
