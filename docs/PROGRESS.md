@@ -28,13 +28,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 697,377 | 577 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 536,666 | 526 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 220,713 | 378 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 174,591 | 430 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 178,265 | 445 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 84,447 | 76 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 37,372 | 50 |
 
 Accepted full-scope gates: **70/92**.
 
-**367 active Rust implementation areas · 367 top-level Cargo manifests · 9326 #115 research work items.**
+**367 active Rust implementation areas · 367 top-level Cargo manifests · 9346 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 58,565,996/83,719,936 | 69.95466% |
-| Target .text bytes raw-equal | 56,322,792/83,719,936 | 67.27524% |
-| Target .text bytes relocation-qualified | 58,409,675/83,719,936 | 69.76794% |
-| Whole-ELF bytes compared | 58,565,996/105,896,032 | 55.30518% |
-| Whole-ELF bytes raw-equal | 56,322,792/105,896,032 | 53.18688% |
-| First-party .text bytes compared | 15,298,912/83,719,936 | 18.27392% |
-| Indexed unwind starts with a comparison window at the same address | 116,221/135,313 | 85.89049% |
+| Target .text bytes compared | 58,569,670/83,719,936 | 69.95905% |
+| Target .text bytes raw-equal | 56,326,466/83,719,936 | 67.27963% |
+| Target .text bytes relocation-qualified | 58,413,349/83,719,936 | 69.77233% |
+| Whole-ELF bytes compared | 58,569,670/105,896,032 | 55.30865% |
+| Whole-ELF bytes raw-equal | 56,326,466/105,896,032 | 53.19035% |
+| First-party .text bytes compared | 15,302,586/83,719,936 | 18.27831% |
+| Indexed unwind starts with a comparison window at the same address | 116,236/135,313 | 85.90158% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/367 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,210/9,326 | 98.76% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,230/9,346 | 98.76% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -105,9 +105,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 58,565,996/83,719,936 bytes (69.95466%). Raw-equal positions: 56,322,792/83,719,936 (67.27524%). Whole ELF reproduced: no.
+Compared .text: 58,569,670/83,719,936 bytes (69.95905%). Raw-equal positions: 56,326,466/83,719,936 (67.27963%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 116,221 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 116,236 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -107227,6 +107227,21 @@ Of 135,313 node #115 unwind-index entries, 116,221 start at the address of a com
 | [Destructor of the boxed inner info-api request future behind 0x29efee0 (vtable 0x6442700)](../research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json) | `0x29ee240..0x29ee28b` | first-party clean-room rebuild | 67/75 (89.33%) |
 | [Destructor of boxed inner info-api request futures with a String and 20 plain bytes (5 vtables, 80 B futures)](../research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json) | `0x29efbf0..0x29efc0b` | first-party clean-room rebuild | 23/27 (85.19%) |
 | [Info service body](../research/work-items/RE-015-node115-info-api-identity-batch-11/records.json) | `0x29738e0..0x2977559` | first-party clean-room rebuild | 14,703/15,481 (94.97%) |
+| [perpCategories timed result drop](../research/work-items/RE-012-info-query-cleanup-115/census.json) | `0x29e7f70..0x29e7fe3` | first-party clean-room rebuild | 115/115 (100.00%) |
+| [perpConciseAnnotations timed result drop](../research/work-items/RE-012-info-query-cleanup-115/census.json) | `0x29e87b0..0x29e8823` | first-party clean-room rebuild | 115/115 (100.00%) |
+| [tokenConciseAnnotations timed result drop](../research/work-items/RE-012-info-query-cleanup-115/census.json) | `0x29e8b80..0x29e8bf3` | first-party clean-room rebuild | 115/115 (100.00%) |
+| [concise annotation value drop](../research/work-items/RE-012-info-query-cleanup-115/census.json) | `0x24b5ae0..0x24b5b8d` | first-party clean-room rebuild | 173/173 (100.00%) |
+| [frontendOpenOrders result cleanup](../research/work-items/RE-012-info-result-unwind-115/census.json) | `0x29e2370..0x29e2453` | first-party clean-room rebuild | 227/227 (100.00%) |
+| [subAccounts2 result cleanup](../research/work-items/RE-012-info-result-unwind-115/census.json) | `0x29e6120..0x29e61fe` | first-party clean-room rebuild | 222/222 (100.00%) |
+| [subAccounts result cleanup](../research/work-items/RE-012-info-result-unwind-115/census.json) | `0x29e5fb0..0x29e6024` | first-party clean-room rebuild | 116/116 (100.00%) |
+| [clearinghouseState result cleanup](../research/work-items/RE-012-info-result-unwind-115/census.json) | `0x29e3570..0x29e3600` | first-party clean-room rebuild | 144/144 (100.00%) |
+| [openOrders result cleanup](../research/work-items/RE-012-info-result-unwind-115/census.json) | `0x29e3600..0x29e368a` | first-party clean-room rebuild | 138/138 (100.00%) |
+| [subAccounts complete row cleanup](../research/work-items/RE-012-info-subaccount-cleanup-115/census.json) | `0x230f360..0x230f401` | first-party clean-room rebuild | 161/161 (100.00%) |
+| [subAccounts2 grouped row cleanup](../research/work-items/RE-012-info-subaccount-cleanup-115/census.json) | `0x230f6b0..0x230f765` | first-party clean-room rebuild | 181/181 (100.00%) |
+| [subAccounts initialized rows cleanup](../research/work-items/RE-012-info-subaccount-cleanup-115/census.json) | `0x2329000..0x2329147` | first-party clean-room rebuild | 327/327 (100.00%) |
+| [subaccount shared spot state cleanup](../research/work-items/RE-012-info-subaccount-cleanup-115/census.json) | `0x2314660..0x231495c` | first-party clean-room rebuild | 764/764 (100.00%) |
+| [info result shared error cleanup node115_error_drop..Error](../research/work-items/RE-012-info-error-cleanup-115/census.json) | `0x29ec3c0..0x29ec5a8` | first-party clean-room rebuild | 488/488 (100.00%) |
+| [info result shared error cleanup node115_error_drop..Inner](../research/work-items/RE-012-info-error-cleanup-115/census.json) | `0x29ef330..0x29ef4b4` | first-party clean-room rebuild | 388/388 (100.00%) |
 | [Destructor of the settled question reply](../research/work-items/RE-015-node115-info-api-service-future-drops/records.json) | `0x29e1400..0x29e1441` | first-party clean-room rebuild | 53/65 (81.54%) |
 | [Destructor of the user role future](../research/work-items/RE-015-node115-info-api-service-future-drops/records.json) | `0x29e9b80..0x29e9c0a` | first-party clean-room rebuild | 126/138 (91.30%) |
 | [Destructor of the deploy auction future](../research/work-items/RE-015-node115-info-api-service-future-drops/records.json) | `0x29e9c80..0x29e9d09` | first-party clean-room rebuild | 125/137 (91.24%) |
