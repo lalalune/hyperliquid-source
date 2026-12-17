@@ -1,5 +1,323 @@
 {
  "capstone": "5.0.7",
+ "chains": {
+  "0x3c56810": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x6494168 at 0x471a807 -> visit 0x451d140",
+   "0x451d140 jump 0x3c56810"
+  ],
+  "0x3c5d4f0": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x648f8d8 at 0x4719606 -> visit 0x43d10f0",
+   "0x43d10f0 lea 0x64882f0 at 0x43d1186 -> visit 0x442e0b0",
+   "0x442e0b0 lea 0x6488638 at 0x442e0d1 -> visit 0x43d5b30",
+   "0x43d5b30 jump 0x3c5d4f0"
+  ],
+  "0x3c5eb70": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x64940a0 at 0x471a991 -> visit 0x451d0d0",
+   "0x451d0d0 jump 0x3c5eb70"
+  ],
+  "0x3c5f2f0": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x6494190 at 0x4719817 -> visit 0x451d1a0",
+   "0x451d1a0 jump 0x3c5f2f0"
+  ],
+  "0x3c61ff0": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x6494078 at 0x471a977 -> visit 0x451d100",
+   "0x451d100 jump 0x3c61ff0"
+  ],
+  "0x3c67a00": [
+   "0x4d9ead0 lea 0x649c858 at 0x4d9ec7b -> visit 0x4719570",
+   "0x4719570 lea 0x6493d08 at 0x471a351 -> visit 0x451d0a0",
+   "0x451d0a0 jump 0x3c67a00"
+  ],
+  "0x4d9ead0": [
+   "0x4da1ba0 lea 0x649cad8 at 0x4da1d52 -> visit 0x534b990",
+   "0x534b990 call 0x4d9ead0 at 0x534ba5a"
+  ],
+  "0x4da1f60": [
+   "0x4d9ead0 lea 0x649c880 at 0x4d9ec82 -> visit 0x534b640",
+   "0x534b640 call 0x4da1f60 at 0x534b6d3"
+  ],
+  "0x4da3220": [
+   "0x4d9ead0 lea 0x649c880 at 0x4d9ec82 -> visit 0x534b640",
+   "0x534b640 call 0x4da3220 at 0x534b698"
+  ]
+ },
+ "controls": {
+  "0x4da1ba0 cmovae->cmovb at 0x4da1c6d": 574,
+  "0x4da3220 cmovae->cmovb at 0x4da32f1": 574
+ },
+ "emulation": {
+  "0x3c56810": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x64772f0",
+   "value_offset": "0x18"
+  },
+  "0x3c5d4f0": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6477570",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x64777a0",
+   "value_offset": "0x18"
+  },
+  "0x3c5eb70": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6477890",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x38",
+   "tree_iterator": "0x37c96c0",
+   "value_descriptor": "0x64778b8",
+   "value_offset": "0x8"
+  },
+  "0x3c5f2f0": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x6475bb0",
+   "value_offset": "0x18"
+  },
+  "0x3c61ff0": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x48",
+   "tree_iterator": "0x37cc510",
+   "value_descriptor": "0x64778b8",
+   "value_offset": "0x18"
+  },
+  "0x3c67a00": {
+   "count_descriptor": "0x6473ff8",
+   "key_descriptor": "0x6476d28",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x41adc70",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_descriptor": "0x6475bf0",
+   "value_offset": "0x18"
+  },
+  "0x4d9dbc0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649c768",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x68",
+   "tree_iterator": "0x51373b0",
+   "value_descriptor": "0x649c790",
+   "value_offset": "0x20"
+  },
+  "0x4d9ead0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649c858",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x130",
+   "tree_iterator": "0x513ab90",
+   "value_descriptor": "0x649c880",
+   "value_offset": "0xf0"
+  },
+  "0x4d9eea0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a740",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x50",
+   "tree_iterator": "0x51362c0",
+   "value_descriptor": "0x649c8a8",
+   "value_offset": "0x8"
+  },
+  "0x4d9f620": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a6c8",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x60",
+   "tree_iterator": "0x513cef0",
+   "value_descriptor": "0x649c920",
+   "value_offset": "0x20"
+  },
+  "0x4d9f9e0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a718",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x60",
+   "tree_iterator": "0x513cef0",
+   "value_descriptor": "0x649c920",
+   "value_offset": "0x20"
+  },
+  "0x4da0160": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a790",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x60",
+   "tree_iterator": "0x513b200",
+   "value_descriptor": "0x649c790",
+   "value_offset": "0x18"
+  },
+  "0x4da0520": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a740",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x50",
+   "tree_iterator": "0x51362c0",
+   "value_descriptor": "0x649c970",
+   "value_offset": "0x8"
+  },
+  "0x4da1ba0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649cab0",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x110",
+   "tree_iterator": "0x5137e70",
+   "value_descriptor": "0x649cad8",
+   "value_offset": "0x0"
+  },
+  "0x4da1f60": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649cb00",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x14",
+   "tree_iterator": "0x5138730",
+   "value_descriptor": "0x649cab0",
+   "value_offset": "0x14"
+  },
+  "0x4da2320": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649a740",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x18",
+   "tree_iterator": "0x5136b10",
+   "value_descriptor": "0x649cb28",
+   "value_offset": "0x8"
+  },
+  "0x4da3220": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649c768",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x20",
+   "tree_iterator": "0x513ba50",
+   "value_descriptor": "0x649cab0",
+   "value_offset": "0x20"
+  },
+  "0x4da35e0": {
+   "count_descriptor": "0x649a6f0",
+   "key_descriptor": "0x649cbc8",
+   "ring_layouts_equal_to_replay": 705,
+   "runner": "0x4e1bea0",
+   "stride": "0x60",
+   "tree_iterator": "0x513b200",
+   "value_descriptor": "0x649c790",
+   "value_offset": "0x18"
+  }
+ },
+ "other_runner_visitors": {
+  "0x3c56810": {
+   "dispatch_at": "0x3c568c4",
+   "fde_end": "0x3c56bc7",
+   "instructions": 231,
+   "loop_at": "0x3c569f2",
+   "runner_calls": [
+    "0x3c56b10"
+   ],
+   "sha256": "80cea5f4dabbe470a925e95409a8efe74ec1f9c9d4f054820906855367cf7d3b",
+   "state_register": "rdi",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_offset": "0x18"
+  },
+  "0x3c5d4f0": {
+   "dispatch_at": "0x3c5d5a4",
+   "fde_end": "0x3c5d8a7",
+   "instructions": 231,
+   "loop_at": "0x3c5d6d2",
+   "runner_calls": [
+    "0x3c5d7f0"
+   ],
+   "sha256": "1d6bfe4d6ed9cf7ad5186ac90213bbc11f2c6edd8ec038a44d690036262b1cf1",
+   "state_register": "rdi",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_offset": "0x18"
+  },
+  "0x3c5eb70": {
+   "dispatch_at": "0x3c5ec24",
+   "fde_end": "0x3c5ef27",
+   "instructions": 228,
+   "loop_at": "0x3c5ed52",
+   "runner_calls": [
+    "0x3c5ee70"
+   ],
+   "sha256": "f0a380c8c8d13b140a44345333f70175d4140298782c3913a1ec24b066e5b049",
+   "state_register": "rsi",
+   "stride": "0x38",
+   "tree_iterator": "0x37c96c0",
+   "value_offset": "0x8"
+  },
+  "0x3c5f2f0": {
+   "dispatch_at": "0x3c5f3a4",
+   "fde_end": "0x3c5f6a7",
+   "instructions": 231,
+   "loop_at": "0x3c5f4d2",
+   "runner_calls": [
+    "0x3c5f5f0"
+   ],
+   "sha256": "6d6a42827c04541dc36d7387c3b2a052847a7983731b4375013375c85162dd79",
+   "state_register": "rdi",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_offset": "0x18"
+  },
+  "0x3c61ff0": {
+   "dispatch_at": "0x3c620a4",
+   "fde_end": "0x3c623a7",
+   "instructions": 228,
+   "loop_at": "0x3c621d2",
+   "runner_calls": [
+    "0x3c622f0"
+   ],
+   "sha256": "1b417d06c2daf68a45f849250bff80749eaa4354f1c6585f985af3f08ac7e134",
+   "state_register": "rsi",
+   "stride": "0x48",
+   "tree_iterator": "0x37cc510",
+   "value_offset": "0x18"
+  },
+  "0x3c67a00": {
+   "dispatch_at": "0x3c67ab4",
+   "fde_end": "0x3c67db7",
+   "instructions": 231,
+   "loop_at": "0x3c67be2",
+   "runner_calls": [
+    "0x3c67d00"
+   ],
+   "sha256": "26ffb3a6b15ccb52adf7e7f7f1144b997feb240446c8d6ed5069dbba94d986db",
+   "state_register": "rdi",
+   "stride": "0x30",
+   "tree_iterator": "0x37c3fe0",
+   "value_offset": "0x18"
+  }
+ },
  "target": {
   "path": "artifacts/node/115/hl-node",
   "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -75,6 +393,26 @@
    "call TREE_ITERATOR"
   ]
  },
+ "variants": {
+  "0x4da3220": {
+   "arm_selection": [
+    "0x4da3235 movabs rbx, 0x7ffffffffffffff8",
+    "0x4da3272 mov r15, qword ptr [rdi]",
+    "0x4da3275 add rbx, 8",
+    "0x4da32d4 cmp r15, rbx",
+    "0x4da32f1 cmovae rcx, r15",
+    "0x4da32fe mov rcx, rsi",
+    "0x4da3301 sub rcx, rdx",
+    "0x4da3375 shl rax, 5"
+   ],
+   "fde_end": "0x4da35d7",
+   "instructions": 229,
+   "runner_calls": [
+    "0x4da3520"
+   ],
+   "sha256": "273de3e1fb2b3d2b2cd62dc310041d607068c0a72abea7eea3410c745728dbee"
+  }
+ },
  "visitors": {
   "0x4d9dbc0": {
    "dispatch_at": "0x4d9dc74",
@@ -89,6 +427,20 @@
    "stride": "0x68",
    "tree_iterator": "0x51373b0",
    "value_offset": "0x20"
+  },
+  "0x4d9ead0": {
+   "dispatch_at": "0x4d9eb84",
+   "fde_end": "0x4d9ee9a",
+   "instructions": 228,
+   "loop_at": "0x4d9ecb2",
+   "runner_calls": [
+    "0x4d9ede3"
+   ],
+   "sha256": "da972497a00c5846bd6f8b2e3b753008949bde8bfb8e03337635d021222ee150",
+   "state_register": "rsi",
+   "stride": "0x130",
+   "tree_iterator": "0x513ab90",
+   "value_offset": "0xf0"
   },
   "0x4d9eea0": {
    "dispatch_at": "0x4d9ef54",
@@ -173,6 +525,20 @@
    "stride": "0x110",
    "tree_iterator": "0x5137e70",
    "value_offset": "0x0"
+  },
+  "0x4da1f60": {
+   "dispatch_at": "0x4da2014",
+   "fde_end": "0x4da2317",
+   "instructions": 228,
+   "loop_at": "0x4da2142",
+   "runner_calls": [
+    "0x4da2260"
+   ],
+   "sha256": "9628e13fd1256ddca957a7db4b5bc766b5214b27429444d39e860cdcea1e067f",
+   "state_register": "rsi",
+   "stride": "0x14",
+   "tree_iterator": "0x5138730",
+   "value_offset": "0x14"
   },
   "0x4da2320": {
    "dispatch_at": "0x4da23d4",
