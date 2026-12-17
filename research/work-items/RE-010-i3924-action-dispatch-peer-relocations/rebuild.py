@@ -510,7 +510,6 @@ def stage_check(root: Path, delta: dict) -> dict:
     bw_copy = copy.deepcopy(bw)
     bw_copy.pop("shards", None)
     bw_copy["windows"] = [w for w in bw_copy["windows"] if w.get("component") == "action-dispatch"]
-    bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
     by_id = {w["id"]: i for i, w in enumerate(bw_copy["windows"])}
     by_span = {(w["start"], w["end"]): i for i, w in enumerate(bw_copy["windows"])}
     for w in delta["windows"]:
@@ -520,6 +519,18 @@ def stage_check(root: Path, delta: dict) -> dict:
             bw_copy["windows"][by_span[(w["start"], w["end"])]] = w
         else:
             bw_copy["windows"].append(w)
+    needed_ev = set(delta["evidence_sha256"])
+    for w in bw_copy["windows"]:
+        if isinstance(w.get("evidence"), str):
+            needed_ev.add(w["evidence"])
+        if isinstance(w.get("source"), dict) and isinstance(w["source"].get("path"), str):
+            needed_ev.add(w["source"]["path"])
+        if isinstance(w.get("relocations"), dict) and isinstance(w["relocations"].get("path"), str):
+            needed_ev.add(w["relocations"]["path"])
+    bw_copy["evidence_sha256"] = {
+        k: v for k, v in bw_copy["evidence_sha256"].items() if k in needed_ev
+    }
+    bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
     tmp = root / "work/i3924/_staged_bw_ad_reloc.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_text(json.dumps(bw_copy), encoding="utf-8")
