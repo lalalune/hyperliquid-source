@@ -8,6 +8,7 @@ mod action_delayer;
 mod address_sets;
 mod agent_tracker;
 mod auctions;
+mod bridge2;
 mod bucket_guards;
 mod clocks;
 mod exchange_msc;
@@ -207,6 +208,7 @@ impl Node115RootReport {
             .chain(validator_votes::rows(image, allocations))
             .chain(spot_books::rows(image, allocations))
             .chain(perp_dexs::rows(image, allocations))
+            .chain(bridge2::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
