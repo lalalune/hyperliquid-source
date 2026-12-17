@@ -1,0 +1,27 @@
+[package]
+name = "dexreg_slot_lifecycle"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+support = { path = "support" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[workspace]
+members = ["support"]
+
+[patch.crates-io]
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+cc = { path = "../../../../src/node115-consensus/vendor/cc-1.12.0" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+find-msvc-tools = { path = "../../../../src/node115-consensus/vendor/find-msvc-tools-0.1.16" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
