@@ -1,0 +1,63 @@
+[
+  {
+    "name": "baseline",
+    "exit": 0,
+    "patch": null
+  },
+  {
+    "name": "accept_zero",
+    "exit": 101,
+    "patch": [
+      "first == 0 || first > second",
+      "first > second"
+    ]
+  },
+  {
+    "name": "reject_equality",
+    "exit": 101,
+    "patch": [
+      "first == 0 || first > second",
+      "first == 0 || first >= second"
+    ]
+  },
+  {
+    "name": "ignore_keys",
+    "exit": 101,
+    "patch": [
+      "row.key != head.key",
+      "false"
+    ]
+  },
+  {
+    "name": "wrap_fold",
+    "exit": 101,
+    "patch": [
+      "add(first, row.first, Overflow::FoldFirst, &mut report)",
+      "first.wrapping_add(row.first)"
+    ]
+  },
+  {
+    "name": "wrong_mask",
+    "exit": 101,
+    "patch": [
+      "0x07fc02f9_u64",
+      "0x07fc02f8_u64"
+    ]
+  },
+  {
+    "name": "wrong_nonnegative_index",
+    "exit": 101,
+    "patch": [
+      "        2\n",
+      "        0\n"
+    ]
+  },
+  {
+    "name": "skip_second_total",
+    "exit": 101,
+    "patch": [
+      "totals.1 = add(totals.1, second, Overflow::TotalSecond, &mut report);",
+      "let _ = second;"
+    ]
+  }
+]
