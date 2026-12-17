@@ -316,7 +316,69 @@ LIMITS = (
  'established. No Rust reconstruction is included or claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -327,25 +389,30 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def pin(body, rel, expected, message):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_bytes(expected, 'expected'); _exact_str(message, 'message')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 
 
 def call_target(body, rel, base):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base')
     return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
 
 
 def body_of(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     a, b, _ = OWNERS[role]
     return a, read(data, a, b - a)[1]
 
 
 def run_pins(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     base, body = body_of(data, role)
     for rel, hexs, message in PINS[role]:
         pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
@@ -359,6 +426,7 @@ def run_pins(data, role):
 
 
 def bulk_semantics(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     run_pins(data, role)
     if role == 'top_bulk_a':
         return {
@@ -393,6 +461,7 @@ def bulk_semantics(data, role):
 
 def tag_conditions(data, role):
     """Decode the actual ordered CMP widths, without inventing an enum layout."""
+    data = _exact_data(data); _exact_str(role, 'role')
     base, body = body_of(data, role)
     offsets = {'top_twin_a': (2745, 2757),
                'top_twin_b': (4074, 4086)}[role]
@@ -418,6 +487,7 @@ def tag_conditions(data, role):
 
 
 def twin_semantics(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     run_pins(data, role)
     common = {
      'case_values': {'tag_2': 120, 'tag_1': 10000},
@@ -475,6 +545,7 @@ def twin_semantics(data, role):
 
 
 def record_helper_b_semantics(data):
+    data = _exact_data(data)
     run_pins(data, 'record_helper_b')
     return {
      'entry': 'rdi saved to rbx; dispatch on the tag byte at '
@@ -487,6 +558,7 @@ def record_helper_b_semantics(data):
 
 
 def census(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, off, size = sec['address'], sec['offset'], sec['size']
     body = data[off:off + size]
@@ -547,6 +619,7 @@ EXPECTED_CALLERS = {
 
 
 def exports(data):
+    data = _exact_data(data)
     out = {}
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
@@ -567,6 +640,7 @@ def exports(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     calls, lea_refs = census(data)
     for name, expected in EXPECTED_CALLERS.items():
         require(calls[name] == expected,
@@ -669,6 +743,7 @@ def analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
