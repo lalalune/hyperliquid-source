@@ -25,7 +25,7 @@ use crate::precompiles::{
     read_precompile_total_gas, ReadPrecompileOutput, READ_PRECOMPILE_SUFFIXES,
 };
 use crate::system::{
-    decode_integer_read, EvmBlockKind, IntegerReadError, IntegerReadInput, BIG_BLOCK_GAS_LIMIT,
+    decode_integer_read, EvmBlockKind, IntegerReadInput, BIG_BLOCK_GAS_LIMIT,
     HYPER_EVM_SYSTEM_CONTRACTS, SMALL_BLOCK_GAS_LIMIT,
 };
 
@@ -422,12 +422,9 @@ pub fn dispatch_read_precompile(
     }
     let decoded_integer = match decode_integer_read(suffix, input) {
         Some(Ok(v)) => Some(v),
-        Some(Err(IntegerReadError::Truncated)) => {
-            return ReadPrecompileOutput::Error("truncated read precompile input".to_string());
-        }
-        Some(Err(IntegerReadError::NonCanonical)) => {
-            return ReadPrecompileOutput::Error("non-canonical read precompile padding".to_string());
-        }
+        // All twelve integer callbacks collapse non-success decoder tags
+        // to the same 13-byte error before consulting provider state.
+        Some(Err(_)) => return ReadPrecompileOutput::Error("Invalid input".into()),
         None => None,
     };
 
