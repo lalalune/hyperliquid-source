@@ -23,8 +23,8 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 87,820 | 341 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 59,646 | 159 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 66,445 | 203 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 65,503 | 202 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,683 | 104 |
@@ -74,7 +74,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,099,701/83,719,936 bytes (43.11960%). Raw-equal positions: 35,363,455/83,719,936 (42.24018%). Whole ELF reproduced: no.
+Compared .text: 36,100,023/83,719,936 bytes (43.11998%). Raw-equal positions: 35,363,862/83,719,936 (42.24067%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 89,359 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -4461,6 +4461,7 @@ Of 135,313 node #115 unwind-index entries, 89,359 start at the address of a comp
 | [bridge node115-i3917-bridge-w2-5255360 (0x5255360)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x5255360..0x52553de` | first-party clean-room rebuild | 118/126 (93.65%) |
 | [bridge node115-i3917-bridge-w2-3d02a90 (0x3d02a90)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d02a90..0x3d02b65` | first-party clean-room rebuild | 210/213 (98.59%) |
 | [bridge node115-i3917-bridge-w2-3d00060 (0x3d00060)](../research/work-items/RE-011-i3917-bridge-fde-wave2/comparison.json) | `0x3d00060..0x3d0013a` | first-party clean-room rebuild | 218/218 (100.00%) |
+| [Validator set member equality (0x392b930)](../research/work-items/RE-011-node115-bridge-identity-batch-19/records.json) | `0x392b930..0x392be20` | Rust 1.95.0 equality of bridge::finalize_set::members::Members, thin LTO, 2 codegen units | 1,240/1,264 (98.10%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -5452,7 +5453,6 @@ Of 135,313 node #115 unwind-index entries, 89,359 start at the address of a comp
 | [evm erc20_serialize_vec (0x22ea250)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x22ea250..0x22ea5ee` | first-party clean-room rebuild | 914/926 (98.70%) |
 | [evm erc20_serialize_vec (0x38c1280)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x38c1280..0x38c161e` | first-party clean-room rebuild | 914/926 (98.70%) |
 | [evm erc20_serialize_vec (0x5af6ea0)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x5af6ea0..0x5af723e` | first-party clean-room rebuild | 911/926 (98.38%) |
-| [Load the three EVM state tables and cached hashes (0x38c2690)](../research/work-items/RE-011-node115-evm-identity-batch-5/records.json) | `0x38c2690..0x38c2a3e` | first-party clean-room rebuild | 833/942 (88.43%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 21/25 (84.00%) |
