@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8923 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8924 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,15 +49,15 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 55,266,004/83,719,936 | 66.01296% |
-| Target .text bytes raw-equal | 53,235,204/83,719,936 | 63.58725% |
+| Target .text bytes raw-equal | 53,235,072/83,719,936 | 63.58709% |
 | Target .text bytes relocation-qualified | 55,057,560/83,719,936 | 65.76398% |
 | Whole-ELF bytes compared | 55,266,004/105,896,032 | 52.18893% |
-| Whole-ELF bytes raw-equal | 53,235,204/105,896,032 | 50.27120% |
+| Whole-ELF bytes raw-equal | 53,235,072/105,896,032 | 50.27107% |
 | First-party .text bytes compared | 13,031,335/83,719,936 | 15.56539% |
 | Indexed unwind starts with a comparison window at the same address | 111,934/135,313 | 82.72228% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,808/8,923 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,809/8,924 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,7 +109,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,266,004/83,719,936 bytes (66.01296%). Raw-equal positions: 53,235,204/83,719,936 (63.58725%). Whole ELF reproduced: no.
+Compared .text: 55,266,004/83,719,936 bytes (66.01296%). Raw-equal positions: 53,235,072/83,719,936 (63.58709%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 111,934 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -98027,12 +98027,12 @@ Of 135,313 node #115 unwind-index entries, 111,934 start at the address of a com
 | [dex-registry dex_ex_ch1330_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-indexers/records.json) | `0x5aed760..0x5aed7eb` | first-party clean-room rebuild | 112/139 (80.58%) |
 | [dex-registry dex_ex_perp4630_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-indexers/records.json) | `0x5aed7f0..0x5aed87b` | first-party clean-room rebuild | 112/139 (80.58%) |
 | [dex-registry dex_ex_perp3ac0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-indexers/records.json) | `0x5aed880..0x5aed90b` | first-party clean-room rebuild | 112/139 (80.58%) |
-| [dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5aedf90..0x5aee050` | first-party clean-room rebuild | 192/192 (100.00%) |
-| [dex-registry dex_ex_perp4630_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5aee050..0x5aee110` | first-party clean-room rebuild | 192/192 (100.00%) |
+| [dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-books/records.json) | `0x5aedf90..0x5aee050` | first-party clean-room rebuild | 159/192 (82.81%) |
+| [dex-registry dex_ex_perp4630_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-books/records.json) | `0x5aee050..0x5aee110` | first-party clean-room rebuild | 159/192 (82.81%) |
 | [dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-indexers/records.json) | `0x5b00e50..0x5b00ed5` | first-party clean-room rebuild | 106/133 (79.70%) |
 | [dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-indexers/records.json) | `0x5b00ee0..0x5b00f65` | first-party clean-room rebuild | 106/133 (79.70%) |
-| [dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5b03a10..0x5b03ad6` | first-party clean-room rebuild | 198/198 (100.00%) |
-| [dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5b03ae0..0x5b03ba6` | first-party clean-room rebuild | 198/198 (100.00%) |
+| [dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-books/records.json) | `0x5b03a10..0x5b03ad6` | first-party clean-room rebuild | 165/198 (83.33%) |
+| [dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)](../research/work-items/RE-007-i3920-dex-registry-upper-books/records.json) | `0x5b03ae0..0x5b03ba6` | first-party clean-room rebuild | 165/198 (83.33%) |
 | [dex-registry dex-registry struct visit_bytes [venueName] (0x269ffd0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x269ffd0..0x26a00a4` | first-party clean-room rebuild | 212/212 (100.00%) |
 | [dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d760)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x288d760..0x288d87f` | first-party clean-room rebuild | 287/287 (100.00%) |
 | [dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x2b94ca0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2b94ca0..0x2b94d7f` | first-party clean-room rebuild | 223/223 (100.00%) |
