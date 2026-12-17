@@ -8,16 +8,16 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,968,486 | 2,249 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,971,209 | 2,251 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 38,392 | 138 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 55,496 | 130 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,866 | 611 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 63,454 | 320 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 619,630 | 1,749 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 620,259 | 1,751 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,229,435 | 2,481 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 205,453 | 249 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 110,097 | 396 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,569 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,029 | 464 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 150,703 | 586 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 119,043 | 373 |
@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,322,034/5,394,762 (98.65%) | 5,477/8,305 (65.95%) | 8,218/8,305 (98.95%) |
-| node115 | rust-core | 5,496,064/5,580,188 (98.49%) | 9,396/14,031 (66.97%) | 13,945/14,031 (99.39%) |
+| node115 | rust-alloc | 5,324,116/5,397,032 (98.65%) | 5,477/8,312 (65.89%) | 8,225/8,312 (98.95%) |
+| node115 | rust-core | 5,499,671/5,584,305 (98.48%) | 9,396/14,044 (66.90%) | 13,958/14,044 (99.39%) |
 | node115 | rust-std | 464,874/480,545 (96.74%) | 590/1,147 (51.44%) | 1,140/1,147 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 13,899,580/14,319,279 (97.07%) | 36,402/47,505 (76.63%) | 47,217/47,505 (99.39%) |
+| node115 | vendored-crates | 13,899,778/14,319,502 (97.07%) | 36,402/47,506 (76.63%) | 47,218/47,506 (99.39%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,580,557/83,719,936 bytes (47.27734%). Raw-equal positions: 38,602,997/83,719,936 (46.10968%). Whole ELF reproduced: no.
+Compared .text: 39,592,991/83,719,936 bytes (47.29219%). Raw-equal positions: 38,614,324/83,719,936 (46.12321%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,792 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1792,6 +1792,27 @@ Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a comp
 | [ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x2c7dd90](../research/work-items/RE-009-node115-abci-bucket-guard-rmp-serialize/compiled.json) | `0x2c7dd90..0x2c7de9f` | first-party clean-room rebuild | 239/271 (88.19%) |
 | [ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x4229ed0](../research/work-items/RE-009-node115-abci-bucket-guard-rmp-serialize/compiled.json) | `0x4229ed0..0x4229fdf` | first-party clean-room rebuild | 239/271 (88.19%) |
 | [ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x5617020](../research/work-items/RE-009-node115-abci-bucket-guard-rmp-serialize/compiled.json) | `0x5617020..0x561712f` | first-party clean-room rebuild | 245/271 (90.41%) |
+| [round drop (history split_off, 0x2dfa610)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x2dfa610..0x2dfa80f` | Rust sysroot generic over a clean-room layout | 423/511 (82.78%) |
+| [second round drop (history split_off, 0x5a4df00)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x5a4df00..0x5a4e11d` | Rust sysroot generic over a clean-room layout | 470/541 (86.88%) |
+| [second round drop (history split_off, 0x56366a0)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x56366a0..0x56368bd` | Rust sysroot generic over a clean-room layout | 470/541 (86.88%) |
+| [run (apply_block batch runner, 0x5486610)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5486610..0x5486717` | first-party clean-room rebuild | 229/263 (87.07%) |
+| [run (apply_block batch runner, 0x54864a0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x54864a0..0x548660e` | first-party clean-room rebuild | 326/366 (89.07%) |
+| [batch collect (apply_block batch runner, 0x5961480)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5961480..0x59615c8` | Rust sysroot generic over a clean-room layout | 296/328 (90.24%) |
+| [batch collect (apply_block batch runner, 0x59618e0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x59618e0..0x5961a28` | Rust sysroot generic over a clean-room layout | 296/328 (90.24%) |
+| [reply collect (apply_block batch runner, 0x5961310)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5961310..0x5961474` | Rust sysroot generic over a clean-room layout | 332/356 (93.26%) |
+| [row collect (apply_block batch runner, 0x5b31fc0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5b31fc0..0x5b320c6` | Rust sysroot generic over a clean-room layout | 238/262 (90.84%) |
+| [row collect (apply_block batch runner, 0x5b324b0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5b324b0..0x5b325b6` | Rust sysroot generic over a clean-room layout | 238/262 (90.84%) |
+| [checked slice drop (apply_block batch runner, 0x5951050)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5951050..0x59511f5` | Rust sysroot generic over a clean-room layout | 396/421 (94.06%) |
+| [checked batch drop (apply_block batch runner, 0x5950f40)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5950f40..0x5951045` | Rust sysroot generic over a clean-room layout | 243/261 (93.10%) |
+| [checked iterator drop (apply_block batch runner, 0x5953400)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5953400..0x5953465` | Rust sysroot generic over a clean-room layout | 88/101 (87.13%) |
+| [batch collect guard (apply_block batch runner, 0x59515a0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x59515a0..0x59515fc` | Rust sysroot generic over a clean-room layout | 81/92 (88.04%) |
+| [reply slice drop (apply_block batch runner, 0x59598a0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x59598a0..0x59599ca` | Rust sysroot generic over a clean-room layout | 273/298 (91.61%) |
+| [checked rows drop (apply_block batch runner, 0x59d2e10)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x59d2e10..0x59d2f14` | Rust sysroot generic over a clean-room layout | 240/260 (92.31%) |
+| [indexed reply vec drop (apply_block batch runner, 0x5b0a2d0)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5b0a2d0..0x5b0a333` | Rust sysroot generic over a clean-room layout | 93/99 (93.94%) |
+| [reply collect guard (apply_block batch runner, 0x594dc60)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x594dc60..0x594dcc0` | Rust sysroot generic over a clean-room layout | 91/96 (94.79%) |
+| [indexed reply iterator drop (apply_block batch runner, 0x5947f00)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5947f00..0x5947f68` | Rust sysroot generic over a clean-room layout | 99/104 (95.19%) |
+| [vec drain drop (apply_block batch runner, 0x5820a90)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5820a90..0x5820c6a` | Rust sysroot generic over a clean-room layout | 442/474 (93.25%) |
+| [rayon drain drop (apply_block batch runner, 0x5b17360)](../research/work-items/RE-009-node115-abci-batch-runner/compiled.json) | `0x5b17360..0x5b1743f` | published-crate rebuild over a clean-room layout | 198/223 (88.79%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -6470,6 +6491,9 @@ Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a comp
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x1829e00)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x1829e00..0x1829ffc` | first-party clean-room rebuild | 458/508 (90.16%) |
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x2fafbd0)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x2fafbd0..0x2fafdcc` | first-party clean-room rebuild | 458/508 (90.16%) |
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x48032e0)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x48032e0..0x48034dc` | first-party clean-room rebuild | 458/508 (90.16%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x2563e90)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x2563e90..0x25641c8` | first-party clean-room rebuild | 769/824 (93.33%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x4615470)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x4615470..0x46157a8` | first-party clean-room rebuild | 768/824 (93.20%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x503b160)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x503b160..0x503b498` | first-party clean-room rebuild | 776/824 (94.17%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -8674,6 +8698,10 @@ Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a comp
 | [foundation L1Map::get for an L1Map row layout [stand-in types] (0x4de3ad0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4de3ad0..0x4de3bf7` | first-party clean-room rebuild | 288/295 (97.63%) |
 | [foundation base/src/lu.rs named launch of "override fraction updater" (boxed 224-byte future) (RE-001-node115-foundation-spawn-wrapper)](../research/work-items/RE-001-node115-foundation-spawn-wrapper/windows.json) | `0x5a79380..0x5a7949a` | first-party clean-room rebuild | 228/282 (80.85%) |
 | [foundation base/src/lu.rs named launch of "consensus out_recver" (boxed 552-byte future) (RE-001-node115-foundation-spawn-wrapper-w2)](../research/work-items/RE-001-node115-foundation-spawn-wrapper-w2/windows.json) | `0x5a7b160..0x5a7b2b2` | first-party clean-room rebuild | 280/338 (82.84%) |
+| [foundation base/src/l1_map L1Map::split_off (0x2dd1b80)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x2dd1b80..0x2dd20b5` | first-party clean-room rebuild | 1,255/1,333 (94.15%) |
+| [foundation base/src/l1_map L1Map::split_off (0x4de5ad0)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x4de5ad0..0x4de603e` | first-party clean-room rebuild | 1,317/1,390 (94.75%) |
+| [round drop (history split_off, 0x2ab57f0)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x2ab57f0..0x2ab59ef` | Rust sysroot generic over a clean-room layout | 423/511 (82.78%) |
+| [second round drop (history split_off, 0x4f33990)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x4f33990..0x4f33bad` | Rust sysroot generic over a clean-room layout | 457/541 (84.47%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
