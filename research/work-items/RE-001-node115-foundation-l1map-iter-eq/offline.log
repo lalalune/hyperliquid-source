@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-eq/rebuild.py --check
+rebuilt bodies and records are identical to the committed ones
+40 functions, 72045 bytes: 70646 raw-equal, the other 1399 are inside 350 relocation fields
+fields: 160 GOT to a complete function, 160 data equal, 30 same import
+negative controls rejected: 40 bit flips, 40 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-eq/rebuild.py --recorded
+40 functions, 72045 bytes: 70646 raw-equal, the other 1399 are inside 350 relocation fields
+fields: 160 GOT to a complete function, 160 data equal, 30 same import
+negative controls rejected: 40 bit flips, 40 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-eq/try_units.py
+1 units: inlined inlined 324 inlined inlined 255 inlined inlined 243 inlined 502 304 inlined 470
+2 units: inlined inlined 324 inlined inlined 255 inlined inlined 243 inlined 502 304 inlined 470
+3 units: 1747 1731 1891 1683 1811 1811 1651 1683 1817 1747 1994 1812 1731 2028
+4 units: 1747 1731 1891 1683 1811 1811 1651 1683 1817 1747 1994 1812 1731 2028
+5 units: 1667 1635 1811 1603 1731 1731 1603 1603 1753 1667 1930 1719 1651 1948
+16 units: 1667 1635 1811 1603 1731 1731 1603 1603 1753 1667 1930 1719 1651 1948
+exit 0
