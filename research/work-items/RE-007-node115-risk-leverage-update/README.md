@@ -45,3 +45,70 @@ rebuilds twice and requires byte-identical output). Raw verification output is a
   match whole-program inlining decisions, not a claim about the original module layout.
 - Relocation-level qualification is proven; independent relocation placement (`raw-equal`) and
   `mod.rs:833` line number reproduction are out of scope of this packet.
+
+## RE-001 #3929 replay repair (2026-12-17)
+
+Bounded blocker: `tests/test_risk_leverage_update_115.py` failed all three tests
+on Linux x86-64 at `19f8801cc3b7e7a1003c35c68c6a5b4f43b4651e`.
+The test, every packet file, all eleven recorded reconstruction source inputs,
+and this window's registry entry were compared with Git objects at the reported
+failure pin `7b56eb22394aebca03c9651c4c6216119fa96d0e`: all identical.
+That pin already contains the 851-byte promotion. The historical 1,125-byte
+negative result above remains historical; it is not the current replay result.
+No body, source, original result, relocation record or registry entry was edited.
+
+Exact failure command:
+
+```sh
+python3 -B -m unittest discover -s tests -p test_risk_leverage_update_115.py -v
+```
+
+Observed before repair: `Ran 3 tests ... FAILED (failures=3)`.
+The committed-body assertion expected the obsolete `extent mismatch` output;
+the window assertion rejected `851 == 851`; `--rebuild` reported
+`ValueError: records.json drift`. A fresh `measure()` rebuilt twice identically,
+reproduced the target comparison and rejected all three negative controls.
+Its complete JSON diff had only one changed field:
+
+```text
+symbol: _ZN18leverage_update_l115update_leverage17h2a5e6df0c030ef9fE (retained)
+symbol: _ZN18leverage_update_l115update_leverage17hfa25ff4de37c56e8E (replay)
+```
+
+To check path sensitivity, copied this source crate under ignored
+`work/replay18-risk-leverage/src/node115-risk-leverage-update`, retaining its
+unchanged vendored dependency paths via a symlink, and called the same `build()`
+with that crate path. Rust 1.95.0 / LLVM 22.1.2 produced:
+
+```text
+alternate symbol _ZN18leverage_update_l115update_leverage17h74a4e2e0509208d2E
+body equal True
+relocations equal True
+```
+
+Repair: compare the complete rebuilt record after normalizing only the 16-hex
+legacy Rust disambiguator of this exact function name. Both names must match
+that exact grammar. Body bytes, relocation symbols, all source hashes and every
+other record field remain exact; repeated builds still compare full symbols.
+The tests now assert the validated promotion and its registry binding, retaining
+the original bounds and direct-call checks. Added controls reject body changes,
+a different function name, old extent, target digest corruption, removed
+relocations, changed control results and changed relocation symbols.
+
+Validation on the same target and compiler:
+
+```sh
+python3 -B research/work-items/RE-007-node115-risk-leverage-update/verify.py --rebuild
+python3 -B -m unittest discover -s tests -p test_risk_leverage_update_115.py -v
+```
+
+```text
+RE-007-node115-risk-leverage-update a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x44831a0..0x44834f3: relocation-qualified 851/851 B (13 relocs = 52 B, 799/799 non-reloc equal, 0 diffs, 3/3 negative controls rejected), rebuilt twice identical
+Ran 4 tests in 4.075s
+OK
+```
+
+`make doctor` reported static analysis ready; whole-node exact reconstruction
+remains unavailable. Existing unwind/FDE indexes were present and not regenerated.
+The original scope limits remain: this is a relocation-qualified isolated FDE,
+not raw equality or whole-node equivalence. Captured code was never executed.
