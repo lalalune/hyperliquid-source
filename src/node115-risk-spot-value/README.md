@@ -6,8 +6,9 @@ value fold of Linux x86-64 hl-node #115
 FDE 0x3bf4cb0..0x3bf4f9f (751 B). Not byte-identical; see
 research/work-items/RE-007-node115-risk-spot-value-fold.
 
-src/main.rs is the reconstruction. ext/src/lib.rs only provides the
-cross-crate call boundaries (token_px for 0x3bf61d0, token_value for
-0x434f790, report for 0x4524e40) and reconstructs nothing. other_get and
-other_sum_* only exist so IndexMap::get and the BTreeMap iterator keep
-more than one caller; they reconstruct nothing.
+The original comparison above used stand-ins. The current fold in
+src/main.rs calls src/price.rs for #115 0x3bf61d0. PriceOps supplies
+market prices, combination and amount conversion. ext now only models the
+report boundary. The other_get and other_sum functions retain extra callers
+for compiler experiments. See research/work-items/RE-007-node115-part-risk-26-proof
+for the current comparison, layout gaps and offline tests.

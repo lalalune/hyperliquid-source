@@ -1,0 +1,74 @@
+   Compiling node115-vault-address v0.1.0 (/var/tmp/hl115/part-vaults-03/tree/src/node115-vault-address)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src/lib.rs (work/v03-target/debug/deps/node115_vault_address-7d77c0d4ca2eaa47)
+
+running 1 test
+test tests::string_length_limit_is_32_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_address.rs (work/v03-target/debug/deps/vault_address-58eaebd5c52e68b3)
+
+running 9 tests
+test caller_name_limit_and_its_precedence_over_the_amount_check ... ok
+test caller_amount_bound_and_which_value_is_reported_first ... ok
+test request_map_keys_follow_the_order_extracted_from_the_binary ... ok
+test scout_anchor_by_hand ... ok
+test keccak256_published_vectors_and_chunking ... ok
+test crate_address_differs_from_every_frozen_wrong_variant_address ... ok
+test one_field_changed_addresses_are_all_distinct ... ok
+test corpus_matches_frozen_oracle ... ok
+test max_usdc_fee_has_no_influence_on_the_derivation ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+
+   Doc-tests node115_vault_address
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests ../../node115-sponge-permutation/lib.rs (work/v03-target/debug/deps/node115_vault_address_permutation_adapter-2b9eed37997ce938)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/node115.rs (work/v03-target/debug/deps/node115-0e6de50b90a2c1d9)
+
+running 1 test
+test full_state_matches_frozen_node115_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests node115_vault_address_permutation_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (/var/tmp/hl115/part-vaults-03/tree/src/node115-vault-address/permutation-adapter)
+   Compiling node115-vault-address v0.1.0 (/var/tmp/hl115/part-vaults-03/tree/src/node115-vault-address)
+   Compiling node115-vault-address-probes v0.1.0 (/var/tmp/hl115/part-vaults-03/tree/src/node115-vault-address/probes)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.98s
+     Running unittests src/lib.rs (work/v03-target/debug/deps/node115_vault_address_probes-01a0d29f8cdc8c0e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/probes.rs (work/v03-target/debug/deps/probes-a9991347a78af68d)
+
+running 3 tests
+test earlier_rejections_skip_later_probes ... ok
+test indexed_rank_wrap_and_creator_precedence ... ok
+test derived_key_in_later_dex_or_spot_requires_all_twenty_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_vault_address_probes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

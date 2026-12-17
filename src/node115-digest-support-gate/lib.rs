@@ -1,5 +1,7 @@
 //! Selected digest support gate after native set/weight materialization.
 //! The two key families are distinct; no native container ABI is claimed.
+mod flat;
+pub use flat::{FlatRows, supports_flat};
 use node115_staking_weight_comparison::exceeds_threshold;
 use std::collections::{BTreeMap, BTreeSet};
 pub type Key32 = [u8; 32];

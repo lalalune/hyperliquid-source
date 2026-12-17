@@ -1,0 +1,127 @@
+RE-012 #3927 base 8d937f7e7fdb51b859b17a612e625be1f04f3457
+capstone 5.0.7 pyelftools 0.32
+RE-012 #3927 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x64df9f8 bcmp
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Initial in-place experiment before implementation
+error[E0432]: unresolved import `node115_startup_admission::admit_collected_listing`
+error[E0432]: unresolved import `node115_startup_admission::project_paths`
+error: could not compile `node115-startup-admission` (test "admission") due to 2 previous errors
+verify_packets: Packet file digest mismatch: src/node115-startup-admission/src/lib.rs
+Restored parent and separate projection
++ for d in "$s" "$q"
++ cargo +1.95.0 fmt --manifest-path src/node115-startup-admission/Cargo.toml --check
++ cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-startup-admission/Cargo.toml
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.90s
+     Running unittests src/lib.rs (src/node115-startup-admission/target/debug/deps/node115_startup_admission-1010e5ca49e80538)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (src/node115-startup-admission/target/debug/deps/admission-71b3b76413b91e70)
+
+running 8 tests
+test admission_preserves_supplied_order_and_duplicates_before_native_sorting ... ok
+test text_failure_suppresses_both_metadata_outcomes ... ok
+test directory_open_failure_stays_distinct_from_an_empty_listing ... ok
+test metadata_failure_is_admitted_by_the_nested_view_when_text_is_valid ... ok
+test valid_unicode_and_empty_paths_have_no_invented_filename_policy ... ok
+test emitted_paths_are_owned_independently_of_supplied_bytes ... ok
+test mode_flags_outside_the_type_mask_do_not_change_admission ... ok
+test the_two_wrappers_admit_different_populations ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_startup_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked -j2 --release --manifest-path src/node115-startup-admission/Cargo.toml
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission)
+    Finished `release` profile [optimized] target(s) in 3.15s
+     Running unittests src/lib.rs (src/node115-startup-admission/target/release/deps/node115_startup_admission-e4ac5aec4bed4dc1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (src/node115-startup-admission/target/release/deps/admission-57fa1833427452e5)
+
+running 8 tests
+test the_two_wrappers_admit_different_populations ... ok
+test directory_open_failure_stays_distinct_from_an_empty_listing ... ok
+test emitted_paths_are_owned_independently_of_supplied_bytes ... ok
+test metadata_failure_is_admitted_by_the_nested_view_when_text_is_valid ... ok
+test valid_unicode_and_empty_paths_have_no_invented_filename_policy ... ok
+test admission_preserves_supplied_order_and_duplicates_before_native_sorting ... ok
+test text_failure_suppresses_both_metadata_outcomes ... ok
+test mode_flags_outside_the_type_mask_do_not_change_admission ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_startup_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ for d in "$s" "$q"
++ cargo +1.95.0 fmt --manifest-path src/node115-startup-admission/projection/Cargo.toml --check
++ cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-startup-admission/projection/Cargo.toml
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission)
+   Compiling node115-startup-projection v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission/projection)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.37s
+     Running unittests src/lib.rs (src/node115-startup-admission/projection/target/debug/deps/node115_startup_projection-667f6d4841850c1d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/paths.rs (src/node115-startup-admission/projection/target/debug/deps/paths-659b419c0883807e)
+
+running 2 tests
+test projection_moves_string_buffers_and_grows_only_on_kept_rows ... ok
+test collected_pairs_are_unique_before_view_projection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_startup_projection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked -j2 --release --manifest-path src/node115-startup-admission/projection/Cargo.toml
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission)
+   Compiling node115-startup-projection v0.1.0 (/var/tmp/hl115/part-node-runtime-12/tree/src/node115-startup-admission/projection)
+    Finished `release` profile [optimized] target(s) in 7.47s
+     Running unittests src/lib.rs (src/node115-startup-admission/projection/target/release/deps/node115_startup_projection-2389eb7523c8cb35)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/paths.rs (src/node115-startup-admission/projection/target/release/deps/paths-ee591ef417b71912)
+
+running 2 tests
+test collected_pairs_are_unique_before_view_projection ... ok
+test projection_moves_string_buffers_and_grows_only_on_kept_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_startup_projection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ set +x
