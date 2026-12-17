@@ -1,0 +1,65 @@
+work item: RE-016-i3921-jsonrpsee-sync-method-shims
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/verify.py --rebuild --self-test
+vtable 0x6450548: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd50d0, call_mut and call 0x2d00810
+vtable 0x6450698: drop 0x2df6590 (Arc, drop_slow via GOT 0x64e6ea8), size 8, align 8, call_once 0x2dd5170, call_mut and call 0x2cffb40
+vtable 0x6450578: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd5210, call_mut and call 0x2d011b0
+vtable 0x64504e8: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd5760, call_mut and call 0x2cffd50
+vtable 0x6450638: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd5800, call_mut and call 0x2d01390
+vtable 0x64506c8: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd5c60, call_mut and call 0x2d009f0
+vtable 0x64506f8: drop 0x2df65a0 (Arc, drop_slow via GOT 0x64e6eb0), size 8, align 8, call_once 0x2dd5df0, call_mut and call 0x2d01520
+vtable 0x6450728: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd60f0, call_mut and call 0x2d018b0
+vtable 0x64505d8: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd6190, call_mut and call 0x2cff780
+vtable 0x6450608: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd64a0, call_mut and call 0x2d00290
+vtable 0x6450668: drop 0x2dd6d00 (Arc, drop_slow via GOT 0x64e6eb8), size 8, align 8, call_once 0x2dd6540, call_mut and call 0x2d016d0
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x2dd50d0..0x2dd5163 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h078abdfee20cac1aE.llvm.15000296384459555388
+0x2dd5170..0x2dd5203 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h92ec8ddfd1263ccfE.llvm.15000296384459555388
+0x2dd5210..0x2dd52a3 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h4961a4e4bd46a7aeE.llvm.15000296384459555388
+0x2dd5760..0x2dd57f3 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h50bea5581a726a18E.llvm.15000296384459555388
+0x2dd5800..0x2dd5893 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h6c5735499f4ba770E.llvm.15000296384459555388
+0x2dd5c60..0x2dd5cf3 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hcb3db65eeb6b85eeE.llvm.15000296384459555388
+0x2dd5df0..0x2dd5e83 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hbaaabb4655290af1E.llvm.15000296384459555388
+0x2dd60f0..0x2dd6183 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17he5a18b728c5248feE.llvm.15000296384459555388
+0x2dd6190..0x2dd6223 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17heafbce0c2a4eeddfE.llvm.15000296384459555388
+0x2dd64a0..0x2dd6533 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hfed975f00db336e5E.llvm.15000296384459555388
+0x2dd6540..0x2dd65d3 147 B, 127 raw-equal, 20 relocation bytes, _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hff8ee795d3df809eE.llvm.15000296384459555388
+symbol 0x2cff780 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hb217a6701ad56489E.llvm.15000296384459555388
+symbol 0x2cffb40 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hbe00928de93dbf33E.llvm.15000296384459555388
+symbol 0x2cffd50 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hd8b72e9c4e2305f7E.llvm.15000296384459555388
+symbol 0x2d00290 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17h731a9bb955cb53d6E.llvm.15000296384459555388
+symbol 0x2d00810 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hc6f9967db7a8967fE.llvm.15000296384459555388
+symbol 0x2d009f0 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17h6394bca74597d66aE.llvm.15000296384459555388
+symbol 0x2d011b0 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17h5633ba79de6cc294E.llvm.15000296384459555388
+symbol 0x2d01390 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17ha8abf9e04cfb1398E.llvm.15000296384459555388
+symbol 0x2d01520 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hea89f2ec8f6bc53aE.llvm.15000296384459555388
+symbol 0x2d016d0 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17hf0f2c86038845387E.llvm.15000296384459555388
+symbol 0x2d018b0 _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$15register_method28_$u7b$$u7b$closure$u7d$$u7d$17h3675b20e85c15f54E.llvm.15000296384459555388
+symbol 0x2dd50d0 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h078abdfee20cac1aE.llvm.15000296384459555388
+symbol 0x2dd5170 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h92ec8ddfd1263ccfE.llvm.15000296384459555388
+symbol 0x2dd5210 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h4961a4e4bd46a7aeE.llvm.15000296384459555388
+symbol 0x2dd5760 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h50bea5581a726a18E.llvm.15000296384459555388
+symbol 0x2dd5800 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h6c5735499f4ba770E.llvm.15000296384459555388
+symbol 0x2dd5c60 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hcb3db65eeb6b85eeE.llvm.15000296384459555388
+symbol 0x2dd5df0 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hbaaabb4655290af1E.llvm.15000296384459555388
+symbol 0x2dd60f0 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17he5a18b728c5248feE.llvm.15000296384459555388
+symbol 0x2dd6190 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17heafbce0c2a4eeddfE.llvm.15000296384459555388
+symbol 0x2dd64a0 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hfed975f00db336e5E.llvm.15000296384459555388
+symbol 0x2dd6540 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hff8ee795d3df809eE.llvm.15000296384459555388
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+symbol 0x64e6ea8 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc1969a999a0ce3a4E
+symbol 0x64e6eb0 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb6f6b6a9db7ebde4E
+symbol 0x64e6eb8 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdc0f038eb9712cc0E
+constants compared: 0
+PASS: 11 FDEs, 1617 B compared, 1397 raw-equal, 220 relocation bytes, 0 other differences
+verify.py exit status (separate run without rebuild): 0

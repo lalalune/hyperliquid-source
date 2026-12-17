@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**372 active Rust implementation areas · 370 top-level Cargo manifests · 10096 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10097 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 63,136,585/83,719,936 | 75.41404% |
-| Target .text bytes raw-equal | 60,616,835/83,719,936 | 72.40430% |
-| Target .text bytes relocation-qualified | 62,999,118/83,719,936 | 75.24984% |
-| Whole-ELF bytes compared | 63,136,585/105,896,032 | 59.62129% |
-| Whole-ELF bytes raw-equal | 60,616,835/105,896,032 | 57.24184% |
+| Target .text bytes compared | 63,138,202/83,719,936 | 75.41597% |
+| Target .text bytes raw-equal | 60,618,232/83,719,936 | 72.40597% |
+| Target .text bytes relocation-qualified | 63,000,735/83,719,936 | 75.25177% |
+| Whole-ELF bytes compared | 63,138,202/105,896,032 | 59.62282% |
+| Whole-ELF bytes raw-equal | 60,618,232/105,896,032 | 57.24316% |
 | First-party .text bytes compared | 16,951,043/83,719,936 | 20.24732% |
-| Indexed unwind starts with a comparison window at the same address | 121,227/135,313 | 89.59006% |
+| Indexed unwind starts with a comparison window at the same address | 121,238/135,313 | 89.59819% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,969/10,096 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,970/10,097 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,703,529/6,881,409 (97.42%) | 9,806/18,950 (51.75%) | 18,803/18,950 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,118,621/25,355,732 (95.12%) | 36,509/58,281 (62.64%) | 58,080/58,281 (99.66%) |
+| node115 | vendored-crates | 24,120,018/25,357,349 (95.12%) | 36,509/58,292 (62.63%) | 58,091/58,292 (99.66%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,136,585/83,719,936 bytes (75.41404%). Raw-equal positions: 60,616,835/83,719,936 (72.40430%). Whole ELF reproduced: no.
+Compared .text: 63,138,202/83,719,936 bytes (75.41597%). Raw-equal positions: 60,618,232/83,719,936 (72.40597%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,227 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,238 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -82576,6 +82576,17 @@ Of 135,313 node #115 unwind-index entries, 121,227 start at the address of a com
 | [serde_json Serializer::serialize_newtype_struct: L4 snapshot two-side newtype (JSON pretty, 168-byte order) (0x229a790)](../research/work-items/RE-006-i3921-l4-snapshot-serialize/records.json) | `0x229a790..0x229aa04` | sysroot and published-crate rebuild | 588/628 (93.63%) |
 | [serde_json Serializer::serialize_newtype_struct: L4 snapshot two-side newtype (JSON pretty, 176-byte order with priority) (0x229aa10)](../research/work-items/RE-006-i3921-l4-snapshot-serialize/records.json) | `0x229aa10..0x229ac84` | sysroot and published-crate rebuild | 588/628 (93.63%) |
 | [serde_core Serializer::collect_seq: array of L4 snapshot rows (JSON pretty, 168-byte order) (0x255da10)](../research/work-items/RE-006-i3921-l4-snapshot-serialize/records.json) | `0x255da10..0x255dd48` | sysroot and published-crate rebuild | 769/824 (93.33%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d00810 (0x2dd50d0)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd50d0..0x2dd5163` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2cffb40 (0x2dd5170)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5170..0x2dd5203` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d011b0 (0x2dd5210)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5210..0x2dd52a3` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2cffd50 (0x2dd5760)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5760..0x2dd57f3` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d01390 (0x2dd5800)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5800..0x2dd5893` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d009f0 (0x2dd5c60)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5c60..0x2dd5cf3` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d01520 (0x2dd5df0)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd5df0..0x2dd5e83` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d018b0 (0x2dd60f0)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd60f0..0x2dd6183` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2cff780 (0x2dd6190)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd6190..0x2dd6223` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d00290 (0x2dd64a0)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd64a0..0x2dd6533` | sysroot and published-crate rebuild | 127/147 (86.39%) |
+| [jsonrpsee-core (0.26) RpcModule::register_method sync callback: FnOnce::call_once vtable shim, calls 0x2d016d0 (0x2dd6540)](../research/work-items/RE-016-i3921-jsonrpsee-sync-method-shims/records.json) | `0x2dd6540..0x2dd65d3` | sysroot and published-crate rebuild | 127/147 (86.39%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |
