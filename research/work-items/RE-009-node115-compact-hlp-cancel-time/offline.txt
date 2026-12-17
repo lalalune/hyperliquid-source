@@ -1,0 +1,85 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+101 authenticated instruction spans and selected edges match
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004e34ec1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf1356f>:
+ 4e34ec1:	49 8d 87 88 42 00 00 	lea    rax,[r15+0x4288]
+ 4e34ec8:	48 89 84 24 18 02 00 	mov    QWORD PTR [rsp+0x218],rax
+ 4e34ecf:	00
+524288 year terms agree, truncating division mismatches 198575
+15 1040f6000000000000000000 0 000000000000000000000000
+15 d036f6007f510100ffc99a3b -1 ffffffffffffffffffc99a3b
+15 c003fa000700000015cd5b07 951782407 070cbb380000000015cd5b07
+15 100000000000000001000000 -62167219200 00848b86f1ffffff01000000
+15 1020ceff0000000007000000 -74758377600 80af0d98eeffffff07000000
+15 000000800000000000000000 -8334632937600 80172a716bf8ffff00000000
+15 f0ffff7fffffffffffffffff 8214605908095 7fc8aa9c78070000ffffffff
+before
+running 2 tests
+test rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit ... ok
+test ten_slots_match_independent_reference_digests ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+red
+running 3 tests
+test rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit ... ok
+test ten_slots_match_independent_reference_digests ... FAILED
+test last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction ... FAILED
+
+failures:
+
+---- ten_slots_match_independent_reference_digests stdout ----
+
+thread 'ten_slots_match_independent_reference_digests' (18818) panicked at tests/compact_exchange_fragment.rs:41:9:
+assertion `left == right` failed
+  left: 10
+ right: 11
+
+---- last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction stdout ----
+
+thread 'last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction' (18816) panicked at tests/compact_exchange_fragment.rs:110:9:
+assertion `left == right` failed
+  left: 17
+ right: 15
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction
+    ten_slots_match_independent_reference_digests
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test compact_exchange_fragment`
+green
+running 3 tests
+test rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit ... ok
+test ten_slots_match_independent_reference_digests ... ok
+test last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+ABCI 97 passed 0 failed 1 ignored
+
+Integration base f6f8fed12c0159bc641db2326aa7c7d1a3cc7b50
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: tools/catchup_initial_state_115.py
+git show HEAD:tools/catchup_initial_state_115.py | sha256sum
+d584203e9474a43890cb1263fabd9f677de5fcddb61d885791ad432988fb5b73  -
+git show HEAD:research/work-items/RE-008-catchup-initial-state-115/MANIFEST.sha256 | grep tools/catchup_initial_state_115.py
+f806e3260bf6538bf37844063d5ef8b2e8319397ff0fcbfd8f1dbda80eabeac0  tools/catchup_initial_state_115.py
