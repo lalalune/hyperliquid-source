@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-api-error-converter",
+  "issue": 3922,
+  "component": "evm-rpc",
+  "status": "partial_unregistered",
+  "target": {
+    "release": "node-115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "fde_start": "0x1705060",
+    "fde_end": "0x170517c",
+    "length": 284,
+    "body_sha256": "7dc946752021b4737e365524b35e16e475417a5952d9f4c37a60dc00aff8e9ed"
+  },
+  "candidate": {
+    "symbol": "rpc_1705060",
+    "length": 274,
+    "body_sha256": "b6102eb20d3bf5ca6a4f78e7a3527cf4fea3e7f0efeafc252574102bef820ece",
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt-level": 3,
+      "lto": "thin",
+      "overflow-checks": true
+    },
+    "external_crate_dependencies": [],
+    "raw_equal_common_prefix_positions": 7,
+    "different_common_prefix_positions": 267,
+    "relocations": [
+      {"offset": 40, "type": 2, "type_name": "R_X86_64_PC32", "addend": -4, "role": "four-way jump table"},
+      {"offset": 116, "type": 9, "type_name": "R_X86_64_GOTPCREL", "addend": -4, "role": "inner converter"},
+      {"offset": 164, "type": 4, "type_name": "R_X86_64_PLT32", "addend": -4, "role": "message builder"},
+      {"offset": 228, "type": 4, "type_name": "R_X86_64_PLT32", "addend": -4, "role": "normal drop glue"},
+      {"offset": 262, "type": 4, "type_name": "R_X86_64_PLT32", "addend": -4, "role": "landing-pad drop glue"},
+      {"offset": 270, "type": 4, "type_name": "R_X86_64_PLT32", "addend": -4, "role": "unwind resume"}
+    ]
+  },
+  "observed_dispatch": [
+    {"index": 0, "outer_tags": "0x00..=0x24", "target": "0x1705092", "meaning": "move 96-byte inner error and call GOT 0x64e2238 -> 0x5bdbf30"},
+    {"index": 1, "outer_tag": "0x25", "target": "0x17050f6", "jsonrpc_code": -32001},
+    {"index": 2, "outer_tag": "0x26", "target": "0x17050dc", "jsonrpc_code": -32005},
+    {"index": 3, "outer_tag": "0x27", "target": "0x17050e3", "jsonrpc_code": "-32603 when u32 at +8 is 1; otherwise -32005"}
+  ],
+  "observed_result_layout": {
+    "size": 56,
+    "optional_data": "+0x00: qword 2; +0x08: qword 0",
+    "message_string": "+0x18..+0x30",
+    "code_tag": "+0x30: 7 for -32603, otherwise 6",
+    "code": "+0x34: signed i32"
+  },
+  "rejected_variants": [
+    {"name": "manual-code-enum", "length": 285, "reason": "duplicates message construction and retains r12/r15"},
+    {"name": "reference-barrier", "length": 372, "reason": "materializes the 96-byte inner value twice"},
+    {"name": "option-ownership-slot", "length": 377, "reason": "adds Option unwrap/drop paths and whole-value moves"}
+  ],
+  "remaining_differences": [
+    "candidate saves the outer tag in r15; target reloads it from the original error",
+    "candidate calls normal-path drop glue unconditionally; target skips it for outer tags <= 0x24",
+    "candidate uses or 6 for the code tag; target uses xor 7",
+    "result-construction instruction order differs",
+    "target has a trailing indirect call at 0x1705176 through GOT 0x64df4c0 -> 0x1680cab that is absent from the candidate"
+  ],
+  "credit": {
+    "registered_window": false,
+    "gate_change": false,
+    "reason": "extent mismatch and only 7 raw-equal common-prefix positions; no normalized or relocation-qualified equivalence"
+  }
+}

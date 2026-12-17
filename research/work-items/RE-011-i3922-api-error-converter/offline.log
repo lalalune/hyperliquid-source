@@ -1,0 +1,37 @@
+PASS (PARTIAL): target 284 B; candidate 274 B; common-prefix raw-equal 7/274; no window claimed
+PASS: target hash/FDE/dispatch/calls/result anchors and candidate-only differences verified
+PASS: 3/3 negative controls rejected (extent, common-prefix equality, relocation-record corruption)
+   Compiling mylib v0.1.0 (/home/user/hl115-kimi-3922/research/work-items/RE-011-i3922-api-error-converter/harness/mylib)
+   Compiling mybin v0.1.0 (/home/user/hl115-kimi-3922/research/work-items/RE-011-i3922-api-error-converter/harness/mybin)
+warning: unused imports: `ErrorCode` and `OptionalData`
+ --> mybin/src/main.rs:1:17
+  |
+1 | use mylib::{E2, ErrorCode, Inner2, Inner3, OptionalData, RpcErr, CFG};
+  |                 ^^^^^^^^^                  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mybin` (bin "mybin") generated 1 warning (run `cargo fix --bin "mybin" -p mybin` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 4.15s
+PASS (REBUILD): rustc 1.95.0 ThinLTO reproduced 274 B and 6 relocations offline
+PASS (PARTIAL): target 284 B; candidate 274 B; common-prefix raw-equal 7/274; no window claimed
+PASS: target hash/FDE/dispatch/calls/result anchors and candidate-only differences verified
+PASS: 3/3 negative controls rejected (extent, common-prefix equality, relocation-record corruption)
+   Compiling mylib v0.1.0 (/tmp/i3922-manual-code-enum-0j49mw0y/harness/mylib)
+   Compiling mybin v0.1.0 (/tmp/i3922-manual-code-enum-0j49mw0y/harness/mybin)
+    Finished `release` profile [optimized] target(s) in 4.73s
+   Compiling mylib v0.1.0 (/tmp/i3922-reference-barrier-zypovn81/harness/mylib)
+   Compiling mybin v0.1.0 (/tmp/i3922-reference-barrier-zypovn81/harness/mybin)
+warning: unused imports: `ErrorCode` and `OptionalData`
+ --> mybin/src/main.rs:1:17
+  |
+1 | use mylib::{E2, ErrorCode, Inner2, Inner3, OptionalData, RpcErr, CFG};
+  |                 ^^^^^^^^^                  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mybin` (bin "mybin") generated 1 warning (run `cargo fix --bin "mybin" -p mybin` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 4.29s
+REJECT manual-code-enum: 285 B vs target 284 B; extent/equality claim rejected
+REJECT reference-barrier: 372 B vs target 284 B; extent/equality claim rejected
+PASS: 2/2 rejected variants reproduced offline without modifying the packet

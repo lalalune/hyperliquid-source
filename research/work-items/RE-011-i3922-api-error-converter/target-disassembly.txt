@@ -1,0 +1,83 @@
+
+../../../artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001705060 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46433d0>:
+ 1705060:	55                   	push   %rbp
+ 1705061:	41 56                	push   %r14
+ 1705063:	53                   	push   %rbx
+ 1705064:	48 81 ec 80 00 00 00 	sub    $0x80,%rsp
+ 170506b:	48 89 f3             	mov    %rsi,%rbx
+ 170506e:	0f b6 06             	movzbl (%rsi),%eax
+ 1705071:	48 8d 48 dc          	lea    -0x24(%rax),%rcx
+ 1705075:	31 d2                	xor    %edx,%edx
+ 1705077:	48 83 f8 25          	cmp    $0x25,%rax
+ 170507b:	48 0f 43 d1          	cmovae %rcx,%rdx
+ 170507f:	49 89 fe             	mov    %rdi,%r14
+ 1705082:	48 8d 05 73 92 d7 fe 	lea    -0x1286d8d(%rip),%rax        # 47e2fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ca134>
+ 1705089:	48 63 0c 90          	movslq (%rax,%rdx,4),%rcx
+ 170508d:	48 01 c1             	add    %rax,%rcx
+ 1705090:	ff e1                	jmp    *%rcx
+ 1705092:	0f 28 43 50          	movaps 0x50(%rbx),%xmm0
+ 1705096:	0f 29 44 24 70       	movaps %xmm0,0x70(%rsp)
+ 170509b:	0f 28 43 40          	movaps 0x40(%rbx),%xmm0
+ 170509f:	0f 29 44 24 60       	movaps %xmm0,0x60(%rsp)
+ 17050a4:	0f 28 03             	movaps (%rbx),%xmm0
+ 17050a7:	0f 28 4b 10          	movaps 0x10(%rbx),%xmm1
+ 17050ab:	0f 28 53 20          	movaps 0x20(%rbx),%xmm2
+ 17050af:	0f 28 5b 30          	movaps 0x30(%rbx),%xmm3
+ 17050b3:	0f 29 5c 24 50       	movaps %xmm3,0x50(%rsp)
+ 17050b8:	0f 29 54 24 40       	movaps %xmm2,0x40(%rsp)
+ 17050bd:	0f 29 4c 24 30       	movaps %xmm1,0x30(%rsp)
+ 17050c2:	0f 29 44 24 20       	movaps %xmm0,0x20(%rsp)
+ 17050c7:	48 8d 74 24 20       	lea    0x20(%rsp),%rsi
+ 17050cc:	4c 89 f7             	mov    %r14,%rdi
+ 17050cf:	ff 15 63 d1 dd 04    	call   *0x4ddd163(%rip)        # 64e2238 <__register_atfork@plt+0xf06a8>
+ 17050d5:	80 3b 24             	cmpb   $0x24,(%rbx)
+ 17050d8:	77 6d                	ja     1705147 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46432e9>
+ 17050da:	eb 73                	jmp    170514f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46432e1>
+ 17050dc:	bd fb 82 ff ff       	mov    $0xffff82fb,%ebp
+ 17050e1:	eb 18                	jmp    17050fb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4643335>
+ 17050e3:	83 7b 08 01          	cmpl   $0x1,0x8(%rbx)
+ 17050e7:	b8 fb 82 ff ff       	mov    $0xffff82fb,%eax
+ 17050ec:	bd a5 80 ff ff       	mov    $0xffff80a5,%ebp
+ 17050f1:	0f 44 e8             	cmove  %eax,%ebp
+ 17050f4:	eb 05                	jmp    17050fb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4643335>
+ 17050f6:	bd ff 82 ff ff       	mov    $0xffff82ff,%ebp
+ 17050fb:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+ 1705100:	48 89 de             	mov    %rbx,%rsi
+ 1705103:	31 d2                	xor    %edx,%edx
+ 1705105:	e8 26 78 04 00       	call   174c930 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45fbb00>
+ 170510a:	31 c0                	xor    %eax,%eax
+ 170510c:	81 fd a5 80 ff ff    	cmp    $0xffff80a5,%ebp
+ 1705112:	0f 94 c0             	sete   %al
+ 1705115:	83 f0 07             	xor    $0x7,%eax
+ 1705118:	41 89 46 30          	mov    %eax,0x30(%r14)
+ 170511c:	41 89 6e 34          	mov    %ebp,0x34(%r14)
+ 1705120:	0f 10 44 24 08       	movups 0x8(%rsp),%xmm0
+ 1705125:	41 0f 11 46 18       	movups %xmm0,0x18(%r14)
+ 170512a:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+ 170512f:	49 89 46 28          	mov    %rax,0x28(%r14)
+ 1705133:	49 c7 06 02 00 00 00 	movq   $0x2,(%r14)
+ 170513a:	49 c7 46 08 00 00 00 	movq   $0x0,0x8(%r14)
+ 1705141:	00
+ 1705142:	80 3b 25             	cmpb   $0x25,(%rbx)
+ 1705145:	72 08                	jb     170514f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46432e1>
+ 1705147:	48 89 df             	mov    %rbx,%rdi
+ 170514a:	e8 91 f0 ff ff       	call   17041e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4644250>
+ 170514f:	4c 89 f0             	mov    %r14,%rax
+ 1705152:	48 81 c4 80 00 00 00 	add    $0x80,%rsp
+ 1705159:	5b                   	pop    %rbx
+ 170515a:	41 5e                	pop    %r14
+ 170515c:	5d                   	pop    %rbp
+ 170515d:	c3                   	ret
+ 170515e:	49 89 c6             	mov    %rax,%r14
+ 1705161:	80 3b 25             	cmpb   $0x25,(%rbx)
+ 1705164:	72 08                	jb     170516e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46432c2>
+ 1705166:	48 89 df             	mov    %rbx,%rdi
+ 1705169:	e8 72 f0 ff ff       	call   17041e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4644250>
+ 170516e:	4c 89 f7             	mov    %r14,%rdi
+ 1705171:	e8 da b8 ce 04       	call   63f0a50 <_Unwind_Resume@plt>
+ 1705176:	ff 15 44 a3 dd 04    	call   *0x4dda344(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>

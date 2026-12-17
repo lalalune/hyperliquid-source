@@ -1,0 +1,124 @@
+
+work-target/release/deps/mybin-bc8d4ecbb2b1e2a2.mybin.603e766bed470bbf-cgu.0.rcgu.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt:
+
+Disassembly of section .text._RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char:
+
+Disassembly of section .text._RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str:
+
+Disassembly of section .text._ZN3std2rt10lang_start28_$u7b$$u7b$closure$u7d$$u7d$17hd044bcc27add0722E:
+
+Disassembly of section .text._ZN3std3sys9backtrace28__rust_begin_short_backtrace17h9b51155655a74aa7E:
+
+Disassembly of section .text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h455371199090d443E:
+
+Disassembly of section .text._ZN4core3fmt5Write9write_fmt17h691036fbfec6cd09E:
+
+Disassembly of section .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h3bd3af511837c223E:
+
+Disassembly of section .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hd61129062baa1a31E:
+
+Disassembly of section .text._ZN4core3ptr30drop_in_place$LT$mylib..E2$GT$17hc52529247302469fE:
+
+Disassembly of section .text._ZN4core3ptr34drop_in_place$LT$mylib..RpcErr$GT$17h39fd9e46cd5c4a5eE:
+
+Disassembly of section .text._ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17hdc54446a643e9a81E:
+
+Disassembly of section .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h2f9ff4fc8bdce1f6E:
+
+Disassembly of section .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3ff1cbeda3ca22ffE:
+
+Disassembly of section .text._ZN5mybin4grow17h2e091209504fc146E:
+
+Disassembly of section .text._ZN5mybin4main17he018363b315613bfE:
+
+Disassembly of section .text.rpc_1705060:
+
+0000000000000000 <rpc_1705060>:
+   0:	55                   	push   %rbp
+   1:	41 57                	push   %r15
+   3:	41 56                	push   %r14
+   5:	53                   	push   %rbx
+   6:	48 81 ec 88 00 00 00 	sub    $0x88,%rsp
+   d:	48 89 f3             	mov    %rsi,%rbx
+  10:	44 0f b6 3e          	movzbl (%rsi),%r15d
+  14:	49 8d 47 dc          	lea    -0x24(%r15),%rax
+  18:	31 c9                	xor    %ecx,%ecx
+  1a:	49 83 ff 25          	cmp    $0x25,%r15
+  1e:	48 0f 43 c8          	cmovae %rax,%rcx
+  22:	49 89 fe             	mov    %rdi,%r14
+  25:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 2c <rpc_1705060+0x2c>
+			28: R_X86_64_PC32	.rodata.rpc_1705060-0x4
+  2c:	48 63 0c 88          	movslq (%rax,%rcx,4),%rcx
+  30:	48 01 c1             	add    %rax,%rcx
+  33:	ff e1                	jmp    *%rcx
+  35:	0f 28 43 50          	movaps 0x50(%rbx),%xmm0
+  39:	0f 29 44 24 70       	movaps %xmm0,0x70(%rsp)
+  3e:	0f 28 43 40          	movaps 0x40(%rbx),%xmm0
+  42:	0f 29 44 24 60       	movaps %xmm0,0x60(%rsp)
+  47:	0f 28 03             	movaps (%rbx),%xmm0
+  4a:	0f 28 4b 10          	movaps 0x10(%rbx),%xmm1
+  4e:	0f 28 53 20          	movaps 0x20(%rbx),%xmm2
+  52:	0f 28 5b 30          	movaps 0x30(%rbx),%xmm3
+  56:	0f 29 5c 24 50       	movaps %xmm3,0x50(%rsp)
+  5b:	0f 29 54 24 40       	movaps %xmm2,0x40(%rsp)
+  60:	0f 29 4c 24 30       	movaps %xmm1,0x30(%rsp)
+  65:	0f 29 44 24 20       	movaps %xmm0,0x20(%rsp)
+  6a:	48 8d 74 24 20       	lea    0x20(%rsp),%rsi
+  6f:	4c 89 f7             	mov    %r14,%rdi
+  72:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 78 <rpc_1705060+0x78>
+			74: R_X86_64_GOTPCREL	_ZN5mylib13convert_inner17h1fef465fc074895bE-0x4
+  78:	eb 66                	jmp    e0 <rpc_1705060+0xe0>
+  7a:	bd fb 82 ff ff       	mov    $0xffff82fb,%ebp
+  7f:	eb 18                	jmp    99 <rpc_1705060+0x99>
+  81:	83 7b 08 01          	cmpl   $0x1,0x8(%rbx)
+  85:	b8 a5 80 ff ff       	mov    $0xffff80a5,%eax
+  8a:	bd fb 82 ff ff       	mov    $0xffff82fb,%ebp
+  8f:	0f 44 e8             	cmove  %eax,%ebp
+  92:	eb 05                	jmp    99 <rpc_1705060+0x99>
+  94:	bd ff 82 ff ff       	mov    $0xffff82ff,%ebp
+  99:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  9e:	48 89 de             	mov    %rbx,%rsi
+  a1:	31 d2                	xor    %edx,%edx
+  a3:	e8 00 00 00 00       	call   a8 <rpc_1705060+0xa8>
+			a4: R_X86_64_PLT32	rpc_174c930-0x4
+  a8:	31 c0                	xor    %eax,%eax
+  aa:	81 fd a5 80 ff ff    	cmp    $0xffff80a5,%ebp
+  b0:	0f 94 c0             	sete   %al
+  b3:	83 c8 06             	or     $0x6,%eax
+  b6:	49 c7 06 02 00 00 00 	movq   $0x2,(%r14)
+  bd:	49 c7 46 08 00 00 00 	movq   $0x0,0x8(%r14)
+  c4:	00
+  c5:	0f 10 44 24 08       	movups 0x8(%rsp),%xmm0
+  ca:	41 0f 11 46 18       	movups %xmm0,0x18(%r14)
+  cf:	48 8b 4c 24 18       	mov    0x18(%rsp),%rcx
+  d4:	49 89 4e 28          	mov    %rcx,0x28(%r14)
+  d8:	41 89 46 30          	mov    %eax,0x30(%r14)
+  dc:	41 89 6e 34          	mov    %ebp,0x34(%r14)
+  e0:	48 89 df             	mov    %rbx,%rdi
+  e3:	e8 00 00 00 00       	call   e8 <rpc_1705060+0xe8>
+			e4: R_X86_64_PLT32	.text._ZN4core3ptr30drop_in_place$LT$mylib..E2$GT$17hc52529247302469fE-0x4
+  e8:	4c 89 f0             	mov    %r14,%rax
+  eb:	48 81 c4 88 00 00 00 	add    $0x88,%rsp
+  f2:	5b                   	pop    %rbx
+  f3:	41 5e                	pop    %r14
+  f5:	41 5f                	pop    %r15
+  f7:	5d                   	pop    %rbp
+  f8:	c3                   	ret
+  f9:	49 89 c6             	mov    %rax,%r14
+  fc:	41 80 ff 25          	cmp    $0x25,%r15b
+ 100:	72 08                	jb     10a <rpc_1705060+0x10a>
+ 102:	48 89 df             	mov    %rbx,%rdi
+ 105:	e8 00 00 00 00       	call   10a <rpc_1705060+0x10a>
+			106: R_X86_64_PLT32	.text._ZN4core3ptr30drop_in_place$LT$mylib..E2$GT$17hc52529247302469fE-0x4
+ 10a:	4c 89 f7             	mov    %r14,%rdi
+ 10d:	e8 00 00 00 00       	call   112 <.Lanon.b6d82ce842922d9d2792a335b401d129.19+0x78>
+			10e: R_X86_64_PLT32	_Unwind_Resume-0x4
+
+Disassembly of section .text.rpc_174c7b0:
+
+Disassembly of section .text.rpc_174c930:
+
+Disassembly of section .text.main:
