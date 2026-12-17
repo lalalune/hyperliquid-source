@@ -11,6 +11,12 @@ pub trait Checks {
     fn collect_costs(&mut self, rows: &[PreparedRow]) -> Result<(), u16>;
     fn requirement(&mut self, bid: u32) -> Result<u64, u16>;
     fn balance(&mut self) -> u64;
+
+    /// Optional initialized bytes +2..+112 of the immediately preceding
+    /// failed shares, collect_costs or requirement call.
+    fn failure_payload(&self) -> Option<&[u8; 110]> {
+        None
+    }
 }
 
 fn word(bytes: &[u8]) -> u64 {
@@ -19,28 +25,33 @@ fn word(bytes: &[u8]) -> u64 {
 
 const SUCCESS: u16 = 0x1a2;
 
+enum Rejection {
+    Local(u16),
+    Forwarded(u16),
+}
+
 fn authorize(
     tail: &[u8],
     rows: &[PreparedRow],
     mode: u32,
     bid: u32,
     checks: &mut impl Checks,
-) -> Result<(), u16> {
+) -> Result<(), Rejection> {
     if mode == 3 && bid > 100_000_000 {
-        return Err(0xb6);
+        return Err(Rejection::Local(0xb6));
     }
     if rows.is_empty() {
-        return Err(0x6e);
+        return Err(Rejection::Local(0x6e));
     }
     // NEG on the second capacity overflows only for the absent sentinel.
     if word(tail) != 1 << 63 {
         let fee = word(&tail[24..]);
         if fee > 100 {
-            return Err(0x13a);
+            return Err(Rejection::Local(0x13a));
         }
-        checks.shares()?;
+        checks.shares().map_err(Rejection::Forwarded)?;
         if !checks.owner_exists() {
-            return Err(0x139);
+            return Err(Rejection::Local(0x139));
         }
         if fee != 0
             && checks
@@ -48,13 +59,13 @@ fn authorize(
                 .unwrap_or(0)
                 < fee
         {
-            return Err(0x139);
+            return Err(Rejection::Local(0x139));
         }
     }
     if mode == 3 && bid != 0 {
-        checks.collect_costs(rows)?;
-        if checks.requirement(bid)? > checks.balance() {
-            return Err(0xb8);
+        checks.collect_costs(rows).map_err(Rejection::Forwarded)?;
+        if checks.requirement(bid).map_err(Rejection::Forwarded)? > checks.balance() {
+            return Err(Rejection::Local(0xb8));
         }
     }
     Ok(())
@@ -63,7 +74,8 @@ fn authorize(
 /// After initial admission and conversion, replace the first input vector
 /// with its prepared descriptor. Capacity and pointer are opaque fixture words.
 /// On success write only the defined stores to the caller's result image.
-/// For a rejection only the status is projected. Native inactive payload
+/// Helper errors forward supplied payloads. Otherwise only the rejection
+/// status is projected. Native inactive payload
 /// bytes are unspecified here. Premise errors leave the image untouched.
 pub fn finish(
     input: &[u8; 88],
@@ -79,7 +91,13 @@ pub fn finish(
         return Err(ProjectionError::UnsupportedMode);
     }
     let status = match authorize(&input[24..], rows, mode, bid, checks) {
-        Err(status) => status,
+        Err(Rejection::Local(status)) => status,
+        Err(Rejection::Forwarded(status)) => {
+            if let Some(payload) = checks.failure_payload() {
+                output[2..].copy_from_slice(payload);
+            }
+            status
+        }
         Ok(()) => admit(mode, rows)?,
     };
     if status == SUCCESS {

@@ -10,6 +10,9 @@ struct State {
 }
 
 impl Checks for State {
+    fn failure_payload(&self) -> Option<&[u8; 110]> {
+        Some(&[0x53; 110])
+    }
     fn shares(&mut self) -> Result<(), u16> {
         self.trace.push('s');
         if self.fail == 's' {
@@ -124,4 +127,136 @@ fn rejected_premises_leave_result_untouched() {
         Err(ProjectionError::InvalidDirection)
     );
     assert_eq!(out, [7; 112]);
+}
+
+use node115_order_group_admission::conversion::{prepare, Batch, Conversion, Image, InputRow};
+
+fn image(seed: u8, status: u16) -> Image {
+    let mut bytes = std::array::from_fn(|i| seed.wrapping_add(i as u8));
+    bytes[..2].copy_from_slice(&status.to_le_bytes());
+    bytes[56] = 1;
+    bytes
+}
+
+impl Conversion for State {
+    fn precheck(&mut self, rows: &[InputRow], parameter: u32) -> Image {
+        self.trace.push_str(&format!("{}@{parameter}", rows.len()));
+        image(91, if self.fail == 'p' { 0x55 } else { 0x1a2 })
+    }
+    fn convert(&mut self, row: &InputRow, identity: &[u8; 20]) -> Image {
+        assert_eq!(identity, &[9; 20]);
+        self.trace.push(row[55] as char);
+        image(
+            row[0],
+            if self.fail == row[55] as char {
+                0x196
+            } else {
+                0x1a2
+            },
+        )
+    }
+}
+
+#[test]
+fn terminator_truncates_conversion_after_full_precheck() {
+    let mut state = State::default();
+    let mut out = [0xaa; 112];
+    let mut rows: [InputRow; 4] = std::array::from_fn(|i| [b'A' + i as u8; 56]);
+    for row in &mut rows {
+        row[54] = 1;
+    }
+    rows[2][54] = 2;
+    let batch = prepare(
+        &input(0, u32::MAX, None),
+        &rows,
+        &[9; 20],
+        [4, 8],
+        &mut state,
+        &mut out,
+    )
+    .unwrap();
+    let expected: Vec<PreparedRow> = [b'A', b'B']
+        .map(|seed| image(seed, 0x1a2)[8..80].try_into().unwrap())
+        .to_vec();
+    assert_eq!(batch, Batch::Prepared(expected));
+    assert_eq!(state.trace, "4@0AB");
+    assert_eq!(out[24..32], 2u64.to_le_bytes());
+    assert_eq!(out[2..8], [0xaa; 6]);
+    for slice in [&rows[2..], &rows[..0]] {
+        state.trace.clear();
+        let result = prepare(
+            &input(3, 1, None),
+            slice,
+            &[9; 20],
+            [0, 8],
+            &mut state,
+            &mut out,
+        )
+        .unwrap();
+        assert!(matches!(result, Batch::Rejected(_)));
+        assert_eq!(out[..2], 0x6eu16.to_le_bytes());
+        assert_eq!(state.trace, format!("{}@1", slice.len()));
+    }
+}
+
+#[test]
+fn failure_before_bid_cap_discards_converted_prefix() {
+    for (fail, trace, error) in [
+        ('p', "3@100000001", image(91, 0x55)),
+        ('B', "3@100000001AB", image(b'B', 0x196)),
+    ] {
+        let mut state = State {
+            fail,
+            ..State::default()
+        };
+        let mut out = [0; 112];
+        let rows = [b'A', b'B', b'C'].map(|key| [key; 56]);
+        let batch = prepare(
+            &input(3, 100_000_001, None),
+            &rows,
+            &[9; 20],
+            [4, 8],
+            &mut state,
+            &mut out,
+        )
+        .unwrap();
+        assert_eq!(batch, Batch::Rejected([error]));
+        assert_eq!(out, error);
+        assert_eq!(state.trace, trace);
+    }
+}
+
+#[test]
+fn helper_payload_is_forwarded_only_on_helper_failure() {
+    for (fail, status) in [
+        ('s', 0x13eu16),
+        ('c', 0x196),
+        ('r', 0x154),
+        ('o', 0x139),
+        ('b', 0xb8),
+    ] {
+        let mut state = State {
+            fail,
+            ..State::default()
+        };
+        let mut out = [0xaa; 112];
+        let result = finish(
+            &input(3, 1, Some(100)),
+            4,
+            8,
+            &[[0; 72]; 2],
+            &mut state,
+            &mut out,
+        );
+        assert_eq!(result, Ok(status));
+        assert_eq!(out[..2], status.to_le_bytes());
+        assert_eq!(
+            out[2..],
+            if matches!(fail, 'o' | 'b') {
+                [0xaa; 110]
+            } else {
+                [0x53; 110]
+            }
+        );
+    }
 }

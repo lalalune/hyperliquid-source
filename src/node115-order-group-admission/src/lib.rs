@@ -143,4 +143,5 @@ mod tests {
     }
 }
 
+pub mod conversion;
 pub mod prepared;
