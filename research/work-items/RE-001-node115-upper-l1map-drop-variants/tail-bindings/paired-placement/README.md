@@ -6,8 +6,8 @@ Foundation / rust-core, #3906. Linux x86-64 node #115 SHA-256
 At 063072f73 the [original packet](../paired-objects/) and its shard are
 present, but research/byte-windows.json omits the shard and both evidence
 pins. The original checker raises ValueError("registration"). Restore
-that index entry once, retain each unplaced record under prior_candidate
-and keep the original checker able to replay its own evidence.
+that index entry once, using only the original unplaced compiler
+sections. The original checker and all sixteen records are unchanged.
 
 ## Predicting destinations
 
@@ -37,10 +37,11 @@ or independent whole-node layout.
 Compute both displacements with S + A - P before reading any held-out
 wrapper for comparison. Substituting each alternate matching tree passes
 the old masks but fails raw equality. Mutating either field also fails.
-[All 652 bytes](offline.log) match without masks, versus 540 in the
-archived object comparison. This restores 652 bytes to the current index
-and resolves 112 prior differences within those same bytes. The eleven
-children receive no additional credit.
+[All 652 predicted bytes](offline.log) agree, including 112 bytes that
+differ in the original compiler output. Per the [credit review](../../../RE-001-node115-placed-credit-revert/README.md)
+the node-derived predictions are diagnostics only. The index recovers
+652 compared bytes, 540 raw equal, 524 equal outside 32 four-byte fields
+and zero raw-equal wrappers. No child credit changes.
 
 ## Replay
 
@@ -61,6 +62,5 @@ python3 tools/byte_window_overlaps.py
 make catalogue-check
 ```
 
-Use replay.py --emit to regenerate placed.bin, the shard and index pins,
-then run make catalogue. The earlier checker's --emit preserves the placed
-successor after checking every archived candidate.
+The optional replay.py --emit writes only placed.bin. The index points
+to the earlier compiler archive and relocation records exclusively.

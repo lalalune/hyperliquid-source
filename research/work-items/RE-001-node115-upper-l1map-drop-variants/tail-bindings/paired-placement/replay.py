@@ -1,7 +1,6 @@
 """Static node #115 wrapper placement. Run at repository root after make fde-index."""
 import csv
 import hashlib
-import json
 from pathlib import Path
 import runpy
 import struct
@@ -161,39 +160,10 @@ check(len(blob) == 652, "bytes")
 print("placed", len(blob), sha(blob))
 
 
-def encode(obj):
-    return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-
-
-def register(emit):
-    index = Path("research/byte-windows.json")
-    shard = Path("research/byte-windows/foundation-lower-drop-pairs.json")
-    db = json.loads(index.read_bytes())
-    table = json.loads(shard.read_bytes())
-    binary = here / "placed.bin"
-    log = here / "offline.log"
-    entries = table["windows"]
-    check([w["start"] for w in entries] == list(predicted), "shard")
-    for w in entries:
-        s = w["start"]
-        prior = w.get("prior_candidate", w.copy())
-        off, code = predicted[s]
-        check(prior["evidence"] == str(original / "records.json") and
-              prior["target_body_sha256"] == sha(code) and prior["end"] == ends[s], hex(s))
-        w.update(source_kind="Rust ThinLTO wrapper with disjoint tree and GOT placement",
-                 evidence=str(log), relocations=None, prior_candidate=prior,
-                 source=dict(path=str(binary), encoding="binary", offset=off,
-                             length=len(code), body_sha256=sha(code)))
-    if str(shard) not in db["shards"]:
-        db["shards"].append(str(shard))
-    for path in [original / "records.json", original / "bodies.bin", log, binary]:
-        db["evidence_sha256"][str(path)] = sha(blob if path == binary else path.read_bytes())
-    for path, data in [(binary, blob), (shard, encode(table)), (index, encode(db))]:
-        if emit:
-            path.write_bytes(data)
-        else:
-            check(path.read_bytes() == data, path)
-
-
+# Node-derived predictions are diagnostic only. Never write to the registry.
 check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
-register(bool(sys.argv[1:]))
+binary = here / "placed.bin"
+if sys.argv[1:]:
+    binary.write_bytes(blob)
+else:
+    check(binary.read_bytes() == blob, binary)
