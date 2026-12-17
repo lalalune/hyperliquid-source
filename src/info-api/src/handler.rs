@@ -188,6 +188,35 @@ impl VaultSnapshot {
     }
 }
 
+/// One entry from the owner's extra agent vector at 0x2b7c650.
+/// Date words come from offsets 24, 28 and 32 of a 56-byte source row.
+#[derive(Clone, Debug)]
+pub struct ExtraAgentSnapshot {
+    pub name: String,
+    pub address: [u8; 20],
+    /// Zero means absent. Otherwise year, ordinal and four calendar flag bits.
+    pub packed_date: i32,
+    pub seconds: u32,
+    pub nanoseconds: u32,
+}
+
+impl ExtraAgentSnapshot {
+    // 0x294a930 preserves the option tag even when the timestamp clamps to zero.
+    fn valid_until(&self) -> Option<u64> {
+        if self.packed_date == 0 {
+            return None;
+        }
+        let years = i64::from(self.packed_date >> 13) - 1;
+        let ordinal = i64::from((self.packed_date >> 4) & 0x1ff);
+        let days = years * 365 + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ordinal
+            - 719_163;
+        let seconds = days * 86_400 + i64::from(self.seconds);
+        Some((seconds * 1_000 + i64::from(self.nanoseconds / 1_000_000)).max(0) as u64)
+    }
+}
+
 /// Read-only ABCI state snapshot consumed by `InfoApiServer` across all 55 `InfoRequestKind` variants.
 #[derive(Clone, Debug)]
 pub struct InfoStateSnapshot {
@@ -206,6 +235,7 @@ pub struct InfoStateSnapshot {
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
+    pub extra_agents: BTreeMap<[u8; 20], Vec<ExtraAgentSnapshot>>,
     pub abstraction: AbstractionState,
     pub user_roles: BTreeMap<[u8; 20], String>,
     pub perp_dexs: Vec<String>,
@@ -230,6 +260,7 @@ impl InfoStateSnapshot {
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
+            extra_agents: BTreeMap::new(),
             abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
@@ -350,6 +381,35 @@ impl InfoApiServer {
                 status: HTTP_STATUS_OK,
                 body: format!("[{}]", self.format_perp_meta_json()),
             },
+            InfoRequestKind::ExtraAgents => {
+                use std::io::Write as _;
+                let user = match extract_required_user_address(body) {
+                    Ok(address) => address,
+                    Err(response) => return response,
+                };
+                let mut json = vec![b'['];
+                // 0x294a930 copies all entries, including expired ones, in input order.
+                for agent in self.snapshot.extra_agents.get(&user).into_iter().flatten() {
+                    if json.len() > 1 {
+                        json.push(b',');
+                    }
+                    json.extend_from_slice(br#"{"name":"#);
+                    write_quoted_text(&mut json, &agent.name).expect("Vec write");
+                    json.extend_from_slice(br#","address":"#);
+                    write_address(&mut json, &agent.address).expect("Vec write");
+                    json.extend_from_slice(br#","validUntil":"#);
+                    match agent.valid_until() {
+                        Some(ms) => write!(json, "{ms}").expect("Vec write"),
+                        None => json.extend_from_slice(b"null"),
+                    }
+                    json.push(b'}');
+                }
+                json.push(b']');
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("agent JSON is UTF-8"),
+                }
+            }
             InfoRequestKind::LeadingVaults => {
                 let user = match extract_required_user_address(body) {
                     Ok(address) => address,
@@ -627,7 +687,6 @@ impl InfoApiServer {
             | InfoRequestKind::OutcomeDeployerLimits
             | InfoRequestKind::ActiveAssetData
             | InfoRequestKind::UserVaultEquities
-            | InfoRequestKind::ExtraAgents
             | InfoRequestKind::SubAccounts
             | InfoRequestKind::SubAccounts2
             | InfoRequestKind::UserFees
