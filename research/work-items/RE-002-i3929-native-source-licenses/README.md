@@ -32,12 +32,25 @@ sources.
   GPL text in `programs/COPYING` and `tests/COPYING`.
 - `src/hl-node` compiles only `secp256k1-sys`. RocksDB, its compression libraries and jemalloc are in nested or standalone crates.
 
-## Gap found
+## Notices in the runtime image
 
-`src/hl-node/Dockerfile` copies only the `hl-node` binary into the runtime image. The image therefore holds no licence notices for the 34
-vendored packages in `src/hl-node/Cargo.lock` or for the bundled secp256k1. MIT and BSD-3-Clause ask for the notice in copies and in
-binary distributions. RR-05 stays partial until a notice file is generated and shipped. The Dockerfile belongs to the Docker delivery
-task, so it is not changed here.
+Until now `src/hl-node/Dockerfile` copied only the `hl-node` binary into the runtime image, without the notices that MIT and BSD-3-Clause
+ask for in binary distributions. The builder stage now runs `src/hl-node/collect-notices.sh`, and the image holds the result in
+`/usr/share/doc/hl-node`.
+
+- **Vendored packages:** 25 of the 34 in `src/hl-node/Cargo.lock` are linked on Linux x86-64; the other nine run only
+  during the build. `cargo tree` gives the list. The link command of a separate build received the same 25.
+- **Bundled C:** the secp256k1 `COPYING` is copied with `secp256k1-sys`.
+- **Rust standard library:** the toolchain's `COPYRIGHT-library.html` omits five packages that the link command also received:
+  `addr2line`, `adler2`, `memchr`, `miniz_oxide` and `object`. Their sections are taken from the toolchain's `COPYRIGHT.html`.
+  `linked-std-packages.txt` lists the third-party packages in the link command that came from the toolchain.
+
+An offline image build (Docker 29.7.0, `--network=none`) gave the same files as a run on the host. The container became healthy as
+`hluser`, and the binary is identical in two image builds (SHA-256 `7d8c933513b5d89323d3fe42a177fdb3055d858a45ec2753702baadd9267cb62`), one
+from before the standard library sections were added.
+
+Two limits remain. The toolchain has the `addr2line` text for 0.24.2, while 0.25.1 is linked. It names no separate terms for
+`compiler_builtins`, so nothing is added for that crate.
 
 ## Method, controls and limits
 
