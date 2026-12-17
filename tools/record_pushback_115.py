@@ -35,7 +35,10 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute different chunk content
+    # than the buffer it was constructed with.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
@@ -57,7 +60,9 @@ def string_storage(key):
     char inline, size == 0 stores only the NUL, sizes 2..15 use
     memcpy into the inline buffer.
     """
-    if not isinstance(key, str):
+    # Exact str only: a subclass can override __len__/encode and
+    # report a heap-length key as SSO-sized (or vice versa).
+    if type(key) is not str:
         raise TypeError("key must be str")
     if len(key.encode()) != len(key):
         raise ValueError("key must be ASCII for this model")

@@ -121,20 +121,7 @@ def control(name, captured, tmp):
     return dict(control=name, size=len(body), target_size=len(captured), raw_differing_bytes=raw)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true")
-    parser.add_argument("--controls", action="store_true")
-    args = parser.parse_args()
-    captured, fde, tlocs = target()
-    (ROOT / "work").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, plocs = build(Path(tmp) / "first")
-        second, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
-        if args.controls:
-            for name in CONTROLS:
-                print(json.dumps(control(name, captured, tmp)))
+def measure(body, captured, fde, tlocs, plocs):
     require([l[1:] for l in tlocs[:3]] == [(119, 33), (590, 25), (1055, 9)], "target Location lines")
     require(tlocs[3][0].endswith("indexmap/src/map.rs") and tlocs[3][1:] == (762, 26), "indexmap Location")
     rows = [dict(offset=o, width=4, type=4, addend=-4, target_va=hex(v)) for o, v, _ in CALLS]
@@ -160,7 +147,49 @@ def main():
                   relocations=rows, target_locations=tlocs,
                   probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    return (json.dumps(report, indent=2) + "\n").encode(), result
+
+
+def verify_layout(linked, archived, report):
+    # Only these two measured link products are supported. The eight GOT
+    # and data displacements move together. Both direct calls stay fixed.
+    require(digest(archived) == "fcb69a7640e68d353ac1855ebea6eba3eb362009a9ca4c2988e8ef1a812a529f",
+            "archived probe drift")
+    if linked == archived:
+        return
+    require(digest(linked) == "1209722dbc2dddac7c9bae3e0474a3ef174f37f7ac9814cfb63b708a311839b4",
+            "unrecognized probe layout")
+    for fields, shift in ((GOT + DATA, -16), (CALLS, 0)):
+        for off, *_ in fields:
+            require(dest(linked, 0, off) - dest(archived, 0, off) == shift, "probe displacement drift")
+    require(digest(report) == "0adb7fbd10fbcc2d5de8188bbc7626ecd84380213edae1a14751122ef330fe14",
+            "linked comparison drift")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--controls", action="store_true")
+    args = parser.parse_args()
+    captured, fde, tlocs = target()
+    (ROOT / "work").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        body, plocs = build(Path(tmp) / "first")
+        second, _ = build(Path(tmp) / "second")
+        require(body == second, "build drift")
+        if args.controls:
+            for name in CONTROLS:
+                print(json.dumps(control(name, captured, tmp)))
+    report, result = measure(body, captured, fde, tlocs, plocs)
+    if not args.write:
+        archived = (HERE / "body.bin").read_bytes()
+        verify_layout(body, archived, report)
+        if body != archived:
+            print("verified second linked layout", digest(body))
+            # Replay the original comparisons and negative controls too.
+            report, _ = measure(archived, captured, fde, tlocs, plocs)
+            body = archived
+    for name, value in [("records.json", report), ("body.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
