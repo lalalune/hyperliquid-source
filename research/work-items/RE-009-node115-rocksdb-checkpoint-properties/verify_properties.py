@@ -52,6 +52,11 @@ GOT = {
     0x64e20e0: (0x5d341d0, "rocksdb_checkpoint_object_create"),
     0x64e20e8: (0x5d34640, "rocksdb_property_value"),
 }
+# check.sh builds node115-rocksdb-checkpoint twice. Until 439de00070 the
+# four-unit build outlined both rocksdb calls of creation with the CString
+# conversion inside and the twelve-unit build reproduced the rest. Since then
+# the twelve-unit build does the former and the default sixteen the latter.
+CREATION, CREATION_UNITS, MAIN_UNITS = (0x1697060, 0x1696e00), 12, 16
 IMPORTS = {0x64df508: "memcpy", 0x64df568: "memmove", 0x64df698: "strlen",
            0x64df9f8: "bcmp", 0x64dfb50: "memcmp", 0x64e20d8: "free"}
 
@@ -160,7 +165,7 @@ def rebuild(image, directory, creation):
         ref, = [r for n, kind, addend, r in obj.edges(sec) if n == off and kind == 4 and addend == -4]
         return child(obj, ref)
 
-    # The twelve-unit build outlines the property collector. Follow its
+    # The main build outlines the property collector. Follow its
     # actual call operand to the FromIterator body and its descendants.
     props = root("node115_rocksdb_checkpoint10properties17")
     require(len(body(props)[1]) == 110, "property root")
@@ -168,15 +173,17 @@ def rebuild(image, directory, creation):
     require("9from_iter" in symbol(outer), "outer collection child")
     queue = [(CALLS[0x1693117], outer)]
 
-    # Four codegen units keep the CString conversion inside creation.
-    # Resolve the two checkpoint calls only against that binary.
+    # The target's creation 0x1698c00 calls both rocksdb functions out of
+    # line (0x1698c15, 0x1698c80), and the creation build must do the same.
+    # Bind each call by the symbol of its PLT32 relocation, not its offset.
     create_exports, create_symbols, create_data = objects(creation.parent.parent.parent, creation)
     create, = {src for name, src in create_exports.items()
                if name in create_symbols and "node115_rocksdb_checkpoint6create17" in name}
-    for off, site, tag in [(29, 0x1698c15, "Checkpoint3new"), (172, 0x1698c80, "Checkpoint17create_checkpoint")]:
-        obj, sec = create
-        ref, = [ref for n, k, a, ref in obj.edges(sec) if (n, k, a) == (off, 4, -4)]
-        label, key, pos = ref
+    obj, sec = create
+    for site, tag in [(0x1698c15, "Checkpoint3new"), (0x1698c80, "Checkpoint17create_checkpoint")]:
+        refs = [ref for n, k, a, ref in obj.edges(sec) if (k, a) == (4, -4) and tag in ref[0]]
+        require(len(refs) == 1, f"checkpoint call {tag}")
+        label, key, pos = refs[0]
         src = (obj, key) if key in obj.functions else create_exports[label]
         require(not pos and tag in symbol(src), "checkpoint child")
         queue.append((CALLS[site], src))
@@ -231,7 +238,7 @@ def rebuild(image, directory, creation):
             else:
                 owner = obj
                 if not key:
-                    owner, key, index = (create_data if va in (0x1697060, 0x1696e00) else data_symbols)[label]
+                    owner, key, index = (create_data if va in CREATION else data_symbols)[label]
                 start = index + add + 4
                 require(start >= 0, "negative data offset")
                 raw = owner.data[key][start:]
@@ -241,7 +248,7 @@ def rebuild(image, directory, creation):
                     ptr, = [row for row in owner.edges(key) if row[0] == start]
                     _, path, base = ptr[3]
                     if not path:
-                        owner, path, base = (create_data if va in (0x1697060, 0x1696e00) else data_symbols)[ptr[3][0]]
+                        owner, path, base = (create_data if va in CREATION else data_symbols)[ptr[3][0]]
                     index = base + ptr[2]
                     length, = struct.unpack_from("<Q", raw, 8)
                     require(owner.data[path][index:index+length] == at(image, slots[dest], length),
@@ -256,7 +263,7 @@ def rebuild(image, directory, creation):
             changed = bytearray(code)
             changed[0] ^= 1
             require(not compare(changed, target, masks)["relocation_qualified"], "entry mutation")
-        records.append(dict(codegen_units=4 if va in (0x1697060, 0x1696e00) else 12,
+        records.append(dict(codegen_units=CREATION_UNITS if va in CREATION else MAIN_UNITS,
                             start=va, end=end, symbol=stable(name), source_size=len(code), target_hex=target.hex(),
                             target_body_sha256=sha(target), source_offset=len(rebuilt),
                             source_body_sha256=sha(code), comparison=result, bindings=bindings, relocations=masks))
