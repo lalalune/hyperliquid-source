@@ -17,7 +17,8 @@ use chrono::{Datelike, NaiveDate};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::schedule_cancel::Volume;
-use exchange::action_dispatch::vault::FeeRoutes;
+use exchange::action_dispatch::sub_accounts;
+use exchange::action_dispatch::vault::{self, FeeRoutes};
 use exchange::action_dispatch::withdraw::FeeShares;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_fill_margin::PerpFill;
@@ -38,6 +39,7 @@ use node115_position_transition::{Fill, Origin, Row, select_side};
 use crate::fee_tiers::{self, FeeTiers};
 use crate::funding::Funding;
 use crate::ledgers::{put, take};
+use crate::sub_accounts::SubAccounts;
 
 /// What #115 reads from its state for a trade. Nothing here changes them.
 #[derive(Clone, Debug, PartialEq)]
@@ -232,12 +234,13 @@ impl Trading {
     pub(crate) fn select_fees(
         &mut self,
         users: &BTreeSet<Address>,
+        sub_accounts: &SubAccounts,
         level: impl Fn(&Address) -> f64,
         time_ms: u64,
     ) -> Result<(), String> {
         let base = self.base_rates();
         match &mut self.fee_tiers {
-            Some(tiers) => tiers.select(base, users, level, fee_tiers::day(time_ms)),
+            Some(tiers) => tiers.select(base, users, sub_accounts, level, fee_tiers::day(time_ms)),
             None => Ok(()),
         }
     }
@@ -287,6 +290,7 @@ impl Trading {
             for credit in live.credits.drain(..) {
                 tiers.add_volume(credit.user, credit.day, credit.side, credit.taker_side, credit.amount);
             }
+            tiers.set_settings(std::mem::take(&mut live.accounts.sub_accounts.settings));
         }
         self.volumes = match ex.open_orders.volumes.perpetual.first() {
             Some(volumes) => volumes.iter().map(|(user, v)| (*user, (v.scaled, v.raw))).collect(),
@@ -402,6 +406,16 @@ impl Venue {
 impl Live {
     pub fn trades(&self) -> bool {
         self.trades
+    }
+
+    /// The fees of the schedule, and those of users.
+    pub fn fees(&mut self) -> &mut sub_accounts::SubAccounts {
+        &mut self.accounts.sub_accounts
+    }
+
+    /// The price, the fees and the sum of the changes of balances, but no vault.
+    pub fn vaults(&mut self) -> &mut vault::State {
+        &mut self.accounts.vaults
     }
 
     /// Match an order, then rest what is left of it if it may. The outer error
@@ -793,7 +807,7 @@ mod tests {
         s.ok(B, order(true, 10_000, 1_000));
         let spot = &mut SpotClearinghouse::default();
         let mut withdraw = |s: &mut State, amount: &str| {
-            s.run(|venue| usd::class_transfer(main_dex(venue)?, spot, B, amount, false))
+            s.run(|venue| usd::class_transfer(main_dex(venue)?, spot, &SubAccounts::default(), B, amount, false))
         };
         // 9.995 USD with the position at its value, less a fifth of 10 USD:
         // 5 is below the leverage of the account.
@@ -1010,7 +1024,7 @@ mod tests {
         s.ok(A, order(false, 10_000, 1_000));
         s.ok(B, order(true, 10_000, 1_000));
         let spot = &mut SpotClearinghouse::default();
-        let mut withdraw = |amount: &str| s.run(|venue| usd::class_transfer(main_dex(venue)?, spot, B, amount, false));
+        let mut withdraw = |amount: &str| s.run(|venue| usd::class_transfer(main_dex(venue)?, spot, &SubAccounts::default(), B, amount, false));
         assert_eq!(withdraw("5.000001"), Ok(Err(0x34)));
         assert_eq!(withdraw("5"), Ok(Ok(())));
     }

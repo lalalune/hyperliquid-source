@@ -39,6 +39,7 @@ def _record():
     }
 
 
+
 def test_null_object_only_calls_member_and_returns_plainly():
     ops = run_teardown(_empty())
     assert ops == [("member_call", "obj+0xb0", 0x5D35C30),
@@ -246,3 +247,19 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     assert ops[0] == ("member_call", "obj+0x1f0", 0x5F3C850)
     assert ("dispose_string", "obj+0x68[0]", "short") in ops
     assert ops[-1] == ("plain_return",)
+
+
+def test_null_qword_pointers_skip_member_calls():
+    # +0x1f0, record +0x210 and element +0x38 are pointer qwords:
+    # a plain 0 (or 2**64 wrapping to it) is the null that skips
+    # the member call/free, exactly like None.
+    for null_qword in (0, 2 ** 64):
+        obj = _empty()
+        obj["ptr_1f0"] = null_qword
+        obj["records"] = [dict(_record(), elem_210=null_qword)]
+        obj["elems_38"] = [(null_qword, ("a", None))]
+        ops = run_teardown(obj)
+        assert ops == [("clear_count", "record0+0x68"),
+                       ("member_call", "obj+0xb0", 0x5D35C30),
+                       ("dispose_string", "obj+0x38[0]", "short"),
+                       ("plain_return",)], ops

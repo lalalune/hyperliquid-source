@@ -1,0 +1,344 @@
+//! Sub-accounts: `createSubAccount`, `subAccountModify` and `subAccountTransfer`.
+//!
+//! The handlers (`0x285c7e0`, `0x366b0d0`, `0x2c007e0`) are those of the
+//! reconstructed #115 dispatcher. This module lends them the state of the
+//! accounts, takes the result back and stores the rows of each owner. Evidence:
+//! `research/work-items/RE-010-i11358-sub-accounts`.
+//!
+//! An action that its signer makes for a sub-account is refused before it gets
+//! here. So a sub-account holds balances, and nothing trades for it.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use action_wire::Address;
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::checks::{DexState, SpotState, TradingState};
+use exchange::action_dispatch::selection::{
+    ActionView, DispatchError, HandlerContext, HandlerResult, SelectorState,
+};
+use exchange::action_dispatch::set_referrer::Moment;
+use exchange::action_dispatch::sub_accounts::{self as tracker, derive_address};
+use vaults::sub_account::ExistingSubAccount;
+
+use crate::ledgers::{put, take};
+use crate::trades::{Venue, main_dex};
+use crate::usd;
+
+/// The tag words of router arms 6, 31 and 32.
+const CREATE: u64 = 0x86 + 6;
+const MODIFY: u64 = 0x86 + 31;
+const TRANSFER: u64 = 0x86 + 32;
+/// In place of the first word of a text that is absent.
+const NO_TEXT: u64 = 1 << 63;
+
+const TAG_DUPLICATE: u16 = 0xe7;
+const TAG_NOT_OWNED: u16 = 0xe9;
+const TAG_VOLUME: u16 = 0xec;
+const TAG_AMOUNT: u16 = 0x154;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubAccount {
+    pub address: Address,
+    pub name: String,
+    /// The clock of the block that created it, in milliseconds.
+    pub created_ms: u64,
+}
+
+/// The rows of each owner, in the order of their creation.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SubAccounts(BTreeMap<Address, Vec<SubAccount>>);
+
+/// What the actions change. An error of one is a #115 tag.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Request {
+    Create { name: String },
+    /// `None` leaves the name, and only looks for the account.
+    Modify { account: Address, name: Option<String> },
+    Transfer { account: Address, is_deposit: bool, usd: u64 },
+}
+
+type Row = (Address, (String, u64));
+
+impl SubAccounts {
+    /// The rows at +0x3c58 of `owner`.
+    pub fn of(&self, owner: &Address) -> &[SubAccount] {
+        self.0.get(owner).map_or(&[], Vec::as_slice)
+    }
+
+    pub(crate) fn addresses_of(&self, owner: &Address) -> Vec<Address> {
+        self.of(owner).iter().map(|row| row.address).collect()
+    }
+
+    /// The keys of the index at +0x3ca0.
+    pub(crate) fn addresses(&self) -> BTreeSet<Address> {
+        self.0.values().flatten().map(|row| row.address).collect()
+    }
+
+    /// The rows of the owners among `who`, and of the owners of `who`.
+    pub(crate) fn lend(&self, who: &[Address]) -> tracker::SubAccounts {
+        let mut out = tracker::SubAccounts::default();
+        for (owner, rows) in &self.0 {
+            if who.contains(owner) || rows.iter().any(|row| who.contains(&row.address)) {
+                for row in rows {
+                    let entry = ExistingSubAccount { address: row.address, label: row.name.clone() };
+                    out.restore(*owner, entry, moment(row.created_ms).expect("the time of an earlier block"));
+                }
+            }
+        }
+        out
+    }
+
+    /// Run an action of `user`. The outer error refuses the block. The answer is
+    /// the address of a new sub-account.
+    pub(crate) fn run(
+        &mut self,
+        venue: &mut Venue,
+        spot: &mut SpotClearinghouse,
+        user: Address,
+        now_ms: u64,
+        request: &Request,
+    ) -> Result<Result<Option<Address>, u16>, String> {
+        let now = moment(now_ms).ok_or("block time out of range")?;
+        let mut bytes = [0; 0x40];
+        let mut text = None;
+        // Each handler reads this account, and knows those that exist.
+        let account = match request {
+            Request::Create { name } => {
+                bytes[..8].copy_from_slice(&CREATE.to_le_bytes());
+                text = Some(name);
+                derive_address(user, self.of(&user).len() as u64, now)
+            }
+            Request::Modify { account, name } => {
+                bytes[..8].copy_from_slice(&MODIFY.to_le_bytes());
+                if name.is_none() {
+                    bytes[8..16].copy_from_slice(&NO_TEXT.to_le_bytes());
+                }
+                bytes[0x20..0x34].copy_from_slice(account);
+                text = name.as_ref();
+                *account
+            }
+            Request::Transfer { account, is_deposit, usd } => {
+                bytes[..8].copy_from_slice(&TRANSFER.to_le_bytes());
+                bytes[8..16].copy_from_slice(&usd.to_le_bytes());
+                bytes[0x10..0x24].copy_from_slice(account);
+                bytes[0x24] = (*is_deposit).into();
+                *account
+            }
+        };
+        if let Some(text) = text {
+            bytes[0x18..0x20].copy_from_slice(&(text.len() as u64).to_le_bytes());
+        }
+        let strings = text.map(|text| (8, text.as_bytes()));
+        let action = ActionView { strings: strings.as_slice(), ..ActionView::inline(&bytes) };
+
+        let house = main_dex(&mut venue.ex)?;
+        let exists = house.funding.accounts.contains_key(&account) || spot.user_states.contains_key(&account);
+        let state = TradingState {
+            users: [user].into_iter().chain(exists.then_some(account)).map(|who| (who, None)).collect(),
+            dexes: vec![DexState::default()],
+            spot: SpotState { frozen: vec![None], ..Default::default() },
+            ..Default::default()
+        };
+        let mut accounts = AccountState {
+            weight_ledger: Some(usd::perp_side(house, &[user, account])?),
+            sub_accounts: self.lend(&[user, account]),
+            ..Default::default()
+        };
+        accounts.rewards.spot = std::mem::take(spot);
+        let rates = venue.live.fees();
+        accounts.sub_accounts.default_rates = rates.default_rates;
+        accounts.sub_accounts.settings = std::mem::take(&mut rates.settings);
+        let mut context = HandlerContext {
+            // Accounts have no class here.
+            transfer_classes: [(user, 0), (account, 0)].into(),
+            now: Some(now),
+            ..Default::default()
+        };
+        context.cancel_volumes = std::mem::take(&mut venue.ex.open_orders.volumes);
+
+        let selector = SelectorState::default();
+        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |_, result| match result {
+            HandlerResult::SubAccountCreated(address) => Ok(Some(address)),
+            HandlerResult::Success => Ok(None),
+            _ => Err(DispatchError::InvalidRows),
+        });
+
+        venue.ex.open_orders.volumes = context.cancel_volumes;
+        *spot = accounts.rewards.spot;
+        venue.live.fees().settings = accounts.sub_accounts.settings;
+        usd::put_back(main_dex(&mut venue.ex)?, accounts.weight_ledger);
+        if result.is_ok() && !matches!(request, Request::Transfer { .. }) {
+            let rows = self.0.entry(user).or_default();
+            for (at, row) in accounts.sub_accounts.children.remove(&user).into_iter().flatten().enumerate() {
+                match rows.get_mut(at) {
+                    Some(stored) => stored.name = row.label,
+                    None => rows.push(SubAccount { address: row.address, name: row.label, created_ms: now_ms }),
+                }
+            }
+        }
+        usd::tagged(result.map_err(|error| match error {
+            DispatchError::DuplicateSubAccount(_) => DispatchError::Rejected(TAG_DUPLICATE),
+            DispatchError::SubAccountVolume { .. } => DispatchError::Rejected(TAG_VOLUME),
+            DispatchError::InvalidSubAccountTransfer { .. } => DispatchError::Rejected(TAG_NOT_OWNED),
+            DispatchError::Overflow(_) => DispatchError::Rejected(TAG_AMOUNT),
+            other => other,
+        }))
+    }
+
+    /// One zero byte if there is nothing to store.
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let row = |row: &SubAccount| (row.address, (row.name.clone(), row.created_ms));
+        let rows = self.0.iter().map(|(owner, rows)| (*owner, rows.iter().map(row).collect()));
+        let mut out = Vec::new();
+        put(&mut out, rows.collect::<Vec<(Address, Vec<Row>)>>());
+        out
+    }
+
+    pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let mut out = Self::default();
+        let mut seen = BTreeSet::new();
+        for (owner, rows) in take::<Vec<(Address, Vec<Row>)>>(input)? {
+            if rows.is_empty() {
+                return Err("an owner without sub-accounts".into());
+            }
+            let row = |(address, (name, created_ms))| {
+                moment(created_ms).ok_or("the time of a sub-account is out of range")?;
+                seen.insert(address).then_some(SubAccount { address, name, created_ms }).ok_or("a repeated sub-account")
+            };
+            out.0.insert(owner, rows.into_iter().map(row).collect::<Result<_, _>>()?);
+        }
+        Ok(out)
+    }
+}
+
+pub(crate) fn moment(ms: u64) -> Option<Moment> {
+    let days = i32::try_from(ms / 86_400_000 + 719_163).ok()?;
+    Moment::new(days, (ms / 1000 % 86_400) as u32, (ms % 1000 * 1_000_000) as u32)
+}
+
+#[cfg(test)]
+pub(crate) fn next_address(owner: Address, count: u64, now_ms: u64) -> Address {
+    derive_address(owner, count, moment(now_ms).unwrap())
+}
+
+#[cfg(test)]
+impl SubAccounts {
+    pub(crate) fn sample() -> Self {
+        let row = |byte, name: &str| SubAccount { address: [byte; 20], name: name.into(), created_ms: 150 };
+        // Not in the order of their addresses.
+        Self([([148; 20], vec![row(151, "b"), row(149, "a")]), ([152; 20], vec![row(153, "a")])].into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::perp_ledger::PerpLedger;
+    use exchange::action_dispatch::schedule_cancel::Volume;
+    use node115_orderbook::Books;
+
+    const VECTORS: &str = include_str!("../../../research/work-items/RE-010-i11358-sub-accounts/vectors.tsv");
+    const OWNER: Address = [0xa0; 20];
+    const OTHER: Address = [0xb0; 20];
+    const CHILD: Address = [0xc0; 20];
+    const NOW: u64 = 1_735_689_600_000;
+    /// The result of a handler that did not refuse.
+    const DONE: u16 = 0x1a2;
+
+    fn rows(kind: &str) -> impl Iterator<Item = Vec<&'static str>> {
+        VECTORS.lines().map(|row| row.split('\t').collect::<Vec<_>>()).filter(move |row| row[0] == kind)
+    }
+
+    fn named(address: Address, name: String) -> SubAccount {
+        SubAccount { address, name, created_ms: 0 }
+    }
+
+    fn run(
+        perps: &mut PerpLedger,
+        subs: &mut SubAccounts,
+        volume: u64,
+        request: &Request,
+    ) -> Result<Option<Address>, u16> {
+        let ran = perps.with_exchange(&mut Books::new(), |venue, _, _| {
+            venue.ex.open_orders.volumes.perpetual = vec![[(OWNER, Volume { scaled: volume, raw: 0 })].into()];
+            let result = subs.run(venue, &mut SpotClearinghouse::default(), OWNER, NOW, request);
+            assert_eq!(venue.ex.open_orders.volumes.aggregate(OWNER).scaled, volume);
+            result
+        });
+        ran.unwrap()
+    }
+
+    #[test]
+    fn the_interpreted_target_refuses_the_same_creations() {
+        let mut seen = 0;
+        for row in rows("create") {
+            let number = |at: usize| row[at].parse::<u64>().unwrap();
+            let (volume, count, length) = (number(1), number(2), number(4) as usize);
+            let mut subs = SubAccounts::default();
+            let earlier: Vec<_> = (0..count).map(|n| named([n as u8; 20], format!("earlier {n}"))).collect();
+            if count != 0 {
+                subs.0.insert(OWNER, earlier);
+            }
+            let address = derive_address(OWNER, count, moment(NOW).unwrap());
+            if number(3) == 1 {
+                subs.0.insert(OTHER, vec![named(address, "x".into())]);
+            }
+            let before = subs.clone();
+            let request = Request::Create { name: "a".repeat(length) };
+            let result = run(&mut PerpLedger::default(), &mut subs, volume, &request);
+            let expected = match u16::from_str_radix(row[5], 16).unwrap() {
+                // The check of the name comes next, and allows 16 bytes.
+                DONE if length > 16 => Err(0xe8),
+                DONE => Ok(Some(address)),
+                tag => Err(tag),
+            };
+            assert_eq!(result, expected, "{row:?}");
+            assert_eq!(subs == before, expected.is_err());
+            seen += 1;
+        }
+        assert_eq!(seen, 15);
+    }
+
+    #[test]
+    fn the_interpreted_target_refuses_the_same_transfers() {
+        let mut seen = 0;
+        for row in rows("transfer") {
+            let number = |at: usize| row[at].parse::<u64>().unwrap();
+            let (usd, is_deposit) = (number(1), number(2) == 1);
+            let mut subs = SubAccounts::default();
+            match row[3] {
+                "owner" => drop(subs.0.insert(OWNER, vec![named(CHILD, "a".into())])),
+                "other" => drop(subs.0.insert(OTHER, vec![named(CHILD, "a".into())])),
+                _ => {}
+            }
+            let (from, to) = if is_deposit { (OWNER, CHILD) } else { (CHILD, OWNER) };
+            let held = i64::try_from(number(4)).unwrap_or(i64::MAX);
+            let mut perps = PerpLedger::default();
+            perps.balances.insert(from, held);
+            let result = run(&mut perps, &mut subs, 0, &Request::Transfer { account: CHILD, is_deposit, usd });
+            let tag = u16::from_str_radix(row[5], 16).unwrap();
+            assert_eq!(result, if tag == DONE { Ok(None) } else { Err(tag) }, "{row:?}");
+            let after = if tag == DONE { [held - usd as i64, usd as i64] } else { [held, 0] };
+            let balance = |user| perps.balances.get(&user).copied().unwrap_or(0);
+            assert_eq!([balance(from), balance(to)], after);
+            seen += 1;
+        }
+        assert_eq!(seen, 14);
+    }
+
+    #[test]
+    fn a_stored_owner_has_sub_accounts_of_its_own() {
+        let decode = |subs: &SubAccounts| SubAccounts::decode(&mut &subs.encode()[..]);
+        let sample = SubAccounts::sample();
+        assert_eq!(decode(&sample), Ok(sample.clone()));
+        let mut twice = sample.clone();
+        let row = twice.0[&[148; 20]][0].clone();
+        twice.0.get_mut(&[152; 20]).unwrap().push(row);
+        assert!(decode(&twice).is_err());
+        let mut empty = sample;
+        empty.0.insert([1; 20], vec![]);
+        assert!(decode(&empty).is_err());
+        assert_eq!(SubAccounts::default().encode(), [0]);
+    }
+}

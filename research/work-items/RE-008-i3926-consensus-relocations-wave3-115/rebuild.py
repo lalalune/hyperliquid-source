@@ -18,6 +18,7 @@ Zero-peeking discipline:
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import struct
@@ -44,6 +45,8 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.insert(0, str(PACKET_DIR.parent / "RE-008-node115-consensus-owner-corrections"))
+import corrections as owner_corrections  # noqa: E402
 
 
 def _load_window_specs() -> dict[str, dict[int, tuple[str, str]]]:
@@ -256,6 +259,7 @@ def discover_prior_entries(
         if windows_override is not None
         else byte_progress.load_registry(ROOT, registry_path)["windows"]
     )
+    windows = owner_corrections.undo({"windows": copy.deepcopy(windows)})["windows"]
     ev_cache: dict[str, object] = {}
     foundation_by_id: dict[str, int] = {}
     prior_entries: list[dict] = []

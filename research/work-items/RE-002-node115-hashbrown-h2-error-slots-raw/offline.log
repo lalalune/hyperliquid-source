@@ -1,0 +1,14 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2ef8aa85e5f770ab68cc8f9a0a972fe1203c3ebeec1cda8e03746a4027a3879b  research/work-items/RE-002-node115-hashbrown-h2-error-slots-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-h2-error-slots-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/ryproof1
+tables 5 sites 14 literals 13
+FDEs 11 raw bytes 25 prior controls 11
+6facc7eef5c92fc991091e26d04f8dd77c5eded7eceb9c4373f4dd1b6e4105d1 bodies.bin
+7efebd3cddb031f2a30f41835fc64576de0cc4e02e9a419b3fef88a8374c7f82 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-h2-error-slots-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/ryproof2
+tables 5 sites 14 literals 13
+FDEs 11 raw bytes 25 prior controls 11
+6facc7eef5c92fc991091e26d04f8dd77c5eded7eceb9c4373f4dd1b6e4105d1 bodies.bin
+7efebd3cddb031f2a30f41835fc64576de0cc4e02e9a419b3fef88a8374c7f82 records.json
+cmp work/map45/ryproof{1,2}/records.json && cmp work/map45/ryproof{1,2}/bodies.bin
+exit 0

@@ -1,0 +1,732 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "groups": [
+  {
+   "functions": [
+    "0x18639e0",
+    "0x2fead60",
+    "0x4837b60"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct PendingWithdrawals with 2 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x241cfb0",
+    "0x3c31e90",
+    "0x4d97900"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:choice"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3c322c0",
+    "0x4d97d30"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:proposer"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x276fdd0",
+    "0x42261b0",
+    "0x593eb70"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:validator_to_stake"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x276f7f0",
+    "0x42264d0",
+    "0x593ee90"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "sibling",
+     "0x21f7460",
+     "0x276fdd0",
+     "field:validator_to_stake"
+    ],
+    [
+     "sibling",
+     "0x4172540",
+     "0x42261b0",
+     "field:validator_to_stake"
+    ],
+    [
+     "sibling",
+     "0x52ac030",
+     "0x593eb70",
+     "field:validator_to_stake"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2c79870",
+    "0x4223a00",
+    "0x5b07a40"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:total_delegated"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2c79cc0",
+    "0x4223c10",
+    "0x5b07760"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "sibling",
+     "0x2264450",
+     "0x2c79870",
+     "field:total_delegated"
+    ],
+    [
+     "sibling",
+     "0x4166910",
+     "0x4223a00",
+     "field:total_delegated"
+    ],
+    [
+     "sibling",
+     "0x52c2f60",
+     "0x5b07a40",
+     "field:total_delegated"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2c79fa0",
+    "0x3c38550"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:allowed_validators"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x36cc890"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:user_to_total_withdrawal"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4227790"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:commission_bps"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x36c8a10"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:VALIDATOR_JOIN"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3c3c260"
+   ],
+   "owner": "staking",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:l1/src/c_staking/jailing.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3c377b0"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x3c35a10"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3c37ae0"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x422abf0"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x422abf0"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x3c3f780"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4221ca0"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x3c33f10"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4224b30"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x3c3c260",
+     "path:l1/src/c_staking/jailing.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3d3b020"
+   ],
+   "owner": "staking",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x3c377b0"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2771ab0",
+    "0x36cc2f0",
+    "0x593fba0",
+    "0x27718c0",
+    "0x36cc100",
+    "0x593fcc0"
+   ],
+   "owner": "staking",
+   "status": "open",
+   "evidence": [],
+   "note": "writes a wei field or shares the caller of a function that does; the struct name is not shown"
+  },
+  {
+   "functions": [
+    "0x3c36ba0",
+    "0x3c3b2b0",
+    "0x36cab90",
+    "0x3c374e0",
+    "0x3c3a3f0",
+    "0x3c3ae00",
+    "0x3c3cfc0",
+    "0x3c3d240",
+    "0x3c3d480",
+    "0x3c3f5a0",
+    "0x36c8780",
+    "0x36c93c0",
+    "0x4224130"
+   ],
+   "owner": "staking",
+   "status": "open",
+   "evidence": [],
+   "note": "lies in a staking code range; no type name, path or staking-only caller"
+  },
+  {
+   "functions": [
+    "0x1864030",
+    "0x2feb3b0",
+    "0x48381b0"
+   ],
+   "owner": "unassigned",
+   "status": "named-only",
+   "evidence": [
+    [
+     "own",
+     "text:struct ValidatorL1StreamTracker with 1 element"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2d464b0",
+    "0x42242b0",
+    "0x593de40"
+   ],
+   "owner": "unassigned",
+   "status": "named-only",
+   "evidence": [
+    [
+     "own",
+     "field:qsf"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x1863df0",
+    "0x2feb170",
+    "0x4837f70"
+   ],
+   "owner": "unassigned",
+   "status": "named-only",
+   "evidence": [
+    [
+     "own",
+     "text:struct GossipPriorityGasAuction with 3 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x183c860",
+    "0x2fc35c0",
+    "0x4814940"
+   ],
+   "owner": "evm",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct Header with 23 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x1841970",
+    "0x2fc83f0",
+    "0x48195f0"
+   ],
+   "owner": "evm",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct SendToEvmData with 5 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2fec370",
+    "0x4839300"
+   ],
+   "owner": "exchange",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct OutcomeSpec with 5 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x48142e0"
+   ],
+   "owner": "exchange",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct ReserveAccumulator with 4 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2fec920",
+    "0x48398b0"
+   ],
+   "owner": "dex-registry",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct variant MainOrHip3::Hip3 with 6 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4814520"
+   ],
+   "owner": "assets",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct PerpAssetInfo with 4 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x37c20f0"
+   ],
+   "owner": "assets",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:l1/src/perp_meta.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4a66ab0"
+   ],
+   "owner": "abci",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "text:struct HashHardQuorum with 3 elements"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2af9c10",
+    "0x2afa140"
+   ],
+   "owner": "consensus",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:node/src/consensus/server.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x25ed1c0",
+    "0x25edbb0",
+    "0x25ee1d0"
+   ],
+   "owner": "consensus",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x2e098e0",
+     "path:node/src/consensus/state.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x25eeb10"
+   ],
+   "owner": "consensus",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x2e1a120",
+     "path:node/src/consensus/mempool.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x2afae20"
+   ],
+   "owner": "node-runtime",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:node/src/node_port.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x4351f60",
+    "0x43523d0"
+   ],
+   "owner": "l1-shared",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x368c5b0",
+     "path:l1/src/raw_signature_tracker.rs"
+    ],
+    [
+     "caller",
+     "0x368acd0",
+     "path:l1/src/raw_signature_tracker.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x5601e50"
+   ],
+   "owner": "exchange",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:l1/src/exchange/end_block.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x5601970"
+   ],
+   "owner": "exchange",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x5601e50",
+     "path:l1/src/exchange/end_block.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x55ffc90",
+    "0x5600b00"
+   ],
+   "owner": "exchange",
+   "status": "inferred",
+   "evidence": [
+    [
+     "caller",
+     "0x5605ee0",
+     "path:l1/src/exchange/end_block.rs"
+    ],
+    [
+     "caller",
+     "0x5601e50",
+     "path:l1/src/exchange/end_block.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x55fcdf0"
+   ],
+   "owner": "exchange",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "field:perp_dexs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x3b54b10"
+   ],
+   "owner": "vendored-crates",
+   "status": "established",
+   "evidence": [
+    [
+     "own",
+     "path:serde/src/private/de.rs"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "functions": [
+    "0x1808d30",
+    "0x18370e0",
+    "0x21d4e20",
+    "0x25ebd70",
+    "0x25ebdb0",
+    "0x25ec3d0",
+    "0x25ecc10",
+    "0x2c6e7e0",
+    "0x2c6eb00",
+    "0x2c6f290",
+    "0x2c6f7c0",
+    "0x2d461a0",
+    "0x2f8d6a0",
+    "0x2fbd070",
+    "0x3b550c0",
+    "0x3bcb350",
+    "0x3bcb6c0",
+    "0x3bcbb10",
+    "0x3bcc710",
+    "0x3c6d040",
+    "0x3c6d480",
+    "0x3c6d620",
+    "0x3c6d7b0",
+    "0x3c6d940",
+    "0x3c6dac0",
+    "0x3d05af0",
+    "0x3d3ae00",
+    "0x3d3af50",
+    "0x3d3b230",
+    "0x3d3b380",
+    "0x3d3b6c0",
+    "0x3d5bfe0",
+    "0x3d5c180",
+    "0x3d5c2e0",
+    "0x3d5c460",
+    "0x3d98e30",
+    "0x4222950",
+    "0x42244d0",
+    "0x422c960",
+    "0x469b4b0",
+    "0x47e03e0",
+    "0x480f4f0",
+    "0x4838e90",
+    "0x4d8ead0",
+    "0x4d8fcd0",
+    "0x4d90ba0",
+    "0x4d90d40",
+    "0x4d90ee0",
+    "0x50d3530",
+    "0x50d3f40",
+    "0x55e8c30",
+    "0x55fea90",
+    "0x55fefd0",
+    "0x55ff2f0",
+    "0x55ff610",
+    "0x55ff7c0",
+    "0x55ff970",
+    "0x55ff9e0",
+    "0x55ffa50",
+    "0x57a39e0",
+    "0x593db30",
+    "0x5a2d330",
+    "0x5a2d860"
+   ],
+   "owner": "unassigned",
+   "status": "open",
+   "evidence": [],
+   "note": "no type name, field, first-party path or decisive caller found"
+  }
+ ]
+}

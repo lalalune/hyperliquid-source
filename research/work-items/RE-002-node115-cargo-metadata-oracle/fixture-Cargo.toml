@@ -1,0 +1,33 @@
+[package]
+name = "l3"
+version = "0.1.0"
+edition = "2021"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+strip = "symbols"
+[dependencies]
+getrandom = "0.2"
+http = "=0.2.12"
+bytes = "1.11.1"
+itoa = "=1.0.11"
+url = "=2.5.4"
+openssl = "=0.10.73"
+native-tls = "=0.2.14"
+chrono = "=0.4.38"
+tokio = { version = "=1.44.2", features = ["full"] }
+hyper = { version = "=0.14.32", features = ["full"] }
+h2 = "=0.3.26"
+serde_json = "1.0.154"
+anyhow = "1"
+log = "0.4"
+hex = "0.4"
+const-hex = "1"
+rand_core = "=0.6.4"
+httparse = "1"
+tower = "=0.4.13"
+tokio-util = { version = "0.7", features = ["codec"] }
+serde_path_to_error = "0.1"
+secp256k1 = "=0.30.0"
+axum = "=0.6.20"
+axum-core = "=0.3.4"

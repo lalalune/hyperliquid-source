@@ -1,0 +1,206 @@
+"""RE-006 #3915: which node #115 functions does the orderbook component own?
+
+Reads the capture as data. Reuses the Capstone reference graph of
+RE-001-node115-fde-component-ownership. Default mode recomputes everything and
+compares it with the committed records; --write regenerates them.
+"""
+import argparse
+import bisect
+import collections
+import csv
+import hashlib
+import io
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent / "RE-001-node115-fde-component-ownership"))
+import ownership  # noqa: E402
+
+OLD = HERE.parent / "RE-006-node115-orderbook-mapped-inventory/inventory.tsv"
+CORE = ("l1/src/book/", "l1/src/slab/")
+EXCHANGE = "l1/src/exchange/impl_"
+COLUMNS = ["start", "end", "bytes", "class", "owner", "files", "callers", "sources"]
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def load():
+    image, fdes, rows = ownership.graph(4)
+    extent = dict(fdes)
+    starts = [s for s, _ in fdes]
+    locations = image.locations()
+    components = json.loads((ROOT / "research/components.json").read_text())["components"]
+    part = {p: ownership.component(p, components) for p in set(locations.values())}
+
+    def containing(va):
+        i = bisect.bisect_right(starts, va) - 1
+        return starts[i] if i >= 0 and va < fdes[i][1] else None
+
+    files, callers = {}, collections.defaultdict(set)
+    for start, branches, taken, refs, _ in rows:
+        named = sorted({locations[r] for r in refs if r in locations and part[locations[r]]})
+        if named:
+            files[start] = named
+        for target in branches | taken:
+            callee = containing(target)
+            if callee is not None and callee != start:
+                callers[callee].add(start)
+    pointed = {t for p, t in image.relative.items()
+               if image.within(t, ".text") and not image.within(p, ".got")}
+    reviewed = {}
+    for w in ownership.load_registry(ROOT)["windows"]:
+        if (w["target"] == "node115" and w.get("comparison_mode") != "extent-mismatch"
+                and extent.get(w["start"]) == w["end"]):
+            reviewed[w["start"]] = ("library" if w.get("dependency") else "first-party", w["component"])
+    return extent, files, callers, pointed, reviewed, part
+
+
+def classify(files):
+    """Owner named by a source file that reviewed windows show is not inlined elsewhere."""
+    if any(f.startswith(CORE) for f in files):
+        return "core-file", "orderbook"
+    if any(f.startswith(EXCHANGE) for f in files):
+        return "other-file", "exchange"
+    return ("accessor-file" if files else "no-file"), "unresolved"
+
+
+def build(work):
+    extent, files, callers, pointed, reviewed, part = load()
+    size = {s: e - s for s, e in extent.items()}
+    mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
+    core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
+    books = {s for s, f in files.items() if "l1/src/books.rs" in f}
+    with OLD.open() as stream:
+        old = {int(r["start_va"], 16) for r in csv.DictReader(stream, delimiter="\t")}
+    sources = {"registry": mine, "core-file": core, "books.rs": books, "old-inventory": old, "work-list": work}
+    universe = set().union(*sources.values())
+    if not universe <= set(extent):
+        raise ValueError("address is not an FDE start")
+    table = []
+    for s in sorted(universe):
+        if s in reviewed:
+            kind, name = reviewed[s]
+            kind = "reviewed-" + kind
+        else:
+            kind, name = classify(files.get(s, []))
+        table.append([hex(s), hex(extent[s]), str(size[s]), kind, name, ",".join(files.get(s, [])) or "-",
+                      str(len(callers[s])), ",".join(k for k, v in sources.items() if s in v)])
+
+    classes = collections.defaultdict(lambda: [0, 0])
+    for row in table:
+        key = row[3] + ":" + row[4]
+        classes[key][0] += 1
+        classes[key][1] += int(row[2])
+    purity = {}
+    for s, (kind, name) in reviewed.items():
+        for f in files.get(s, []):
+            purity.setdefault(f, collections.Counter())[name if kind == "first-party" else "library"] += 1
+    wanted = {f for row in table if not row[3].startswith("reviewed") for f in row[5].split(",")} - {"-"}
+    seed = mine | core
+    rule = collections.Counter()
+    for s, (kind, name) in reviewed.items():
+        near = callers[s] - {s}
+        if near and near <= seed and s not in pointed:
+            rule["library" if kind == "library" else "orderbook" if name == "orderbook" else "other first-party"] += 1
+    stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
+    records = {
+        "target_sha256": ownership.SHA, "issue": 3915,
+        "classes": {k: {"functions": v[0], "bytes": v[1]} for k, v in sorted(classes.items())},
+        "universe": {"functions": len(table), "bytes": sum(int(r[2]) for r in table)},
+        "reviewed_owner_by_file": {f: dict(sorted(purity.get(f, {}).items())) for f in sorted(wanted)},
+        "all_callers_orderbook_rule": dict(sorted(rule.items())),
+        "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
+                          "owned_windows_it_lacks": len(mine - old)},
+        "total_function_windows": None,
+    }
+    return table, records
+
+
+def check(table, live):
+    """Extents, files and callers are fixed. Review state may change later and is counted."""
+    if [r[0] for r in table] != [r[0] for r in live]:
+        missing = {r[0] for r in table} - {r[0] for r in live}
+        if missing:
+            raise ValueError("inventory address lost: " + sorted(missing)[0])
+    now = {r[0]: r for r in live}
+    moved = 0
+    for row in table:
+        cur = now[row[0]]
+        for i in (1, 2, 5, 6):
+            if row[i] != cur[i]:
+                raise ValueError("target data differs at " + row[0])
+        if row[3:5] == cur[3:5]:
+            continue
+        if not row[3].startswith("reviewed") and not cur[3].startswith("reviewed"):
+            raise ValueError("classification differs at " + row[0])
+        moved += 1
+    return moved, len(live) - len(table)
+
+
+def render(table):
+    return "\n".join("\t".join(r) for r in [COLUMNS, *table]) + "\n"
+
+
+def controls(table, live):
+    rejected = 0
+    owned = next(i for i, r in enumerate(table) if r[3] == "core-file")
+    open_row = next(i for i, r in enumerate(table) if r[4] == "unresolved")
+    library = next(i for i, r in enumerate(table) if r[3] == "reviewed-library")
+    cases = [(owned, 1, hex(int(table[owned][1], 16) + 1)), (owned, 5, "l1/src/books.rs"),
+             (open_row, 4, "orderbook"), (owned, 4, "unresolved"), (library, 0, "0x1"), (open_row, 6, "99999")]
+    for i, column, value in cases:
+        bad = [list(r) for r in table]
+        bad[i][column] = value
+        try:
+            check(bad, live)
+        except ValueError:
+            rejected += 1
+    if rejected != len(cases):
+        raise ValueError(f"only {rejected} of {len(cases)} corruptions rejected")
+    return rejected
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", metavar="WORK_LIST", help="regenerate from a TSV whose first column is an address")
+    args = parser.parse_args()
+    tsv, rec = HERE / "inventory.tsv", HERE / "records.json"
+    if args.write:
+        work = set()
+        for line in Path(args.write).read_text().splitlines():
+            if line.startswith("0x"):
+                work.add(int(line.split("\t")[0], 16))
+        table, records = build(work)
+        tsv.write_text(render(table))
+        rec.write_text(json.dumps(records, indent=1) + "\n")
+    table = [r for r in csv.reader(io.StringIO(tsv.read_text()), delimiter="\t")][1:]
+    work = {int(r[0], 16) for r in table if "work-list" in r[7].split(",")}
+    live, _ = build(work)
+    records = json.loads(rec.read_text())
+    moved, added = check(table, live)
+    classes = collections.defaultdict(lambda: [0, 0])
+    for r in table:
+        classes[r[3] + ":" + r[4]][0] += 1
+        classes[r[3] + ":" + r[4]][1] += int(r[2])
+    if records["classes"] != {k: {"functions": v[0], "bytes": v[1]} for k, v in sorted(classes.items())}:
+        raise ValueError("records.json classes do not match inventory.tsv")
+    print("target", ownership.SHA)
+    for k, v in records["classes"].items():
+        print(f"{k:45}" + "{functions:6}{bytes:10}".format(**v))
+    print("universe", records["universe"])
+    print("all callers orderbook, reviewed owner:", records["all_callers_orderbook_rule"])
+    print("old inventory:", records["old_inventory"]["functions"], "functions,",
+          len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
+          records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")
+    print("inventory.tsv", digest(tsv.read_bytes()))
+    print(controls(table, live), "corruptions rejected; total_function_windows stays null")
+    print(f"registry moved since the snapshot: {moved} rows changed review state, {added} rows added", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

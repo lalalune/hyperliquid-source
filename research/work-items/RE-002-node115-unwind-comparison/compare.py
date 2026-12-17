@@ -120,10 +120,33 @@ class Ledger:
                     row = self.rows.setdefault(start, {})
                     if ident not in row:
                         why = unwind.cause(frame, self.target.frame(start)) if frame else 'compiled-has-no-fde'
+                        if why not in SAME:
+                            self.note(start, why, name, names[0], frame)
                         row[ident] = (why, len(self.harnesses), names[0], literal)
         self.harnesses.append(dict(name=name, functions=functions, bound=bound, new_windows=len(self.rows) - before,
                                    new_equal=self.equal() - equal_before, seconds=round(seconds), note=note))
         return self.harnesses[-1]
+
+    def note(self, start, why, harness, symbol, frame):
+        """Keep the compiled record of a disagreement; the ledger has only its hash."""
+        row = dict(start=f'{start:x}', result=why, harness=harness, symbol=symbol, record=frame and digest(frame))
+        if frame:
+            row.update(cfa=frame['cfa'].hex(), lsda=(frame['lsda'] or b'').hex(), sites=frame['sites'])
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.with_suffix('.disagreements').open('a') as out:
+            out.write(json.dumps(row) + '\n')
+
+    def merge(self, path):
+        """Add the rows of another ledger, for builds that ran elsewhere."""
+        rows, harnesses, seen = pickle.loads(Path(path).read_bytes())
+        shift, done = len(self.harnesses), {h['name'] for h in self.harnesses}
+        for start, row in rows.items():
+            mine = self.rows.setdefault(start, {})
+            for ident, (why, harness, symbol, literal) in row.items():
+                mine.setdefault(ident, (why, harness + shift, symbol, literal))
+        self.harnesses += harnesses
+        self.seen |= seen
+        return len(harnesses), done & {h['name'] for h in harnesses}
 
     def equal(self):
         return sum(any(v[0] == 'equal' for v in row.values()) for row in self.rows.values())
@@ -156,6 +179,19 @@ def objects(folder):
             yield blob
 
 
+def stubs():
+    """Build scripts ask for a C compiler. These stand-ins write empty outputs; no C object is read here."""
+    folder = WORK / 'stubs'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, text in (('cc', 'for a in "$@"; do [ "$p" = -o ] && : > "$a"; p=$a; done'),
+                       ('ar', 'for a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a";; esac; done')):
+        path = folder / name
+        path.write_text(f'#!/bin/sh\n{text}\nexit 0\n')
+        path.chmod(0o755)
+    suffix = TRIPLE.replace('-', '_')
+    return {f'CC_{suffix}': str(folder / 'cc'), f'CXX_{suffix}': str(folder / 'cc'), f'AR_{suffix}': str(folder / 'ar')}
+
+
 def cargo(crate, env, *words):
     """Run cargo in a harness; return the first error line, or ''."""
     command = ['nice', CARGO, '+1.95.0', *(w for item in CONFIG for w in ('--config', item)), *words]
@@ -168,10 +204,13 @@ def cargo(crate, env, *words):
     return '' if run.returncode == 0 else (errors or ['failed'])[0].replace(str(ROOT) + '/', '')[:160]
 
 
-def build(ledger, crate, jobs):
-    """One release build of a harness crate with its own profile; the objects are read, then removed."""
+def build(ledger, crate, jobs, after=None):
+    """One release build of a harness crate with its own profile; the objects are read, then removed.
+
+    after(folder, name, note) can read the same objects for another purpose before that.
+    """
     out = WORK / 'target'
-    env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS='-C save-temps --cap-lints allow')
+    env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS='-C save-temps --cap-lints allow', **stubs())
     words = ('build', f'-j{jobs}', '--release', '--offline', '--locked', '--target', TRIPLE)
     began, name = time.time(), str(crate.resolve().relative_to(ROOT))
     note = cargo(crate, env, *words)
@@ -179,6 +218,8 @@ def build(ledger, crate, jobs):
         cargo(crate, env, 'fetch', '--locked')  # Locked crates.io archives that are not cached yet.
         note = cargo(crate, env, *words)
     result = ledger.add_objects(name, list(objects(out / TRIPLE)), note, time.time() - began)
+    if after:
+        after(out / TRIPLE, name, note)
     for pattern in ('*.o', '*.bc'):
         for path in (out / TRIPLE).rglob(pattern):
             path.unlink()
@@ -191,11 +232,11 @@ def build(ledger, crate, jobs):
     return result
 
 
-def compile_file(path, out):
+def compile_file(path, out, edition='2021'):
     """One source file without crates, with the options the packets use for such probes."""
     source = path.read_text(errors='replace')
     kind = 'bin' if re.search(r'^\s*(pub )?fn main\(', source, re.M) else 'rlib'
-    command = ['nice', RUSTC, '+1.95.0', '--edition=2021', f'--crate-type={kind}', '--crate-name=probe',
+    command = ['nice', RUSTC, '+1.95.0', f'--edition={edition}', f'--crate-type={kind}', '--crate-name=probe',
                '-Copt-level=3', '-Coverflow-checks=yes', '--cap-lints=allow', '--target', TRIPLE, '--emit=obj',
                '-o', str(out), str(path)]
     try:
@@ -203,6 +244,8 @@ def compile_file(path, out):
     except subprocess.TimeoutExpired:
         return None, 'timeout'
     if run.returncode:
+        if 'only allowed in Rust 2024' in run.stderr and edition != '2024':
+            return compile_file(path, out, '2024')
         errors = [line for line in run.stderr.splitlines() if line.startswith('error')]
         return None, (errors or ['failed'])[0].replace(str(ROOT) + '/', '')[:160]
     return out.read_bytes(), ''
@@ -307,6 +350,32 @@ def summarise(target, ledger_rows, windows):
     return dict(groups=dict(nested), results={k: dict(v) for k, v in sorted(causes.items())})
 
 
+def open_windows(ledger, results):
+    """Compared windows without a rebuilt function: sizes, source packet and the reason known here."""
+    packets, lines = {}, ['packet\treason\twindows\tfde_bytes\tlsda_bytes\tstarts']
+    for shard in [ROOT / 'research/byte-windows.json', *sorted((ROOT / 'research/byte-windows').glob('*.json'))]:
+        for w in json.loads(shard.read_bytes())['windows']:
+            match = re.search('research/work-items/([^/]+)', w.get('source', {}).get('path', ''))
+            packets[w['start']] = (match[1] if match else '-', w.get('dependency'))
+    built, failed = set(), set()
+    for h in ledger.harnesses:
+        match = re.search('research/work-items/([^/@]+)', h['name'])
+        if match:
+            (built if h['functions'] else failed).add(match[1])
+    total, rows = defaultdict(Counter), defaultdict(list)
+    for start in sorted(ledger.windows.keys() - results.keys()):
+        packet, dependency = packets.get(start, ('-', None))
+        reason = ('native' if dependency == 'native-libraries' else 'other-build' if packet in built else
+                  'build-failed' if packet in failed else 'not-built')
+        fde, lsda = record_bytes(ledger.target, start)
+        total[reason].update(windows=1, fde_bytes=fde, lsda_bytes=lsda)
+        rows[packet, reason].append((start, fde, lsda))
+    for (packet, reason), group in sorted(rows.items(), key=lambda item: (-len(item[1]), item[0])):
+        lines.append(f'{packet}\t{reason}\t{len(group)}\t{sum(g[1] for g in group)}\t{sum(g[2] for g in group)}\t'
+                     + ' '.join(f'{g[0]:x}' for g in group))
+    return lines, {k: dict(v) for k, v in sorted(total.items())}
+
+
 def report(ledger):
     symbols, rows = {}, ['start\tresult\trecord\tseen\tliteral\tharness\tsymbol']
     plain = {}
@@ -325,7 +394,9 @@ def report(ledger):
         f'{i}\t' + '\t'.join(str(h[k]) for k in keys) + '\n' for i, h in enumerate(ledger.harnesses)))
     lines, others = prior(ledger.target, plain)
     (HERE / 'prior.tsv').write_text('\n'.join(lines) + '\n')
-    out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)', header=header(ledger.target), prior=others,
+    left, reasons = open_windows(ledger, plain)
+    (HERE / 'open.tsv').write_text('\n'.join(left) + '\n')
+    out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)', header=header(ledger.target), prior=others, open=reasons,
                **summarise(ledger.target, plain, ledger.windows))
     (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
     return out
@@ -387,6 +458,7 @@ def main():
     ap.add_argument('--rustc', type=Path, metavar='LIST', help='file with one source path per line')
     ap.add_argument('--objects', nargs=2, metavar=('NAME', 'DIR'))
     ap.add_argument('--sysroot', action='store_true')
+    ap.add_argument('--merge', nargs='+', type=Path, default=[], help='ledgers of other runs, for --report')
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--limit', type=float, default=float('inf'), help='stop starting builds after this many seconds')
@@ -417,6 +489,8 @@ def main():
                 if i % 100 == 99:
                     ledger.save()
             ledger.save()
+        for path in args.merge:
+            print('merged', path.name, ledger.merge(path)[0], 'harnesses')
         if args.report:
             print(json.dumps(report(ledger), indent=1))
     if args.check:

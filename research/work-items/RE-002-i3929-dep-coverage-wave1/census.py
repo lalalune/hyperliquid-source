@@ -57,6 +57,8 @@ from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, 
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+sys.path.insert(0, str(HERE / "peer-reports"))
+from dw1_reports import DW1Reports  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -175,6 +177,7 @@ def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    peers = DW1Reports(ROOT, HERE, bw, WINDOW_PREFIX)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -184,7 +187,8 @@ def load_occupied_intervals():
         if p.parent.name == HERE.name or p.name == "licenses.json":
             continue
         try:
-            d = json.loads(p.read_text())
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except Exception:
             continue
         rows = None
@@ -197,8 +201,9 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        for w in rows:
-            if is_target_disassembly(w):
+        repeated = peers.repeats(p, raw, d)
+        for index, w in enumerate(rows):
+            if index in repeated or is_target_disassembly(w):
                 continue
             s = w.get("start", w.get("start_va"))
             e = w.get("end", w.get("end_va"))

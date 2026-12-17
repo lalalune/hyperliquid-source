@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-004-node115-fee-field-owners/check.py
+0x28b7cf0 679 abci -> fees callers 0x2a8b860 keys code_to_referrer,fee_schedule,referral_bucket_millis,referrer_states,total_spot_fees_collected,trials_disabled,unrewarded_users,user_states parent_keys {}
+0x293d7c0 145 abci -> fees callers 0x28b7cf0 keys total_fees_collected parent_keys {'0x28b7cf0': 8}
+0x293f620 286 abci -> fees callers 0x28b7cf0 keys collected_builder_fees parent_keys {'0x28b7cf0': 8}
+0x3d33bc0 145 abci -> fees callers 0x3c13960 keys total_fees_collected parent_keys {'0x3c13960': 7}
+0x3d34830 145 abci -> fees callers 0x3c13960 keys total_spot_fees_collected parent_keys {'0x3c13960': 7}
+0x282e080 289 fees -> risk callers 0x27502f0 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x27502f0': 10}
+0x282ec90 289 fees -> risk callers 0x274fba0 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x274fba0': 8}
+0x44f5e80 289 fees -> risk callers 0x4481b40 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x4481b40': 10}
+0x44f8850 289 fees -> risk callers 0x4481380 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x4481380': 8}
+0x5b68f20 289 fees -> risk callers 0x5aec1f0 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x5aec1f0': 8}
+0x5b6ad90 289 fees -> risk callers 0x5aec940 keys daily_exchange_scaled_and_raw_vlms parent_keys {'0x5aec940': 10}
+decoder 0x1c0f1a0 struct FeeTracker with 10 elements slot 0x641d2d0 keys 10 code_to_referrer,collected_builder_fees,fee_schedule,referral_bucket_millis,referrer_states,total_fees_collected,total_spot_fees_collected,trials_disabled,unrewarded_users,user_states
+decoder 0x1beb080 struct Clearinghouse with 19 elements slot 0x641f0e0 keys 7 adl_shortfall_remaining,bridge2_withdraw_fee,daily_exchange_scaled_and_raw_vlms,last_set_global_time,override_max_signed_distances_from_oracle,perform_auto_deleveraging,total_net_deposit
+owners supported: 11
+$ python3 tools/byte_window_overlaps.py
+exit 0

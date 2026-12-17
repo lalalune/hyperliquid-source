@@ -1,0 +1,1072 @@
+start	end	bytes	role	detail	callers	callers_outside	address_taken	locations	owner	compared
+0x1506710	0x1506834	292	registered	-	1	1	0	-	action-dispatch	1
+0x169bd50	0x169bf23	467	private	from central register_validator handler	1	0	0	-	-	0
+0x1d65fc0	0x1d660b3	243	private	from central user_outcome handler	1	0	0	-	dependency:rust-alloc	1
+0x1d73960	0x1d73b5b	507	private	from central convert_to_multi_sig_user handler, central convert_to_multi_sig_user wrapper	2	0	0	-	-	0
+0x22bbd20	0x22bbe7e	350	private	from 0x2947ff0	1	0	0	-	-	0
+0x22be440	0x22be651	529	private	from 0x2785b80	1	0	0	-	-	0
+0x22be660	0x22be864	516	private	from 0x27848b0	1	0	0	-	-	0
+0x22def80	0x22e040d	5261	private	from central evm_raw_tx handler	1	0	0	-	-	0
+0x22f06c0	0x22f09b1	753	private	from central reassess_fees handler	1	0	0	assets	-	0
+0x231cae0	0x231cc28	328	private	from central batch_modify handler	1	0	0	-	-	0
+0x2321f50	0x23220b1	353	private	from central hip3_deploy handler	1	0	0	-	-	0
+0x23224f0	0x232259f	175	private	from central hip3_deploy handler	1	0	0	-	-	0
+0x2322c30	0x2322cad	125	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x2323690	0x232370e	126	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x234dd40	0x234dff1	689	private	from central set_global handler	1	0	0	-	-	0
+0x23853b0	0x2385465	181	entry	central set_referrer handler	1	0	0	-	action-dispatch	1
+0x2385470	0x238552a	186	entry	central token_delegate handler	1	0	0	-	action-dispatch	1
+0x2385530	0x23856b7	391	entry	central start_fee_trial handler	2	0	0	-	action-dispatch	1
+0x2392180	0x23921fa	122	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2392200	0x2392308	264	entry	central set_display_name handler	1	0	0	-	action-dispatch	1
+0x23989e0	0x2398c3f	607	entry	central usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x2398c40	0x2398cb6	118	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2398cc0	0x2398df0	304	entry	central approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x2399040	0x2399249	521	entry	central force_increase_epoch handler	2	0	0	-	action-dispatch	1
+0x2399250	0x23992d1	129	private	from central send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x23992e0	0x2399496	438	group	from 0x2bdb5b0, central send_to_evm_with_data wrapper	2	0	0	-	-	0
+0x23994a0	0x23995a8	264	entry	central sub_account_transfer handler	2	0	0	-	action-dispatch	1
+0x23995b0	0x2399626	118	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2399630	0x23997cf	415	entry	central user_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x23997d0	0x2399968	408	entry	central user_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x2399970	0x2399a03	147	entry	central agent_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x2399a10	0x2399bae	414	entry	central user_portfolio_margin handler	1	0	0	-	action-dispatch	1
+0x239ac10	0x239ad24	276	entry	central convert_to_multi_sig_user handler	1	0	0	-	action-dispatch	1
+0x239d920	0x239da11	241	entry	central system_usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x239da20	0x239da96	118	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x239daa0	0x239db4a	170	entry	central system_approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x23c28e0	0x23c297c	156	registered	-	1	1	0	-	action-dispatch	1
+0x23c2980	0x23c2a36	182	registered	-	1	1	0	-	action-dispatch	1
+0x242a8d0	0x242a95b	139	private	from 0x2398c40, 0x23995b0, 0x239da20	9	0	0	-	dependency:rust-alloc	1
+0x2436940	0x2436c8a	842	private	from 0x245b670, central gov_propose handler	2	0	0	-	action-wire	1
+0x243d590	0x243d6d1	321	private	from 0x2398c40, 0x23995b0, 0x239da20	19	0	0	-	dependency:rust-alloc	1
+0x2443a40	0x2443dea	938	entry	from 0x245b670, 0x2474630, 0x27848b0	125	27	0	-	dependency:rust-alloc	1
+0x2457a50	0x2457b14	196	entry	central gov_vote handler	1	0	0	-	action-dispatch	1
+0x2457b20	0x2457cad	397	entry	central usd_send handler	2	0	0	-	action-dispatch	1
+0x245b670	0x245b74c	220	group	from 0x2bdb5b0, central cdeposit wrapper	2	0	0	-	action-dispatch	1
+0x245b750	0x245b8b2	354	entry	central spot_send handler	2	0	0	-	action-dispatch	1
+0x245b8c0	0x245b9b6	246	group	from 0x2bdb5b0	1	0	0	-	-	0
+0x246add0	0x246b1ad	989	private	from central sign_validator_set_update handler, central vote_eth_finalized_validator_set_update handler, central vote_eth_finalized_validator_set_update wrapper	4	0	0	-	dependency:rust-alloc	1
+0x246c950	0x246c995	69	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x246ca90	0x246cad5	69	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x246cae0	0x246cb25	69	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x246cbd0	0x246cc15	69	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x246cd10	0x246cdc8	184	entry	central withdraw3 handler	2	0	0	action-wire	action-wire	1
+0x246cdd0	0x246ce46	118	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x246ce50	0x246d01b	459	entry	central send_asset handler	2	0	0	-	action-dispatch	1
+0x246d020	0x246d09a	122	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2474630	0x24746bb	139	entry	from 0x262bb70, 0x26683f0, 0x273fd20	127	24	0	-	dependency:rust-alloc	1
+0x2484830	0x2484cb2	1154	entry	central gov_propose handler	2	0	0	-	-	0
+0x24eb5e0	0x24eb969	905	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x24edf30	0x24ee358	1064	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x24f65b0	0x24f6abb	1291	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-alloc	1
+0x250f1e0	0x250f364	388	entry	central cancel_by_cloid handler	1	0	0	-	action-dispatch	1
+0x250f370	0x250f3c7	87	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x250f3d0	0x250f614	580	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x25bfd90	0x25bfed2	322	entry	central update_user_leverage handler	2	0	0	-	action-dispatch	1
+0x25c0200	0x25c035f	351	entry	central update_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x25d5bb0	0x25d5d24	372	private	from central spot_deploy handler	1	0	0	-	-	0
+0x25e3b00	0x25e3c43	323	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x25e3c50	0x25e4025	981	group	from 0x2bdb920	1	0	0	-	-	0
+0x25e4030	0x25e4254	548	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x25e4260	0x25e4484	548	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x25f99f0	0x25f9aba	202	private	from central liquidate handler	1	0	0	-	dependency:rust-core	1
+0x25fa400	0x25fa482	130	private	from central liquidate handler	1	0	0	-	-	0
+0x2608d60	0x2608edf	383	entry	central cancel handler	2	1	0	-	action-dispatch	1
+0x2608ee0	0x2608f36	86	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2608f40	0x2609174	564	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x262aa00	0x262bb67	4455	entry	central liquidate handler	2	0	0	dex-registry	-	0
+0x262bb70	0x262bbf9	137	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x262bc00	0x262c27b	1659	group	from 0x2bdb920	1	0	0	-	-	0
+0x2668210	0x26683e2	466	entry	central activate_outcome_deployer handler	2	0	0	-	action-dispatch	1
+0x26683f0	0x2668470	128	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2668e80	0x2668f15	149	entry	central agent_enable_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x26f6360	0x26f67f0	1168	private	from central create_sub_account handler, central reassess_fees handler	2	0	0	-	-	0
+0x27048a0	0x2704e4f	1455	caller	-	1	1	0	-	action-dispatch	1
+0x273f660	0x273fd18	1720	entry	central net_child_vault_positions handler	2	0	0	dex-registry	-	0
+0x273fd20	0x273fda9	137	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x273fdb0	0x273fe80	208	entry	central validator_l1_update_reference_oracle handler	1	0	0	-	action-dispatch	1
+0x274b760	0x274b889	297	private	from central trailing_stop_order handler	1	0	0	-	-	0
+0x2755010	0x27551ba	426	registered	-	1	1	0	-	action-dispatch	1
+0x27606d0	0x2760bbc	1260	private	from central vote_l1_hash handler	1	0	0	abci	-	0
+0x2760bc0	0x27610ac	1260	private	from central vote_abci_digest handler	1	0	0	abci	-	0
+0x2767d10	0x27680b6	934	private	from central set_global handler	1	0	0	dex-registry	-	0
+0x276d1d0	0x276d4c1	753	private	from central reassess_fees handler	1	0	0	assets	-	0
+0x27797c0	0x277986b	171	private	from central set_global handler	1	0	0	-	dependency:rust-core	1
+0x2781b00	0x2781b7c	124	private	from central set_global handler	1	0	0	-	dependency:rust-core	1
+0x2784740	0x27848aa	362	private	from central batch_modify wrapper, 0x2cf0440	2	0	0	-	dependency:rust-core	1
+0x27848b0	0x2784a1a	362	group	from 0x2bdb5b0, central order wrapper	2	0	0	-	dependency:rust-core	1
+0x27852b0	0x278541a	362	private	from 0x2608ee0, central cancel wrapper	2	0	0	-	dependency:rust-core	1
+0x2785a10	0x2785b7a	362	private	from 0x250f370, central cancel_by_cloid wrapper	2	0	0	-	dependency:rust-core	1
+0x2785b80	0x2785cea	362	group	from 0x2bdb5b0, central top_up_strict_isolated_margin wrapper, central modify wrapper	8	0	0	-	dependency:rust-core	1
+0x2830710	0x2831201	2801	entry	central set_global handler	2	0	0	dex-registry	-	0
+0x283ad10	0x283af1e	526	entry	central vote_l1_hash handler	2	0	0	-	action-dispatch	1
+0x283b2e0	0x283b485	421	entry	central create_vault handler	2	0	0	-	action-dispatch	1
+0x283b490	0x283b519	137	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283b520	0x283b5a1	129	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x283b5b0	0x283bf9d	2541	entry	central user_outcome handler	2	0	0	action-wire	action-wire	1
+0x283bfa0	0x283c020	128	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283c020	0x283c0a9	137	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283c0b0	0x283c131	129	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x283c2d0	0x283c628	856	entry	central outcome_deploy handler	2	0	0	-	-	0
+0x283c630	0x283c6b0	128	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283c6b0	0x283c768	184	entry	central vault_transfer handler	2	0	0	action-wire	action-wire	1
+0x283c770	0x283c7f9	137	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283c800	0x283c881	129	group	from 0x2bdb920	1	0	0	-	action-dispatch	1
+0x283c890	0x283c8f8	104	entry	central evm_user_modify handler	1	0	0	-	action-dispatch	1
+0x283c900	0x283c9ab	171	entry	central schedule_cancel handler	1	0	0	-	action-dispatch	1
+0x283c9b0	0x283c9fa	74	registered	-	1	1	0	-	action-dispatch	1
+0x283ca00	0x283cbef	495	entry	central system_spot_send handler	2	0	0	-	action-dispatch	1
+0x283cbf0	0x283cc43	83	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x283cc50	0x283cf7c	812	entry	central vote_eth_deposit handler	2	0	0	-	-	0
+0x283cf80	0x283d034	180	entry	central vault_distribute handler	2	0	0	-	action-dispatch	1
+0x285c210	0x285c2f1	225	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x285c300	0x285c72f	1071	entry	central validator_l1_vote handler	2	0	0	-	-	0
+0x285c730	0x285c7dd	173	entry	central register_referrer handler	1	0	0	-	action-dispatch	1
+0x285c7e0	0x285d19b	2491	entry	central create_sub_account handler	2	0	0	assets	-	0
+0x285d1a0	0x285d2d2	306	entry	central sub_account_modify handler	1	0	0	-	action-dispatch	1
+0x285d2e0	0x285d437	343	entry	central gossip_priority_bid handler	2	0	0	-	action-dispatch	1
+0x285d440	0x285e103	3267	entry	central trailing_stop_order handler	2	0	0	assets,dex-registry	-	0
+0x285e110	0x285e20d	253	entry	central validator_l1_stream handler	1	0	0	-	action-dispatch	1
+0x285e210	0x285e2c1	177	entry	central finalize_evm_contract handler	1	0	0	-	action-dispatch	1
+0x285e2d0	0x285e369	153	entry	central reserve_request_weight handler	1	0	0	-	action-dispatch	1
+0x285e370	0x285e47b	267	entry	central hip3_liquidator_transfer handler	2	0	0	-	action-dispatch	1
+0x285e480	0x285e5bf	319	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x285e5c0	0x285e6d8	280	entry	central sub_account_spot_transfer handler	1	0	0	-	action-dispatch	1
+0x285e890	0x285eb2c	668	entry	central top_up_strict_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x285eb90	0x285ef17	903	entry	central l1_validator_vote_bridge_deposit handler	2	0	0	-	action-dispatch	1
+0x285f290	0x285f31c	140	entry	central deployer_send_to_evm_for_frozen_user handler	1	0	0	-	action-dispatch	1
+0x287e450	0x287ec7f	2095	registered	-	3	3	0	-	action-dispatch	1
+0x287ec80	0x287f361	1761	registered	-	2	2	0	-	action-dispatch	1
+0x288b6e0	0x288b77c	156	registered	-	1	1	0	-	action-dispatch	1
+0x288b780	0x288b836	182	registered	-	1	1	0	-	action-dispatch	1
+0x288b840	0x288b8dc	156	registered	-	1	1	0	-	action-dispatch	1
+0x288b8e0	0x288b996	182	registered	-	1	1	0	-	action-dispatch	1
+0x28b5a70	0x28b5d8e	798	private	from central trailing_stop_order handler	1	0	0	assets	-	0
+0x28d9220	0x28d947d	605	registered	-	1	1	0	-	action-dispatch	1
+0x28d9480	0x28d96dd	605	registered	-	1	1	0	-	action-dispatch	1
+0x28d96e0	0x28d993d	605	registered	-	1	1	0	-	action-dispatch	1
+0x28d9940	0x28d9b9d	605	registered	-	1	1	0	-	action-dispatch	1
+0x2931bf0	0x2931c46	86	private	from central hip3_deploy handler	1	0	0	-	dependency:rust-core	1
+0x2935220	0x29353ed	461	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2939d00	0x2939dda	218	entry	central modify handler	1	0	0	-	action-dispatch	1
+0x29414e0	0x294173c	604	entry	central twap_order handler	2	0	0	-	action-dispatch	1
+0x29467e0	0x2947ff0	6160	entry	central hip3_deploy handler	2	0	0	-	-	0
+0x2947ff0	0x29486f9	1801	group	from 0x2bdb5b0, central hip3_deploy wrapper	2	0	0	dex-registry	-	0
+0x2948700	0x29491c7	2759	entry	central spot_deploy handler	2	0	0	-	-	0
+0x29491d0	0x29492ec	284	entry	central system_bole handler	1	0	0	-	action-dispatch	1
+0x29492f0	0x2949399	169	entry	central vote_global handler	1	0	0	-	action-dispatch	1
+0x294fdd0	0x294ffde	526	entry	central vote_abci_digest handler	2	0	0	-	action-dispatch	1
+0x2962880	0x2962a96	534	entry	central authorize_aqav2_role handler	2	0	0	-	action-dispatch	1
+0x296e160	0x296e2a1	321	entry	central sign_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x2986330	0x298641a	234	entry	central vote_eth_finalized_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x29b07e0	0x29b0873	147	private	from central evm_raw_tx handler	1	0	0	-	-	0
+0x29fc880	0x29fc8b1	49	private	from central evm_raw_tx handler	1	0	0	-	dependency:vendored-crates	1
+0x2a1dd50	0x2a1eb71	3617	entry	central evm_raw_tx handler	2	0	0	-	-	0
+0x2a1eb80	0x2a1ec81	257	group	from 0x2bdb5b0, central cdeposit2 wrapper	2	0	0	-	action-dispatch	1
+0x2a2fb70	0x2a2fd02	402	entry	central twap_cancel handler	1	0	0	-	action-dispatch	1
+0x2a8ab70	0x2a8ae55	741	entry	from central sub_account_modify wrapper, central claim_rewards wrapper, central send_to_evm_with_data wrapper	93	1	0	-	action-dispatch	1
+0x2b70940	0x2b70a37	247	entry	central csigner handler	1	0	0	-	action-dispatch	1
+0x2b91050	0x2b9119e	334	entry	central validator_l1_status handler	1	0	0	-	action-dispatch	1
+0x2ba0a70	0x2ba1aef	4223	registered	-	2	2	0	-	action-dispatch	1
+0x2ba1af0	0x2ba2bde	4334	registered	-	2	2	0	-	action-dispatch	1
+0x2ba5930	0x2ba5c85	853	registered	-	3	3	0	-	action-dispatch	1
+0x2ba5c90	0x2ba5fd4	836	registered	-	2	2	0	-	action-dispatch	1
+0x2bda7c0	0x2bdb225	2661	entry	-	3	3	0	-	action-dispatch	1
+0x2bdb5b0	0x2bdb911	865	group	key selector router	1	0	0	-	action-dispatch	1
+0x2bdb920	0x2bdba96	374	group	group router	1	1	0	-	-	0
+0x2bdbaa0	0x2bdcb65	4293	entry	central multi_sig handler	1	0	0	-	action-dispatch	1
+0x2bdd3b0	0x2bddab2	1794	private	from central create_vault handler	1	0	0	dex-registry	-	0
+0x2bddac0	0x2bde423	2403	private	from central vault_distribute handler	1	0	0	dex-registry	-	0
+0x2bde430	0x2bde65d	557	entry	central vault_modify handler	2	0	0	-	action-dispatch	1
+0x2bde720	0x2bdf20a	2794	private	from central net_child_vault_positions handler	1	0	0	dex-registry	-	0
+0x2bed270	0x2bedca2	2610	entry	central reassess_fees handler	4	2	0	assets	-	0
+0x2bef7b0	0x2befe1b	1643	private	from central validator_l1_vote handler	1	0	0	-	-	0
+0x2befe20	0x2bf00e8	712	private	from central validator_l1_stream handler, central validator_l1_stream wrapper	2	0	0	-	-	0
+0x2bf00f0	0x2bf1e87	7575	private	from central vote_global handler, central vote_global wrapper	2	0	0	exchange	-	0
+0x2bf1e90	0x2bf2a54	3012	private	from central validator_l1_update_reference_oracle handler, central validator_l1_update_reference_oracle wrapper	2	0	0	dex-registry	-	0
+0x2bfb080	0x2bfb825	1957	private	from central usd_send handler	1	0	0	assets	-	0
+0x2bfb830	0x2bfbe1a	1514	entry	central claim_rewards handler	2	0	0	assets	-	0
+0x2c007e0	0x2c00d1f	1343	private	from central sub_account_transfer handler	1	0	0	dex-registry	-	0
+0x2c00d20	0x2c00e90	368	private	from central usd_class_transfer handler, central user_dex_abstraction handler, central user_set_abstraction handler	7	0	0	-	action-dispatch	1
+0x2c02dd0	0x2c03083	691	entry	central vote_eth_finalized_withdrawal handler	2	0	0	dex-registry	dex-registry	1
+0x2c032c0	0x2c03528	616	private	from central sub_account_spot_transfer handler, central sub_account_spot_transfer wrapper	2	0	0	-	-	0
+0x2c037a0	0x2c03970	464	private	from central usd_class_transfer handler, central system_usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x2c03970	0x2c03ec2	1362	entry	central sub_account_modify wrapper	1	0	0	-	action-dispatch	1
+0x2c03ed0	0x2c0434f	1151	entry	central claim_rewards wrapper	1	0	0	-	action-dispatch	1
+0x2c04350	0x2c04899	1353	entry	central send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x2c048a0	0x2c04e23	1411	entry	central user_portfolio_margin wrapper	1	0	0	-	action-dispatch	1
+0x2c04e30	0x2c05369	1337	entry	central validator_l1_update_reference_oracle wrapper	1	0	0	-	action-dispatch	1
+0x2c05370	0x2c057af	1087	entry	central authorize_aqav2_role wrapper	1	0	0	-	action-dispatch	1
+0x2c057b0	0x2c05c6d	1213	entry	central sub_account_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c05c70	0x2c060af	1087	entry	central approve_agent3 wrapper	1	0	0	-	action-dispatch	1
+0x2c060b0	0x2c0652a	1146	entry	central token_delegate wrapper	1	0	0	-	action-dispatch	1
+0x2c06530	0x2c068a1	881	entry	central schedule_cancel wrapper	1	0	0	-	action-dispatch	1
+0x2c068b0	0x2c06d92	1250	entry	central finalize_evm_contract wrapper	1	0	0	-	action-dispatch	1
+0x2c06da0	0x2c0725f	1215	entry	central register_validator wrapper	1	0	0	-	action-dispatch	1
+0x2c07260	0x2c07721	1217	entry	central bole wrapper	1	0	0	-	action-dispatch	1
+0x2c07730	0x2c07c0d	1245	entry	central net_child_vault_positions wrapper	1	0	0	-	action-dispatch	1
+0x2c07c10	0x2c08128	1304	entry	central vote_eth_finalized_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x2c08130	0x2c085f1	1217	entry	central vote_eth_finalized_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x2c08600	0x2c08ac8	1224	entry	central set_display_name wrapper	1	0	0	-	action-dispatch	1
+0x2c08ad0	0x2c08ef5	1061	entry	central force_increase_epoch wrapper	1	0	0	-	action-dispatch	1
+0x2c08f00	0x2c093fa	1274	entry	central convert_to_multi_sig_user wrapper	1	0	0	-	action-dispatch	1
+0x2c09400	0x2c09979	1401	entry	central top_up_strict_isolated_margin wrapper	1	0	0	-	action-dispatch	1
+0x2c09980	0x2c09fed	1645	entry	central spot_send wrapper	1	0	0	-	action-dispatch	1
+0x2c09ff0	0x2c0a610	1568	entry	central modify wrapper	1	0	0	-	action-dispatch	1
+0x2c0a610	0x2c0ab47	1335	entry	central twap_cancel wrapper	1	0	0	-	action-dispatch	1
+0x2c0ab50	0x2c0b02d	1245	entry	central vault_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c0b030	0x2c0b5a0	1392	entry	central approve_builder_fee wrapper	1	0	0	-	action-dispatch	1
+0x2c0b5a0	0x2c0ba3d	1181	entry	central reserve_request_weight wrapper	1	0	0	-	action-dispatch	1
+0x2c0ba40	0x2c0bf9c	1372	entry	central system_bole wrapper	1	0	0	-	action-dispatch	1
+0x2c0bfa0	0x2c0c519	1401	entry	central trailing_stop_order wrapper	1	0	0	-	action-dispatch	1
+0x2c0c520	0x2c0cb1f	1535	entry	central system_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x2c0cb20	0x2c0d184	1636	entry	central hip3_liquidator_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c0d190	0x2c0d62b	1179	entry	central register_referrer wrapper	1	0	0	-	action-dispatch	1
+0x2c0d630	0x2c0da55	1061	entry	central l1_validator_vote_bridge_deposit wrapper	1	0	0	-	action-dispatch	1
+0x2c0da60	0x2c0df3d	1245	entry	central create_vault wrapper	1	0	0	-	action-dispatch	1
+0x2c0df40	0x2c0e41d	1245	entry	central vault_distribute wrapper	1	0	0	-	action-dispatch	1
+0x2c0e420	0x2c0e99c	1404	entry	central user_set_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x2c0e9a0	0x2c0eddf	1087	entry	central spot_deploy wrapper	1	0	0	-	action-dispatch	1
+0x2c0ede0	0x2c0f34b	1387	entry	central cancel wrapper	1	0	0	-	action-dispatch	1
+0x2c0f350	0x2c0f802	1202	entry	central cvalidator wrapper	2	1	0	-	action-dispatch	1
+0x2c0f810	0x2c0fda9	1433	entry	central cdeposit2 wrapper	1	0	0	-	action-dispatch	1
+0x2c0fdb0	0x2c103ab	1531	entry	central agent_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x2c103b0	0x2c10891	1249	entry	central validator_sign_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x2c108a0	0x2c10d6e	1230	entry	central activate_outcome_deployer wrapper	1	0	0	-	action-dispatch	1
+0x2c10d70	0x2c1128c	1308	entry	central system_spot_send wrapper	1	0	0	-	action-dispatch	1
+0x2c11290	0x2c116a2	1042	entry	central noop wrapper	1	0	0	-	action-dispatch	1
+0x2c116b0	0x2c11ae7	1079	entry	central reassess_fees wrapper	1	0	0	-	action-dispatch	1
+0x2c11af0	0x2c12049	1369	entry	central update_user_leverage wrapper	1	0	0	-	action-dispatch	1
+0x2c12050	0x2c1268b	1595	entry	central batch_modify wrapper	1	0	0	-	action-dispatch	1
+0x2c12690	0x2c12c09	1401	entry	central multi_sig wrapper	1	0	0	-	action-dispatch	1
+0x2c12c10	0x2c13065	1109	entry	central spot_user wrapper	1	0	0	-	action-dispatch	1
+0x2c13070	0x2c13564	1268	entry	central system_approve_builder_fee wrapper	1	0	0	-	action-dispatch	1
+0x2c13570	0x2c139af	1087	entry	central validator_l1_vote wrapper	1	0	0	-	action-dispatch	1
+0x2c139b0	0x2c13e6d	1213	entry	central system_usd_class_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c13e70	0x2c143c9	1369	entry	central update_isolated_margin wrapper	1	0	0	-	action-dispatch	1
+0x2c143d0	0x2c149a8	1496	entry	central validator_l1_status wrapper	1	0	0	-	action-dispatch	1
+0x2c149b0	0x2c14dd5	1061	entry	central staking_link_disable_trading_user wrapper	1	0	0	-	action-dispatch	1
+0x2c14de0	0x2c1521f	1087	entry	central vote_eth_deposit wrapper	1	0	0	-	action-dispatch	1
+0x2c15220	0x2c1565f	1087	entry	central start_fee_trial wrapper	1	0	0	-	action-dispatch	1
+0x2c15660	0x2c15b32	1234	entry	central agent_set_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x2c15b40	0x2c16011	1233	entry	central outcome_deploy wrapper	2	1	0	-	action-dispatch	1
+0x2c16020	0x2c1645f	1087	entry	central gossip_priority_bid wrapper	1	0	0	-	action-dispatch	1
+0x2c16460	0x2c168db	1147	entry	central cwithdraw wrapper	1	0	0	-	action-dispatch	1
+0x2c168e0	0x2c16ea9	1481	entry	central order wrapper	1	0	0	-	action-dispatch	1
+0x2c16eb0	0x2c172d5	1061	entry	central vote_l1_hash wrapper	1	0	0	-	action-dispatch	1
+0x2c172e0	0x2c17816	1334	entry	central csigner wrapper	1	0	0	-	action-dispatch	1
+0x2c17820	0x2c17db9	1433	entry	central cdeposit wrapper	1	0	0	-	action-dispatch	1
+0x2c17dc0	0x2c182a9	1257	entry	central usd_send wrapper	1	0	0	-	action-dispatch	1
+0x2c182b0	0x2c186ef	1087	entry	central create_sub_account wrapper	1	0	0	-	action-dispatch	1
+0x2c186f0	0x2c18c35	1349	entry	central sub_account_spot_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c18c40	0x2c190fd	1213	entry	central liquidate wrapper	1	0	0	-	action-dispatch	1
+0x2c19100	0x2c1960a	1290	entry	central gov_vote wrapper	1	0	0	-	action-dispatch	1
+0x2c19610	0x2c19a35	1061	entry	central vote_abci_digest wrapper	1	0	0	-	action-dispatch	1
+0x2c19a40	0x2c19f15	1237	entry	central deployer_send_to_evm_for_frozen_user wrapper	1	0	0	-	action-dispatch	1
+0x2c19f20	0x2c1a3ee	1230	entry	central user_outcome wrapper	1	0	0	-	action-dispatch	1
+0x2c1a3f0	0x2c1a92d	1341	entry	central vault_modify wrapper	1	0	0	-	action-dispatch	1
+0x2c1a930	0x2c1aedb	1451	entry	central send_asset wrapper	1	0	0	-	action-dispatch	1
+0x2c1aee0	0x2c1b31f	1087	entry	central set_global wrapper	1	0	0	-	action-dispatch	1
+0x2c1b320	0x2c1b7c3	1187	entry	central set_referrer wrapper	1	0	0	-	action-dispatch	1
+0x2c1b7d0	0x2c1bcad	1245	entry	central usd_class_transfer wrapper	1	0	0	-	action-dispatch	1
+0x2c1bcb0	0x2c1c232	1410	entry	central user_dex_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x2c1c240	0x2c1c67f	1087	entry	central evm_raw_tx wrapper	1	0	0	-	action-dispatch	1
+0x2c1c680	0x2c1cbc9	1353	entry	central hip3_deploy wrapper	1	0	0	-	action-dispatch	1
+0x2c1cbd0	0x2c1d064	1172	entry	central cuser_modify wrapper	1	0	0	-	action-dispatch	1
+0x2c1d070	0x2c1d58a	1306	entry	central link_staking_user wrapper	1	0	0	-	action-dispatch	1
+0x2c1d590	0x2c1da4b	1211	entry	central evm_user_modify wrapper	1	0	0	-	action-dispatch	1
+0x2c1da50	0x2c1df29	1241	entry	central vote_global wrapper	1	0	0	-	action-dispatch	1
+0x2c1df30	0x2c1e43a	1290	entry	central validator_l1_stream wrapper	1	0	0	-	action-dispatch	1
+0x2c1e440	0x2c1e91d	1245	entry	central withdraw3 wrapper	1	0	0	-	action-dispatch	1
+0x2c1e920	0x2c1edbe	1182	entry	central agent_enable_dex_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x2c1edc0	0x2c1f366	1446	entry	central sign_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x2c1f370	0x2c1f909	1433	entry	central twap_order wrapper	1	0	0	-	action-dispatch	1
+0x2c1f910	0x2c1fd35	1061	entry	central gov_propose wrapper	1	0	0	-	action-dispatch	1
+0x2c1fd40	0x2c202a4	1380	entry	central cancel_by_cloid wrapper	1	0	0	-	action-dispatch	1
+0x2c202b0	0x2c206ab	1019	entry	from central sub_account_modify wrapper, central claim_rewards wrapper, central send_to_evm_with_data wrapper	92	0	0	assets	action-dispatch	1
+0x2c206b0	0x2c20a84	980	entry	from central sub_account_modify wrapper, central claim_rewards wrapper, central send_to_evm_with_data wrapper	92	0	0	-	action-dispatch	1
+0x2c269b0	0x2c26b7a	458	private	from central user_outcome handler	1	0	0	exchange	exchange	1
+0x2c28f20	0x2c2c46b	13643	private	from central order handler	1	0	0	dex-registry,orderbook	-	0
+0x2c2c470	0x2c2c5bb	331	private	from central cancel handler, central cancel wrapper	2	0	0	-	-	0
+0x2c2c5c0	0x2c2cb35	1397	private	from central trailing_stop_order handler	1	0	0	dex-registry,orderbook	orderbook	1
+0x2c2cb40	0x2c2cf4a	1034	private	from central schedule_cancel handler, central schedule_cancel wrapper	2	0	0	-	-	0
+0x2c2cf50	0x2c2d6e6	1942	private	from central update_user_leverage handler	1	0	0	dex-registry,exchange	-	0
+0x2c2d6f0	0x2c2de60	1904	private	from central update_isolated_margin handler	1	0	0	dex-registry,exchange	-	0
+0x2c2e230	0x2c2e7d2	1442	private	from central twap_order handler	1	0	0	dex-registry	-	0
+0x2c2f020	0x2c2f7c2	1954	private	from central twap_cancel handler, central twap_cancel wrapper	2	0	0	dex-registry	-	0
+0x2c2f7d0	0x2c2f927	343	private	from central cancel_by_cloid handler, central cancel_by_cloid wrapper	2	0	0	-	-	0
+0x2c2f930	0x2c30093	1891	private	from central top_up_strict_isolated_margin handler	1	0	0	dex-registry,exchange	-	0
+0x2c32660	0x2c32960	768	private	from central gossip_priority_bid handler	1	0	0	-	-	0
+0x2c33240	0x2c3368e	1102	entry	central agent_send_asset handler	2	0	0	-	-	0
+0x2c33690	0x2c3387b	491	entry	central system_send_asset handler	2	0	0	-	action-dispatch	1
+0x2c33880	0x2c343a9	2857	entry	central send_to_evm_with_data handler	2	1	0	-	-	0
+0x2c36330	0x2c36762	1074	private	from central send_asset handler, central agent_send_asset handler, central send_to_evm_with_data handler	3	0	0	-	-	0
+0x2c36940	0x2c36aef	431	private	from 0x2392180, 0x246d020, central agent_send_asset wrapper	4	0	0	-	-	0
+0x2c39080	0x2c39aa6	2598	private	from central user_outcome handler	1	0	0	dex-registry,exchange	-	0
+0x2c39ab0	0x2c3a00e	1374	private	from central vault_transfer handler	1	0	0	dex-registry,exchange	-	0
+0x2c3bd50	0x2c3c2ae	1374	private	from central withdraw3 handler	1	0	0	dex-registry,exchange	-	0
+0x2c3d2e0	0x2c3d692	946	private	from central cdeposit handler	1	0	0	assets	-	0
+0x2c47660	0x2c4d2e9	23689	private	from central hip3_deploy handler	1	0	0	assets	-	0
+0x2c4faf0	0x2c4fcc3	467	registered	from 0x2947ff0	3	2	0	-	action-dispatch	1
+0x2c4fcd0	0x2c4fe22	338	registered	-	1	1	0	-	action-dispatch	1
+0x2c54190	0x2c5425e	206	private	from central spot_deploy handler	1	0	0	assets	assets	1
+0x2c54260	0x2c54395	309	private	from central spot_deploy handler	1	0	0	assets	assets	1
+0x2c543a0	0x2c544ef	335	private	from central spot_deploy handler	1	0	0	-	exchange	1
+0x2c544f0	0x2c54de0	2288	private	from central finalize_evm_contract handler, central finalize_evm_contract wrapper	2	0	0	assets,foundation	-	0
+0x2c55040	0x2c552e8	680	private	from central spot_deploy handler	1	0	0	assets,orderbook	orderbook	1
+0x2c55890	0x2c55a1b	395	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2c56940	0x2c56a74	308	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2c56a80	0x2c56db0	816	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2c56db0	0x2c57083	723	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2c579f0	0x2c57afe	270	private	from central spot_deploy handler	1	0	0	assets	assets	1
+0x2c57b00	0x2c57e81	897	private	from central spot_deploy handler	1	0	0	-	-	0
+0x2c58320	0x2c58872	1362	private	from central deployer_send_to_evm_for_frozen_user handler, central deployer_send_to_evm_for_frozen_user wrapper	2	0	0	assets	-	0
+0x2c58880	0x2c58947	199	private	from central spot_deploy handler	1	0	0	assets	assets	1
+0x2c58950	0x2c58c62	786	private	from central spot_deploy handler	1	0	0	assets	-	0
+0x2c5f370	0x2c5f64f	735	private	from central activate_outcome_deployer handler	1	0	0	-	-	0
+0x2c5f650	0x2c5fa7e	1070	private	from central activate_outcome_deployer handler	1	0	0	-	-	0
+0x2c66560	0x2c6672e	462	registered	-	6	6	0	-	action-dispatch	1
+0x2c66730	0x2c66a1d	749	registered	from 0x2947ff0	2	1	0	-	action-dispatch	1
+0x2c66a20	0x2c66cfd	733	registered	from 0x2947ff0	2	1	0	-	action-dispatch	1
+0x2c66d00	0x2c66fdd	733	registered	from 0x2947ff0	2	1	0	-	action-dispatch	1
+0x2c66fe0	0x2c672bd	733	registered	from 0x2947ff0	2	1	0	-	action-dispatch	1
+0x2c672c0	0x2c6759d	733	registered	from 0x2947ff0	2	1	0	-	action-dispatch	1
+0x2c675a0	0x2c677c6	550	private	from central hip3_liquidator_transfer handler	1	0	0	-	-	0
+0x2c68bb0	0x2c68e80	720	private	from central token_delegate handler, central token_delegate wrapper	2	0	0	-	-	0
+0x2c69040	0x2c6921f	479	private	from central approve_builder_fee handler, central system_approve_builder_fee handler, central approve_builder_fee wrapper	4	0	0	dex-registry	dex-registry	1
+0x2c69220	0x2c69793	1395	caller	-	2	2	0	-	action-dispatch	1
+0x2c697a0	0x2c69b6a	970	entry	central cwithdraw handler	2	0	0	assets	-	0
+0x2c69b70	0x2c69d35	453	private	from central reserve_request_weight handler, central reserve_request_weight wrapper	2	0	0	dex-registry	dex-registry	1
+0x2c6bad0	0x2c6bbed	285	private	from central cvalidator handler	1	0	0	-	exchange	1
+0x2c6bbf0	0x2c6bed9	745	entry	central cdeposit handler	3	0	0	exchange	exchange	1
+0x2c6e7e0	0x2c6eafd	797	private	from central liquidate handler	1	0	0	-	-	0
+0x2c71250	0x2c71ea5	3157	caller	-	1	1	0	assets,exchange	action-dispatch	1
+0x2c74a70	0x2c74c59	489	entry	central bole handler	3	1	0	-	action-dispatch	1
+0x2c74e40	0x2c75417	1495	private	from central system_bole handler, central system_bole wrapper, central bole handler	3	0	0	exchange	-	0
+0x2c75620	0x2c7637b	3419	private	from central approve_agent3 handler	1	0	0	-	-	0
+0x2c76380	0x2c766dc	860	private	from central set_display_name handler, central set_display_name wrapper	2	0	0	-	-	0
+0x2c767d0	0x2c774c0	3312	private	from central user_dex_abstraction handler, central user_set_abstraction handler, central agent_set_abstraction handler	10	0	0	assets	-	0
+0x2c77640	0x2c77ba5	1381	entry	central cvalidator handler	2	0	0	exchange	exchange	1
+0x2c77bb0	0x2c78633	2691	private	from central convert_to_multi_sig_user handler, central convert_to_multi_sig_user wrapper	2	0	0	-	-	0
+0x2c78640	0x2c787e9	425	private	from central link_staking_user wrapper, central link_staking_user handler	2	0	0	-	-	0
+0x2c820a0	0x2c820b3	19	private	from 0x2bda7c0, central multi_sig handler	2	0	0	-	dependency:rust-core	1
+0x2c94b90	0x2c94d58	456	private	from central reassess_fees handler	1	0	0	-	node-runtime	1
+0x2c97170	0x2c972db	363	registered	from central vote_eth_finalized_withdrawal handler	11	10	0	-	action-dispatch	1
+0x2ceb570	0x2ceb8f5	901	entry	central spot_user handler	2	0	0	-	-	0
+0x2cf02c0	0x2cf0432	370	entry	central batch_modify handler	2	0	0	-	action-dispatch	1
+0x2cf0440	0x2cf049a	90	group	from 0x2bdb5b0	1	0	0	-	action-dispatch	1
+0x2cf0c40	0x2cf1096	1110	entry	central approve_agent3 handler	2	0	0	-	-	0
+0x2cf8e00	0x2cf8ee8	232	entry	central link_staking_user handler	1	0	0	-	action-dispatch	1
+0x2cfe960	0x2cfec20	704	entry	central staking_link_disable_trading_user handler	2	0	0	-	-	0
+0x2d55bf0	0x2d55d2a	314	private	from central reassess_fees handler	1	0	0	-	-	0
+0x2db04b0	0x2db05d4	292	private	from central evm_raw_tx handler	1	0	0	-	foundation	1
+0x2dbf410	0x2dbf9e5	1493	private	from central liquidate handler	1	0	0	foundation	-	0
+0x2dbf9f0	0x2dbff2e	1342	private	from central validator_l1_status handler, central validator_l1_status wrapper	2	0	0	foundation	-	0
+0x2dc20c0	0x2dc25c9	1289	private	from central authorize_aqav2_role handler	1	0	0	foundation	foundation	1
+0x2dc9370	0x2dc97f2	1154	private	from central set_global handler	1	0	0	foundation	foundation	1
+0x2e41890	0x2e41ad9	585	entry	central order handler	3	1	0	-	action-dispatch	1
+0x36616b0	0x366272f	4223	registered	-	2	2	0	-	action-dispatch	1
+0x3662730	0x366381e	4334	registered	-	2	2	0	-	action-dispatch	1
+0x366a620	0x366ac91	1649	private	from central create_sub_account handler, timed create_sub_account handler, recording create_sub_account handler	3	0	0	vaults	-	0
+0x366b0d0	0x366b350	640	private	from central sub_account_modify handler, central sub_account_modify wrapper, timed sub_account_modify handler	6	0	0	-	-	0
+0x368acd0	0x368b9c4	3316	private	from central validator_sign_withdrawal handler	1	0	0	l1-shared	-	0
+0x36c30f0	0x36c3175	133	private	from central multi_sig wrapper, recording multi_sig wrapper, timed multi_sig wrapper	3	0	0	-	action-dispatch	1
+0x36c8a10	0x36c93b5	2469	entry	central register_validator handler	6	0	0	-	-	0
+0x36c93c0	0x36ca5a8	4584	private	from central force_increase_epoch handler, timed force_increase_epoch handler, recording force_increase_epoch handler	3	0	0	-	-	0
+0x39013b0	0x3901517	359	private	from central register_validator handler	1	0	0	-	dependency:rust-alloc	1
+0x3bcbde0	0x3bcbf63	387	private	from central register_validator handler	1	0	0	-	staking	1
+0x3bee490	0x3bee63a	426	registered	-	1	1	0	-	action-dispatch	1
+0x3bfa810	0x3bfa90d	253	private	from central spot_deploy handler, recording spot_deploy handler, timed spot_deploy handler	3	0	0	-	risk	1
+0x3c00bd0	0x3c00d9a	458	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	-	-	0
+0x3c01190	0x3c01a32	2210	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	assets	-	0
+0x3c01a40	0x3c02183	1859	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	assets	-	0
+0x3c027e0	0x3c02d31	1361	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	-	-	0
+0x3c02d40	0x3c02f46	518	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	-	-	0
+0x3c049a0	0x3c049f6	86	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	-	-	0
+0x3c09c90	0x3c0a17b	1259	private	from central outcome_deploy handler, timed outcome_deploy handler, recording outcome_deploy handler	3	0	0	-	-	0
+0x3c17590	0x3c17fb9	2601	private	from central set_referrer handler, central set_referrer wrapper, recording set_referrer handler	6	0	0	foundation	fees	1
+0x3c17fc0	0x3c18252	658	private	from central claim_rewards handler, timed claim_rewards handler, recording claim_rewards handler	3	0	0	assets	fees	1
+0x3c18390	0x3c18a7e	1774	private	from central start_fee_trial handler, recording start_fee_trial handler, timed start_fee_trial handler	3	0	0	-	fees	1
+0x3c33f10	0x3c348ae	2462	private	from central gov_vote handler, central gov_vote wrapper, recording gov_vote wrapper	6	0	0	foundation	staking	1
+0x3c348b0	0x3c34fca	1818	private	from central gov_propose handler, timed gov_propose handler, recording gov_propose handler	3	0	0	-	staking	1
+0x3c3bbd0	0x3c3bf47	887	private	from central cwithdraw handler, timed cwithdraw handler, recording cwithdraw handler	3	0	0	-	staking	1
+0x3c3c260	0x3c3cfb1	3409	private	from central csigner handler, central csigner wrapper, timed csigner wrapper	6	0	0	staking	-	0
+0x3c3d480	0x3c3f412	8082	private	from central cvalidator handler, timed cvalidator handler, recording cvalidator handler	3	0	0	foundation	-	0
+0x3c3f420	0x3c3f599	377	entry	central cuser_modify handler	6	0	0	-	staking	1
+0x3c48920	0x3c48b31	529	private	from 0x2c202b0, 0x5551140	2	0	0	assets	action-dispatch	1
+0x3cc8af0	0x3cc8ea9	953	private	from central register_validator handler	1	0	0	-	foundation	1
+0x3d19800	0x3d19868	104	private	from central trailing_stop_order handler, timed trailing_stop_order handler, recording trailing_stop_order handler	3	0	0	assets	assets	1
+0x3ddbe40	0x3ddc57e	1854	private	from central liquidate handler, recording liquidate handler, timed liquidate handler	3	0	0	-	-	0
+0x3ed25b0	0x3ed26d2	290	entry	from central start_fee_trial handler, central sub_account_modify wrapper, central claim_rewards wrapper	321	39	0	-	dependency:vendored-crates	1
+0x3f1a200	0x3f1a2d5	213	private	from central register_validator handler	1	0	0	-	-	0
+0x3f1a830	0x3f1a896	102	private	from central register_validator handler	1	0	0	foundation	foundation	1
+0x3fbb2a0	0x3fbb420	384	registered	from central claim_rewards handler, central vote_eth_finalized_withdrawal handler, timed claim_rewards handler	50	46	0	-	action-dispatch	1
+0x41d5cb0	0x41d5d0b	91	registered	-	1	1	0	-	action-dispatch	1
+0x4200710	0x42009c2	690	private	from 0x2c206b0, 0x5551540, 0x5551920	3	0	0	-	action-dispatch	1
+0x42009d0	0x4200a4e	126	registered	-	3	3	0	-	action-dispatch	1
+0x4200a50	0x4200d89	825	registered	-	5	5	0	-	action-dispatch	1
+0x4210fa0	0x42114d1	1329	private	from central evm_raw_tx handler, recording evm_raw_tx handler, timed evm_raw_tx handler	3	0	0	-	-	0
+0x421e240	0x421e4dd	669	private	from central approve_builder_fee handler, central trailing_stop_order handler, central spot_deploy handler	12	0	0	-	-	0
+0x434daa0	0x434dc93	499	private	from central evm_raw_tx handler, recording evm_raw_tx handler, timed evm_raw_tx handler	3	0	0	-	-	0
+0x434fae0	0x434fc29	329	private	from 0x2947ff0, 0x52564e0, 0x5256bd0	3	0	0	dex-registry	dex-registry	1
+0x444f660	0x444f9a4	836	registered	-	2	2	0	-	action-dispatch	1
+0x444f9b0	0x444fd05	853	registered	-	3	3	0	-	action-dispatch	1
+0x4455d10	0x4455dc6	182	registered	-	1	1	0	-	action-dispatch	1
+0x4455dd0	0x4455e6c	156	registered	-	1	1	0	-	action-dispatch	1
+0x44b7020	0x44b76d8	1720	private	from central approve_agent3 handler, recording approve_agent3 handler, timed approve_agent3 handler	3	0	0	-	-	0
+0x44c83f0	0x44c86b3	707	private	from central usd_class_transfer handler, timed usd_class_transfer handler, recording usd_class_transfer handler	3	0	0	-	-	0
+0x44d6400	0x44d667c	636	private	from central vote_eth_deposit handler, central l1_validator_vote_bridge_deposit handler, timed vote_eth_deposit handler	6	0	0	-	-	0
+0x44d69f0	0x44d7210	2080	private	from central sign_validator_set_update handler, central sign_validator_set_update wrapper, recording sign_validator_set_update wrapper	6	0	0	-	-	0
+0x44d7210	0x44d7860	1616	entry	central validator_sign_withdrawal handler	6	0	0	-	-	0
+0x44d7b10	0x44d7f07	1015	private	from central vote_eth_finalized_withdrawal handler, recording vote_eth_finalized_withdrawal handler, timed vote_eth_finalized_withdrawal handler	3	0	0	bridge	bridge	1
+0x44d7f10	0x44d83e2	1234	private	from central vote_eth_finalized_validator_set_update handler, central vote_eth_finalized_validator_set_update wrapper, recording vote_eth_finalized_validator_set_update wrapper	6	0	0	bridge	bridge	1
+0x44daf80	0x44db1c4	580	private	from central send_to_evm_with_data handler, recording send_to_evm_with_data handler, timed send_to_evm_with_data handler	3	0	0	-	-	0
+0x44e67b0	0x44e6975	453	private	from central register_validator handler	1	0	0	-	-	0
+0x4527670	0x4527821	433	private	from 0x2c206b0, 0x5551540, 0x5551920	3	0	0	dex-registry	-	0
+0x468f3a0	0x468fbcf	2095	registered	-	3	3	0	-	action-dispatch	1
+0x468fbd0	0x46902b1	1761	registered	-	2	2	0	-	action-dispatch	1
+0x4695a40	0x4695adc	156	registered	-	1	1	0	-	action-dispatch	1
+0x4695ae0	0x4695b96	182	registered	-	1	1	0	-	action-dispatch	1
+0x4695bc0	0x4695c5c	156	registered	-	1	1	0	-	action-dispatch	1
+0x4695c60	0x4695d16	182	registered	-	1	1	0	-	action-dispatch	1
+0x469b0b0	0x469b13d	141	private	from central user_outcome handler, timed user_outcome handler, recording user_outcome handler	3	0	0	-	-	0
+0x469fe90	0x46a02ea	1114	private	from central link_staking_user wrapper, central link_staking_user handler, timed link_staking_user wrapper	6	0	0	-	-	0
+0x4717440	0x47175ab	363	entry	from central start_fee_trial handler, central sub_account_modify wrapper, central claim_rewards wrapper	471	189	0	-	dependency:rust-std	1
+0x4d38240	0x4d38333	243	private	from timed user_outcome handler, recording user_outcome handler	2	0	0	-	dependency:rust-alloc	1
+0x4d52680	0x4d527b2	306	entry	timed sub_account_modify handler	1	0	0	-	action-dispatch	1
+0x4d527c0	0x4d528f2	306	entry	recording sub_account_modify handler	1	0	0	-	action-dispatch	1
+0x4d67530	0x4d6861e	4334	registered	-	2	2	0	-	action-dispatch	1
+0x4d753b0	0x4d7555a	426	registered	-	1	1	0	-	action-dispatch	1
+0x4d75f50	0x4d76069	281	registered	-	1	1	0	-	action-dispatch	1
+0x4d90ba0	0x4d90d37	407	group	group router	1	1	0	-	-	0
+0x4d90d40	0x4d90ed7	407	group	group router	1	1	0	-	-	0
+0x4dbfd70	0x4dbfe83	275	private	from recording reassess_fees handler, timed reassess_fees handler	2	0	0	-	-	0
+0x4dc0680	0x4dc07a4	292	private	from recording evm_raw_tx handler, timed evm_raw_tx handler	2	0	0	-	foundation	1
+0x4dcfa90	0x4dd0010	1408	private	from recording liquidate handler, timed liquidate handler	2	0	0	foundation	-	0
+0x4dd37f0	0x4dd3d0c	1308	private	from timed authorize_aqav2_role handler, recording authorize_aqav2_role handler	2	0	0	foundation	-	0
+0x4dd8960	0x4dd8eb1	1361	private	from recording validator_l1_status wrapper, timed validator_l1_status wrapper, timed validator_l1_status handler	4	0	0	foundation	-	0
+0x4dd9640	0x4dd9ac2	1154	private	from timed set_global handler, recording set_global handler	2	0	0	foundation	foundation	1
+0x4e0fd10	0x4e10079	873	group	key selector router	1	0	0	-	-	0
+0x4e10080	0x4e103e9	873	group	key selector router	1	0	0	-	-	0
+0x4e2b170	0x4e2b205	149	entry	recording agent_enable_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x4e2b210	0x4e2b2a5	149	entry	timed agent_enable_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x4f0dfb0	0x4f0e043	147	private	from recording evm_raw_tx handler, timed evm_raw_tx handler	2	0	0	-	-	0
+0x4f30850	0x4f30c70	1056	private	from recording evm_raw_tx handler, timed evm_raw_tx handler	2	0	0	-	-	0
+0x4fb12f0	0x4fb1321	49	private	from recording evm_raw_tx handler, timed evm_raw_tx handler	2	0	0	-	dependency:vendored-crates	1
+0x4fb7b60	0x4fb8981	3617	entry	recording evm_raw_tx handler	2	0	0	-	-	0
+0x4fb8990	0x4fb97b1	3617	entry	timed evm_raw_tx handler	2	0	0	-	-	0
+0x4fe9d90	0x4fea16f	991	entry	timed outcome_deploy handler	2	0	0	-	-	0
+0x4fea170	0x4fea54f	991	entry	recording outcome_deploy handler	2	0	0	-	-	0
+0x4fea550	0x4fea5bd	109	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x50a4f80	0x50a53af	1071	entry	timed validator_l1_vote handler	2	0	0	-	-	0
+0x50a53b0	0x50a57df	1071	entry	recording validator_l1_vote handler	2	0	0	-	-	0
+0x50a57e0	0x50a59f6	534	entry	timed authorize_aqav2_role handler	2	0	0	-	action-dispatch	1
+0x50a5a00	0x50a5c16	534	entry	recording authorize_aqav2_role handler	2	0	0	-	action-dispatch	1
+0x50a5c20	0x50a5cd1	177	entry	timed finalize_evm_contract handler	1	0	0	-	action-dispatch	1
+0x50a5ce0	0x50a5d91	177	entry	recording finalize_evm_contract handler	1	0	0	-	action-dispatch	1
+0x50bb890	0x50bba04	372	private	from recording spot_deploy handler, timed spot_deploy handler	2	0	0	-	-	0
+0x50d6980	0x50d6aa7	295	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d6ab0	0x50d6bd7	295	group	from 0x4d90d40	1	0	0	-	-	0
+0x50d6be0	0x50d6d5b	379	group	from 0x4d90d40	1	0	0	-	-	0
+0x50d6d60	0x50d6edb	379	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d6ee0	0x50d704b	363	group	from 0x4d90d40	1	0	0	-	-	0
+0x50d7050	0x50d71cb	379	group	from 0x4d90d40	1	0	0	-	-	0
+0x50d71d0	0x50d739c	460	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d73a0	0x50d750b	363	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d7510	0x50d76dc	460	group	from 0x4d90d40	1	0	0	-	-	0
+0x50d76e0	0x50d785b	379	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d7860	0x50d79cb	363	group	from 0x4d90ba0	1	0	0	-	-	0
+0x50d79d0	0x50d7b3b	363	group	from 0x4d90d40	1	0	0	-	-	0
+0x50f9480	0x50f95ea	362	private	from 0x5208750, recording cancel wrapper	2	0	0	-	dependency:rust-core	1
+0x50f9720	0x50f988a	362	group	from 0x4e0fd10, recording modify wrapper, recording top_up_strict_isolated_margin wrapper	8	0	0	-	dependency:rust-core	1
+0x50f9e10	0x50f9f7a	362	group	from 0x4e0fd10, recording order wrapper	2	0	0	-	dependency:rust-core	1
+0x50fa0d0	0x50fa23a	362	group	from 0x4e10080, timed order wrapper	2	0	0	-	dependency:rust-core	1
+0x50fa240	0x50fa3aa	362	private	from 0x5132e70, recording batch_modify wrapper	2	0	0	-	dependency:rust-core	1
+0x50fa3b0	0x50fa51a	362	private	from 0x5132e10, timed batch_modify wrapper	2	0	0	-	dependency:rust-core	1
+0x50fae20	0x50faf8a	362	private	from 0x51332c0, timed cancel_by_cloid wrapper	2	0	0	-	dependency:rust-core	1
+0x50fb250	0x50fb3ba	362	private	from 0x5133320, recording cancel_by_cloid wrapper	2	0	0	-	dependency:rust-core	1
+0x50fb610	0x50fb77a	362	private	from 0x52086f0, timed cancel wrapper	2	0	0	-	dependency:rust-core	1
+0x50fba80	0x50fbbea	362	group	from 0x4e10080, timed trailing_stop_order wrapper, timed update_user_leverage wrapper	8	0	0	-	dependency:rust-core	1
+0x5132ab0	0x5132c54	420	entry	recording batch_modify handler	2	0	0	-	action-dispatch	1
+0x5132c60	0x5132e04	420	entry	timed batch_modify handler	2	0	0	-	action-dispatch	1
+0x5132e10	0x5132e6a	90	group	from 0x4e10080	1	0	0	-	-	0
+0x5132e70	0x5132eca	90	group	from 0x4e0fd10	1	0	0	-	-	0
+0x5132f80	0x513311e	414	entry	timed cancel_by_cloid handler	2	0	0	-	action-dispatch	1
+0x5133120	0x51332be	414	entry	recording cancel_by_cloid handler	2	0	0	-	action-dispatch	1
+0x51332c0	0x5133317	87	group	from 0x4e10080	1	0	0	-	-	0
+0x5133320	0x5133377	87	group	from 0x4e0fd10	1	0	0	-	-	0
+0x5133510	0x5133697	391	entry	recording start_fee_trial handler	2	0	0	-	action-dispatch	1
+0x51336a0	0x5133827	391	entry	timed start_fee_trial handler	2	0	0	-	action-dispatch	1
+0x514a080	0x514ac47	3015	entry	timed trailing_stop_order handler	2	0	0	assets,dex-registry	-	0
+0x514ac50	0x514b817	3015	entry	recording trailing_stop_order handler	2	0	0	assets,dex-registry	-	0
+0x514b820	0x514b91d	253	entry	timed validator_l1_stream handler	1	0	0	-	action-dispatch	1
+0x514b920	0x514ba1d	253	entry	recording validator_l1_stream handler	1	0	0	-	action-dispatch	1
+0x514ba20	0x514bb62	322	entry	recording update_user_leverage handler	2	0	0	-	action-dispatch	1
+0x514bb70	0x514bcb2	322	entry	timed update_user_leverage handler	2	0	0	-	action-dispatch	1
+0x514d960	0x514dabf	351	entry	recording update_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x514dac0	0x514dc1f	351	entry	timed update_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x5153140	0x51533dc	668	entry	recording top_up_strict_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x51533e0	0x515367c	668	entry	timed top_up_strict_isolated_margin handler	2	0	0	-	action-dispatch	1
+0x518e370	0x518e68e	798	private	from timed trailing_stop_order handler, recording trailing_stop_order handler	2	0	0	assets	-	0
+0x51a5e50	0x51a60af	607	private	from timed liquidate handler	1	0	0	-	-	0
+0x51a60b0	0x51a630f	607	private	from recording liquidate handler	1	0	0	-	-	0
+0x51b6810	0x51b68da	202	private	from recording liquidate handler, timed liquidate handler	2	0	0	-	dependency:rust-core	1
+0x51c0fd0	0x51c131a	842	private	from 0x52564e0, 0x5256bd0	2	0	0	-	action-wire	1
+0x51c1890	0x51c19fb	363	registered	-	3	3	0	-	action-dispatch	1
+0x51c5e50	0x51c5ed2	130	private	from recording liquidate handler, timed liquidate handler	2	0	0	-	-	0
+0x51d26b0	0x51d28cc	540	private	from 0x4fea550, 0x523f770, 0x52564e0	45	0	0	-	-	0
+0x51e4c80	0x51e502a	938	entry	from 0x50f9720, 0x50f9e10, 0x50fa0d0	221	28	0	-	dependency:rust-alloc	1
+0x5208370	0x5208524	436	entry	recording cancel handler	3	1	0	-	action-dispatch	1
+0x5208530	0x52086e4	436	entry	timed cancel handler	3	1	0	-	action-dispatch	1
+0x52086f0	0x5208746	86	group	from 0x4e10080	1	0	0	-	-	0
+0x5208750	0x52087a6	86	group	from 0x4e0fd10	1	0	0	-	-	0
+0x52087b0	0x520888a	218	entry	timed modify handler	1	0	0	-	action-dispatch	1
+0x5208890	0x520896a	218	entry	recording modify handler	1	0	0	-	action-dispatch	1
+0x523d6b0	0x523e70c	4188	entry	recording liquidate handler	2	0	0	dex-registry	-	0
+0x523e710	0x523f76c	4188	entry	timed liquidate handler	2	0	0	dex-registry	-	0
+0x523f770	0x523f7e6	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x523f7f0	0x523ff15	1829	group	from 0x4d90ba0	1	0	0	-	-	0
+0x523ff20	0x5240645	1829	group	from 0x4d90d40	1	0	0	-	-	0
+0x524d480	0x524d50b	139	entry	from 0x4fea550, 0x532ead0, 0x532ed40	221	23	0	-	dependency:rust-alloc	1
+0x52562e0	0x52563d8	248	entry	recording hip3_deploy handler	2	0	0	-	action-dispatch	1
+0x52563e0	0x52564d8	248	entry	timed hip3_deploy handler	2	0	0	-	action-dispatch	1
+0x52564e0	0x5256bcf	1775	group	from 0x4e0fd10, recording hip3_deploy wrapper	2	0	0	dex-registry	-	0
+0x5256bd0	0x52572bf	1775	group	from 0x4e10080, timed hip3_deploy wrapper	2	0	0	dex-registry	-	0
+0x5258e50	0x525904b	507	private	from recording convert_to_multi_sig_user wrapper, timed convert_to_multi_sig_user wrapper, recording convert_to_multi_sig_user handler	4	0	0	-	-	0
+0x532e770	0x532e915	421	entry	timed create_vault handler	2	0	0	-	action-dispatch	1
+0x532e920	0x532eac5	421	entry	recording create_vault handler	2	0	0	-	action-dispatch	1
+0x532ead0	0x532eb46	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x532eb50	0x532ebb9	105	group	from 0x4d90ba0, 0x4d90d40	2	0	0	-	action-dispatch	1
+0x532ebc0	0x532ec75	181	entry	recording set_referrer handler	1	0	0	-	action-dispatch	1
+0x532ec80	0x532ed35	181	entry	timed set_referrer handler	1	0	0	-	action-dispatch	1
+0x532ed40	0x532edb6	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x532edc0	0x532ee29	105	group	from 0x4d90ba0, 0x4d90d40	2	0	0	-	-	0
+0x532ef40	0x532f396	1110	entry	recording approve_agent3 handler	2	0	0	-	-	0
+0x532f3a0	0x532f7f6	1110	entry	timed approve_agent3 handler	2	0	0	-	-	0
+0x532f800	0x532f8ba	186	entry	timed token_delegate handler	1	0	0	-	action-dispatch	1
+0x532f8c0	0x532f97a	186	entry	recording token_delegate handler	1	0	0	-	action-dispatch	1
+0x532f980	0x532fa38	184	entry	recording vault_transfer handler	2	0	0	action-wire	action-wire	1
+0x532fa40	0x532faf8	184	entry	timed vault_transfer handler	2	0	0	action-wire	action-wire	1
+0x532fb00	0x532fb76	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x532fb80	0x532fbe9	105	group	from 0x4d90ba0, 0x4d90d40	2	0	0	-	action-dispatch	1
+0x532fbf0	0x532fc58	104	entry	timed evm_user_modify handler	1	0	0	-	action-dispatch	1
+0x532fc60	0x532fcc8	104	entry	recording evm_user_modify handler	1	0	0	-	action-dispatch	1
+0x532fcd0	0x532fd7b	171	entry	recording schedule_cancel handler	1	0	0	-	action-dispatch	1
+0x532fd80	0x532fe2b	171	entry	timed schedule_cancel handler	1	0	0	-	action-dispatch	1
+0x532fe80	0x532ff88	264	entry	recording set_display_name handler	1	0	0	-	action-dispatch	1
+0x532ff90	0x5330098	264	entry	timed set_display_name handler	1	0	0	-	action-dispatch	1
+0x53300a0	0x5330154	180	entry	recording vault_distribute handler	2	0	0	-	action-dispatch	1
+0x5330160	0x5330214	180	entry	timed vault_distribute handler	2	0	0	-	action-dispatch	1
+0x5342cd0	0x5342d7d	173	entry	timed register_referrer handler	1	0	0	-	action-dispatch	1
+0x5342d80	0x5342e2d	173	entry	recording register_referrer handler	1	0	0	-	action-dispatch	1
+0x5342e30	0x53436f6	2246	entry	timed create_sub_account handler	2	0	0	-	-	0
+0x5343700	0x534413d	2621	entry	recording create_sub_account handler	2	0	0	-	-	0
+0x5344330	0x5344487	343	entry	timed gossip_priority_bid handler	2	0	0	-	action-dispatch	1
+0x5344490	0x53445e7	343	entry	recording gossip_priority_bid handler	2	0	0	-	action-dispatch	1
+0x53445f0	0x53447f9	521	entry	timed force_increase_epoch handler	2	0	0	-	action-dispatch	1
+0x5344800	0x5344a09	521	entry	recording force_increase_epoch handler	2	0	0	-	action-dispatch	1
+0x5344a10	0x5344bf7	487	entry	timed sub_account_transfer handler	2	0	0	-	action-dispatch	1
+0x5344c00	0x5344de7	487	entry	recording sub_account_transfer handler	2	0	0	-	action-dispatch	1
+0x5344df0	0x5344f88	408	entry	recording user_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x5344f90	0x5345128	408	entry	timed user_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x5345130	0x53451c3	147	entry	recording agent_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x53451d0	0x5345263	147	entry	timed agent_set_abstraction handler	1	0	0	-	action-dispatch	1
+0x5345600	0x53456f4	244	private	from 0x50fa0d0	1	0	0	-	-	0
+0x5345f40	0x534603d	253	private	from 0x50f9720	1	0	0	-	-	0
+0x5346220	0x534631d	253	private	from 0x50fba80	1	0	0	-	-	0
+0x5346ee0	0x5346fd4	244	private	from 0x50f9e10	1	0	0	-	-	0
+0x5348180	0x53482c1	321	private	from 0x52564e0, 0x5256bd0	2	0	0	-	-	0
+0x5349b70	0x5349c7b	267	entry	timed hip3_liquidator_transfer handler	2	0	0	-	action-dispatch	1
+0x5349c80	0x5349d8b	267	entry	recording hip3_liquidator_transfer handler	2	0	0	-	action-dispatch	1
+0x5349d90	0x5349eb3	291	group	from 0x4e10080	1	0	0	-	action-dispatch	1
+0x5349ec0	0x5349fe3	291	group	from 0x4e0fd10	1	0	0	-	action-dispatch	1
+0x5349ff0	0x534a626	1590	entry	recording net_child_vault_positions handler	2	0	0	dex-registry	-	0
+0x534a630	0x534ac66	1590	entry	timed net_child_vault_positions handler	2	0	0	dex-registry	-	0
+0x534ac70	0x534ace6	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x534acf0	0x534aeea	506	entry	recording sub_account_spot_transfer handler	2	0	0	-	action-dispatch	1
+0x534aef0	0x534b0ea	506	entry	timed sub_account_spot_transfer handler	2	0	0	-	action-dispatch	1
+0x534b0f0	0x534b273	387	entry	timed system_usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x534b280	0x534b403	387	entry	recording system_usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x534b410	0x534b486	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x534b490	0x534b53a	170	entry	recording system_approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x534b540	0x534b5ea	170	entry	timed system_approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x534bb70	0x534bbfc	140	entry	timed deployer_send_to_evm_for_frozen_user handler	1	0	0	-	action-dispatch	1
+0x534bc00	0x534bc8c	140	entry	recording deployer_send_to_evm_for_frozen_user handler	1	0	0	-	action-dispatch	1
+0x534bc90	0x534bd60	208	entry	timed validator_l1_update_reference_oracle handler	1	0	0	-	action-dispatch	1
+0x534bd60	0x534be30	208	entry	recording validator_l1_update_reference_oracle handler	1	0	0	-	action-dispatch	1
+0x5357ff0	0x53586d1	1761	registered	-	2	2	0	-	action-dispatch	1
+0x5359000	0x53590b6	182	registered	-	2	2	0	-	action-dispatch	1
+0x535ba30	0x535bae6	182	registered	-	1	1	0	-	action-dispatch	1
+0x53811a0	0x5381546	934	private	from recording set_global handler	1	0	0	dex-registry	-	0
+0x5381550	0x53818f6	934	private	from timed set_global handler	1	0	0	dex-registry	-	0
+0x53a2eb0	0x53a310d	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a3110	0x53a336d	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a3580	0x53a37dd	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a37e0	0x53a3a3d	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a3a40	0x53a3c9d	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a3ca0	0x53a3efd	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a3f00	0x53a415d	605	registered	-	1	1	0	-	action-dispatch	1
+0x53a4160	0x53a43bd	605	registered	-	1	1	0	-	action-dispatch	1
+0x53d8b10	0x53d8bbb	171	private	from timed set_global handler, recording set_global handler	2	0	0	-	dependency:rust-core	1
+0x53dc1a0	0x53dc21c	124	private	from timed set_global handler, recording set_global handler	2	0	0	-	dependency:rust-core	1
+0x542bad0	0x542bc9d	461	private	from recording spot_deploy handler, timed spot_deploy handler	2	0	0	-	action-wire	1
+0x5434c30	0x5434d0c	220	group	from 0x4e0fd10, 0x4e10080, timed cdeposit2 wrapper	4	0	0	-	action-dispatch	1
+0x5434da0	0x5435891	2801	entry	timed set_global handler	2	0	0	dex-registry	-	0
+0x54358a0	0x5436391	2801	entry	recording set_global handler	2	0	0	dex-registry	-	0
+0x54363a0	0x54365fc	604	entry	timed twap_order handler	2	0	0	-	action-dispatch	1
+0x5436600	0x543685c	604	entry	recording twap_order handler	2	0	0	-	action-dispatch	1
+0x5439240	0x5439d70	2864	entry	recording spot_deploy handler	2	0	0	-	-	0
+0x5439d70	0x543a8a0	2864	entry	timed spot_deploy handler	2	0	0	-	-	0
+0x543a8a0	0x543a9bc	284	entry	timed system_bole handler	1	0	0	-	action-dispatch	1
+0x543a9c0	0x543aadc	284	entry	recording system_bole handler	1	0	0	-	action-dispatch	1
+0x543aae0	0x543ac72	402	entry	timed twap_cancel handler	1	0	0	-	action-dispatch	1
+0x543ac80	0x543ae12	402	entry	recording twap_cancel handler	1	0	0	-	action-dispatch	1
+0x543ae20	0x543aec9	169	entry	recording vote_global handler	1	0	0	-	action-dispatch	1
+0x543aed0	0x543af79	169	entry	timed vote_global handler	1	0	0	-	action-dispatch	1
+0x5471cb0	0x5471ff4	836	registered	-	2	2	0	-	action-dispatch	1
+0x54834d0	0x54835e9	281	registered	-	1	1	0	-	action-dispatch	1
+0x54a2f90	0x54a39f8	2664	entry	-	3	3	0	-	action-dispatch	1
+0x54a3a00	0x54a4468	2664	entry	-	3	3	0	-	action-dispatch	1
+0x54a45a0	0x54a4ca2	1794	private	from recording create_vault handler	1	0	0	dex-registry	-	0
+0x54a4cb0	0x54a53b2	1794	private	from timed create_vault handler	1	0	0	dex-registry	-	0
+0x54a53c0	0x54a5ff3	3123	private	from recording vault_distribute handler	1	0	0	assets,dex-registry	-	0
+0x54a6000	0x54a6c33	3123	private	from timed vault_distribute handler	1	0	0	assets,dex-registry	-	0
+0x54a6c40	0x54a6e6d	557	entry	timed vault_modify handler	2	0	0	-	action-dispatch	1
+0x54a6e70	0x54a709d	557	entry	recording vault_modify handler	2	0	0	-	action-dispatch	1
+0x54a7160	0x54a7c6a	2826	private	from timed net_child_vault_positions handler	1	0	0	dex-registry	-	0
+0x54a7c70	0x54a877a	2826	private	from recording net_child_vault_positions handler	1	0	0	dex-registry	-	0
+0x54c6f10	0x54c7b0b	3067	entry	recording reassess_fees handler	4	2	0	assets	-	0
+0x54c7b10	0x54c870b	3067	entry	timed reassess_fees handler	4	2	0	assets	-	0
+0x54cbc70	0x54cc2db	1643	private	from timed validator_l1_vote handler	1	0	0	-	-	0
+0x54cc2e0	0x54cc94b	1643	private	from recording validator_l1_vote handler	1	0	0	-	-	0
+0x54cc950	0x54ccc18	712	private	from recording validator_l1_stream handler, recording validator_l1_stream wrapper	2	0	0	-	-	0
+0x54ccc20	0x54ccee8	712	private	from timed validator_l1_stream handler, timed validator_l1_stream wrapper	2	0	0	-	-	0
+0x54ccef0	0x54cd43f	1359	private	from recording vote_global handler, recording vote_global wrapper	2	0	0	exchange	exchange	1
+0x54cd440	0x54cd98f	1359	private	from timed vote_global handler, timed vote_global wrapper	2	0	0	exchange	exchange	1
+0x54cd990	0x54ce59c	3084	private	from recording validator_l1_update_reference_oracle handler, recording validator_l1_update_reference_oracle wrapper	2	0	0	dex-registry	-	0
+0x54ce5a0	0x54cf1ac	3084	private	from timed validator_l1_update_reference_oracle handler, timed validator_l1_update_reference_oracle wrapper	2	0	0	dex-registry	-	0
+0x54e1a00	0x54e21a5	1957	private	from timed usd_send handler	1	0	0	assets	-	0
+0x54e21b0	0x54e2912	1890	private	from recording usd_send handler	1	0	0	assets	-	0
+0x54e2920	0x54e3026	1798	entry	timed claim_rewards handler	2	0	0	assets	-	0
+0x54e3030	0x54e3736	1798	entry	recording claim_rewards handler	2	0	0	assets	-	0
+0x54ece10	0x54ed5e4	2004	private	from timed sub_account_transfer handler	1	0	0	assets,dex-registry	-	0
+0x54ed5f0	0x54edd8e	1950	private	from recording sub_account_transfer handler	1	0	0	assets,dex-registry	-	0
+0x54edd90	0x54edf00	368	private	from recording user_set_abstraction handler, recording user_set_abstraction wrapper, recording user_portfolio_margin wrapper	7	0	0	-	action-dispatch	1
+0x54edf00	0x54ee070	368	private	from timed user_set_abstraction handler, timed user_dex_abstraction wrapper, timed user_portfolio_margin wrapper	7	0	0	-	action-dispatch	1
+0x54f2840	0x54f2b09	713	entry	recording vote_eth_finalized_withdrawal handler	2	0	0	dex-registry	action-dispatch	1
+0x54f2b10	0x54f2dc3	691	entry	timed vote_eth_finalized_withdrawal handler	2	0	0	dex-registry	action-dispatch	1
+0x54f3230	0x54f3498	616	private	from recording sub_account_spot_transfer handler	1	0	0	-	-	0
+0x54f34a0	0x54f3708	616	private	from timed sub_account_spot_transfer handler	1	0	0	-	-	0
+0x54f3980	0x54f3b50	464	private	from timed system_usd_class_transfer handler, timed usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x54f3b50	0x54f3d20	464	private	from recording system_usd_class_transfer handler, recording usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x54f3d20	0x54f45d4	2228	entry	timed cdeposit wrapper	1	0	0	-	-	0
+0x54f45e0	0x54f4f4b	2411	entry	recording modify wrapper	1	0	0	-	action-dispatch	1
+0x54f4f50	0x54f56ba	1898	entry	timed start_fee_trial wrapper	1	0	0	-	action-dispatch	1
+0x54f56c0	0x54f5f5e	2206	entry	timed link_staking_user wrapper	1	0	0	-	-	0
+0x54f5f60	0x54f67e9	2185	entry	timed trailing_stop_order wrapper	1	0	0	-	action-dispatch	1
+0x54f67f0	0x54f6ffe	2062	entry	timed activate_outcome_deployer wrapper	1	0	0	-	action-dispatch	1
+0x54f7000	0x54f788e	2190	entry	recording system_bole wrapper	1	0	0	-	action-dispatch	1
+0x54f7890	0x54f809e	2062	entry	recording vault_distribute wrapper	1	0	0	-	action-dispatch	1
+0x54f80a0	0x54f8812	1906	entry	recording vote_l1_hash wrapper	1	0	0	-	-	0
+0x54f8820	0x54f904f	2095	entry	recording system_spot_send wrapper	1	0	0	-	action-dispatch	1
+0x54f9050	0x54f9866	2070	entry	timed liquidate wrapper	1	0	0	-	-	0
+0x54f9870	0x54fa0f9	2185	entry	recording top_up_strict_isolated_margin wrapper	1	0	0	-	action-dispatch	1
+0x54fa100	0x54fa86a	1898	entry	recording evm_raw_tx wrapper	1	0	0	-	action-dispatch	1
+0x54fa870	0x54fb054	2020	entry	recording register_referrer wrapper	1	0	0	-	action-dispatch	1
+0x54fb060	0x54fb8c9	2153	entry	timed send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x54fb8d0	0x54fc184	2228	entry	timed cdeposit2 wrapper	1	0	0	-	-	0
+0x54fc190	0x54fc9e5	2133	entry	timed vault_modify wrapper	1	0	0	-	-	0
+0x54fc9f0	0x54fd162	1906	entry	recording l1_validator_vote_bridge_deposit wrapper	1	0	0	-	-	0
+0x54fd170	0x54fd9a3	2099	entry	recording validator_l1_stream wrapper	1	0	0	-	action-dispatch	1
+0x54fd9b0	0x54fe232	2178	entry	timed user_dex_abstraction wrapper	1	0	0	-	-	0
+0x54fe240	0x54fe9aa	1898	entry	recording sub_account_spot_transfer wrapper	1	0	0	-	action-dispatch	1
+0x54fe9b0	0x54ff19a	2026	entry	recording validator_sign_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x54ff1a0	0x54ffb09	2409	entry	recording batch_modify wrapper	1	0	0	-	-	0
+0x54ffb10	0x55002f4	2020	entry	timed register_referrer wrapper	1	0	0	-	action-dispatch	1
+0x5500300	0x5500b16	2070	entry	timed sub_account_transfer wrapper	1	0	0	-	-	0
+0x5500b20	0x5501335	2069	entry	timed finalize_evm_contract wrapper	1	0	0	-	action-dispatch	1
+0x5501340	0x5501b4e	2062	entry	timed vault_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5501b50	0x55022ba	1898	entry	timed authorize_aqav2_role wrapper	1	0	0	-	action-dispatch	1
+0x55022c0	0x5502a32	1906	entry	recording spot_user wrapper	1	0	0	-	-	0
+0x5502a40	0x5503274	2100	entry	recording vote_global wrapper	1	0	0	-	action-dispatch	1
+0x5503280	0x5503a8e	2062	entry	recording user_outcome wrapper	1	0	0	-	action-dispatch	1
+0x5503a90	0x5504258	1992	entry	recording cvalidator wrapper	2	1	0	-	action-dispatch	1
+0x5504260	0x55049ca	1898	entry	timed create_sub_account wrapper	1	0	0	-	action-dispatch	1
+0x55049d0	0x550529c	2252	entry	recording send_asset wrapper	1	0	0	-	action-dispatch	1
+0x55052a0	0x5505969	1737	entry	recording schedule_cancel wrapper	1	0	0	-	-	0
+0x5505970	0x5506224	2228	entry	recording cdeposit wrapper	1	0	0	-	-	0
+0x5506230	0x5506ac1	2193	entry	timed update_user_leverage wrapper	1	0	0	-	-	0
+0x5506ad0	0x55072de	2062	entry	recording withdraw3 wrapper	1	0	0	-	action-dispatch	1
+0x55072e0	0x5507b71	2193	entry	recording update_isolated_margin wrapper	1	0	0	-	-	0
+0x5507b80	0x5508342	1986	entry	timed claim_rewards wrapper	1	0	0	-	action-dispatch	1
+0x5508350	0x5508b66	2070	entry	recording liquidate wrapper	1	0	0	-	-	0
+0x5508b70	0x55093a4	2100	entry	timed vote_global wrapper	1	0	0	-	action-dispatch	1
+0x55093b0	0x5509b8a	2010	entry	timed bole wrapper	1	0	0	-	action-dispatch	1
+0x5509b90	0x550a40c	2172	entry	recording user_set_abstraction wrapper	1	0	0	-	-	0
+0x550a410	0x550ac5c	2124	entry	timed csigner wrapper	1	0	0	-	action-dispatch	1
+0x550ac60	0x550b422	1986	entry	recording claim_rewards wrapper	1	0	0	-	action-dispatch	1
+0x550b430	0x550bc99	2153	entry	recording hip3_deploy wrapper	1	0	0	-	action-dispatch	1
+0x550bca0	0x550c539	2201	entry	recording sub_account_modify wrapper	1	0	0	-	action-dispatch	1
+0x550c540	0x550ce0a	2250	entry	recording twap_cancel wrapper	1	0	0	-	action-dispatch	1
+0x550ce10	0x550d693	2179	entry	recording user_portfolio_margin wrapper	1	0	0	-	-	0
+0x550d6a0	0x550de12	1906	entry	recording gov_propose wrapper	1	0	0	-	-	0
+0x550de20	0x550e709	2281	entry	recording order wrapper	1	0	0	-	action-dispatch	1
+0x550e710	0x550ee82	1906	entry	timed vote_l1_hash wrapper	1	0	0	-	-	0
+0x550ee90	0x550f5fa	1898	entry	timed spot_deploy wrapper	1	0	0	-	action-dispatch	1
+0x550f600	0x550fd78	1912	entry	timed reserve_request_weight wrapper	1	0	0	-	-	0
+0x550fd80	0x5510609	2185	entry	timed top_up_strict_isolated_margin wrapper	1	0	0	-	action-dispatch	1
+0x5510610	0x5510e11	2049	entry	timed set_display_name wrapper	1	0	0	-	action-dispatch	1
+0x5510e20	0x551162e	2062	entry	timed usd_class_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5511630	0x5511ddb	1963	entry	timed cuser_modify wrapper	1	0	0	-	action-dispatch	1
+0x5511de0	0x55125ba	2010	entry	timed register_validator wrapper	1	0	0	-	action-dispatch	1
+0x55125c0	0x5512e0b	2123	entry	recording vote_eth_finalized_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x5512e10	0x551361e	2062	entry	recording vault_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5513620	0x5513de9	1993	entry	recording token_delegate wrapper	1	0	0	-	-	0
+0x5513df0	0x551456b	1915	entry	recording cancel wrapper	1	0	0	-	-	0
+0x5514570	0x5514d39	1993	entry	timed set_referrer wrapper	1	0	0	-	action-dispatch	1
+0x5514d40	0x55155f4	2228	entry	recording cdeposit2 wrapper	1	0	0	-	-	0
+0x5515600	0x5515e0e	2062	entry	timed withdraw3 wrapper	1	0	0	-	action-dispatch	1
+0x5515e10	0x5516754	2372	entry	recording hip3_liquidator_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5516760	0x551707c	2332	entry	timed agent_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x5517080	0x55177ea	1898	entry	timed vote_eth_deposit wrapper	1	0	0	-	action-dispatch	1
+0x55177f0	0x5517f5a	1898	entry	timed set_global wrapper	1	0	0	-	action-dispatch	1
+0x5517f60	0x55188cd	2413	entry	recording spot_send wrapper	1	0	0	-	action-dispatch	1
+0x55188d0	0x5519042	1906	entry	timed staking_link_disable_trading_user wrapper	1	0	0	-	-	0
+0x5519050	0x5519832	2018	entry	timed agent_enable_dex_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x5519840	0x551a06f	2095	entry	timed system_spot_send wrapper	1	0	0	-	action-dispatch	1
+0x551a070	0x551a87e	2062	entry	recording activate_outcome_deployer wrapper	1	0	0	-	action-dispatch	1
+0x551a880	0x551b1eb	2411	entry	timed modify wrapper	1	0	0	-	action-dispatch	1
+0x551b1f0	0x551bb0c	2332	entry	recording agent_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x551bb10	0x551c352	2114	entry	recording gov_vote wrapper	1	0	0	-	action-dispatch	1
+0x551c360	0x551cb3a	2010	entry	recording vote_eth_finalized_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x551cb40	0x551d429	2281	entry	recording multi_sig wrapper	1	0	0	-	-	0
+0x551d430	0x551dce3	2227	entry	recording sign_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x551dcf0	0x551e559	2153	entry	timed hip3_deploy wrapper	1	0	0	-	action-dispatch	1
+0x551e560	0x551ed97	2103	entry	recording convert_to_multi_sig_user wrapper	1	0	0	-	-	0
+0x551eda0	0x551f50a	1898	entry	recording create_sub_account wrapper	1	0	0	-	action-dispatch	1
+0x551f510	0x551fcea	2010	entry	timed vote_eth_finalized_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x551fcf0	0x552057e	2190	entry	timed system_bole wrapper	1	0	0	-	action-dispatch	1
+0x5520580	0x5520c91	1809	entry	recording noop wrapper	1	0	0	-	-	0
+0x5520ca0	0x55214d0	2096	entry	timed system_approve_builder_fee wrapper	1	0	0	-	action-dispatch	1
+0x55214d0	0x5521d03	2099	entry	timed validator_l1_stream wrapper	1	0	0	-	action-dispatch	1
+0x5521d10	0x55225e9	2265	entry	recording twap_order wrapper	1	0	0	-	-	0
+0x55225f0	0x5522dfe	2062	entry	timed user_outcome wrapper	1	0	0	-	action-dispatch	1
+0x5522e00	0x5523611	2065	entry	recording outcome_deploy wrapper	2	1	0	-	action-dispatch	1
+0x5523620	0x5523dcb	1963	entry	recording cuser_modify wrapper	1	0	0	-	action-dispatch	1
+0x5523dd0	0x5524586	1974	entry	recording evm_user_modify wrapper	1	0	0	-	-	0
+0x5524590	0x5524d02	1906	entry	recording vote_abci_digest wrapper	1	0	0	-	-	0
+0x5524d10	0x552567d	2413	entry	timed spot_send wrapper	1	0	0	-	action-dispatch	1
+0x5525680	0x5525f6f	2287	entry	timed system_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x5525f70	0x552679c	2092	entry	recording usd_send wrapper	1	0	0	-	action-dispatch	1
+0x55267a0	0x5526f0a	1898	entry	recording authorize_aqav2_role wrapper	1	0	0	-	action-dispatch	1
+0x5526f10	0x5527682	1906	entry	recording staking_link_disable_trading_user wrapper	1	0	0	-	-	0
+0x5527690	0x5527e9e	2062	entry	recording usd_class_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5527ea0	0x55286b1	2065	entry	timed outcome_deploy wrapper	2	1	0	-	action-dispatch	1
+0x55286c0	0x5528ed6	2070	entry	timed system_usd_class_transfer wrapper	1	0	0	-	-	0
+0x5528ee0	0x5529667	1927	entry	timed reassess_fees wrapper	1	0	0	-	action-dispatch	1
+0x5529670	0x5529e7e	2062	entry	timed net_child_vault_positions wrapper	1	0	0	-	action-dispatch	1
+0x5529e80	0x552a68e	2062	entry	timed vault_distribute wrapper	1	0	0	-	action-dispatch	1
+0x552a690	0x552ae59	1993	entry	recording set_referrer wrapper	1	0	0	-	action-dispatch	1
+0x552ae60	0x552b72c	2252	entry	timed send_asset wrapper	1	0	0	-	action-dispatch	1
+0x552b730	0x552bfc1	2193	entry	recording update_user_leverage wrapper	1	0	0	-	-	0
+0x552bfd0	0x552c86e	2206	entry	recording link_staking_user wrapper	1	0	0	-	-	0
+0x552c870	0x552d159	2281	entry	timed order wrapper	1	0	0	-	action-dispatch	1
+0x552d160	0x552da4f	2287	entry	recording system_send_asset wrapper	1	0	0	-	action-dispatch	1
+0x552da50	0x552e1ba	1898	entry	recording start_fee_trial wrapper	1	0	0	-	action-dispatch	1
+0x552e1c0	0x552ea73	2227	entry	timed sign_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x552ea80	0x552f1ea	1898	entry	recording vote_eth_deposit wrapper	1	0	0	-	action-dispatch	1
+0x552f1f0	0x552f977	1927	entry	recording reassess_fees wrapper	1	0	0	-	action-dispatch	1
+0x552f980	0x553019c	2076	entry	recording validator_l1_update_reference_oracle wrapper	1	0	0	-	-	0
+0x55301a0	0x55309a1	2049	entry	recording set_display_name wrapper	1	0	0	-	action-dispatch	1
+0x55309b0	0x553111a	1898	entry	recording validator_l1_vote wrapper	1	0	0	-	action-dispatch	1
+0x5531120	0x553189b	1915	entry	timed cancel wrapper	1	0	0	-	-	0
+0x55318a0	0x553216a	2250	entry	recording approve_builder_fee wrapper	1	0	0	-	-	0
+0x5532170	0x553297e	2062	entry	recording create_vault wrapper	1	0	0	-	action-dispatch	1
+0x5532980	0x5533136	1974	entry	timed evm_user_modify wrapper	1	0	0	-	-	0
+0x5533140	0x5533a0a	2250	entry	timed approve_builder_fee wrapper	1	0	0	-	-	0
+0x5533a10	0x5534182	1906	entry	timed l1_validator_vote_bridge_deposit wrapper	1	0	0	-	-	0
+0x5534190	0x55348fa	1898	entry	timed sub_account_spot_transfer wrapper	1	0	0	-	action-dispatch	1
+0x5534900	0x553506a	1898	entry	recording gossip_priority_bid wrapper	1	0	0	-	action-dispatch	1
+0x5535070	0x55358a7	2103	entry	timed convert_to_multi_sig_user wrapper	1	0	0	-	-	0
+0x55358b0	0x5535f79	1737	entry	timed schedule_cancel wrapper	1	0	0	-	-	0
+0x5535f80	0x5536762	2018	entry	timed agent_set_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x5536770	0x5537059	2281	entry	timed multi_sig wrapper	1	0	0	-	-	0
+0x5537060	0x553788c	2092	entry	timed usd_send wrapper	1	0	0	-	action-dispatch	1
+0x5537890	0x5538072	2018	entry	recording agent_set_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x5538080	0x55387ea	1898	entry	timed validator_l1_vote wrapper	1	0	0	-	action-dispatch	1
+0x55387f0	0x5539006	2070	entry	recording system_usd_class_transfer wrapper	1	0	0	-	-	0
+0x5539010	0x553978b	1915	entry	recording cancel_by_cloid wrapper	1	0	0	-	-	0
+0x5539790	0x553a0f9	2409	entry	timed batch_modify wrapper	1	0	0	-	-	0
+0x553a100	0x553a86a	1898	entry	timed approve_agent3 wrapper	1	0	0	-	action-dispatch	1
+0x553a870	0x553b0cd	2141	entry	recording validator_l1_status wrapper	1	0	0	-	action-dispatch	1
+0x553b0d0	0x553b939	2153	entry	recording send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x553b940	0x553c1c3	2179	entry	timed user_portfolio_margin wrapper	1	0	0	-	-	0
+0x553c1d0	0x553c961	1937	entry	timed cwithdraw wrapper	1	0	0	-	action-dispatch	1
+0x553c970	0x553d201	2193	entry	timed update_isolated_margin wrapper	1	0	0	-	-	0
+0x553d210	0x553d9ea	2010	entry	recording register_validator wrapper	1	0	0	-	action-dispatch	1
+0x553d9f0	0x553e1da	2026	entry	timed validator_sign_withdrawal wrapper	1	0	0	-	action-dispatch	1
+0x553e1e0	0x553ea79	2201	entry	timed sub_account_modify wrapper	1	0	0	-	action-dispatch	1
+0x553ea80	0x553f3c4	2372	entry	timed hip3_liquidator_transfer wrapper	1	0	0	-	action-dispatch	1
+0x553f3d0	0x553fc00	2096	entry	recording system_approve_builder_fee wrapper	1	0	0	-	action-dispatch	1
+0x553fc00	0x5540372	1906	entry	timed spot_user wrapper	1	0	0	-	-	0
+0x5540380	0x5540b62	2018	entry	recording agent_enable_dex_abstraction wrapper	1	0	0	-	action-dispatch	1
+0x5540b70	0x55412e8	1912	entry	recording reserve_request_weight wrapper	1	0	0	-	-	0
+0x55412f0	0x5541b0c	2076	entry	timed validator_l1_update_reference_oracle wrapper	1	0	0	-	-	0
+0x5541b10	0x554235c	2124	entry	recording csigner wrapper	1	0	0	-	action-dispatch	1
+0x5542360	0x5542aca	1898	entry	recording set_global wrapper	1	0	0	-	action-dispatch	1
+0x5542ad0	0x55432de	2062	entry	timed create_vault wrapper	1	0	0	-	action-dispatch	1
+0x55432e0	0x5543aba	2010	entry	recording bole wrapper	1	0	0	-	action-dispatch	1
+0x5543ac0	0x5544289	1993	entry	timed token_delegate wrapper	1	0	0	-	-	0
+0x5544290	0x5544aa5	2069	entry	recording finalize_evm_contract wrapper	1	0	0	-	action-dispatch	1
+0x5544ab0	0x55452a0	2032	entry	recording deployer_send_to_evm_for_frozen_user wrapper	1	0	0	-	action-dispatch	1
+0x55452a0	0x5545b29	2185	entry	recording trailing_stop_order wrapper	1	0	0	-	action-dispatch	1
+0x5545b30	0x554629a	1898	entry	recording spot_deploy wrapper	1	0	0	-	action-dispatch	1
+0x55462a0	0x5546a12	1906	entry	timed force_increase_epoch wrapper	1	0	0	-	-	0
+0x5546a20	0x55472ea	2250	entry	timed twap_cancel wrapper	1	0	0	-	action-dispatch	1
+0x55472f0	0x5547b6c	2172	entry	timed user_set_abstraction wrapper	1	0	0	-	-	0
+0x5547b70	0x5548301	1937	entry	recording cwithdraw wrapper	1	0	0	-	action-dispatch	1
+0x5548310	0x5548a7a	1898	entry	recording approve_agent3 wrapper	1	0	0	-	action-dispatch	1
+0x5548a80	0x55491f2	1906	entry	timed vote_abci_digest wrapper	1	0	0	-	-	0
+0x5549200	0x55499c8	1992	entry	timed cvalidator wrapper	2	1	0	-	action-dispatch	1
+0x55499d0	0x554a13a	1898	entry	timed gossip_priority_bid wrapper	1	0	0	-	action-dispatch	1
+0x554a140	0x554a9c2	2178	entry	recording user_dex_abstraction wrapper	1	0	0	-	-	0
+0x554a9d0	0x554b212	2114	entry	timed gov_vote wrapper	1	0	0	-	action-dispatch	1
+0x554b220	0x554ba6b	2123	entry	timed vote_eth_finalized_validator_set_update wrapper	1	0	0	-	action-dispatch	1
+0x554ba70	0x554c2c5	2133	entry	recording vault_modify wrapper	1	0	0	-	-	0
+0x554c2d0	0x554cba9	2265	entry	timed twap_order wrapper	1	0	0	-	-	0
+0x554cbb0	0x554d3c6	2070	entry	recording sub_account_transfer wrapper	1	0	0	-	-	0
+0x554d3d0	0x554db4b	1915	entry	timed cancel_by_cloid wrapper	1	0	0	-	-	0
+0x554db50	0x554e261	1809	entry	timed noop wrapper	1	0	0	-	-	0
+0x554e270	0x554ea60	2032	entry	timed deployer_send_to_evm_for_frozen_user wrapper	1	0	0	-	action-dispatch	1
+0x554ea60	0x554f2bd	2141	entry	timed validator_l1_status wrapper	1	0	0	-	action-dispatch	1
+0x554f2c0	0x554fa32	1906	entry	recording force_increase_epoch wrapper	1	0	0	-	-	0
+0x554fa40	0x55501aa	1898	entry	timed evm_raw_tx wrapper	1	0	0	-	action-dispatch	1
+0x55501b0	0x55509be	2062	entry	recording net_child_vault_positions wrapper	1	0	0	-	action-dispatch	1
+0x55509c0	0x5551132	1906	entry	timed gov_propose wrapper	1	0	0	-	-	0
+0x5551140	0x555153b	1019	entry	from timed cdeposit wrapper, recording modify wrapper, timed start_fee_trial wrapper	184	0	0	assets	action-dispatch	1
+0x5551540	0x5551914	980	entry	from timed cdeposit wrapper, timed start_fee_trial wrapper, timed link_staking_user wrapper	92	0	0	-	action-dispatch	1
+0x5551920	0x5551cf4	980	entry	from recording modify wrapper, recording system_bole wrapper, recording vault_distribute wrapper	92	0	0	-	action-dispatch	1
+0x555d0a0	0x555d14d	173	private	from timed user_outcome handler	1	0	0	exchange	exchange	1
+0x555d150	0x555d1fd	173	private	from recording user_outcome handler	1	0	0	exchange	exchange	1
+0x5561980	0x55650a3	14115	private	from timed order handler	1	0	0	dex-registry,orderbook	-	0
+0x55650b0	0x55687d3	14115	private	from recording order handler	1	0	0	dex-registry,orderbook	-	0
+0x55687e0	0x556892b	331	private	from recording cancel handler	1	0	0	-	-	0
+0x5568930	0x5568a7b	331	private	from timed cancel handler	1	0	0	-	-	0
+0x5568a80	0x5568ff5	1397	private	from recording trailing_stop_order handler	1	0	0	dex-registry,orderbook	orderbook	1
+0x5569000	0x5569575	1397	private	from timed trailing_stop_order handler	1	0	0	dex-registry,orderbook	orderbook	1
+0x5569580	0x5569c06	1670	private	from timed schedule_cancel handler, timed schedule_cancel wrapper	2	0	0	assets,fees	fees	1
+0x5569c10	0x556a296	1670	private	from recording schedule_cancel handler, recording schedule_cancel wrapper	2	0	0	assets,fees	fees	1
+0x556a2a0	0x556ab14	2164	private	from recording update_user_leverage handler	1	0	0	dex-registry	-	0
+0x556ab20	0x556b394	2164	private	from timed update_user_leverage handler	1	0	0	dex-registry	-	0
+0x556b3a0	0x556bbf5	2133	private	from timed update_isolated_margin handler	1	0	0	dex-registry	-	0
+0x556bc00	0x556c455	2133	private	from recording update_isolated_margin handler	1	0	0	dex-registry	-	0
+0x556caa0	0x556d0a2	1538	private	from timed twap_order handler	1	0	0	dex-registry	-	0
+0x556d0b0	0x556d6b2	1538	private	from recording twap_order handler	1	0	0	dex-registry	-	0
+0x556e360	0x556eb02	1954	private	from recording twap_cancel handler, recording twap_cancel wrapper	2	0	0	dex-registry	-	0
+0x556eb10	0x556f2b2	1954	private	from timed twap_cancel handler, timed twap_cancel wrapper	2	0	0	dex-registry	-	0
+0x556f2c0	0x556f417	343	private	from recording cancel_by_cloid handler	1	0	0	-	-	0
+0x556f420	0x556f577	343	private	from timed cancel_by_cloid handler	1	0	0	-	-	0
+0x556f580	0x556fdec	2156	private	from recording top_up_strict_isolated_margin handler	1	0	0	dex-registry	-	0
+0x556fdf0	0x557065c	2156	private	from timed top_up_strict_isolated_margin handler	1	0	0	dex-registry	-	0
+0x5575080	0x5575380	768	private	from timed gossip_priority_bid handler	1	0	0	-	-	0
+0x5575380	0x5575680	768	private	from recording gossip_priority_bid handler	1	0	0	-	-	0
+0x5576840	0x5576c8e	1102	entry	recording agent_send_asset handler	2	0	0	-	-	0
+0x5576c90	0x55770de	1102	entry	timed agent_send_asset handler	2	0	0	-	-	0
+0x55770e0	0x55772cb	491	entry	recording system_send_asset handler	2	0	0	-	action-dispatch	1
+0x55772d0	0x55774bb	491	entry	timed system_send_asset handler	2	0	0	-	action-dispatch	1
+0x55774c0	0x5577ec8	2568	entry	recording send_to_evm_with_data handler	2	1	0	-	-	0
+0x5577ed0	0x55788d8	2568	entry	timed send_to_evm_with_data handler	2	1	0	-	-	0
+0x557cfa0	0x557d3d2	1074	private	from timed agent_send_asset handler, timed send_to_evm_with_data handler, timed send_asset handler	3	0	0	-	-	0
+0x557d3e0	0x557d812	1074	private	from recording agent_send_asset handler, recording send_to_evm_with_data handler, recording send_asset handler	3	0	0	-	-	0
+0x557dbc0	0x557dd6f	431	private	from recording send_asset wrapper, recording agent_send_asset wrapper, 0x5868e40	4	0	0	-	-	0
+0x557dd70	0x557df1f	431	private	from timed agent_send_asset wrapper, timed send_asset wrapper, 0x5868dc0	4	0	0	-	-	0
+0x558d4c0	0x558e025	2917	private	from timed user_outcome handler	1	0	0	dex-registry	-	0
+0x558e030	0x558e677	1607	private	from recording withdraw3 handler	1	0	0	dex-registry	-	0
+0x558f390	0x558f9d7	1607	private	from recording vault_transfer handler	1	0	0	dex-registry	-	0
+0x5590bb0	0x55911f7	1607	private	from timed withdraw3 handler	1	0	0	dex-registry	-	0
+0x5592650	0x55931b5	2917	private	from recording user_outcome handler	1	0	0	dex-registry	-	0
+0x55931c0	0x5593807	1607	private	from timed vault_transfer handler	1	0	0	dex-registry	-	0
+0x5597270	0x5597696	1062	private	from recording cdeposit handler	1	0	0	assets	-	0
+0x55976a0	0x5597a52	946	private	from timed cdeposit handler	1	0	0	assets	-	0
+0x55aca20	0x55b271b	23803	private	from recording hip3_deploy handler	1	0	0	assets	-	0
+0x55b2720	0x55b841b	23803	private	from timed hip3_deploy handler	1	0	0	assets	-	0
+0x55bd190	0x55bd363	467	registered	from 0x5256bd0	3	2	0	-	action-dispatch	1
+0x55bd370	0x55bd543	467	registered	from 0x52564e0	3	2	0	-	action-dispatch	1
+0x55bd550	0x55bd6a2	338	registered	-	1	1	0	-	action-dispatch	1
+0x55bd6b0	0x55bd802	338	registered	-	1	1	0	-	action-dispatch	1
+0x55c5da0	0x55c5e6e	206	private	from recording spot_deploy handler	1	0	0	assets	assets	1
+0x55c5e70	0x55c5f3e	206	private	from timed spot_deploy handler	1	0	0	assets	assets	1
+0x55c5f40	0x55c6075	309	private	from recording spot_deploy handler	1	0	0	assets	assets	1
+0x55c6080	0x55c61b5	309	private	from timed spot_deploy handler	1	0	0	assets	assets	1
+0x55c61c0	0x55c630f	335	private	from timed spot_deploy handler	1	0	0	-	exchange	1
+0x55c6310	0x55c645f	335	private	from recording spot_deploy handler	1	0	0	-	exchange	1
+0x55c6460	0x55c6d50	2288	private	from timed finalize_evm_contract handler, timed finalize_evm_contract wrapper	2	0	0	assets,foundation	-	0
+0x55c6d50	0x55c7640	2288	private	from recording finalize_evm_contract handler, recording finalize_evm_contract wrapper	2	0	0	assets,foundation	-	0
+0x55c7b00	0x55c7e05	773	private	from recording spot_deploy handler	1	0	0	assets,orderbook	orderbook	1
+0x55c7e10	0x55c8115	773	private	from timed spot_deploy handler	1	0	0	assets,orderbook	orderbook	1
+0x55c8c60	0x55c8e17	439	private	from timed spot_deploy handler	1	0	0	-	-	0
+0x55c8e20	0x55c8fd7	439	private	from recording spot_deploy handler	1	0	0	-	-	0
+0x55cae20	0x55caf54	308	private	from timed spot_deploy handler	1	0	0	-	-	0
+0x55caf60	0x55cb094	308	private	from recording spot_deploy handler	1	0	0	-	-	0
+0x55cb0a0	0x55cb3d0	816	private	from timed spot_deploy handler	1	0	0	-	-	0
+0x55cb3d0	0x55cb700	816	private	from recording spot_deploy handler	1	0	0	-	-	0
+0x55cb700	0x55cb9d3	723	private	from recording spot_deploy handler	1	0	0	-	-	0
+0x55cb9e0	0x55cbcb3	723	private	from timed spot_deploy handler	1	0	0	-	-	0
+0x55ccf60	0x55cd06e	270	private	from timed spot_deploy handler	1	0	0	assets	assets	1
+0x55cd070	0x55cd17e	270	private	from recording spot_deploy handler	1	0	0	assets	assets	1
+0x55cd180	0x55cd501	897	private	from recording spot_deploy handler	1	0	0	-	-	0
+0x55cd510	0x55cd891	897	private	from timed spot_deploy handler	1	0	0	-	-	0
+0x55ce1c0	0x55ce712	1362	private	from timed deployer_send_to_evm_for_frozen_user handler, timed deployer_send_to_evm_for_frozen_user wrapper	2	0	0	assets	-	0
+0x55ce720	0x55cec72	1362	private	from recording deployer_send_to_evm_for_frozen_user handler, recording deployer_send_to_evm_for_frozen_user wrapper	2	0	0	assets	-	0
+0x55cec80	0x55ced47	199	private	from timed spot_deploy handler	1	0	0	assets	assets	1
+0x55ced50	0x55cee17	199	private	from recording spot_deploy handler	1	0	0	assets	assets	1
+0x55cee20	0x55cf132	786	private	from recording spot_deploy handler	1	0	0	assets	-	0
+0x55cf140	0x55cf452	786	private	from timed spot_deploy handler	1	0	0	assets	-	0
+0x55da6f0	0x55daa1f	815	private	from recording activate_outcome_deployer handler	1	0	0	-	-	0
+0x55daa20	0x55dad4f	815	private	from timed activate_outcome_deployer handler	1	0	0	-	-	0
+0x55dad50	0x55db1ce	1150	private	from recording activate_outcome_deployer handler	1	0	0	-	exchange	1
+0x55db1d0	0x55db64e	1150	private	from timed activate_outcome_deployer handler	1	0	0	-	exchange	1
+0x55e57d0	0x55e599e	462	registered	-	6	6	0	-	action-dispatch	1
+0x55e59a0	0x55e5b6e	462	registered	-	6	6	0	-	action-dispatch	1
+0x55e5b70	0x55e5e4d	733	registered	from 0x52564e0	2	1	0	-	action-dispatch	1
+0x55e5e50	0x55e612d	733	registered	from 0x5256bd0	2	1	0	-	action-dispatch	1
+0x55e6130	0x55e640d	733	registered	from 0x52564e0	2	1	0	-	action-dispatch	1
+0x55e6410	0x55e66ed	733	registered	from 0x52564e0	2	1	0	-	action-dispatch	1
+0x55e66f0	0x55e69cd	733	registered	from 0x5256bd0	2	1	0	-	action-dispatch	1
+0x55e69d0	0x55e6cad	733	registered	from 0x5256bd0	2	1	0	-	action-dispatch	1
+0x55e6cb0	0x55e6f9d	749	registered	from 0x5256bd0	2	1	0	-	action-dispatch	1
+0x55e6fa0	0x55e728d	749	registered	from 0x52564e0	2	1	0	-	action-dispatch	1
+0x55e7290	0x55e756d	733	registered	from 0x5256bd0	2	1	0	-	action-dispatch	1
+0x55e7570	0x55e784d	733	registered	from 0x52564e0	2	1	0	-	action-dispatch	1
+0x55e7850	0x55e7a76	550	private	from recording hip3_liquidator_transfer handler	1	0	0	-	-	0
+0x55e7a80	0x55e7ca6	550	private	from timed hip3_liquidator_transfer handler	1	0	0	-	-	0
+0x55e9020	0x55e9305	741	registered	-	1	1	0	-	action-dispatch	1
+0x55f3d50	0x55f4020	720	private	from timed token_delegate handler, timed token_delegate wrapper	2	0	0	-	-	0
+0x55f4020	0x55f439d	893	private	from recording token_delegate handler, recording token_delegate wrapper, recording cvalidator handler	3	0	0	-	-	0
+0x55f43a0	0x55f457f	479	private	from timed system_approve_builder_fee handler, timed system_approve_builder_fee wrapper, timed approve_builder_fee wrapper	4	0	0	dex-registry	dex-registry	1
+0x55f4580	0x55f475f	479	private	from recording system_approve_builder_fee handler, recording approve_builder_fee wrapper, recording system_approve_builder_fee wrapper	4	0	0	dex-registry	dex-registry	1
+0x55f4760	0x55f4d56	1526	caller	-	2	2	0	-	action-dispatch	1
+0x55f4d60	0x55f52d0	1392	caller	-	2	2	0	-	action-dispatch	1
+0x55f52d0	0x55f569a	970	entry	timed cwithdraw handler	2	0	0	assets	-	0
+0x55f56a0	0x55f5aeb	1099	entry	recording cwithdraw handler	2	0	0	assets	-	0
+0x55f5af0	0x55f5cb5	453	private	from recording reserve_request_weight wrapper, recording reserve_request_weight handler	2	0	0	dex-registry	-	0
+0x55f5cc0	0x55f5e85	453	private	from timed reserve_request_weight wrapper, timed reserve_request_weight handler	2	0	0	dex-registry	-	0
+0x55f99b0	0x55faa79	4297	entry	timed multi_sig handler	1	0	0	-	action-dispatch	1
+0x55faa80	0x55fbb49	4297	entry	recording multi_sig handler	1	0	0	-	action-dispatch	1
+0x55fbb50	0x55fbc6d	285	private	from timed cvalidator handler	1	0	0	-	-	0
+0x55fbc70	0x55fbfd5	869	entry	recording cdeposit handler	3	0	0	-	-	0
+0x55fbfe0	0x55fc345	869	entry	timed cdeposit handler	3	0	0	-	-	0
+0x5601e50	0x5605ed6	16518	caller	-	1	1	0	assets,evm,exchange	-	0
+0x5605ee0	0x5609de8	16136	caller	-	1	1	0	assets,evm,exchange	-	0
+0x560a170	0x560a359	489	entry	recording bole handler	3	1	0	-	action-dispatch	1
+0x560a360	0x560a549	489	entry	timed bole handler	3	1	0	-	action-dispatch	1
+0x560a550	0x560ad91	2113	private	from timed system_bole handler, timed system_bole wrapper, timed bole handler	3	0	0	-	-	0
+0x560ada0	0x560b5e1	2113	private	from recording system_bole handler, recording system_bole wrapper, recording bole handler	3	0	0	-	-	0
+0x560b9f0	0x560c76b	3451	private	from recording approve_agent3 handler	1	0	0	-	-	0
+0x560c770	0x560d4eb	3451	private	from timed approve_agent3 handler	1	0	0	-	-	0
+0x560d4f0	0x560d84c	860	private	from recording set_display_name handler, recording set_display_name wrapper	2	0	0	-	-	0
+0x560d850	0x560dbac	860	private	from timed set_display_name handler, timed set_display_name wrapper	2	0	0	-	-	0
+0x560dd90	0x560eb10	3456	private	from recording agent_enable_dex_abstraction handler, recording user_set_abstraction handler, recording agent_set_abstraction handler	10	0	0	assets	-	0
+0x560eb10	0x560f890	3456	private	from timed agent_enable_dex_abstraction handler, timed user_set_abstraction handler, timed agent_set_abstraction handler	10	0	0	assets	-	0
+0x560fa10	0x560ff75	1381	entry	timed cvalidator handler	2	0	0	exchange	action-dispatch	1
+0x560ff80	0x56104fd	1405	entry	recording cvalidator handler	2	0	0	exchange	action-dispatch	1
+0x5610500	0x5610f83	2691	private	from recording convert_to_multi_sig_user wrapper, recording convert_to_multi_sig_user handler	2	0	0	-	-	0
+0x5610f90	0x5611a13	2691	private	from timed convert_to_multi_sig_user wrapper, timed convert_to_multi_sig_user handler	2	0	0	-	-	0
+0x5611a20	0x5611bc9	425	private	from recording link_staking_user wrapper, recording link_staking_user handler	2	0	0	-	-	0
+0x5611bd0	0x5611d79	425	private	from timed link_staking_user wrapper, timed link_staking_user handler	2	0	0	-	-	0
+0x5626580	0x562659b	27	registered	-	2	2	0	-	action-dispatch	1
+0x562f7c0	0x562f988	456	private	from recording reassess_fees handler, timed reassess_fees handler	2	0	0	-	node-runtime	1
+0x5631820	0x563198b	363	registered	from recording vote_eth_finalized_withdrawal handler, timed vote_eth_finalized_withdrawal handler	22	20	0	-	action-dispatch	1
+0x567a040	0x567a320	736	private	from recording send_to_evm_with_data handler, timed send_to_evm_with_data handler	2	0	0	-	-	0
+0x567c830	0x567d21d	2541	entry	timed user_outcome handler	2	0	0	action-wire	action-wire	1
+0x567d220	0x567dc0d	2541	entry	recording user_outcome handler	2	0	0	action-wire	action-wire	1
+0x567dc10	0x567dc7d	109	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x57c70c0	0x57c71e9	297	private	from timed trailing_stop_order handler, recording trailing_stop_order handler	2	0	0	-	-	0
+0x57f8ff0	0x57f91cd	477	entry	from timed vault_modify handler, recording vault_modify handler, timed cdeposit wrapper	234	44	0	-	dependency:rust-alloc	1
+0x582bfc0	0x582c09c	220	private	from timed create_sub_account handler, recording create_sub_account handler	2	0	0	-	dependency:vendored-crates	1
+0x5862560	0x586276e	526	entry	timed vote_l1_hash handler	2	0	0	-	action-dispatch	1
+0x5862770	0x586297e	526	entry	recording vote_l1_hash handler	2	0	0	-	action-dispatch	1
+0x5863ab0	0x586405f	1455	caller	-	1	1	0	-	action-dispatch	1
+0x5866cb0	0x58672d6	1574	caller	-	1	1	0	-	-	0
+0x5868dc0	0x5868e3a	122	group	from 0x4e10080	1	0	0	-	-	0
+0x5868e40	0x5868eba	122	group	from 0x4e0fd10	1	0	0	-	-	0
+0x5868ec0	0x5869123	611	entry	recording system_spot_send handler	2	0	0	-	-	0
+0x5869130	0x5869393	611	entry	timed system_spot_send handler	2	0	0	-	-	0
+0x58693a0	0x58693f3	83	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x5869400	0x586960e	526	entry	timed vote_abci_digest handler	2	0	0	-	action-dispatch	1
+0x5869610	0x586981e	526	entry	recording vote_abci_digest handler	2	0	0	-	action-dispatch	1
+0x5869820	0x5869b4c	812	entry	timed vote_eth_deposit handler	2	0	0	-	-	0
+0x5869b50	0x5869e7c	812	entry	recording vote_eth_deposit handler	2	0	0	-	-	0
+0x58c06e0	0x58c07c8	232	entry	recording link_staking_user handler	1	0	0	-	action-dispatch	1
+0x58c07d0	0x58c08b8	232	entry	timed link_staking_user handler	1	0	0	-	action-dispatch	1
+0x58c08c0	0x58c09a1	225	group	from 0x4e10080	1	0	0	-	action-dispatch	1
+0x58c09b0	0x58c0a91	225	group	from 0x4e0fd10	1	0	0	-	action-dispatch	1
+0x58c0ca0	0x58c0f80	736	entry	timed usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x58c0f80	0x58c1260	736	entry	recording usd_class_transfer handler	2	0	0	-	action-dispatch	1
+0x58c1260	0x58c12d6	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x58c12e0	0x58c1410	304	entry	recording approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x58c1410	0x58c1540	304	entry	timed approve_builder_fee handler	1	0	0	-	action-dispatch	1
+0x58c1540	0x58c168e	334	entry	timed validator_l1_status handler	1	0	0	-	action-dispatch	1
+0x58c1690	0x58c17de	334	entry	recording validator_l1_status handler	1	0	0	-	action-dispatch	1
+0x58c17e0	0x58c1861	129	private	from timed send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x58c1870	0x58c18f1	129	private	from recording send_to_evm_with_data wrapper	1	0	0	-	action-dispatch	1
+0x58c1900	0x58c1ab6	438	group	from 0x4e10080, timed send_to_evm_with_data wrapper	2	0	0	-	-	0
+0x58c1ac0	0x58c1c76	438	group	from 0x4e0fd10, recording send_to_evm_with_data wrapper	2	0	0	-	-	0
+0x58c1c80	0x58c1e1f	415	entry	recording user_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x58c1e20	0x58c1fbf	415	entry	timed user_dex_abstraction handler	1	0	0	-	action-dispatch	1
+0x58c1fc0	0x58c215e	414	entry	recording user_portfolio_margin handler	1	0	0	-	action-dispatch	1
+0x58c2160	0x58c22fe	414	entry	timed user_portfolio_margin handler	1	0	0	-	action-dispatch	1
+0x58c2300	0x58c2399	153	entry	timed reserve_request_weight handler	1	0	0	-	action-dispatch	1
+0x58c23a0	0x58c2439	153	entry	recording reserve_request_weight handler	1	0	0	-	action-dispatch	1
+0x58c2a80	0x58c2b94	276	entry	recording convert_to_multi_sig_user handler	1	0	0	-	action-dispatch	1
+0x58c2ba0	0x58c2cb4	276	entry	timed convert_to_multi_sig_user handler	1	0	0	-	action-dispatch	1
+0x58c2cc0	0x58c2e01	321	entry	timed sign_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x58c2e10	0x58c2f51	321	entry	recording sign_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x58c2f60	0x58c32e7	903	entry	recording l1_validator_vote_bridge_deposit handler	2	0	0	-	action-dispatch	1
+0x58c32f0	0x58c3677	903	entry	timed l1_validator_vote_bridge_deposit handler	2	0	0	-	action-dispatch	1
+0x58c3680	0x58c3825	421	entry	timed staking_link_disable_trading_user handler	2	0	0	-	action-dispatch	1
+0x58c3830	0x58c39d5	421	entry	recording staking_link_disable_trading_user handler	2	0	0	-	action-dispatch	1
+0x58c39e0	0x58c3aca	234	entry	recording vote_eth_finalized_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x58c3ad0	0x58c3bba	234	entry	timed vote_eth_finalized_validator_set_update handler	1	0	0	-	action-dispatch	1
+0x5946430	0x5946451	33	private	from recording system_spot_send handler, timed system_spot_send handler	2	0	0	-	-	0
+0x59d6660	0x59d68e8	648	entry	recording order handler	3	1	0	-	action-dispatch	1
+0x59d68f0	0x59d6b78	648	entry	timed order handler	3	1	0	-	action-dispatch	1
+0x59d79e0	0x59d7aa4	196	entry	recording gov_vote handler	1	0	0	-	action-dispatch	1
+0x59d7ab0	0x59d7b74	196	entry	timed gov_vote handler	1	0	0	-	action-dispatch	1
+0x59d7b80	0x59d7d71	497	entry	timed usd_send handler	2	0	0	-	action-dispatch	1
+0x59d7d80	0x59d7f71	497	entry	recording usd_send handler	2	0	0	-	action-dispatch	1
+0x59d9710	0x59d97ec	220	group	from 0x4e0fd10, 0x4e10080, timed cdeposit wrapper	4	0	0	-	action-dispatch	1
+0x59d97f0	0x59d99c8	472	entry	recording spot_send handler	2	0	0	-	action-dispatch	1
+0x59d99d0	0x59d9ba8	472	entry	timed spot_send handler	2	0	0	-	action-dispatch	1
+0x59d9bb0	0x59d9ca6	246	group	from 0x4e0fd10	1	0	0	-	-	0
+0x59d9cb0	0x59d9da6	246	group	from 0x4e10080	1	0	0	-	-	0
+0x59d9db0	0x59da041	657	entry	recording spot_user handler	2	0	0	-	-	0
+0x59da050	0x59da2e1	657	entry	timed spot_user handler	2	0	0	-	-	0
+0x59da3e0	0x59da498	184	entry	timed withdraw3 handler	2	0	0	action-wire	action-wire	1
+0x59da4a0	0x59da558	184	entry	recording withdraw3 handler	2	0	0	action-wire	action-wire	1
+0x59da560	0x59da5d6	118	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x59da5e0	0x59da7ab	459	entry	recording send_asset handler	2	0	0	-	action-dispatch	1
+0x59da7b0	0x59da97b	459	entry	timed send_asset handler	2	0	0	-	action-dispatch	1
+0x59da980	0x59da9fa	122	group	from 0x4e10080	1	0	0	-	-	0
+0x59daa00	0x59daa7a	122	group	from 0x4e0fd10	1	0	0	-	-	0
+0x59daa80	0x59daf02	1154	entry	timed gov_propose handler	2	0	0	-	-	0
+0x59daf10	0x59db392	1154	entry	recording gov_propose handler	2	0	0	-	-	0
+0x59f6fa0	0x59f7172	466	entry	timed activate_outcome_deployer handler	2	0	0	-	action-dispatch	1
+0x59f7180	0x59f7352	466	entry	recording activate_outcome_deployer handler	2	0	0	-	action-dispatch	1
+0x59f7360	0x59f73cd	109	group	from 0x4e0fd10, 0x4e10080	2	0	0	-	action-dispatch	1
+0x5aad630	0x5aad727	247	entry	recording csigner handler	1	0	0	-	action-dispatch	1
+0x5aad730	0x5aad827	247	entry	timed csigner handler	1	0	0	-	action-dispatch	1
+0x5ae6250	0x5ae78ea	5786	private	from recording evm_raw_tx handler, timed evm_raw_tx handler	2	0	0	-	-	0
+0x5afa7f0	0x5afadc3	1491	private	from timed vote_l1_hash handler, recording vote_l1_hash handler	2	0	0	abci	-	0
+0x5afadd0	0x5afb3a3	1491	private	from timed vote_abci_digest handler, recording vote_abci_digest handler	2	0	0	abci	-	0
+0x5b012a0	0x5b01591	753	private	from recording reassess_fees handler, timed reassess_fees handler	2	0	0	assets	fees	1
+0x5b015a0	0x5b01891	753	private	from recording reassess_fees handler, timed reassess_fees handler	2	0	0	assets	fees	1
+0x5b1c630	0x5b1c79b	363	registered	-	1	1	0	-	action-dispatch	1
+0x5b2fbd0	0x5b2fd12	322	private	from recording batch_modify handler	1	0	0	-	dependency:rust-alloc	1
+0x5b30980	0x5b30ac2	322	private	from timed batch_modify handler	1	0	0	-	dependency:rust-alloc	1
+0x5b33240	0x5b335e1	929	private	from recording reassess_fees handler	1	0	0	-	-	0
+0x5b33d50	0x5b340f1	929	private	from timed reassess_fees handler	1	0	0	-	-	0
+0x5b9aba0	0x5b9ae51	689	private	from recording set_global handler	1	0	0	-	-	0
+0x5b9bec0	0x5b9c171	689	private	from timed set_global handler	1	0	0	-	-	0
+0x5be3cd0	0x5be3d5f	143	private	from central evm_raw_tx handler, recording evm_raw_tx handler, timed evm_raw_tx handler	3	0	0	-	dependency:vendored-crates	1

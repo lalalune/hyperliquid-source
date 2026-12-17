@@ -1,0 +1,17 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2bb6a6cd2c3e35efb5909f02f49b304e4d9bbeba2f48cc4f82129053804ee07d  research/work-items/RE-002-node115-hashbrown-async-write-raw/rows.rs
+dfe956c7c0db336f2d2284e6c499092d9161379a0b50c29e71c108996986557d  research/work-items/RE-002-node115-hashbrown-async-write-raw/records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-tls-poll-qualified/compare_poll.py work/map45/rsproof4/build --output-dir work/map45/rtproof4
+9 FDEs, 237/291 raw, 231/231 outside 15 unresolved compiler fields
+291 byte controls, 15 single-field deletions, 9 unmasked, 18 extent controls
+same-extent alternatives {'poll_read': {'total': 101, 'qualified': [22866496, 24505936, 48543040], 'failed': 98, 'best_failed': 3, 'scores_sha256': '2f2a533cf9a30145c48db2e6860fac63387637ffa99e0bd2829a9c29505ee5bb'}, 'poll_flush': {'total': 117, 'qualified': [22866528, 24505968, 48547248], 'failed': 114, 'best_failed': 6, 'scores_sha256': '68bc54e3d4103fafe794c5c9aa084a4b96f400c948d069804f8608873e9cb08d'}, 'poll_write': {'total': 94, 'qualified': [22866560, 24506000, 48547280], 'failed': 91, 'best_failed': 8, 'scores_sha256': '4ecbfc061e01029e2ad0561eb4b4715a59aa7a5da30c384458c90a2955793042'}}
+66388fee632fc61b6557f043673e628e8dc7a04a71049ad9b536d837be62d556 bodies.bin
+a411f81c6c015ba21ff61135178e0795426e88e16527f1806936d9eba4606f76 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-tls-poll-qualified/compare_poll.py work/map45/rsproof5/build --output-dir work/map45/rtproof5
+9 FDEs, 237/291 raw, 231/231 outside 15 unresolved compiler fields
+291 byte controls, 15 single-field deletions, 9 unmasked, 18 extent controls
+same-extent alternatives {'poll_read': {'total': 101, 'qualified': [22866496, 24505936, 48543040], 'failed': 98, 'best_failed': 3, 'scores_sha256': '2f2a533cf9a30145c48db2e6860fac63387637ffa99e0bd2829a9c29505ee5bb'}, 'poll_flush': {'total': 117, 'qualified': [22866528, 24505968, 48547248], 'failed': 114, 'best_failed': 6, 'scores_sha256': '68bc54e3d4103fafe794c5c9aa084a4b96f400c948d069804f8608873e9cb08d'}, 'poll_write': {'total': 94, 'qualified': [22866560, 24506000, 48547280], 'failed': 91, 'best_failed': 8, 'scores_sha256': '4ecbfc061e01029e2ad0561eb4b4715a59aa7a5da30c384458c90a2955793042'}}
+66388fee632fc61b6557f043673e628e8dc7a04a71049ad9b536d837be62d556 bodies.bin
+a411f81c6c015ba21ff61135178e0795426e88e16527f1806936d9eba4606f76 records.json
+cmp work/map45/rtproof{4,5}/records.json && cmp work/map45/rtproof{4,5}/bodies.bin
+exit 0

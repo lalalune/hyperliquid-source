@@ -1,5 +1,5 @@
 """RE-004 (#3908): node #115 quantity aggregate twin FDE matches (0x22f0280 and 0x5afb3b0, 490 B each)."""
-import bisect
+import copy
 import hashlib
 import importlib.util
 import json
@@ -51,20 +51,32 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
             self.assertEqual(w['source_kind'], 'first-party clean-room rebuild')
 
     def test_no_overlap_with_registry_or_self(self):
-        reg = byte_progress.load_registry(ROOT)['windows']
-        occ = sorted(
-            (w['start'], w['end'])
-            for w in reg
-            if w.get('target') == 'node115' and not w['id'].startswith(PREFIX)
-        )
-        prev = -1
-        for w in self.doc['windows']:
-            s, e = w['start'], w['end']
-            self.assertGreaterEqual(s, prev)
-            prev = e
-            i = bisect.bisect_right(occ, (s, float('inf')))
-            self.assertFalse(i > 0 and occ[i - 1][1] > s, w['id'])
-            self.assertFalse(i < len(occ) and occ[i][0] < e, w['id'])
+        reg = byte_progress.load_registry(ROOT)
+        first, successor, refs = self.census.registered_windows(self.doc, reg)
+        self.assertEqual(first, self.doc['windows'][0])
+        self.assertEqual(successor['id'], 'node115-xcopy-5afb3b0')
+        self.assertEqual(len(refs), 7)
+        self.assertLessEqual(first['end'], successor['start'])
+        for live, old in zip((first, successor), self.doc['windows'], strict=True):
+            self.assertEqual((live['start'], live['end']), (old['start'], old['end']))
+            self.assertEqual([w for w in reg['windows'] if w['target'] == 'node115'
+                              and w['start'] < old['end'] and old['start'] < w['end']], [live])
+
+        def reject(*windows):
+            with self.assertRaises(ValueError):
+                self.census.registered_windows(self.doc, dict(reg, windows=list(windows)))
+
+        reject(first)
+        reject(first, successor, successor)
+        reject(first, successor, self.doc['windows'][1])
+        reject(first, successor, dict(successor, id=PREFIX + 'other', start=successor['end'] - 1))
+        reject(first, dict(successor, id='unrelated'))
+        reject(first, dict(successor, dependency='other'))
+        reject(first, dict(successor, start=successor['start'] + 1))
+        reject(first, dict(successor, source=dict(successor['source'], offset=1)))
+        wrong = copy.deepcopy(successor)
+        wrong['relocations']['pointer'][1] += 1
+        reject(first, wrong)
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
@@ -105,27 +117,38 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
     def test_staged_byte_progress_load_coverage(self):
         components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
         base = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
+        # Validate all active owners before separately replaying the two original IDs.
+        live = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
+        by_id = {w['id']: w for w in live['windows']}
+        original, retired = self.doc['windows']
+        self.assertNotIn(retired['id'], by_id)
+        published = [by_id[original['id']], by_id['node115-xcopy-5afb3b0']]
+        self.assertEqual([w['raw_equal_bytes'] for w in published], [462, 469])
+
         rel = PACKET.relative_to(ROOT).as_posix()
-        ev = dict(base['evidence_sha256'])
-        for name in ('README.md', 'bodies.bin', 'windows.json'):
-            ev[f'{rel}/{name}'] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
-        existing_ids = {w['id'] for w in base['windows']}
-        wins = list(base['windows'])
-        for w in self.doc['windows']:
-            if w['id'] not in existing_ids:
-                wins.append(w)
-        staged = dict(base)
-        staged['evidence_sha256'] = ev
-        staged['windows'] = wins
+        paths = [f'{rel}/README.md', f'{rel}/bodies.bin', f'{rel}/windows.json', self.census.COPY_EVIDENCE]
+        staged = dict(base, shards=[], windows=self.doc['windows'],
+                      evidence_sha256={path: base['evidence_sha256'][path] for path in paths})
         with tempfile.TemporaryDirectory(prefix='re004-qtyagg-stage-', dir=ROOT / 'work') as td:
             reg_path = Path(td) / 'byte-windows.json'
-            reg_path.write_text(json.dumps(staged), encoding='utf-8')
-            cov = byte_progress.load_coverage(ROOT, reg_path.relative_to(ROOT).as_posix(), components)
-        by_id = {w['id']: w for w in cov['windows']}
-        for w in self.doc['windows']:
-            row = by_id[w['id']]
-            self.assertTrue(row['relocation_qualified'])
-            self.assertEqual(row['non_relocation_difference_offsets'], [])
+
+            def replay():
+                reg_path.write_text(json.dumps(staged), encoding='utf-8')
+                return byte_progress.load_coverage(ROOT, reg_path.relative_to(ROOT).as_posix(), components)
+
+            historical = replay()['windows']
+            self.assertEqual([r['id'] for r in historical], [original['id'], retired['id']])
+            for old, active in zip(historical, published, strict=True):
+                self.assertTrue(old['relocation_qualified'] and active['relocation_qualified'])
+                for key in ('start', 'end', 'raw_equal_bytes', 'raw_difference_offsets', 'target_body_sha256'):
+                    self.assertEqual(old[key], active[key])
+                self.assertEqual(old['non_relocation_difference_offsets'], [])
+                self.assertEqual(active['non_relocation_difference_offsets'], [])
+            shard = json.loads((ROOT / 'research/byte-windows/exact-copies.json').read_bytes())
+            successor, = (w for w in shard['windows'] if w['id'] == self.census.COPY_ID)
+            staged['windows'] = [original, retired, successor]
+            with self.assertRaisesRegex(ValueError, 'Overlapping target windows'):
+                replay()
 
 
 if __name__ == '__main__':
