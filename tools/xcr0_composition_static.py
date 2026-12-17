@@ -378,7 +378,69 @@ FIELD_MAP=[
   'mechanism':'0x5cae0a7..0x5cae0b4 ORs the bit into B bit 2',
   'value_bits_from_xcr0':False},
 ]
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _shared(bit,src_bit,src):
+    _exact_int(bit, 'bit'); _exact_int(src_bit, 'src_bit'); _exact_str(src, 'src')
     return {'cache_word':'C0','bit':bit,'a_bit':bit,
             'driver':f'{src}, gated by xcr0 bits 17,18 both set (shared block 0x5cae274)',
             'mechanism':f'shared block carries {src} bit {src_bit} into A bit {bit}',
@@ -391,12 +453,14 @@ FIELD_MAP+=[
  _shared(47,8,'cpuid leaf 7 subleaf 1 edx ([rbp-0x60] slot, reloaded into rbx on both arms)'),
 ]
 def _l1e(bit,src_bit):
+    _exact_int(bit, 'bit'); _exact_int(src_bit, 'src_bit')
     return {'cache_word':'C0','bit':bit,'a_bit':bit,
             'driver':f'cpuid leaf 0x1e subleaf 1 eax bit {src_bit}, gated by xcr0 bits 17,18 and max leaf >= 0x1e',
             'mechanism':f'leaf 0x1e block at 0x5cae2b8..0x5cae2f0 carries the bit into A bit {bit}',
             'value_bits_from_xcr0':False}
 FIELD_MAP+=[_l1e(48,7),_l1e(49,4),_l1e(50,8),_l1e(51,6)]
 def _ft(bit,src_bit,src):
+    _exact_int(bit, 'bit'); _exact_int(src_bit, 'src_bit'); _exact_str(src, 'src')
     return {'cache_word':'C0','bit':bit,'a_bit':bit,
             'driver':f'{src}, gated by xcr0 bits 1,2 fall-through (composition at 0x5cae0bd..0x5cae14f)',
             'mechanism':f'fall-through rebuild carries {src} bit {src_bit} into A bit {bit}',
@@ -415,6 +479,7 @@ FIELD_MAP+=[
  _ft(44,12,'cpuid leaf 1 ecx'),
 ]
 def _ex(bit,src_bit,src):
+    _exact_int(bit, 'bit'); _exact_int(src_bit, 'src_bit'); _exact_str(src, 'src')
     return {'cache_word':'C0','bit':bit,'a_bit':bit,
             'driver':f'{src}, gated by (xcr0 & 0xe0) == 0xe0 and cpuid leaf 1 ecx bits 12,29 both set (extra block 0x5cae160..0x5cae239)',
             'mechanism':f'extra block carries {src} bit {src_bit} into A bit {bit}',
@@ -442,6 +507,8 @@ FIELD_MAP+=[
 
 
 def read(data,va,n):
+    data = _exact_data(data)
+    _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -450,6 +517,7 @@ def read(data,va,n):
 
 
 def _pin(body,base,va,hexbytes,what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'xcr0 composition {what} changed')
@@ -458,6 +526,7 @@ def _pin(body,base,va,hexbytes,what):
 def trace(data):
     """Verify every pinned site of the composition trace inside the
     refresh helper and verify the decoded branch targets."""
+    data = _exact_data(data)
     start,end,_=OWNERS['refresh_helper']
     _,body=read(data,start,end-start)
     for va,hx,what in PINS:
@@ -474,6 +543,7 @@ def trace(data):
 
 
 def call_census(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
@@ -490,6 +560,8 @@ def call_census(data):
 
 
 def frame_records(data,fdes,role,a,b,sha):
+    data = _exact_data(data)
+    _exact_dict(fdes, 'fdes'); _exact_str(role, 'role'); _exact_int(a, 'a'); _exact_int(b, 'b'); _exact_str(sha, 'sha')
     if (a,b) not in fdes:
         raise ValueError(f'xcr0 composition {role} scope FDE changed')
     offset,raw=read(data,a,b-a)
@@ -504,6 +576,7 @@ def frame_records(data,fdes,role,a,b,sha):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     owners=[frame_records(data,fdes,role,a,b,sha) for role,(a,b,sha) in OWNERS.items()]
     trace(data)
@@ -580,6 +653,7 @@ RAX_DEAD_RANGES=[(0x5cae157,0x5cae165,True),(0x5cae23c,0x5cae278,False),(0x5cae2
 
 def parse_text(asm):
     """Parse an objdump export into {address: (mnemonic, operands)}."""
+    _exact_str(asm, 'asm')
     out={}
     for line in asm.splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$',line)
@@ -596,10 +670,12 @@ def parse_text(asm):
 
 
 def reg_tokens(operands):
+    _exact_str(operands, 'operands')
     return {REG64[t] for t in REG_TOKEN.findall(operands)}
 
 
 def dest_reg(mnemonic,operands):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(operands, 'operands')
     if mnemonic not in WRITE_MNEMONICS or not operands:
         return None
     first=operands.split(',')[0].strip()
@@ -610,6 +686,7 @@ def dest_reg(mnemonic,operands):
 
 
 def native_censuses(ins):
+    _exact_dict(ins, 'ins')
     def mentions(reg,lo,hi,skip=()):
         return sorted(a for a,(mn,ops) in ins.items()
                       if lo<=a<hi and mn not in skip and reg in reg_tokens(ops))
@@ -642,6 +719,7 @@ def native_censuses(ins):
 
 
 def _src_taint(state,mem,operand):
+    _exact_dict(state, 'state'); _exact_dict(mem, 'mem'); _exact_str(operand, 'operand')
     operand=operand.strip()
     toks=REG_TOKEN.findall(operand)
     if operand.startswith('QWORD PTR') or operand.startswith('DWORD PTR') or '[' in operand:
@@ -656,6 +734,7 @@ def _src_taint(state,mem,operand):
 
 
 def _transfer(state,mem,mn,ops):
+    _exact_dict(state, 'state'); _exact_dict(mem, 'mem'); _exact_str(mn, 'mn'); _exact_str(ops, 'ops')
     state=dict(state);mem=dict(mem)
     if mn=='cpuid':
         for r in ('rax','rbx','rcx','rdx'):
@@ -709,6 +788,7 @@ def value_taint(ins):
     """Forward may-taint fixpoint over the helper's blocks. Taint marks
     'may carry XCR0 value bits'; it enters only at the leaf call result.
     Flag-mediated selection is not value flow (see LIMITS)."""
+    _exact_dict(ins, 'ins')
     addrs=sorted(ins)
     index={a:i for i,a in enumerate(addrs)}
     def branch_target(a,mn,ops):
@@ -773,6 +853,7 @@ def value_taint(ins):
 
 
 def generate(binary,output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
