@@ -197,6 +197,34 @@ def test_bool_and_float_fields_refuse():
     assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
     assert out == [0]
 
+
+def test_getter_refuses_malformed_out_before_callee():
+    # ``out`` is the documented one-element list mirroring the rsi
+    # store pointer, as in the sibling getters at 0x5eeb610 and
+    # 0x5eeb650: a dict must not silently take the store at key 0,
+    # and a wrong-length list must refuse before the callee runs
+    # instead of failing on the store afterwards.
+    obj = _obj([(1, [{"field28": 1}])], [], 1)
+    calls = []
+    for bad_out in ({}, [], [None, None], (None,)):
+        try:
+            m.getter("x", bad_out, obj,
+                     lambda *a: calls.append(a) or 1)
+            raise AssertionError("malformed out did not raise: %r"
+                                 % (bad_out,))
+        except ValueError:
+            pass
+    assert calls == []
+    # The null-object arm refuses a malformed out too, unmutated.
+    bad = {}
+    try:
+        m.getter("x", bad, None, lambda *a: 1)
+        raise AssertionError("dict out did not raise")
+    except ValueError:
+        pass
+    assert bad == {}
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
