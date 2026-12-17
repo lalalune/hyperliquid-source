@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 104,356 | 284 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 241,615 | 672 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,435,052/83,719,936 bytes (36.35341%). Raw-equal positions: 29,947,758/83,719,936 (35.77136%). Whole ELF reproduced: no.
+Compared .text: 30,437,429/83,719,936 bytes (36.35625%). Raw-equal positions: 29,949,882/83,719,936 (35.77390%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,069 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79171,5 +79171,11 @@ Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a comp
 | [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x5b68d80)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68d80..0x5b68ddc` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_signatures field writer (0x5b68ec0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68ec0..0x5b68f1c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_finalized_votes field writer (0x5b69340)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b69340..0x5b6939c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
+| [Consensus TC parallel producer dispatch (0x564b510)](../research/work-items/RE-008-node115-consensus-identity-batch-2/records.json) | `0x564b510..0x564b5e4` | first-party clean-room rebuild | 206/212 (97.17%) |
+| [Consensus liner UTF-8 abbreviation (0x4ec7ff0)](../research/work-items/RE-008-node115-consensus-identity-batch-3/records.json) | `0x4ec7ff0..0x4ec8167` | first-party clean-room rebuild | 340/375 (90.67%) |
+| [Consensus RPC transaction store wrapper (0x4fbbdc0)](../research/work-items/RE-008-node115-consensus-identity-batch-4/records.json) | `0x4fbbdc0..0x4fbbf49` | first-party clean-room rebuild | 335/393 (85.24%) |
+| [Consensus RPC block store wrapper (0x4fbb300)](../research/work-items/RE-008-node115-consensus-identity-batch-5/records.json) | `0x4fbb300..0x4fbb4b5` | first-party clean-room rebuild | 367/437 (83.98%) |
+| [Consensus signed block admission (0x2786870)](../research/work-items/RE-008-node115-consensus-identity-batch-6/records.json) | `0x2786870..0x2786a19` | first-party clean-room rebuild | 389/425 (91.53%) |
+| [Consensus certified hash observation (0x2e1fe30)](../research/work-items/RE-008-node115-consensus-identity-batch-7/records.json) | `0x2e1fe30..0x2e20047` | first-party clean-room rebuild | 487/535 (91.03%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
