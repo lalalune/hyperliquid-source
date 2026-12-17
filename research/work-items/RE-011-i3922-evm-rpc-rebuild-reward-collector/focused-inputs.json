@@ -1,0 +1,35 @@
+{
+  "component": {
+    "id": "evm-rpc",
+    "name": "EVM JSON-RPC",
+    "patterns": [
+      "evm_rpc/*"
+    ],
+    "depends_on": [
+      "evm",
+      "storage"
+    ],
+    "scope": "JSON-RPC routing, EVM reads and transaction forwarding",
+    "first_task": "Map method dispatch and wire errors against the captured release.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/evm-rpc",
+      "src/node115-block-number-text",
+      "src/node115-fee-history-reward",
+      "src/node115-raw-hex-decoder",
+      "src/node115-raw-response-translation",
+      "src/node115-rpc-store-fifo",
+      "src/node115-storage-key-builder",
+      "src/node115-evm-rpc-field-identifier-expecting",
+      "src/node115-evm-rpc-expensive-call-limiter"
+    ]
+  },
+  "seeds": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "reference_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "prior_contract": "RE-001-node115-fee-history-reward-construction",
+  "new_question": "complete native-layout compiler comparison of 0x2355610..0x23558f1"
+}
