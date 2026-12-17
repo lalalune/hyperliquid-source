@@ -1,0 +1,9 @@
+error[E0425]: cannot find function `packed_amount` in this scope
+   --> research/work-items/vaults-amount-helper-115/lazy-packed/probe.rs:144:22
+    |
+144 |         let result = packed_amount(&key, &amounts, &values);
+    |                      ^^^^^^^^^^^^^ not found in this scope
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.

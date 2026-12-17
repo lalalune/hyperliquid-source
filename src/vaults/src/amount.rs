@@ -6,7 +6,7 @@
 
 pub mod index;
 
-use crate::weight_update::amount::{AmountStore, BaseFallback};
+use crate::weight_update::amount::{AmountStore, BaseFallback, IndexedAmounts};
 use crate::{sat_add_i64, sat_add_u64};
 
 /// Overflow event emitted by [`vault_amount`] (`0x44a9430`).
@@ -221,6 +221,23 @@ where
         cap_divisor,
         scale_fn,
     )
+}
+
+/// Amount prepass at 0x44a9430 with the three shared lazy defaults.
+/// Each address lookup initializes its fallback even on a hit. A stop at
+/// 0x44a949d precedes the held lookup and both remaining initializers.
+/// Address tables must satisfy the weight-update index invariants.
+pub fn packed_amount(
+    key: &crate::Address,
+    amounts: &IndexedAmounts<'_>,
+    values: &[[u64; 12]],
+) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
+    let converted = convert_base_store(amounts.base.lookup(key), values)?;
+    let held = amounts.held.lookup(key).balances.held();
+    Ok((
+        finish_third(key, converted.signed_total, held, &amounts.third),
+        converted,
+    ))
 }
 
 /// Direct-mode call at 0x44a949d. Each payload excludes the ring key.
