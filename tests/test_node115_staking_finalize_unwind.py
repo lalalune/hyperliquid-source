@@ -1,4 +1,5 @@
 """Byte results and operative controls remain strict across Python patch versions."""
+import os
 import copy
 import importlib.util
 import json
@@ -43,6 +44,45 @@ class StakingFinalizeUnwindTests(unittest.TestCase):
         self.assertEqual(result['exception_sites_checked'], 4)
         self.assertEqual(CHECK.self_test(data, packet), self.retained['corruptions_rejected'])
         self.assertEqual(len(self.retained['corruptions_rejected']), 4)
+
+
+
+class Node115StakingFinalizeUnwindExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-010-node115-staking-finalize-unwind-boundary', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact text'):
+            tool.require(True, _S('msg'))
+        with self.assertRaises(ValueError):
+            tool.uleb(_B(b'\x01\x02'), True)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.load_image(_B(b'abcd'))
+        with self.assertRaises(ValueError):
+            tool.verify_packet(_B(b'abcd'), _D())
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.write_manifest('x')
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.compare_retained(_D({'python': 'x'}), {'python': 'x'})
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertEqual(tool.compare_retained({'python': 'x'}, {'python': 'x'}), {})
+
 
 
 if __name__ == '__main__':
