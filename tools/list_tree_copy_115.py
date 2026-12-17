@@ -132,6 +132,14 @@ def copy_list(head, nodes, link, alloc):
                 except Exception:
                     raise _AllocFailed()
                 fresh = _exact(fresh, "allocated address") & MASK64
+                if fresh == 0 or fresh in copies:
+                    # A null or already-handed-out address is not a
+                    # fresh node: storing it would overwrite the
+                    # earlier copy (or alias the null link) and
+                    # corrupt every chain through it. Treat it as
+                    # the allocation failure it is, so the partial
+                    # copy is torn down innermost-first.
+                    raise _AllocFailed()
                 copies[fresh] = {"w0": word, "tail": tail,
                                  "prev": current_link, "next": 0, "child": 0}
                 if head_copy == 0:
