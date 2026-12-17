@@ -1,6 +1,8 @@
 //! Replays `research/work-items/RE-010-node115-vault-ledger-events/records.json`: the sink calls
 //! that node #115's vault body A (`0x5594f60`) made in real-byte runs, the rows `0x51fb310` /
-//! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets.
+//! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets. Also replays
+//! `RE-010-node115-vault-create-ledger-event/records.json`: the `vaultCreate` the three create bodies
+//! build on both fee tails, and `Vault::new`'s Ok tail.
 
 use std::collections::BTreeMap;
 
@@ -11,6 +13,9 @@ use vaults::Address;
 
 const RECORDS: &str =
     include_str!("../../../research/work-items/RE-010-node115-vault-ledger-events/records.json");
+const CREATE_RECORDS: &str = include_str!(
+    "../../../research/work-items/RE-010-node115-vault-create-ledger-event/records.json"
+);
 
 // ------------------------------------------------------------------ a minimal JSON reader
 #[derive(Clone, Debug, PartialEq)]
@@ -346,6 +351,50 @@ fn context_hash_is_0x421dc00_of_word_28_then_word_08() {
     assert_eq!(sinks(rows.at("deposit_zero_hash"))[0].row.hash, [0; 32]);
 }
 
+/// Review finding 2: the fixture word above makes every mode arithmetic, and a state dword of 2 is
+/// also rejected by a low-bit test. These runs put the real 0x421dc00 on its MessagePack branch
+/// (Keccak of `[a, b, c]`, run from the real bytes) and the gate on dwords 3 and 0x101.
+#[test]
+fn context_hash_mode_and_gate_follow_the_real_bytes() {
+    let doc = records();
+    let rows = doc.at("inner_a");
+    let b = 0x890014ba6959c492;
+    let mut real = BTreeMap::new();
+    for (name, a, mode) in [
+        ("deposit_a_0x10000000_mode_0", 0x10000000, 0u8),
+        ("deposit_a_0x10000000_mode_2", 0x10000000, 2),
+        ("deposit_a_0x20000000_mode_2", 0x20000000, 2),
+        ("deposit_a_0x20000000_mode_3", 0x20000000, 3),
+    ] {
+        let case = rows.at(name);
+        assert_eq!(hash_calls(case), vec![(0x150, mode, a, b, 0)], "{name}");
+        let got = sinks(case)[0].row.hash;
+        assert_eq!(context_hash(1, mode, a, b), got, "{name}");
+        real.insert(name, got);
+    }
+    // At a = 0x10000000 mode 0 is arithmetic and mode 2 MessagePack; at 0x20000000 mode 2 is
+    // arithmetic and mode 3 MessagePack. The mode byte changes the bytes in both pairs.
+    assert_ne!(
+        real["deposit_a_0x10000000_mode_0"],
+        real["deposit_a_0x10000000_mode_2"]
+    );
+    assert_ne!(
+        real["deposit_a_0x20000000_mode_2"],
+        real["deposit_a_0x20000000_mode_3"]
+    );
+    // The gate compares the whole dword with 1: 3 and 0x101 skip 0x421dc00 and pass zero bytes.
+    for (name, tag) in [("deposit_state_3", 3u32), ("deposit_state_0x101", 0x101)] {
+        let case = rows.at(name);
+        assert!(hash_calls(case).is_empty(), "{name}");
+        assert_eq!(sinks(case)[0].row.hash, [0; 32], "{name}");
+        assert_eq!(
+            context_hash(tag, MODE, 0x35be86638dd45dc4, b),
+            [0; 32],
+            "{name}"
+        );
+    }
+}
+
 #[test]
 fn deposit_records_one_vault_deposit_for_depositor_and_vault() {
     let doc = records();
@@ -666,4 +715,216 @@ fn recorder_dispatch_index() {
     assert_eq!(RecorderStore::index_of_word(NICHE), 0);
     assert_eq!(RecorderStore::index_of_word(NICHE + 1), 1);
     assert_eq!(RecorderStore::index_of_word(NICHE + 2), 2);
+}
+
+// ------------------------------------------------------------------ vault creation
+/// `CREATOR` in the create packet's verify.py: the frame key listed first in the users vector.
+fn creator() -> Address {
+    span(0x71)
+}
+
+/// State words of the create packet's fixture (`pattern("state-head")` at +0x28 and +8, mode byte 2).
+const CREATE_A: u64 = 0x35be86638dd45dc4;
+const CREATE_B: u64 = 0x890014ba6959c492;
+
+fn create_doc() -> Json {
+    Json::parse(CREATE_RECORDS)
+}
+
+#[test]
+fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
+    let doc = create_doc();
+    let bodies = doc.at("bodies");
+    let hash = context_hash(1, MODE, CREATE_A, CREATE_B);
+    let mut runs = 0;
+    for body in ["inner_a", "inner_b", "arm"] {
+        // "" is the xorpd tail (non-zero flag), "fee/" the movsd [0x459380] tail (flag 0).
+        for (tail, flag) in [("", 1u8), ("fee/", 0u8)] {
+            for amount in [0x2540be400u64, 0x8000000000000401] {
+                let key = format!("{body}/{tail}{amount:#x}");
+                let run = bodies.at(&key);
+                let sinks = run.at("sinks").arr();
+                assert_eq!(sinks.len(), 1, "{key}");
+                let s = &sinks[0];
+                let delta: [u8; DELTA_LEN] = arr(s.at("delta").str());
+                let stale = hex(run.at("stale_tail").str());
+                let mut buf = [0xee; DELTA_LEN];
+                buf[0x2c..].copy_from_slice(&stale);
+                let event = VaultCreate::from_frame(amount, flag, vault());
+                assert_eq!(event.fee, if flag == 0 { 10_000.0 } else { 0.0 }, "{key}");
+                let mut image = buf;
+                LedgerDelta::VaultCreate(event).write_image(&mut image);
+                assert_eq!(
+                    image, delta,
+                    "{key}: head 2^63+3, usdc, fee, vault; tail kept"
+                );
+                assert_eq!(
+                    LedgerDelta::from_image(&delta),
+                    Some(LedgerDelta::VaultCreate(event)),
+                    "{key}"
+                );
+                let keys: Vec<Address> = s
+                    .at("users")
+                    .at("keys")
+                    .arr()
+                    .iter()
+                    .map(|k| arr(k.str()))
+                    .collect();
+                assert_eq!(keys, vec![creator(), vault()], "{key}");
+                assert_eq!(s.at("time").str(), TIME, "{key}");
+                assert_eq!(<[u8; 32]>::try_from(hex(s.at("hash").str())).unwrap(), hash);
+                if body == "inner_a" {
+                    assert_eq!(
+                        (s.at("sink").str(), s.at("receiver").str()),
+                        ("record", "0x7c0")
+                    );
+                    let calls =
+                        create_sink_calls(&buf, creator(), vault(), amount, flag, arr(TIME), hash);
+                    assert_eq!(calls.len(), 1);
+                    assert_eq!(calls[0].site, SITE_CREATE);
+                    assert_eq!(calls[0].row.users, vec![creator(), vault()]);
+                    assert_eq!(calls[0].row.delta, delta, "{key}");
+                } else {
+                    assert_eq!(
+                        (s.at("sink").str(), s.at("receiver").str()),
+                        ("discard", "0xb9b")
+                    );
+                }
+                runs += 1;
+            }
+        }
+    }
+    assert_eq!(runs, 12);
+    // 2^63 + 1025 rounds once to 2^63 + 2048 before the division by 1e6.
+    let big: [u8; DELTA_LEN] = arr(sinks_of(bodies.at("inner_a/0x8000000000000401"))[0]
+        .at("delta")
+        .str());
+    assert_eq!(
+        u64::from_le_bytes(big[8..16].try_into().unwrap()),
+        0x42a0c6f7a0b5ed8e
+    );
+    assert_eq!(
+        (0x8000000000000401u64 as f64 / 1e6).to_bits(),
+        0x42a0c6f7a0b5ed8e
+    );
+    // The fee bits on the flag-0 tail.
+    let fee: [u8; DELTA_LEN] = arr(sinks_of(bodies.at("arm/fee/0x2540be400"))[0]
+        .at("delta")
+        .str());
+    assert_eq!(
+        u64::from_le_bytes(fee[16..24].try_into().unwrap()),
+        0x40c3880000000000
+    );
+    // State dword 0: no 0x421dc00 call, zero bytes.
+    let zero = sinks_of(bodies.at("inner_a/state_tag_0"))[0]
+        .at("hash")
+        .str();
+    assert_eq!(zero, "00".repeat(32));
+    assert_eq!(context_hash(0, MODE, CREATE_A, CREATE_B), [0; 32]);
+}
+
+fn sinks_of(run: &Json) -> &[Json] {
+    run.at("sinks").arr()
+}
+
+#[test]
+fn vault_create_fields_are_at_the_serializer_offsets() {
+    let doc = create_doc();
+    let event = VaultCreate {
+        usdc: 1.5,
+        fee: 2.5,
+        vault: span(0xa0),
+    };
+    let image = LedgerDelta::VaultCreate(event).image();
+    assert_eq!(head(&image), 0x8000000000000003);
+    assert_eq!(LedgerDelta::VaultCreate(event).written_len(), 0x2c);
+    for (key, run) in match doc.at("bodies") {
+        Json::Obj(m) => m,
+        _ => unreachable!(),
+    } {
+        if key.ends_with("state_tag_0") {
+            continue;
+        }
+        let rows = run.at("serializer").arr();
+        let tag: Vec<&str> = rows[0].arr().iter().map(|v| v.str()).collect();
+        assert_eq!(tag, ["tag", "type", "vaultCreate"], "{key}");
+        for row in &rows[1..] {
+            let row = row.arr();
+            if row[0].str() == "close" {
+                continue;
+            }
+            let at = row[2].uint() as usize;
+            match (row[0].str(), row[1].str()) {
+                ("address", "vault") => assert_eq!(&image[at..at + 20], &event.vault),
+                ("f64", "usdc") => assert_eq!(image[at..at + 8], 1.5f64.to_le_bytes()),
+                ("f64", "fee") => assert_eq!(image[at..at + 8], 2.5f64.to_le_bytes()),
+                other => panic!("{key}: unexpected field {other:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn vault_creation_records_vault_create_not_the_move_core_deposit() {
+    let doc = create_doc();
+    // Vault::new's Ok tail: the move core's 0xb0-byte vaultDeposit is copied to rsp+0x238 and
+    // dropped (0x44e1250); only the vault object is copied out, and no sink is called.
+    let ok = doc.at("vault_new").at("ok");
+    let calls: Vec<Vec<String>> = ok
+        .at("calls")
+        .arr()
+        .iter()
+        .map(|c| {
+            c.arr()
+                .iter()
+                .map(|v| match v {
+                    Json::Str(s) => s.clone(),
+                    Json::Num(n) => n.clone(),
+                    Json::Bool(b) => b.to_string(),
+                    other => panic!("{other:?}"),
+                })
+                .collect()
+        })
+        .collect();
+    assert_eq!(
+        calls,
+        vec![
+            vec!["drop_delta", "0x238", "true"],
+            vec!["memcpy", "0x8", "0xc8", "184"]
+        ]
+    );
+    assert_eq!(ok.at("out_word0").uint(), 0);
+    // The same accepted move that a deposit records as vaultDeposit records only vaultCreate here.
+    let req = move_request();
+    let accepted = MoveOutcome::Accepted {
+        amount_usd: 10_000.0,
+        vault: vault(),
+        vault_equity_before: 0,
+        overflows: Vec::new(),
+    };
+    assert!(matches!(
+        deposit_events(&req, &accepted)[0].delta,
+        LedgerDelta::VaultDeposit(_)
+    ));
+    for (flag, fee) in [(0u8, 10_000.0), (1, 0.0)] {
+        let events = create_events(creator(), vault(), 0x2540be400, flag, &accepted);
+        assert_eq!(
+            events,
+            vec![LedgerEvent {
+                users: vec![creator(), vault()],
+                delta: LedgerDelta::VaultCreate(VaultCreate {
+                    usdc: 10_000.0,
+                    fee,
+                    vault: vault(),
+                }),
+            }]
+        );
+    }
+    // Err: only the Ok side of Vault::new's result test reaches the sink call, in all three bodies.
+    let branch = doc.at("static").at("vault_new_result");
+    for body in ["inner_a", "inner_b", "arm"] {
+        assert_eq!(branch.at(body).at("err_reaches_sink"), &Json::Bool(false));
+    }
+    let rejected = MoveOutcome::Rejected { reason: 0x2d };
+    assert!(create_events(creator(), vault(), 0x2540be400, 0, &rejected).is_empty());
 }

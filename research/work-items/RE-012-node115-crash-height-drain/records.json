@@ -1,0 +1,57 @@
+{
+ "target": {
+  "start": "0x5a8b130",
+  "end": "0x5a8b3d9",
+  "bytes": 681,
+  "body_sha256": "f0c3a53f9ede74215f7d342f227c75a1c4edb924142e1061fb6b5846178c2fb7"
+ },
+ "model": {
+  "bytes": 679,
+  "body_sha256": "ebf878f43486882e722834be2d59e791ff95a6a95f73a1324e7f14b498dc686e",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x93bcb4": "crash_height",
+  "0x64b9468": "Location len 16 line 488 col 48"
+ },
+ "comparison": {
+  "target_instructions": 148,
+  "model_instructions": 148,
+  "aligned_equal_instructions": 145,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "delete",
+    "model": [
+     "mov r12, qword ptr [rsp + 8]"
+    ],
+    "target": []
+   },
+   {
+    "op": "replace",
+    "model": [
+     "test r12, r12"
+    ],
+    "target": [
+     "mov rsi, qword ptr [rsp + 8]",
+     "test rsi, rsi"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "mov rsi, r12"
+    ],
+    "target": []
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "mov r12, qword ptr [rsp + 8]"
+    ]
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

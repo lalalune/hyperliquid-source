@@ -27,12 +27,14 @@ class TestGossipCleanupLowering115(unittest.TestCase):
         self.assertEqual(rec["target"]["sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertFalse(rec["matched"])
         rows = {r["label"]: r for r in rec["rows"]}
-        self.assertEqual(len(rows), 15)
+        self.assertEqual(len(rows), 17)
         native = rows.pop("native-2cbfc40")
         self.assertEqual(native["sha256"], "7636055d24544f7ae47ae4052cc56c79604b2db23ac3e595dad54091f7be5494")
         self.assertTrue(all(not r["raw_equal"] for r in rows.values()))
         self.assertEqual(rows["os-cdylib"]["switch"], "bit-test")
         self.assertEqual(rows["o3-cdylib"]["switch"], "jump-table")
+        self.assertEqual(rows["attr-cold"]["sha256"], rows["o3-cdylib"]["sha256"])
+        self.assertEqual(rows["attr-optimize-size"]["switch"], "jump-table")
 
     def test_manifest(self):
         names = set()

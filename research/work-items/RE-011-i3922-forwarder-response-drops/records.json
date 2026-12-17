@@ -4,19 +4,19 @@
  "component": "evm-rpc",
  "target": "node115",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 1.6.0 (http1+http2), h2 0.4.21, http 1.5.0, bytes 1.11.1",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 0.14.16 (client http1 http2 stream), http 0.2.12, h2 0.3.27, bytes 1.11.1, futures 0.3.31; module md2 holds the Request/Parts/Uri drop users",
  "summary": {
-  "windows": 8,
-  "total_bytes": 1182,
-  "raw_equal_bytes": 987,
-  "relocation_bytes": 204,
-  "relocation_qualified_windows": 8,
+  "windows": 12,
+  "total_bytes": 2353,
+  "raw_equal_bytes": 1990,
+  "relocation_bytes": 384,
+  "relocation_qualified_windows": 12,
   "non_relocation_differences": 0
  },
  "records": [
   {
    "symbol_key": "drop_174d300",
-   "type": "drop_in_place::<Result<Response<Incoming>, hyper::Error>>",
+   "type": "drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>>",
    "start": 24433408,
    "end": 24433609,
    "source_offset": 0,
@@ -71,8 +71,8 @@
    "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
   },
   {
-   "symbol_key": "drop_in_place$LT$http..response..Response$LT$hyper..body..incoming..Incoming$GT$$GT$",
-   "type": "drop_in_place::<http::Response<hyper::body::Incoming>>",
+   "symbol_key": "drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$",
+   "type": "drop_in_place::<http::Response<hyper::Body>>",
    "start": 24440896,
    "end": 24441024,
    "source_offset": 201,
@@ -154,11 +154,227 @@
    "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; tail jmp from 0x174d300"
   },
   {
+   "symbol_key": "drop_in_place$LT$hyper..body..body..Body$GT$",
+   "type": "drop_in_place::<hyper::Body>",
+   "start": 24436880,
+   "end": 24437574,
+   "source_offset": 329,
+   "start_va": "0x174e090",
+   "end_va": "0x174e346",
+   "size": 694,
+   "target_body_sha256": "fae49fb8b238b825c6762fa7ab9008fe5c6ca6e1060d29f03452a25d5650caec",
+   "source_body_sha256": "31e18f5a6b8f7783687875b6ae5dbceaee16da7b7e9089bc9082944fa4596480",
+   "raw_equal_bytes": 608,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 168,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 272,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 284,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 307,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 448,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 465,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 486,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 494,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 514,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 544,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 552,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 564,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 613,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 641,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 650,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 658,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 664,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 676,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 684,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 690,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174f07a",
+    "0x1749ab9"
+   ],
+   "caller_note": "tail jmp from 0x174f040; forwarder 0x1749ab9"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$hyper..body..body..Extra$GT$$GT$$GT$",
+   "type": "drop_in_place::<Option<Box<hyper::body::body::Extra>>>",
+   "start": 24444448,
+   "end": 24444679,
+   "source_offset": 1023,
+   "start_va": "0x174fe20",
+   "end_va": "0x174ff07",
+   "size": 231,
+   "target_body_sha256": "7236bb862a05ace784f6e867592207bc960c2fffb99beab5a37f6091abb00def",
+   "source_body_sha256": "1e98895b78128b6e418620c933deccd67696c898e87cd7362ea7133fb9bbb41b",
+   "raw_equal_bytes": 207,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 134,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 192,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 200,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 219,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174e260",
+    "0x174e333"
+   ],
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
+  },
+  {
    "symbol_key": "drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$",
    "type": "drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>",
    "start": 24441696,
    "end": 24441883,
-   "source_offset": 329,
+   "source_offset": 1254,
    "start_va": "0x174f360",
    "end_va": "0x174f41b",
    "size": 187,
@@ -195,14 +411,14 @@
    "callers": [
     "0x174e319"
    ],
-   "caller_note": "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
   },
   {
    "symbol_key": "drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes$C$hyper..error..Error$GT$$GT$$GT$",
    "type": "drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>",
    "start": 24433952,
    "end": 24434042,
-   "source_offset": 516,
+   "source_offset": 1441,
    "start_va": "0x174d520",
    "end_va": "0x174d57a",
    "size": 90,
@@ -245,14 +461,14 @@
    "callers": [
     "0x174e2c3"
    ],
-   "caller_note": "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
   },
   {
    "symbol_key": "drop_in_place$LT$http..extensions..Extensions$GT$",
    "type": "drop_in_place::<http::Extensions>",
    "start": 24438304,
    "end": 24438379,
-   "source_offset": 606,
+   "source_offset": 1531,
    "start_va": "0x174e620",
    "end_va": "0x174e66b",
    "size": 75,
@@ -297,7 +513,7 @@
    "type": "drop_in_place::<http::Extensions> (second identical copy)",
    "start": 24438224,
    "end": 24438299,
-   "source_offset": 681,
+   "source_offset": 1606,
    "start_va": "0x174e5d0",
    "end_va": "0x174e61b",
    "size": 75,
@@ -341,7 +557,7 @@
    "type": "drop_in_place::<http::HeaderMap>",
    "start": 24438384,
    "end": 24438702,
-   "source_offset": 756,
+   "source_offset": 1681,
    "start_va": "0x174e670",
    "end_va": "0x174e7ae",
    "size": 318,
@@ -423,7 +639,7 @@
    "type": "drop_in_place::<h2::share::RecvStream>",
    "start": 24436464,
    "end": 24436572,
-   "source_offset": 1074,
+   "source_offset": 1999,
    "start_va": "0x174def0",
    "end_va": "0x174df5c",
    "size": 108,
@@ -485,7 +701,145 @@
     "0x174e0ec",
     "0x174e291"
    ],
-   "caller_note": "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+   "caller_note": "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
+  },
+  {
+   "symbol_key": "drop_174eff0",
+   "type": "drop_in_place::<http::Request<hyper::Body>>",
+   "start": 24440816,
+   "end": 24440882,
+   "source_offset": 2107,
+   "start_va": "0x174eff0",
+   "end_va": "0x174f032",
+   "size": 66,
+   "target_body_sha256": "a865430d738298ac14542d67fe79e370a3a5d7143dfa69ecfdb0d80bb67804a6",
+   "source_body_sha256": "898565402bcc761a3e9b888db926d8b19505bd5978aa6e3ccd2434d904d0bf3e",
+   "raw_equal_bytes": 46,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 8,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 30,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 48,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 56,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 62,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174b609"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$http..request..Parts$GT$",
+   "type": "drop_in_place::<http::request::Parts>",
+   "start": 24436240,
+   "end": 24436420,
+   "source_offset": 2173,
+   "start_va": "0x174de10",
+   "end_va": "0x174dec4",
+   "size": 180,
+   "target_body_sha256": "6542d2e77b7709d269530f645445121b4a3d8e6e9105d91b5bf30782b16ada8a",
+   "source_body_sha256": "ef28b7a44358e7ee87f4739368080d632581398b94cbee7033ee8cc9c2d56aef",
+   "raw_equal_bytes": 142,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 39,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 48,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 56,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 76,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 99,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 126,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 134,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 150,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 162,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 170,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 176,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174eff7",
+    "0x1749616",
+    "0x174b962"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; called by 0x174eff0"
   }
  ]
 }

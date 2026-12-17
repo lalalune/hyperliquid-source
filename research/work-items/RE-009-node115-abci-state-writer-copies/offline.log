@@ -1,0 +1,97 @@
+$ python3 research/work-items/RE-009-node115-abci-state-writer-copies/record.py --out /tmp/swc3 --write   (rustc +1.95.0: rustc 1.95.0 (59807616e 2026-04-14), cargo cargo 1.95.0 (f2d3ce0bd 2026-03-21))
+    Finished `release` profile [optimized] target(s) in 15.07s
+    Finished `release` profile [optimized] target(s) in 14.34s
+    Finished `release` profile [optimized] target(s) in 13.91s
+    Finished `release` profile [optimized] target(s) in 14.12s
+    Finished `release` profile [optimized] target(s) in 13.11s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x26a4e10 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x2accb90', '0x2acc860'] call sites [{'site': '0x2c7e576', 'caller_location': None}]
+0x26a55a0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x2774150', '0x27743e0'] call sites [{'site': '0x2c7d8af', 'caller_location': None}]
+0x422ed40 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 676, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x3c13960', '0x3c136f0'] call sites [{'site': '0x2ae4f3f', 'caller_location': {'location': '0x64767c0', 'file': 'l1/src/abci/state.rs', 'line': 113, 'column': 9}}, {'site': '0x2cdf03b', 'caller_location': {'location': '0x64767c0', 'file': 'l1/src/abci/state.rs', 'line': 113, 'column': 9}}]
+0x422f030 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 676, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x38c20b0', '0x38c2230'] call sites [{'site': '0x38c263b', 'caller_location': {'location': '0x646e800', 'file': 'l1/src/evm/hash.rs', 'line': 68, 'column': 27}}]
+0x50dd6e0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5a72a20', '0x5a72c10'] call sites [{'site': '0x57d1e58', 'caller_location': None}]
+0x50dd9d0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5480950', '0x5482640'] call sites [{'site': '0x4e4a9ad', 'caller_location': {'location': '0x649d9c8', 'file': 'l1/src/abci/state.rs', 'line': 151, 'column': 17}}]
+0x50de010 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x51ae110', '0x51adf60'] call sites [{'site': '0x5942b6f', 'caller_location': None}, {'site': '0x5a396ef', 'caller_location': {'location': '0x64b8b38', 'file': 'node/src/node.rs', 'line': 914, 'column': 42}}]
+0x50deb30 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5481900', '0x5481690'] call sites [{'site': '0x4e4acbd', 'caller_location': {'location': '0x649d9c8', 'file': 'l1/src/abci/state.rs', 'line': 151, 'column': 17}}]
+0x50dee20 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 679, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x51ae3a0', '0x51ae690'] call sites [{'site': '0x5a36408', 'caller_location': {'location': '0x64b8800', 'file': 'node/src/visor_time_lock.rs', 'line': 101, 'column': 51}}]
+0x50df110 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 681, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5646410', '0x56461f0'] call sites [{'site': '0x57d22d1', 'caller_location': None}]
+0x26a6af0 json_error_closure 198 {'bytes': 198, 'raw_equal_bytes': 155, 'relocation_bytes': 48, 'non_relocation_bytes': 150, 'equal_non_relocation_bytes': 150, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x26a4e10', '0x26a55a0'] claimed False
+0x26a6bc0 rmp_error_closure 182 {'bytes': 182, 'raw_equal_bytes': 151, 'relocation_bytes': 36, 'non_relocation_bytes': 146, 'equal_non_relocation_bytes': 146, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x26a4e10', '0x26a55a0'] claimed False
+  UNMATCHED closure {'role': 'json_error_closure', 'start': '0x422f670', 'native_bytes': 197, 'source_bytes': 198, 'writer_copies': ['0x422ed40', '0x422f030']}
+  UNMATCHED closure {'role': 'rmp_error_closure', 'start': '0x422f740', 'native_bytes': 185, 'source_bytes': 182, 'writer_copies': ['0x422ed40', '0x422f030']}
+0x50df400 rmp_error_closure 182 {'bytes': 182, 'raw_equal_bytes': 152, 'relocation_bytes': 36, 'non_relocation_bytes': 146, 'equal_non_relocation_bytes': 146, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110'] claimed True
+0x50df4c0 json_error_closure 198 {'bytes': 198, 'raw_equal_bytes': 154, 'relocation_bytes': 48, 'non_relocation_bytes': 150, 'equal_non_relocation_bytes': 150, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110'] claimed False
+census state_writer 740 ['0x26a4e10', '0x26a55a0', '0x422ed40', '0x422f030', '0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110']
+census rmp_error_closure 182 ['0x26a6bc0', '0x50df400']
+census json_error_closure 198 ['0x26a41c0', '0x26a6af0', '0x50dd610', '0x50df4c0']
+control case-sensitive extension e == rmp [726] relocation_qualified False
+control rmp_serde::to_vec (compact, not named) [740] relocation_qualified False
+control ensure_parent before serialization [788] relocation_qualified False
+bodies.bin f51282545dc4c6e459fe4530a13bd5fae929198a34b830018256d426976e91f6
+compiled.json cf2ff24b45a107e75fd39ffc693918a405d21ad4b5d1bc627fd89320ea05be47
+
+$ python3 research/work-items/RE-009-node115-abci-state-writer-copies/record.py --out /tmp/swc4   (fresh target dir, verify only: committed bodies.bin and compiled.json must be reproduced byte for byte)
+    Finished `release` profile [optimized] target(s) in 16.43s
+    Finished `release` profile [optimized] target(s) in 16.36s
+    Finished `release` profile [optimized] target(s) in 16.19s
+    Finished `release` profile [optimized] target(s) in 16.49s
+    Finished `release` profile [optimized] target(s) in 18.07s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x26a4e10 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x2accb90', '0x2acc860'] call sites [{'site': '0x2c7e576', 'caller_location': None}]
+0x26a55a0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x2774150', '0x27743e0'] call sites [{'site': '0x2c7d8af', 'caller_location': None}]
+0x422ed40 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 676, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x3c13960', '0x3c136f0'] call sites [{'site': '0x2ae4f3f', 'caller_location': {'location': '0x64767c0', 'file': 'l1/src/abci/state.rs', 'line': 113, 'column': 9}}, {'site': '0x2cdf03b', 'caller_location': {'location': '0x64767c0', 'file': 'l1/src/abci/state.rs', 'line': 113, 'column': 9}}]
+0x422f030 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 676, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x38c20b0', '0x38c2230'] call sites [{'site': '0x38c263b', 'caller_location': {'location': '0x646e800', 'file': 'l1/src/evm/hash.rs', 'line': 68, 'column': 27}}]
+0x50dd6e0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5a72a20', '0x5a72c10'] call sites [{'site': '0x57d1e58', 'caller_location': None}]
+0x50dd9d0 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5480950', '0x5482640'] call sites [{'site': '0x4e4a9ad', 'caller_location': {'location': '0x649d9c8', 'file': 'l1/src/abci/state.rs', 'line': 151, 'column': 17}}]
+0x50de010 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x51ae110', '0x51adf60'] call sites [{'site': '0x5942b6f', 'caller_location': None}, {'site': '0x5a396ef', 'caller_location': {'location': '0x64b8b38', 'file': 'node/src/node.rs', 'line': 914, 'column': 42}}]
+0x50deb30 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 678, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5481900', '0x5481690'] call sites [{'site': '0x4e4acbd', 'caller_location': {'location': '0x649d9c8', 'file': 'l1/src/abci/state.rs', 'line': 151, 'column': 17}}]
+0x50dee20 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 679, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x51ae3a0', '0x51ae690'] call sites [{'site': '0x5a36408', 'caller_location': {'location': '0x64b8800', 'file': 'node/src/visor_time_lock.rs', 'line': 101, 'column': 51}}]
+0x50df110 state_writer 740 {'bytes': 740, 'raw_equal_bytes': 681, 'relocation_bytes': 68, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'raw_equal': False, 'relocation_qualified': True}
+  serializers ['0x5646410', '0x56461f0'] call sites [{'site': '0x57d22d1', 'caller_location': None}]
+0x26a6af0 json_error_closure 198 {'bytes': 198, 'raw_equal_bytes': 155, 'relocation_bytes': 48, 'non_relocation_bytes': 150, 'equal_non_relocation_bytes': 150, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x26a4e10', '0x26a55a0'] claimed False
+0x26a6bc0 rmp_error_closure 182 {'bytes': 182, 'raw_equal_bytes': 151, 'relocation_bytes': 36, 'non_relocation_bytes': 146, 'equal_non_relocation_bytes': 146, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x26a4e10', '0x26a55a0'] claimed False
+  UNMATCHED closure {'role': 'json_error_closure', 'start': '0x422f670', 'native_bytes': 197, 'source_bytes': 198, 'writer_copies': ['0x422ed40', '0x422f030']}
+  UNMATCHED closure {'role': 'rmp_error_closure', 'start': '0x422f740', 'native_bytes': 185, 'source_bytes': 182, 'writer_copies': ['0x422ed40', '0x422f030']}
+0x50df400 rmp_error_closure 182 {'bytes': 182, 'raw_equal_bytes': 152, 'relocation_bytes': 36, 'non_relocation_bytes': 146, 'equal_non_relocation_bytes': 146, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110'] claimed True
+0x50df4c0 json_error_closure 198 {'bytes': 198, 'raw_equal_bytes': 154, 'relocation_bytes': 48, 'non_relocation_bytes': 150, 'equal_non_relocation_bytes': 150, 'raw_equal': False, 'relocation_qualified': True}
+  writer copies ['0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110'] claimed False
+census state_writer 740 ['0x26a4e10', '0x26a55a0', '0x422ed40', '0x422f030', '0x50dd6e0', '0x50dd9d0', '0x50de010', '0x50deb30', '0x50dee20', '0x50df110']
+census rmp_error_closure 182 ['0x26a6bc0', '0x50df400']
+census json_error_closure 198 ['0x26a41c0', '0x26a6af0', '0x50dd610', '0x50df4c0']
+control case-sensitive extension e == rmp [726] relocation_qualified False
+control rmp_serde::to_vec (compact, not named) [740] relocation_qualified False
+control ensure_parent before serialization [788] relocation_qualified False
+bodies.bin f51282545dc4c6e459fe4530a13bd5fae929198a34b830018256d426976e91f6
+compiled.json cf2ff24b45a107e75fd39ffc693918a405d21ad4b5d1bc627fd89320ea05be47
+
+$ python3 work/abci/reg_writer.py
+ok 1140 claimed bytes 3142
+$ overlaps.py   (prints overlapping node115 windows; empty means none)
+$ python3 -m pytest -q tests/test_abci_state_writer_copies_115.py
+1 passed in 2.68s

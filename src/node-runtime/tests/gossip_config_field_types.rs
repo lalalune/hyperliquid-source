@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 
-use node_runtime::gossip_config::RootNodeIp;
+use node_runtime::gossip_config::{GossipConfigFile, RootNodeIp};
 use node_runtime::{Chain, GossipConfigInner};
 use serde_json::Value;
 
@@ -130,6 +130,124 @@ fn root_entries_match_the_binary_ip_tuple() {
         format!("{entries:?}"),
         format!("{open}{name}(192.0.2.9), {name}(192.0.2.1){close}")
     );
+}
+
+/// Reserved addresses out of order and repeated, in the four forms the #115 visitors accept.
+/// Each entry goes through the ordered insert 0x51d3ca0 (RE-012-node115-gossip-config-decoder).
+/// The tracker then moves all 0x48 decoded bytes, set included, into its current config
+/// (0x57d3148..0x57d3178, RE-012-node115-gossip-override-cadence). The runtime value keeps
+/// every distinct address.
+const RESERVED_JSON: &str = r#"{"root_node_ips":[{"Ip":"127.0.0.1"}],"try_new_peers":false,"chain":"Testnet","reserved_peer_ips":["10.0.0.2","9.0.0.7","10.0.0.2"]}"#;
+const RESERVED_JSON_SEQ: &str =
+    r#"[[{"Ip":"127.0.0.1"}],false,"Testnet",["10.0.0.2","9.0.0.7","10.0.0.2"]]"#;
+const RMP_ROOTS: &[u8] = b"\x91\x81\xa2Ip\x94\x7f\x00\x00\x01";
+// Binary IPv4 entries are four-octet tuples: 10.0.0.2, 9.0.0.7, 10.0.0.2.
+const RMP_RESERVED: &[u8] = b"\x93\x94\x0a\x00\x00\x02\x94\x09\x00\x00\x07\x94\x0a\x00\x00\x02";
+
+fn reserved_inputs() -> Vec<(&'static str, GossipConfigFile)> {
+    let mut seq = vec![0x94];
+    seq.extend_from_slice(RMP_ROOTS);
+    seq.extend_from_slice(b"\xc2\xa7Testnet");
+    seq.extend_from_slice(RMP_RESERVED);
+    let fields: [(&[u8], &[u8]); 4] = [
+        (b"root_node_ips", RMP_ROOTS),
+        (b"try_new_peers", b"\xc2"),
+        (b"chain", b"\xa7Testnet"),
+        (b"reserved_peer_ips", RMP_RESERVED),
+    ];
+    let mut map = vec![0x84];
+    for (key, value) in fields {
+        map.push(0xa0 + key.len() as u8);
+        map.extend_from_slice(key);
+        map.extend_from_slice(value);
+    }
+    vec![
+        (
+            "json map",
+            GossipConfigFile::from_json(RESERVED_JSON).unwrap(),
+        ),
+        (
+            "json seq",
+            GossipConfigFile::from_json(RESERVED_JSON_SEQ).unwrap(),
+        ),
+        ("rmp seq", GossipConfigFile::from_msgpack(&seq).unwrap()),
+        ("rmp map", GossipConfigFile::from_msgpack(&map).unwrap()),
+    ]
+}
+
+fn reserved(ips: &[[u8; 4]]) -> BTreeSet<Ipv4Addr> {
+    ips.iter().copied().map(Ipv4Addr::from).collect()
+}
+
+#[test]
+fn decoded_reserved_sets_reach_the_runtime_config_unchanged() {
+    let (open, close) = delimiters("reserved_peer_ips");
+    let expected = reserved(&[[9, 0, 0, 7], [10, 0, 0, 2]]);
+    let inputs = reserved_inputs();
+    assert_eq!(inputs.len(), 4);
+    for (form, file) in inputs {
+        assert_eq!(file.reserved_peer_ips, expected, "{form}");
+        let runtime = file.into_runtime().unwrap();
+        assert_eq!(runtime.reserved_peer_ips, expected, "{form}");
+        assert_eq!(
+            rendered(&format!("{runtime:?}"), "reserved_peer_ips", close),
+            format!("{open}9.0.0.7, 10.0.0.2{close}"),
+            "{form}"
+        );
+    }
+}
+
+/// Startup (0x57d25e0) and the reload poll (0x57d2f80) both keep the whole decoded set.
+#[cfg(unix)]
+#[test]
+fn startup_and_reload_keep_every_decoded_reserved_address() {
+    use node_runtime::OVERRIDE_GOSSIP_CONFIG_FILENAME;
+    use node_runtime::gossip_config::GossipStartup;
+    use node115_base::time::NaiveDateTime;
+    use std::fs::{self, File};
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "hl-gossip-reserved-set-{}-{nonce}",
+        std::process::id()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let write = |text: &str, secs: u64| {
+        fs::write(&path, text).unwrap();
+        File::open(&path)
+            .unwrap()
+            .set_modified(UNIX_EPOCH + Duration::from_secs(secs))
+            .unwrap();
+    };
+    write(RESERVED_JSON, 100);
+    let GossipStartup::Override(mut tracker) =
+        GossipStartup::resolve(&dir, Chain::Testnet, None).unwrap()
+    else {
+        panic!("a regular override file selects the tracker")
+    };
+    assert_eq!(
+        tracker.current().reserved_peer_ips,
+        reserved(&[[9, 0, 0, 7], [10, 0, 0, 2]])
+    );
+    write(
+        &RESERVED_JSON.replace(
+            r#"["10.0.0.2","9.0.0.7","10.0.0.2"]"#,
+            r#"["10.0.0.3","9.0.0.8","10.0.0.3","9.0.0.7"]"#,
+        ),
+        101,
+    );
+    let now = NaiveDateTime::parse_from_str("2026-01-01 00:00:00", "%Y-%m-%d %H:%M:%S").unwrap();
+    assert!(tracker.poll_override_at(now));
+    assert_eq!(
+        tracker.current().reserved_peer_ips,
+        reserved(&[[9, 0, 0, 7], [9, 0, 0, 8], [10, 0, 0, 3]])
+    );
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

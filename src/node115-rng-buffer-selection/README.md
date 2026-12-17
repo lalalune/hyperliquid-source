@@ -44,7 +44,12 @@ mutant controls and limitations live in
 `tests/target_emulation.rs` replays 127 rows derived by interpreting the
 target draw window, reseed helper and seed initializer bytes; see
 `research/work-items/RE-001-node115-rng-reseed-emulation`, which also records
-the corrected success-overflow remaining-budget store.
+the corrected success-overflow remaining-budget store. `State::thread_rng(seed)`
+builds the state that the #115 thread_rng initializer `0x5bb9340` stores.
+`tests/target_init.rs` replays the 12 successful rows of
+`research/work-items/RE-001-node115-thread-rng-init-emulation` (six fresh
+states, six first draws through the TLS prologue). It also checks that its
+5 failing rows stored no state.
 
 ```sh
 cargo +1.95.0 build --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml

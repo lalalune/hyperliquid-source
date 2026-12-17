@@ -1,0 +1,41 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ rm -rf work/nr/drainlog work/nr/drainlogexp
+[exit 0]
+$ bash research/work-items/RE-012-node115-crash-height-drain/build.sh work/nr/drainlog
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-crash-height-drain/verify.py --model work/nr/drainlog/hl --check
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-crash-height-drain/verify.py --check
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+[exit 0]
+$ bash research/work-items/RE-012-node115-crash-height-drain/experiments.sh work/nr/drainlogexp
+variant: serde_json::to_vec(&record).unwrap_or_default()
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+variant: serde_json::to_string(&record).unwrap_or_default()
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+variant: serde_json::to_vec(&record).ok().unwrap_or_default()
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+variant: serde_json::to_vec(&record).unwrap_or(Vec::new())
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+variant: match serde_json::to_vec(&record) { Ok(v) => v, Err(_) => Vec::new() }
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+variant: share-generics=yes
+{"target_bytes": 681, "model_bytes": 813, "target_instructions": 148, "model_instructions": 185, "aligned_equal_instructions": 109, "multiset_equal": false, "residual_hunks": 23, "controls_rejected": 4}
+variant: codegen-units=3
+{"target_bytes": 681, "model_bytes": 867, "target_instructions": 148, "model_instructions": 202, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 20, "controls_rejected": 4}
+variant: codegen-units=16
+{"target_bytes": 681, "model_bytes": 867, "target_instructions": 148, "model_instructions": 202, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 20, "controls_rejected": 4}
+variant: lto=false
+{"target_bytes": 681, "model_bytes": 685, "target_instructions": 148, "model_instructions": 149, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 5, "controls_rejected": 4}
+variant: lto=fat
+{"target_bytes": 681, "model_bytes": 685, "target_instructions": 148, "model_instructions": 149, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 5, "controls_rejected": 4}
+variant: rustc 1.94.1
+{"target_bytes": 681, "model_bytes": 679, "target_instructions": 148, "model_instructions": 148, "aligned_equal_instructions": 145, "multiset_equal": false, "residual_hunks": 4, "controls_rejected": 4}
+[exit 0]
+$ python3 -m pytest -q tests/test_node_runtime_crash_height_drain_115.py
+5 passed in 0.35s
+[exit 0]

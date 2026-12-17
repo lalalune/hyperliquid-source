@@ -7,12 +7,12 @@
   "counts": {
     "calls": 26,
     "slot_calls": 0,
-    "insns": 150,
+    "insns": 165,
     "census": 5,
     "paths": 8,
     "reaching": 91,
     "import_calls": 2,
-    "frame_slots": 9,
+    "frame_slots": 10,
     "incoming": 2,
     "dominators": 2,
     "regions": 9,
@@ -20,7 +20,7 @@
     "literals": 10,
     "reciprocals": 1,
     "str_slots": 2,
-    "unreachable": 15
+    "unreachable": 17
   },
   "incoming": [
     [
@@ -186,6 +186,7 @@
       "rejected_by": [
         "insns: instruction record kind 2",
         "reaching: reaching shared insert: journal at the length load",
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)",
         "dominators: dominator journal length store before the free-head load",
         "regions: region blocks shared insert to the free-head load"
       ]
@@ -352,6 +353,29 @@
       "label": "Book visit_seq overwrites the element-4 result word (0x2facc8b mov [rsp+0x98],rax)",
       "rejected_by": [
         "paths: path stack write Book visit_seq: element-4 result word unchanged from the call to the save 0x2facc8b"
+      ]
+    },
+    {
+      "label": "ring append != 1 arm: SSE store to the [book+0x110] slot after the sub (0x59119b9 movups [rsp+0x20], xmm0; nop)",
+      "rejected_by": [
+        "insns: instruction slab rdi, != 1 arm",
+        "paths: path stack write ring append: journal reload to shared insert 0x59119b9",
+        "reaching: reaching ring append != 1 arm: slab rdi at the call",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "shared insert: SSE store over record +0x20..+0x30 before the copy (0x58df4b7 movups [rsp+0x60], xmm0)",
+      "rejected_by": [
+        "insns: instruction record +0x30 = oid",
+        "reaching: reaching shared insert: record +0x28 at the record copy",
+        "frame_slots: frame slot writes shared insert record +0x28"
+      ]
+    },
+    {
+      "label": "shared insert: an extra record store before the copy (0x58df45e mov [rsp+0x50], rax)",
+      "rejected_by": [
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)"
       ]
     }
   ],

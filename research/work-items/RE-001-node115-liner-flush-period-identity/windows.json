@@ -1,0 +1,125 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, node115-base codegen-units=1, tikv-jemallocator), RUSTFLAGS=-C save-temps; post-ThinLTO node115_base object",
+ "records": [
+  {
+   "label": "cadence LINER_FLUSH_PERIOD LazyLock initializer (FnOnce::call_once of the closure)",
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once",
+   "start": 21776240,
+   "end": 21776589,
+   "source_offset": 0,
+   "source_body_sha256": "f0018cadaf60b2a6a6dc9820824e3392de4ed234b212a0da9de3897f27f5a046",
+   "target_body_sha256": "499b291f818c1b002d83d79a64b378fc4c489fb799146d60340489d5cb3a09a3",
+   "relocations": [
+    {
+     "offset": 12,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 28,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 236,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 290,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 313,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 345,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x464990",
+    "0x64e0040",
+    "0x459718",
+    "0x64df4a0",
+    "0x459718",
+    "0x64e0048",
+    "0x64df4a0",
+    "0x63f8df8",
+    "0x64df830",
+    "0x4649ca",
+    "0x63f8e60",
+    "0x63f8de0",
+    "0x64df6a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ]
+  }
+ ]
+}

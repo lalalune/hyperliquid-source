@@ -1,0 +1,19 @@
+$ git rev-parse HEAD (selection base)
+e778788939c193b9249a43b9c8dc6b8e35547770
+$ python3 work/prsodd/clus.py   (clusters, bytes, unregistered upper-half twins sharing a masked key with a registered window)
+142 78227 453
+$ python3 work/prsodd/twins.py  (twins qualifying with registry relocation rows - left to the next standard round - , bytes, non-qualifying)
+184 46887 Counter({'nq': 269})
+$ python3 work/prsodd/twins_ev.py  (remaining unregistered twins retried with sibling evidence-recorded relocation rows; rows must also qualify the sibling itself)
+67 8802 [('nq', 202), ('q', 67)]
+$ exclusions: twins appearing as "start": N in other work-items
+2
+$ TW=/tmp/twins_ev.json python3 work/prsodd/callers.py
+64 5 0
+$ TW=/tmp/twins_ev.json python3 work/prsodd/mkpairs.py research/work-items/RE-001-node115-upper-twins-ev  (records, component==sibling component)
+65 Counter({True: 62, False: 3})
+$ python3 build.py
+records 65 bytes 7090 bodies 22 3141
+$ python3 verify.py
+records 65 bytes 7090 raw_equal 0 sites 207 same_resolved 177 controls rejected 89 / 89
+sibling self-checks passed 65

@@ -1,0 +1,82 @@
+array	count	functions	names	names_absent_from_src
+0x6400580	7	4	i,sh,eh,rc,sl,el,nf	
+0x64223f8	2	1	input,data	
+0x64229a8	3	1	chainId,address,nonce	
+0x642cd48	2	2	address,storageKeys	storageKeys
+0x642ced8	25	2	parentHash,ommersHash,sha3Uncles,beneficiary,miner,stateRoot,transactionsRoot,receiptsRoot,logsBloom,difficulty,number,gasLimit,gasUsed,timestamp,extraData,mixHash,nonce,baseFeePerGas,withdrawalsRoot,blobGasUsed,excessBlobGas,parentBeaconBlockRoot,requestsHash,blockAccessListHash,slotNumber	ommersHash,sha3Uncles,miner,stateRoot,transactionsRoot,receiptsRoot,logsBloom,difficulty,extraData,mixHash,withdrawalsRoot,blobGasUsed,excessBlobGas,parentBeaconBlockRoot,requestsHash,blockAccessListHash,slotNumber
+0x642d0c8	2	1	topics,data	
+0x642d270	6	2	token,system_address,contract,wei,user,send_to_evm_data	
+0x642d428	5	2	destination_recipient,destination_chain_id,gas_limit,nonce,data	
+0x642ee70	2	16	v,o	
+0x642ef40	2	16	s,t	
+0x642f160	2	13	s,v	
+0x642f1e0	3	4	e,l,n	
+0x642f2b0	11	8	d,default,dexAbstraction,e,disabled,i,z,u,unifiedAccount,p,portfolioMargin	
+0x642f918	8	4	halfs,oid_to_key,cloid_tracker,bod,asset,user_states,last_trade_px,total_sz	bod
+0x642f9e0	4	4	c,core,t,trigger	
+0x64328f8	1	10	NoEvmDb	
+0x6432908	4	10	a,asset,o,oid	
+0x6432998	22	6	l,limit,m,market,T,takeProfitMarket,t,takeProfitLimit,S,stopMarket,s,stopLimit,closeForVaultWithdrawal,v,d,spotDustConversion,b,borrowLendLiquidation,twapSlice,w,trailingStopMarket,z	takeProfitMarket,takeProfitLimit,stopMarket,stopLimit,closeForVaultWithdrawal,spotDustConversion,borrowLendLiquidation,twapSlice,trailingStopMarket
+0x6432b18	1	5	staking_user	staking_user
+0x6432b28	1	5	trading_user	
+0x6432b78	4	2	l,leverage,raw_usd,u	
+0x6432c08	4	10	C,Cross,I,Isolated	
+0x6432d98	2	19	s,p	
+0x6432e00	20	4	p,prev_key,n,next_key,i,is_position_tpsl,r,resting_sz,O,orig_sz,P,priority_rate,u,user,t,tif,c,core,o,oid	prev_key,resting_sz,priority_rate
+0x6433db8	4	1	blobs,commitments,proofs,cellProofs	commitments,cellProofs
+0x6437218	3	1	blockNumber,blockHash,requireCanonical	requireCanonical
+0x6437248	5	1	fromBlock,toBlock,address,topics,blockHash	
+0x64372c8	4	10	B,Bid,A,Ask	
+0x6437420	1	15	venueName	
+0x6437430	2	23	activate,deactivate	
+0x643af70	10	2	l,last_update_time,c,category,d,description,display_name,n,k,keywords	last_update_time
+0x643b010	6	2	n,name,s,sub_account_user,m,master	
+0x643b0a0	19	2	meta,user_states,oracle,total_net_deposit,total_non_bridge_deposit,perform_auto_deleveraging,adl_shortfall_remaining,bridge2_withdraw_fee,daily_exchange_scaled_and_raw_vlms,halted_assets,override_max_signed_distances_from_oracle,max_withdraw_leverage,last_set_global_time,lnsgt,usdc_ntl_scale,isolated_external,isolated_oracle,moh,znfn	total_net_deposit,total_non_bridge_deposit,perform_auto_deleveraging,adl_shortfall_remaining,halted_assets,override_max_signed_distances_from_oracle,max_withdraw_leverage,last_set_global_time,lnsgt,usdc_ntl_scale,isolated_external,isolated_oracle,moh,znfn
+0x643b370	2	2	vip,mm	
+0x643e218	2	13	Enabled,Disabled	
+0x643e678	4	5	maxGas,assetRequest,dex,schema	
+0x643e6b8	4	5	dex,oraclePxs,markPxs,externalPerpPxs	
+0x643e6f8	2	5	coin,isHalted	
+0x643e718	2	5	dex,marginTable	
+0x643e738	2	5	dex,feeRecipient	
+0x643e758	2	5	dex,subDeployers	
+0x643e778	5	5	coin,category,description,displayName,keywords	
+0x643e7c8	3	5	dex,newDex,schema	
+0x643e7f8	2	5	dex,operation	
+0x643e818	3	3	spec,maxGas,fullName	
+0x643e848	4	3	token,userAndWei,existingTokenAndWei,blacklistUsers	
+0x643e888	3	3	token,maxSupply,noHyperliquidity	
+0x643e8c8	5	3	spot,startPx,orderSz,nOrders,nSeededLevels	
+0x643e918	3	3	token,address,evmExtraWeiDecimals	
+0x643e948	2	3	token,fullName	
+0x643f8d8	2	10	proxy,setOracle	
+0x643f928	2	18	G,P	
+0x6440268	3	10	create,firstStorageSlot,customStorageSlot	
+0x6440458	14	5	a,asset,b,isBuy,limitPx,p,s,sz,r,reduceOnly,orderType,t,c,cloid	
+0x6440538	4	2	books,funding_tracker,twap_tracker,perp_to_annotation	funding_tracker,twap_tracker,perp_to_annotation
+0x6440578	6	2	n,name,v,validUntil,a,address	
+0x6440630	3	2	a,cw,pw	
+0x6440660	3	2	b,n,e	
+0x6440690	4	2	r,b,t,s	
+0x6440940	2	2	destination,usd	
+0x6440978	2	2	tokens,deploy_time	
+0x6440998	13	2	deployer,spec,spots,deploy_time,deploy_gas_wei,deploy_gas_token,evm_contract,full_name,seeded_usdc,non_circulating_users,deployer_trading_fee_share,frozen_users,annotation	deploy_gas_wei,deploy_gas_token,seeded_usdc,non_circulating_users,frozen_users
+0x6440a68	2	2	address,evm_extra_wei_decimals	
+0x6440a88	12	5	a,asset,b,isBuy,s,sz,r,reduceOnly,m,minutes,randomize,t	
+0x6443738	4	2	r,s,yParity,v	
+0x6443960	4	23	a,asset,t,twapId	twapId
+0x64439b0	16	1	blockNumber,number,difficulty,time,timestamp,gasLimit,coinbase,feeRecipient,prevRandao,random,baseFee,baseFeePerGas,blobBaseFee,beaconRoot,parentBeaconBlockRoot,blockHash	difficulty,coinbase,prevRandao,baseFee,blobBaseFee,beaconRoot,parentBeaconBlockRoot
+0x6446450	3	23	unjailSelf,jailSelf,voteJail	
+0x644cb20	6	2	limits,schema,state,hip3_backstop_liquidator_state,ss,df	
+0x644cbe8	4	6	Na,UserDisabled,ValidatorDisabled,m	
+0x644d450	1	10	optOut	
+0x644d460	1	23	toggleSpotDusting	
+0x644d548	6	2	bucket_guard,start_gas_wei,end_gas_wei,token,initial_gas_to_last_auction_gas_ratio,min_gas	start_gas_wei,end_gas_wei,initial_gas_to_last_auction_gas_ratio,min_gas
+0x644d608	2	2	as,mes	mes
+0x644d628	2	2	r,b	
+0x6450fe8	2	2	o,p	
+0x6451008	2	2	order_sz,points	
+0x6451160	4	4	a,b,c,r	
+0x64b8298	1	1	bh	
+0x64b82a8	3	1	hv,bh,ha	
+0x64b82d8	2	1	n,bh	

@@ -208,6 +208,32 @@
    "raw_equal": false,
    "sha256": "cc83cda027206107240a988ac6945348ea3f34de5e87b64febc4d61e2a7e8fab",
    "switch": "jump-table"
+  },
+  {
+   "bytes": 187,
+   "configuration": "O3 ThinLTO cdylib as o3-cdylib, panic root marked #[cold] (byte-identical to o3-cdylib)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 52,
+   "label": "attr-cold",
+   "matched_instructions": 29,
+   "panic_prologue_equal": true,
+   "raw_equal": false,
+   "sha256": "4b9d9b8cb8f1fffe28340ccd73350895d6b2e25f58908d7e0d271e1d4ba03201",
+   "switch": "jump-table"
+  },
+  {
+   "bytes": 197,
+   "configuration": "O3 ThinLTO cdylib as o3-cdylib, panic root marked #[optimize(size)] (RUSTC_BOOTSTRAP=1)",
+   "deallocate_calls": 0,
+   "inline_release_calls": 2,
+   "instructions": 62,
+   "label": "attr-optimize-size",
+   "matched_instructions": 18,
+   "panic_prologue_equal": false,
+   "raw_equal": false,
+   "sha256": "a1b861a7d3fabd8d6d7ea5be193767e93ac5a309e7a892c7921d9549317d13d9",
+   "switch": "jump-table"
   }
  ],
  "target": {

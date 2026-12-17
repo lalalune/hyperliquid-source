@@ -92,6 +92,27 @@ class ActionSerializers(unittest.TestCase):
         for window in mine:
             self.assertEqual(window, want[window['start']])
 
+    def test_impl_serde_writers_are_never_registered_here(self):
+        # hex.rs compiles to impl-serde's serialize_uint and serialize_raw. The five target
+        # serialize_uint copies cite z_vendor/impl-serde/src/serialize.rs:170:20, so RE-002 holds
+        # them and RE-008 the six serialize_raw copies, both as vendored code.
+        from tempfile import TemporaryDirectory
+        from unittest import mock
+        vendored = {r['start'] for r in self.records if r['symbol'].startswith(packet.VENDORED)}
+        self.assertEqual(len(vendored), 11)
+        shard = json.loads(packet.SHARD.read_text())['windows']
+        self.assertFalse(vendored & {w['start'] for w in shard if w['source']['path'].startswith(packet.REL + '/')})
+        # Even when no other packet holds them, a rewrite of the shard leaves them out.
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'shard.json'
+            path.write_text(json.dumps(dict(schema_version=1, windows=[])))
+            with mock.patch.object(packet, 'SHARD', path), \
+                    mock.patch.object(packet, 'load_registry', lambda root: dict(windows=[])):
+                packet.register(self.image, self.records)
+            added = {w['start'] for w in json.loads(path.read_text())['windows']}
+        self.assertEqual(len(added), len(self.records) - len(vendored))
+        self.assertFalse(added & vendored)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -49,6 +49,10 @@ pub const LEVEL_MODIFY_DIFF_BYTES: usize = 712;
 /// Verified node #115 per-level priority ring entry stride (`1 << 5 = 32`, `0x5911abe`).
 pub const PRIORITY_RING_ENTRY_BYTES: usize = 32;
 
+/// Fallback when decoding a missing Locus `msc.apw` (#115 0x3290413, 0x332fc27).
+/// Pass a supplied window through to `expire_priority` even when it is zero.
+pub const DEFAULT_PRIORITY_WINDOW_SECONDS: f64 = 0.4;
+
 /// Ordering key for node #115 `level.priority_orders` (`0x4dce5c7..0x4dce629`):
 /// sorts primarily by **`priority` descending** (`Reverse(priority)`), breaking ties by
 /// **`oid` ascending** (strict FIFO within equal priority).
@@ -84,6 +88,12 @@ pub struct PriorityRingEntry {
 
 /// Logical projection of L4 book-level diff records emitted by `0x58df360` (`0x2b8` B)
 /// and `0x25da200` (`0x2c8` B).
+///
+/// `asset` is the book's `asset` field (`Book + 0x110`, serde field 4 of
+/// `struct Book with 8 elements`). The caller passes it to the insert (`0x58df360`, RDX) and to
+/// the unlink (`0x58dff20`, RCX), and both store it at record `+0x28`. The insert record has no
+/// timestamp, and the removal record has no size
+/// (`RE-006-node115-modify-replace-slot-reuse`, section (c)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LevelDiffEvent {
     OrderInserted {
@@ -93,7 +103,7 @@ pub enum LevelDiffEvent {
         px: Px,
         sz: Sz,
         insert_before_oid: Option<u64>,
-        timestamp: u64,
+        asset: u64,
     },
     OrderSizeModified {
         oid: u64,
@@ -109,7 +119,7 @@ pub enum LevelDiffEvent {
         user: UserAddress,
         side: Side,
         px: Px,
-        sz: Sz,
+        asset: u64,
     },
 }
 
@@ -184,6 +194,10 @@ impl PriorityLevelQueue {
     }
 
     /// Insert a resting order with optional `priority`, matching `#115` `0x5911890` -> `0x58df360`.
+    ///
+    /// `asset` is the owning book's `asset` (`[book+0x110]`). Ring append loads it at `0x59118c5`
+    /// and the insert stores it at record `+0x28` (`0x58df4b2`). `timestamp` only feeds the
+    /// priority ring entry.
     #[allow(clippy::too_many_arguments)]
     pub fn insert_resting(
         &mut self,
@@ -191,6 +205,7 @@ impl PriorityLevelQueue {
         order: OrderRecord,
         priority: Option<u32>,
         timestamp: u64,
+        asset: u64,
         book_total: &mut Sz,
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
@@ -218,7 +233,7 @@ impl PriorityLevelQueue {
                     px,
                     sz,
                     insert_before_oid: None,
-                    timestamp,
+                    asset,
                 });
                 Ok(slot)
             }
@@ -256,7 +271,7 @@ impl PriorityLevelQueue {
                     px,
                     sz,
                     insert_before_oid,
-                    timestamp,
+                    asset,
                 });
                 Ok(slot)
             }
@@ -294,11 +309,17 @@ impl PriorityLevelQueue {
 
     /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map
     /// (when `priority = Some(p)`), matching `#115` `0x58dfbc0`.
+    ///
+    /// `asset` is the owning book's `asset` (`[book+0x110]`). Both unlink twins store their RCX
+    /// argument at record `+0x28`. For `0x58dff20`, the removal `0x58e2a80` passes `[book+0x110]`
+    /// (`0x58e314b`), and the store is at `0x58e0017`. The record has no size field.
+    #[allow(clippy::too_many_arguments)]
     pub fn remove_order(
         &mut self,
         slab: &mut OrderSlab,
         slot: SlabIndex,
         priority: Option<u32>,
+        asset: u64,
         book_total: &mut Sz,
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
@@ -317,7 +338,7 @@ impl PriorityLevelQueue {
             user: res.removed.user,
             side: res.removed.side,
             px: res.removed.limit_px,
-            sz: res.removed.sz,
+            asset,
         });
         Ok(Some(res))
     }
@@ -362,4 +383,20 @@ impl OrderRecord {
         }
         true
     }
+}
+
+#[test]
+fn default_priority_window_expires_at_400_ms() {
+    let mut queue = PriorityLevelQueue::new();
+    let slab = OrderSlab::default();
+    // A cancelled order can still have a ring entry until its deadline.
+    queue.priority_ring.push_back(PriorityRingEntry {
+        oid: 7,
+        priority: 1,
+        timestamp: 1_000,
+    });
+    queue.expire_priority(&slab, 1_399, DEFAULT_PRIORITY_WINDOW_SECONDS);
+    assert_eq!(queue.priority_ring.len(), 1);
+    queue.expire_priority(&slab, 1_400, DEFAULT_PRIORITY_WINDOW_SECONDS);
+    assert!(queue.priority_ring.is_empty());
 }

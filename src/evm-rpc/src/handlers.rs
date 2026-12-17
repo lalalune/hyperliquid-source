@@ -22,7 +22,7 @@ use node115_block_number_text::{parse_number_text, NumberSelector};
 use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
 
 use crate::block_id::{parse_block_id_text, BlockIdText};
-use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles};
+use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles, FeeHistoryError};
 use crate::fee_history_block::{
     block_fee_entry, block_reward_percentiles, next_block_fees, BaseFeeParamsKind, ForkCondition,
     HeaderFeeFields, RewardTxFields,
@@ -841,13 +841,12 @@ impl EvmRpcServer {
             return Ok(FeeHistoryResult::default().to_string());
         }
         if let Some(values) = &percentiles {
-            validate_reward_percentiles(values)
-                .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+            validate_reward_percentiles(values).map_err(fee_history_error)?;
         }
 
         let latest = self.backend.latest_block_number();
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
-            .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+            .map_err(fee_history_error)?;
 
         let mut res = FeeHistoryResult {
             reward: percentiles.as_ref().map(|_| Vec::new()),
@@ -855,11 +854,20 @@ impl EvmRpcServer {
         };
         if let Some(range) = range_opt.filter(|range| range.count > 0) {
             res.oldest_block = range.oldest_block;
+            // #115 reads the range before any per-block work: the scan 0x2698000 returns one
+            // row per stored, decodable height in `oldest..=newest` and skips the rest, the
+            // reader 0x2a0acc0 compares the row count with `newest - oldest + 1` (0x2a0b0ec)
+            // and the future compares it again with the block count (0x2a205d0). Either
+            // mismatch yields tag 9, so one missing block rejects the whole request
+            // (RE-011-node115-fee-history-range-rows).
+            let rows: Vec<&RpcBlock> = (range.oldest_block..=range.newest_block)
+                .filter_map(|h| self.backend.blocks_by_number.get(&h))
+                .collect();
+            if rows.len() as u64 != range.count {
+                return Err(fee_history_error(FeeHistoryError::InvalidBlockRange));
+            }
             let mut last = None;
-            for h in range.oldest_block..=range.newest_block {
-                let Some(blk) = self.backend.blocks_by_number.get(&h) else {
-                    continue;
-                };
+            for blk in rows {
                 // Per-block body 0x2a20b22..0x2a20d0f, then the reward window.
                 let header = blk.fee_fields();
                 let entry = block_fee_entry(&header);
@@ -1148,6 +1156,18 @@ fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
         r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{code},"message":{}}}}}"#,
         json_quote(message)
     )
+}
+
+/// JSON-RPC error of a fee-history rule. #115 maps tags 0x17 and 9 to code -32602 with these
+/// messages (`RE-011-node115-fee-history-request-admission`); other variants keep their name.
+fn fee_history_error(error: FeeHistoryError) -> RpcError {
+    match error {
+        FeeHistoryError::InvalidRewardPercentiles => {
+            RpcError::invalid_params("invalid reward percentiles")
+        }
+        FeeHistoryError::InvalidBlockRange => RpcError::invalid_params("invalid block range"),
+        other => RpcError::invalid_params(format!("{other:?}")),
+    }
 }
 
 // #115 0x232dff0 stages fresh metadata for each system row before serialization.

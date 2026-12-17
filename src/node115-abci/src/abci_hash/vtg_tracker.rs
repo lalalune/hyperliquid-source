@@ -12,8 +12,8 @@
 //! P is an enum of 114 variants visited by `0x4719570` into a branch of 156
 //! children (`0x47194f0`): the fields of all variants take children 0..=154
 //! in variant order, and child 155 receives LE64 of the variant index. Only
-//! variants whose fields have fixed-width or byte-string writers can be built
-//! here. Evidence:
+//! variants whose fields have fixed-width, byte-string or option writers can
+//! be built here. Evidence:
 //! `research/work-items/RE-009-node115-vtg-p-variants`.
 use super::ReductionNode;
 use super::signature_tracker::{Node, count};
@@ -42,23 +42,83 @@ pub enum PFieldKind {
     /// `0x15b3fd0`: a branch of two children, the four bytes into child 0
     /// and LE64(0) into child 1.
     Tagged4,
-    /// `0x459c980` -> `0x141a8c0`: a byte string (capacity, pointer, length
-    /// in P) written as LE64 of its length, then its bytes.
+    /// `0x459c980` or its copy `0x4507070` -> `0x141a8c0`: a byte string
+    /// (capacity, pointer, length in P) written as LE64 of its length, then
+    /// its bytes.
     Bytes,
+    /// `0x45142f0`: an option of one byte; the byte 2 is `None`. The option
+    /// kinds hand their payload and a discriminant to the two-list runner
+    /// `0x41ae280`, which fills a branch of two children: `Some` appends the
+    /// payload, written as [`Self::payload`], to child 0; child 1 receives
+    /// LE64(1) for `Some` and LE64(0) for `None` (`.rodata` `0x459280` and
+    /// `0x459348`, written by `0x14199b0`).
+    OptionU8,
+    /// `0x4512ff0`, `0x4514c70`: 0x10 bytes; the dword 1 at `+0` selects the
+    /// qword at `+8`.
+    OptionU64,
+    /// `0x4512d70`: an option of a qword; the qword 0 is `None`.
+    OptionRaw8,
+    /// `0x4514170`: 8 bytes; the dword 1 at `+0` selects the dword at `+4`.
+    OptionRaw4,
+    /// `0x4514570`, `0x4513670`, `0x4514670`: an option of a byte string; the
+    /// capacity `1 << 63` is `None`.
+    OptionBytes,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
 
 impl PFieldKind {
     /// Number of value bytes of a fixed-width field; `None` for [`Self::Bytes`]
-    /// (any length) and [`Self::Unmapped`].
+    /// (any length), the option kinds (see [`Self::payload`]) and
+    /// [`Self::Unmapped`].
     pub const fn width(self) -> Option<usize> {
         match self {
             Self::U8 => Some(1),
             Self::U64 | Self::Raw8 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
-            Self::Bytes | Self::Unmapped => None,
+            Self::Bytes
+            | Self::OptionU8
+            | Self::OptionU64
+            | Self::OptionRaw8
+            | Self::OptionRaw4
+            | Self::OptionBytes
+            | Self::Unmapped => None,
+        }
+    }
+
+    /// Size of the field in P (its descriptor's size); `None` if unmapped.
+    pub const fn size(self) -> Option<usize> {
+        match self {
+            Self::U8 | Self::OptionU8 => Some(1),
+            Self::U64 | Self::Raw8 | Self::OptionRaw8 | Self::OptionRaw4 => Some(8),
+            Self::Raw4 | Self::Tagged4 => Some(4),
+            Self::Address => Some(20),
+            Self::OptionU64 => Some(0x10),
+            Self::Bytes | Self::OptionBytes => Some(0x18),
+            Self::Unmapped => None,
+        }
+    }
+
+    /// Kind of the payload of an option kind; `None` for the other kinds.
+    pub const fn payload(self) -> Option<PFieldKind> {
+        match self {
+            Self::OptionU8 => Some(Self::U8),
+            Self::OptionU64 => Some(Self::U64),
+            Self::OptionRaw8 => Some(Self::Raw8),
+            Self::OptionRaw4 => Some(Self::Raw4),
+            Self::OptionBytes => Some(Self::Bytes),
+            _ => None,
+        }
+    }
+
+    /// Payload bytes that the stored option reads as `None`, so a `Some`
+    /// payload cannot hold them (`0x45142f0` byte 2, `0x4512d70` qword 0).
+    pub const fn none_payload(self) -> Option<&'static [u8]> {
+        match self {
+            Self::OptionU8 => Some(&[2]),
+            Self::OptionRaw8 => Some(&[0; 8]),
+            _ => None,
         }
     }
 
@@ -68,14 +128,16 @@ impl PFieldKind {
 }
 
 use PFieldKind::{
-    Address as A, Bytes as S, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X,
+    Address as A, Bytes as S, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8,
+    OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64,
+    Unmapped as X,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
 /// arm hands its fields to the item-list helper (`arms.tsv`). A unit variant
 /// lists the next free child and no fields.
 pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
-    (0x00, &[X]),
+    (0x00, &[S]),
     (0x01, &[U64]),
     (0x02, &[X]),
     (0x03, &[S]),
@@ -101,7 +163,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x16, &[U8]),
     (0x17, &[S]),
     (0x18, &[A, U8]),
-    (0x1a, &[A, X]),
+    (0x1a, &[A, OR4]),
     (0x1c, &[A, U8]),
     (0x1e, &[A, U8]),
     (0x20, &[U8]),
@@ -110,13 +172,13 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x24, &[X]),
     (0x25, &[R4, U8]),
     (0x27, &[X]),
-    (0x28, &[X, X, A]),
+    (0x28, &[S, OU64, A]),
     (0x2b, &[U64, X, X]),
     (0x2e, &[A, U8]),
-    (0x30, &[X, X]),
+    (0x30, &[OR8, OR8]),
     (0x32, &[X, A]),
     (0x34, &[]),
-    (0x34, &[X]),
+    (0x34, &[OU64]),
     (0x35, &[U64, S, S]),
     (0x38, &[A]),
     (0x39, &[U64]),
@@ -127,9 +189,9 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x3f, &[T4, U8]),
     (0x41, &[R8]),
     (0x42, &[U64]),
-    (0x43, &[S, X]),
+    (0x43, &[S, OU64]),
     (0x45, &[U8]),
-    (0x46, &[X]),
+    (0x46, &[OS]),
     (0x47, &[U8, R8]),
     (0x49, &[A, U8]),
     (0x4b, &[U8]),
@@ -139,11 +201,11 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x4f, &[U64, U8]),
     (0x51, &[U8]),
     (0x52, &[U8]),
-    (0x53, &[X, U64, U64]),
-    (0x56, &[X, U64]),
-    (0x58, &[X, U64]),
-    (0x5a, &[X, R8]),
-    (0x5c, &[X, U64]),
+    (0x53, &[OS, U64, U64]),
+    (0x56, &[OS, U64]),
+    (0x58, &[OS, U64]),
+    (0x5a, &[OS, R8]),
+    (0x5c, &[OS, U64]),
     (0x5e, &[U8]),
     (0x5f, &[X]),
     (0x60, &[X]),
@@ -155,7 +217,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x68, &[X]),
     (0x69, &[U8]),
     (0x6a, &[]),
-    (0x6a, &[X, X, X, X]),
+    (0x6a, &[X, OS, OS, OU64]),
     (0x6e, &[S]),
     (0x6f, &[X]),
     (0x70, &[U8]),
@@ -165,24 +227,24 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x74, &[X]),
     (0x75, &[U64]),
     (0x76, &[X, X, X]),
-    (0x79, &[X, X, X, X, X, X, X, X]),
+    (0x79, &[OU64, OU64, OU64, OU64, OU64, OU64, OU64, OU8]),
     (0x81, &[U8]),
     (0x82, &[X]),
     (0x83, &[X, S, S]),
     (0x86, &[X]),
     (0x87, &[S]),
-    (0x88, &[X, X]),
+    (0x88, &[OS, OS]),
     (0x8a, &[S]),
     (0x8b, &[S]),
     (0x8c, &[X]),
     (0x8d, &[X]),
-    (0x8e, &[X]),
+    (0x8e, &[OS]),
     (0x8f, &[X]),
     (0x90, &[U8]),
     (0x91, &[X]),
     (0x92, &[U64, U8]),
     (0x94, &[X]),
-    (0x95, &[X]),
+    (0x95, &[OU64]),
     (0x96, &[R8]),
     (0x97, &[X]),
     (0x98, &[X]),
@@ -205,26 +267,61 @@ pub enum VtgPError {
         expected: usize,
         got: usize,
     },
-    /// A field with the wrong number of bytes.
+    /// A field (or an option's payload) with the wrong number of bytes.
     FieldWidth {
         variant: u8,
         field: usize,
         expected: usize,
         got: usize,
     },
+    /// An option kind given a plain value, or another kind given an option.
+    FieldShape { variant: u8, field: usize },
+    /// A `Some` payload equal to the bytes that encode `None`.
+    NoneNiche { variant: u8, field: usize },
 }
 
-/// One P value of a mapped variant: the variant index and the bytes of each
-/// field (the stored bytes, or a byte string's contents), in the variant's
-/// field order.
+/// Value of one P field.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PField {
+    /// A field of a non-option kind: the stored bytes, or a byte string's
+    /// contents.
+    Value(Vec<u8>),
+    /// A field of an option kind: `None`, or `Some` with its payload's bytes.
+    Optional(Option<Vec<u8>>),
+}
+
+impl From<Vec<u8>> for PField {
+    fn from(bytes: Vec<u8>) -> Self {
+        Self::Value(bytes)
+    }
+}
+
+/// Appends a value of a non-option kind to `child`.
+fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
+    match kind {
+        PFieldKind::Tagged4 => {
+            let tagged = node.sub(child, 2);
+            tagged.put(0, bytes);
+            tagged.put(1, &0u64.to_le_bytes());
+        }
+        PFieldKind::Bytes => {
+            node.put(child, &count(bytes.len()));
+            node.put(child, bytes);
+        }
+        _ => node.put(child, bytes),
+    }
+}
+
+/// One P value of a mapped variant: the variant index and each field's value,
+/// in the variant's field order.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VtgP {
     variant: u8,
-    fields: Vec<Vec<u8>>,
+    fields: Vec<PField>,
 }
 
 impl VtgP {
-    pub fn new(variant: u8, fields: Vec<Vec<u8>>) -> Result<Self, VtgPError> {
+    pub fn new(variant: u8, fields: Vec<PField>) -> Result<Self, VtgPError> {
         let (_, kinds) = P_VARIANTS
             .get(usize::from(variant))
             .ok_or(VtgPError::UnknownVariant(variant))?;
@@ -238,8 +335,19 @@ impl VtgP {
                 got: fields.len(),
             });
         }
-        for (field, (kind, bytes)) in kinds.iter().zip(&fields).enumerate() {
-            let Some(expected) = kind.width() else {
+        for (field, (kind, value)) in kinds.iter().zip(&fields).enumerate() {
+            let (width_kind, bytes) = match (kind.payload(), value) {
+                (None, PField::Value(bytes)) => (*kind, bytes),
+                (Some(payload), PField::Optional(Some(bytes))) => {
+                    if kind.none_payload() == Some(bytes.as_slice()) {
+                        return Err(VtgPError::NoneNiche { variant, field });
+                    }
+                    (payload, bytes)
+                }
+                (Some(_), PField::Optional(None)) => continue,
+                _ => return Err(VtgPError::FieldShape { variant, field }),
+            };
+            let Some(expected) = width_kind.width() else {
                 continue;
             };
             if bytes.len() != expected {
@@ -258,7 +366,7 @@ impl VtgP {
         self.variant
     }
 
-    pub fn fields(&self) -> &[Vec<u8>] {
+    pub fn fields(&self) -> &[PField] {
         &self.fields
     }
 
@@ -266,19 +374,20 @@ impl VtgP {
     /// field into its own child, then LE64(variant) into child 155.
     fn visit(&self, node: &mut Node) {
         let (first, kinds) = P_VARIANTS[usize::from(self.variant)];
-        for (index, (kind, bytes)) in kinds.iter().zip(&self.fields).enumerate() {
+        for (index, (kind, value)) in kinds.iter().zip(&self.fields).enumerate() {
             let child = usize::from(first) + index;
-            match kind {
-                PFieldKind::Tagged4 => {
-                    let tagged = node.sub(child, 2);
-                    tagged.put(0, bytes);
-                    tagged.put(1, &0u64.to_le_bytes());
+            match (kind.payload(), value) {
+                (Some(payload), PField::Optional(option)) => {
+                    // Option visitor -> 0x41ae280: [payload] or [] into child
+                    // 0, then the discriminant qword into child 1.
+                    let branch = node.sub(child, 2);
+                    if let Some(bytes) = option {
+                        put_value(branch, 0, payload, bytes);
+                    }
+                    branch.put(1, &u64::from(option.is_some()).to_le_bytes());
                 }
-                PFieldKind::Bytes => {
-                    node.put(child, &count(bytes.len()));
-                    node.put(child, bytes);
-                }
-                _ => node.put(child, bytes),
+                (None, PField::Value(bytes)) => put_value(node, child, *kind, bytes),
+                _ => unreachable!("field shapes are checked by VtgP::new"),
             }
         }
         node.put(P_DISCRIMINANT_CHILD, &u64::from(self.variant).to_le_bytes());
