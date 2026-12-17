@@ -1,15 +1,14 @@
-//! Small-key projection inside the execution history producer's 0x22bad90 helper.
+//! Key projection inside the execution history producer's 0x22bad90 helper.
 use super::Key;
 use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug, PartialEq, Eq)]
 pub enum KeyProjectionError {
-    LongSortRequired,
     MissingNode(u64),
     InvalidNode,
     CountMismatch,
 }
 
-/// For the recovered short-sort path, copy the declared nested tree's keys and return the
+/// Copy the declared nested tree's keys and return the
 /// logical sequence consumed by `compare_keys`. Addresses are local fixture identifiers.
 /// A nonempty image starts at a parentless root and must contain enough distinct nodes
 /// and keys for the declared depth. The root's parent-edge field has no meaning.
@@ -19,14 +18,20 @@ pub fn nested_history_keys(
     height: usize,
     count: usize,
 ) -> Result<Vec<Key>, KeyProjectionError> {
-    if count > 20 {
-        return Err(KeyProjectionError::LongSortRequired);
-    }
     if count == 0 {
         return Ok(Vec::new());
     }
     if root == 0 || height >= nodes.len() || height > count {
         return Err(KeyProjectionError::InvalidNode);
+    }
+    // Each internal node has at least two children. Even the smallest
+    // tree needs 2^height leaves. Bound recursion before following edges.
+    if height > nodes.len().ilog2() as usize {
+        return Err(KeyProjectionError::InvalidNode);
+    }
+    // A malformed descriptor cannot justify a reservation beyond the image.
+    if count > nodes.len().saturating_mul(11) || count > isize::MAX as usize / size_of::<Key>() {
+        return Err(KeyProjectionError::CountMismatch);
     }
     let mut out = Vec::with_capacity(count);
     let mut seen = BTreeSet::new();
@@ -34,7 +39,8 @@ pub fn nested_history_keys(
     if out.len() != count {
         return Err(KeyProjectionError::CountMismatch);
     }
-    out.sort_unstable();
+    // 0x22baf11 selects stable driftsort from 21 keys onwards.
+    out.sort();
     out.dedup();
     Ok(out)
 }

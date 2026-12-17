@@ -1,0 +1,57 @@
+RE-008 #3926 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 2af6580..2af714c direct branches 81
+FDE 22bad90..22baf8e direct branches 15
+FDE 4f3cef0..4f3d036 direct branches 8
+FDE 4f67a40..4f68123 direct branches 51
+FDE 4e775f0..4e77ba7 direct branches 36
+FDE 1cdcdb0..1cdd5f9 direct branches 54
+2af67ea e8a1457cff call 0x22bad90
+2af694d e83e447cff call 0x22bad90
+2af6dd9 e8b23f7cff call 0x22bad90
+22bae2d e88ebc2400 call 0x2506ac0
+22bae3c 4c8b7c2420 mov r15, qword ptr [rsp + 0x20]
+22bae4e 0f85b9000000 jne 0x22baf0d
+22baf0d 4983ff15 cmp r15, 0x15
+22baf11 732c jae 0x22baf3f
+22baf23 e8e8d94000 call 0x26c8910
+22baf28 e927ffffff jmp 0x22bae54
+22baf44 4c89f7 mov rdi, r14
+22baf47 4c89fe mov rsi, r15
+22baf50 e9fffeffff jmp 0x22bae54
+22baebf e8ec1ea2ff call 0x1cdcdb0
+1cdd003 660f740424 pcmpeqb xmm0, xmmword ptr [rsp]
+1cdd008 660f74d1 pcmpeqb xmm2, xmm1
+1cdd014 81faffff0000 cmp edx, 0xffff
+1cdd01a 752c jne 0x1cdd048
+1cdd01c 488d5114 lea rdx, [rcx + 0x14]
+4f3cf30 4881fbcd000000 cmp rbx, 0xcd
+4f3cf37 730d jae 0x4f3cf46
+4f3cf3e 41bccc000000 mov r12d, 0xcc
+4f3cf46 b914000000 mov ecx, 0x14
+4f3cf9f 4883fe41 cmp rsi, 0x41
+4f3cfa3 410f92c0 setb r8b
+4f3cfb0 e88baa0200 call 0x4f67a40
+4f67c02 498d7c2414 lea rdi, [r12 + 0x14]
+4f67c07 ba14000000 mov edx, 0x14
+4f67c0c 4c89e6 mov rsi, r12
+4f67c17 793b jns 0x4f67c54
+4e77741 ba14000000 mov edx, 0x14
+4f67fe9 ba14000000 mov edx, 0x14
+4f68001 490f49df cmovns rbx, r15
+22baf4a ff15a89e2204 call [64e4df8] -> 0x4f3cef0
+4f67bcb ff1547385801 call [64eb418] -> 0x4e775f0
+4f67c0f ff153b7f5701 call [64dfb50] -> memcmp
+4e77750 ff15fa836601 call [64dfb50] -> memcmp
+4f67ff4 ff15567b5701 call [64dfb50] -> memcmp
+rejected 22baf0d 4983ff14 cmp r15, 0x14
+rejected 4f67fe9 ba15000000 mov edx, 0x15
+Rust +7 cmp rsi, 0x15
+Rust +b jb 0x11
+Rust +51 cmp r13, 0xcd
+Rust +58 jae 0x6c
+Rust +f0 cmp rsi, 0x41
+Rust +f4 setb r8b
+Rust vs target lengths main/drift/quick [340, 1772, 3259] [326, 1763, 1463]
+merge target 488d5dec4d8d7c24ecba140000004c89ff4889deff15567b570131c985c00f99c1490f49df0f1003410f11068b531041895610
+merge object 488d5dec4d8d7c24ecba140000004c89ff4889deff150000000031c985c00f99c1490f49df0f1003410f11068b531041895610
+47/47 unmasked bytes equal, excluded memcmp disp32 +22..25

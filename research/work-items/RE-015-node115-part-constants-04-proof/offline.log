@@ -1,0 +1,67 @@
+RE-015 #3909 Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 104b8d8 [1509b70,150acf5) 4485B cc1e73cb5a296fad3f0ea5cdd292665059c8fbcd534b4de8da53ca773a95504c
+FDE cb6c9c [1554dc0,15550e7) 807B b3e8c9c440d4a0bb4214d6279e2f0e1555980fa896cf1ae18afabd9d890440f5
+150a1b8 4008d5 or bpl, dl
+150a1bb 4c8b742418 mov r14, qword ptr [rsp + 0x18]
+150a1c0 0f85d3010000 jne 0x150a399
+150a1c6 488b1d4b67fd04 mov rbx, qword ptr [rip + 0x4fd674b]
+150a1cd 8b4350 mov eax, dword ptr [rbx + 0x50]
+150a1d0 85c0 test eax, eax
+150a1d2 0f854b080000 jne 0x150aa23
+150a1d8 0fb64348 movzx eax, byte ptr [rbx + 0x48]
+150a1dc 83f812 cmp eax, 0x12
+150a1df 0f87b4010000 ja 0x150a399
+150a1e5 b921e20400 mov ecx, 0x4e221
+150a1ea 0fa3c1 bt ecx, eax
+150a1ed 0f83a6010000 jae 0x150a399
+150a1f3 498db42460010000 lea rsi, [r12 + 0x160]
+150a1fb 488d7c2420 lea rdi, [rsp + 0x20]
+150a200 488b9424e0010000 mov rdx, qword ptr [rsp + 0x1e0]
+150a208 e8b3ab0400 call 0x1554dc0
+150aa59 0fb64348 movzx eax, byte ptr [rbx + 0x48]
+150aa5d 83f812 cmp eax, 0x12
+150aa60 0f867ff7ffff jbe 0x150a1e5
+150aa66 e92ef9ffff jmp 0x150a399
+1554dce 4989d5 mov r13, rdx
+1554dd1 4989f7 mov r15, rsi
+1554dd4 4989fb mov r11, rdi
+1554dd7 4c8b22 mov r12, qword ptr [rdx]
+1554dda 4c8b7208 mov r14, qword ptr [rdx + 8]
+1554dde 4983fe11 cmp r14, 0x11
+1554de2 7327 jae 0x1554e0b
+1554eeb 418b5510 mov edx, dword ptr [r13 + 0x10]
+1554eef 4801d0 add rax, rdx
+1554ef2 48b9c5a9622eea7a35f1 movabs rcx, 0xf1357aea2e62a9c5
+1554efc 480fafc8 imul rcx, rax
+1554f00 48bd67e747320a729313 movabs rbp, 0x1393720a3247e767
+1554f0a 4801cd add rbp, rcx
+1554f0d 48c1c514 rol rbp, 0x14
+1554f11 4889e8 mov rax, rbp
+1554f14 48c1e839 shr rax, 0x39
+1554f18 498b0f mov rcx, qword ptr [r15]
+1554f1b 498b7708 mov rsi, qword ptr [r15 + 8]
+1554f9c 395419c0 cmp dword ptr [rcx + rbx - 0x40], edx
+1554fa0 753a jne 0x1554fdc
+1554fa2 4801cb add rbx, rcx
+1554fa5 4c3973b8 cmp qword ptr [rbx - 0x48], r14
+1554fa9 7531 jne 0x1554fdc
+1554fab 488b7bb0 mov rdi, qword ptr [rbx - 0x50]
+1554faf 4c89e6 mov rsi, r12
+1554fb2 4c89f2 mov rdx, r14
+64e0918 -> 64f06c0; 64df9f8 -> bcmp
+rustc 1.95.0 (59807616e 2026-04-14)
+n=0 field=ffffffff hash=5f14c4865f72a7f2 tag=2f
+n=3 field=ffffffff hash=7816cd69e03d4755 tag=3c
+n=4 field=ffffffff hash=0868589a15b09121 tag=04
+n=7 field=ffffffff hash=2cad2d88737ddcb8 tag=16
+n=8 field=ffffffff hash=dc4ec86c9010c6e1 tag=6e
+n=16 field=ffffffff hash=f222de16c4e428c2 tag=79
+n=17 field=ffffffff hash=ac8a8df884530dfc tag=56
+n=32 field=ffffffff hash=d56fd62699f11076 tag=6a
+n=33 field=ffffffff hash=026c9bc3be275f92 tag=01
+n=48 field=ffffffff hash=c957748e7e0ed93e tag=64
+n=49 field=ffffffff hash=ea39d312ba31742f tag=75
+n=257 field=ffffffff hash=7c2bff872597d28d tag=3e
+1032 hash/tag pairs agree; 89 distinct hash instructions
+negative control rol 20 -> 21 rejected: e2cf5561f79daa3e != 7167aab0fbced51f

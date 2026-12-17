@@ -131,3 +131,59 @@ fn fold_spans(
         fold_spans(address, span, workers, child, stolen, schedule, fold)
     })
 }
+
+/// Arguments to the allocation error handler on a null timeout payload.
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimeoutAllocationFailure {
+    pub alignment: usize,
+    pub size: usize,
+}
+
+struct TimeoutPayload<'a, F: FnMut(&[u8; 56], &[u8; 72], u32)> {
+    bytes: [u8; 56],
+    slot: &'a mut [u8; 72],
+    release: F,
+}
+
+impl<F: FnMut(&[u8; 56], &[u8; 72], u32)> Drop for TimeoutPayload<'_, F> {
+    fn drop(&mut self) {
+        (self.release)(&self.bytes, self.slot, 0);
+    }
+}
+
+impl TimeoutRow {
+    /// Replay one 0x5942cc0 invocation before lane reduction. Supply an
+    /// initialized allocation snapshot (None models null). The verifier
+    /// captures the stake set and returns AL. Release observes the payload,
+    /// result slot at release time and EDX, and must not panic. An unwinding
+    /// verifier propagates after cleanup. The allocation error is a terminal
+    /// observation, not a native return to the folder.
+    pub fn replay_timeout_payload(
+        &self,
+        slot: &mut [u8; 72],
+        pair: [u64; 2],
+        round: u64,
+        allocation: Option<[u8; 56]>,
+        verify: impl FnOnce(u64, &[u8; 56], &[u8; 20], &[u8; 65]) -> u8,
+        release: impl FnMut(&[u8; 56], &[u8; 72], u32),
+    ) -> Result<(), TimeoutAllocationFailure> {
+        let mut payload = TimeoutPayload {
+            bytes: allocation.ok_or(TimeoutAllocationFailure {
+                alignment: 8,
+                size: 56,
+            })?,
+            slot,
+            release,
+        };
+        for (field, word) in payload.bytes[..32]
+            .chunks_exact_mut(8)
+            .zip([pair[0], pair[1], round, self.value])
+        {
+            field.copy_from_slice(&word.to_le_bytes());
+        }
+        payload.bytes[32..52].copy_from_slice(&self.key);
+        let al = verify(2, &payload.bytes, &self.key, &self.signature);
+        payload.slot[0] = if al == 0 { 9 } else { 46 };
+        Ok(())
+    }
+}

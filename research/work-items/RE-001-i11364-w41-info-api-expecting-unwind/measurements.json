@@ -1,0 +1,2349 @@
+{
+  "task": "RE-001 / #11364 / #3929",
+  "component": "info-api",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=rlib",
+    "--crate-name=node115_first_party_byte_census",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "--emit=obj"
+  ],
+  "python": "3.12.3",
+  "inputs": {
+    "research/work-items/RE-001-node115-first-party-byte-census/census.py": "a315474768d23cebba261ec08ca216dfd1fd1ef8feba5e94c041914e33fab439",
+    "research/work-items/RE-001-node115-first-party-byte-census/wave3_specs.json": "30bc92bbc20898604e383af4cb7637b81760647d3dbb6e38406c1344c8cf5e83",
+    "research/work-items/RE-005-node115-bincode-fork-unwind-records/verify.py": "85ccf1cbcc59028cb64c3f9523c3fc6a40bc105184b9e464fcc2be56cb07621f",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/rebuild.py": "2825b249f8a7e5618ded788670f8bfde07e23d0bf83cfb285de74b76cfbe16c8",
+    "provenance/artifacts.json": "db95f74aaa8ceb6a1c36d3073d8a3e8073f2cfc9dfb445a4ffb2449e68da4309",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/byte_progress.py": "1991866b1e521273e8298f2444401bf4c80c586df3b1c51e88cbee2eee029780",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "research/work-items/RE-002-node115-std-census/census.py": "b17f1ce1291bc6ea5884abbf069b5239a375b4a21d6cad4d7e28efff795b1de2",
+    "research/byte-windows/fp-info-api.json": "3b0e1c1627c9f8fb2c7e481584e64e3add6cb4f7ec163559092111852426fe1d",
+    "src/node115-first-party-byte-census/src/lib.rs": "5c6ff4d3f1da176a216c39824c648b12eab6a494b383e175ad74262693bbce43",
+    "src/node115-first-party-byte-census/src/assets_wave3.rs": "a3935b311edf3712a710ae2fd8b7954d389ff90df1ea08c350205796cffb3c97",
+    "src/node115-first-party-byte-census/src/enums_wave3.rs": "cf28f66428c70081e67bb1bd10ace8c4a20a92655fca64d20fcde00546243275",
+    "src/node115-first-party-byte-census/src/expecting_wave3.rs": "5c176ace7af3f7e5d52629d58e15c9d22adedbc660f158b1a55e962dbe92d832",
+    "src/node115-first-party-byte-census/src/fields_wave3.rs": "1c36d19a7e8257f035af38a7ce6c2383e5d4063243fd02a266c6d9c385ba2705"
+  },
+  "fde_mask_offsets": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "records": [
+    {
+      "registry_id": "node115-fp-w3-exp-179-struct-variant-nodeinforequest-activeassetdata-27737f0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData)",
+      "start": "0x27737f0",
+      "end": "0x2773809",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave354exp_179_struct_variant_nodeinforequest_activeassetdata17h769ff1407b65a9c8E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3574d8ecfdba2f000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2f000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::ActiveAssetData",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55d14",
+      "target_fde_file_offset": 13982996,
+      "source_fde_section_offset": 8768,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000040ee0a00d4daa1011900000000000000",
+      "source_fde_hex": "1000000044220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-180-struct-variant-nodeinforequest-approvedbuilders-2773a30",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders)",
+      "start": "0x2773a30",
+      "end": "0x2773a49",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave355exp_180_struct_variant_nodeinforequest_approvedbuilders17h76be1272cd3ea5aeE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3575d5ecfdba30000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba30000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::ApprovedBuilders",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55e7c",
+      "target_fde_file_offset": 13983356,
+      "source_fde_section_offset": 8888,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000a8ef0a00acdba1011900000000000000",
+      "source_fde_hex": "10000000bc220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-181-struct-variant-nodeinforequest-aqav2interesthist-2773d70",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::Aqav2InterestHistory)",
+      "start": "0x2773d70",
+      "end": "0x2773d89",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_181_struct_variant_nodeinforequest_aqav2interesthist17h0d5b199ef12daf6bE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3536d5ecfdba34000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba34000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::Aqav2InterestHistory",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56084",
+      "target_fde_file_offset": 13983876,
+      "source_fde_section_offset": 8968,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000b0f10a00e4dca1011900000000000000",
+      "source_fde_hex": "100000000c230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-182-struct-variant-nodeinforequest-bolereservestate-2773690",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::BoleReserveState)",
+      "start": "0x2773690",
+      "end": "0x27736a9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave355exp_182_struct_variant_nodeinforequest_bolereservestate17h85b7b3dcfbc44f66E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3503daecfdba30000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba30000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::BoleReserveState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55c38",
+      "target_fde_file_offset": 13982776,
+      "source_fde_section_offset": 8908,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000064ed0a0050daa1011900000000000000",
+      "source_fde_hex": "10000000d0220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-183-struct-variant-nodeinforequest-boleuserstate-2773b10",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::BoleUserState)",
+      "start": "0x2773b10",
+      "end": "0x2773b29",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_183_struct_variant_nodeinforequest_boleuserstate17hb9c3aece25bcffbfE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35b1d3ecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::BoleUserState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55f08",
+      "target_fde_file_offset": 13983496,
+      "source_fde_section_offset": 8548,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000034f00a0000dca1011900000000000000",
+      "source_fde_hex": "1000000068210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-184-struct-variant-nodeinforequest-clearinghousestat-2773910",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::ClearinghouseState)",
+      "start": "0x2773910",
+      "end": "0x2773929",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_184_struct_variant_nodeinforequest_clearinghousestat17he2d3d9ecac6d54a6E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35ced4ecfdba32000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba32000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::ClearinghouseState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55dc8",
+      "target_fde_file_offset": 13983176,
+      "source_fde_section_offset": 8988,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000f4ee0a0040dba1011900000000000000",
+      "source_fde_hex": "1000000020230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-185-struct-variant-nodeinforequest-delegations-2772fd0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::Delegations)",
+      "start": "0x2772fd0",
+      "end": "0x2772fe9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave350exp_185_struct_variant_nodeinforequest_delegations17hd2346ba5556f9247E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35c6deecfdba2b000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2b000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::Delegations",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55800",
+      "target_fde_file_offset": 13981696,
+      "source_fde_section_offset": 8428,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "100000002ce90a00c8d7a1011900000000000000",
+      "source_fde_hex": "10000000f0200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-186-struct-variant-nodeinforequest-delegatorsummary-2773c10",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::DelegatorSummary)",
+      "start": "0x2773c10",
+      "end": "0x2773c29",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave355exp_186_struct_variant_nodeinforequest_delegatorsummary17h34b5e5a8ef911d97E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3500d2ecfdba30000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba30000000ffe0",
+      "code_raw_difference_offsets": [
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::DelegatorSummary",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55fa8",
+      "target_fde_file_offset": 13983656,
+      "source_fde_section_offset": 8928,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000d4f00a0060dca1011900000000000000",
+      "source_fde_hex": "10000000e4220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-187-struct-variant-nodeinforequest-extraagents-2773930",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::ExtraAgents)",
+      "start": "0x2773930",
+      "end": "0x2773949",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave350exp_187_struct_variant_nodeinforequest_extraagents17hd8ff8db8205d227eE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35aad8ecfdba2b000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2b000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::ExtraAgents",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55ddc",
+      "target_fde_file_offset": 13983196,
+      "source_fde_section_offset": 8448,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000008ef0a004cdba1011900000000000000",
+      "source_fde_hex": "1000000004210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-188-struct-variant-nodeinforequest-filesnapshot-27735f0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::FileSnapshot)",
+      "start": "0x27735f0",
+      "end": "0x2773609",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave351exp_188_struct_variant_nodeinforequest_filesnapshot17h3095947c6589280cE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d358dd7ecfdba2c000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2c000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::FileSnapshot",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55bd4",
+      "target_fde_file_offset": 13982676,
+      "source_fde_section_offset": 8508,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000000ed0a0014daa1011900000000000000",
+      "source_fde_hex": "1000000040210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-189-struct-variant-nodeinforequest-frontendopenorder-2773830",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::FrontendOpenOrders)",
+      "start": "0x2773830",
+      "end": "0x2773849",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_189_struct_variant_nodeinforequest_frontendopenorder17h61345bc600cd52a4E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35d5d3ecfdba32000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba32000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::FrontendOpenOrders",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55d3c",
+      "target_fde_file_offset": 13983036,
+      "source_fde_section_offset": 9008,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000068ee0a00ecdaa1011900000000000000",
+      "source_fde_hex": "1000000034230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-190-struct-variant-nodeinforequest-leadingvaults-27733d0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::LeadingVaults)",
+      "start": "0x27733d0",
+      "end": "0x27733e9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_190_struct_variant_nodeinforequest_leadingvaults17h218e9fd859134ce2E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35f0d8ecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::LeadingVaults",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55a80",
+      "target_fde_file_offset": 13982336,
+      "source_fde_section_offset": 8568,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000aceb0a0048d9a1011900000000000000",
+      "source_fde_hex": "100000007c210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-191-struct-variant-nodeinforequest-margintable-2773d90",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::MarginTable)",
+      "start": "0x2773d90",
+      "end": "0x2773da9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave350exp_191_struct_variant_nodeinforequest_margintable17h9a31de53490e2779E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d355ed1ecfdba2b000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2b000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::MarginTable",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56098",
+      "target_fde_file_offset": 13983896,
+      "source_fde_section_offset": 8468,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000c4f10a00f0dca1011900000000000000",
+      "source_fde_hex": "1000000018210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-192-struct-variant-nodeinforequest-maxbuilderfee-2773e90",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::MaxBuilderFee)",
+      "start": "0x2773e90",
+      "end": "0x2773ea9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_192_struct_variant_nodeinforequest_maxbuilderfee17h62aed687e49c7a6cE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35a7cdecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::MaxBuilderFee",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56138",
+      "target_fde_file_offset": 13984056,
+      "source_fde_section_offset": 8588,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000064f20a0050dda1011900000000000000",
+      "source_fde_hex": "1000000090210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-193-struct-variant-nodeinforequest-meta-27739f0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::Meta)",
+      "start": "0x27739f0",
+      "end": "0x2773a09",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave343exp_193_struct_variant_nodeinforequest_meta17h1a302e186d9323cfE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3565d8ecfdba24000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba24000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::Meta",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55e54",
+      "target_fde_file_offset": 13983316,
+      "source_fde_section_offset": 8188,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000080ef0a0094dba1011900000000000000",
+      "source_fde_hex": "1000000000200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-194-struct-variant-nodeinforequest-openorders-2774010",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::OpenOrders)",
+      "start": "0x2774010",
+      "end": "0x2774029",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave349exp_194_struct_variant_nodeinforequest_openorders17h8998a9a8183bb387E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35cbcbecfdba2a000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2a000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::OpenOrders",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56228",
+      "target_fde_file_offset": 13984296,
+      "source_fde_section_offset": 8408,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000054f30a00e0dda1011900000000000000",
+      "source_fde_hex": "10000000dc200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-195-struct-variant-nodeinforequest-outcomedeployerli-2773f50",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::OutcomeDeployerLimits)",
+      "start": "0x2773f50",
+      "end": "0x2773f69",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_195_struct_variant_nodeinforequest_outcomedeployerli17h8794f4e6174e5400E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3520d0ecfdba35000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba35000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::OutcomeDeployerLimits",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd561b0",
+      "target_fde_file_offset": 13984176,
+      "source_fde_section_offset": 9028,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000dcf20a0098dda1011900000000000000",
+      "source_fde_hex": "1000000048230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-196-struct-variant-nodeinforequest-perpannotation-2773570",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::PerpAnnotation)",
+      "start": "0x2773570",
+      "end": "0x2773589",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave353exp_196_struct_variant_nodeinforequest_perpannotation17h571074c90d0a394eE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35d0d8ecfdba2e000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2e000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::PerpAnnotation",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55b84",
+      "target_fde_file_offset": 13982596,
+      "source_fde_section_offset": 8688,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000b0ec0a00e4d9a1011900000000000000",
+      "source_fde_hex": "10000000f4210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-197-struct-variant-nodeinforequest-perpdexlimits-2773a70",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::PerpDexLimits)",
+      "start": "0x2773a70",
+      "end": "0x2773a89",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_197_struct_variant_nodeinforequest_perpdexlimits17hb44cd70604a7df13E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3523d2ecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::PerpDexLimits",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55ea4",
+      "target_fde_file_offset": 13983396,
+      "source_fde_section_offset": 8608,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000d0ef0a00c4dba1011900000000000000",
+      "source_fde_hex": "10000000a4210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-198-struct-variant-nodeinforequest-perpdexstatus-2773bd0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::PerpDexStatus)",
+      "start": "0x2773bd0",
+      "end": "0x2773be9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_198_struct_variant_nodeinforequest_perpdexstatus17h8a0312e183cd44e6E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d351dd1ecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::PerpDexStatus",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55f80",
+      "target_fde_file_offset": 13983616,
+      "source_fde_section_offset": 8628,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000acf00a0048dca1011900000000000000",
+      "source_fde_hex": "10000000b8210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-199-struct-variant-nodeinforequest-perpsatopenintere-2773530",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::PerpsAtOpenInterestCap)",
+      "start": "0x2773530",
+      "end": "0x2773549",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_199_struct_variant_nodeinforequest_perpsatopenintere17h6a8df31a4b27237aE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35ead7ecfdba36000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba36000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::PerpsAtOpenInterestCap",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55b5c",
+      "target_fde_file_offset": 13982556,
+      "source_fde_section_offset": 9048,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000088ec0a00ccd9a1011900000000000000",
+      "source_fde_hex": "100000005c230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-200-struct-variant-nodeinforequest-settledoutcome-2773410",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SettledOutcome)",
+      "start": "0x2773410",
+      "end": "0x2773429",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave353exp_200_struct_variant_nodeinforequest_settledoutcome17h5cfa1db176bc1e36E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3526dcecfdba2e000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2e000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SettledOutcome",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55aa8",
+      "target_fde_file_offset": 13982376,
+      "source_fde_section_offset": 8708,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000d4eb0a0060d9a1011900000000000000",
+      "source_fde_hex": "1000000008220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-201-struct-variant-nodeinforequest-settledquestion-27736f0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SettledQuestion)",
+      "start": "0x27736f0",
+      "end": "0x2773709",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave354exp_201_struct_variant_nodeinforequest_settledquestion17h09f7a8ffb24efc8bE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3565daecfdba2f000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2f000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SettledQuestion",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55c74",
+      "target_fde_file_offset": 13982836,
+      "source_fde_section_offset": 8788,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000a0ed0a0074daa1011900000000000000",
+      "source_fde_hex": "1000000058220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-202-struct-variant-nodeinforequest-spotclearinghouse-2773fd0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SpotClearinghouseState)",
+      "start": "0x2773fd0",
+      "end": "0x2773fe9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_202_struct_variant_nodeinforequest_spotclearinghouse17he0ce706d7aba8c82E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3524d1ecfdba36000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba36000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SpotClearinghouseState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56200",
+      "target_fde_file_offset": 13984256,
+      "source_fde_section_offset": 9068,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "100000002cf30a00c8dda1011900000000000000",
+      "source_fde_hex": "1000000070230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-203-struct-variant-nodeinforequest-spotdeploystate-2773030",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SpotDeployState)",
+      "start": "0x2773030",
+      "end": "0x2773049",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave354exp_203_struct_variant_nodeinforequest_spotdeploystate17hdaac0298f824c03eE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3534dcecfdba2f000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2f000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SpotDeployState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd5583c",
+      "target_fde_file_offset": 13981756,
+      "source_fde_section_offset": 8808,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000068e90a00ecd7a1011900000000000000",
+      "source_fde_hex": "100000006c220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-204-struct-variant-nodeinforequest-spotmeta-2773ff0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SpotMeta)",
+      "start": "0x2773ff0",
+      "end": "0x2774009",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave347exp_204_struct_variant_nodeinforequest_spotmeta17h367988a0214ad689E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3529cfecfdba28000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba28000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SpotMeta",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56214",
+      "target_fde_file_offset": 13984276,
+      "source_fde_section_offset": 8288,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000040f30a00d4dda1011900000000000000",
+      "source_fde_hex": "1000000064200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-205-struct-variant-nodeinforequest-subaccounts-27732f0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SubAccounts)",
+      "start": "0x27732f0",
+      "end": "0x2773309",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave350exp_205_struct_variant_nodeinforequest_subaccounts17h46ba70092e6fb705E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d353adeecfdba2b000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2b000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SubAccounts",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd559f4",
+      "target_fde_file_offset": 13982196,
+      "source_fde_section_offset": 8488,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000020eb0a00f4d8a1011900000000000000",
+      "source_fde_hex": "100000002c210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-206-struct-variant-nodeinforequest-subaccounts2-27732d0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::SubAccounts2)",
+      "start": "0x27732d0",
+      "end": "0x27732e9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave351exp_206_struct_variant_nodeinforequest_subaccounts217h4c1bf9aa22bbf561E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35dfd8ecfdba2c000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2c000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::SubAccounts2",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd559e0",
+      "target_fde_file_offset": 13982176,
+      "source_fde_section_offset": 8528,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "100000000ceb0a00e8d8a1011900000000000000",
+      "source_fde_hex": "1000000054210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-207-struct-variant-nodeinforequest-tokenannotation-2773cf0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::TokenAnnotation)",
+      "start": "0x2773cf0",
+      "end": "0x2773d09",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave354exp_207_struct_variant_nodeinforequest_tokenannotation17h82df9bff96138cdeE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35e5d2ecfdba2f000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2f000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::TokenAnnotation",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56034",
+      "target_fde_file_offset": 13983796,
+      "source_fde_section_offset": 8828,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000060f10a00b4dca1011900000000000000",
+      "source_fde_hex": "1000000080220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-208-struct-variant-nodeinforequest-userabstraction-2773f10",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserAbstraction)",
+      "start": "0x2773f10",
+      "end": "0x2773f29",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave354exp_208_struct_variant_nodeinforequest_userabstraction17h5c021fba0afe1745E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3531d0ecfdba2f000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2f000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserAbstraction",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd56188",
+      "target_fde_file_offset": 13984136,
+      "source_fde_section_offset": 8848,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000b4f20a0080dda1011900000000000000",
+      "source_fde_hex": "1000000094220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-209-struct-variant-nodeinforequest-userdexabstractio-2773090",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserDexAbstraction)",
+      "start": "0x2773090",
+      "end": "0x27730a9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_209_struct_variant_nodeinforequest_userdexabstractio17he41ecc58a58e3e00E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3574dfecfdba32000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba32000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserDexAbstraction",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55878",
+      "target_fde_file_offset": 13981816,
+      "source_fde_section_offset": 9088,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000a4e90a0010d8a1011900000000000000",
+      "source_fde_hex": "1000000084230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-210-struct-variant-nodeinforequest-userfees-2773230",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserFees)",
+      "start": "0x2773230",
+      "end": "0x2773249",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave347exp_210_struct_variant_nodeinforequest_userfees17h0561da7d530172efE",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35d5dfecfdba28000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba28000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserFees",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd5597c",
+      "target_fde_file_offset": 13982076,
+      "source_fde_section_offset": 8308,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000a8ea0a00acd8a1011900000000000000",
+      "source_fde_hex": "1000000078200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-211-struct-variant-nodeinforequest-userratelimit-27731d0",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserRateLimit)",
+      "start": "0x27731d0",
+      "end": "0x27731e9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_211_struct_variant_nodeinforequest_userratelimit17hfbcb8e92cc3e6060E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35a9e0ecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserRateLimit",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55940",
+      "target_fde_file_offset": 13982016,
+      "source_fde_section_offset": 8648,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "100000006cea0a0088d8a1011900000000000000",
+      "source_fde_hex": "10000000cc210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-212-struct-variant-nodeinforequest-userrole-2773190",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserRole)",
+      "start": "0x2773190",
+      "end": "0x27731a9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave347exp_212_struct_variant_nodeinforequest_userrole17h4236f54a925f4568E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35dedcecfdba28000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba28000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserRole",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55918",
+      "target_fde_file_offset": 13981976,
+      "source_fde_section_offset": 8328,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000044ea0a0070d8a1011900000000000000",
+      "source_fde_hex": "100000008c200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-213-struct-variant-nodeinforequest-userstarstate-2774030",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserStarState)",
+      "start": "0x2774030",
+      "end": "0x2774049",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave352exp_213_struct_variant_nodeinforequest_userstarstate17h1075c037ca518e70E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3520cdecfdba2d000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2d000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserStarState",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd5623c",
+      "target_fde_file_offset": 13984316,
+      "source_fde_section_offset": 8668,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000068f30a00ecdda1011900000000000000",
+      "source_fde_hex": "10000000e0210000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-214-struct-variant-nodeinforequest-usertomultisigsig-2773290",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserToMultiSigSigners)",
+      "start": "0x2773290",
+      "end": "0x27732a9",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_214_struct_variant_nodeinforequest_usertomultisigsig17hd4e505caaf233679E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3519dbecfdba35000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba35000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserToMultiSigSigners",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd559b8",
+      "target_fde_file_offset": 13982136,
+      "source_fde_section_offset": 9108,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000e4ea0a00d0d8a1011900000000000000",
+      "source_fde_hex": "1000000098230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-215-struct-variant-nodeinforequest-uservaultequities-2773270",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::UserVaultEquities)",
+      "start": "0x2773270",
+      "end": "0x2773289",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave356exp_215_struct_variant_nodeinforequest_uservaultequities17h0cf14d860fb075b7E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3553deecfdba31000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba31000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::UserVaultEquities",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd559a4",
+      "target_fde_file_offset": 13982116,
+      "source_fde_section_offset": 9128,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000d0ea0a00c4d8a1011900000000000000",
+      "source_fde_hex": "10000000ac230000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-216-struct-variant-nodeinforequest-vaultsummaries-2773310",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::VaultSummaries)",
+      "start": "0x2773310",
+      "end": "0x2773329",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave353exp_216_struct_variant_nodeinforequest_vaultsummaries17h1ceaebd7b0ec2377E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3574deecfdba2e000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba2e000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::VaultSummaries",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55a08",
+      "target_fde_file_offset": 13982216,
+      "source_fde_section_offset": 8728,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "1000000034eb0a0000d9a1011900000000000000",
+      "source_fde_hex": "100000001c220000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-217-struct-variant-nodeinforequest-votes-2773f30",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::Votes)",
+      "start": "0x2773f30",
+      "end": "0x2773f49",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave344exp_217_struct_variant_nodeinforequest_votes17h2e3606acc0783217E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d355accecfdba25000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba25000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::Votes",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd5619c",
+      "target_fde_file_offset": 13984156,
+      "source_fde_section_offset": 8228,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000c8f20a008cdda1011900000000000000",
+      "source_fde_hex": "1000000028200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-218-struct-variant-nodeinforequest-webdata2-2773770",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::WebData2)",
+      "start": "0x2773770",
+      "end": "0x2773789",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave347exp_218_struct_variant_nodeinforequest_webdata217h66c865e4ccf67029E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d35bddaecfdba28000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba28000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::WebData2",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55cc4",
+      "target_fde_file_offset": 13982916,
+      "source_fde_section_offset": 8348,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000f0ed0a00a4daa1011900000000000000",
+      "source_fde_hex": "10000000a0200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    },
+    {
+      "registry_id": "node115-fp-w3-exp-219-struct-variant-nodeinforequest-webdata3-2773a50",
+      "label": "serde Visitor::expecting (struct variant NodeInfoRequest::WebData3)",
+      "start": "0x2773a50",
+      "end": "0x2773a69",
+      "symbol": "_ZN31node115_first_party_byte_census15expecting_wave347exp_219_struct_variant_nodeinforequest_webdata317hae3588de928e1143E",
+      "code_bytes": 25,
+      "code_target_hex": "488b3e488b4608488b4018488d3562d7ecfdba28000000ffe0",
+      "code_source_hex": "488b3e488b4608488b4018488d3500000000ba28000000ffe0",
+      "code_raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "code_mask": [
+        14,
+        18
+      ],
+      "code_normalized_equal": true,
+      "literal": "struct variant NodeInfoRequest::WebData3",
+      "relocation": {
+        "offset": 14,
+        "kind": 2,
+        "addend": -4
+      },
+      "target_fde_va": "0xd55e90",
+      "target_fde_file_offset": 13983376,
+      "source_fde_section_offset": 8368,
+      "target_cie_va": "0xca6ed8",
+      "target_fde_hex": "10000000bcef0a00b8dba1011900000000000000",
+      "source_fde_hex": "10000000b4200000000000001900000000000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "source_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cie_raw_equal": true,
+      "program_hex": "00000000",
+      "range": 25,
+      "lsda": null,
+      "personality": null,
+      "eh_frame_hdr_binding": true,
+      "rejected_controls": [
+        "range +1 bit",
+        "CFI/padding bit",
+        "truncated record"
+      ]
+    }
+  ],
+  "summary": {
+    "functions": 41,
+    "code_bytes": 1025,
+    "fde_bytes": 820,
+    "raw_equal_fdes": 0,
+    "normalized_equal_fdes": 41,
+    "raw_equal_cies": 41,
+    "lsda_records": 0,
+    "rejected_controls": 123
+  }
+}
