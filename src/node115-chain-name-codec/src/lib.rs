@@ -3,8 +3,8 @@
 //! Bounded chain-name enum codec for the observed node #115 wire names.
 //!
 //! This models exact names, declaration tags, tagged visitor success words,
-//! and MessagePack fixstr output. It does not model serde errors or vector
-//! allocation and growth behavior.
+//! and MessagePack fixstr output and capacity requests. Allocator results
+//! and serde error construction are outside this model.
 
 extern crate alloc;
 
@@ -18,7 +18,36 @@ pub enum ChainName {
     Mainnet = 3,
 }
 
+/// Requested byte capacities on successful growth, in write order.
+/// A missing request means the existing allocation suffices at that step.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FixstrGrowth {
+    pub marker: Option<usize>,
+    pub payload: Option<usize>,
+}
+
 impl ChainName {
+    /// Predict the two reserve sites without allocating. The marker is committed
+    /// before checking space for the name, so either or both sites can grow.
+    /// Returns None for invalid Vec metadata or a request beyond the byte layout
+    /// limit. This does not predict allocator failure or model a native panic.
+    pub fn fixstr_growth(self, len: usize, capacity: usize) -> Option<FixstrGrowth> {
+        if len > capacity || capacity > isize::MAX as usize {
+            return None;
+        }
+        let mut cap = capacity;
+        let mut reserve = |needed: usize| {
+            if needed <= cap {
+                return Some(None);
+            }
+            cap = needed.max(cap * 2).max(8);
+            (cap <= isize::MAX as usize).then_some(Some(cap))
+        };
+        let marker = reserve(len + 1)?;
+        let payload = reserve(len + 1 + self.name().len())?;
+        Some(FixstrGrowth { marker, payload })
+    }
+
     pub const ALL: [Self; 4] = [Self::Local, Self::Sandbox, Self::Testnet, Self::Mainnet];
 
     pub const fn tag(self) -> u8 {

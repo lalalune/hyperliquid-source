@@ -90,3 +90,51 @@ fn exact_names_tags_and_success_words_are_bounded() {
     assert_eq!(ChainName::from_name("local"), None);
     assert_eq!(ChainName::from_name("Mainnet-extra"), None);
 }
+
+#[test]
+fn reserve_sites_match_serializer_traces() {
+    for row in SERIALIZERS.lines().skip(1) {
+        let fields: Vec<_> = row.split('\t').collect();
+        let chain = ChainName::from_tag(fields[1].parse().unwrap()).unwrap();
+        let cap: usize = fields[2].parse().unwrap();
+        let len: usize = fields[3].parse().unwrap();
+        let plan = chain.fixstr_growth(len, cap).unwrap();
+        let mut calls = Vec::new();
+        if plan.marker.is_some() {
+            calls.push(format!("{len}+1"));
+        }
+        if plan.payload.is_some() {
+            calls.push(format!("{}+{}", len + 1, chain.name().len()));
+        }
+        if calls.is_empty() {
+            calls.push("-".to_owned());
+        }
+        assert_eq!(calls.join(";"), fields[5], "{row}");
+        let mut output = Vec::with_capacity(cap);
+        output.resize(len, 0xcc);
+        chain.append_msgpack_fixstr(&mut output);
+        assert_eq!(
+            output.capacity(),
+            plan.payload.or(plan.marker).unwrap_or(cap)
+        );
+        assert_eq!(&output[len..], parse_hex(fields[4]));
+        assert!(output[..len].iter().all(|&byte| byte == 0xcc));
+    }
+}
+
+#[test]
+fn byte_layout_limit_applies_to_doubled_capacity() {
+    let max = isize::MAX as usize;
+    let half = max / 2;
+    let chain = ChainName::Mainnet;
+    assert_eq!(
+        chain.fixstr_growth(half, half).unwrap().marker,
+        Some(max - 1)
+    );
+    assert_eq!(chain.fixstr_growth(half + 1, half + 1), None);
+    assert_eq!(chain.fixstr_growth(half, half + 1), None);
+    assert_eq!(chain.fixstr_growth(max - 8, max).unwrap().payload, None);
+    assert_eq!(chain.fixstr_growth(max - 7, max), None);
+    assert_eq!(chain.fixstr_growth(2, 1), None);
+    assert_eq!(chain.fixstr_growth(0, usize::MAX), None);
+}
