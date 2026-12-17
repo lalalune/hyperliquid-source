@@ -318,6 +318,41 @@ def test_packet_records_are_semantic_only():
         assert (PACKET / name).exists(), name
 
 
+def test_noncallable_callbacks_refuse_before_any_state_lands():
+    # A non-callable init was discovered only after move ran and
+    # outer["inner"] was swapped, stranding the old refcount; a
+    # non-callable drain/refresh was discovered after prepare (and
+    # drain) mutations. All must refuse up front.
+    outer = make_outer(flag=0, refcount=2, items=["x"])
+    old = outer["inner"]
+    calls = []
+    try:
+        prepare(outer, lambda o, i: calls.append("move") or {}, None)
+        raise AssertionError("non-callable init did not raise")
+    except ValueError:
+        pass
+    assert calls == [] and outer["inner"] is old
+    assert old["refcount"] == 2
+    # The refcount-1 fast path calls neither, so it stays open.
+    outer = make_outer(flag=0, refcount=1, items=[])
+    assert prepare(outer, None, None) is outer["inner"]
+    for bad in ({"prepare_fn": None}, {"drain_fn": None},
+                {"refresh_fn": None}):
+        outer = make_outer(flag=257, refcount=1, items=[])
+        calls = []
+        fns = {"prepare_fn": lambda o: calls.append("prepare"),
+               "drain_fn": lambda i, c, a: calls.append("drain") or 0,
+               "refresh_fn": lambda o: calls.append("refresh")}
+        fns.update(bad)
+        try:
+            drive(outer, "coll", "pred", fns["prepare_fn"],
+                  fns["drain_fn"], fns["refresh_fn"])
+            raise AssertionError("non-callable callback did not raise")
+        except ValueError:
+            pass
+        assert calls == [] and outer["flag"] == 257
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
