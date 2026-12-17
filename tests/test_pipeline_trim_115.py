@@ -138,6 +138,26 @@ def test_pipeline():
     expect_error("aliasing flag refused",
                  lambda: pipeline_prologue(
                      1, [(0, 8)], Alias(0, 1), steps=[]))
+    # The flag byte is read at step 8, after the trim and the six
+    # preceding calls: a malformed flag refuses only once those
+    # steps are recorded, like the partial sequence a trim failure
+    # leaves above, not before the prologue starts.
+    steps = []
+    expect_error("bool flag refused after the earlier calls",
+                 lambda: pipeline_prologue(3, groups, True, steps))
+    check("flag refusal keeps the step-1..7 sequence",
+          [s[0] for s in steps],
+          ["0x5f6b660", "trim", "0x5f79580", "0x5f870a0", "0x5f9c7b0",
+           "0x5f801f0", "0x5f6bc90"])
+    check("flag refusal still trimmed", steps[1], ("trim", 2))
+    steps = []
+    expect_error("aliasing flag refused after the earlier calls",
+                 lambda: pipeline_prologue(
+                     3, groups, Alias(0, 1), steps))
+    check("aliasing flag refusal keeps the step-1..7 sequence",
+          [s[0] for s in steps],
+          ["0x5f6b660", "trim", "0x5f79580", "0x5f870a0", "0x5f9c7b0",
+           "0x5f801f0", "0x5f6bc90"])
 
 
 def test_packet():
