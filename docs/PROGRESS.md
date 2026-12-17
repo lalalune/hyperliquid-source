@@ -9,12 +9,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,337,247 | 1,739 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 33,490 | 163 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 33,682 | 164 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 41,740 | 114 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 133,387 | 422 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 49,799 | 243 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 641,320 | 1,816 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 644,462 | 1,821 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,109,939 | 2,324 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 210,432 | 250 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 82,072 | 377 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,832,897/83,719,936 bytes (43.99537%). Raw-equal positions: 36,046,051/83,719,936 (43.05552%). Whole ELF reproduced: no.
+Compared .text: 36,836,231/83,719,936 bytes (43.99935%). Raw-equal positions: 36,049,089/83,719,936 (43.05915%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,587 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,593 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1737,6 +1737,11 @@ Of 135,313 node #115 unwind-index entries, 91,587 start at the address of a comp
 | [abci Locus rmp_serde SerializeStruct standalone (0x2a8b860)](../research/work-items/RE-009-i3923-abci-exchange-locus-wave6/records.json) | `0x2a8b860..0x2a8bbb1` | first-party clean-room rebuild | 741/849 (87.28%) |
 | [abci Exchange rmp_serde SerializeStruct standalone (0x2c6bee0)](../research/work-items/RE-009-i3923-abci-exchange-locus-wave6/records.json) | `0x2c6bee0..0x2c6c800` | first-party clean-room rebuild | 2,012/2,336 (86.13%) |
 | [abci Struct15 rmp_serde SerializeStruct serialize_field wrapper (0x5673ff0)](../research/work-items/RE-009-i3923-abci-exchange-locus-wave6/records.json) | `0x5673ff0..0x5674387` | first-party clean-room rebuild | 818/919 (89.01%) |
+| [ABCI state writer write_value<T> (/dev/null skip, .rmp or pretty JSON), copy 0x422ed40](../research/work-items/RE-009-node115-abci-state-writer-copies/compiled.json) | `0x422ed40..0x422f024` | first-party clean-room rebuild | 676/740 (91.35%) |
+| [ABCI state writer write_value<T> (/dev/null skip, .rmp or pretty JSON), copy 0x50dd9d0](../research/work-items/RE-009-node115-abci-state-writer-copies/compiled.json) | `0x50dd9d0..0x50ddcb4` | first-party clean-room rebuild | 678/740 (91.62%) |
+| [ABCI state writer write_value<T> (/dev/null skip, .rmp or pretty JSON), copy 0x50de010](../research/work-items/RE-009-node115-abci-state-writer-copies/compiled.json) | `0x50de010..0x50de2f4` | first-party clean-room rebuild | 678/740 (91.62%) |
+| [ABCI state writer write_value<T> (/dev/null skip, .rmp or pretty JSON), copy 0x50deb30](../research/work-items/RE-009-node115-abci-state-writer-copies/compiled.json) | `0x50deb30..0x50dee14` | first-party clean-room rebuild | 678/740 (91.62%) |
+| [ABCI state writer rmp_serde map_err closure savep (0x50df400)](../research/work-items/RE-009-node115-abci-state-writer-copies/compiled.json) | `0x50df400..0x50df4b6` | first-party clean-room rebuild | 152/182 (83.52%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -9299,6 +9304,7 @@ Of 135,313 node #115 unwind-index entries, 91,587 start at the address of a comp
 | [serialization <Vec<Elem64> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b56ac0)](../research/work-items/RE-005-i3907-serialization-size-encoders-wave1/records.json) | `0x5b56ac0..0x5b56be1` | first-party clean-room rebuild | 289/289 (100.00%) |
 | [serialization <Vec<WireSig> as bincode_fork::Encode>::encode::<SizeWriter> (CGU 1, 0x232d750)](../research/work-items/RE-005-i3907-serialization-size-encoders-wave1/records.json) | `0x232d750..0x232d8ab` | first-party clean-room rebuild | 343/347 (98.85%) |
 | [serialization <Vec<WireSig> as bincode_fork::Encode>::encode::<SizeWriter> (CGU 2, 0x5b57090)](../research/work-items/RE-005-i3907-serialization-size-encoders-wave1/records.json) | `0x5b57090..0x5b571eb` | first-party clean-room rebuild | 344/347 (99.14%) |
+| [serialization <R(&E: A(u64,u64)|B|C) as Encode>::encode::<EncoderImpl<SizeWriter, Configuration>> (0x2e374e0)](../research/work-items/RE-005-node115-serialization-enum3-size-encode/records.json) | `0x2e374e0..0x2e375a0` | first-party clean-room rebuild | 176/192 (91.67%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
