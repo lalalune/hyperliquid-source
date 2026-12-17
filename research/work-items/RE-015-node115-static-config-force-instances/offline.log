@@ -1,0 +1,166 @@
+== RE-015 static-config force instances offline log, node 115 a6e2897c
+CMD python3 research/work-items/RE-015-node115-static-config-force-instances/verify.py
+{
+ "bytes_outside_constants_cgu": 2856,
+ "distinct_locations": [
+  [
+   "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+   219,
+   49,
+   "0x44e31f"
+  ]
+ ],
+ "instances_equal_masked": 30,
+ "instances_not_in_vtables": [],
+ "lazy_lock_words": {
+  "0x64f06c0": [
+   "R0x17785f0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x3"
+  ],
+  "0x64fd958": [
+   "R0x3d25c00",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x3"
+  ]
+ },
+ "once_call_sites": {
+  "fdes_with_vtable_lea": {
+   "0x63fc070": 6,
+   "0x63fd6d8": 3,
+   "0x63fdbb0": 2,
+   "0x63fe308": 4,
+   "0x6408970": 5,
+   "0x640f288": 1,
+   "0x6411220": 144,
+   "0x6446f68": 1,
+   "0x644da30": 3,
+   "0x646ea50": 8,
+   "0x6476b20": 102,
+   "0x6497540": 1,
+   "0x64aa700": 1,
+   "0x64b66f8": 5,
+   "0x64b8050": 7
+  },
+  "fdes_with_vtable_lea_and_static_config_got": {
+   "0x63fc070": 6,
+   "0x63fd6d8": 3,
+   "0x63fdbb0": 2,
+   "0x63fe308": 4,
+   "0x6408970": 5,
+   "0x640f288": 1,
+   "0x6411220": 144,
+   "0x6446f68": 1,
+   "0x644da30": 3,
+   "0x646ea50": 8,
+   "0x6476b20": 2,
+   "0x6497540": 1,
+   "0x64aa700": 1,
+   "0x64b66f8": 5,
+   "0x64b8050": 7
+  },
+  "per_vtable": {
+   "0x63fc070": {
+    "STATIC_CONFIG": 1,
+    "unresolved": 5
+   },
+   "0x63fd6d8": {
+    "STATIC_CONFIG": 1,
+    "unresolved": 4
+   },
+   "0x63fdbb0": {
+    "STATIC_CONFIG": 1,
+    "unresolved": 1
+   },
+   "0x63fe308": {
+    "unresolved": 5
+   },
+   "0x6408970": {
+    "unresolved": 5
+   },
+   "0x640f288": {
+    "unresolved": 1
+   },
+   "0x6411220": {
+    "STATIC_CONFIG": 3,
+    "unresolved": 150
+   },
+   "0x6446f68": {
+    "unresolved": 2
+   },
+   "0x644da30": {
+    "STATIC_CONFIG": 1,
+    "unresolved": 3
+   },
+   "0x646ea50": {
+    "STATIC_CONFIG": 1,
+    "unresolved": 8
+   },
+   "0x6476b20": {
+    "other_static:0x64fd9a8": 138
+   },
+   "0x6497540": {
+    "unresolved": 1
+   },
+   "0x64aa700": {
+    "unresolved": 1
+   },
+   "0x64b66f8": {
+    "STATIC_CONFIG": 2,
+    "unresolved": 3
+   },
+   "0x64b8050": {
+    "unresolved": 7
+   }
+  },
+  "proven_fdes_inside_got_consumers": 9,
+  "proven_fdes_total": 9,
+  "proven_static_config_fdes_per_vtable": {
+   "0x63fc070": 1,
+   "0x63fd6d8": 1,
+   "0x63fdbb0": 1,
+   "0x63fe308": 0,
+   "0x6408970": 0,
+   "0x640f288": 0,
+   "0x6411220": 2,
+   "0x6446f68": 0,
+   "0x644da30": 1,
+   "0x646ea50": 1,
+   "0x6476b20": 0,
+   "0x6497540": 0,
+   "0x64aa700": 0,
+   "0x64b66f8": 2,
+   "0x64b8050": 0
+  },
+  "static_config_got_fdes": 188
+ },
+ "only_location_differs": true,
+ "reference_pair": {
+  "call_mut": "0x1774bf0",
+  "call_once": "0x1774c80",
+  "fde_size": 102,
+  "vtable": "0x6411220"
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vtables": 15,
+ "vtables_outside_constants_cgu": 14
+}
+exit status 0
+CMD python3 -m pytest -q tests/test_constants_static_config_force_instances_115.py
+5 passed in 1.48s
