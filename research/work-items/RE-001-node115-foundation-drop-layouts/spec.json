@@ -1,0 +1,326 @@
+{
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "crates": [
+  {
+   "name": "base",
+   "source": "base.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=1"
+   ]
+  },
+  {
+   "name": "many",
+   "source": "node.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=16"
+   ]
+  },
+  {
+   "name": "one",
+   "source": "node.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=1"
+   ]
+  },
+  {
+   "name": "many_iters",
+   "source": "node.rs",
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=rlib",
+    "-Ccodegen-units=16",
+    "--cfg=iters"
+   ]
+  },
+  {
+   "name": "hl_many",
+   "source": "hl.rs",
+   "extern": [
+    "base",
+    "many"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "--cfg=build=\"many\"",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+   ]
+  },
+  {
+   "name": "hl_one",
+   "source": "hl.rs",
+   "extern": [
+    "base",
+    "one"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "--cfg=build=\"one\"",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+   ]
+  },
+  {
+   "name": "hl_many_iters",
+   "source": "hl.rs",
+   "extern": [
+    "base",
+    "many_iters"
+   ],
+   "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--crate-type=bin",
+    "--cfg=build=\"many_iters\"",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "drop_in_place of A209<8> (map, u64 vector and L1Map of 224-byte rows whose drop can unwind)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A209\\$LT\\$8_usize\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x187b3e0",
+    "0x187b4b0",
+    "0x1d944c0",
+    "0x1d94590",
+    "0x22fadc0",
+    "0x22fae90",
+    "0x3002e80",
+    "0x3002f50",
+    "0x3d828b0",
+    "0x3d82980",
+    "0x3f1d100",
+    "0x3f1d1d0",
+    "0x4850090",
+    "0x4850160",
+    "0x5b0b0a0",
+    "0x5b0b170"
+   ]
+  },
+  {
+   "name": "drop_in_place of A162 (two L1Maps, 32-byte and 56-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A162\\$GT\\$17h",
+   "targets": [
+    "0x18a1220",
+    "0x1daead0",
+    "0x26b06d0",
+    "0x48756d0",
+    "0x4e50ce0",
+    "0x5b1f110"
+   ]
+  },
+  {
+   "name": "drop_in_place of A67 (optional pair of a 72-byte-row vector and an optional 32-byte-row vector)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A67\\$GT\\$17h",
+   "targets": [
+    "0x22fd980",
+    "0x2c83470",
+    "0x5621870",
+    "0x5b0dc30"
+   ]
+  },
+  {
+   "name": "drop_in_place of A101<80> (vector of 648-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$one\\.\\.A101\\$LT\\$80_usize\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x23000a0",
+    "0x242cb20",
+    "0x29e3ed0",
+    "0x2c8b340",
+    "0x5b10f10"
+   ]
+  },
+  {
+   "name": "drop_in_place of A91 (two optional 32-byte tables)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A91\\$GT\\$17h",
+   "targets": [
+    "0x2308550"
+   ]
+  },
+  {
+   "name": "drop_in_place of A98 (tagged pair of optional 32-byte tables)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A98\\$GT\\$17h",
+   "targets": [
+    "0x230c680"
+   ]
+  },
+  {
+   "name": "drop_in_place of A139 (tagged optional BTreeMap)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many_iters\\.\\.A139\\$GT\\$17h",
+   "targets": [
+    "0x2429860",
+    "0x38ebfb0",
+    "0x3cef420"
+   ]
+  },
+  {
+   "name": "drop_in_place of A185 (two records with two optional 32-byte-row vectors each)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A185\\$GT\\$17h",
+   "targets": [
+    "0x2429a70",
+    "0x242cff0",
+    "0x242d9c0",
+    "0x242f030",
+    "0x2c88120",
+    "0x2c8cb70",
+    "0x2c8d870",
+    "0x3cf0f50",
+    "0x3cf60e0",
+    "0x3d84600",
+    "0x44df210",
+    "0x51b7980",
+    "0x5625090",
+    "0x5628b10",
+    "0x5629500",
+    "0x5b13310"
+   ]
+  },
+  {
+   "name": "drop_in_place of A194b (optional A185 with shorter heads)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A194b\\$GT\\$17h",
+   "targets": [
+    "0x242c8e0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A194 (optional A185)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A194\\$GT\\$17h",
+   "targets": [
+    "0x242e9e0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A129 (byte vector, opaque field, L1Map of 32-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A129\\$GT\\$17h",
+   "targets": [
+    "0x2438de0",
+    "0x51c5470"
+   ]
+  },
+  {
+   "name": "drop_in_place of A174<8> (map, u64 vector and L1Map of 224-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A174\\$LT\\$8_usize\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x24aa740",
+    "0x24aa7f0",
+    "0x57d7130",
+    "0x57d71e0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A200 (L1Map of 32-byte rows and a BTreeMap)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many_iters\\.\\.A200\\$GT\\$17h",
+   "targets": [
+    "0x24aa940"
+   ]
+  },
+  {
+   "name": "drop_in_place of [A132r] (slice of 56-byte rows with an L1Map of 32-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$\\$u5b\\$many\\.\\.A132r\\$u5d\\$\\$GT\\$17h",
+   "targets": [
+    "0x24aaa10"
+   ]
+  },
+  {
+   "name": "drop_in_place of A87 (guarded Arc at +0x18)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A87\\$GT\\$17h",
+   "targets": [
+    "0x24ab1b0"
+   ]
+  },
+  {
+   "name": "drop_in_place of [A87] (slice of 40-byte rows with a guarded Arc)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$\\$u5b\\$many\\.\\.A87\\$u5d\\$\\$GT\\$17h",
+   "targets": [
+    "0x24abbb0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A103 (optional string and Arc)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A103\\$GT\\$17h",
+   "targets": [
+    "0x24ad840"
+   ]
+  },
+  {
+   "name": "drop_in_place of A39<8> (vector of 224-byte rows, row loop out of line)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A39\\$LT\\$8_usize\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x24ade60",
+    "0x452f090",
+    "0x57daf60"
+   ]
+  },
+  {
+   "name": "drop_in_place of A101<5> (vector of 48-byte rows)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A101\\$LT\\$5_usize\\$GT\\$\\$GT\\$17h",
+   "targets": [
+    "0x24ae140",
+    "0x24b1d00",
+    "0x24b29b0",
+    "0x452f490",
+    "0x4532860",
+    "0x45333f0",
+    "0x57db390",
+    "0x57df0b0",
+    "0x57e01e0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A97 (optional record with a 48-byte-bucket hash table, None in a nanosecond field)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$many\\.\\.A97\\$GT\\$17h",
+   "targets": [
+    "0x24b6bb0",
+    "0x2ac80c0",
+    "0x2caaef0",
+    "0x4e52340",
+    "0x5643bf0",
+    "0x5a5b1e0"
+   ]
+  },
+  {
+   "name": "drop_in_place of A185 (two records with two optional 32-byte-row vectors each)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$one\\.\\.A185\\$GT\\$17h",
+   "targets": [
+    "0x5947070",
+    "0x594ac40",
+    "0x594b2c0",
+    "0x594c490"
+   ]
+  },
+  {
+   "name": "drop_in_place of A194b (optional A185 with shorter heads)",
+   "user": "^_ZN4core3ptr[0-9]+drop_in_place\\$LT\\$one\\.\\.A194b\\$GT\\$17h",
+   "targets": [
+    "0x594a010"
+   ]
+  }
+ ]
+}

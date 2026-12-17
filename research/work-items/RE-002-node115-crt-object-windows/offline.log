@@ -1,0 +1,20 @@
+$ rebuild.py --cache CACHE --keyring KEYRING --output-code CODE
+gpgv: Signature made Thu Apr 25 15:11:21 2024 UTC
+gpgv:                using RSA key F6ECB3762474EDA9D21B7022871920D1991BC93C
+gpgv: Good signature from "Ubuntu Archive Automatic Signing Key (2018) <ftpmaster@ubuntu.com>"
+entry 240 1a5de84b1bf491b03e7c9fb01bd15a6d13c3249be8958400810e5b0b0a5891c4
+tail 4672 bea0177e03805514938b29df24390b4e9938da63cda7027be6e014fd3877a709
+got_plt 2248 b64fbf91389a4dc4bd42659d51a9c9eaf34c2cd8fdf86e260c5524a719daae73
+7160 equal bytes across three disjoint regions, bfe94627a567aa5f0d3775b5da73fc3b12cabe3f4551741c55785472582acbe6
+d7480c3e9126ed3192c7b20b1900b116914a192dcc9d4c73010d63f823c124e1 comparison.json
+$ windows.py build CODE CACHE
+$ windows.py verify
+0x1419300 0x1419326   38 equal _start                 Scrt1.o                          FDE    callers 0
+0x1419330 0x1419359   41 equal deregister_tm_clones   crtbeginS.o                      no FDE callers 0
+0x1419360 0x1419399   57 equal register_tm_clones     crtbeginS.o                      no FDE callers 0
+0x14193a0 0x14193d9   57 equal __do_global_dtors_aux  crtbeginS.o                      no FDE callers 0
+0x14193e0 0x14193e9    9 equal frame_dummy            crtbeginS.o                      no FDE callers 0
+0x63f0960 0x63f09c2   98 equal __popcountdi2          45c91108d938afe8-popcountdi2.o   no FDE callers 25
+0x63f09d0 0x63f09e2   18 equal atexit                 atexit.oS                        FDE    callers 3
+0x63f09f0 0x63f0a00   16 equal pthread_atfork         pthread_atfork.oS                FDE    callers 1
+8 bodies, 334 bytes, all raw-equal; 8 one-bit controls rejected

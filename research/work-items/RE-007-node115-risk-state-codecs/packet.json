@@ -1,0 +1,423 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-state-codecs",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-risk-codecs-221d1f0",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtCs_5alloc3vec3VecINtNtCs_17risk_state_codecs6oracle13OracleKindMapNtB2Q_8OraclePxEEEB2S_",
+   "start": "0x221d1f0",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-226ad90",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structAINtNtCs_5alloc3vec3VecTNtNtCs_17risk_state_codecs6oracle4PerpNtNtB35_3qty2PxEEj3_EB35_",
+   "start": "0x226ad90",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "attribution": "Strings this body loads: expected i8 and bytes.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-226e4c0",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structANtNtCs_17risk_state_codecs6oracle8OraclePxj3_EB2x_",
+   "start": "0x226e4c0",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-22725e0",
+   "function": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerINtNtCs_5alloc3vec3VechEENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structANtNtCs_17risk_state_codecs6oracle8OraclePxj3_EB2K_",
+   "start": "0x22725e0",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-22931a0",
+   "function": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+   "symbol": "_RNCINvNvNtNtNtNtCs_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCs_17risk_state_codecs6oracle4PerpNtNtB1q_3qty2PxEINtNtBe_6result6ResultuNtNtCs_9rmp_serde6encode5ErrorENCINvXsi_B2O_QINtB2O_10SerializerQNtB2O_14FallibleWriterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtCs_5alloc3vec3VecB1l_EEs0_0E0B1q_",
+   "start": "0x22931a0",
+   "component": "risk",
+   "role": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-risk-codecs-2420340",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXNtCs_17risk_state_codecs3qtyNtB5_8NtliPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBY_7Visitor9expecting",
+   "start": "0x2420340",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtliPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-2420690",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1O_NtCs_17risk_state_codecs3qtyNtB9_6PxPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x2420690",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names PxPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-25eb5f0",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1c_NtCs_17risk_state_codecs3qtyNtB9_10BigNtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB15_7Visitor9expecting",
+   "start": "0x25eb5f0",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names BigNtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-25eba20",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1v_NtCs_17risk_state_codecs3qtyNtB9_7WeiPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB11_7Visitor9expecting",
+   "start": "0x25eba20",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names WeiPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-25ebbb0",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsh_NtCs_17risk_state_codecs3qtyNtB8_7SziPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x25ebbb0",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SziPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-28983a0",
+   "function": "Serialize::serialize",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins2_1__NtB5_14RawMarginTableNtNtCs_10serde_core3ser9Serialize9serializeINtNtNtNtCs_5serde7private3ser7content17ContentSerializerNtNtCs_10serde_json5error5ErrorEEB7_",
+   "start": "0x28983a0",
+   "component": "risk",
+   "role": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type",
+   "attribution": "The struct name RawMarginTable and both field names are the strings this body loads; margin tables belong to risk."
+  },
+  {
+   "id": "node115-risk-codecs-2898900",
+   "function": "Serialize::serialize",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins2_1__NtB5_14RawMarginTableNtNtCs_10serde_core3ser9Serialize9serializeINtNtNtNtCs_5serde7private3ser7content17ContentSerializerNtNtCs_9rmp_serde6encode5ErrorEEB7_",
+   "start": "0x2898900",
+   "component": "risk",
+   "role": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type",
+   "attribution": "The struct name RawMarginTable and both field names are the strings this body loads; margin tables belong to risk."
+  },
+  {
+   "id": "node115-risk-codecs-2c7cd80",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsA_NtCs_17risk_state_codecs3qtyNtB8_6SzPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBZ_7Visitor9expecting",
+   "start": "0x2c7cd80",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SzPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-2d18300",
+   "function": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6oracles6_1__NtB5_9OraclePxsNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_",
+   "start": "0x2d18300",
+   "component": "risk",
+   "role": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "attribution": "Strings this body loads: pxs2."
+  },
+  {
+   "id": "node115-risk-codecs-2d4a440",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsT_NtCs_17risk_state_codecs3qtyNtB8_7NtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x2d4a440",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-38b8990",
+   "function": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6oracles6_1__NtB5_9OraclePxsNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_",
+   "start": "0x38b8990",
+   "component": "risk",
+   "role": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "attribution": "Strings this body loads: pxs2."
+  },
+  {
+   "id": "node115-risk-codecs-3c4cea0",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1O_NtCs_17risk_state_codecs3qtyNtB9_6PxPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x3c4cea0",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names PxPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-3d4df00",
+   "function": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6oracles4_1__INtB5_13OracleKindMapINtNtCs_5alloc3vec3VecTNtB5_4PerpNtNtB7_3qty2PxEEENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQIB1d_hENtB37_15PrettyFormatterEEB7_",
+   "start": "0x3d4df00",
+   "component": "risk",
+   "role": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with."
+  },
+  {
+   "id": "node115-risk-codecs-4162220",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtCs_5alloc3vec3VecINtNtCs_17risk_state_codecs6oracle13OracleKindMapNtB2Q_8OraclePxEEEB2S_",
+   "start": "0x4162220",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419b780",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structAINtNtCs_5alloc3vec3VecTNtNtCs_17risk_state_codecs6oracle4PerpNtNtB35_3qty2PxEEj3_EB35_",
+   "start": "0x419b780",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[alloc::vec::Vec<(oracle::Perp, qty::Px)>; 3: usize]>",
+   "attribution": "Strings this body loads: expected i8 and bytes.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419cb90",
+   "function": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerINtNtCs_5alloc3vec3VechEENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structANtNtCs_17risk_state_codecs6oracle8OraclePxj3_EB2K_",
+   "start": "0x419cb90",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-419ed60",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structANtNtCs_17risk_state_codecs6oracle8OraclePxj3_EB2x_",
+   "start": "0x419ed60",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-41c7cc0",
+   "function": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq<&alloc::vec::Vec<(oracle::Perp, qty::Px)>>::{closure#2}>::{closure#0}",
+   "symbol": "_RNCINvNvNtNtNtNtCs_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtNtCs_17risk_state_codecs6oracle4PerpNtNtB1q_3qty2PxEINtNtBe_6result6ResultuNtNtCs_9rmp_serde6encode5ErrorENCINvXsi_B2O_QINtB2O_10SerializerQNtB2O_14FallibleWriterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtCs_5alloc3vec3VecB1l_EEs0_0E0B1q_",
+   "start": "0x41c7cc0",
+   "component": "risk",
+   "role": "core::iter::traits::iterator::Iterator::try_for_each::call::<&(oracle::Perp, qty::Px), core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-risk-codecs-4228e40",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1v_NtCs_17risk_state_codecs3qtyNtB9_7WeiPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB11_7Visitor9expecting",
+   "start": "0x4228e40",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names WeiPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4228fd0",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1c_NtCs_17risk_state_codecs3qtyNtB9_10BigNtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB15_7Visitor9expecting",
+   "start": "0x4228fd0",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names BigNtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4229280",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXNtCs_17risk_state_codecs3qtyNtB5_8NtliPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBY_7Visitor9expecting",
+   "start": "0x4229280",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtliPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4229370",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsA_NtCs_17risk_state_codecs3qtyNtB8_6SzPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBZ_7Visitor9expecting",
+   "start": "0x4229370",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SzPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4229540",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsT_NtCs_17risk_state_codecs3qtyNtB8_7NtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x4229540",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4229970",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsh_NtCs_17risk_state_codecs3qtyNtB8_7SziPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x4229970",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SziPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-469c500",
+   "function": "<margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins0_1__NtB5_13RawMarginTierNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerINtNtCs_5alloc3vec3VechEEEB7_",
+   "start": "0x469c500",
+   "component": "risk",
+   "role": "<margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with."
+  },
+  {
+   "id": "node115-risk-codecs-4d9c0a0",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsT_NtCs_17risk_state_codecs3qtyNtB8_7NtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x4d9c0a0",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtlPriv: writes format!(\"u64<suffix> for NtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-4d9c730",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1v_NtCs_17risk_state_codecs3qtyNtB9_7WeiPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB11_7Visitor9expecting",
+   "start": "0x4d9c730",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity WeiPriv: writes format!(\"u64<suffix> for WeiPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names WeiPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-50d8f90",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1c_NtCs_17risk_state_codecs3qtyNtB9_10BigNtlPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB15_7Visitor9expecting",
+   "start": "0x50d8f90",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity BigNtlPriv: writes format!(\"u64<suffix> for BigNtlPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names BigNtlPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-50d9120",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXs1O_NtCs_17risk_state_codecs3qtyNtB9_6PxPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x50d9120",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity PxPriv: writes format!(\"NonZeroU64<suffix> for PxPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names PxPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-50d9290",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsA_NtCs_17risk_state_codecs3qtyNtB8_6SzPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBZ_7Visitor9expecting",
+   "start": "0x50d9290",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SzPriv: writes format!(\"u64<suffix> for SzPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SzPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-5180000",
+   "function": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6oracles6_1__NtB5_9OraclePxsNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB22_15PrettyFormatterEEB7_",
+   "start": "0x5180000",
+   "component": "risk",
+   "role": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "attribution": "Strings this body loads: pxs2."
+  },
+  {
+   "id": "node115-risk-codecs-51ad530",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXsh_NtCs_17risk_state_codecs3qtyNtB8_7SziPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtB10_7Visitor9expecting",
+   "start": "0x51ad530",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity SziPriv: writes format!(\"i64<suffix> for SziPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names SziPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-51ada40",
+   "function": "Visitor::expecting",
+   "symbol": "_RNvXNvXNtCs_17risk_state_codecs3qtyNtB5_8NtliPrivNtNtCs_10serde_core2de11Deserialize11deserializeNtB2_1VNtBY_7Visitor9expecting",
+   "start": "0x51ada40",
+   "component": "assets",
+   "role": "serde Visitor::expecting of the private quantity NtliPriv: writes format!(\"i64<suffix> for NtliPriv\") with an empty suffix",
+   "attribution": "The format template this body loads names NtliPriv; the quantity types are the l1/src/qtys types owned by assets."
+  },
+  {
+   "id": "node115-risk-codecs-52998b0",
+   "function": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtCs_5alloc3vec3VecINtNtCs_17risk_state_codecs6oracle13OracleKindMapNtB2Q_8OraclePxEEEB2S_",
+   "start": "0x52998b0",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-52f9ed0",
+   "function": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "symbol": "_RINvXsi_NtCs_9rmp_serde6encodeQINtB6_10SerializerINtNtCs_5alloc3vec3VechEENtNtCs_10serde_core3ser10Serializer24serialize_newtype_structANtNtCs_17risk_state_codecs6oracle8OraclePxj3_EB2K_",
+   "start": "0x52f9ed0",
+   "component": "risk",
+   "role": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with.",
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-risk-codecs-535f760",
+   "function": "Serialize::serialize",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins0_1__NtB5_13RawMarginTierNtNtCs_10serde_core3ser9Serialize9serializeINtNtNtNtCs_5serde7private3ser7content17ContentSerializerNtNtCs_9rmp_serde6encode5ErrorEEB7_",
+   "start": "0x535f760",
+   "component": "risk",
+   "role": "RawMarginTier::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type",
+   "attribution": "The struct name RawMarginTier and both field names are the strings this body loads; margin tables belong to risk."
+  },
+  {
+   "id": "node115-risk-codecs-53601d0",
+   "function": "Serialize::serialize",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins2_1__NtB5_14RawMarginTableNtNtCs_10serde_core3ser9Serialize9serializeINtNtNtNtCs_5serde7private3ser7content17ContentSerializerNtNtCs_9rmp_serde6encode5ErrorEEB7_",
+   "start": "0x53601d0",
+   "component": "risk",
+   "role": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type",
+   "attribution": "The struct name RawMarginTable and both field names are the strings this body loads; margin tables belong to risk."
+  },
+  {
+   "id": "node115-risk-codecs-53604c0",
+   "function": "Serialize::serialize",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6margins2_1__NtB5_14RawMarginTableNtNtCs_10serde_core3ser9Serialize9serializeINtNtNtNtCs_5serde7private3ser7content17ContentSerializerNtNtCs_10serde_json5error5ErrorEEB7_",
+   "start": "0x53604c0",
+   "component": "risk",
+   "role": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type",
+   "attribution": "The struct name RawMarginTable and both field names are the strings this body loads; margin tables belong to risk."
+  },
+  {
+   "id": "node115-risk-codecs-5361320",
+   "function": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_17risk_state_codecs6oracles4_1__INtB5_13OracleKindMapINtNtCs_5alloc3vec3VecTNtB5_4PerpNtNtB7_3qty2PxEEENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQIB1d_hENtB37_15PrettyFormatterEEB7_",
+   "start": "0x5361320",
+   "component": "risk",
+   "role": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "attribution": "No name string in this body: attributed by its layout and by the named types it was built with."
+  }
+ ]
+}
