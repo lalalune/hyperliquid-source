@@ -1,0 +1,84 @@
+{
+ "kinds": {
+  "byte": 2429,
+  "len": 188,
+  "ok": 440
+ },
+ "patch_controls": [
+  {
+   "bytes": "78->58",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 1535,
+   "va": "0x26fa2ae",
+   "what": "prefix compare 0x7830 ('0x') -> 0x5830 ('0X')"
+  },
+  {
+   "bytes": "02->00",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 1436,
+   "va": "0x26fa2f5",
+   "what": "stripped prefix advances the pointer by 0"
+  },
+  {
+   "bytes": "01->00",
+   "detected": false,
+   "expected": "equivalent",
+   "rows_changed": 0,
+   "va": "0x2eabcfa",
+   "what": "initial phase length & 1 -> length & 0"
+  },
+  {
+   "bytes": "01->00",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 571,
+   "va": "0x2eabd04",
+   "what": "whitespace mask without bit 32 (space)"
+  },
+  {
+   "bytes": "c9->ca",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 433,
+   "va": "0x2eabd3f",
+   "what": "A..F value offset -0x37 -> -0x36"
+  },
+  {
+   "bytes": "a9->aa",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 432,
+   "va": "0x2eabd5d",
+   "what": "a..f value offset -0x57 -> -0x56"
+  },
+  {
+   "bytes": "01->09",
+   "detected": true,
+   "expected": "detected",
+   "rows_changed": 1218,
+   "va": "0x2eabe89",
+   "what": "invalid-byte index adjustment 2*prefix -> prefix"
+  }
+ ],
+ "rows": 3057,
+ "rust_corruption_controls": [
+  {
+   "line": 10,
+   "rust_test_exit": 101,
+   "what": "success output byte"
+  },
+  {
+   "line": 377,
+   "rust_test_exit": 101,
+   "what": "length error count"
+  },
+  {
+   "line": 1,
+   "rust_test_exit": 101,
+   "what": "invalid byte index"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
