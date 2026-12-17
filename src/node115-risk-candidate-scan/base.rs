@@ -1,5 +1,7 @@
 //! Normal-return arithmetic between the resolved helper calls and row scan.
 
+use super::{add, Overflow};
+
 /// High bit set on the result from 0x38b54b0, before the second addition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NegativeAdjustment;
@@ -12,11 +14,22 @@ pub fn scan_base(
     incoming_r8: i64,
     adjustment: i64,
 ) -> Result<i64, NegativeAdjustment> {
-    let subtotal = helper_result.saturating_add(incoming_r8);
+    scan_base_with_overflow(helper_result, incoming_r8, adjustment, |_| {})
+}
+
+/// Like [scan_base], preserving the first overflow call even when a
+/// negative adjustment prevents the second addition.
+pub fn scan_base_with_overflow(
+    helper_result: i64,
+    incoming_r8: i64,
+    adjustment: i64,
+    mut report: impl FnMut(Overflow),
+) -> Result<i64, NegativeAdjustment> {
+    let subtotal = add(helper_result, incoming_r8, Overflow::Incoming, &mut report);
     if adjustment < 0 {
         return Err(NegativeAdjustment);
     }
-    Ok(subtotal.saturating_add(adjustment))
+    Ok(add(subtotal, adjustment, Overflow::Adjustment, &mut report))
 }
 
 #[cfg(test)]

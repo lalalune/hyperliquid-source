@@ -1,0 +1,124 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+debug
+
+running 32 tests
+................................
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+release
+
+running 32 tests
+................................
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+RE-012 #3927 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE pc=0000000002cc1120..0000000002cc971b 3efcb009eaf0ab2e2a477d73edbf7834894109e9fdcd943460d2bce59b9a0c57
+FDE pc=0000000002b14520..0000000002b14696 5f1fb5091cde76fb59571f6934060d996e09c0c44238bfe9971d53ed5908deb0
+FDE pc=0000000005cf1ee0..0000000005cf1fbb 0cab806bc923ed06e2cb133c76760bfc201b376efa3c2cb94b01cab8693194b1
+2cc50b7 f20f1005594679fd movsd xmm0, qword ptr [rip - 0x286b9a7]
+2cc50bf 84c0 test al, al
+2cc50c1 7508 jne 0x2cc50cb
+2cc50c3 f20f1005054379fd movsd xmm0, qword ptr [rip - 0x286bcfb]
+2cc5265 e8b6f2e4ff call 0x2b14520
+2b14541 bf01000000 mov edi, 1
+2b14546 e895fd1603 call 0x5c842e0
+2b1454b 4989c4 mov r12, rax
+2b1454e 4901dc add r12, rbx
+2b14551 0f90c0 seto al
+2b14554 4885db test rbx, rbx
+2b14557 0f98c1 sets cl
+2b1455a 30c1 xor cl, al
+2b1455c 7520 jne 0x2b1457e
+2b1455e 89d5 mov ebp, edx
+2b14560 4401ed add ebp, r13d
+2b14563 81fdffc99a3b cmp ebp, 0x3b9ac9ff
+2b14569 7622 jbe 0x2b1458d
+2b1456b 49ffc4 inc r12
+2b1456e 700e jo 0x2b1457e
+2b14570 81c5003665c4 add ebp, 0xc4653600
+2b14576 81fd00ca9a3b cmp ebp, 0x3b9aca00
+2b1457c 750f jne 0x2b1458d
+2b1457e 488d7c2418 lea rdi, [rsp + 0x18]
+2b14583 31f6 xor esi, esi
+2b14585 ff15adce9c03 call qword ptr [rip + 0x39ccead]
+2b1458b eb56 jmp 0x2b145e3
+2b145c4 4c89642478 mov qword ptr [rsp + 0x78], r12
+2b145c9 89ac2480000000 mov dword ptr [rsp + 0x80], ebp
+2b145d0 4889442418 mov qword ptr [rsp + 0x18], rax
+2b145d5 4889542420 mov qword ptr [rsp + 0x20], rdx
+2b145da 48c744242802000000 mov qword ptr [rsp + 0x28], 2
+2b145e3 498d7e70 lea rdi, [r14 + 0x70]
+2b14631 0f10442478 movups xmm0, xmmword ptr [rsp + 0x78]
+2b14636 410f114660 movups xmmword ptr [r14 + 0x60], xmm0
+5cf1ee8 4889fb mov rbx, rdi
+5cf1eeb bf01000000 mov edi, 1
+5cf1ef0 e8eb23f9ff call 0x5c842e0
+5cf1ef5 4989c6 mov r14, rax
+5cf1ef8 4981c600096438 add r14, 0x38640900
+5cf1eff 706d jo 0x5cf1f6e
+5cf1f01 89d5 mov ebp, edx
+5cf1f03 81fa00ca9a3b cmp edx, 0x3b9aca00
+5cf1f09 720b jb 0x5cf1f16
+5cf1f0b 49ffc6 inc r14
+5cf1f0e 705e jo 0x5cf1f6e
+5cf1f10 81c5003665c4 add ebp, 0xc4653600
+5cf1f16 488d3d43477d00 lea rdi, [rip + 0x7d4743]
+5cf1f1d ff1525e97e00 call qword ptr [rip + 0x7ee925]
+5cf1f23 48890424 mov qword ptr [rsp], rax
+5cf1f27 4889542408 mov qword ptr [rsp + 8], rdx
+5cf1f2c 488d8a40020000 lea rcx, [rdx + 0x240]
+5cf1f33 488db260010000 lea rsi, [rdx + 0x160]
+5cf1f3a a801 test al, 1
+5cf1f3c 480f45ce cmovne rcx, rsi
+5cf1f40 81b99000000000ca9a3b cmp dword ptr [rcx + 0x90], 0x3b9aca00
+5cf1f4a 743b je 0x5cf1f87
+5cf1f4c 4c897360 mov qword ptr [rbx + 0x60], r14
+5cf1f50 896b68 mov dword ptr [rbx + 0x68], ebp
+5cf1f53 488903 mov qword ptr [rbx], rax
+5cf1f56 48895308 mov qword ptr [rbx + 8], rdx
+5cf1f5a 48c7431002000000 mov qword ptr [rbx + 0x10], 2
+5cf1f62 4889d8 mov rax, rbx
+5cf1f65 4883c410 add rsp, 0x10
+5cf1f69 5b pop rbx
+5cf1f6a 415e pop r14
+5cf1f6c 5d pop rbp
+5cf1f6d c3 ret
+5cf1f6e 488d3d4c83c5fa lea rdi, [rip - 0x53a7cb4]
+5cf1f75 488d1514217d00 lea rdx, [rip + 0x7d2114]
+5cf1f7c be28000000 mov esi, 0x28
+5cf1f81 ff15e9d77e00 call qword ptr [rip + 0x7ed7e9]
+RELATIVE 0x64e1438 0x5cf1ee0
+overflow when adding duration to instant
+delta 946080000 normal fallback panic 1536 1024 512 mismatches 0
+corrupt input 4981c601096438 add r14, 0x38640901
+delta 946080001 normal fallback panic 1536 512 1024 mismatches 1024

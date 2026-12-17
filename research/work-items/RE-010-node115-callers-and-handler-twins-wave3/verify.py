@@ -420,6 +420,7 @@ def main():
             body, rels, sym = built[key]
             rec = verify_record(spec, body, rels, sym, node)
             rec["offset"] = len(blob)
+            rec["source_offset"] = len(blob)
             blob.extend(body)
             records.append(rec)
         hex_text = blob.hex() + "\n"

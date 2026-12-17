@@ -123,3 +123,61 @@ pub fn select_tree<'a>(
     }
     Ok(selected)
 }
+
+/// Forward candidates from the tree arm at state+0xe58, before sorting,
+/// deduplication or exclusion. The node's own ordering keys are separate.
+/// As in the producer, a null root suppresses the stored count.
+pub fn owner_tree_candidates(
+    nodes: &BTreeMap<u64, &[u8]>,
+    root: u64,
+    height: usize,
+    remaining: usize,
+) -> Result<Vec<[u8; 20]>, TreeError> {
+    let mut keys = Vec::new();
+    if root == 0 || remaining == 0 {
+        return Ok(keys);
+    }
+    if height >= nodes.len() || u64::from_le_bytes(word(image(nodes, root)?, 0)?) != 0 {
+        return Err(TreeError::InvalidImage);
+    }
+    let mut addr = root;
+    let mut edge = 0;
+    let mut depth = height;
+    for _ in 0..remaining {
+        // Initially follow child zero. After a separator enter its right
+        // subtree, then keep following child zero down to the next leaf.
+        while depth > 0 {
+            let parent = image(nodes, addr)?;
+            let next = u64::from_le_bytes(word(parent, 0x4b0 + 8 * edge)?);
+            let child = image(nodes, next)?;
+            if next == 0
+                || u64::from_le_bytes(word(child, 0)?) != addr
+                || usize::from(u16::from_le_bytes(word(child, 0x4ac)?)) != edge
+            {
+                return Err(TreeError::InvalidImage);
+            }
+            addr = next;
+            edge = 0;
+            depth -= 1;
+        }
+        loop {
+            let node = image(nodes, addr)?;
+            let count = usize::from(u16::from_le_bytes(word(node, 0x4ae)?));
+            if count > 11 || edge > count {
+                return Err(TreeError::InvalidImage);
+            }
+            if edge < count {
+                keys.push(word(node, 8 + edge * 0x58 + 0x3c)?);
+                edge += 1;
+                break;
+            }
+            if depth == height {
+                return Err(TreeError::InconsistentLength);
+            }
+            edge = usize::from(u16::from_le_bytes(word(node, 0x4ac)?));
+            addr = u64::from_le_bytes(word(node, 0)?);
+            depth += 1;
+        }
+    }
+    Ok(keys)
+}

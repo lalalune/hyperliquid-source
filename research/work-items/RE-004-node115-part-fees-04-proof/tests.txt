@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86_64
+f70b840de368806833e7a3e33519568dfa3c41592fd49cd5722c6c90d82e4d9d  src/node115-fee-active-scaling/Cargo.toml
+59dcf5466a0cfdbc15467f691f45dcee3a93659e2facfafbc620d65080b7765a  src/node115-fee-active-scaling/lib.rs
+5ac03a0deea524dbbe094f5c85d4f41b743821ddc062ac89a719e465af4ff183  src/node115-fee-active-scaling/settlement.rs
+d15356f762519b266008e4e58b01f861681ffbb4052f921a87735a5de3a3ba2f  src/node115-fee-active-scaling/examples/primary_trace.rs
+   Compiling node115-fee-active-scaling v0.1.0 (/var/tmp/hl115/part-fees-04/tree/src/node115-fee-active-scaling)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests settlement.rs (work/fees04-target/debug/deps/node115_fee_active_scaling-c5056bdcb16aa5ad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/fees04-target/debug/deps/adversarial_115-7226b54a8a87d012)
+
+running 3 tests
+test distribution_cleanup_zero_sign_bit_and_positive_counts ... ok
+test fill_base_proposal_low_bit_and_cap_boundary ... ok
+test fill_amount_modes_and_signed_conversion_rejection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sealed_corpus.rs (work/fees04-target/debug/deps/sealed_corpus-225399d9fa915a3c)
+
+running 1 test
+test every_sealed_row_matches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests node115_fee_active_scaling
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.073s
+
+OK

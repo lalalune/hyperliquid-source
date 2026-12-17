@@ -129,13 +129,20 @@ pub fn recheck(
     history: &mut History,
     mut supported: impl FnMut(&Candidate) -> bool,
 ) -> Vec<Rechecked> {
+    recheck_support(history, |support| supported(&support.members()))
+}
+
+fn recheck_support(
+    history: &mut History,
+    mut supported: impl FnMut(&Support) -> bool,
+) -> Vec<Rechecked> {
     let mut rows = Vec::new();
     for (&height, entry) in history {
         if entry.selected.is_some() {
             continue;
         }
         for (&digest, support) in &entry.candidates {
-            if supported(&support.members()) {
+            if supported(support) {
                 entry.selected = Some(digest);
                 rows.push(Rechecked {
                     height,
@@ -173,15 +180,27 @@ impl RecheckContext<'_> {
         now: node115_digest_reference_handoff::timer::Clock,
         force: impl Fn(),
     ) -> Option<usize> {
-        let rows = recheck(history, |candidate| {
-            node115_digest_support_gate::supports(
+        let rows = recheck_support(history, |support| {
+            // Use the combined gate's unconditional zero-fraction arm to
+            // isolate its checked weight comparison. The long set drops
+            // before the branch at 0x53742bb, even on success.
+            let weighted = node115_digest_support_gate::supports(
                 self.weights,
-                &candidate.keys32,
-                self.fraction,
+                &support.long.keys(),
+                0.0,
                 self.eligible,
                 self.stored_total,
-                &candidate.keys20,
-            )
+                &BTreeSet::new(),
+            );
+            // 0x53743b1 builds the short set before testing the real
+            // fraction, including either signed zero.
+            weighted
+                && node115_digest_support_gate::count_gate(
+                    self.fraction,
+                    self.eligible,
+                    self.stored_total,
+                    &support.short.keys(),
+                )
         });
         producer.apply_selected_lazy(
             history,

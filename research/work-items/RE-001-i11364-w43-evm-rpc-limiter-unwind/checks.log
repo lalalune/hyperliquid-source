@@ -1,0 +1,42 @@
+0x175ceb0 rejected opcode
+0x175ceb0 rejected short body
+0x175ceb0 rejected missing relocation
+0x175d250 rejected opcode
+0x175d250 rejected short body
+0x175d250 rejected missing relocation
+Traceback (most recent call last):
+  File "/home/user/jobs/8/research/work-items/RE-001-i11364-w43-evm-rpc-limiter-unwind/replay.py", line 221, in <module>
+    main()
+  File "/home/user/jobs/8/research/work-items/RE-001-i11364-w43-evm-rpc-limiter-unwind/replay.py", line 213, in main
+    require(json.loads((HERE/'measurements.json').read_text()) == doc, 'measurement replay drift')
+  File "/home/user/jobs/8/research/work-items/RE-001-i11364-w43-evm-rpc-limiter-unwind/replay.py", line 30, in require
+    raise ValueError(msg)
+ValueError: measurement replay drift
+Initial replay failure above was a packet comparator defect: JSON-decoded lists
+were compared to in-memory decoder tuples. No compiled record mismatch was shown.
+Fixed by comparing JSON-canonicalized structures; raw measurements unchanged.
+Retry command: python3 -B research/work-items/RE-001-i11364-w43-evm-rpc-limiter-unwind/replay.py
+0x175ceb0 rejected opcode
+0x175ceb0 rejected short body
+0x175ceb0 rejected missing relocation
+0x175d250 rejected opcode
+0x175d250 rejected short body
+0x175d250 rejected missing relocation
+init 0x175ceb0 FDE True CIE True LSDA raw True call sites 8 controls 8
+select 0x175d250 FDE True CIE True LSDA raw True call sites 7 controls 8
+Rebuilt and statically compared both functions; captured and rebuilt ELFs never executed.
+Default replay exit: 0
+Command: make doctor > work/w43-doctor.log 2>&1
+Exit: 0. analysis_ready=true; exact_rebuild_ready=false.
+Command: make verify > work/w43-verify.log 2>&1
+Exit: 0. Baseline summary follows:
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9669 evidence-packet manifests and 70647 entries (1 grandfathered rows reference no committed file).
