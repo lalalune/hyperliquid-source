@@ -11,9 +11,10 @@ Also resolves the follow-up question recorded in [RE-002-node115-load-segment-tl
 
 ### Offline build & test receipt (`src/hl-node`)
 
-- Command: `cargo build --manifest-path src/hl-node/Cargo.toml --offline --locked --release` -> **exit 0** in 1m 03s (Rust 1.95.0 `59807616e 2026-04-14`, `LLD 22.1.2`, 274 locked offline packages).
+- Command: `cargo build --manifest-path src/hl-node/Cargo.toml --offline --locked --release` -> **exit 0** in 36 s with an empty `CARGO_HOME` (Rust 1.95.0 `59807616e 2026-04-14`, `LLD 22.1.2`, 369 locked packages), measured on 2026-12-17 at commit `f6cb654a5`.
 - Offline CLI receipt: `hl-node --version` -> `hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false` (exit 0).
-- Offline release tests (`cargo test --manifest-path src/hl-node/Cargo.toml --offline --locked --release`): all 16 test binaries compiled and ran offline; **52/52** tests pass (51/52 on initial full run + `1/1` pass in 3.05s on isolated rerun of `e2e_node_runtime::loopback_reconnect_preserves_caught_up_and_newer_state`, which hit a reply-timeout flake under heavy parallel host load during the first pass — preserved honestly here).
+- Offline release tests (`cargo test --manifest-path src/hl-node/Cargo.toml --offline --locked --release --no-fail-fast`): 40 test binaries, **157** tests passed, none failed or ignored.
+- The size of the executable says nothing about matching code. [Few of its first-party functions occur in #115](../RE-002-node115-integrated-node-linked-bodies/README.md): 19 of 1,451 outside address operands.
 
 ### Toolchain, dynamic-loader policy, and `DT_NEEDED` / `VERNEED` comparison
 
@@ -21,34 +22,34 @@ Also resolves the follow-up question recorded in [RE-002-node115-load-segment-tl
 | --- | --- | --- | --- |
 | Rust compiler stamp (`.comment`) | `rustc version 1.95.0 (59807616e 2026-04-14)` | `rustc version 1.95.0 (59807616e 2026-04-14)` | **Exact match** |
 | Linker stamp (`.comment`) | `Linker: LLD 22.1.2 (... 1cb4e383...)` | `Linker: LLD 22.1.2 (... 1cb4e383...)` | **Exact match** |
-| C/C++ stamps (`.comment`) | `GCC Ubuntu 13.3.0`, `clang version 22.1.0-rc2` | Host `GCC 16.2.1` (no clang) | **Gap** (Ubuntu 24.04 CRT + C/C++ deps) |
+| C/C++ stamps (`.comment`) | `GCC Ubuntu 13.3.0`, `clang version 22.1.0-rc2` | `GCC Ubuntu 13.3.0-6ubuntu2~24.04.1` | GCC matches; **gap**: no clang-built C/C++ code |
 | Loader policy (`PIE`, `BIND_NOW`, `RELRO`, `NX stack`, no `DT_RELR`, `PLTREL=RELA`) | All 6 enabled | All 6 enabled | **6 / 6 exact match** |
 | `DT_NEEDED` shared libraries | **7** (`libstdc++.so.6`, `libssl.so.3`, `libcrypto.so.3`, `libgcc_s.so.1`, `libm.so.6`, `libc.so.6`, `ld-linux-x86-64.so.2`) | **3** (`libgcc_s.so.1`, `libc.so.6`, `ld-linux-x86-64.so.2`) | **3 matched / 4 missing** (`libstdc++.so.6`, `libssl.so.3`, `libcrypto.so.3`, `libm.so.6`) |
 | `.gnu.version_r` (`VERNEED`) | **7** libs / **53** versions (`GLIBC_2.39`, `GLIBCXX_3.4.30`, `CXXABI_1.3.11`, `OPENSSL_3.0.0`, `GCC_4.2.0`) | **3** libs | Exact Ubuntu 24.04 runtime ABI floor captured |
-| `.dynsym` entries | **510** (508 undefined, 1 defined) | **75** (74 undefined, 0 defined) | Gap: 434 dynamic imports |
+| `.dynsym` entries | **510** (508 undefined, 1 defined) | **107** (106 undefined, 0 defined) | Gap: 402 dynamic imports |
 | `.init_array` constructors | **168** entries (1,344 B) | **2** entries (16 B) | Gap: 166 global constructors (C++/RocksDB + Rust) |
-| `.eh_frame_hdr` FDE count | **135,313** (enc `0x1b`/`0x03`/`0x3b`) | **1,420** (enc `0x1b`/`0x03`/`0x3b`) | Same encodings; gap **133,893** FDEs |
-| `.rela.dyn` `R_X86_64_RELATIVE` | **59,534** (+924 `R_X86_64_64`, +263 `GLOB_DAT`, +2 `TPOFF64`) | **1,385** (+72 `GLOB_DAT`) | Gap: **58,149** `RELATIVE` + 924 `R_X86_64_64` |
-| `.rela.plt` `R_X86_64_JUMP_SLOT` | **278** | **1** | Gap: 277 PLT slots |
+| `.eh_frame_hdr` FDE count | **135,313** (enc `0x1b`/`0x03`/`0x3b`) | **5,661** (enc `0x1b`/`0x03`/`0x3b`) | Same encodings; gap **129,652** FDEs |
+| `.rela.dyn` `R_X86_64_RELATIVE` | **59,534** (+924 `R_X86_64_64`, +263 `GLOB_DAT`, +2 `TPOFF64`) | **5,292** (+103 `GLOB_DAT`) | Gap: **54,242** `RELATIVE` + 924 `R_X86_64_64` |
+| `.rela.plt` `R_X86_64_JUMP_SLOT` | **278** | **4** | Gap: 274 PLT slots |
 
 ### Complete allocated section byte-gap table
 
 | Section | Target #115 (bytes) | Rebuilt `hl-node` (bytes) | Gap (bytes) | Rebuilt % of target |
 | --- | ---: | ---: | ---: | ---: |
-| `.text` | 83,719,936 | 625,683 | 83,094,253 | 0.7474% |
-| `.eh_frame` | 7,803,772 | 66,952 | 7,736,820 | 0.8579% |
-| `.rodata` | 7,792,192 | 77,176 | 7,715,016 | 0.9904% |
-| `.gcc_except_table` | 2,900,276 | 83,632 | 2,816,644 | 2.8836% |
-| `.bss` | 2,263,780 | 256 | 2,263,524 | 0.0113% |
-| `.rela.dyn` | 1,457,352 | 34,968 | 1,422,384 | 2.3994% |
-| `.eh_frame_hdr` | 1,082,516 | 11,372 | 1,071,144 | 1.0505% |
-| `.data.rel.ro` | 964,136 | 20,040 | 944,096 | 2.0785% |
-| `.data` | 66,536 | 2,512 | 64,024 | 3.7754% |
-| `.got` | 60,672 | 3,800 | 56,872 | 6.2632% |
-| `.rela.plt` | 6,672 | 24 | 6,648 | 0.3597% |
-| `.tdata` | 2,848 | 32 | 2,816 | 1.1236% |
-| `.got.plt` | 2,248 | 32 | 2,216 | 1.4235% |
-| `.tbss` | 1,632 | 48 | 1,584 | 2.9412% |
+| `.text` | 83,719,936 | 3,582,103 | 80,137,833 | 4.2787% |
+| `.eh_frame` | 7,803,772 | 343,168 | 7,460,604 | 4.3975% |
+| `.rodata` | 7,792,192 | 1,327,616 | 6,464,576 | 17.0378% |
+| `.gcc_except_table` | 2,900,276 | 170,848 | 2,729,428 | 5.8907% |
+| `.bss` | 2,263,780 | 272 | 2,263,508 | 0.0120% |
+| `.rela.dyn` | 1,457,352 | 129,480 | 1,327,872 | 8.8846% |
+| `.eh_frame_hdr` | 1,082,516 | 45,300 | 1,037,216 | 4.1847% |
+| `.data.rel.ro` | 964,136 | 85,656 | 878,480 | 8.8842% |
+| `.data` | 66,536 | 2,808 | 63,728 | 4.2203% |
+| `.got` | 60,672 | 11,536 | 49,136 | 19.0137% |
+| `.rela.plt` | 6,672 | 96 | 6,576 | 1.4388% |
+| `.tdata` | 2,848 | 72 | 2,776 | 2.5281% |
+| `.got.plt` | 2,248 | 56 | 2,192 | 2.4911% |
+| `.tbss` | 1,632 | 88 | 1,544 | 5.3922% |
 | `.init_array` | 1,344 | 16 | 1,328 | 1.1905% |
 | `.fini_array` | 8 | 8 | 0 | 100.0000% |
 

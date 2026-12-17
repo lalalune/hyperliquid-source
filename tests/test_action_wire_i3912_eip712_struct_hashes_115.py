@@ -55,7 +55,8 @@ class TestActionWireI3912Eip712StructHashes115(unittest.TestCase):
         import byte_progress
 
         reg = byte_progress.load_registry(ROOT, ROOT / "research/byte-windows.json")
-        hits = [w for w in reg["windows"] if w["id"].startswith("node115-fp-i3912-eip712-struct-hash-")]
+        ids = {r["id"] for r in json.loads((PACKET / "records.json").read_bytes())["records"]}
+        hits = [w for w in reg["windows"] if w["id"] in ids]
         if not hits:
             self.skipTest("windows not registered in this checkout")
         self.assertEqual(len(hits), 30)

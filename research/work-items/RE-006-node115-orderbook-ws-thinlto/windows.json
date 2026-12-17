@@ -8,13 +8,13 @@
  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
  "window_prefix": "node115-re006-obws-",
  "summary": {
-  "windows": 18,
-  "bytes": 11107,
-  "raw_equal_bytes": 10368,
-  "first_party_windows": 17,
-  "first_party_bytes": 10792,
-  "unique_bodies": 13,
-  "bodies_bin_sha256": "f18bedfc4872ca0d3a62c8125847d657d4e66a35c67c30b6c43289ca6e2969b3"
+  "windows": 23,
+  "bytes": 14358,
+  "raw_equal_bytes": 13538,
+  "first_party_windows": 22,
+  "first_party_bytes": 14043,
+  "unique_bodies": 18,
+  "bodies_bin_sha256": "880351e1159ce3c8471998fe912fc99cc2f50be30d9a85887446143230948c6c"
  },
  "windows": [
   {
@@ -143,6 +143,56 @@
    }
   },
   {
+   "id": "node115-re006-obws-50ea570",
+   "label": "Both sides of an outcome market as peekable level walks (exchange layout L) (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 84845936,
+   "end": 84846640,
+   "target_body_sha256": "4845108c3fb11f644bdb5154703095cc5b0e1ea2860c49dc2a225c97c6ef2c2f",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 2053,
+    "body_sha256": "4c00c12fbb3074de42ab417c65540387856881c1b2f829b54474550e40d03bec"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     5
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obws-50eab10",
+   "label": "Both sides of an outcome market as peekable level walks (exchange layout M) (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 84847376,
+   "end": 84848080,
+   "target_body_sha256": "9b87ac26a8bac0966eae07c47c0a6bcd8b6785356988557ce115f662804f9b4b",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 2757,
+    "body_sha256": "1ee9f9c714ad86c65f4095596ade458a2b30368ae40e7e2a23bdf307e9b908db"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     6
+    ]
+   }
+  },
+  {
    "id": "node115-re006-obws-50eadd0",
    "label": "Book: the first resting order of both sides (first copy) (RE-006 order-book reconstruction)",
    "component": "orderbook",
@@ -153,7 +203,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 2053,
+    "offset": 3461,
     "body_sha256": "793b910eb8697dd8e126ba46739960eaa940d16e364cc175b0209b8db23b8e34"
    },
    "source_kind": "first-party rebuild",
@@ -163,7 +213,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     5
+     7
     ]
    }
   },
@@ -178,7 +228,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 2053,
+    "offset": 3461,
     "body_sha256": "793b910eb8697dd8e126ba46739960eaa940d16e364cc175b0209b8db23b8e34"
    },
    "source_kind": "first-party rebuild",
@@ -188,7 +238,57 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     6
+     8
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obws-50eb8f0",
+   "label": "Best price of both sides, mirrored from the paired outcome asset (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 84850928,
+   "end": 84851736,
+   "target_body_sha256": "2b928e858f611ffea0ed1a2576169a95f467f3d7206a7e7797137952f5214e7c",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 3614,
+    "body_sha256": "4e0b1f2daf742c0fa8fbb4c123654f57a99dbe049e9ce506e461c620f29ecf6c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     9
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obws-518f040",
+   "label": "Level: a user's own order ids, own size and other users' size (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 85520448,
+   "end": 85520953,
+   "target_body_sha256": "0d00a7a9bdf828f55e0e3a5fc871bdd4f1e71a5d400265e19c0ca695b2dcc6dd",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 4422,
+    "body_sha256": "7f12bed989f66a357a45d45bf045491123b7802e618fe0dcd43f1d5032528a32"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     10
     ]
    }
   },
@@ -203,7 +303,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 2206,
+    "offset": 4927,
     "body_sha256": "eb958b630cf24881da63e8c90f4a444d542effc644458676690a56786d085b35"
    },
    "source_kind": "first-party rebuild",
@@ -213,7 +313,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     7
+     11
     ]
    }
   },
@@ -228,7 +328,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 2610,
+    "offset": 5331,
     "body_sha256": "4f3caa38f40c62ce2bf535dbc2ac013844723e6cd1df3eb26c5e54de672469dd"
    },
    "source_kind": "first-party rebuild",
@@ -238,7 +338,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     8
+     12
     ]
    }
   },
@@ -253,7 +353,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 3014,
+    "offset": 5735,
     "body_sha256": "2bdd8b94621f1210a7be3d0abe0f967d70903605a524631056a18eea928f0c2e"
    },
    "source_kind": "first-party rebuild",
@@ -263,7 +363,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     9
+     13
     ]
    }
   },
@@ -288,7 +388,32 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     10
+     14
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obws-57cba00",
+   "label": "Take the next level and record the user's own orders on it (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92060160,
+   "end": 92060690,
+   "target_body_sha256": "579e01d5469ea6fbf055b47ee42a8cb938673459544bcb7a828a94178358ca37",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 6127,
+    "body_sha256": "afde012397dc5d6e1cba8317453b95099aec63cce5ca793ee90bdde458f8b000"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     15
     ]
    }
   },
@@ -303,7 +428,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 3406,
+    "offset": 6657,
     "body_sha256": "6041d37a5fd4625c9861435550993a243371ccfc4ddc196868b1e59b859122d7"
    },
    "source_kind": "first-party rebuild",
@@ -313,7 +438,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     11
+     16
     ]
    }
   },
@@ -328,7 +453,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 4473,
+    "offset": 7724,
     "body_sha256": "49d1b88ffd6f5a3a185c8b4c494c0987166a4c78ff2371e213fe9b5ab548fc68"
    },
    "source_kind": "first-party rebuild",
@@ -338,7 +463,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     12
+     17
     ]
    }
   },
@@ -353,7 +478,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 5540,
+    "offset": 8791,
     "body_sha256": "fd9d51d32927ddc5b21cb708b71a49469a4244e6ecaf7b4f62ab0a027a12aed4"
    },
    "source_kind": "first-party rebuild",
@@ -363,7 +488,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     13
+     18
     ]
    }
   },
@@ -378,7 +503,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 6400,
+    "offset": 9651,
     "body_sha256": "e0d088fa895650c786540fd079ae869adafc2ad2314b5cc9c3f99ffb59fc08a9"
    },
    "source_kind": "first-party rebuild",
@@ -388,7 +513,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     14
+     19
     ]
    }
   },
@@ -403,7 +528,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 7260,
+    "offset": 10511,
     "body_sha256": "95231a69187af35bdb8b43325853f5d4b0a12eb04b5c48133a53af1fc4a1e7d8"
    },
    "source_kind": "first-party rebuild",
@@ -413,7 +538,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     15
+     20
     ]
    }
   },
@@ -428,7 +553,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 7260,
+    "offset": 10511,
     "body_sha256": "95231a69187af35bdb8b43325853f5d4b0a12eb04b5c48133a53af1fc4a1e7d8"
    },
    "source_kind": "first-party rebuild",
@@ -438,7 +563,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     16
+     21
     ]
    }
   },
@@ -453,7 +578,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 7923,
+    "offset": 11174,
     "body_sha256": "b2c74804f5333f9a958a5a3c165437240a4beb5a740f73d83af97f3d9096f0bc"
    },
    "source_kind": "sysroot-crate rebuild",
@@ -463,7 +588,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     17
+     22
     ]
    },
    "dependency": "rust-alloc"
@@ -756,6 +881,34 @@
   ],
   [
    {
+    "offset": 691,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 700,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 691,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 700,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
     "offset": 24,
     "width": 4,
     "kind": 4,
@@ -813,6 +966,88 @@
    },
    {
     "offset": 149,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 176,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 186,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 320,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 568,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 585,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 719,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 252,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 325,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 331,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 370,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 376,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 501,
     "width": 4,
     "kind": 4,
     "addend": -4
@@ -1075,6 +1310,38 @@
     "offset": 388,
     "width": 4,
     "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 176,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 238,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 406,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 518,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 526,
+    "width": 4,
+    "kind": 4,
     "addend": -4
    }
   ],
@@ -1840,126 +2107,161 @@
  "records": [
   {
    "id": "node115-re006-obws-2c31ae0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1m20spot_cancel_t2c31ae017h6df265a02a3fae7dE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1m20spot_cancel_t2c31ae017hec3e53d553221c75E",
    "bytes": 392,
    "raw_equal_bytes": 338,
    "relocation_bytes": 56
   },
   {
    "id": "node115-re006-obws-2d55a60",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17h669c7d6bbb305ebdE",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hb3f4926f43c83ca7E",
    "bytes": 200,
    "raw_equal_bytes": 200,
    "relocation_bytes": 0
   },
   {
    "id": "node115-re006-obws-4da39a0",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17h669c7d6bbb305ebdE",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hb3f4926f43c83ca7E",
    "bytes": 200,
    "raw_equal_bytes": 200,
    "relocation_bytes": 0
   },
   {
    "id": "node115-re006-obws-50bcc80",
-   "compiled_symbol": "_ZN16hl_re006_ob_book9top_order4Book23first_opposite_t50bcc8017h53aaff87e28dff66E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17hd1302f565bde8734E",
    "bytes": 1461,
    "raw_equal_bytes": 1398,
    "relocation_bytes": 64
   },
   {
    "id": "node115-re006-obws-50bd240",
-   "compiled_symbol": "_ZN16hl_re006_ob_book9top_order4Book23first_opposite_t50bcc8017h53aaff87e28dff66E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17hd1302f565bde8734E",
    "bytes": 1461,
    "raw_equal_bytes": 1398,
    "relocation_bytes": 64
   },
   {
+   "id": "node115-re006-obws-50ea570",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17hb18a4bd74cd86c46E",
+   "bytes": 704,
+   "raw_equal_bytes": 696,
+   "relocation_bytes": 8
+  },
+  {
+   "id": "node115-re006-obws-50eab10",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17h4dedfd72c1b1e659E",
+   "bytes": 704,
+   "raw_equal_bytes": 696,
+   "relocation_bytes": 8
+  },
+  {
    "id": "node115-re006-obws-50eadd0",
-   "compiled_symbol": "_ZN16hl_re006_ob_book9top_order4Book10top_orders17hda735fbbacff2be7E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h43846e93c6616851E",
    "bytes": 153,
    "raw_equal_bytes": 135,
    "relocation_bytes": 20
   },
   {
    "id": "node115-re006-obws-50eae70",
-   "compiled_symbol": "_ZN16hl_re006_ob_book9top_order4Book10top_orders17hda735fbbacff2be7E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h43846e93c6616851E",
    "bytes": 153,
    "raw_equal_bytes": 135,
    "relocation_bytes": 20
   },
   {
+   "id": "node115-re006-obws-50eb8f0",
+   "compiled_symbol": "_ZN16hl_re006_ob_book4pair13Pair$LT$T$GT$7map_mut17hb173a45e0e8f943bE",
+   "bytes": 808,
+   "raw_equal_bytes": 788,
+   "relocation_bytes": 24
+  },
+  {
+   "id": "node115-re006-obws-518f040",
+   "compiled_symbol": "_ZN16hl_re006_ob_book5level5Level4view17hef1c6edd23bbef4eE",
+   "bytes": 505,
+   "raw_equal_bytes": 477,
+   "relocation_bytes": 28
+  },
+  {
    "id": "node115-re006-obws-556c5e0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c5e017hbec6ccf720cc840fE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c5e017h0b05dc0b4dd2ca7aE",
    "bytes": 404,
    "raw_equal_bytes": 382,
    "relocation_bytes": 28
   },
   {
    "id": "node115-re006-obws-556c780",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c78017h31b5387fc6df43e9E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c78017h626971ecda75228aE",
    "bytes": 404,
    "raw_equal_bytes": 382,
    "relocation_bytes": 28
   },
   {
    "id": "node115-re006-obws-5573680",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1l20spot_cancel_t557368017h4d126e7c5c74a711E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1l20spot_cancel_t557368017h3cd735c100ca8475E",
    "bytes": 392,
    "raw_equal_bytes": 349,
    "relocation_bytes": 56
   },
   {
    "id": "node115-re006-obws-5573bb0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel2m220spot_cancel_t5573bb017h178da79e5c69646bE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel2m220spot_cancel_t5573bb017hacd2dcbd083a656fE",
    "bytes": 392,
    "raw_equal_bytes": 349,
    "relocation_bytes": 56
   },
   {
+   "id": "node115-re006-obws-57cba00",
+   "compiled_symbol": "_ZN16hl_re006_ob_book10own_orders10take_level17h07d58e191bf5c8dbE",
+   "bytes": 530,
+   "raw_equal_bytes": 513,
+   "relocation_bytes": 20
+  },
+  {
    "id": "node115-re006-obws-58df360",
-   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17h402e9887a321d045E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17hba3c796e15d68e34E",
    "bytes": 1067,
    "raw_equal_bytes": 1001,
    "relocation_bytes": 88
   },
   {
    "id": "node115-re006-obws-58df790",
-   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17ha9278a4679317476E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17h4f5654f2c6f7afb6E",
    "bytes": 1067,
    "raw_equal_bytes": 1000,
    "relocation_bytes": 88
   },
   {
    "id": "node115-re006-obws-58dfbc0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17ha31a63ac401b6ef2E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17h2199d2fb9d6ddaefE",
    "bytes": 860,
    "raw_equal_bytes": 804,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-58dff20",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17hf60b5f5045e633d1E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17haea34919bb2264d2E",
    "bytes": 860,
    "raw_equal_bytes": 804,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5911890",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h5bc8423cd945eb8cE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h67f7b9cfc7f86eb7E",
    "bytes": 663,
    "raw_equal_bytes": 601,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5911b30",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h5bc8423cd945eb8cE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h67f7b9cfc7f86eb7E",
    "bytes": 663,
    "raw_equal_bytes": 601,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5b840b0",
-   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h586d7064204e52e4E",
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h60aa3c5ec65943f1E",
    "bytes": 315,
    "raw_equal_bytes": 291,
    "relocation_bytes": 32

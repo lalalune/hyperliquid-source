@@ -1,0 +1,32 @@
+$ date -u; uname -m
+Thu Dec 17 08:33:56 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-struct-hash-fields/build.sh work/i3912/eip712-struct-hash-fields-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.17s
+40
+40
+Both offline builds ran under work/i3912/eip712-struct-hash-fields-build/{1,2}.
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hash-fields/verify.py --generate work/i3912/eip712-struct-hash-fields-build --count work/i3912/eip712-struct-hash-fields-build/1 --self-test
+build 1: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+build 2: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+type_hash: 40/40 relocation-qualified (already registered by RE-005-i3912-eip712-type-builders)
+struct_hash: 38/40 relocation-qualified
+unmatched struct_hash SendToEvmWithData 0x4428520..0x44290b4: rebuilt 3091 B vs target 2964 B
+unmatched struct_hash SendToEvmWithData 0x44396b0..0x443a16a: rebuilt 2847 B vs target 2746 B
+struct_hash newly matched (unmatched in RE-005-i3912-eip712-struct-hashes): 8/10
+generated 8 records
+work/i3912/eip712-struct-hash-fields-build/1: type_hash 40/40, struct_hash 38/40 relocation-qualified
+PASS: 8/8 struct-hash FDEs relocation-qualified (13742 B total, 12318/12318 non-reloc B, 356 relocations bound)
+unmatched struct hashes kept as negative results: 2; all struct hashes matching in this build: 38/40
+controls: 8/8 single-byte mutations rejected, 8/8 shifted relocation maps rejected
+$ sha256sum records.json rebuilt.bin (before regenerate: 8488de3241e9eb98d9bc0d16afd98024b51efe5e71fabfd89bbc690d8bded133 f9491931101da4f1fdc69d3c82f1f20a6867790825d4c894c43694c772292a1a )
+8488de3241e9eb98d9bc0d16afd98024b51efe5e71fabfd89bbc690d8bded133  research/work-items/RE-005-i3912-eip712-struct-hash-fields/records.json
+f9491931101da4f1fdc69d3c82f1f20a6867790825d4c894c43694c772292a1a  research/work-items/RE-005-i3912-eip712-struct-hash-fields/rebuilt.bin
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hash-fields/controls.py work/i3912/eip712-struct-hash-field-controls
+control agent-name-plain-string: type_hash 40/40, struct_hash 36/40 relocation-qualified
+control enum-display-pad: type_hash 40/40, struct_hash 34/40 relocation-qualified
+$ overlaps.py (node115 window overlap scan; empty output = none)
+(end of overlap scan)

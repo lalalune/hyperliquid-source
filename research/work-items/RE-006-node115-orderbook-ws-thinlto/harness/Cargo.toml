@@ -1,5 +1,5 @@
 [workspace]
-members = ["ext", "book", "l1", "bin"]
+members = ["ext", "book", "top", "l1", "bin"]
 resolver = "2"
 
 [profile.release]
@@ -12,6 +12,10 @@ lto = "thin"
 [profile.release.package.hl_re006_ob_l1]
 codegen-units = 256
 
-# Few units: the std tree iterator shares a unit with its range helper and stays out of line.
+# Few units, so that small std units are merged as in a crate with more modules than units:
+# the tree iterator stays out of line, and `Vec<u64>::drop` is visible where a level is dropped.
 [profile.release.package.hl_re006_ob_book]
+codegen-units = 10
+
+[profile.release.package.hl_re006_ob_top]
 codegen-units = 8

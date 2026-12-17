@@ -1,13 +1,14 @@
-RE-007 node #115: risk question-book MessagePack serializers (5 windows)
+RE-007 node #115: risk question-book MessagePack serializers (6 windows)
 
 Lane: risk (#3916). Target: artifacts/node/115/hl-node, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
-Result: 5 complete FDE windows newly registered, all relocation-qualified, 2,852 target bytes (2,634 raw-equal,
+Result: 6 complete FDE windows newly registered, all relocation-qualified, 3,359 target bytes (3,120 raw-equal,
 0 non-relocation differences). Neither extent was registered before (checked against
-research/byte-windows.json and research/byte-windows/*.json). CFI rows equal for all five.
+research/byte-windows.json and research/byte-windows/*.json). CFI rows equal for all six.
 
 | window | FDE | role |
 |---|---|---|
+| 0x3c055a0..0x3c0579b | 507 B | 2-key struct, buffering Serializer<Vec<u8>> instance |
 | 0x3c057a0..0x3c058b0 | 272 B | 0x20-byte 2-key struct (rebuilt as TaggedName): t, n |
 | 0x3c03730..0x3c038f1 | 449 B | 4-key struct (rebuilt as QuestionSpec): N, D, u, o |
 | 0x3c03900..0x3c03c0d | 781 B | same struct, buffering Serializer<Vec<u8>> instance |
@@ -26,11 +27,11 @@ Observations (offline.log):
   collect_seq 0x417c7e0/0x4175b60 are not registered and not compared here. Relocation fields select them.
 - Callee identity: QuestionSpec.o and Question.so both use collect_seq 0x4175b60; Question.o uses
   0x417c7e0. This repeats the type split seen in the JSON serializers (0x4644880 vs 0x4666160).
-- 0x3c03900 and 0x3c0c360 are the second monomorphs of the same two impls, for the Serializer<Vec<u8>>
+- 0x3c03900, 0x3c0c360 and 0x3c055a0 are the second monomorphs of the same three impls, for the Serializer<Vec<u8>>
   that rmp-serde MaybeUnknownLengthCompound uses per element: the fixmap/fixarray header byte comes from
   the flag at +0x1b, one-letter keys are pushed inline as 0xa1 + letter, Strings go through write_str
   0x41c6610 (Vec<u8> writer, 863 rel32 callers), the +0x30 field through write_uint 0x3d51450. The rebuild
-  gets them by serializing a BTreeMap<u64, QuestionSpec> and a BTreeMap<u64, Question> with to_vec.
+  gets them by serializing a BTreeMap<u64, _> of each type with to_vec.
   Here too QuestionSpec.o and Question.so share collect_seq 0x4138f30 while Question.o uses 0x4151ca0.
   packet.json names these instances by size (instance_bytes) because both monomorphs share one name.
 - 0x3c057a0 writes length 2, key t with the +0x18 field (write_uint) and key n with the String at +0x0
@@ -48,7 +49,7 @@ Observations (offline.log):
   0x415e620 (1957 B); not analysed here.
 - Negative controls (negatives.py): Question.u plain u64, fn-pointer instance only, key s instead of so,
   QuestionSpec.u plain u64 and TaggedName.t plain u64 all fail. negatives.py compares every built instance of the named impl with the target window. verify.py adds
-  15 byte-level controls.
+  18 byte-level controls.
 
 Inferences: the +0x30 field type has interior mutability or is read with an access LLVM may not move
 across the call (Cell<u64> here; a relaxed AtomicU64 load would be another candidate). It is the same
