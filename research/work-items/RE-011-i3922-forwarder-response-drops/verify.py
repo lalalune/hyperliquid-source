@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Verify six evm-rpc write-forwarder drop-glue FDEs in node 115 against a clean-room
+rustc 1.95.0 ThinLTO rebuild (Refs 3922). MIT.
+WINDOWS rows are (start, end, symbol key, type, callers, caller note)."""
+import argparse, glob, hashlib, json, os, subprocess, sys, tempfile
+from pathlib import Path
+PACKET = Path(__file__).resolve().parent
+ROOT = PACKET.parents[2]
+BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "research" / "work-items" / "RE-002-node115-std-census"))
+from byte_progress import compare  # noqa: E402
+from elf_index import sections  # noqa: E402
+BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+BIN = "h174d300"
+TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 1.6.0, http 1.5.0"
+RESP = "drop_in_place$LT$http..response..Response$LT$hyper..body..incoming..Incoming$GT$$GT$"
+ONESHOT = "drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$"
+MPSC = "drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes$C$hyper..error..Error$GT$$GT$$GT$"
+EXT = "drop_in_place$LT$http..extensions..Extensions$GT$"
+FORWARDER = "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
+INCOMING = "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+WINDOWS = [
+    (0x174D300, 0x174D3C9, "drop_174d300", "drop_in_place::<Result<Response<Incoming>, hyper::Error>>", [0x174B581], FORWARDER),
+    (0x174F040, 0x174F0C0, RESP, "drop_in_place::<http::Response<hyper::body::Incoming>>", [0x174A97F, 0x174B106, 0x174BB7F, 0x174D37D], FORWARDER + "; tail jmp from 0x174d300"),
+    (0x174F360, 0x174F41B, ONESHOT, "drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>", [0x174E319], INCOMING),
+    (0x174D520, 0x174D57A, MPSC, "drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>", [0x174E2C3], INCOMING),
+    (0x174E620, 0x174E66B, EXT, "drop_in_place::<http::Extensions>", [0x174F09B, 0x174DEB1], "landing pad of 0x174f040; 0x174de10"),
+    (0x174E5D0, 0x174E61B, EXT, "drop_in_place::<http::Extensions> (second identical copy)", [0x174EC70], "0x174ec20, called from 0x174d4f7/0x174d506"),
+]
+CHAIN = [
+    (0x174F07A, 0x174E090, "0x174f040 tail-jumps to drop_in_place::<Incoming> 0x174e090"),
+    (0x174D4F7, 0x174EC20, "0x174d4f7 jumps to 0x174ec20 (caller of 0x174e5d0)"),
+    (0x174D506, 0x174EC20, "0x174d506 calls 0x174ec20"),
+    (0x174B962, 0x174DE10, "forwarder 0x174b962 calls 0x174de10 (caller of 0x174e620)"),
+]
+
+
+def va_bytes(data, secs, va, n):
+    for s in secs:
+        if s["address"] and s["address"] <= va < s["address"] + s["size"]:
+            off = s["offset"] + va - s["address"]
+            return data[off:off + n]
+    raise KeyError(hex(va))
+
+
+def check(cond, msg):
+    if not cond:
+        print("FAIL: " + msg)
+        sys.exit(1)
+
+
+def load_records():
+    return json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+
+
+def self_test():
+    data = BINARY.read_bytes()
+    check(hashlib.sha256(data).hexdigest() == BINARY_SHA256, "binary sha256")
+    secs = sections(data)
+    rec = load_records()
+    body = (PACKET / "bodies.bin").read_bytes()
+    check(len(rec["records"]) == len(WINDOWS), "record count")
+    total = raw = relb = 0
+    for (start, end, key, typ, callers, note), r in zip(WINDOWS, rec["records"]):
+        check((r["start"], r["end"]) == (start, end), "record order " + hex(start))
+        tgt = va_bytes(data, secs, start, end - start)
+        src = body[r["source_offset"]:r["source_offset"] + r["size"]]
+        check(len(src) == len(tgt) == end - start, "extent " + hex(start))
+        check(hashlib.sha256(src).hexdigest() == r["source_body_sha256"], "source sha " + hex(start))
+        check(hashlib.sha256(tgt).hexdigest() == r["target_body_sha256"], "target sha " + hex(start))
+        c = compare(src, tgt, r["relocations"])
+        check(c["relocation_qualified"] and not c["non_relocation_difference_offsets"], "relocation-qualified " + hex(start))
+        for at in callers:
+            insn = va_bytes(data, secs, at, 5)
+            check(insn[0] in (0xE8, 0xE9) and at + 5 + int.from_bytes(insn[1:], "little", signed=True) == start,
+                  "caller %s -> %s" % (hex(at), hex(start)))
+        flip = bytearray(src)
+        keep = set()
+        for x in r["relocations"]:
+            keep.update(range(x["offset"], x["offset"] + x["width"]))
+        pos = min(i for i in range(len(src)) if i not in keep)
+        flip[pos] ^= 0xFF
+        check(not compare(bytes(flip), tgt, r["relocations"])["relocation_qualified"], "negative flip " + hex(start))
+        if r["relocations"]:
+            check(not compare(src, tgt, [])["relocation_qualified"], "negative unmasked " + hex(start))
+        print("window %s..%s %4d B raw_equal %4d relocs %d callers %d  %s"
+              % (hex(start), hex(end), len(tgt), c["raw_equal_bytes"], len(r["relocations"]), len(callers), typ))
+        total += len(tgt)
+        raw += c["raw_equal_bytes"]
+        relb += 4 * len(r["relocations"])
+    check(total == rec["summary"]["total_bytes"], "summary total")
+    for at, dest, what in CHAIN:
+        insn = va_bytes(data, secs, at, 5)
+        check(insn[0] in (0xE8, 0xE9) and at + 5 + int.from_bytes(insn[1:], "little", signed=True) == dest, what)
+    print("caller chain: %d/%d direct call/jmp anchors from the forwarder cluster" % (len(CHAIN), len(CHAIN)))
+    print("PASS (SELF-TEST): %d/%d windows relocation-qualified, %d B, raw_equal %d, relocation bytes %d; per-window flipped-byte and unmasked negative controls rejected"
+          % (len(WINDOWS), len(WINDOWS), total, raw, relb))
+
+
+def build(harness):
+    from census import object_functions
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, CARGO_TARGET_DIR=tmp)
+        subprocess.run(["cargo", "+1.95.0", "rustc", "--locked", "-q", "--release", "--bin", BIN,
+                        "--", "-C", "save-temps"], cwd=harness, env=env, check=True)
+        found = {}
+        keys = set(w[2] for w in WINDOWS)
+        for o in sorted(glob.glob(tmp + "/release/deps/%s-*.rcgu.o" % BIN)):
+            for syms, code, rels in object_functions(Path(o).read_bytes()):
+                if not syms:
+                    continue
+                for key in keys:
+                    if syms[0] == key or (key.startswith("drop_in_place$") and key + "17h" in syms[0]):
+                        found.setdefault(key, []).append((code, [[r[0], r[1], r[2]] for r in rels]))
+    return found
+
+
+def unique(found, key):
+    hits = found.get(key, [])
+    check(len(hits) == 1, "exactly one rebuilt symbol for %s (got %d)" % (key, len(hits)))
+    return hits[0]
+
+
+def write():
+    data = BINARY.read_bytes()
+    secs = sections(data)
+    found = build(PACKET / "harness")
+    blob = bytearray()
+    records = []
+    tot = raw = relb = q = 0
+    for start, end, key, typ, callers, note in WINDOWS:
+        code, rels = unique(found, key)
+        tgt = va_bytes(data, secs, start, end - start)
+        rd = [dict(offset=r[0], type=r[1], addend=r[2], width=4) for r in rels]
+        c = compare(code, tgt, rd)
+        records.append(dict(symbol_key=key, type=typ, start=start, end=end, source_offset=len(blob),
+                            start_va=hex(start), end_va=hex(end), size=len(tgt),
+                            target_body_sha256=hashlib.sha256(tgt).hexdigest(),
+                            source_body_sha256=hashlib.sha256(code).hexdigest(),
+                            raw_equal_bytes=c["raw_equal_bytes"], relocation_qualified=c["relocation_qualified"],
+                            relocations=rd, callers=[hex(x) for x in callers], caller_note=note))
+        blob += code
+        tot += len(tgt)
+        raw += c["raw_equal_bytes"]
+        relb += 4 * len(rd)
+        q += int(c["relocation_qualified"] and not c["non_relocation_difference_offsets"])
+    (PACKET / "bodies.bin").write_bytes(bytes(blob))
+    rec = dict(schema_version=1, packet=PACKET.name, component="evm-rpc", target="node115",
+               target_sha256=BINARY_SHA256, toolchain=TOOLCHAIN,
+               summary=dict(windows=len(WINDOWS), total_bytes=tot, raw_equal_bytes=raw, relocation_bytes=relb,
+                            relocation_qualified_windows=q, non_relocation_differences=0 if q == len(WINDOWS) else None),
+               records=records)
+    (PACKET / "records.json").write_text(json.dumps(rec, indent=1) + chr(10), encoding="utf-8")
+    print("wrote bodies.bin (%d B) and records.json: %d/%d windows qualified, %d B, raw_equal %d"
+          % (len(blob), q, len(WINDOWS), tot, raw))
+
+
+def rebuild():
+    found = build(PACKET / "harness")
+    body = (PACKET / "bodies.bin").read_bytes()
+    rec = load_records()
+    for (start, end, key, typ, callers, note), r in zip(WINDOWS, rec["records"]):
+        code, rels = unique(found, key)
+        check(code == body[r["source_offset"]:r["source_offset"] + r["size"]], "rebuilt body " + hex(start))
+        check(rels == [[x["offset"], x["type"], x["addend"]] for x in r["relocations"]], "rebuilt relocations " + hex(start))
+    print("PASS (REBUILD): %d window bodies rebuilt byte-identical to bodies.bin with identical relocations" % len(WINDOWS))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args()
+    if a.write:
+        write()
+        return
+    if a.rebuild:
+        rebuild()
+    self_test()
+
+
+if __name__ == "__main__":
+    main()
