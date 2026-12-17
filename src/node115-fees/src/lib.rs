@@ -8,6 +8,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod cached_state;
 pub mod credit;
 pub mod lifecycle;
 pub mod schedule;
@@ -21,6 +22,7 @@ pub mod spot_members;
 pub mod spot_routes;
 pub mod tiers;
 pub mod vlm;
+pub mod volume_fold;
 
 /// Verified node #115 target binary SHA-256.
 pub const TARGET_SHA256: &str =
