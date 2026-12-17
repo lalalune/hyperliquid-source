@@ -100,3 +100,70 @@ mod tests {
         );
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrayError {
+    Exhausted,
+    ExpectedOpen,
+    DepthZero,
+    DepthOne,
+    Body(SequenceError),
+}
+
+/// Decode one outer array prefix (0x1e2e860), including leading whitespace
+/// and the closing bracket. Depth is measured before the opener. The return
+/// projects only records and successful consumption, not error cursor effects.
+/// DepthZero represents the native checked-subtraction failure.
+pub fn read_array(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+) -> Result<(Vec<Record>, usize), ArrayError> {
+    use ArrayError::*;
+    let mut pos = 0;
+    skip(input, &mut pos);
+    match input.get(pos) {
+        None => return Err(Exhausted),
+        Some(b'[') => pos += 1,
+        _ => return Err(ExpectedOpen),
+    }
+    let inner = match (mode, depth) {
+        (0, 0) => return Err(DepthZero),
+        (0, 1) => return Err(DepthOne),
+        (0, n) => n - 1,
+        _ => depth,
+    };
+    // Body errors take precedence over any secondary close error.
+    let (records, end) =
+        read_sequence_body(&input[pos..], mode, inner, true, scratch).map_err(Body)?;
+    // The only successful exit of the body leaves ']' under the cursor.
+    debug_assert_eq!(input[pos + end], b']');
+    Ok((records, pos + end + 1))
+}
+
+#[cfg(test)]
+mod array_tests {
+    use super::*;
+    use ArrayError::*;
+
+    #[test]
+    fn array_prefix_and_failure_precedence() {
+        let parse = |s: &str, depth| read_array(s.as_bytes(), 0, depth, &mut Vec::new());
+        assert_eq!(parse(" \r", 0), Err(Exhausted));
+        assert_eq!(parse("{}", 0), Err(ExpectedOpen));
+        assert_eq!(parse("[", 0), Err(DepthZero));
+        assert_eq!(parse("[", 1), Err(DepthOne));
+        assert_eq!(parse("[", 2), Err(Body(SequenceError::Exhausted)));
+        assert_eq!(parse(" \n[\t] tail", 2), Ok((Vec::new(), 5)));
+        let item = r#"["0000000000000000000000000000000000000000",[1,7]]"#;
+        let input = alloc::format!("[{item} ]tail");
+        let (records, end) = parse(&input, 4).unwrap();
+        assert_eq!(records[0].values, [1, 7]);
+        assert_eq!(&input[end..], "tail");
+        assert_eq!(
+            parse(&alloc::format!("[{item},{item},]"), 4),
+            Err(Body(SequenceError::DuplicateKey))
+        );
+    }
+}
