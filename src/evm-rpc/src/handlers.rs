@@ -819,7 +819,8 @@ impl EvmRpcServer {
         let Some(newest_str) = params.get(1).and_then(JsonVal::as_str) else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
-        let newest_sel = parse_number_text(newest_str)
+        // #115 0x143e0ed folds ASCII case before matching both tags and the 0x prefix.
+        let newest_sel = parse_number_text(&newest_str.to_ascii_lowercase())
             .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
         let percentiles: Option<Vec<f64>> = match params.get(2) {
             None | Some(JsonVal::Null) => None,

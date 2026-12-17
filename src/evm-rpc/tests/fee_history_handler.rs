@@ -384,3 +384,54 @@ fn positional_count_rejects_invalid_digits_and_overflow_before_capping() {
         );
     }
 }
+
+#[test]
+fn positional_newest_folds_tags_before_pending_adjustment() {
+    // #115 0x2a1fea6: only mode 4 reduces the count before tip lookup.
+    for (tag, oldest) in [
+        ("LaTeSt", "0xb"),
+        ("FINALIZED", "0xb"),
+        ("SaFe", "0xb"),
+        ("Earliest", "0xb"),
+        ("pEnDiNg", "0xc"),
+    ] {
+        let params = format!(r#"[2,"{tag}"]"#);
+        let response = fee_history(stored(&[11, 12]), &params);
+        assert!(
+            response.contains(&format!(r#""oldestBlock":"{oldest}""#)),
+            "{params} -> {response}"
+        );
+    }
+}
+
+#[test]
+fn positional_newest_folds_hex_prefix_before_explicit_height_lookup() {
+    // Exercise both sides of the 16-byte ASCII loop at 0x141cc89.
+    for text in ["0XA", "0X+a", "0X0000000000000A", "0X00000000000000a"] {
+        let params = format!(r#"[1,"{text}"]"#);
+        let response = fee_history(stored(&[10, 12]), &params);
+        assert!(
+            response.contains(r#""oldestBlock":"0xa""#),
+            "{params} -> {response}"
+        );
+    }
+}
+
+#[test]
+fn positional_newest_still_rejects_bad_selectors_before_zero_shortcut() {
+    for text in [
+        "LATEST ",
+        "PENDINH",
+        "0X",
+        "0X+_",
+        "0XG",
+        "0X10000000000000000",
+    ] {
+        let params = format!(r#"[0,"{text}"]"#);
+        let response = fee_history(stored(&[]), &params);
+        assert!(
+            response.contains(r#""code":-32602"#),
+            "{params} -> {response}"
+        );
+    }
+}
