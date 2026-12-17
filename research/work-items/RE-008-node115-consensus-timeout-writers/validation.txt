@@ -1,0 +1,121 @@
+RE-008 static timeout writer comparisons and independent Rust executions
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-008-node115-consensus-timeout-writers/{rounds,cases}.rs
+First overflow test expected marker rollback incorrectly. Original failure excerpt
+assertion `left == right` failed
+  left: 18446744073709551614
+ right: 18446744073709551613
+
+Marker and capacity check, node #115
+ 5822bbf:	48 8b 06             	mov    (%rsi),%rax
+ 5822bc2:	48 83 f8 ff          	cmp    $0xffffffffffffffff,%rax
+ 5822bc6:	74 6f                	je     5822c37 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5257f9>
+ 5822bc8:	48 8d 48 01          	lea    0x1(%rax),%rcx
+ 5822bcc:	48 89 0e             	mov    %rcx,(%rsi)
+ 5822bcf:	48 83 f8 fd          	cmp    $0xfffffffffffffffd,%rax
+ 5822bd3:	73 62                	jae    5822c37 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5257f9>
+ 5822bd5:	48 83 c0 03          	add    $0x3,%rax
+ 5822bd9:	48 89 06             	mov    %rax,(%rsi)
+ 5822bdc:	48                   	rex.W
+ 5822bdd:	c7                   	.byte 0xc7
+ 5822bde:	07                   	(bad)
+$ python3 -B research/work-items/RE-008-node115-consensus-timeout-writers/replay_timed.py --write
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58263c0 tc_buffer raw 511/525 RELA 4 full layout equal
+0x58267a0 tc_count raw 472/489 RELA 5 full layout equal
+0x5827c90 tc_borrow raw 463/480 RELA 5 full layout equal
+0x542c7d0 round_count raw 170/176 RELA 2 full layout equal
+0x542cb90 round_ref raw 170/176 RELA 2 full layout equal
+5 FDEs, 1846 bytes, 18 operands, 8 registered callees verified, opcode and displacement controls rejected
+Direct comparisons 279 / 300, 105816 / 121063 bytes
+$ python3 -B research/work-items/RE-008-node115-consensus-timeout-writers/replay_timed.py
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58263c0 tc_buffer raw 511/525 RELA 4 full layout equal
+0x58267a0 tc_count raw 472/489 RELA 5 full layout equal
+0x5827c90 tc_borrow raw 463/480 RELA 5 full layout equal
+0x542c7d0 round_count raw 170/176 RELA 2 full layout equal
+0x542cb90 round_ref raw 170/176 RELA 2 full layout equal
+5 FDEs, 1846 bytes, 18 operands, 8 registered callees verified, opcode and displacement controls rejected
+Direct comparisons 279 / 300, 105816 / 121063 bytes
+Registry before and after insertion
+First-party / dependency [(5301, 1914067), (63783, 24608446)] -> [(5306, 1915913), (63783, 24608446)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 123.162s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Initial test_wave20_consolidation_115.py with three other additions behind the required suffix
+AssertionError: baseline windows not preserved in order
+Restored Wave 20 suffix. Preserved all 69147 entries.
+Repeat test_wave20_consolidation_115.py with tools.run_tests.test_command
+Testing test_wave20_consolidation_115.py
+test_manifest (test_wave20_consolidation_115.Wave20Consolidation115.test_manifest) ... ok
+test_reinjected_duplicate_is_rejected (test_wave20_consolidation_115.Wave20Consolidation115.test_reinjected_duplicate_is_rejected) ... ok
+test_skipped_duplicates_match_kept_copy (test_wave20_consolidation_115.Wave20Consolidation115.test_skipped_duplicates_match_kept_copy) ... ok
+test_totals_and_skips (test_wave20_consolidation_115.Wave20Consolidation115.test_totals_and_skips) ... ok
+test_verify_passes (test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.214s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 1 failed 0 []
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ make reproduce (excerpt)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

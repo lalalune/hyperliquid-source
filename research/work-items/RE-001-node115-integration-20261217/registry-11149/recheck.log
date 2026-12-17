@@ -1,0 +1,13 @@
+make doctor verify reproduce catalogue-check
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Verified 39 imported files and all pinned source repositories.
+Verified 7458 evidence-packet manifests and 52480 entries (0 grandfathered rows reference no committed file).
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Catalogue and progress tables match pinned inputs.
+python3 -B -m pytest -q --tb=short tests/test_first_party_byte_census_115.py tests/test_node115_catalogue.py tests/test_audit_i8595_source_license_bom_115.py
+................................                        [100%]
+32 passed, 17 subtests passed in 23.68s
