@@ -16,7 +16,9 @@ FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, "node115-i3917-bridge-arbitrum-contract-registry-154d390"),
     outer_fold=(0x155c8d0, 0x155ca52, 6, "node115-i3917-bridge-cid-registry-chain-fold-155c8d0"),
     inner_fold=(0x155cd10, 0x155cec7, 12, "node115-i3917-bridge-cid-registry-row-fold-155cd10"),
+    from_iter=(0x1533a00, 0x1533d31, 17, "node115-i3917-bridge-cid-registry-row-collect-1533a00"),
 )
+BUILD = dict(from_iter="lto")
 
 
 def target_body(start, end):
@@ -41,7 +43,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
     def test_objects_equal_outside_relocations(self):
         for name, (start, end, nrel, _wid) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
-            rows = self.records["probe"][name]["relocations"]
+            rows = self.records[BUILD.get(name, "probe")][name]["relocations"]
             self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
@@ -61,6 +63,15 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
         control = self.records["control"]["contract_addresses"]
         self.assertGreater(control["non_relocation_differences"], 0)
         self.assertNotEqual(control["bytes"], 0x154e96a - 0x154d390)
+        self.assertGreater(self.records["control"]["from_iter"]["non_relocation_differences"], 0)
+
+    def test_lto_sort_call_through_got(self):
+        rows = self.records["lto"]["from_iter"]["relocations"]
+        sort = [r for r in rows if "driftsort_main" in r["symbol"]]
+        self.assertEqual([(r["type"], r["destination"], r["check"]) for r in sort],
+                         [(9, "0x64e0e78", "got-relative-fde:0x152d9b0")])
+        calls = dict((r["destination"], r["check"]) for r in rows if r["type"] == 4)
+        self.assertIn("0x155cd10", calls)
 
     def test_registry_windows(self):
         windows = load_registry(ROOT)["windows"]

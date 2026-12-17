@@ -7,6 +7,7 @@ come from the field itself. Never executes the node.
 """
 import argparse
 import hashlib
+import os
 import json
 import re
 import struct
@@ -26,6 +27,9 @@ FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, None),
     outer_fold=(0x155c8d0, 0x155ca52, 6, ("Map<alloc::collections::btree::map::IntoIter<ext::EvmChain", ">::fold")),
     inner_fold=(0x155cd10, 0x155cec7, 12, ("Map<alloc::collections::btree::map::IntoIter<&str, &str>", ">::fold")),
+)
+LTO_FUNCS = dict(
+    from_iter=(0x1533a00, 0x1533d31, 17, ("^<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator", ">::from_iter")),
 )
 START, END, NREL = FUNCS["contract_addresses"][:3]
 FUNC = ".text.contract_addresses"
@@ -69,6 +73,19 @@ def build(crate, out):
     return objs
 
 
+def build_lto(crate, out):
+    env = dict(os.environ, RUSTFLAGS="-C symbol-mangling-version=v0")
+    cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
+           str(crate / "Cargo.toml"), "--target-dir", str(out), "--bin", "arbmain", "--", "-C", "save-temps"]
+    subprocess.run(cmd, check=True, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    objs = []
+    for obj in sorted((out / "release/deps").glob("arbmain-*.arb_probe-*.arb_probe.*.rcgu.o.rcgu.o")):
+        o = load(obj.read_bytes())
+        o["name"] = "lto." + obj.name.split(".", 3)[3]
+        objs.append(o)
+    return objs
+
+
 def find_function(objs, pattern):
     hits = []
     for o in objs:
@@ -78,7 +95,7 @@ def find_function(objs, pattern):
             continue
         for n, plain in zip(texts, demangle([n[6:] for n in texts])):
             plain = stable(plain)
-            if all(p in plain for p in pattern):
+            if all(plain.startswith(p[1:]) if p.startswith("^") else p in plain for p in pattern):
                 hits.append((o, n))
     if len(hits) != 1:
         raise SystemExit("function %r not unique: %d" % (pattern, len(hits)))
@@ -273,7 +290,7 @@ def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA, "wrong target"
     view = target_view(image)
-    for name, (start, end, _n, _p) in FUNCS.items():
+    for name, (start, end, _n, _p) in list(FUNCS.items()) + list(LTO_FUNCS.items()):
         assert view["fdes"][start] == end, ("FDE extent", name)
     report = dict(sha256=SHA, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   probe=dict(), control=dict())
@@ -289,19 +306,30 @@ def main():
                 report[key][name] = compare(view, image, key, out, start, end, nrel)
                 if key == "probe":
                     files[name + ".o.bin"] = out["body"]
+            if key == "probe":
+                for name, (start, end, nrel, pattern) in LTO_FUNCS.items():
+                    out = find_function(objs, pattern)
+                    report["control"][name] = compare(view, image, "control", out, start, end, nrel)
+    report["lto"] = dict()
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        objs = build_lto(HERE / "lto", Path(tmp))
+        for name, (start, end, nrel, pattern) in LTO_FUNCS.items():
+            out = find_function(objs, pattern)
+            report["lto"][name] = compare(view, image, "lto", out, start, end, nrel)
+            files[name + ".o.bin"] = out["body"]
     files["records.json"] = (json.dumps(report, indent=1) + "\n").encode()
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
         assert (HERE / name).read_bytes() == value, name + " drift"
-    for name, p in report["probe"].items():
-        print("probe %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
+    for key, name, p in [("probe", n, x) for n, x in report["probe"].items()] + [("lto", n, x) for n, x in report["lto"].items()]:
+        print(key + " %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
               % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
                  p["non_relocation_differences"], p["distinct_call_targets"]))
-    c = report["control"]["contract_addresses"]
-    print("control contract_addresses: %d B, %d RELA fields, %d non-relocation differences, first at %s"
-          % (c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
-    for name, p in report["probe"].items():
+    for name, c in report["control"].items():
+        print("control %s: %d B, %d RELA fields, %d non-relocation differences, first at %s"
+              % (name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
+    for name, p in list(report["probe"].items()) + list(report["lto"].items()):
         for r in p["relocations"]:
             print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]))
 
