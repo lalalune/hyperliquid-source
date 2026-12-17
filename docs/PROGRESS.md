@@ -12,10 +12,10 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,371 | 142 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 55,496 | 130 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,866 | 611 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,990 | 613 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 63,454 | 320 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 620,110 | 1,753 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,229,435 | 2,481 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,229,779 | 2,482 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 212,713 | 261 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,569 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,029 | 464 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,603,253/83,719,936 bytes (47.30445%). Raw-equal positions: 38,624,348/83,719,936 (46.13519%). Whole ELF reproduced: no.
+Compared .text: 39,603,721/83,719,936 bytes (47.30501%). Raw-equal positions: 38,624,748/83,719,936 (46.13566%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,808 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,811 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -95805,7 +95805,7 @@ Of 135,313 node #115 unwind-index entries, 95,808 start at the address of a comp
 | [Periodic outcome-metadata task](../research/work-items/RE-015-node115-info-api-identity-batch-8/records.json) | `0x2a6a7e0..0x2a6ab14` | first-party clean-room rebuild | 726/820 (88.54%) |
 | [names::asset_name_a (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b13-asset-display-names/README.md) | `0x2c6eed0..0x2c6f0a3` | first-party clean-room rebuild | 407/467 (87.15%) |
 | [names::asset_name_b (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b13-asset-display-names/README.md) | `0x2c6f0b0..0x2c6f283` | first-party clean-room rebuild | 407/467 (87.15%) |
-| [consensus drop_in_place of an async fn future (state +0x2968) whose awaitee is an async fn future holding a struct with an async block future field (0x5a48650); caller FDE 0x59f73d0 references network.rs/rpc.rs](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a48650..0x5a486c3` | first-party clean-room rebuild | 102/115 (88.70%) |
+| [consensus drop_in_place of an async fn future (state +0x2968) whose awaitee is an async fn future holding a struct with an async block future field (0x5a48650); caller FDE 0x59f73d0 references network.rs/rpc.rs](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a48650..0x5a486c3` | first-party clean-room rebuild | 104/115 (90.43%) |
 | [masked twin of FDE 0x14f0990 (0x43570d0)](../research/work-items/RE-001-node115-upper-twins-8/comparison.json) | `0x43570d0..0x43570f3` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x14f0990 | 31/35 (88.57%) |
 | [masked twin of FDE 0x14f0990 (0x5bcc500)](../research/work-items/RE-001-node115-upper-twins-8/comparison.json) | `0x5bcc500..0x5bcc523` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x14f0990 | 32/35 (91.43%) |
 | [action-wire EIP-712 struct hash HyperliquidTransaction:SendToEvmWithData (0x4428520, type builder 0x44290c0)](../research/work-items/RE-005-i3912-eip712-struct-hash-bytes/records.json) | `0x4428520..0x44290b4` | first-party clean-room rebuild | 2,672/2,964 (90.15%) |
@@ -95866,7 +95866,7 @@ Of 135,313 node #115 unwind-index entries, 95,808 start at the address of a comp
 | [consensus drop_in_place of an async fn future (state +0xf70) whose awaitee is an async fn future holding a struct { F, nested Arc-enum struct } (0x5a44740); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a44740..0x5a447a1` | first-party clean-room rebuild | 84/97 (86.60%) |
 | [freeze::change_users (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4ac20..0x3c4ae24` | first-party clean-room rebuild | 496/516 (96.12%) |
 | [tokens::first_two (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4af90..0x3c4b199` | first-party clean-room rebuild | 481/521 (92.32%) |
-| [consensus drop_in_place of an async fn future (state +0x1bc2) holding a struct with an async block future field and a drop flag across an await (0x5a486d0); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a486d0..0x5a48720` | first-party clean-room rebuild | 71/80 (88.75%) |
+| [consensus drop_in_place of an async fn future (state +0x1bc2) holding a struct with an async block future field and a drop flag across an await (0x5a486d0); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a486d0..0x5a48720` | first-party clean-room rebuild | 72/80 (90.00%) |
 | [SerializeMap::serialize_entry::<str, Vec<pair>> for serde_json Compound<&mut Vec<u8>, PrettyFormatter>: serialize_key 0x4713ba0, then a pretty JSON array of 0x60-byte elements, each written as the pair [u64 at +0x58 (itoa u64 write 0x3d169d0), 4-key question struct at +0x0 (call 0x3c03c10)] (0x4649b80)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4649b80..0x464a259` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
 | [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0x78-byte elements: [u64 at +0x70, 5-key Question serializer at +0x0 (call 0x3c0c1e0)] (0x466e1a0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x466e1a0..0x466e879` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
 | [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xa0-byte elements: [u64 at +0x98, 5-key OutcomeSpec-shaped serializer at +0x0 (call 0x3c050b0)] (0x464fb00)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x464fb00..0x46501d9` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
@@ -95909,5 +95909,8 @@ Of 135,313 node #115 unwind-index entries, 95,808 start at the address of a comp
 | [drop_in_place<[(String, ParamType); 10]> used by the action-wire EIP-712 type builders (0x44de0b0)](../research/work-items/RE-005-i3912-eip712-param-drops/records.json) | `0x44de0b0..0x44de134` | Rust 1.95.0 drop glue from a clean-room rebuild | 118/132 (89.39%) |
 | [drop_in_place<[(String, ParamType); 12]> used by the action-wire EIP-712 type builders (0x44de140)](../research/work-items/RE-005-i3912-eip712-param-drops/records.json) | `0x44de140..0x44de1c4` | Rust 1.95.0 drop glue from a clean-room rebuild | 118/132 (89.39%) |
 | [consensus drop_in_place of Box<T> for a 0x2a00-byte future T (drop 0x5b0aa00) (0x5b133d0); 8 direct callers](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5b133d0..0x5b1340e` | first-party clean-room rebuild | 51/62 (82.26%) |
+| [action-wire Grouping::serialize for the Order arm (rmp, 0x4220900)](../research/work-items/RE-005-i3912-tagged-arm-grouping/records.json) | `0x4220900..0x4220a58` | first-party clean-room rebuild | 300/344 (87.21%) |
+| [consensus drop_in_place of Box<T> for a 0x1158-byte T (drop 0x2a973a0) (0x2aa29c0); caller FDE 0x2af0660 references server.rs; twin of 0x2c8e900](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2aa29c0..0x2aa29fe` | first-party clean-room rebuild | 48/62 (77.42%) |
+| [consensus drop_in_place of Box<T> for a 0x1158-byte T (drop 0x2c85400) (0x2c8e900); caller FDE 0x2cbbbe0 references server.rs; twin of 0x2aa29c0](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c8e900..0x2c8e93e` | first-party clean-room rebuild | 49/62 (79.03%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
