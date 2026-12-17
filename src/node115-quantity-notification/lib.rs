@@ -5,7 +5,7 @@
 #[path = "../node115-quantity-change/lib.rs"]
 pub mod prior;
 
-use std::{collections::BTreeMap, num::NonZeroU32};
+use std::{collections::BTreeMap, num::NonZeroU32, ops::ControlFlow};
 pub type Address = [u8; 20];
 const MAX_PRODUCT: u64 = (1u64 << 63) - 2;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -21,7 +21,11 @@ impl Row {
     /// Only i64::MIN can take this path. Twice the magnitude becomes
     /// u64::MAX, so the residual budget either underflows or is zero.
     pub fn settled_cost(&self) -> u64 {
-        cost(self, self.quantity).unwrap_or_else(|_| self.sides[1] / u64::from(self.divisor.get()))
+        cost(self, self.quantity).unwrap_or_else(|_| self.size_fallback())
+    }
+
+    fn size_fallback(&self) -> u64 {
+        self.sides[1] / u64::from(self.divisor.get())
     }
 
     /// Decodes only consumed fields in a 72-byte row. Zero divisor is outside
@@ -89,6 +93,19 @@ fn cost(row: &Row, quantity: i64) -> Result<u64, ()> {
 }
 
 pub fn notify(context: &mut Context, address: Address, key: u64, new: i64) -> Outcome {
+    notify_with_diagnostics(context, address, key, new, |_| ControlFlow::Break(()))
+}
+
+/// Model each diagnostic independently. Continue assumes a normal helper return
+/// with the borrowed state intact. Break preserves the pre-call write boundary.
+/// The callback selects a path and does not implement the native reporter.
+pub fn notify_with_diagnostics(
+    context: &mut Context,
+    address: Address,
+    key: u64,
+    new: i64,
+    mut diagnostic: impl FnMut(Diagnostic) -> ControlFlow<()>,
+) -> Outcome {
     let Some(group) = context.get_mut(&address) else {
         return Outcome::Noop;
     };
@@ -98,18 +115,27 @@ pub fn notify(context: &mut Context, address: Address, key: u64, new: i64) -> Ou
     if row.quantity == new {
         return Outcome::Noop;
     }
-    let Ok(old_cost) = cost(row, row.quantity) else {
+    let mut evaluate = |row: &Row, stage| match cost(row, row.quantity) {
+        Ok(value) => Some(value),
+        Err(()) if diagnostic(stage).is_continue() => Some(row.size_fallback()),
+        Err(()) => None,
+    };
+    let Some(old_cost) = evaluate(row, Diagnostic::OldSize) else {
         return Outcome::StopBefore(Diagnostic::OldSize);
     };
     row.quantity = new; // 0x4483692 precedes new-cost calculation and aggregate checks.
-    let Ok(new_cost) = cost(row, new) else {
+    let Some(new_cost) = evaluate(row, Diagnostic::NewSize) else {
         return Outcome::StopBefore(Diagnostic::NewSize);
     };
-    let Some(added) = group.aggregate.checked_add(new_cost) else {
-        return Outcome::StopBefore(Diagnostic::AggregateOverflow);
+    let added = match group.aggregate.checked_add(new_cost) {
+        Some(sum) => sum,
+        None if diagnostic(Diagnostic::AggregateOverflow).is_continue() => u64::MAX,
+        None => return Outcome::StopBefore(Diagnostic::AggregateOverflow),
     };
-    let Some(next) = added.checked_sub(old_cost) else {
-        return Outcome::StopBefore(Diagnostic::AggregateUnderflow);
+    let next = match added.checked_sub(old_cost) {
+        Some(value) => value,
+        None if diagnostic(Diagnostic::AggregateUnderflow).is_continue() => 0,
+        None => return Outcome::StopBefore(Diagnostic::AggregateUnderflow),
     };
     group.aggregate = next;
     Outcome::Updated { old_cost, new_cost }
@@ -206,6 +232,77 @@ mod tests {
             };
             assert_eq!(cost(&r, r.quantity), Err(()));
             assert_eq!(r.settled_cost(), 11);
+        }
+    }
+
+    #[test]
+    fn size_return_can_reach_a_second_diagnostic() {
+        use Diagnostic::*;
+        let max = u64::MAX;
+        for (old, new, first, second, before, old_cost, new_cost, after) in [
+            (
+                i64::MIN,
+                1,
+                OldSize,
+                AggregateOverflow,
+                1,
+                35,
+                max,
+                max - 35,
+            ),
+            (1, i64::MIN, NewSize, AggregateUnderflow, 7, max, 35, 0),
+        ] {
+            let r = Row {
+                multiplier: 0,
+                sides: [max, 35],
+                budgets: [max, 0],
+                quantity: old,
+                divisor: NonZeroU32::MIN,
+            };
+            for stop in [true, false] {
+                let mut c = context(r, before);
+                let mut seen = Vec::new();
+                let outcome = notify_with_diagnostics(&mut c, [1; 20], 7, new, |stage| {
+                    seen.push(stage);
+                    if stop && seen.len() == 2 {
+                        ControlFlow::Break(())
+                    } else {
+                        ControlFlow::Continue(())
+                    }
+                });
+                assert_eq!(seen, [first, second]);
+                assert_eq!(c[&[1; 20]].rows[&7].quantity, new);
+                assert_eq!(c[&[1; 20]].aggregate, if stop { before } else { after });
+                assert_eq!(
+                    outcome,
+                    if stop {
+                        Outcome::StopBefore(second)
+                    } else {
+                        Outcome::Updated { old_cost, new_cost }
+                    }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn narrow_add_exact_limit_and_one_past() {
+        for (before, expected) in [(u64::MAX - 50, 0), (u64::MAX - 49, 1)] {
+            let mut c = context(row(-1), before);
+            let mut seen = Vec::new();
+            let result = notify_with_diagnostics(&mut c, [1; 20], 7, 1, |stage| {
+                seen.push(stage);
+                ControlFlow::Continue(())
+            });
+            assert_eq!(seen, vec![Diagnostic::AggregateOverflow; expected]);
+            assert_eq!(
+                result,
+                Outcome::Updated {
+                    old_cost: 40,
+                    new_cost: 50
+                }
+            );
+            assert_eq!(c[&[1; 20]].aggregate, u64::MAX - 40);
         }
     }
 

@@ -1,0 +1,25 @@
+RE-002 #3929 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 pyelftools 0.32 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+0x441069 z_vendor/const-oid/src/arcs.rs
+0x431764 z_vendor/const-oid/src/lib.rs
+const-oid-0.9.6.crate c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8
+{'git': {'sha1': '4432bcc0b2b721865740517e609e166e01726ccc'}, 'path_in_vcs': 'const-oid'}
+rustc +1.95.0 --edition=2021 --crate-name const_oid --crate-type=lib -O -C overflow-checks=no --emit=obj --cap-lints allow src/lib.rs -o probe.o
+unchecked 0x167b740 object/target 389 427 overlap mismatches outside union of rel32 fields 215 first [53, 86, 88, 89] object 1189b43a4edf875d43dd62d96401d09bbd6e73beda1263603bcaeebe4ad219c1
+unchecked 0x167b8f0 object/target 584 657 overlap mismatches outside union of rel32 fields 417 first [19, 32, 33, 41] object ba8790b2cb4b4c13a18d511c739acca7f3e2fee656ecf662fc4e2a75b050b0d5
+rustc +1.95.0 --edition=2021 --crate-name const_oid --crate-type=lib -O -C overflow-checks=yes --emit=obj --cap-lints allow src/lib.rs -o probe.o
+checked 0x167b740 object/target 427 427 overlap mismatches outside union of rel32 fields 25 first [145, 146, 147, 148] object c27ec5a8ec351a283eb5fd9f7f3a50c3bc4f0e3bff3635532f19c1a02c3fafdb
+checked 0x167b8f0 object/target 657 657 overlap mismatches outside union of rel32 fields 0 first [] object 918e4c55f41f0a7b7ef1723980f5b6fbf7a2247f819aaa9e2afd3e87a4dac888
+Display GOT 0x64e1e58 -> 0x167b740 write 0x1680500
+caller field targets 0x167b550 0x44d668 0x64df6f0 literal 114f626a6563744964656e74696669657228c0012900
+rejected +1 destination for all six caller relocations
+0x16a1b60 FDE 0xcc5be0 method slot 0x6409038 raw equal 49 linked 61/61 434c76ae9733675facb89c0b392c9b12ef2be7d0ba8d0b6a433a0ca860e17457
+rejected bit flip 0x16a1b60 7b50fcc1b28ba91b
+rejected bit flip 0x16a1b76 fc19cbe18ca3aa9a
+rejected bit flip 0x16a1b89 fc4a0b2133c5f982
+rejected bit flip 0x16a1b94 722950f91ca0f44f
+0x5c15220 FDE 0xfdbdc0 method slot 0x64c0c38 raw equal 50 linked 61/61 b0658e0fffc455f2996562921ddb994df3607a72c4e92544c3faf82280af8bd4
+rejected bit flip 0x5c15220 32cf519c5187c848
+rejected bit flip 0x5c15236 dfe862d6f57c6ac5
+rejected bit flip 0x5c15249 7afd27499fe987f3
+rejected bit flip 0x5c15254 a04a0e946a324e5e

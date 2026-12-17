@@ -1,0 +1,71 @@
+RE-005 #3907 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+callee <u64 as bincode_fork::Decode>::decode::<bincode_fork::DecoderImpl<bincode_fork::SliceReader, bincode_fork::Configuration>>
+unlinked cfc7b8c6b12c2ede9d04ee46d8627c156173a90e3235d9be5a167b8202b01085 [(26, 'reader'), (57, 'reader'), (89, 'reader'), (121, 'reader'), (159, 'range'), (211, 'range'), (276, 'reader'), (505, 'name')]
+FDE 0xd8c468 0x2ce1730+602 insns=150
+FDE 0xfc5f8c 0x5aabd20+602 insns=150
+FDE 0xd8bc64 0x2cd7ac0+229 insns=69
+FDE 0xf9c43c 0x5821250+229 insns=69
+FDE 0xf9c6ec 0x58225c0+316 insns=95
+FDE 0xfc60bc 0x5aac7c0+1122 insns=262
+0x5aac886 e895f4ffff call 0x5aabd20
+0x5aac8b7 0f84cf010000 je 0x5aaca8c
+0x5aac84a 488d051f4a9afa lea rax, [rip - 0x565b5e1]
+0x5aac87a 0f85ff010000 jne 0x5aaca7f
+0x5aaca7f 40b605 mov sil, 5
+0x5aaca82 488d15f8a9e6fa lea rdx, [rip - 0x5195608]
+0x5aacaa4 48894320 mov qword ptr [rbx + 0x20], rax
+round ['0x5eb093', '0x9173df'] aligned ranges 16 outer 0x451270
+0x2ce1749 e87263ffff call 0x2cd7ac0
+0x2ce1768 e85363ffff call 0x2cd7ac0
+0x2ce1788 e83363ffff call 0x2cd7ac0
+0x2ce17a8 e81363ffff call 0x2cd7ac0
+0x2ce17cc 488d059dfa76fd lea rax, [rip - 0x2890563]
+0x2ce1800 488d0569fa76fd lea rax, [rip - 0x2890597]
+0x2ce1843 e87862ffff call 0x2cd7ac0
+0x2ce1926 488d3d669790fd lea rdi, [rip - 0x26f689a]
+0x2ce1730 unlinked differences 32 linked 602/602 c29673d74e228283d02a9b241d7a196fa0409cf9a637ee58f37a5a11f40fac98
+rejected name 0x9173df [505, 506, 507]
+rejected range 0x627310 [159, 160, 161, 211, 212, 213]
+rejected reader 0x5821250 [26, 27, 28, 29, 57, 58, 59, 60, 89, 90, 91, 92, 121, 122, 123, 124, 276, 277, 278, 279]
+0x5aabd39 e81255d7ff call 0x5821250
+0x5aabd58 e8f354d7ff call 0x5821250
+0x5aabd78 e8d354d7ff call 0x5821250
+0x5aabd98 e8b354d7ff call 0x5821250
+0x5aabdbc 488d05ad549afa lea rax, [rip - 0x565ab53]
+0x5aabdf0 488d0579549afa lea rax, [rip - 0x565ab87]
+0x5aabe33 e81854d7ff call 0x5821250
+0x5aabf16 488d3dc2b4e6fa lea rdi, [rip - 0x5194b3e]
+0x5aabd20 unlinked differences 32 linked 602/602 bb8d558619c73f10d00c84780ecca8c2806ec2e320f42873c64f886ecba705ca
+rejected name 0x5eb093 [505, 506, 507]
+rejected range 0x627310 [159, 160, 161, 211, 212, 213]
+rejected reader 0x2cd7ac0 [26, 27, 28, 29, 57, 58, 59, 60, 89, 90, 91, 92, 121, 122, 123, 124, 276, 277, 278, 279]
+0x582127d 4883f808 cmp rax, 8
+0x5821281 766e jbe 0x58212f1
+0x58212fa ff153859cc00 call qword ptr [rip + 0xcc5938]
+RELATIVE 0x64e6c38 -> 0x58225c0
+0x58225d9 4c890e mov qword ptr [rsi], r9
+0x58225dc 4c895608 mov qword ptr [rsi + 8], r10
+0x582129b 81c205ffffff add edx, 0xffffff05
+0x58212a1 83fa03 cmp edx, 3
+0x58212a4 7777 ja 0x582131d
+0x5821320 be02000000 mov esi, 2
+0x5821325 ba0c000000 mov edx, 0xc
+0x5822605 4181c005ffffff add r8d, 0xffffff05
+0x582260c 4183f803 cmp r8d, 3
+0x5822610 0f87ce000000 ja 0x58226e4
+0x58226e7 be03000000 mov esi, 3
+0x58226ec ba0c000000 mov edx, 0xc
+0x582132a ff15486ccc00 call qword ptr [rip + 0xcc6c48]
+0x58226f1 ff158158cc00 call qword ptr [rip + 0xcc5881]
+0x5822700 4889f8 mov rax, rdi
+0x5822703 c60703 mov byte ptr [rdi], 3
+0x5822706 40887701 mov byte ptr [rdi + 1], sil
+0x582270a 885702 mov byte ptr [rdi + 2], dl
+0x582270d c3 ret
+probe 1	0	41	0102030401fa00000000000000 ok:1:2:3:4:250|6|41
+probe 1	0	41	0102030401ff00000000000000 e3:3:12|6|41
+probe 1	0	41	0102030401fa0000000000000000 ok:1:2:3:4:250|6|41
+probe 1	0	41	0102030401ff0000000000000000 e3:2:12|5|41
+probe 1	0	33	01020304ff00 e5:255|5|33
+probe 1	0	32	01020304ff00 e2|4|33

@@ -1,0 +1,125 @@
+RE-005 #3907 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE fc60bc 5aac7c0..5aacc22 262 instructions
+FDE f9c404 5821150..5821243 73 instructions
+FDE f9c43c 5821250..5821335 69 instructions
+FDE f9c6ac 5822490..58225b5 88 instructions
+FDE f9c6ec 58225c0..58226fc 95 instructions
+FDE f9c728 5822700..582270e 5 instructions
+FDE cbd018 16087a0..16090ed 533 instructions
+FDE cbd088 1609100..1609301 130 instructions
+FDE cbd1dc 1609930..160995f 12 instructions
+FDE cbd1f0 1609a40..1609a6c 11 instructions
+5aac7ec je 0x5aac93b
+5aac95e je 0x5aac9ec
+5aac9f2 call 0x5821150
+5aaca0d ja 0x5aacb32
+5aacb97 call 0x5821250
+5aacbb1 call 0x5821250
+5aacb4e jmp 0x5aacbed
+1609115 je 0x1609192
+5aaca19 lea rcx, [rip - 0x5172af8]
+939f28[6] -> 5aacb91
+5aac958 mov bpl, 5
+5aaca09 cmp rax, 6
+5aacb3e shufpd xmm0, xmmword ptr [rip - 0x565b417], 2
+5aacbed shl rax, 0x20
+5aacbfe mov qword ptr [rbx + 8], rax
+5aacc02 movupd xmmword ptr [rbx + 0x10], xmm0
+5aacc07 mov qword ptr [rbx + 0x20], rdx
+5aacc0b mov qword ptr [rbx], 5
+1608c29 lea r15, [r12 + 8]
+1608c2e lea r14, [r12 + 0x18]
+1608c33 add r12, 4
+1609111 cmp qword ptr [rax], 0
+1609192 lea rbx, [rax + 8]
+1609196 add rax, 0xc
+582127d cmp rax, 8
+5821281 jbe 0x58212f1
+5822703 mov byte ptr [rdi], 3
+5822706 mov byte ptr [rdi + 1], sil
+582270a mov byte ptr [rdi + 2], dl
+58212fa call qword ptr [rip + 0xcc5938]
+58226d9 call qword ptr [rip + 0xcc5899]
+5821312 call qword ptr [rip + 0xcc6c60]
+58212a6 lea r8, [rip - 0x4eeb6d1]
+935bdc[3] -> 5821305
+5822616 lea r9, [rip - 0x4eec9f9]
+935c24[3] -> 58226cc
+58226cf mov esi, 3
+5821308 mov esi, 2
+16087b8 lea rcx, [rip - 0x119df53]
+46a86c[0] -> 16087c8
+46a86c[2] -> 1608a2a
+46a86c[3] -> 1608aba
+46a86c[5] -> 1608c29
+1608af3 lea r8, [rip + 0x4dfa6ee]
+RELA 6403200 -> 1609a40
+1608b1b lea r8, [rip + 0x4dfa6e6]
+RELA 6403220 -> 1609930
+1608c8f lea r8, [rip + 0x4dfa5b2]
+RELA 6403260 -> 1609100
+1609939 lea rcx, [rip - 0x119ef10]
+1609944 lea rcx, [rip + 0x4df99bd]
+1609a46 lea rcx, [rip - 0x119f01d]
+1609a51 lea rcx, [rip + 0x4df98b0]
+integer names {2: 'U32', 3: 'U64', 4: 'U128', 12: 'Reserved'}
+5aacb3e shufpd xmm0, xmmword ptr [rip - 0x565b417], 2
+5aacb32 lea rcx, [rip - 0x51705d9]
+5aacb47 lea rdx, [rip - 0x565aeee]
+corrupt descriptor rejected: range disagrees with unsigned dispatch
+16087d8 lea rsi, [rip - 0x119df0e]
+16087f5 lea rsi, [rip - 0x119df1e]
+1608a35 lea rsi, [rip - 0x119e142]
+1608acf lea rsi, [rip - 0x119e1cf]
+1608aec lea rsi, [rip - 0x11af163]
+1608b14 lea rsi, [rip - 0x119e202]
+1608ca4 lea rsi, [rip - 0x119e392]
+1608c43 lea rsi, [rip - 0x119e30e]
+1608c60 lea rsi, [rip - 0x119e31a]
+1608c88 lea rsi, [rip - 0x119e339]
+16091a6 lea rsi, [rip - 0x119e792]
+16091c3 lea rsi, [rip - 0x119e7aa]
+16091eb lea rsi, [rip - 0x119e7cf]
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 run --quiet --offline --locked -j2 --target-dir work/02build --manifest-path src/node115-client-blocks-error/Cargo.toml --example client-blocks-diagnostics
+38 matched
+cargo +1.95.0 run --quiet --offline --locked -j2 --target-dir work/02build --manifest-path src/node115-client-blocks-error/Cargo.toml --example client-blocks-diagnostics --release
+20 6 42 17 => ok 6 | 3 20
+20 7 42 => UnexpectedVariant { type_name: "ClientBlocksError", allowed: Range { min: 0, max: 6 }, found: 7 } | 1 4
+20 251 7 0 42 => UnexpectedVariant { type_name: "ClientBlocksError", allowed: Range { min: 0, max: 6 }, found: 7 } | 3 4
+20 252 255 255 255 255 42 => UnexpectedVariant { type_name: "ClientBlocksError", allowed: Range { min: 0, max: 6 }, found: 4294967295 } | 5 4
+3 7 => LimitExceeded | 0 4
+19 6 42 17 => LimitExceeded | 2 20
+20 252 1 2 => UnexpectedEnd { additional: 2 } | 1 4
+20 6 42 253 1 => UnexpectedEnd { additional: 7 } | 3 20
+20 253 0 0 0 => InvalidIntegerType { expected: U32, found: U64 } | 1 4
+20 253 0 0 0 0 => InvalidIntegerType { expected: U32, found: U64 } | 0 4
+20 254 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 1 4
+20 254 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 0 4
+20 255 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 1 4
+20 255 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 0 4
+20 1 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 2 12
+20 1 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 1 12
+20 1 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 2 12
+20 1 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 1 12
+20 1 42 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 3 20
+20 1 42 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 2 20
+20 1 42 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 3 20
+20 1 42 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 2 20
+20 5 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 2 12
+20 5 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 1 12
+20 5 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 2 12
+20 5 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 1 12
+20 5 42 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 3 20
+20 5 42 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 2 20
+20 5 42 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 3 20
+20 5 42 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 2 20
+20 6 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 2 12
+20 6 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 1 12
+20 6 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 2 12
+20 6 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 1 12
+20 6 42 254 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: U128 } | 3 20
+20 6 42 254 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: U128 } | 2 20
+20 6 42 255 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U64, found: Reserved } | 3 20
+20 6 42 255 0 0 0 0 0 0 0 0 => InvalidIntegerType { expected: U32, found: Reserved } | 2 20
+38 matched

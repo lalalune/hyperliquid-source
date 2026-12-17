@@ -68,7 +68,7 @@ impl<'a> Reader<'a> {
         if self.remaining.len() > 8 {
             self.read_fast()
         } else {
-            self.read_slow()
+            read_slow(&mut self.remaining, 0)
         }
     }
 
@@ -91,35 +91,46 @@ impl<'a> Reader<'a> {
         self.remaining = &self.remaining[width..];
         ReadOutcome::Value(value)
     }
+}
 
-    fn read_slow(&mut self) -> ReadOutcome {
-        let Some((&marker, tail)) = self.remaining.split_first() else {
-            return ReadOutcome::NeedMore { additional: 1 };
-        };
-        // The shared slow helper consumes a present marker before dispatch.
-        self.remaining = tail;
-        if marker < 251 {
-            return ReadOutcome::Value(u64::from(marker));
-        }
-
-        let width = match marker {
-            0..=250 => unreachable!("small markers return above"),
-            251 => 3,
-            252 => 5,
-            253 => 9,
-            254 => return invalid(4),
-            255 => return invalid(12),
-        };
-        let total = tail.len() + 1;
-        if total < width {
-            return ReadOutcome::NeedMore {
-                additional: (width - total) as u64,
-            };
-        }
-        let value = decode_payload(&tail[..width - 1]);
-        self.remaining = &tail[width - 1..];
-        ReadOutcome::Value(value)
+/// Project the standalone #115 helper at 0x5822710, without a charge or
+/// fast-path length check. A zero selector reads little-endian payloads.
+/// Every nonzero low byte selects big-endian, even for a full eight-byte
+/// payload. The two observed Reader call sites always pass zero.
+pub fn read_slow(remaining: &mut &[u8], selector: u8) -> ReadOutcome {
+    let Some((&marker, tail)) = remaining.split_first() else {
+        return ReadOutcome::NeedMore { additional: 1 };
+    };
+    // The shared slow helper consumes a present marker before dispatch.
+    *remaining = tail;
+    if marker < 251 {
+        return ReadOutcome::Value(u64::from(marker));
     }
+
+    let width = match marker {
+        0..=250 => unreachable!("small markers return above"),
+        251 => 3,
+        252 => 5,
+        253 => 9,
+        254 => return invalid(4),
+        255 => return invalid(12),
+    };
+    let total = tail.len() + 1;
+    if total < width {
+        return ReadOutcome::NeedMore {
+            additional: (width - total) as u64,
+        };
+    }
+    let payload = &tail[..width - 1];
+    let value = if selector == 0 {
+        decode_payload(payload)
+    } else {
+        let mut bytes = [0; 8];
+        bytes[8 - payload.len()..].copy_from_slice(payload);
+        u64::from_be_bytes(bytes)
+    };
+    *remaining = &tail[width - 1..];
+    ReadOutcome::Value(value)
 }
 
 const fn invalid(field2: u8) -> ReadOutcome {
@@ -317,5 +328,32 @@ mod tests {
             }
         );
         assert_eq!(slow.remaining().len(), 7);
+    }
+
+    #[test]
+    fn standalone_slow_selects_payload_order_at_exact_width() {
+        for (marker, width, le, be) in [
+            (251, 3, 0x0180, 0x8001),
+            (252, 5, 0x03020180, 0x80010203),
+            (253, 9, 0x0706050403020180, 0x8001020304050607),
+        ] {
+            let bytes = [marker, 128, 1, 2, 3, 4, 5, 6, 7, 99];
+            for selector in 0..=u8::MAX {
+                let mut short = &bytes[..width - 1];
+                assert_eq!(
+                    read_slow(&mut short, selector),
+                    ReadOutcome::NeedMore { additional: 1 }
+                );
+                assert_eq!(short, &bytes[1..width - 1]);
+                for end in [width, width + 1] {
+                    let mut input = &bytes[..end];
+                    assert_eq!(
+                        read_slow(&mut input, selector),
+                        ReadOutcome::Value(if selector == 0 { le } else { be })
+                    );
+                    assert_eq!(input, &bytes[width..end]);
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,88 @@
+RE-008 #3928 part-staking-05 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe8ccd8 0x422e0f0 387
+FDE 0xe9e16c 0x4351520 418
+FDE 0xed0dd8 0x455abb0 492
+FDE 0x1214194 0x37c9490 545
+0x422e100 e81b341200 call 0x4351520
+0x64dfb50 GLOB_DAT memcmp
+rustc +1.95.0 --edition=2024 --crate-type=lib --emit=obj -O -C overflow-checks=yes src/node115-staking-weight-comparison/lib.rs -o <temporary>/fold.o
+locate relocations [('0x44', '0x64dfb50'), ('0xbd', '0x64dfb50'), ('0x119', '0x64dfb50'), ('0x190', '0x64dfb50'), ('0x1bd', '0x64dfb50')]
+search raw differences ['0x44', '0x45', '0x46', '0x47', '0xbd', '0xbe', '0xbf', '0xc0', '0x119', '0x11a', '0x11b', '0x11c', '0x190', '0x191', '0x192', '0x193', '0x1bd', '0x1be', '0x1bf', '0x1c0'] resolved 492/492
+selected_weight relocations [('0x16', '0x37c9490'), ('0x5b', '0x37c9490'), ('0xc3', '0x64dfb50'), ('0x137', '0x455abb0')]
+fold lengths target/object 418 423 raw differing offsets in common prefix 209
+0x435152e 4c8b7748 mov r14, qword ptr [rdi + 0x48]
+0x4351537 e8547f47ff call 0x37c9490
+0x4351564 4d033c24 add r15, qword ptr [r12]
+0x435156d 0f823b010000 jb 0x43516ae
+0x4351578 e8137f47ff call 0x37c9490
+0x4351592 0f81b8000000 jno 0x4351650
+0x43515ae 0fb7abc2010000 movzx ebp, word ptr [rbx + 0x1c2]
+0x43515e1 ff1569e51802 call qword ptr [rip + 0x218e569]
+0x4351635 4a8b9cfbc8010000 mov rbx, qword ptr [rbx + r15*8 + 0x1c8]
+0x4351656 e855952000 call 0x455abb0
+0x4351663 493b5618 cmp rdx, qword ptr [r14 + 0x18]
+0x4351671 49035610 add rdx, qword ptr [r14 + 0x10]
+0x435167d 480f43c3 cmovae rax, rbx
+0x4351688 488d0c92 lea rcx, [rdx + rdx*4]
+0x4351690 4983c420 add r12, 0x20
+0x43516ae 31c0 xor eax, eax
+0x455abe4 7651 jbe 0x455ac37
+0x455abf2 ff15584ff801 call qword ptr [rip + 0x1f84f58]
+0x455ac0a 0f847a010000 je 0x455ad8a
+0x455ac6a 488b2ddf4ef801 mov rbp, qword ptr [rip + 0x1f84edf]
+0x455aca6 4d0f4fef cmovg r13, r15
+0x455ad4e 4d29ef sub r15, r13
+fold normalized CFG nodes matched 99
+rejected 0x435156e (76, ('jae', [56, 77]), ('jb', [56, 77]))
+rejected 0x4351693 (98, ('add r12, 0x18', [73]), ('add r12, 0x20', [73]))
+
+running 7 tests
+test selected::tests::overflow_consumes_only_through_the_failing_hit ... ok
+test tests::missing_keys_and_zero_population ... ok
+test tests::fields_use_all_key_bytes_and_little_endian_word ... ok
+test selected::tests::every_split_and_gap ... ok
+test tests::overflow_refuses_instead_of_saturating_or_wrapping ... ok
+test tests::strict_weight_not_row_count_or_equality ... ok
+test tests::all_three_key_small_weights_match_integer_inequality ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test quorum_exact_two_thirds_boundary_and_u128_no_truncation ... ok
+test checked_add_overflow_returns_false_for_selected_and_total ... ok
+test unknown_keys_ignored_and_row_fields_roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test selected::tests::overflow_consumes_only_through_the_failing_hit ... ok
+test selected::tests::every_split_and_gap ... ok
+test tests::fields_use_all_key_bytes_and_little_endian_word ... ok
+test tests::missing_keys_and_zero_population ... ok
+test tests::all_three_key_small_weights_match_integer_inequality ... ok
+test tests::overflow_refuses_instead_of_saturating_or_wrapping ... ok
+test tests::strict_weight_not_row_count_or_equality ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test quorum_exact_two_thirds_boundary_and_u128_no_truncation ... ok
+test checked_add_overflow_returns_false_for_selected_and_total ... ok
+test unknown_keys_ignored_and_row_fields_roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
