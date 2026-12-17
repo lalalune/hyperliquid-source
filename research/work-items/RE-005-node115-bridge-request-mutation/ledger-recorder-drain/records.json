@@ -1,0 +1,178 @@
+{
+ "controls": [
+  {
+   "name": "block_time_test_from_0xb5c",
+   "patches": {
+    "0x51fd0e3": "0x58->0x5c"
+   },
+   "rows_changed": 1
+  },
+  {
+   "name": "ours_writer_word_from_0x7a0",
+   "patches": {
+    "0x51fdea3": "0x98->0xa0"
+   },
+   "rows_changed": 1
+  },
+  {
+   "name": "ours_mode_js_to_jns",
+   "patches": {
+    "0x51fdeb6": "0x88->0x89"
+   },
+   "rows_changed": 10
+  },
+  {
+   "name": "ours_take_pointer_0x10",
+   "patches": {
+    "0x51fdeed": "0x08->0x10"
+   },
+   "rows_changed": 8
+  },
+  {
+   "name": "ours_shift_je_to_jne",
+   "patches": {
+    "0x51fdf0b": "0x84->0x85"
+   },
+   "rows_changed": 8
+  },
+  {
+   "name": "ours_receiver_0x7a0",
+   "patches": {
+    "0x51fe045": "0x98->0xa0"
+   },
+   "rows_changed": 8
+  },
+  {
+   "name": "ours_block_number_over_local_time",
+   "patches": {
+    "0x51fe08a": "0x28->0x30"
+   },
+   "rows_changed": 8
+  },
+  {
+   "name": "ours_drop_stride_0xf0",
+   "patches": {
+    "0x51fe0b9": "0xf8->0xf0"
+   },
+   "rows_changed": 6
+  },
+  {
+   "name": "ours_dealloc_size_0xf0",
+   "patches": {
+    "0x51fe0dc": "0xf8->0xf0"
+   },
+   "rows_changed": 6
+  }
+ ],
+ "facts": {
+  "caller_calls": [
+   "0x5486d62->0x5601e50",
+   "0x548726d->0x5601e50",
+   "0x5487e3d->0x5589950",
+   "0x5488e5c->0x51fa7a0",
+   "0x5488eab->0x51fd0d0"
+  ],
+  "constructor": {
+   "calls": [
+    "0x2aec025 in 0x2aeaef0",
+    "0x2cb7645 in 0x2cb6500"
+   ],
+   "function": "0x51cf360",
+   "slot": "0x64e7428"
+  },
+  "inner": {
+   "0": [
+    "CDeposit",
+    "user",
+    "amount"
+   ],
+   "1": [
+    "Delegation",
+    "user",
+    "validator",
+    "is_undelegate"
+   ],
+   "2": [
+    "CWithdrawal",
+    "user",
+    "amount",
+    "is_finalized"
+   ],
+   "3": [
+    "LedgerUpdate",
+    "users",
+    "delta"
+   ],
+   "4": [
+    "ValidatorRewards",
+    "validator_to_reward"
+   ],
+   "5": [
+    "Funding",
+    "deltas"
+   ],
+   "6": [
+    "GossipPriorityAuctionRestart",
+    "slot_id",
+    "previous_winner"
+   ],
+   "7": [
+    "CreateSubAccount",
+    "user",
+    "sub_account"
+   ]
+  },
+  "keys": {
+   "0x4e3d4a0>0x50e91b0>0x51cd590": [
+    "local_time@+0x20",
+    "block_time@+0x2c",
+    "block_number@+0x18",
+    "events@+0x0"
+   ]
+  },
+  "pinned": {
+   "0x2aec013": "0x2aeaef0: call [slot 0x64e7428] with rdi = rbx+0xb30, rsi = rsp+0x3e0",
+   "0x2cb7633": "0x2cb6500: call [slot 0x64e7428] with rdi = rbx+0xb30, rsi = rsp+0x730",
+   "0x51c15cb": "record drop 0x51c15a0: cmp rdx, 6; ja default (index 7)",
+   "0x51cbc4e": "inner index: 3 for a non-negative first word, else word ^ 2^63",
+   "0x51d0998": "constructor 0x51cf360: rbx = [rsp+0xf40]",
+   "0x51d09a0": "constructor: copy 0x640 bytes (8 recorders of 0xc8) from rsp+0x620 to r15+0x3b0",
+   "0x51d0a61": "constructor: copy 0xf0 bytes from rsp+0x40 to r15+0x9f0",
+   "0x51d0a75": "constructor: block_time date word r15+0xb58 = 0; shift byte r15+0xb68 = (rbx != rbp)",
+   "0x5483fd3": "rdx = [r13+0x28] + 1, u64::MAX on wrap; stored back to +0x28",
+   "0x5484024": "mov [r13+0x1310], rdx (block_number)",
+   "0x548402b": "block_time: [r9+8] -> [r13+0x1320], [r9] -> [r13+0x1318]",
+   "0x5488e11": "lea r14, [rbp+0x7c0] (the drain's RDI)",
+   "0x5488e79": "edx = [rbp+0x1c58] == 1 && [rbp+0x1c60] == [rbp+0x28]; below branches to 0x5489204",
+   "0x5488e9d": "lea r13, [rsp+0x220] (12 time bytes copied from [r12])",
+   "0x5488ea5": "mov rdi, r14",
+   "0x5488ea8": "mov rsi, r13",
+   "0x5488eab": "call [slot 0x64ebc78]"
+  },
+  "record_drops": {
+   "instructions": 92,
+   "pair": "0x51c15a0/0x5b1be90"
+  }
+ },
+ "layout": {
+  "others": "0x4e3cf00@+0x3b0=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e3ad40@+0x478=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e3a3e0@+0x540=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e3d0e0@+0x608=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e398a0@+0x6d0=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e3c3c0@+0x860=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1;0x4e39c60@+0x928=local_time=fa55fd00775b0000b168de3a;block_number=efcdab8967452301;block_time=ea55fd006400000005000000;events=0;cap=1",
+  "releases": "dealloc:vec+0x3b0:0xe8:0;dealloc:vec+0x478:0x140:0;dealloc:vec+0x540:0x58:0;dealloc:vec+0x608:0xa8:0;dealloc:vec+0x6d0:0x128:0;dealloc:vec+0x860:0xc8:0;dealloc:vec+0x928:0x130:0",
+  "writers": "0x4e3cf00@+0x3b0,0x4e3ad40@+0x478,0x4e3a3e0@+0x540,0x4e3d0e0@+0x608,0x4e398a0@+0x6d0,0x4e3d4a0@+0x798,0x4e3c3c0@+0x860,0x4e39c60@+0x928"
+ },
+ "scenarios": 12,
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "writers": {
+  "all_buffered": "0x4e3cf00@+0x3b0,0x4e3ad40@+0x478,0x4e3a3e0@+0x540,0x4e3d0e0@+0x608,0x4e398a0@+0x6d0,0x4e3d4a0@+0x798,0x4e3c3c0@+0x860,0x4e39c60@+0x928",
+  "block_line_mode": "none",
+  "drained": "0x4e3d4a0@+0x798",
+  "drained_flag": "0x4e3d4a0@+0x798",
+  "drained_flag_sync": "0x4e3d4a0@+0x798",
+  "drained_shift": "0x4e3d4a0@+0x798",
+  "drained_shift_max": "0x4e3d4a0@+0x798",
+  "drained_shift_midnight": "0x4e3d4a0@+0x798",
+  "empty_buffer": "0x4e3d4a0@+0x798",
+  "event_line_mode": "none",
+  "no_block_time": "none",
+  "recorder_none": "none"
+ }
+}
