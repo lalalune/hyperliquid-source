@@ -14,6 +14,7 @@ pub mod cgroup_v2;
 pub mod cadence;
 pub mod calendar_hour;
 pub mod cid;
+pub mod crit_msg;
 pub mod fod_age;
 pub mod daily_liner;
 pub mod data_cache;
