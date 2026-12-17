@@ -1,0 +1,35 @@
+$ python3 research/work-items/RE-001-i3914-l1-shared-data-surface/verify.py
+339 windows
+  .data: 7 addresses
+  .data.rel.ro: 26 addresses
+  .rodata: 180 addresses
+  panic Location: 58 addresses
+  0x1543ce0 table 0x466ca8: 22 entries, 5 targets, length from guard
+  0x1553730 table 0x466d40: 4 entries, 4 targets, length from upper bound
+  0x1b3e730 table 0x576178: 225 entries, 17 targets, length from next table
+  0x1b3e730 table 0x5764fc: 18 entries, 9 targets, length from guard
+  0x1b3e730 table 0x576544: 225 entries, 17 targets, length from next table
+  0x1b3e730 table 0x5768c8: 14 entries, 14 targets, length from upper bound
+  0x27409a0 table 0x5f47f8: 14 entries, 11 targets, length from guard
+  0x30d1c60 table 0x68a4fc: 225 entries, 17 targets, length from next table
+  0x30d1c60 table 0x68a880: 18 entries, 9 targets, length from guard
+  0x30d1c60 table 0x68a8c8: 225 entries, 17 targets, length from next table
+  0x30d1c60 table 0x68ac4c: 14 entries, 14 targets, length from upper bound
+  0x41fc6d0 table 0x7c71d0: 14 entries, 11 targets, length from guard
+  0x46f3fc0 table 0x7d92d4: 4 entries, 4 targets, length from upper bound
+  0x4975380 table 0x84449c: 225 entries, 17 targets, length from next table
+  0x4975380 table 0x844820: 18 entries, 9 targets, length from guard
+  0x4975380 table 0x844868: 225 entries, 17 targets, length from next table
+  0x4975380 table 0x844bec: 14 entries, 14 targets, length from upper bound
+  0x4d62170 table 0x913990: 14 entries, 11 targets, length from guard
+  0x57c3c90 table 0x935158: 22 entries, 5 targets, length from guard
+  exception tables: 44, 249 call sites, 123 landing pads, 31 with an action, 26 with a type table
+Negative controls rejected (5/5).
+
+$ python3 -m unittest -v tests.test_l1_shared_data_surface_115
+test_records_reproduce_and_controls_are_rejected (tests.test_l1_shared_data_surface_115.L1SharedDataSurface115.test_records_reproduce_and_controls_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in Ns
+
+OK

@@ -2,7 +2,7 @@
  "schema_version": 1,
  "issue": 3914,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "anchors": 195,
+ "anchors": 201,
  "functions": 153,
  "verdicts": {
   "abci": {
@@ -66,8 +66,8 @@
    "bytes": 1411
   },
   "l1-shared": {
-   "functions": 48,
-   "bytes": 99983
+   "functions": 53,
+   "bytes": 104275
   },
   "l1-shared/field-names": {
    "functions": 1,
@@ -86,8 +86,8 @@
    "bytes": 38828
   },
   "l1-shared/prior-packet": {
-   "functions": 5,
-   "bytes": 5816
+   "functions": 10,
+   "bytes": 10108
   },
   "l1-shared/same-code-copy": {
    "functions": 5,
@@ -122,8 +122,12 @@
    "bytes": 1871
   },
   "unresolved": {
-   "functions": 78,
-   "bytes": 124929
+   "functions": 73,
+   "bytes": 120637
+  },
+  "unresolved/caller-only": {
+   "functions": 1,
+   "bytes": 572
   },
   "unresolved/field-names": {
    "functions": 5,
@@ -134,8 +138,8 @@
    "bytes": 51060
   },
   "unresolved/none": {
-   "functions": 65,
-   "bytes": 70324
+   "functions": 59,
+   "bytes": 65460
   }
  },
  "file_bracket_holdout": [
