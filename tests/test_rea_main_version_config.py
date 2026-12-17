@@ -16,7 +16,7 @@ class MainVersionConfigTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         package = Path(self._tmp.name) / 'node_modules' / 'rea-agents'
         package.mkdir(parents=True)
-        (package / 'package.json').write_text(json.dumps({'version': '6.8.0'}))
+        (package / 'package.json').write_text(json.dumps({'version': '7.2.0'}))
         rea.ROOT = Path(self._tmp.name)
 
     def tearDown(self):
