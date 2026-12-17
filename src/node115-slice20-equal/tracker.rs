@@ -48,6 +48,15 @@ pub enum SearchError {
 pub fn search_retained<'a>(
     image: &[u8],
     query: &super::tag95_order::Ordered,
+    resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+) -> Result<Search, SearchError> {
+    search_at(image, 0, query, resolve)
+}
+
+fn search_at<'a>(
+    image: &[u8],
+    record: usize,
+    query: &super::tag95_order::Ordered,
     mut resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
 ) -> Result<Search, SearchError> {
     use SearchError::Image;
@@ -60,15 +69,15 @@ pub fn search_retained<'a>(
             .ok()
             .map(u64::from_le_bytes)
     };
-    const HEADER: usize = 0xf0;
-    if word(HEADER).ok_or(Image)? != 1 << 63 {
-        return Ok(Search::Alternate(HEADER));
+    let header = record + 0xf0;
+    if word(header).ok_or(Image)? != 1 << 63 {
+        return Ok(Search::Alternate(header));
     }
-    let mut node = word(HEADER + 8).ok_or(Image)? as usize;
+    let mut node = word(header + 8).ok_or(Image)? as usize;
     if node == 0 {
         return Ok(Search::Miss);
     }
-    let mut height = word(HEADER + 16).ok_or(Image)?;
+    let mut height = word(header + 16).ok_or(Image)?;
     // Valid nodes occupy distinct storage. Bound cycles in corrupt images.
     for _ in 0..=image.len() / 0xd1c {
         let length = image
@@ -127,6 +136,92 @@ pub fn contains_retained<'a>(
     }
 }
 
+/// Locate the outer unit-key record read at 0x5378541 and reacquired
+/// at 0x537890a. The image starts at the second caller argument. All
+/// pointers (including those in the inner tree) are image offsets.
+pub fn tracker_record(image: &[u8]) -> Result<Option<usize>, SearchError> {
+    use SearchError::Image;
+    let word = |at: usize| -> Result<usize, SearchError> {
+        let bytes = image.get(at..).and_then(|s| s.first_chunk()).ok_or(Image)?;
+        Ok(usize::from_le_bytes(*bytes))
+    };
+    let capacity = word(0x18)?;
+    let base = word(0x20)?;
+    let record = if capacity == 1 << 63 {
+        if base == 0 {
+            return Ok(None);
+        }
+        let mut height = word(0x28)?;
+        let mut node = base;
+        // Each descent must have room for a distinct internal node.
+        if height > image.len() / 0xbc0 {
+            return Err(Image);
+        }
+        loop {
+            let bytes = image
+                .get(node..)
+                .and_then(|s| s.get(0xbba..0xbbc))
+                .ok_or(Image)?;
+            match u16::from_le_bytes(bytes.try_into().unwrap()) {
+                0 if height == 0 => return Ok(None),
+                0 => {
+                    node = word(node + 0xbc0)?;
+                    if node == 0 {
+                        return Err(Image);
+                    }
+                    height -= 1;
+                }
+                1..=11 => break node,
+                _ => return Err(Image),
+            }
+        }
+    } else {
+        let len = word(0x30)?;
+        if len == 0 {
+            return Ok(None);
+        }
+        let head = word(0x28)?;
+        if head >= capacity || len > capacity || base == 0 {
+            return Err(Image);
+        }
+        // Equal unit keys select the last contiguous element or the
+        // first element of the second slice when the queue wraps.
+        let slot = if len > capacity - head {
+            0
+        } else {
+            head + (len - 1)
+        };
+        base.checked_add(slot.checked_mul(0x110).ok_or(Image)?)
+            .ok_or(Image)?
+    };
+    image
+        .get(record..)
+        .and_then(|s| s.get(..0x110))
+        .ok_or(Image)?;
+    Ok(Some(record))
+}
+
+/// After local equality with the selected record, follow the retained
+/// search through the occupied outer entry. A miss goes to 0x53787e0.
+/// The supplied queue corresponds to the selected record's +0xf0 header.
+pub fn retained_hit<'a>(
+    image: &[u8],
+    query: &super::queue::QueueKey,
+    resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+    alternate: Option<&super::queue::Rows>,
+) -> Result<Option<usize>, SearchError> {
+    let Some(record) = tracker_record(image)? else {
+        return Ok(None);
+    };
+    let found = match search_at(image, record, query.payload(), resolve)? {
+        Search::Found(_) => true,
+        Search::Miss => false,
+        Search::Alternate(_) => {
+            super::queue::search_queue(alternate.ok_or(SearchError::Image)?, query).is_ok()
+        }
+    };
+    Ok(found.then_some(record))
+}
 #[cfg(test)]
 mod tests {
     use super::Tag56;
