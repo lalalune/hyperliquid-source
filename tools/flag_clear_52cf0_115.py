@@ -107,7 +107,15 @@ def flag_clear(owner, threshold, events):
     Returns "returned" on every normal path; the event list and
     the cleared flags are what distinguish the paths.
     """
-    if owner is None:
+    # The owner is a pointer in rdi: None and any qword-zero
+    # spelling are the null owner the binary would dereference
+    # (owner +0x9c8 first), so refuse before the threshold is
+    # read or the acquire event is recorded. A bool must not
+    # alias the pointer 1.
+    if isinstance(owner, bool):
+        raise ValueError("owner pointer must not be a bool")
+    if owner is None or (isinstance(owner, int)
+                         and owner & MASK64 == 0):
         raise ValueError("null owner pointer")
     threshold = _exact("threshold", threshold, MASK64)
     events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
