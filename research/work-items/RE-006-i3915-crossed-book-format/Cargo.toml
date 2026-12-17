@@ -1,0 +1,13 @@
+[package]
+name = "book-diagnostic"
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1

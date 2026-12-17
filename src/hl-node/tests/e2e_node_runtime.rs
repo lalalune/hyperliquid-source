@@ -161,7 +161,8 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(health.status_code, 200);
         assert!(health.body.contains("\"height\":3"));
         assert!(health.body.contains(&root_hex));
-        assert!(health.body.contains("\"subsystems\":26"));
+        let status: serde_json::Value = serde_json::from_str(&health.body).unwrap();
+        assert_eq!(status["subsystems"], hl_node::wiring::startup_crates().len());
 
         // POST /info (exchangeStatus, fileSnapshot unavailable locally, unknown rejected)
         let info_ok =

@@ -1,0 +1,147 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 48444112,
+      "end": 48444125,
+      "vtable": [
+        "0x6451398",
+        "0x0",
+        "0x0",
+        "0x1",
+        "0x2e4c670",
+        "0x2e4c7d0",
+        "0x2e332d0"
+      ],
+      "methods": {
+        "24": "<service_bracket::Empty<405> as service_bracket::Service>::ready",
+        "32": "<service_bracket::Empty<405> as service_bracket::Service>::call",
+        "40": "<service_bracket::Empty<405> as service_bracket::Service>::duplicate"
+      },
+      "target_body_sha256": "3fb1fc1184453effe8b71d3d7f9bd2cd27a2071b40e4484955007f5cffed1c9d",
+      "source_body_sha256": "e6a54b7e1cc8918bc36b2533eb42cd52c904b2028dbbcfa2531923e0dc6bcae5",
+      "source_length": 13,
+      "source_table_relocation": 3,
+      "relocations": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "destination": "0x6451398"
+        }
+      ],
+      "comparison": {
+        "bytes": 13,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 0
+    },
+    {
+      "start": 48444240,
+      "end": 48444253,
+      "vtable": [
+        "0x64513c8",
+        "0x0",
+        "0x0",
+        "0x1",
+        "0x2e4c670",
+        "0x2e4c9c0",
+        "0x2e33350"
+      ],
+      "methods": {
+        "24": "<service_bracket::Empty<405> as service_bracket::Service>::ready",
+        "32": "<service_bracket::Empty<404> as service_bracket::Service>::call",
+        "40": "<service_bracket::Empty<404> as service_bracket::Service>::duplicate"
+      },
+      "target_body_sha256": "766de8c56e0096448c1e092a799cc624ad219ca841d8ee46394453f2fb3a2ac1",
+      "source_body_sha256": "e6a54b7e1cc8918bc36b2533eb42cd52c904b2028dbbcfa2531923e0dc6bcae5",
+      "source_length": 13,
+      "source_table_relocation": 3,
+      "relocations": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "destination": "0x64513c8"
+        }
+      ],
+      "comparison": {
+        "bytes": 13,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 13
+    },
+    {
+      "start": 48444128,
+      "end": 48444232,
+      "vtable": [
+        "0x6451368",
+        "0x2deb7d0",
+        "0x20",
+        "0x8",
+        "0x2e4c680",
+        "0x2e4c690",
+        "0x2e332e0"
+      ],
+      "methods": {
+        "0": "core::ptr::drop_in_place::<service_bracket::State>",
+        "24": "<service_bracket::State as service_bracket::Service>::ready",
+        "32": "<service_bracket::State as service_bracket::Service>::call",
+        "40": "<service_bracket::State as service_bracket::Service>::duplicate"
+      },
+      "target_body_sha256": "93d41cd4b9edbf5c60ea559cc0e30aef43ed6a20083bb2197da2922447c3efd2",
+      "source_body_sha256": "a106e19553163844fd8f7a6a0d20761a3e51173e7788df81edaa424c3a34f2e6",
+      "source_length": 156,
+      "source_table_relocation": 109
+    },
+    {
+      "start": 48444256,
+      "end": 48444428,
+      "vtable": [
+        "0x64513f8",
+        "0x2df3380",
+        "0x28",
+        "0x8",
+        "0x2e4c680",
+        "0x2e4c860",
+        "0x2e33360"
+      ],
+      "methods": {
+        "0": "core::ptr::drop_in_place::<service_bracket::Flagged>",
+        "24": "<service_bracket::State as service_bracket::Service>::ready",
+        "32": "<service_bracket::Flagged as service_bracket::Service>::call",
+        "40": "<service_bracket::Flagged as service_bracket::Service>::duplicate"
+      },
+      "target_body_sha256": "b57049f205223ca5114e15aa2f29eb6bc7e439f42364de34b63e8be4aa104605",
+      "source_body_sha256": "4b27fc8d7355bbd382a7ad4059cfdd663702e7c6003dc5ff38ad9a98467a4ba3",
+      "source_length": 186,
+      "source_table_relocation": 137
+    }
+  ]
+}
