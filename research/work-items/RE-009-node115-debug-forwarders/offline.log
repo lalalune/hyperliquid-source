@@ -1,0 +1,46 @@
+$ ./build.sh OUT
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+OUT/release/deps
+[exit 0]
+$ python3 -B match.py --object OUT/release/deps
+object <&Side as Debug>::fmt: 45 B, equals rebuilt.bin and named relocations: True
+object <&&&NaiveDate as Debug>::fmt: 15 B, equals rebuilt.bin and named relocations: True
+object <&&&NaiveDate as Debug>::fmt: 15 B, equals rebuilt.bin and named relocations: True
+object <&&&NaiveDate as Debug>::fmt: 15 B, equals rebuilt.bin and named relocations: True
+object <&&&NaiveDate as Debug>::fmt: 15 B, equals rebuilt.bin and named relocations: True
+<&Side as Debug>::fmt 0x3d52570..0x3d5259d: 45 B, raw equal 37, masked 8, unmasked equal True, relocations bound 2/2
+<&&&NaiveDate as Debug>::fmt 0x2c7cb90..0x2c7cb9f: 15 B, raw equal 11, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x2f018c0..0x2f018cf: 15 B, raw equal 11, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x44dbf10..0x44dbf1f: 15 B, raw equal 12, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x5616480..0x561648f: 15 B, raw equal 12, masked 4, unmasked equal True, relocations bound 1/1
+match.json reproduces: True
+[exit 0]
+$ python3 -B match.py --verify
+<&Side as Debug>::fmt 0x3d52570..0x3d5259d: 45 B, raw equal 37, masked 8, unmasked equal True, relocations bound 2/2
+<&&&NaiveDate as Debug>::fmt 0x2c7cb90..0x2c7cb9f: 15 B, raw equal 11, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x2f018c0..0x2f018cf: 15 B, raw equal 11, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x44dbf10..0x44dbf1f: 15 B, raw equal 12, masked 4, unmasked equal True, relocations bound 1/1
+<&&&NaiveDate as Debug>::fmt 0x5616480..0x561648f: 15 B, raw equal 12, masked 4, unmasked equal True, relocations bound 1/1
+match.json reproduces: True
+[exit 0]
+$ python3 -B controls.py SCRATCH
+control unmodified: <&Side as Debug>::fmt 0x3d52570 match True
+control unmodified: <&&&NaiveDate as Debug>::fmt 0x2c7cb90 match True
+control two-reference-date: <&Side as Debug>::fmt 0x3d52570 match True
+control two-reference-date: <&&&NaiveDate as Debug>::fmt 0x2c7cb90 match False
+control side-buy-sell: <&Side as Debug>::fmt 0x3d52570 match False
+control side-buy-sell: <&&&NaiveDate as Debug>::fmt 0x2c7cb90 match True
+control side-by-value: <&Side as Debug>::fmt 0x3d52570 match False
+control side-by-value: <&&&NaiveDate as Debug>::fmt 0x2c7cb90 match True
+[exit 0]

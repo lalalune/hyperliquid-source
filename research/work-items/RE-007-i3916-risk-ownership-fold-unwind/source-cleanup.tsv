@@ -1,0 +1,25 @@
+offset	bytes	mnemonic	operands
+0x220	488d0541ab0900	lea	rax, [rip + 0x9ab41]
+0x227	4889442428	mov	qword ptr [rsp + 0x28], rax
+0x22c	488b542428	mov	rdx, qword ptr [rsp + 0x28]
+0x231	ff1579200a00	call	qword ptr [rip + 0xa2079]
+0x237	0f0b	ud2
+0x239	4889c3	mov	rbx, rax
+0x23c	488b442410	mov	rax, qword ptr [rsp + 0x10]
+0x241	4885c0	test	rax, rax
+0x244	742e	je	0x351a4
+0x246	4989c7	mov	r15, rax
+0x249	488b442418	mov	rax, qword ptr [rsp + 0x18]
+0x24e	4889442408	mov	qword ptr [rsp + 8], rax
+0x253	eb0a	jmp	0x3518f
+0x255	eb00	jmp	0x35187
+0x257	4889c3	mov	rbx, rax
+0x25a	4d85ff	test	r15, r15
+0x25d	7415	je	0x351a4
+0x25f	49c1e703	shl	r15, 3
+0x263	4b8d347f	lea	rsi, [r15 + r15*2]
+0x267	488b7c2408	mov	rdi, qword ptr [rsp + 8]
+0x26c	31d2	xor	edx, edx
+0x26e	ff15ac1e0a00	call	qword ptr [rip + 0xa1eac]
+0x274	4889df	mov	rdi, rbx
+0x277	e8548a0900	call	0xcdc00

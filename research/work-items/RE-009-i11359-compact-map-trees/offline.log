@@ -1,0 +1,42 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent affdca9f5333d56fda7e4016895e4986bffbb279
+7ef2a8321a18e1711d2cee24feadf7b1cd6b64d221287a1457e6f179784d9898  src/hl-node/src/checkpoint_root.rs
+15debcf5dfb453266443a76b4b530e48429c2b143b5418224c50f96ad042bb44  src/hl-node/src/checkpoint_root/ring_maps.rs
+476814a4a4a07c6f98572c92e4486c440f797f52daa86b10d9683d048ead422b  src/hl-node/src/checkpoint_root/ring_maps/trees.rs
+53f0ce7c5af51aee2506ab05052cde3a98ad75036cc293e60d73c021971b27d3  src/hl-node/tests/checkpoint_root.rs
+FDE 0x5133940..0x5133b54, count +0x13e, children +0x140
+FDE 0x5133d90..0x5133faa, count +0x1ee, children +0x1f0
+FDE 0x51356d0..0x51358f8, count +0x246, children +0x248
+FDE 0x37ca6c0..0x37ca8db, count +0xe6, children +0x1d0
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s

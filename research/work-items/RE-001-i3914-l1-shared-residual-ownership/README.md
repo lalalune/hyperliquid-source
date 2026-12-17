@@ -19,15 +19,16 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
-| l1-shared | 48 | 99,983 | field-names 1, file-bracket 15, named-string 1, own-location 10, prior-packet 5, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
+| l1-shared | 54 | 115,937 | field-names 1, file-bracket 15, named-string 2, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
 | exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
-| assets | 6 | 5,197 | named-string 5, own-location 1 |
+| assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
 | foundation | 2 | 1,411 | own-location 2 |
 | risk | 1 | 1,276 | own-location 1 |
 | abci | 1 | 2,239 | own-location 1 |
-| dependency | 9 | 8,086 | library-callees 1, library-location 4, library-strings 1, library-thunk 3 |
-| unresolved | 78 | 124,929 | field-names 5, inlined-location 8, none 65 |
+| node-runtime | 1 | 1,045 | named-string 1 |
+| dependency | 28 | 25,605 | library-callees 3, library-location 21, library-strings 1, library-thunk 3 |
+| unresolved | 46 | 84,059 | caller-only 1, field-names 5, inlined-location 8, none 32 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
 
@@ -63,11 +64,14 @@ another unit. This is the weakest accepted grade (`tracker-run`, `same-code-copy
 - `user_state.rs:239` is a single line inlined into eight bodies of 2,132 to 9,978 bytes. The inventory counts them
   as l1-shared; that Location does not support it.
 
-### One new reading
+### Two new readings
 
 `0x421a680` (178 bytes) tests for a system address: true for twenty `0x22` bytes, or for any address from
 `0x2000000000000000000000000000000000000000` through `0x200000000000000000000000000000000001869f` inclusive
 (99,999 in the low bytes). Its file is not known; the grade rests on the constants and the component's scope.
+
+`0x3d97650`, listed in the issue as an agent maintenance pass, is reached only through `0x44da740` from
+`0x2c22790`, which has `books.rs` and `spot_meta.rs` Locations. Its owner stays unresolved.
 
 ## How far the file bracket can be trusted
 
@@ -87,12 +91,42 @@ That is 91 to 93% for functions that have a Location; those without one may diff
 component-level neighbour rule, which [was right far less often](../RE-001-node115-neighbour-attribution-test/README.md).
 Line numbers do not rise along a run, so position says nothing about order within a file.
 
+### Second pass (12 verdicts added)
+
+- `0x1ed1180` (11,662 B) is the JSON visitor of `AgentTracker`: it loads the text `struct AgentTracker` and the
+  field names `user_to_main_agent`, `user_to_extra_agents`, `agent_to_user`, `address_to_nonce_set` and
+  `user_to_pending_agent_removals`. Owner l1-shared (`agent_tracker.rs`).
+- Eight map visitors from `0x2b54560` to `0x2b56ae0` carry only hashbrown 0.15.2 and serde_core Locations and no
+  text; their callers are serde_json or rmp-serde deserializers. This is hashbrown's `HashMap` Deserialize impl,
+  so they are dependency code, not first-party credit.
+- `0x2bb68e0` (`qtys/impl_wei.rs:6`), `0x38bdbe0` (`spot_meta.rs:590`) and the spot token registration checks
+  `0x3c48b40` go to assets, whose patterns cover `l1/qtys/*` and `l1/spot_meta.rs`.
+
+### Third pass (15 verdicts added)
+
+- Nine bodies carry only library Locations and no first-party text, so they are dependency instances:
+  serde_json sequence and map access `0x1ddf3b0`, `0x1e2e860` (sole caller the `AgentTracker` visitor) and
+  `0x1e3c060`; the alloc `BTreeMap` walk `0x3be6f50` (staking callers); std `Once::call_once` `0x46f3eb0`
+  (evm-rpc callers); std `thread_local` access `0x4e36fb0` and `0x4e37090` (node callers); the indexmap insert
+  `0x4e37a10` (callers reference `book/level.rs`); and `Iterator::eq_by` `0x4e55ff0`, already registered as
+  rust-core.
+- `0x5960e20` (`perp_meta.rs:163`), `0x5a00b00` (`spot_meta.rs`) and `0x5a00cc0` (`perp_meta.rs`) go to
+  assets. #3914 lists the last two as l1-shared decimal scaling wrappers; their own Locations say assets, and
+  main already registers them there.
+- `0x57c3d80` loads the variant names `NodeArtifact`, `NodeMetadata`, `VisorMetadata`, `HotfixMetadata` and
+  `PublisherBinaryMetadata`: release metadata of the node and visor, so node-runtime.
+- Two more by their callees alone: `0x3d517e0` (435 callers) is rmp 0.8.14 `encode::write_uint` into a
+  `Vec<u8>`, choosing a fixint or the u16, u32 or u64 writer; `0x41d4b30` is serde `Serialize` for a 2-tuple
+  through rmp-serde (array length, then two `Tuple` elements), called only from `utils` `rmp_keccak256`.
+- Rejected: `0x5b08a40` looked like `DebugMap::finish`, but its read-only references are the one-byte strings
+  `[` and `]` that happen to sit before that message. It stays unresolved.
+
 ## Limits
 
-- 78 functions are unresolved (65 without any anchor), so this does not close the denominator. l1-shared has at least the 48 functions
-  listed here on top of its registered windows.
-- `prior-packet` rows rest on the agent packets cited in #3914. The anchor only checks that they lie near
-  `agent_tracker.rs:137`.
+- 46 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
+  snapshot: functions may gain windows later, and `0x3d97a90` already has.
+- `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
+  callee.
 - The callers checked are direct calls, jumps and address uses. Virtual calls are not resolved.
 
 ## Reproduce
@@ -102,4 +136,4 @@ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py 
 python3 -m unittest tests.test_l1_shared_residual_ownership_115
 ```
 
-Needs Capstone 5.0.7. Eight negative controls change one anchor or extent each. Output is in [offline.log](offline.log).
+Needs Capstone 5.0.7. Nine negative controls change one anchor or extent each. Output is in [offline.log](offline.log).

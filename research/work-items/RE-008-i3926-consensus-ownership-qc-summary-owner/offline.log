@@ -1,0 +1,81 @@
+RE-008 #3926 static QC summary ownership
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3; Capstone 5.0.7; rustc 1.95.0 (59807616e 2026-04-14)
+make doctor verify: PASS before changes; full log work/worker09-doctor-verify.log
+
+python3 -B replay.py
+
+running 2 tests
+test three_selector_paths_and_exact_niche_boundary ... ok
+test increment_wrap_boundary_and_ignored_round ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "normal_paths": {
+    "0x57e8d40,0x5acc370": 5,
+    "0x57e8d40,0x5acc370,0x5ba6950,0x4dbffc0": 25
+  },
+  "controls": [
+    [
+      "wrong_projector",
+      "exact helper bindings"
+    ],
+    [
+      "bypass_projection",
+      "normal path helper sequences"
+    ],
+    [
+      "wrong_selector",
+      "anchor 0x4e2bbfa"
+    ],
+    [
+      "truncated_extent",
+      "full owner extent"
+    ]
+  ],
+  "incoming": 4
+}
+PASS static QC summary owner; no full-body Rust identity claim
+
+python3 -B -O replay.py
+
+running 2 tests
+test three_selector_paths_and_exact_niche_boundary ... ok
+test increment_wrap_boundary_and_ignored_round ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "normal_paths": {
+    "0x57e8d40,0x5acc370": 5,
+    "0x57e8d40,0x5acc370,0x5ba6950,0x4dbffc0": 25
+  },
+  "controls": [
+    [
+      "wrong_projector",
+      "exact helper bindings"
+    ],
+    [
+      "bypass_projection",
+      "normal path helper sequences"
+    ],
+    [
+      "wrong_selector",
+      "anchor 0x4e2bbfa"
+    ],
+    [
+      "truncated_extent",
+      "full owner extent"
+    ]
+  ],
+  "incoming": 4
+}
+PASS static QC summary owner; no full-body Rust identity claim
+
+Final make verify: PASS
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9659 evidence-packet manifests and 70593 entries (1 grandfathered rows reference no committed file).
+Final fetch origin main: PASS c162a4ab1; inspected intervening consensus packet, no overlap.

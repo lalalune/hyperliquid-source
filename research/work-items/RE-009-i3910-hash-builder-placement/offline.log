@@ -1,0 +1,21 @@
+bash research/work-items/RE-009-i3910-hash-builder-placement/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+python3 -B research/work-items/RE-009-i3910-hash-builder-placement/check.py a --write
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x269a1b0..0x269ab6b 2353 -> 2491/2491, 35 fields, FDE 0x112bd14, LSDA 0x22cbc0
+0x4e34320..0x4e34cdb 2361 -> 2491/2491, 35 fields, FDE 0x1301f18, LSDA 0x37ca24
+0x4e34ce0..0x4e3569b 2358 -> 2491/2491, 35 fields, FDE 0x1301f6c, LSDA 0x37ca64
+PASS 105 bad bindings, six shifted boundaries, CFI and LSDA, two sets of 45 tables
+python3 -B research/work-items/RE-009-i3910-hash-builder-placement/check.py b --register
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x269a1b0..0x269ab6b 2353 -> 2491/2491, 35 fields, FDE 0x112bd14, LSDA 0x22cbc0
+0x4e34320..0x4e34cdb 2361 -> 2491/2491, 35 fields, FDE 0x1301f18, LSDA 0x37ca24
+0x4e34ce0..0x4e3569b 2358 -> 2491/2491, 35 fields, FDE 0x1301f6c, LSDA 0x37ca64
+PASS 105 bad bindings, six shifted boundaries, CFI and LSDA, two sets of 45 tables
+python3 -B -m unittest tests.test_storage_exchange_abci_hash_wave3_115 tests.test_abci_reduction_placement_115
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.834s
+
+OK

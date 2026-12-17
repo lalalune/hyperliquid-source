@@ -515,7 +515,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             )
             and s >= 0x2000000
         ):
-            doc = load_json_ev(ev_path)
+            # The witness can cite a separate report. The pointer belongs to the relocation file.
+            doc = load_json_ev(orig["relocations"]["path"])
             owner = doc
             for k in orig["relocations"]["pointer"][:-1]:
                 owner = owner[k]
@@ -601,7 +602,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         so = w["source"].get("offset", 0)
         src = src_b[so : so + (e - s)]
 
-        doc = load_json_ev(w["evidence"])
+        # The witness can cite a separate report. The pointer belongs to the relocation file.
+        doc = load_json_ev(w["relocations"]["path"])
         owner = doc
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]

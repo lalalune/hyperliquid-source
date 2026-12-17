@@ -360,21 +360,24 @@ fn cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel() {
     )
     .unwrap();
     assert_eq!(perp.get_order_by_cloid(&user(1), cloid_a).unwrap().oid, 201);
-    // Duplicate CLOID for same user rejected
-    assert_eq!(
-        perp.insert_order(
-            InsertOrderRequest {
-                cloid: Some(cloid_a),
-                ..order_req(202, user(1), Side::Bid, 101, 5, Tif::Gtc, true)
-            },
-            &mut risk,
-            &mut sink,
-        ),
-        Err(InsertError::DuplicateCloid(cloid_a))
-    );
-    // Cancel by CLOID clears cloid_tracker
-    assert_eq!(perp.cancel_by_cloid(&user(1), cloid_a, &mut sink).unwrap().oid, 201);
+    // A repeated client ID rests and takes over the tracker entry, as the
+    // #115 placement call 0x58fc770 does (RE-006-node115-whole-match-call).
+    perp.insert_order(
+        InsertOrderRequest {
+            cloid: Some(cloid_a),
+            ..order_req(202, user(1), Side::Bid, 101, 5, Tif::Gtc, true)
+        },
+        &mut risk,
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(perp.get_order_by_cloid(&user(1), cloid_a).unwrap().oid, 202);
+    // Cancel by CLOID reaches the newest order and clears the tracker entry;
+    // the older order keeps resting and can no longer be reached by CLOID.
+    assert_eq!(perp.cancel_by_cloid(&user(1), cloid_a, &mut sink).unwrap().oid, 202);
     assert!(perp.get_order_by_cloid(&user(1), cloid_a).is_none());
+    assert_eq!(perp.get_order(201).unwrap().cloid, Some(cloid_a));
+    assert_eq!(perp.cancel_order(&user(1), 201, &mut sink).unwrap().oid, 201);
 
     // 2. Spot book ignores Perp OI cap and tracks last_trade_px
     let mut spot = Book::new_with_kind(BookKind::Spot);
@@ -1237,4 +1240,32 @@ fn taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag() {
         };
         assert_eq!(out.status, expected);
     }
+}
+
+/// RE-006-node115-whole-match-call: the node #115 placement at 0x58fc770
+/// rests a second order with a repeated client ID, and the tracker names the
+/// newer order. Unlinking leaves the owner's reduce-only queue unchanged.
+#[test]
+fn append_keeps_repeated_client_ids_and_reduce_only_queue() {
+    use node115_orderbook::BookKind;
+    let mut sink = NoopOverflowSink;
+    let mut book = Book::new_with_kind(BookKind::Perp);
+    let cloid = [7; 16];
+    let first = InsertOrderRequest {
+        cloid: Some(cloid),
+        ..order_req(100, user(1), Side::Ask, 50_000, 500, Tif::Gtc, true)
+    };
+    let second = InsertOrderRequest { oid: 101, limit_px: Px(50_001), ..first.clone() };
+    book.append_resting(&first, Sz(500), None, &mut sink).unwrap();
+    book.append_resting(&second, Sz(500), None, &mut sink).unwrap();
+    assert_eq!(book.get_order_by_cloid(&user(1), cloid).unwrap().oid, 101);
+    // Removing the displaced order keeps the newer entry.
+    book.cancel_order(&user(1), 100, &mut sink).unwrap();
+    assert_eq!(book.get_order_by_cloid(&user(1), cloid).unwrap().oid, 101);
+    let queue = book.take_reduce_only_orders(&user(1));
+    assert_eq!(queue, [(100, Some(Sz(500))), (101, Some(Sz(500)))]);
+    book.restore_reduce_only_orders(user(1), queue);
+    book.cancel_order(&user(1), 101, &mut sink).unwrap();
+    assert!(book.get_order_by_cloid(&user(1), cloid).is_none());
+    assert_eq!(book.take_reduce_only_orders(&user(1)).len(), 2);
 }

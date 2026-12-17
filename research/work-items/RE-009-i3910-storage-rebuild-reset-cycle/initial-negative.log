@@ -1,0 +1,49 @@
+running 3 tests
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::direct_annex_is_unconditional ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+test tests::reset_matrix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 116, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 85, in main
+    compiled=compile_object(tmp)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 60, in compile_object
+    assert len(candidates)==1,(name,[s.name for s in candidates])
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('reset', [])
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::direct_annex_is_unconditional ... ok
+test tests::reset_matrix ... ok
+test tests::swap_preserves_output_and_reuses_destination_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 116, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 85, in main
+    compiled=compile_object(tmp)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 55, in compile_object
+    run(['rustc','--edition=2021','--crate-type=lib','--crate-name=reset_cycle','-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=1','-C','symbol-mangling-version=legacy','--emit=obj','candidate.rs','-o','candidate.o'],directory)
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-reset-cycle/replay.py", line 13, in run
+    if p.returncode: raise RuntimeError(' '.join(map(str,args))+'\n'+p.stdout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: rustc --edition=2021 --crate-type=lib --crate-name=reset_cycle -C opt-level=3 -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=legacy --emit=obj candidate.rs -o candidate.o
+error: `-C symbol-mangling-version=legacy` requires `-Z unstable-options`

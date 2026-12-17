@@ -240,5 +240,84 @@ class TestNativeWidthExactness(unittest.TestCase):
         manager_op(7, holder, True)
 
 
+class TestIndependentControlWords(unittest.TestCase):
+    def test_destruction_only_tests_the_control_words(self):
+        # Slots +0x38 and +0x28 select releases. An alias can be non-null
+        # without owning anything, or null while sharing a live owner.
+        for deleting in (False, True):
+            for mask in range(16):
+                for zero in (None, 0, 1 << 64, -(1 << 64)):
+                    with self.subTest(deleting=deleting, mask=mask, zero=zero):
+                        fs = ControlBlock() if mask & 2 else zero
+                        cipher = ControlBlock() if mask & 8 else zero
+                        _, obj = create_encrypted_fs(
+                            SharedPtr("fs" if mask & 1 else zero, fs),
+                            SharedPtr("cipher" if mask & 4 else zero, cipher),
+                            OutSlot())
+                        if mask & 2:
+                            self.assertEqual(fs.use_count, 2)
+                        if mask & 8:
+                            self.assertEqual(cipher.use_count, 2)
+                        expected = ["reset vtable to impl"]
+                        if mask & 8:
+                            expected.append("release cipher")
+                        expected.append("reset vtable to wrapper")
+                        if mask & 2:
+                            expected.append("release wrapped fs")
+                        expected.append("group dtor")
+                        if deleting:
+                            self.assertEqual(obj.deleting_destroy(), 0x40)
+                            expected.append("sized delete 0x40")
+                        else:
+                            obj.destroy()
+                        self.assertEqual(obj.destroy_log, expected)
+                        if mask & 2:
+                            self.assertEqual(fs.use_count, 1)
+                        if mask & 8:
+                            self.assertEqual(cipher.use_count, 1)
+
+    def test_destroy_does_not_inspect_the_alias(self):
+        class OwnerOnly(SharedPtr):
+            def __init__(self, control):
+                self.control = control
+
+            @property
+            def ptr(self):
+                raise AssertionError("object pointer read during destruction")
+
+            def release(self):
+                return self.control.release()
+
+        obj = EncryptedFileSystemImpl(SharedPtr(), SharedPtr())
+        obj.wrapped_fs = OwnerOnly(None)
+        owner = ControlBlock(2)
+        obj.cipher = OwnerOnly(owner)
+        obj.destroy()
+        self.assertEqual(owner.use_count, 1)
+        self.assertEqual(obj.destroy_log, ["reset vtable to impl", "release cipher",
+                                         "reset vtable to wrapper", "group dtor"])
+
+
+class TestNullQwordPointers(unittest.TestCase):
+    def test_null_qword_shared_ptr_and_out_slot(self):
+        # ptr/control and the out-slot old object are pointer
+        # qwords: a plain 0 (or 2**64 wrapping to it) is the null
+        # that copies/releases/destroys nothing, exactly like None.
+        for null_qword in (0, 2 ** 64):
+            ptr = SharedPtr(null_qword, null_qword)
+            self.assertTrue(ptr.is_null())
+            self.assertTrue(ptr.copy().is_null())
+            self.assertFalse(ptr.release())
+            _, obj = create_encrypted_fs(
+                SharedPtr(null_qword, null_qword),
+                SharedPtr(null_qword, null_qword), OutSlot())
+            obj.destroy()
+            self.assertNotIn("release cipher", obj.destroy_log)
+            self.assertNotIn("release wrapped fs", obj.destroy_log)
+            slot = OutSlot(current=null_qword)
+            self.assertEqual(slot.store(obj), null_qword)
+            self.assertIs(slot.current, obj)
+
+
 if __name__ == "__main__":
     unittest.main()

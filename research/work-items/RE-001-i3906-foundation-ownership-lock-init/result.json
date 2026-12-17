@@ -1,0 +1,109 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies": {
+    "0x15d31c7": {
+      "end": "0x15d3214",
+      "file_offset": "0x15d21c7",
+      "sha256": "7ebf0530c762e0a653e344cbbf565f5930e28d700e0fe2d3f201d1a604a161ca"
+    },
+    "0x15d2ed0": {
+      "end": "0x15d2fa4",
+      "file_offset": "0x15d1ed0",
+      "sha256": "e4ba4dc3a3ba60cc0aa7c4fc254f8e00647be96b131c29c0cdf08ecc5c8b6ab3"
+    },
+    "0x15d8450": {
+      "end": "0x15d8524",
+      "file_offset": "0x15d7450",
+      "sha256": "cdeb1204919f7f4a3d7c714f14779523c4b05f3879fbff812dde8bc1fb5b71a9"
+    },
+    "0x150b310": {
+      "end": "0x150baaf",
+      "file_offset": "0x150a310",
+      "sha256": "19ca3e09da69f37a39c2ed3da2e50a02184d75157857d65c0edd955c1369c2f2"
+    }
+  },
+  "initializer": {
+    "target_bytes": 77,
+    "source_bytes": 77,
+    "raw_equal": 65,
+    "bound_relocations": {
+      "52": {
+        "name": "CALLBACK_TABLE",
+        "type": 2
+      },
+      "59": {
+        "name": "ONCE_LOCATION",
+        "type": 2
+      },
+      "68": {
+        "name": "once",
+        "type": 9
+      }
+    },
+    "equal_after_binding": 77
+  },
+  "callback": {
+    "target_bytes": 212,
+    "source_bytes": 220,
+    "byte_identity": false,
+    "complete_cfg_equal": true,
+    "blocks": 10,
+    "instances": [
+      "0x15d2ed0",
+      "0x15d8450"
+    ],
+    "source_relocations": {
+      "57": {
+        "name": "allocate",
+        "type": 9
+      },
+      "84": {
+        "name": "memcpy",
+        "type": 9
+      },
+      "114": {
+        "name": "ID_LOCATION",
+        "type": 2
+      },
+      "130": {
+        "name": "construct",
+        "type": 9
+      },
+      "185": {
+        "name": "TAKE_LOCATION",
+        "type": 2
+      },
+      "191": {
+        "name": "taken",
+        "type": 9
+      },
+      "202": {
+        "name": "allocation_error",
+        "type": 9
+      },
+      "216": {
+        "name": "allocation_error",
+        "type": 9
+      }
+    }
+  },
+  "negative_controls": {
+    "single_bit_target_mutations": 501,
+    "compiled_flag_mutant_rejected": true
+  },
+  "two_build_object_sha256": {
+    "initialize": "60ad02f9bc2f88a3f503197a1f589a43eed62590e502faaa463def3992386636",
+    "consume": "c0fdc5139177f6db7f53ab7df4d067922cabb7ec997f15a242cedf2f3948c392"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "capstone": "5.0.7",
+  "helpers": {
+    "0x6401188": "0x15d8450",
+    "0x6401190": "0x15d2ed0",
+    "0x64df9f0": "0x5c87d50",
+    "0x64df480": "0x6355830",
+    "0x64df498": "0x141e264",
+    "0x64df830": "0x1680c10",
+    "0x64e1078": "0x154c700"
+  }
+}

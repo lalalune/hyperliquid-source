@@ -1,0 +1,15 @@
+PASS complete FDE: 886 bytes; 854 unmasked bytes equal; 8 checked references; 862 corruption controls
+PASS previous reload-after-copy model rejected: 902 bytes versus 886
+opt=0: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+opt=3: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+PASS writer mutation rejected: discard prefix
+PASS writer mutation rejected: retain old length
+PASS static target inspection only; helper body equivalence and whole-node identity remain open
+PASS preserved negative result: real-codec caller 868 bytes versus target 886; all eight source relocations retained
+integrated opt=0: PASS 206 scalar, refusal, and complete-map fixtures (including 65536 entries)
+integrated opt=3: PASS 206 scalar, refusal, and complete-map fixtures (including 65536 entries)
+PASS integrated mutation rejected: wrong scalar marker
+PASS integrated mutation rejected: wrong key tag
+PASS integrated mutation rejected: omit flag
+PASS integrated mutation rejected: wrong map count
+PASS static target reads and independently authored Rust only; no target execution

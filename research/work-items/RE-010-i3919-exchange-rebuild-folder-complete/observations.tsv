@@ -1,0 +1,29 @@
+035c362d	48837e1000	cmp qword ptr [rsi + 0x10], 0
+035c3632	7469	je 0x35c369d
+035c3634	0f11442438	movups xmmword ptr [rsp + 0x38], xmm0
+035c364b	bf28000000	mov edi, 0x28
+035c3650	ff152abef102	call qword ptr [rip + 0x2f1be2a]
+035c3656	4885c0	test rax, rax
+035c3659	7470	je 0x35c36cb
+035c365b	498b4e10	mov rcx, qword ptr [r14 + 0x10]
+035c365f	48894810	mov qword ptr [rax + 0x10], rcx
+035c3667	0f1100	movups xmmword ptr [rax], xmm0
+035c366d	0f114018	movups xmmword ptr [rax + 0x18], xmm0
+035c3671	48890424	mov qword ptr [rsp], rax
+035c3675	4889442408	mov qword ptr [rsp + 8], rax
+035c3693	48c7431001000000	mov qword ptr [rbx + 0x10], 1
+035c369d	0f1103	movups xmmword ptr [rbx], xmm0
+035c36a0	48c7431000000000	mov qword ptr [rbx + 0x10], 0
+035c36ae	7410	je 0x35c36c0
+035c36b4	486bf068	imul rsi, rax, 0x68
+035c36b8	31d2	xor edx, edx
+035c36ba	ff15e0bdf102	call qword ptr [rip + 0x2f1bde0]
+035c36cb	bf08000000	mov edi, 8
+035c36d0	be28000000	mov esi, 0x28
+035c36d5	ff15b5bdf102	call qword ptr [rip + 0x2f1bdb5]
+035c36e5	e86606f700	call 0x4533d50
+035c36ed	e83ee7fc00	call 0x4591e30
+035c36f5	e856d3e202	call 0x63f0a50
+035c36fa	ff15c0bdf102	call qword ptr [rip + 0x2f1bdc0]
+035c3700	ff15babdf102	call qword ptr [rip + 0x2f1bdba]
+03ebf640	e8cb3f70ff	call 0x35c3610

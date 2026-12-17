@@ -1,0 +1,30 @@
+$ python3 -B research/work-items/RE-007-node115-dex-registry-state-index-ledger/verify.py
+373 functions load a registry panic location; 197 load no other first-party location
+124 of those have no registered window, 285498 bytes
+  St 68 functions 159751 bytes
+  St2 46 functions 110537 bytes
+  neither 10 functions 15210 bytes
+functions that mix both layouts: 0 of 197
+  open question 0x22b40c0 1267 bytes, 1 direct callers
+  open question 0x2bc0050 877 bytes, 2 direct callers
+  open question 0x2c425d0 3934 bytes, 1 direct callers
+  open question 0x2c44900 834 bytes, 1 direct callers
+  open question 0x38e06a0 2481 bytes, 0 direct callers
+  open question 0x38e2e10 2016 bytes, 0 direct callers
+  open question 0x4527670 433 bytes, 3 direct callers
+  open question 0x55a6f90 834 bytes, 2 direct callers
+  open question 0x5ace710 1267 bytes, 1 direct callers
+  open question 0x5acf840 1267 bytes, 1 direct callers
+  0x38e06a0 is HyperEVM read precompile 0x0802
+  0x38e2e10 is HyperEVM read precompile 0x080f
+  0x22b40c0 <- 0x23788c0 - [] <- [('0x2bdf8f0', '-', ['asset/pdi.rs', 'books.rs', 'bucket_guard.rs'])]
+  0x5ace710 <- 0x5b95470 - [] <- [('0x54a9c70', '-', ['asset/pdi.rs', 'books.rs', 'bucket_guard.rs'])]
+  0x5acf840 <- 0x5b8ec40 - [] <- [('0x54b66b0', '-', ['asset/pdi.rs', 'books.rs', 'bucket_guard.rs'])]
+  0x2c425d0 <- 0x2c47660 - ['asset/pdi.rs'] <- [('0x29467e0', '-', [])]
+  0x2c44900 <- 0x2c47660 - ['asset/pdi.rs'] <- [('0x29467e0', '-', [])]
+  0x55a6f90 <- 0x55aca20 - ['asset/pdi.rs'] <- [('0x52562e0', 'action-dispatch', [])]
+  0x55a6f90 <- 0x55b2720 - ['asset/pdi.rs'] <- [('0x52563e0', 'action-dispatch', [])]
+  0x2bc0050 <- 0x22efec0 - [] <- [('0x23f5460', '-', ['book/book/impl_insert_order.rs', 'dex_registry/clearinghouses.rs'])]
+  0x2bc0050 <- 0x2c2e060 orderbook [] <- [('0x2703230', '-', ['dex_registry/clearinghouses.rs', 'qtys/mod.rs'])]
+open functions called only from dex-registry windows: 0
+control: 7 of 3000 functions outside the list read a vector length offset of either state

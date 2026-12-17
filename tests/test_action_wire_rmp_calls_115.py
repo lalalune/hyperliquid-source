@@ -82,6 +82,9 @@ class RmpCalls(unittest.TestCase):
         for i, r in enumerate(self.rows):
             start, size, pos = r['start'], r['end']-r['start'], r['source_offset']
             win = live[start]
+            if win['evidence'] == 'research/work-items/RE-005-i3912-action-rmp-fields/comparison.json':
+                win = win['prior_candidate']
+                self.assertEqual(win['evidence'], 'research/work-items/RE-005-i3912-action-rmp-calls/comparison.json')
             prior = win['prior_candidate']
             for key in ('id', 'start', 'end', 'source_kind', 'component', 'target', 'target_body_sha256'):
                 self.assertEqual(win[key], prior[key])

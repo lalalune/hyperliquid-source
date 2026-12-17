@@ -1,0 +1,20 @@
+
+[1/1] test_fork_reader_replay_115.py
+test_compiler_sources_and_shared_owners (test_fork_reader_replay_115.ForkReaderReplay.test_compiler_sources_and_shared_owners) ... FAIL
+
+======================================================================
+FAIL: test_compiler_sources_and_shared_owners (test_fork_reader_replay_115.ForkReaderReplay.test_compiler_sources_and_shared_owners)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/1/tests/test_fork_reader_replay_115.py", line 72, in test_compiler_sources_and_shared_owners
+    self.assertEqual(sum(map(len, groups.values())), len(rows))
+AssertionError: 209 != 234
+
+----------------------------------------------------------------------
+Ran 1 test in 6.338s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_fork_reader_replay_115.py

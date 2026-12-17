@@ -667,6 +667,10 @@ def build_all(img: X.Image) -> tuple[bytes, dict, list[str]]:
     return bytes(blob), doc, lines
 
 
+def verify_report(archived: bytes, fresh: dict) -> dict[str, str]:
+    return load_mod("w1_report", W1_DIR / "verify.py").verify_report(archived, fresh)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -686,8 +690,9 @@ def main() -> None:
 
     if not REBUILT.is_file() or REBUILT.read_text() != hex_text:
         raise SystemExit("rebuilt.hex mismatch vs fresh offline rustc 1.95.0 build")
-    if not RECORDS.is_file() or json.loads(RECORDS.read_text()) != doc:
-        raise SystemExit("records.json mismatch vs fresh offline rustc 1.95.0 build")
+    changed = verify_report(RECORDS.read_bytes(), doc)
+    if changed:
+        print("Verified LLVM relocation suffix pairs", changed)
     print(lines[-1])
 
 

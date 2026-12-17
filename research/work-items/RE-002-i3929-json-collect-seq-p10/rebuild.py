@@ -26,7 +26,7 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 PREFIX = 'node115-json-collect-seq-'
 PLT32, GOT_KINDS = 4, (9, 41, 42)
 NAMES = {}
-STAND_IN = re.compile(r'json_collect_seq')
+STAND_IN = re.compile(r'json_collect_seq|json_seq_ext')
 ROLES = ('got', 'location', 'bytes', 'callee', 'library', 'stand-in', 'plt')
 
 
@@ -49,7 +49,11 @@ def demangle(symbols):
 
 
 def check(image, objects, name, start):
-    """Compare one compiled function with the target function at start and bind every operand."""
+    """Compare one compiled function with the target function at start and bind every operand.
+
+    The node keeps several local copies of some library functions (itoa's u64 writer, for one), so
+    one symbol may have several destinations, but only where each holds the code of that symbol.
+    """
     body, rows = objects.functions[name]
     require(compare(body, image.body(start), [f for f, _ in rows])['relocation_qualified'], 'code differs')
     bound, seen = [], {}
@@ -83,10 +87,14 @@ def check(image, objects, name, start):
                 inner = [f for f, _ in inner]
                 row.update(role='callee', symbol=value, bytes=len(theirs),
                            same_code=len(ours) == len(theirs) and blank(ours, inner) == blank(theirs, inner))
+                require(row['same_code'] or 'itoa::' not in clean(value), 'integer writer')
         if kind == 'symbol':
-            require(seen.setdefault(value, address) == address, 'one symbol, two destinations')
+            copies = seen.setdefault(clean(value), {})
+            copies[address] = row.get('same_code')
+            require(len(copies) == 1 or all(copies.values()), 'one symbol, two destinations')
         bound.append(row)
-    require(len(set(seen.values())) == len(seen), 'two symbols, one destination')
+    places = [a for copies in seen.values() for a in copies]
+    require(len(set(places)) == len(places), 'two symbols, one destination')
     return bound
 
 

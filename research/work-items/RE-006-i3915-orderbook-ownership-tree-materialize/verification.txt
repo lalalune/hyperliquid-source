@@ -1,0 +1,13 @@
+Base: b659f4b9efc79b7f76fd80ae79360d08b696bdea (supplied coordinator/w10)
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make -j2 doctor verify: FAILED (baseline), verify_packets existing digest mismatch.
+make -j2 doctor: PASSED (final); optional Ghidra and rustc 1.94.1 unavailable.
+make -j2 verify: FAILED (final), same baseline error:
+  verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+  make: *** [Makefile:14: verify] Error 1
+Artifact hashes/signatures and 39 imported files passed before that failure.
+python3 -B research/work-items/RE-006-i3915-orderbook-ownership-tree-materialize/replay.py: PASSED.
+Replay stdout identical to checks.txt; two Rust tests, 75 fixtures, two rejected compiled mutants.
+Prior c2c77f422 priority-reset replay: PASSED (ROOT adapted in memory; retained files unchanged).
+No target execution, networking, inventory/literal interpretation or gate changes.
+Full suite/catalogue: coordinator-owned; not claimed here.

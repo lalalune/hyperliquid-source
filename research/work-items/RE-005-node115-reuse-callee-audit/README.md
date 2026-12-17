@@ -39,6 +39,12 @@ addresses, FDE sizes and SHA-256s). A copy fails when any site is `fde-size-diff
 kept here as `first-decoder-record.json` (the `comparison.json` of that packet at `a39a24faf9`). Figures and
 acceptance rule are unchanged. For the newer record that packet runs `site()` itself, also for library records.
 
+Update 2026-12-17 (later): `RE-010-alt-action-serializers` got a new record too (4,114 functions, `SpotDeployAction`
+fix). The record judged here is kept as `snapshot/first-serializer-record.json` (the `comparison.json` of that packet at
+`cbea137831`, stored with each compiled function once). The snapshot lies one directory down so that census scripts
+which read every `records` list of a work item do not take it for a placement. That packet judges its new copies with
+`site()` itself.
+
 ## Not changed (unknowns / held)
 
 - 220 failing copies in `fp-action-wire.json` stay registered from other sources: 216 windows sourced

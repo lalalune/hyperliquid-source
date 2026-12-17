@@ -214,7 +214,7 @@ pub mod spot_deploy {
     pub enum SpotDeployAction {
         RegisterToken(TokenSpec),
         RegisterToken2 {
-            spec: TokenSpec,
+            spec: Unvalidated<TokenSpec>,
             max_gas: Unvalidated<u64>,
             #[serde(skip_serializing_if = "Option::is_none")]
             full_name: Option<UnvalidatedString>,

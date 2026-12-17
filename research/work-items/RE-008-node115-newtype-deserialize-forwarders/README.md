@@ -13,12 +13,12 @@ type name and the immediate equals its length:
 | FDE | name literal | component registered |
 | --- | --- | --- |
 | 0x4d6dbd0 | 0x9160e5 Nonce | consensus |
-| 0x535ea20 | 0x924d0a Round | serialization |
-| 0x535eb60 | 0x924d16 BridgeEpoch | serialization |
-| 0x537f6e0 | 0x924f08 FpDecimal | serialization |
-| 0x53d4a10 | 0x925483 Decibps | serialization |
-| 0x5913df0 | 0x93800f Oid | serialization |
-| 0x5a0f570 | 0x93a73f TwapId | serialization |
+| 0x535ea20 | 0x924d0a Round | consensus |
+| 0x535eb60 | 0x924d16 BridgeEpoch | bridge |
+| 0x537f6e0 | 0x924f08 FpDecimal | l1-shared |
+| 0x53d4a10 | 0x925483 Decibps | l1-shared |
+| 0x5913df0 | 0x93800f Oid | orderbook |
+| 0x5a0f570 | 0x93a73f TwapId | orderbook |
 
 0x47a1da0 is already registered as rmp-serde 1.3.0
 <&mut rmp_serde::decode::Deserializer as Deserializer>::deserialize_newtype_struct
@@ -35,7 +35,8 @@ one bit fails unless it falls in a relocation field (17 controls per window).
 
 7 new windows, 119 bytes, relocation-qualified and linked-equal. The overlap scan was empty
 before registration. Nonce (0x4d6dbd0) is the only one the residual ledger attributes to
-consensus; the other six go to fp-serialization.json.
+consensus; the other six were first registered in fp-serialization.json and have since moved
+(see Inferences).
 
 ## Inferences (not proven by bytes)
 
@@ -46,8 +47,13 @@ consensus; the other six go to fp-serialization.json.
   &'static str in rdx/rcx, ZST visitor).
 - One callee body serves seven visitors, which suggests identical-code folding of the
   per-visitor monomorphs. Not checked here.
-- The component split follows the residual ledger's neighbour attribution, not source
-  knowledge of where each newtype is defined.
+- Each window is credited to the component that holds the reviewed Visitor::expecting
+  windows of the same type (BridgeEpoch: bridge; FpDecimal and Decibps: l1-shared; Oid and
+  TwapId: orderbook) or its codecs (Round: consensus). Deserialize for Oid also has four
+  registered action-wire windows, so that type's home is the least certain. Until 2026-12-17 the
+  six were credited to serialization by neighbour attribution only. None of them uses the
+  bincode fork. See
+  [the owner review](../RE-005-node115-serialization-codec-closure/README.md).
 
 ## Reproduce
 

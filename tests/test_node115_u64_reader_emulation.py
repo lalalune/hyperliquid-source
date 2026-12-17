@@ -9,6 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-u64-reader-emulation"
+MAINTAINED = ROOT / "src/node115-u64-reader-state/lib.rs"
 READER = ROOT / "src/node115-gossip-rpc-request/reader"
 IMPORTED = "research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a/lib.rs"
 
@@ -42,7 +43,14 @@ class U64ReaderEmulation(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_imported_source_is_the_maintained_reader(self):
-        self.assertEqual((ROOT / IMPORTED).read_bytes(), (ROOT / "src/node115-u64-reader-state/lib.rs").read_bytes())
+        # The maintained crate now appends the #115 u64 + 32-byte prefix
+        # decoder. The entire preceding reader must still match the import.
+        reader, marker, extension = MAINTAINED.read_bytes().partition(
+            b"\n/// Decode the prefix observed at #115 0x5821720"
+        )
+        self.assertTrue(marker)
+        self.assertEqual(reader, (ROOT / IMPORTED).read_bytes())
+        self.assertIn(b"pub fn decode_u64_bytes32(", extension)
 
     @unittest.skipUnless(shutil.which("cargo"), "cargo is not installed")
     def test_source_matches_and_wrong_sources_fail(self):
@@ -50,6 +58,15 @@ class U64ReaderEmulation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             scratch = Path(directory)
             run = cargo_test(READER / "Cargo.toml", scratch / "target")
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            # Run the same binary-derived rows against the full maintained
+            # source, using a separate adapter and empty target directory.
+            live = scratch / "maintained"
+            crate = live / READER.relative_to(ROOT)
+            shutil.copytree(READER, crate)
+            (live / IMPORTED).parent.mkdir(parents=True)
+            shutil.copyfile(MAINTAINED, live / IMPORTED)
+            run = cargo_test(crate / "Cargo.toml", live / "target")
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             for index, (old, new) in enumerate(WRONG):
                 with self.subTest(old=old, new=new):

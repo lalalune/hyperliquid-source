@@ -1,0 +1,36 @@
+Target #115 SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Reference HEAD 28db14324bba70fec04fd2692ad2adbec7958044
+Branch codex/next-twelve-36; initially clean; no networking or captured execution.
+
+PASS make doctor >work/worker36/doctor.log 2>&1
+PASS make verify >work/worker36/verify.log 2>&1
+Baseline verify: 10684 manifests, 77782 entries, one pre-existing grandfathered row.
+
+PASS python3 -B research/work-items/RE-008-i3928-staking-rebuild-physical-removal/replay.py --record
+PASS python3 -B research/work-items/RE-008-i3928-staking-rebuild-physical-removal/replay.py
+Primary absolute packet root:
+/home/user/jobs/6/research/work-items/RE-008-i3928-staking-rebuild-physical-removal
+PASS python3 -B work/worker36/physical-isolated/research/work-items/RE-008-i3928-staking-rebuild-physical-removal/replay.py
+Isolated absolute packet root:
+/home/user/jobs/6/work/worker36/physical-isolated/research/work-items/RE-008-i3928-staking-rebuild-physical-removal
+PASS cmp work/worker36/physical-replay.log work/worker36/physical-isolated.log
+Isolation contains only this new packet, the new Rust module, tools/fde_extents.py,
+tools/elf_index.py, and a hardlink to the read-only target artifact, plus replay outputs.
+No shared registry, prior evidence or Git history is available to that replay.
+
+PASS CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/worker36/physical-crate-target" cargo test --offline --locked -j 2 --manifest-path src/node115-validator-unregister/Cargo.toml
+This regression test checks the existing crate; the new module is exercised directly
+by the packet's rustc-built harness, not an unmodified crate-root export.
+All positive checks passed. Eight deliberate incorrect source variants exited 101
+with assertion failures on every replay. Initial exploratory compiler invocation
+reported an unused BTreeSet import; the probe import was narrowed before validation.
+No inventory/literal interpretation; make reproduce not applicable.
+Full suite/catalogue and integration remain coordinator work. No gates changed.
+
+PASS isolated-working-directory replay:
+(cd work/worker36/physical-isolated && python3 -B research/work-items/RE-008-i3928-staking-rebuild-physical-removal/replay.py)
+PASS sha256sum -c research/work-items/RE-008-i3928-staking-rebuild-physical-removal/MANIFEST.sha256 in both roots.
+PASS rustfmt +1.95.0 --edition 2021 --config skip_children=true --check on physical_removal.rs, checks.rs, compiler_probe.rs.
+PASS final make verify >work/worker36/physical-final-verify.log 2>&1 (exit 0).
+PASS git diff --check and git diff --cached --check.
+Six existing crate regression tests passed; no failed positive tests were bypassed.

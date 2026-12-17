@@ -1,0 +1,15 @@
+error[E0502]: cannot borrow `*debt` as mutable because it is also borrowed as immutable
+  --> /home/user/jobs/5/research/work-items/RE-001-i11387-w16n27-logger-guard-release/tests.rs:32:41
+   |
+22 |             let mut guard = Guard { allocation: allocation.as_ptr(), debt: if mode == 0 { None } else { Some(debt) } };
+   |                                                                                                         ----------
+   |                                                                                                         |    |
+   |                                                                                                         |    immutable borrow occurs here
+   |                                                                                                         this usage requires that `*debt` is borrowed for `'static`
+...
+32 |             unsafe { drop(Box::from_raw(debt as *mut AtomicUsize)) };
+   |                                         ^^^^ mutable borrow occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.

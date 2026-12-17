@@ -1,0 +1,13 @@
+
+running 7 tests
+test tests::content_error_precedes_excess ... ok
+test tests::overlong_drops_content_before_iterator ... ok
+test tests::sentinel_consumption ... ok
+test tests::helper_none_tag ... ok
+test tests::number_error_precedes_missing_second ... ok
+test tests::unwind_releases_only_acquired_ownership ... ok
+test tests::success_transfers_all_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"boundary_cases": 900, "byte_corruptions_rejected": 528, "compiled_byte_identity": false, "rust": "rustc 1.95.0 (59807616e 2026-04-14)", "source_mutants_rejected": 9, "target_body_bytes": 528, "target_emulated": false, "target_executed": false}

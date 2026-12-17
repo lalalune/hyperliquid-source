@@ -1,0 +1,52 @@
+"""RE-009 #3923, lower ABCI root date visitor and descriptor checks."""
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-009-node115-abci-low-root-date'
+spec = importlib.util.spec_from_file_location('root_date', PACKET / 'verify.py')
+v = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v)
+
+
+class RootDate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.node = v.leaf.Image(v.leaf.TARGET.read_bytes(), target=True)
+        cls.row, = json.loads((PACKET / 'records.json').read_bytes())['records']
+
+    def test_descriptor_and_retargeted_thunk(self):
+        self.assertEqual(self.row['path'], v.path(self.node))
+        slot = self.row['path']['slot']
+        old = self.node.dynamic[slot]
+        try:
+            # Redirect to the ordinary four-byte writer, losing date conversion.
+            self.node.dynamic[slot] = (8, 0x141bd00)
+            with self.assertRaisesRegex(ValueError, 'date jump'):
+                v.path(self.node)
+        finally:
+            self.node.dynamic[slot] = old
+
+    def test_complete_relocation_mask(self):
+        r = self.row
+        node = self.node
+        self.assertEqual(v.leaf.sha(node.data), v.leaf.SHA)
+        self.assertEqual(node.fdes[v.START, v.START+265], r['target_fde'])
+        target = node.read(v.START, 265)
+        source = (PACKET / 'bodies.bin').read_bytes()
+        self.assertEqual(len(source), len(target))
+        self.assertEqual(v.leaf.sha(source), r['source_body_sha256'])
+        self.assertEqual(v.leaf.sha(target), r['target_body_sha256'])
+        for va, body, key in [(v.START, target, 'target'), (r['source_va'], source, 'compiled')]:
+            self.assertEqual(v.leaf.fields(va, body),
+                             {f['offset']: (f['kind'], f[key]) for f in r['relocations']})
+        mask = {p for f in r['relocations'] for p in range(f['offset'], f['offset']+4)}
+        self.assertEqual(len(mask), 32)
+        self.assertTrue(all(source[i] == target[i] for i in range(265) if i not in mask))
+        self.assertFalse(mask.intersection(range(106)))  # Date arithmetic has no masks.
+
+
+if __name__ == '__main__':
+    unittest.main()

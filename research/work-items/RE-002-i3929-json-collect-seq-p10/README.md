@@ -6,40 +6,58 @@ Issue #3929, dependency `vendored-crates`. Linux x86-64 node #115, SHA-256
 ## Result
 
 One generic Rust harness, [harness/src/main.rs](harness/src/main.rs), compiled with the published serde_json
-1.0.154, serde 1.0.229 and itoa 1.0.11, gives 48 bodies that equal 158 whole `.text` functions
-(294,817 bytes) outside their relocation fields. None of the 158 was registered before. Relocation fields stay zero in
-[bodies.bin](bodies.bin), so no window is raw-equal; 280,049 bytes are equal as they stand.
+1.0.154, serde 1.0.229 and itoa 1.0.11, gives 83 bodies that equal 254 whole `.text` functions
+(472,272 bytes) outside their relocation fields. Relocation fields stay zero in [bodies.bin](bodies.bin), so no
+window is raw-equal; 448,478 bytes are equal as they stand.
 
-All 158 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
-the compact formatter, over an iterator of pairs.
+All 254 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
+the compact formatter. The first 158 were registered on 2026-12-17, the other 96 with three more sets of types.
+More functions that this harness matches are held by packets that registered them first and are left out here:
+0x2560330, 0x4605470 and 0x505e3d0 (harness-rematch-02), 54 in dep-json-l1map-pair-seq,
+25 in the i3929-psj windows and 21 in other packets.
 
 ## Observations
 
-- The argument is a nine-word iterator. Word 0 equal to 2 selects two slices of pairs (a ring buffer); other
+- Most take a nine-word iterator. Word 0 equal to 2 selects two slices of pairs (a ring buffer); other
   values select a B-tree iterator whose length is in word 8. Each item is written as a two-element array.
+- Some take a reference to a vector of pairs and write the first half from behind the second. A map type whose
+  own iterator struct wraps `slice::Iter` gives their code. In one
+  (0x2574b30) each row has a leading word that is not written. The harness forms with `&Vec<(K, V)>`, `&[T]` and
+  `iter().map(..)` that were tried do not.
 - The pair stride and the offset of the second half are read from the code. Stand-in types give that layout.
-- 2,594 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
-  escaping, SerializeTuple). For 2,590 the callee has the compiled code outside relocations too.
+- 4,250 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
+  escaping, SerializeTuple). For 4,246 the callee has the compiled code outside relocations too.
 - The other 4 are `SerializeTuple::serialize_element::<&f64>` in 0x2579490, 0x257c2a0, 0x46057c0 and 0x5060ef0.
   The callee there differs, so the second half of those pairs is not an f64. Only the caller is matched.
-- All 296 panic locations name the file, line and column that the compiled code names in serde_json
+- The node holds several copies of the itoa u64 writer, for example 0x243c060 and 0x2e06970. Some functions
+  call two of them. One symbol may therefore have several destinations, where each holds the code of that symbol.
+- The itoa writer must have the compiled code, because the code of the caller does not tell i64 halves
+  (366-byte writer) from u64 halves (322 bytes). For 0x256b3c0 and 0x503e720 an i64 value gives equal caller
+  code, but the node calls the u64 writer, so the value is u64.
+- All 471 panic locations name the file, line and column that the compiled code names in serde_json
   `src/ser.rs`. The target path is `z_vendor/serde_json`.
 - Every GOT slot leads to the symbol or to one fixed function per compiled symbol.
 
 ## Inferences and limits
 
-- The iterator is written as the repository's `L1Map` (ring while small, B-tree when large). That type and
-  its names are inferred. The compiled bytes fix only layout and control flow.
-- The element types are layout stand-ins: `H160` is 20 bytes passed to a hex writer, `W<N>` and
-  `H<N>` are N words or half words with an out-of-line writer. 444 operands lead to stand-ins or to the
-  out-of-line tree step. Their addresses and sizes are recorded, not their identity. Windows name no type.
+- The iterator is written as the `L1Map` of this repository (ring while small, B-tree when large), the other
+  container as `VecMap`. Those types and their names are inferred. The compiled bytes fix only layout and
+  control flow.
+- The element types are layout stand-ins: `H160` is 20 bytes passed to a hex writer, `W<N>`, `H<N>` and `P<N>`
+  are payloads with an out-of-line writer, `PhantomData` stands for a key that is written as null, `Date`
+  and `Day` are 12 and 4 bytes written through a Debug form, `Q` and `Fw` are written through their first
+  field only, and `G` is `W` with a tag that makes each use a type of its own. 654 operands lead to stand-ins or to the out-of-line tree step.
+  Their addresses and sizes are recorded, not their identity. Windows name no type.
+- Integer newtypes from [harness/ext](harness/ext/src/lib.rs) load their word later than those of the main crate.
+  Hand-written and derived `Serialize` differ in instruction order. This suggests, but does not prove, which form
+  the types of the node have.
 - `equal_candidates` counts how many harness instances compile to the same code for a target.
 - The tree step is kept out of line by an attribute, because the node shares it between many callers.
 
 ## Controls and reproduction
 
-[rebuild.py](rebuild.py) refuses flipped bits, starts shifted by one byte and omitted relocations, two destinations for one symbol and one
-destination for two symbols. The counts and the result of a second clean build are in [offline.log](offline.log).
+[rebuild.py](rebuild.py) refuses flipped bits, starts shifted by one byte and omitted relocations, two destinations
+for one symbol unless they hold equal code, and one destination for two symbols. The counts and the result of a second clean build are in [offline.log](offline.log).
 
 ```sh
 p=research/work-items/RE-002-i3929-json-collect-seq-p10
@@ -48,5 +66,4 @@ python3 -B $p/rebuild.py --build NEW_DIR      # compile, search and compare with
 python3 tools/run_tests.py --only tests/test_json_collect_seq_p10_115.py
 ```
 
-Next: the shapes of this family whose halves are written inline in other ways (NaiveDateTime text, nested
-sequences, `Vec` of pairs).
+Next: the shapes of this family with nested containers, serde content serializers and other writers.

@@ -1,0 +1,25 @@
+Reference: 120f09890; branch codex/verified-round8-44
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify: exit 0
+  analysis_ready=true; exact_rebuild_ready=false
+  authenticated retained artifacts and 39 imported files
+  Verified 10061 evidence-packet manifests and 72968 entries
+  (2651 grandfathered rows reference no committed file).
+make reproduce: exit 0; reproduced both retained inventories
+python3 research/work-items/RE-011-i3922-evm-rpc-rebuild-pinned-read/replay.py: exit 0
+  repeated with retained snapshots, identical full records
+  3 debug + 3 release tests, 5 static + 5 source controls
+CARGO_TARGET_DIR="$PWD/work/round8-44/replay/cargo" cargo +1.95.0 test --offline --locked -j 2 --manifest-path src/evm-rpc/Cargo.toml: exit 0
+  95 tests passed; 0 failed
+git diff --check: exit 0
+
+Full repository test suite and catalogue remain coordinator-owned.
+No captured target execution or emulation.
+
+Final freshness check: timeout 90 git fetch origin main exited 124 with empty output.
+Available origin/main: 0bca4cc9c081e99684d89d2affccf61273076899.
+Its src/evm-rpc tree differs only by the owned store.rs module export;
+no pinned-read file exists there. Prior commits 273c18fdc and bbac39188
+cover adjacent adapter/slot-string functions and are not duplicated.
+Retained crate-tests.log omits only trailing blank lines; raw log remains in work/.

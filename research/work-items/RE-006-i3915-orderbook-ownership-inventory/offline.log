@@ -1,18 +1,29 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-ownership-inventory/inventory.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-accessor-file:unresolved                        183    630431
+accessor-file:unresolved                        137    318306
+calls-core:orderbook                             27    109342
 core-file:orderbook                              20    177045
-no-file:unresolved                              373    378993
+no-file:unresolved                              297    305480
+other-file:action-wire                            3    135006
+other-file:dex-registry/exchange/foundation/risk     1     46769
 other-file:exchange                              39    304039
+other-file:foundation                             7     15486
+other-file:risk                                  18     34304
+other-file:vaults                                 1      1649
+reviewed-first-party:abci                         1       333
 reviewed-first-party:action-wire                  1        17
+reviewed-first-party:assets                       1       507
 reviewed-first-party:dex-registry                11      2262
 reviewed-first-party:evm                          1      1427
-reviewed-first-party:orderbook                  629    282546
-reviewed-first-party:risk                         2      2270
-reviewed-library:foundation                       5      2110
-reviewed-library:orderbook                        9      3119
-universe {'functions': 1273, 'bytes': 1784259}
-all callers orderbook, reviewed owner: {'library': 189, 'orderbook': 74, 'other first-party': 48}
-old inventory: 749 functions, 14 now reviewed as another owner or library, 108 owned windows missing from it
-inventory.tsv 004a508396f7c4a71fc3195e1df2485740ea4b228d755febfca71793ef954266
+reviewed-first-party:orderbook                  832    860668
+reviewed-first-party:risk                         5      4981
+reviewed-first-party:serialization                1        47
+reviewed-library:foundation                       6      2459
+reviewed-library:orderbook                       11      3792
+universe {'functions': 1420, 'bytes': 2323919}
+all callers orderbook, reviewed owner: {'library': 554, 'orderbook': 149, 'other first-party': 70}
+calls a core-file function, reviewed owner: {'orderbook': 15}
+names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 949, 'orderbook': 0, 'other': 89}
+old inventory: 749 functions, 19 now reviewed as another owner or library, 289 owned windows missing from it
+inventory.tsv 1553d5762e8ce163bfc3ac059a5abfa8f3c8d2e4e062bcbbee44fc09b657d581
 6 corruptions rejected; total_function_windows stays null

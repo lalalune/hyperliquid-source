@@ -1,0 +1,445 @@
+$ python3 verify.py --build
+103 | pub type __gnuc_va_list = __builtin_va_list;
+104 | pub type va_list = __builtin_va_list;
+105 | pub type wchar_t = libc::c_int;
+106 | pub type __u_char = libc::c_uchar;
+107 | pub type __u_short = libc::c_ushort;
+108 | pub type __u_int = libc::c_uint;
+109 | pub type __u_long = libc::c_ulong;
+110 | pub type __int8_t = libc::c_schar;
+111 | pub type __uint8_t = libc::c_uchar;
+112 | pub type __int16_t = libc::c_short;
+113 | pub type __uint16_t = libc::c_ushort;
+114 | pub type __int32_t = libc::c_int;
+115 | pub type __uint32_t = libc::c_uint;
+116 | pub type __int64_t = libc::c_long;
+117 | pub type __uint64_t = libc::c_ulong;
+118 | pub type __int_least8_t = __int8_t;
+119 | pub type __uint_least8_t = __uint8_t;
+120 | pub type __int_least16_t = __int16_t;
+121 | pub type __uint_least16_t = __uint16_t;
+122 | pub type __int_least32_t = __int32_t;
+123 | pub type __uint_least32_t = __uint32_t;
+124 | pub type __int_least64_t = __int64_t;
+125 | pub type __uint_least64_t = __uint64_t;
+126 | pub type __quad_t = libc::c_long;
+127 | pub type __u_quad_t = libc::c_ulong;
+128 | pub type __intmax_t = libc::c_long;
+129 | pub type __uintmax_t = libc::c_ulong;
+130 | pub type __dev_t = libc::c_ulong;
+131 | pub type __uid_t = libc::c_uint;
+132 | pub type __gid_t = libc::c_uint;
+133 | pub type __ino_t = libc::c_ulong;
+134 | pub type __ino64_t = libc::c_ulong;
+135 | pub type __mode_t = libc::c_uint;
+136 | pub type __nlink_t = libc::c_ulong;
+137 | pub type __off_t = libc::c_long;
+138 | pub type __off64_t = libc::c_long;
+139 | pub type __pid_t = libc::c_int;
+170 | pub type __clock_t = libc::c_long;
+171 | pub type __rlim_t = libc::c_ulong;
+172 | pub type __rlim64_t = libc::c_ulong;
+173 | pub type __id_t = libc::c_uint;
+174 | pub type __time_t = libc::c_long;
+175 | pub type __useconds_t = libc::c_uint;
+176 | pub type __suseconds_t = libc::c_long;
+177 | pub type __suseconds64_t = libc::c_long;
+178 | pub type __daddr_t = libc::c_int;
+179 | pub type __key_t = libc::c_int;
+180 | pub type __clockid_t = libc::c_int;
+181 | pub type __timer_t = *mut libc::c_void;
+182 | pub type __blksize_t = libc::c_long;
+183 | pub type __blkcnt_t = libc::c_long;
+184 | pub type __blkcnt64_t = libc::c_long;
+185 | pub type __fsblkcnt_t = libc::c_ulong;
+186 | pub type __fsblkcnt64_t = libc::c_ulong;
+187 | pub type __fsfilcnt_t = libc::c_ulong;
+188 | pub type __fsfilcnt64_t = libc::c_ulong;
+189 | pub type __fsword_t = libc::c_long;
+190 | pub type __ssize_t = libc::c_long;
+191 | pub type __syscall_slong_t = libc::c_long;
+192 | pub type __syscall_ulong_t = libc::c_ulong;
+193 | pub type __loff_t = __off64_t;
+194 | pub type __caddr_t = *mut libc::c_char;
+195 | pub type __intptr_t = libc::c_long;
+196 | pub type __socklen_t = libc::c_uint;
+197 | pub type __sig_atomic_t = libc::c_int;
+198 | pub type int_least8_t = __int_least8_t;
+199 | pub type int_least16_t = __int_least16_t;
+200 | pub type int_least32_t = __int_least32_t;
+201 | pub type int_least64_t = __int_least64_t;
+202 | pub type uint_least8_t = __uint_least8_t;
+203 | pub type uint_least16_t = __uint_least16_t;
+204 | pub type uint_least32_t = __uint_least32_t;
+205 | pub type uint_least64_t = __uint_least64_t;
+206 | pub type int_fast8_t = libc::c_schar;
+207 | pub type int_fast16_t = libc::c_long;
+208 | pub type int_fast32_t = libc::c_long;
+209 | pub type int_fast64_t = libc::c_long;
+210 | pub type uint_fast8_t = libc::c_uchar;
+211 | pub type uint_fast16_t = libc::c_ulong;
+212 | pub type uint_fast32_t = libc::c_ulong;
+213 | pub type uint_fast64_t = libc::c_ulong;
+214 | pub type intmax_t = __intmax_t;
+215 | pub type uintmax_t = __uintmax_t;
+2205 | pub type _bindgen_ty_1 = libc::c_uint;
+2214 | pub type _bindgen_ty_2 = libc::c_uint;
+2761 | pub type _bindgen_ty_3 = libc::c_uint;
+3258 | pub type _bindgen_ty_4 = libc::c_uint;
+3273 | pub type _bindgen_ty_5 = libc::c_uint;
+3292 | pub type _bindgen_ty_6 = libc::c_uint;
+3361 | pub type _bindgen_ty_7 = libc::c_uint;
+3439 | pub type _bindgen_ty_8 = libc::c_uint;
+4334 | pub type _bindgen_ty_9 = libc::c_uint;
+5380 | pub type __builtin_va_list = [__va_list_tag; 1usize];
+3 | pub const __bool_true_false_are_defined: u32 = 1;
+4 | pub const true_: u32 = 1;
+5 | pub const false_: u32 = 0;
+43 | pub const __glibc_c99_flexarr_available: u32 = 1;
+2202 | pub const rocksdb_block_based_table_index_type_binary_search: _bindgen_ty_1 = 0;
+2203 | pub const rocksdb_block_based_table_index_type_hash_search: _bindgen_ty_1 = 1;
+2204 | pub const rocksdb_block_based_table_index_type_two_level_index_search: _bindgen_ty_1 = 2;
+2212 | pub const rocksdb_block_based_table_data_block_index_type_binary_search: _bindgen_ty_2 = 0;
+2213 | pub const rocksdb_block_based_table_data_block_index_type_binary_search_and_hash: _bindgen_ty_2 = 1;
+2759 | pub const rocksdb_prepopulate_blob_disable: _bindgen_ty_3 = 0;
+2760 | pub const rocksdb_prepopulate_blob_flush_only: _bindgen_ty_3 = 1;
+3254 | pub const rocksdb_tolerate_corrupted_tail_records_recovery: _bindgen_ty_4 = 0;
+3255 | pub const rocksdb_absolute_consistency_recovery: _bindgen_ty_4 = 1;
+3256 | pub const rocksdb_point_in_time_recovery: _bindgen_ty_4 = 2;
+3257 | pub const rocksdb_skip_any_corrupted_records_recovery: _bindgen_ty_4 = 3;
+3265 | pub const rocksdb_no_compression: _bindgen_ty_5 = 0;
+3266 | pub const rocksdb_snappy_compression: _bindgen_ty_5 = 1;
+3267 | pub const rocksdb_zlib_compression: _bindgen_ty_5 = 2;
+3268 | pub const rocksdb_bz2_compression: _bindgen_ty_5 = 3;
+3269 | pub const rocksdb_lz4_compression: _bindgen_ty_5 = 4;
+3270 | pub const rocksdb_lz4hc_compression: _bindgen_ty_5 = 5;
+3271 | pub const rocksdb_xpress_compression: _bindgen_ty_5 = 6;
+3272 | pub const rocksdb_zstd_compression: _bindgen_ty_5 = 7;
+3289 | pub const rocksdb_level_compaction: _bindgen_ty_6 = 0;
+3290 | pub const rocksdb_universal_compaction: _bindgen_ty_6 = 1;
+3291 | pub const rocksdb_fifo_compaction: _bindgen_ty_6 = 2;
+3355 | pub const rocksdb_uninitialized: _bindgen_ty_7 = 0;
+3356 | pub const rocksdb_disable: _bindgen_ty_7 = 1;
+3357 | pub const rocksdb_enable_count: _bindgen_ty_7 = 2;
+3358 | pub const rocksdb_enable_time_except_for_mutex: _bindgen_ty_7 = 3;
+3359 | pub const rocksdb_enable_time: _bindgen_ty_7 = 4;
+3360 | pub const rocksdb_out_of_bounds: _bindgen_ty_7 = 5;
+3362 | pub const rocksdb_user_key_comparison_count: _bindgen_ty_8 = 0;
+3363 | pub const rocksdb_block_cache_hit_count: _bindgen_ty_8 = 1;
+3364 | pub const rocksdb_block_read_count: _bindgen_ty_8 = 2;
+3365 | pub const rocksdb_block_read_byte: _bindgen_ty_8 = 3;
+3366 | pub const rocksdb_block_read_time: _bindgen_ty_8 = 4;
+3367 | pub const rocksdb_block_checksum_time: _bindgen_ty_8 = 5;
+3368 | pub const rocksdb_block_decompress_time: _bindgen_ty_8 = 6;
+3369 | pub const rocksdb_get_read_bytes: _bindgen_ty_8 = 7;
+3370 | pub const rocksdb_multiget_read_bytes: _bindgen_ty_8 = 8;
+3371 | pub const rocksdb_iter_read_bytes: _bindgen_ty_8 = 9;
+3372 | pub const rocksdb_internal_key_skipped_count: _bindgen_ty_8 = 10;
+3373 | pub const rocksdb_internal_delete_skipped_count: _bindgen_ty_8 = 11;
+3374 | pub const rocksdb_internal_recent_skipped_count: _bindgen_ty_8 = 12;
+3375 | pub const rocksdb_internal_merge_count: _bindgen_ty_8 = 13;
+3376 | pub const rocksdb_get_snapshot_time: _bindgen_ty_8 = 14;
+3377 | pub const rocksdb_get_from_memtable_time: _bindgen_ty_8 = 15;
+3378 | pub const rocksdb_get_from_memtable_count: _bindgen_ty_8 = 16;
+3379 | pub const rocksdb_get_post_process_time: _bindgen_ty_8 = 17;
+3380 | pub const rocksdb_get_from_output_files_time: _bindgen_ty_8 = 18;
+3381 | pub const rocksdb_seek_on_memtable_time: _bindgen_ty_8 = 19;
+3382 | pub const rocksdb_seek_on_memtable_count: _bindgen_ty_8 = 20;
+3383 | pub const rocksdb_next_on_memtable_count: _bindgen_ty_8 = 21;
+3384 | pub const rocksdb_prev_on_memtable_count: _bindgen_ty_8 = 22;
+3385 | pub const rocksdb_seek_child_seek_time: _bindgen_ty_8 = 23;
+3386 | pub const rocksdb_seek_child_seek_count: _bindgen_ty_8 = 24;
+3387 | pub const rocksdb_seek_min_heap_time: _bindgen_ty_8 = 25;
+3388 | pub const rocksdb_seek_max_heap_time: _bindgen_ty_8 = 26;
+3389 | pub const rocksdb_seek_internal_seek_time: _bindgen_ty_8 = 27;
+3390 | pub const rocksdb_find_next_user_entry_time: _bindgen_ty_8 = 28;
+3391 | pub const rocksdb_write_wal_time: _bindgen_ty_8 = 29;
+3392 | pub const rocksdb_write_memtable_time: _bindgen_ty_8 = 30;
+3393 | pub const rocksdb_write_delay_time: _bindgen_ty_8 = 31;
+3394 | pub const rocksdb_write_pre_and_post_process_time: _bindgen_ty_8 = 32;
+3395 | pub const rocksdb_db_mutex_lock_nanos: _bindgen_ty_8 = 33;
+3396 | pub const rocksdb_db_condition_wait_nanos: _bindgen_ty_8 = 34;
+3397 | pub const rocksdb_merge_operator_time_nanos: _bindgen_ty_8 = 35;
+3398 | pub const rocksdb_read_index_block_nanos: _bindgen_ty_8 = 36;
+3399 | pub const rocksdb_read_filter_block_nanos: _bindgen_ty_8 = 37;
+3400 | pub const rocksdb_new_table_block_iter_nanos: _bindgen_ty_8 = 38;
+3401 | pub const rocksdb_new_table_iterator_nanos: _bindgen_ty_8 = 39;
+3402 | pub const rocksdb_block_seek_nanos: _bindgen_ty_8 = 40;
+3403 | pub const rocksdb_find_table_nanos: _bindgen_ty_8 = 41;
+3404 | pub const rocksdb_bloom_memtable_hit_count: _bindgen_ty_8 = 42;
+3405 | pub const rocksdb_bloom_memtable_miss_count: _bindgen_ty_8 = 43;
+3406 | pub const rocksdb_bloom_sst_hit_count: _bindgen_ty_8 = 44;
+3407 | pub const rocksdb_bloom_sst_miss_count: _bindgen_ty_8 = 45;
+3408 | pub const rocksdb_key_lock_wait_time: _bindgen_ty_8 = 46;
+3409 | pub const rocksdb_key_lock_wait_count: _bindgen_ty_8 = 47;
+3410 | pub const rocksdb_env_new_sequential_file_nanos: _bindgen_ty_8 = 48;
+3411 | pub const rocksdb_env_new_random_access_file_nanos: _bindgen_ty_8 = 49;
+3412 | pub const rocksdb_env_new_writable_file_nanos: _bindgen_ty_8 = 50;
+3413 | pub const rocksdb_env_reuse_writable_file_nanos: _bindgen_ty_8 = 51;
+3414 | pub const rocksdb_env_new_random_rw_file_nanos: _bindgen_ty_8 = 52;
+3415 | pub const rocksdb_env_new_directory_nanos: _bindgen_ty_8 = 53;
+3416 | pub const rocksdb_env_file_exists_nanos: _bindgen_ty_8 = 54;
+3417 | pub const rocksdb_env_get_children_nanos: _bindgen_ty_8 = 55;
+3418 | pub const rocksdb_env_get_children_file_attributes_nanos: _bindgen_ty_8 = 56;
+3419 | pub const rocksdb_env_delete_file_nanos: _bindgen_ty_8 = 57;
+3420 | pub const rocksdb_env_create_dir_nanos: _bindgen_ty_8 = 58;
+3421 | pub const rocksdb_env_create_dir_if_missing_nanos: _bindgen_ty_8 = 59;
+3422 | pub const rocksdb_env_delete_dir_nanos: _bindgen_ty_8 = 60;
+3423 | pub const rocksdb_env_get_file_size_nanos: _bindgen_ty_8 = 61;
+3424 | pub const rocksdb_env_get_file_modification_time_nanos: _bindgen_ty_8 = 62;
+3425 | pub const rocksdb_env_rename_file_nanos: _bindgen_ty_8 = 63;
+3426 | pub const rocksdb_env_link_file_nanos: _bindgen_ty_8 = 64;
+3427 | pub const rocksdb_env_lock_file_nanos: _bindgen_ty_8 = 65;
+3428 | pub const rocksdb_env_unlock_file_nanos: _bindgen_ty_8 = 66;
+3429 | pub const rocksdb_env_new_logger_nanos: _bindgen_ty_8 = 67;
+3430 | pub const rocksdb_number_async_seek: _bindgen_ty_8 = 68;
+3431 | pub const rocksdb_blob_cache_hit_count: _bindgen_ty_8 = 69;
+3432 | pub const rocksdb_blob_read_count: _bindgen_ty_8 = 70;
+3433 | pub const rocksdb_blob_read_byte: _bindgen_ty_8 = 71;
+3434 | pub const rocksdb_blob_read_time: _bindgen_ty_8 = 72;
+3435 | pub const rocksdb_blob_checksum_time: _bindgen_ty_8 = 73;
+3436 | pub const rocksdb_blob_decompress_time: _bindgen_ty_8 = 74;
+3437 | pub const rocksdb_internal_range_del_reseek_count: _bindgen_ty_8 = 75;
+3438 | pub const rocksdb_total_metric_count: _bindgen_ty_8 = 78;
+4332 | pub const rocksdb_similar_size_compaction_stop_style: _bindgen_ty_9 = 0;
+4333 | pub const rocksdb_total_size_compaction_stop_style: _bindgen_ty_9 = 1;
+95 | ...r>, Vec<(K, Result<V, DbError>)>) = Table::scan; black_box(black_box(r)(t, &[]));
+build: _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3key17h9a21c7ffc7574d19E 411 B, 14 relocations, sha256 df6915b8c0ac6f736a7596044ad2c756264cfb2b25540d0bcf895f9ffe43b596
+build: _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3key17h0e679d0556c4feddE 345 B, 15 relocations, sha256 da9cce1399c0cf248c662b64b058a44441708e7dfd47e82f2c1aabd9919f8e49
+build: _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3key17h6b88efd698bc0d19E 347 B, 15 relocations, sha256 60b499fc98b81c4ec9c058882ac78ab2b5b42c2ff602713e7db933a0a45e64fd
+build: _ZN20evm_db_table_helpers6decode17h4b3243962b508b51E 417 B, 15 relocations, sha256 da225f9018d71ef94e61ca011c8c11c9b2b6038d8843c1b30ef62c106a6442c3
+build: _ZN20evm_db_table_helpers6decode17h7afd14b909ed103bE 437 B, 15 relocations, sha256 bf15ebd36c70b27c9620de41710414c33b5fe5a31fdd2ad7f667644203ddaacd
+build: _ZN20evm_db_table_helpers6decode17hff56dbcc24c6fb0aE 393 B, 15 relocations, sha256 336e79136ac207edef22701efb7919151ec23562cf71cf1cba6ab9945e9fb694
+build: _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3key17h0e679d0556c4feddE 345 B, 15 relocations, sha256 da9cce1399c0cf248c662b64b058a44441708e7dfd47e82f2c1aabd9919f8e49
+0x3d47d20..0x3d47ebb 411 B: raw equal 358, relocation fields 14, relocation-qualified True, twins []
+   {"equal": true, "field": 30, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 58, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 86, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 124, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 257, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 276, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 292, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 326, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 342, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 355, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 363, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 382, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 399, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 407, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d47ec0..0x3d48019 345 B: raw equal 288, relocation fields 15, relocation-qualified True, twins ['0x57c4710']
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 193, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 209, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 243, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 268, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 284, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 295, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 303, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 319, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 333, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 341, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d48020..0x3d4817b 347 B: raw equal 290, relocation fields 15, relocation-qualified True, twins []
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 176, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 195, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 211, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 245, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 270, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 286, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 297, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 305, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 321, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 335, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 343, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d48180..0x3d48321 417 B: raw equal 366, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 82, "kind": "function", "node": {"instructions": 500, "instructions_sha256": "410e0768e392bdf6e9b769407a3f9443414e885d51ceabd8cf0e2d30161f4d70", "kind": "function", "masked_sha256": "bc9243765cc03a91f3f01fa792e425f288839c5e478d4455700acaebf1802fa4", "size": 2066}, "node_target": "0x3151e90", "ours": {"instructions": 500, "instructions_sha256": "410e0768e392bdf6e9b769407a3f9443414e885d51ceabd8cf0e2d30161f4d70", "kind": "function", "masked_sha256": "c815f7b8d4218b1adade1c2955e5cc1eeb7f14ee707d836a9a44d2dbd3967584", "size": 2065}}
+   {"equal": true, "field": 124, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 143, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 158, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 175, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 187, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 203, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 226, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 261, "kind": "jump table", "node_target": "0x7bc9b4"}
+   {"equal": false, "field": 280, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 329, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 386, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 399, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 407, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 413, "kind": "GOT", "node_target": "0x64df4c0"}
+0x3d48330..0x3d484e5 437 B: raw equal 386, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 76, "kind": "function", "node": {"instructions": 1299, "instructions_sha256": "20c916ee9ad7d55550994369eff18e8d762858d230f0394f5bdf777a411e314d", "kind": "function", "masked_sha256": "097f2b29768712a37021a76591fc81f1dfdb14cb374f2166b22b77f4a7f48673", "size": 5937}, "node_target": "0x3262b90", "ours": {"instructions": 1275, "instructions_sha256": "3c78cbb40616b7e9e58fd2d38c8168cc6c30d12909c5a0adb487edb84496479f", "kind": "function", "masked_sha256": "cd31e2b548cc363af9eb9c85bce5dbc2345701192e47dce6d71e23c0d20c330e", "size": 5848}}
+   {"equal": true, "field": 115, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 134, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 149, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 166, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 178, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 194, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 217, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 252, "kind": "jump table", "node_target": "0x7bc9d0"}
+   {"equal": false, "field": 271, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 349, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 406, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 419, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 427, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 433, "kind": "GOT", "node_target": "0x64df4c0"}
+0x3d484f0..0x3d48679 393 B: raw equal 341, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 71, "kind": "function", "node": {"instructions": 168, "instructions_sha256": "94387fdc210ba2767b6783387d8d135f9ac395eee573cc327d7e7fd9aa363268", "kind": "function", "masked_sha256": "0970f10d5e5b2ee7fd4860d9a1268e7b9647aad571b445c5793b4360754f4ae2", "size": 834}, "node_target": "0x3916520", "ours": {"instructions": 280, "instructions_sha256": "9417d4222d0316b758b2236216afdc3dea8a5b23010bf193df4b661b7920b7f4", "kind": "function", "masked_sha256": "dc5dcd148c1a010c9a4a9089844dc07e95c7bf2586f730f8133500ef203ead6f", "size": 1428}}
+   {"equal": true, "field": 123, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 142, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 157, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 186, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 205, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 228, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 269, "kind": "jump table", "node_target": "0x7bc9ec"}
+   {"equal": false, "field": 288, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 313, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 362, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 375, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 383, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 389, "kind": "GOT", "node_target": "0x64df4c0"}
+0x57c4710..0x57c4869 345 B: raw equal 300, relocation fields 15, relocation-qualified True, twins ['0x3d47ec0']
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x5b3df10"}
+   {"equal": false, "field": 193, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 209, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 243, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 268, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 284, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 295, "kind": "function", "node_target": "0x57d8780"}
+   {"equal": true, "field": 303, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 319, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 333, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 341, "kind": "PLT import", "node_target": "0x63f0a50"}
+$ python3 verify.py --check
+check: records.json reproduces
+0x3d47d20..0x3d47ebb 411 B: raw equal 358, relocation fields 14, relocation-qualified True, twins []
+   {"equal": true, "field": 30, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 58, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 86, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 124, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 257, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 276, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 292, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 326, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 342, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 355, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 363, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 382, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 399, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 407, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d47ec0..0x3d48019 345 B: raw equal 288, relocation fields 15, relocation-qualified True, twins ['0x57c4710']
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 193, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 209, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 243, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 268, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 284, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 295, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 303, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 319, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 333, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 341, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d48020..0x3d4817b 347 B: raw equal 290, relocation fields 15, relocation-qualified True, twins []
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 176, "kind": "function", "node_target": "0x3d9e820"}
+   {"equal": false, "field": 195, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 211, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 245, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 270, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 286, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 297, "kind": "function", "node_target": "0x3d54580"}
+   {"equal": true, "field": 305, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 321, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 335, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 343, "kind": "PLT import", "node_target": "0x63f0a50"}
+0x3d48180..0x3d48321 417 B: raw equal 366, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 82, "kind": "function", "node": {"instructions": 500, "instructions_sha256": "410e0768e392bdf6e9b769407a3f9443414e885d51ceabd8cf0e2d30161f4d70", "kind": "function", "masked_sha256": "bc9243765cc03a91f3f01fa792e425f288839c5e478d4455700acaebf1802fa4", "size": 2066}, "node_target": "0x3151e90", "ours": {"instructions": 500, "instructions_sha256": "410e0768e392bdf6e9b769407a3f9443414e885d51ceabd8cf0e2d30161f4d70", "kind": "function", "masked_sha256": "c815f7b8d4218b1adade1c2955e5cc1eeb7f14ee707d836a9a44d2dbd3967584", "size": 2065}}
+   {"equal": true, "field": 124, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 143, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 158, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 175, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 187, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 203, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 226, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 261, "kind": "jump table", "node_target": "0x7bc9b4"}
+   {"equal": false, "field": 280, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 329, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 386, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 399, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 407, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 413, "kind": "GOT", "node_target": "0x64df4c0"}
+0x3d48330..0x3d484e5 437 B: raw equal 386, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 76, "kind": "function", "node": {"instructions": 1299, "instructions_sha256": "20c916ee9ad7d55550994369eff18e8d762858d230f0394f5bdf777a411e314d", "kind": "function", "masked_sha256": "097f2b29768712a37021a76591fc81f1dfdb14cb374f2166b22b77f4a7f48673", "size": 5937}, "node_target": "0x3262b90", "ours": {"instructions": 1275, "instructions_sha256": "3c78cbb40616b7e9e58fd2d38c8168cc6c30d12909c5a0adb487edb84496479f", "kind": "function", "masked_sha256": "cd31e2b548cc363af9eb9c85bce5dbc2345701192e47dce6d71e23c0d20c330e", "size": 5848}}
+   {"equal": true, "field": 115, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 134, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 149, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 166, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 178, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 194, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 217, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 252, "kind": "jump table", "node_target": "0x7bc9d0"}
+   {"equal": false, "field": 271, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 349, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 406, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 419, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 427, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 433, "kind": "GOT", "node_target": "0x64df4c0"}
+0x3d484f0..0x3d48679 393 B: raw equal 341, relocation fields 15, relocation-qualified True, twins []
+   {"equal": false, "field": 71, "kind": "function", "node": {"instructions": 168, "instructions_sha256": "94387fdc210ba2767b6783387d8d135f9ac395eee573cc327d7e7fd9aa363268", "kind": "function", "masked_sha256": "0970f10d5e5b2ee7fd4860d9a1268e7b9647aad571b445c5793b4360754f4ae2", "size": 834}, "node_target": "0x3916520", "ours": {"instructions": 280, "instructions_sha256": "9417d4222d0316b758b2236216afdc3dea8a5b23010bf193df4b661b7920b7f4", "kind": "function", "masked_sha256": "dc5dcd148c1a010c9a4a9089844dc07e95c7bf2586f730f8133500ef203ead6f", "size": 1428}}
+   {"equal": true, "field": 123, "hex": "0100014142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3effffff3f3435363738393a3b3c3dffffffffffffff000102030405060708090a0b0c0d0e0f10111213141516171819ffffffffffff1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "kind": "bytes", "node_target": "0x7bd3aa"}
+   {"equal": true, "field": 142, "kind": "function", "node_target": "0x4303530"}
+   {"equal": true, "field": 157, "kind": "GOT", "node_target": "0x64e0a40"}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x3d39fd0"}
+   {"equal": true, "field": 186, "hex": "c0023a20c000", "kind": "bytes", "node_target": "0x4304a5"}
+   {"equal": true, "field": 205, "kind": "GOT", "node_target": "0x64df6e8"}
+   {"equal": false, "field": 228, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"distinct_targets": 3, "entries": 7, "equal": true, "field": 269, "kind": "jump table", "node_target": "0x7bc9ec"}
+   {"equal": false, "field": 288, "kind": "function", "node": {"instructions": 67, "instructions_sha256": "c2425660efc95c6968dc1e84f1804625563d4d20600c10180eea9c78a10de255", "kind": "function", "masked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e", "size": 209}, "node_target": "0x3d57fc0", "ours": {"instructions": 58, "instructions_sha256": "dfc4159565d4f4854fbf09b1071137344187165755990e61811686c9008327be", "kind": "function", "masked_sha256": "b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40", "size": 173}}
+   {"equal": false, "field": 313, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 362, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 375, "kind": "function", "node_target": "0x3d580a0"}
+   {"equal": true, "field": 383, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 389, "kind": "GOT", "node_target": "0x64df4c0"}
+0x57c4710..0x57c4869 345 B: raw equal 300, relocation fields 15, relocation-qualified True, twins ['0x3d47ec0']
+   {"equal": true, "field": 29, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": false, "field": 54, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 81, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": false, "field": 92, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 174, "kind": "function", "node_target": "0x5b3df10"}
+   {"equal": false, "field": 193, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 209, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": false, "field": 243, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 268, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 284, "kind": "GOT", "node_target": "0x64df498"}
+   {"equal": true, "field": 295, "kind": "function", "node_target": "0x57d8780"}
+   {"equal": true, "field": 303, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": true, "field": 319, "kind": "PLT import", "node_target": "0x63f0a50"}
+   {"equal": false, "field": 333, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "747e215acd4a64f31bf1bd3effd03c08683b26c445fe214accd8b9465991b673", "kind": "function", "masked_sha256": "0672f722c18e94a951601825613ab514fb13ee0be3146da0818da0c14c7a2793", "size": 165}}, "node_target": "0x64df4a0", "ours": {"kind": "GOT", "to": {"instructions": 31, "instructions_sha256": "9c77e9581007d3ae057d6197ce252011cc3741e74baab33ebaca9e46b8d8c025", "kind": "function", "masked_sha256": "657f9e0c68ed78bcbaf37052b2e819411ca63d4d53d4c24500cad1440501cf16", "size": 152}}}
+   {"equal": true, "field": 341, "kind": "PLT import", "node_target": "0x63f0a50"}
+$ nm -S evm_db_table_helpers: unmatched reads, scans and get_pinned, size in bytes
+304 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3get17h2d1803302f917131E
+373 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3get17h625713db0a00807bE
+316 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$3get17h8614d1e860667172E
+1091 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$4scan17h11b09a7958b78b4eE
+963 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$4scan17ha5ecbb1ccbeb5f06E
+1050 _ZN20evm_db_table_helpers18Table$LT$K$C$V$GT$4scan17he95a8ade0c0dc409E
+576 _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h648dc027775a7977E

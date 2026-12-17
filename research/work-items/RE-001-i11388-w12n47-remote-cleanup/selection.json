@@ -1,0 +1,45 @@
+{
+  "snapshot": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_overlap_records": [],
+  "interval": [
+    "0x2e7bfc0",
+    "0x2e7bff4"
+  ],
+  "prior_public_comparator_reference": {
+    "path": "research/work-items/RE-002-node115-dep-forks-hyper-fork-proof/README.md",
+    "selected_text": "The verifier reproduces the 200 .rodata prefixes starting at file offset\n0x4305e9 in RE-002-build-provenance and the exact 25-file set from\nRE-002-node115-vendor-inventory. Neither pins a version. The\nRE-002-i3929-hyper-fork-tracing-log-census harness Cargo.lock pins the\npublic comparison archive hyper 0.14.16 (MIT). In its\nsrc/client/connect/http.rs, lines 476\u2013503 construct preferred and fallback\nremotes. Lines 511\u2013525 carry only addresses and timeout, dividing the\nduration by the address count at 518:57. The node zero-divisor edge at\n0x2e7da0c leads to a 53-byte diagnostic and RELATIVE Location 0x645a230\nat z_forks/hyper-fork/src/client/connect/http.rs **546:55**. This gives\na local +28 line displacement. The +42 later in the file reported by\nRE-002-node115-private-forks-provenance cannot be applied uniformly.\nThe other cold edge points to core time.rs 201:18 under the same rustc\ncommit as the probe. The private revision, feature graph and build flags\nremain unknown. The archive is a comparator only.\n\n",
+    "selected_text_sha256": "fc5bc2e35b587baced9f26e984269f65f602f0e7922204f9e271bbb1c1f7ecaf",
+    "status": "Prior local MIT evidence, not newly authenticated public source; actual upstream archive absent from this checkout"
+  },
+  "residual_ledger_record": "0x2e7bfc0\t0x2e7bff4\t52\t\t42310\tdependency:rust-core",
+  "public_archive_pin": {
+    "source": "research/work-items/RE-002-i3929-hyper-fork-tracing-log-census/harness/Cargo.lock",
+    "records": [
+      {
+        "name": "hyper",
+        "version": "0.14.16",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "checksum": "b7ec3e62bdc98a2f0393a5048e4c30ef659440ea6e0e572965103e72bd836f55",
+        "dependencies": [
+          "bytes",
+          "futures-channel",
+          "futures-core",
+          "futures-util",
+          "h2",
+          "http",
+          "http-body",
+          "httparse",
+          "httpdate",
+          "itoa 0.4.8",
+          "pin-project-lite",
+          "socket2 0.4.10",
+          "tokio",
+          "tower-service",
+          "tracing",
+          "want"
+        ]
+      }
+    ]
+  }
+}

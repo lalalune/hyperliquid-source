@@ -34,8 +34,11 @@ mod schedule_cancel;
 mod signers;
 mod spot_send;
 pub mod spot_state;
+pub mod sub_accounts;
 pub mod trades;
 mod usd;
+pub mod user_vaults;
+mod vault_address;
 mod validators;
 pub mod wiring;
 

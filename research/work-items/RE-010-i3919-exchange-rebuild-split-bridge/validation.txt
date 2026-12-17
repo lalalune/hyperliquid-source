@@ -1,0 +1,25 @@
+Snapshot: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+Target: Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Tools: Python 3.12.3; Capstone 5.0.7; pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14); GNU binutils 2.42
+
+python3 research/work-items/RE-010-i3919-exchange-rebuild-split-bridge/replay.py
+PASS: 710 target / 704 compiled bytes; 40 structural corruptions; 7 source mutants; 6824 cases at opt 0 and 3; no identity credit
+
+rustfmt --edition 2021 --check research/work-items/RE-010-i3919-exchange-rebuild-split-bridge/{recovery,check}.rs
+PASS
+
+git diff --check
+PASS
+
+make doctor verify >work/w20/doctor-verify.log 2>&1
+PASS on initial snapshot. analysis_ready=true; exact_rebuild_ready=false.
+Artifact hashes/signatures and 39 imported files passed.
+Verified 10599 evidence-packet manifests and 76997 entries
+(1 grandfathered rows reference no committed file).
+Optional tools and complete build provenance remain missing; this does not
+bypass any packet check or establish a complete node build.
+
+No target execution, emulation, network, services, inventory/literal interpretation,
+shared registry changes, new top-level crate or acceptance gate change.
+Full suite and catalogue checks assigned to coordinator by user.

@@ -1,0 +1,129 @@
+Static PASS: 326 target bytes, 32 instruction controls; caller binding and CFG checked
+Compiler comparison: 340 source bytes != 326 target bytes; 0/1 raw equal; no masks; two builds identical
+Static PASS: 326 target bytes, 32 instruction controls; caller binding and CFG checked
+Compiler comparison: 340 source bytes != 326 target bytes; 0/1 raw equal; no masks; two builds identical
+   Compiling node115-execution-order v0.1.0 (/home/user/jobs/2/src/node115-execution-order)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.98s
+     Running unittests lib.rs (src/node115-execution-order/target/debug/deps/node115_execution_order-61105efc24a7e4c2)
+
+running 6 tests
+test tests::key_order_and_prefix ... ok
+test tests::numeric_then_map_then_set ... ok
+test tests::row_fields_and_padding ... ok
+test tests::tied_selector_contract_witness ... ok
+test nested_history::tests::walk_visits_left_child_separator_then_right_child_before_sorting ... ok
+test tests::independent_pairwise_reference ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nested_history.rs (src/node115-execution-order/target/debug/deps/nested_history-c0de6d5ba9873a1e)
+
+running 3 tests
+test projects_twenty_keys_including_an_internal_separator ... ok
+test short_sort_keeps_distinct_twentieth_bytes_and_compacts_exact_duplicates ... ok
+test nested_projection_requires_a_parentless_root ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/physical_map.rs (src/node115-execution-order/target/debug/deps/physical_map-2fa353211bfff5e3)
+
+running 5 tests
+test malformed_tree_and_count_controls ... ok
+test synthetic_order_control_does_not_sort_or_deduplicate ... ok
+test every_small_wrap_is_forward_and_preserves_duplicates ... ok
+test maximum_node_width_and_ignored_padding ... ok
+test tree_separators_and_ring_agree_in_existing_comparator ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signer_lookup.rs (src/node115-execution-order/target/debug/deps/signer_lookup-5c4b6a6f1310f301)
+
+running 7 tests
+test remap_once_then_sort_and_coalesce ... ok
+test all_twenty_key_and_mapping_bytes_and_unrelated_data ... ok
+test tree_twentieth_byte_and_truncation_controls ... ok
+test physical_representations_feed_the_existing_row_comparison ... ok
+test trees_hit_internal_separators_all_edges_and_leaf_slots ... ok
+test empty_and_malformed_fixture_controls ... ok
+test every_ring_wrap_and_binary_search_boundary ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_execution_order
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-execution-order v0.1.0 (/home/user/jobs/2/src/node115-execution-order)
+    Finished `release` profile [optimized] target(s) in 4.24s
+     Running unittests lib.rs (src/node115-execution-order/target/release/deps/node115_execution_order-40512af914a7cfbf)
+
+running 6 tests
+test tests::key_order_and_prefix ... ok
+test tests::independent_pairwise_reference ... ok
+test tests::tied_selector_contract_witness ... ok
+test tests::numeric_then_map_then_set ... ok
+test tests::row_fields_and_padding ... ok
+test nested_history::tests::walk_visits_left_child_separator_then_right_child_before_sorting ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nested_history.rs (src/node115-execution-order/target/release/deps/nested_history-c8ed164c8a9df93f)
+
+running 3 tests
+test nested_projection_requires_a_parentless_root ... ok
+test short_sort_keeps_distinct_twentieth_bytes_and_compacts_exact_duplicates ... ok
+test projects_twenty_keys_including_an_internal_separator ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/physical_map.rs (src/node115-execution-order/target/release/deps/physical_map-0fabc4e763e81d27)
+
+running 5 tests
+test every_small_wrap_is_forward_and_preserves_duplicates ... ok
+test maximum_node_width_and_ignored_padding ... ok
+test synthetic_order_control_does_not_sort_or_deduplicate ... ok
+test malformed_tree_and_count_controls ... ok
+test tree_separators_and_ring_agree_in_existing_comparator ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signer_lookup.rs (src/node115-execution-order/target/release/deps/signer_lookup-9e911d3839936c73)
+
+running 7 tests
+test all_twenty_key_and_mapping_bytes_and_unrelated_data ... ok
+test empty_and_malformed_fixture_controls ... ok
+test tree_twentieth_byte_and_truncation_controls ... ok
+test physical_representations_feed_the_existing_row_comparison ... ok
+test remap_once_then_sort_and_coalesce ... ok
+test trees_hit_internal_separators_all_edges_and_leaf_slots ... ok
+test every_ring_wrap_and_binary_search_boundary ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_execution_order
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-execution-order v0.1.0 (/home/user/jobs/2/src/node115-execution-order)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.81s
+
+running 4 tests
+test cap_and_half_length_intersections ... ok
+test native_dispatch_and_stack_boundaries ... ok
+test x86_64_layout_overflow_controls_without_allocation ... ok
+test widened_oracle_and_wrong_policy_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test native_dispatch_and_stack_boundaries ... ok
+test cap_and_half_length_intersections ... ok
+test widened_oracle_and_wrong_policy_controls ... ok
+test x86_64_layout_overflow_controls_without_allocation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

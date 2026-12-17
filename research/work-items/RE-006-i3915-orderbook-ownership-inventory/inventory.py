@@ -22,6 +22,9 @@ import ownership  # noqa: E402
 OLD = HERE.parent / "RE-006-node115-orderbook-mapped-inventory/inventory.tsv"
 CORE = ("l1/src/book/", "l1/src/slab/")
 EXCHANGE = "l1/src/exchange/impl_"
+ACCESSOR = ("l1/src/books.rs", "l1/src/dex_registry/clearinghouses.rs", "l1/src/spot_meta.rs",
+            "l1/src/dex_registry/perp_dex.rs", "l1/src/qtys/", "l1/src/perp_meta.rs", "l1/src/asset/pdi.rs")
+COMPONENTS = json.loads((ROOT / "research/components.json").read_text())["components"]
 COLUMNS = ["start", "end", "bytes", "class", "owner", "files", "callers", "sources"]
 
 
@@ -34,14 +37,13 @@ def load():
     extent = dict(fdes)
     starts = [s for s, _ in fdes]
     locations = image.locations()
-    components = json.loads((ROOT / "research/components.json").read_text())["components"]
-    part = {p: ownership.component(p, components) for p in set(locations.values())}
+    part = {p: ownership.component(p, COMPONENTS) for p in set(locations.values())}
 
     def containing(va):
         i = bisect.bisect_right(starts, va) - 1
         return starts[i] if i >= 0 and va < fdes[i][1] else None
 
-    files, callers = {}, collections.defaultdict(set)
+    files, callers, callees = {}, collections.defaultdict(set), collections.defaultdict(set)
     for start, branches, taken, refs, _ in rows:
         named = sorted({locations[r] for r in refs if r in locations and part[locations[r]]})
         if named:
@@ -50,6 +52,7 @@ def load():
             callee = containing(target)
             if callee is not None and callee != start:
                 callers[callee].add(start)
+                callees[start].add(callee)
     pointed = {t for p, t in image.relative.items()
                if image.within(t, ".text") and not image.within(p, ".got")}
     reviewed = {}
@@ -57,20 +60,25 @@ def load():
         if (w["target"] == "node115" and w.get("comparison_mode") != "extent-mismatch"
                 and extent.get(w["start"]) == w["end"]):
             reviewed[w["start"]] = ("library" if w.get("dependency") else "first-party", w["component"])
-    return extent, files, callers, pointed, reviewed, part
+    return extent, files, callers, callees, pointed, reviewed
 
 
-def classify(files):
+def classify(files, calls_core):
     """Owner named by a source file that reviewed windows show is not inlined elsewhere."""
     if any(f.startswith(CORE) for f in files):
         return "core-file", "orderbook"
     if any(f.startswith(EXCHANGE) for f in files):
         return "other-file", "exchange"
+    others = sorted({ownership.component(f, COMPONENTS) for f in files if not f.startswith(ACCESSOR)})
+    if others:
+        return "other-file", "/".join(others)
+    if calls_core:
+        return "calls-core", "orderbook"
     return ("accessor-file" if files else "no-file"), "unresolved"
 
 
-def build(work):
-    extent, files, callers, pointed, reviewed, part = load()
+def build(work, recorded=()):
+    extent, files, callers, callees, pointed, reviewed = load()
     size = {s: e - s for s, e in extent.items()}
     mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
     core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
@@ -78,7 +86,7 @@ def build(work):
     with OLD.open() as stream:
         old = {int(r["start_va"], 16) for r in csv.DictReader(stream, delimiter="\t")}
     sources = {"registry": mine, "core-file": core, "books.rs": books, "old-inventory": old, "work-list": work}
-    universe = set().union(*sources.values())
+    universe = set(recorded).union(*sources.values())
     if not universe <= set(extent):
         raise ValueError("address is not an FDE start")
     table = []
@@ -87,7 +95,7 @@ def build(work):
             kind, name = reviewed[s]
             kind = "reviewed-" + kind
         else:
-            kind, name = classify(files.get(s, []))
+            kind, name = classify(files.get(s, []), bool(callees[s] & core))
         table.append([hex(s), hex(extent[s]), str(size[s]), kind, name, ",".join(files.get(s, [])) or "-",
                       str(len(callers[s])), ",".join(k for k, v in sources.items() if s in v)])
 
@@ -107,6 +115,17 @@ def build(work):
         near = callers[s] - {s}
         if near and near <= seed and s not in pointed:
             rule["library" if kind == "library" else "orderbook" if name == "orderbook" else "other first-party"] += 1
+    direct = collections.Counter()
+    for s, (kind, name) in reviewed.items():
+        if s not in core and callees[s] & core:
+            direct["library" if kind == "library" else name] += 1
+    named = collections.Counter(orderbook=0)
+    for s, (kind, name) in reviewed.items():
+        f = files.get(s, [])
+        others = {ownership.component(x, COMPONENTS) for x in f if not x.startswith(ACCESSOR + CORE)}
+        if others and not any(x.startswith(CORE) for x in f):
+            label = "library" if kind == "library" else name
+            named["orderbook" if label == "orderbook" else "file component" if label in others else "other"] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -114,6 +133,8 @@ def build(work):
         "universe": {"functions": len(table), "bytes": sum(int(r[2]) for r in table)},
         "reviewed_owner_by_file": {f: dict(sorted(purity.get(f, {}).items())) for f in sorted(wanted)},
         "all_callers_orderbook_rule": dict(sorted(rule.items())),
+        "calls_core_file_rule": dict(sorted(direct.items())),
+        "other_component_file_rule": dict(sorted(named.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -180,7 +201,7 @@ def main():
         rec.write_text(json.dumps(records, indent=1) + "\n")
     table = [r for r in csv.reader(io.StringIO(tsv.read_text()), delimiter="\t")][1:]
     work = {int(r[0], 16) for r in table if "work-list" in r[7].split(",")}
-    live, _ = build(work)
+    live, _ = build(work, {int(r[0], 16) for r in table})
     records = json.loads(rec.read_text())
     moved, added = check(table, live)
     classes = collections.defaultdict(lambda: [0, 0])
@@ -194,6 +215,8 @@ def main():
         print(f"{k:45}" + "{functions:6}{bytes:10}".format(**v))
     print("universe", records["universe"])
     print("all callers orderbook, reviewed owner:", records["all_callers_orderbook_rule"])
+    print("calls a core-file function, reviewed owner:", records["calls_core_file_rule"])
+    print("names a non-accessor file outside l1/src/book, reviewed owner:", records["other_component_file_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")

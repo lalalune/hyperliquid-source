@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -190,7 +191,10 @@ def main():
     for name, content in [("reader.bin", body), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
-        require((HERE / name).read_bytes() == content, "stale " + name)
+        # Crate hashes in v0 symbols depend on the checkout path.
+        stored, fresh = (re.sub(rb"Cs[0-9A-Za-z]+_", b"Cs_", x) if name.endswith(".json") else x
+                         for x in ((HERE / name).read_bytes(), content))
+        require(stored == fresh, "stale " + name)
 
 
 if __name__ == "__main__":

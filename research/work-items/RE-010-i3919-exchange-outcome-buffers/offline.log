@@ -1,0 +1,15 @@
+RE-010-i3919-exchange-outcome-buffers node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+_rjem_malloc 0x64df480 -> 0x6355830
+handle_alloc_error 0x64df490 -> 0x141e251
+_rjem_sdallocx 0x64df4a0 -> 0x635de30
+0x5af3382 bf10000000e84941fcff -> 0x5ab74d0
+0x5af36e9 bf20000000e8e23dfcff -> 0x5ab74d0
+0x5af394f 488dbc2400010000e87c200300 -> 0x5b259d0
+0x5af4b92 bf10000000e83929fcff -> 0x5ab74d0
+0x5af4ef9 bf20000000e8d225fcff -> 0x5ab74d0
+0x5af515f 488dbc2400010000e86c080300 -> 0x5b259d0
+Two clean ThinLTO builds agree. Rejected 12 argument and call changes
+0x5ab74d0 rust-alloc {'bytes': 31, 'raw_equal_bytes': 25, 'relocation_bytes': 8, 'non_relocation_bytes': 23, 'equal_non_relocation_bytes': 23, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [6, 7, 8, 27, 28, 29], 'non_relocation_difference_offsets': []}
+0x5b259d0 rust-core {'bytes': 71, 'raw_equal_bytes': 65, 'relocation_bytes': 8, 'non_relocation_bytes': 63, 'equal_non_relocation_bytes': 63, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [33, 34, 35, 65, 66, 67], 'non_relocation_difference_offsets': []}
+Rejected 102 target byte flips, four symbol substitutions and four GOT redirects

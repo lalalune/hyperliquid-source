@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02e-outcome-side-spec",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "4ab4b933d3aaba63567def0021ffc54345941490463afa213c759138b3df5736",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02e-483c2f0",
+   "label": "OutcomeSideSpec derive __Visitor::visit_seq over a msgpack bin byte sequence (serde SeqDeserializer of u8, rmp_serde error) (0x483c2f0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 75743984,
+   "end": 75744416,
+   "target_body_sha256": "9b25281d683012645541c393317e2689dfdb6e5c226fca8ca6aca165c942c35d",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02e-outcome-side-spec/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "4ab4b933d3aaba63567def0021ffc54345941490463afa213c759138b3df5736"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02e-outcome-side-spec/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02e-outcome-side-spec/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 41,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.15"
+   },
+   {
+    "offset": 48,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.16"
+   },
+   {
+    "offset": 55,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text.unlikely._ZN10serde_core2de5Error14invalid_length17he39c3824c4c145beE"
+   },
+   {
+    "offset": 105,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.61511b2c3d905f550ce697dad4bf9a42.3.llvm.424951584405976886"
+   },
+   {
+    "offset": 127,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h138a37cb1745dca8E"
+   },
+   {
+    "offset": 149,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h81e0f055dd1f4132E"
+   },
+   {
+    "offset": 161,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.946b17bcffc1fba530df6a411c9e1776.5.llvm.13861054818995656129"
+   },
+   {
+    "offset": 176,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17hf440b13113de180aE.llvm.13861054818995656129"
+   },
+   {
+    "offset": 263,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.15"
+   },
+   {
+    "offset": 270,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.16"
+   },
+   {
+    "offset": 286,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text.unlikely._ZN10serde_core2de5Error14invalid_length17he39c3824c4c145beE"
+   },
+   {
+    "offset": 313,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10serde_core2de7Visitor8visit_u817h5484d2f841f266a1E"
+   },
+   {
+    "offset": 422,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.61511b2c3d905f550ce697dad4bf9a42.9.llvm.424951584405976886"
+   },
+   {
+    "offset": 428,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+   }
+  ]
+ ]
+}

@@ -39,6 +39,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 import vaults_registry_i3925 as vreg
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 import capstone  # noqa: E402
 
@@ -274,7 +276,7 @@ WAVE1_CENSUSES = WITNESS_CENSUS_PACKETS + (
 def wave1_windows(windows: list[dict]) -> list[dict]:
     """Reconstruct the original inputs independently of registry shard order."""
     rows = []
-    for window in windows:
+    for window in restore(windows):
         if window["component"] != "vaults":
             continue
         w = load_original_vaults_window(window)
@@ -329,7 +331,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = vreg.load(registry_path)
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = restore(registry["windows"])
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}

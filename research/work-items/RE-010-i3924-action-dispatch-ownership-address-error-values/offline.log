@@ -1,0 +1,39 @@
+RE-010 #3924 node115 address error values
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static target reads only; independent Rust test programs executed.
+
+$ python3 research/work-items/RE-010-i3924-action-dispatch-ownership-address-error-values/replay.py
+exit: 0
+51332 complete-value comparisons; address/short/boundary/padding/length/character=[1462, 373, 12, 37, 1217, 48231]
+51332 complete-value comparisons; address/short/boundary/padding/length/character=[1462, 373, 12, 37, 1217, 48231]
+compiled mutation rejected: prefix
+compiled mutation rejected: padding
+compiled mutation rejected: erase_hex_type
+{"codepoint_raw_equal_bytes": 140, "controls": {"FDE_start": 2, "codepoint_body": 1, "compiled_source": 3, "error_table_entries": 3, "instruction_predicates": 34, "iterator_body": 2}, "iterator_comparison_bytes": 953, "parser_comparison": "extent-mismatch; no aligned-byte credit", "target_executed": false, "two_fresh_builds_identical": true}
+
+$ make -j2 doctor verify
+exit: 0
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+
+$ make -j2 reproduce
+exit: 0
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Initial resumed replay: rejected stale observations after passing 51332 fixtures twice and three compiled controls.
+Saved record lacked file-offset and LSDA fields already emitted by the unfinished checker.
+Record was regenerated from the authenticated ELF; final no-argument replay passed.
+
+Two concurrent fetch attempts failed with .git/shallow.lock already present; lock was not removed.
+Final main review: b2ebe0cd1d76501f989f9c9251794657670d54b6
+No shared source, registry, generated output or prior evidence changed.
+
+$ git diff --check
+exit: 0
+$ git diff --cached --check
+exit: 0

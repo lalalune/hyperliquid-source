@@ -1,0 +1,31 @@
+3c36cfa	488b00	mov rax, qword ptr [rax]
+3c36d4a	ff15a08c8a02	call qword ptr [rip + 0x28a8ca0]
+3c36db4	e81751adff	call 0x370bed0
+3c36df1	4883f820	cmp rax, 0x20
+3c36df5	0f92c2	setb dl
+3c36dfd	0f8530020000	jne 0x3c37033
+3c36e72	48c7042400000000	mov qword ptr [rsp], 0
+3c36ef8	ffd5	call rbp
+3c36f1f	751c	jne 0x3c36f3d
+3c36f21	e993feffff	jmp 0x3c36db9
+3c36f7d	e83e951700	call 0x3db04c0
+3c37006	e825dfccff	call 0x3904f30
+3c37055	e886399200	call 0x455a9e0
+3c3705a	4885c0	test rax, rax
+3c3705d	0f95c1	setne cl
+3c37067	4883fe40	cmp rsi, 0x40
+3c3706b	400f93c7	setae dil
+3c3706f	4084f9	test cl, dil
+3c37072	0f84b1000000	je 0x3c37129
+3c370bf	e83cc5c4ff	call 0x3883600
+3c371d9	e8221d9100	call 0x4548f00
+3c371f9	ff15a1828a02	call qword ptr [rip + 0x28a82a1]
+3c37286	e8a5dcccff	call 0x3904f30
+3c3732a	ffd5	call rbp
+3c373a6	498907	mov qword ptr [r15], rax
+3c373b1	410f114708	movups xmmword ptr [r15 + 8], xmm0
+3c373bd	41894718	mov dword ptr [r15 + 0x18], eax
+3c3743b	e8a061adff	call 0x370d5e0
+3c37487	ff15e3828a02	call qword ptr [rip + 0x28a82e3]
+3c374b0	e89b957b02	call 0x63f0a50
+3c374d8	e873957b02	call 0x63f0a50

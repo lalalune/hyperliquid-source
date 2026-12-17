@@ -1,0 +1,61 @@
+Target Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 19f8801cc3b7e7a1003c35c68c6a5b4f43b4651e
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7; pyelftools 0.33
+make doctor verify: exit 0. Doctor analysis_ready=true, exact_rebuild_ready=false.
+make -j2 reproduce: exit 0. Both retained inventories reproduced; no captured execution.
+Full suite and catalogue: coordinator-owned, not run by this worker.
+work/worker31-round7/doctor-verify.log SHA256 de4b72b483a1f9b81bc278d5a4fca00d8052e649cf5cb5e15f663abda89e5b29
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10056 evidence-packet manifests and 72933 entries (2651 grandfathered rows reference no committed file).
+work/worker31-round7/reproduce.log SHA256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+work/worker31-round7/first-replay.log SHA256 1d5bdc94f3dba8b57b6e8f66855072e947d3375113f1c23327c73ad6ba149f35
+    if not ok:raise ValueError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: complete vtable symbol
+work/worker31-round7/second-replay.log SHA256 6d36d6261f6476ba45583542cc320b82f2ff4a6df7a0a98b11995f5135581491
+    if not ok:raise ValueError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: complete text object
+work/worker31-round7/third-replay.log SHA256 7f8885f15570d5fb9b4a6ca193ec5f3cc3760febeb48dbba4d02168130998831
+PASS: 10 distinct complete code/data objects; controls {'bytes': 266, 'relocations': 6, 'code': 42}
+Source tests execute authored code only; target inspection is static. No full reader/bridge identity claim.
+Build logs: work/worker31-round7/replay-f5phba0d
+Final default replay: exit 0; exact observations and selected instruction replay passed.
+research/work-items/RE-010-i3917-bridge-ownership-record-expectations/offline.log SHA256 45f3ea7c5e9c9864861b1f7a4c8fc3fd8e9f01321507712253df307fd2c89942
+work/worker31-round7/replay-f5phba0d/a/build.log SHA256 bffc09a920bb21d948bcc0d1b9ea3515f176761898804e23fb861b4d46eccfa4
+test tests::aliases_duplicate_and_variant_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+work/worker31-round7/replay-f5phba0d/b/build.log SHA256 891c15b9742cf9be5b68015f70ec6983827cc1266d70b4891eb4b33b067e2383
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (/home/user/jobs/6/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling bridge_record_probe v0.0.0 (/home/user/jobs/6/work/worker31-round7/replay-f5phba0d/b/source)
+    Finished `release` profile [optimized] target(s) in 19.45s
+work/worker31-round7/replay-_xm85ur4/a/build.log SHA256 cc6b609df67427d3a917d956f66129cfccd5269f5a7f95427f3fbc251c60bdb1
+test tests::sequence_short_counts_have_record_expectation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+work/worker31-round7/replay-_xm85ur4/b/build.log SHA256 9f3fe3383695c81b3b9bc5a543f7d7ca930cc67c211324b7776833a260a88cf2
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (/home/user/jobs/6/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling bridge_record_probe v0.0.0 (/home/user/jobs/6/work/worker31-round7/replay-_xm85ur4/b/source)
+    Finished `release` profile [optimized] target(s) in 19.40s
+Pre-commit freshness checked 2026-12-17T21:12:11.742039+00:00
+timeout 60 git fetch origin main: exit 124; empty output; newer upstream overlap not certified.
+origin/main 862c4a7a05510618ba224eb43b805464bcd01158
+work/worker31-round7/final-fetch.log SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+git diff --check: exit 0; packet text whitespace checks passed.
+MANIFEST.sha256: verified after generation, before commit (command recorded in README).

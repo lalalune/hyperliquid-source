@@ -1,0 +1,20 @@
+Python 3.12.3
+python3 -B -m unittest -v test_audit_i3929_dep_coverage_wave1_115
+Before 6e5925fab075774d2abfa75ba6054578961947c9
+AssertionError: occupied overlap at 0x14b7dc0
+Ran 3 tests in 30.154s
+FAILED (failures=1)
+Before 58dff5f30c4d480a7f149a936c28325cf10946ac
+AssertionError: occupied overlap at 0x14b7dc0
+Ran 3 tests in 30.096s
+FAILED (failures=1)
+After 58dff5f30c4d480a7f149a936c28325cf10946ac plus DW1 peer checks
+test_harness_safety_licenses_and_attribution (test_audit_i3929_dep_coverage_wave1_115.DepCoverageWave1Census115Tests.test_harness_safety_licenses_and_attribution) ... ok
+test_negative_controls_rejected (test_audit_i3929_dep_coverage_wave1_115.DepCoverageWave1Census115Tests.test_negative_controls_rejected) ... ok
+test_verify_and_manifest (test_audit_i3929_dep_coverage_wave1_115.DepCoverageWave1Census115Tests.test_verify_and_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 18.264s
+
+OK
+VERIFIED: 122 FDEs, 207,802 B (195,279 raw-equal), 0 overlaps, 0 first-party leaks; 14 superseded by same-extent windows.

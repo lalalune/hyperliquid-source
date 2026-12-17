@@ -1,0 +1,141 @@
+{
+  "boundary_cases": 110,
+  "capstone": "5.0.7",
+  "comparison": {
+    "aligned_equal_bytes": 69,
+    "identity_credit": 0,
+    "masks": [],
+    "source_length": 119,
+    "status": "extent-mismatch",
+    "target_length": 123
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "error_sites": [
+    {
+      "addend": "0x141e264",
+      "site": "0x5c45d05",
+      "slot": "0x64df498"
+    },
+    {
+      "addend": "0x141e264",
+      "site": "0x5c45d15",
+      "slot": "0x64df498"
+    }
+  ],
+  "fixtures_sha256": "3b2168e2ed1a0e764ab48b8811f15edd1e8ec748cbf3f26d2a5973db4485408f",
+  "helper_range": [
+    "0x5c45bd0",
+    "0x5c45c9e"
+  ],
+  "helper_sha256": "cb13720a3c1dfad34ff1c77dc88a02dd06d0a356a3b6cd50b9c8d9ae58bcb564",
+  "instruction_mutations_rejected": 23,
+  "join_handoff_hex": "488d7c242031f64889dae866fbffff488b7c2428488b6c2430",
+  "mock_outcomes": 220,
+  "object_sha256": "4ea95f27a74f841f53d3f2d307bf5ef111c40f5bc40242900663e627d98f9e6d",
+  "pyelftools": "0.33",
+  "range": [
+    "0x5c45ca0",
+    "0x5c45d1b"
+  ],
+  "relocations": [
+    {
+      "addend": -4,
+      "offset": 70,
+      "symbol": "grow",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 104,
+      "symbol": "fail",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 115,
+      "symbol": "fail",
+      "type": 9
+    }
+  ],
+  "rust_mutants_rejected": [
+    "minimum",
+    "overflow",
+    "store"
+  ],
+  "rust_result": "Rust boundary fixtures and failure ownership controls passed",
+  "source_body_sha256": "0778e6cd3027d482776cdf78ca11553c884f6cefb9daf440bf8ad62b36190399",
+  "source_instructions": [
+    "0000 4156 push r14",
+    "0002 53 push rbx",
+    "0003 4883ec18 sub rsp, 0x18",
+    "0007 4801d6 add rsi, rdx",
+    "000a 7258 jb 0x64",
+    "000c 4889fb mov rbx, rdi",
+    "000f 488b07 mov rax, qword ptr [rdi]",
+    "0012 488d0c00 lea rcx, [rax + rax]",
+    "0016 4839ce cmp rsi, rcx",
+    "0019 480f47ce cmova rcx, rsi",
+    "001d 4883f909 cmp rcx, 9",
+    "0021 41be08000000 mov r14d, 8",
+    "0027 4c0f43f1 cmovae r14, rcx",
+    "002b 488b5708 mov rdx, qword ptr [rdi + 8]",
+    "002f 4889e7 mov rdi, rsp",
+    "0032 41b801000000 mov r8d, 1",
+    "0038 41b901000000 mov r9d, 1",
+    "003e 4889c6 mov rsi, rax",
+    "0041 4c89f1 mov rcx, r14",
+    "0044 ff1500000000 call qword ptr [rip]",
+    "004a 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+    "004f f6042401 test byte ptr [rsp], 1",
+    "0053 7517 jne 0x6c",
+    "0055 48897b08 mov qword ptr [rbx + 8], rdi",
+    "0059 4c8933 mov qword ptr [rbx], r14",
+    "005c 4883c418 add rsp, 0x18",
+    "0060 5b pop rbx",
+    "0061 415e pop r14",
+    "0063 c3 ret ",
+    "0064 31ff xor edi, edi",
+    "0066 ff1500000000 call qword ptr [rip]",
+    "006c 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+    "0071 ff1500000000 call qword ptr [rip]"
+  ],
+  "target_body_sha256": "aaf03b25a320d3b68e93a52f0cffefff0b4d4e34f0652e536b26496e8582e8c0",
+  "target_instructions": [
+    "5c45ca0 4156 push r14",
+    "5c45ca2 53 push rbx",
+    "5c45ca3 4883ec18 sub rsp, 0x18",
+    "5c45ca7 4801d6 add rsi, rdx",
+    "5c45caa 7257 jb 0x5c45d03",
+    "5c45cac 4889fb mov rbx, rdi",
+    "5c45caf 488b07 mov rax, qword ptr [rdi]",
+    "5c45cb2 488d0c00 lea rcx, [rax + rax]",
+    "5c45cb6 4839ce cmp rsi, rcx",
+    "5c45cb9 480f47ce cmova rcx, rsi",
+    "5c45cbd 4883f909 cmp rcx, 9",
+    "5c45cc1 41be08000000 mov r14d, 8",
+    "5c45cc7 4c0f43f1 cmovae r14, rcx",
+    "5c45ccb 488b5708 mov rdx, qword ptr [rdi + 8]",
+    "5c45ccf 4889e7 mov rdi, rsp",
+    "5c45cd2 41b801000000 mov r8d, 1",
+    "5c45cd8 41b901000000 mov r9d, 1",
+    "5c45cde 4889c6 mov rsi, rax",
+    "5c45ce1 4c89f1 mov rcx, r14",
+    "5c45ce4 e8e7feffff call 0x5c45bd0",
+    "5c45ce9 833c2401 cmp dword ptr [rsp], 1",
+    "5c45ced 741c je 0x5c45d0b",
+    "5c45cef 488b442408 mov rax, qword ptr [rsp + 8]",
+    "5c45cf4 48894308 mov qword ptr [rbx + 8], rax",
+    "5c45cf8 4c8933 mov qword ptr [rbx], r14",
+    "5c45cfb 4883c418 add rsp, 0x18",
+    "5c45cff 5b pop rbx",
+    "5c45d00 415e pop r14",
+    "5c45d02 c3 ret ",
+    "5c45d03 31ff xor edi, edi",
+    "5c45d05 ff158d978900 call qword ptr [rip + 0x89978d]",
+    "5c45d0b 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+    "5c45d10 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+    "5c45d15 ff157d978900 call qword ptr [rip + 0x89977d]"
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "two_builds_identical": true
+}

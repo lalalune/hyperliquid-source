@@ -1,0 +1,82 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source": {
+    "Cargo.toml": "0071428129c752a0c733242f6435aafb45ac011dfd31c1178a65622cfe2796a2",
+    "Cargo.lock": "064e405a070e96659cb8451a5dd53abb2c9e21ae4b876aa5af81b61c078bba7f",
+    "main.rs": "3e95281e7ccaf1fb554207b0fe178e41de1f3910c49949b173e94e7d992b4921"
+  },
+  "compiled": [
+    {
+      "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h61fbc07288ee8370E",
+      "length": 499,
+      "fde": {
+        "fde": 44532,
+        "cie": 44008,
+        "start": 156432,
+        "end": 156931,
+        "lsda": null
+      }
+    },
+    {
+      "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h350ecf36bce8d72aE",
+      "length": 639,
+      "fde": {
+        "fde": 44512,
+        "cie": 44008,
+        "start": 155792,
+        "end": 156431,
+        "lsda": null
+      }
+    }
+  ],
+  "calls": {
+    "0x2e3c45e": "call 232d270",
+    "0x2e3c663": "call 26c75f0",
+    "0x2e3c4b0": "call 2318520",
+    "0x2e3c5a8": "call 24d0960",
+    "0x2e3c4f4": "call 239fc90",
+    "0x2e3c4c4": "cmp rdx,0x40",
+    "0x2e3c4c8": "jbe 2e3c58c",
+    "0x2e3c7e8": "call 232c8a0",
+    "0x2e3caee": "call 26ca5e0",
+    "0x2e3c83f": "call 2319ad0",
+    "0x2e3c9bc": "call 24d9a40",
+    "0x2e3c888": "call 23a49e0",
+    "0x2e3c856": "cmp rdx,0x40",
+    "0x2e3c85a": "jbe 2e3c99d",
+    "0x232b3e6": "call 2e3c2e0",
+    "0x2e3c700": "call 2e3c2e0"
+  },
+  "windows": [
+    {
+      "fde": {
+        "fde": 13628088,
+        "cie": 13266648,
+        "start": 36799776,
+        "end": 36800275,
+        "lsda": null
+      },
+      "offset": 0,
+      "raw_equal": 499,
+      "sha256": "7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15",
+      "mutations_rejected": 499,
+      "masks": [],
+      "relocations": []
+    },
+    {
+      "fde": {
+        "fde": 13628548,
+        "cie": 13266648,
+        "start": 36805328,
+        "end": 36805967,
+        "lsda": null
+      },
+      "offset": 499,
+      "raw_equal": 639,
+      "sha256": "ebe116e485ba7c044488cd5acfa76f7ff15064a684637cf6f85b0e7f7604d772",
+      "mutations_rejected": 639,
+      "masks": [],
+      "relocations": []
+    }
+  ]
+}

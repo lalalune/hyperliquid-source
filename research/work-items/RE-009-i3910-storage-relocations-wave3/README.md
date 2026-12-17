@@ -31,3 +31,7 @@ Independent zero-peeking relocation placement (Wave 3) for **109 registered
 python3 -O -B research/work-items/RE-009-i3910-storage-relocations-wave3/rebuild.py --self-test
 python3 -O -B -m unittest -v tests/test_storage_i3910_relocations_wave3_115.py
 ```
+
+Later owner change: 10 of the 109 windows, EVM wire field visitors, are registered as `evm` since
+[RE-009-i3910-storage-owner-audit](../RE-009-i3910-storage-owner-audit/README.md). `rebuild.py` and the test take
+the owner from the registry; the placement and the byte counts above are unchanged.

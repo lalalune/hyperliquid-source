@@ -1,0 +1,23 @@
+make doctor verify: PASS (work/worker32-r7/doctor-verify.log)
+make reproduce: PASS (work/worker32-r7/reproduce.log)
+   Compiling node115-bridge-word-flatten v0.1.0 (/home/user/jobs/6/src/node115-bridge-word-flatten)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (src/node115-bridge-word-flatten/target/debug/deps/node115_bridge_word_flatten-897b80a0a7ef9637)
+
+running 3 tests
+test tests::exact_offsets_and_independent_storage ... ok
+test tests::flatten_length_is_distinct_from_word_allocation ... ok
+test tests::boundary_bits_and_zero_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bridge_word_flatten
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Replay: PASS; complete metrics and compiler relocations in comparison.json
+Initial replay: mutation selector AssertionError after rustfmt split the iterator chain; corrected selector, rerun passed all four controls.
+Final make verify initially failed: Packet file digest mismatch: src/node115-bridge-word-flatten/src/lib.rs. Removed only the new export, restoring the pinned file; rebuilt the new module via packet harness and reran replay successfully.

@@ -1,0 +1,252 @@
+$ git rev-parse --short=10 HEAD
+a66a6f08cf
+$ python3 research/work-items/RE-002-node115-alloc-evidence-inventory/inventory.py --write
+{
+ "location_leas": 93288,
+ "locations": {
+  "alloc": 418,
+  "core": 385,
+  "crate": 5101,
+  "first-party": 2071,
+  "std": 406,
+  "std-deps": 94
+ },
+ "ranges_with_location": 31420,
+ "registered_exact_ranges": 118471,
+ "registered_rust_alloc": {
+  "bytes": 6060617,
+  "ranges": 9380
+ },
+ "t1_t1b_open_by_first_alloc_file": [
+  [
+   "collections/btree/node.rs",
+   266,
+   573162
+  ],
+  [
+   "collections/btree/map.rs",
+   238,
+   335337
+  ],
+  [
+   "collections/btree/navigate.rs",
+   108,
+   205153
+  ],
+  [
+   "collections/vec_deque/mod.rs",
+   35,
+   39422
+  ],
+  [
+   "string.rs",
+   24,
+   38082
+  ],
+  [
+   "collections/btree/map/entry.rs",
+   19,
+   11660
+  ],
+  [
+   "vec/spec_from_iter_nested.rs",
+   2,
+   1740
+  ],
+  [
+   "sync.rs",
+   1,
+   672
+  ],
+  [
+   "str.rs",
+   1,
+   1021
+  ],
+  [
+   "slice.rs",
+   1,
+   400
+  ]
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "tiers": {
+  "T1": {
+   "by_size": [
+    {
+     "below": 1024,
+     "from": 0,
+     "open": 173,
+     "registered": 2250,
+     "registered_rust_alloc": 1742
+    },
+    {
+     "below": 4096,
+     "from": 1024,
+     "open": 378,
+     "registered": 1331,
+     "registered_rust_alloc": 1096
+    },
+    {
+     "below": 1099511627776,
+     "from": 4096,
+     "open": 24,
+     "registered": 83,
+     "registered_rust_alloc": 79
+    }
+   ],
+   "open": 575,
+   "open_bytes": 1053878,
+   "open_on_work_list": 331,
+   "registered": 3664,
+   "registered_by_owner": {
+    "first-party": 239,
+    "other-dependency": 99,
+    "rust-alloc": 2917,
+    "rust-core": 392,
+    "rust-std": 17
+   },
+   "registered_bytes": 4471310,
+   "registered_bytes_by_owner": {
+    "first-party": 204788,
+    "other-dependency": 87943,
+    "rust-alloc": 3783462,
+    "rust-core": 376343,
+    "rust-std": 18774
+   },
+   "rule": "Location files only in library/alloc"
+  },
+  "T1b": {
+   "by_size": [
+    {
+     "below": 1024,
+     "from": 0,
+     "open": 86,
+     "registered": 48,
+     "registered_rust_alloc": 8
+    },
+    {
+     "below": 4096,
+     "from": 1024,
+     "open": 28,
+     "registered": 5,
+     "registered_rust_alloc": 2
+    },
+    {
+     "below": 1099511627776,
+     "from": 4096,
+     "open": 6,
+     "registered": 2,
+     "registered_rust_alloc": 0
+    }
+   ],
+   "open": 120,
+   "open_bytes": 152771,
+   "open_on_work_list": 1,
+   "registered": 55,
+   "registered_by_owner": {
+    "first-party": 14,
+    "other-dependency": 2,
+    "rust-alloc": 10,
+    "rust-core": 26,
+    "rust-std": 3
+   },
+   "registered_bytes": 49578,
+   "registered_bytes_by_owner": {
+    "first-party": 8820,
+    "other-dependency": 5083,
+    "rust-alloc": 6120,
+    "rust-core": 14347,
+    "rust-std": 15208
+   },
+   "rule": "Location files in library/alloc and other standard library files only"
+  },
+  "T2": {
+   "by_size": [
+    {
+     "below": 1024,
+     "from": 0,
+     "open": 217,
+     "registered": 2963,
+     "registered_rust_alloc": 1578
+    },
+    {
+     "below": 4096,
+     "from": 1024,
+     "open": 37,
+     "registered": 19,
+     "registered_rust_alloc": 14
+    },
+    {
+     "below": 1099511627776,
+     "from": 4096,
+     "open": 1,
+     "registered": 0,
+     "registered_rust_alloc": 0
+    }
+   ],
+   "open": 255,
+   "open_bytes": 152398,
+   "open_on_work_list": 131,
+   "registered": 2982,
+   "registered_by_owner": {
+    "first-party": 43,
+    "other-dependency": 60,
+    "rust-alloc": 1592,
+    "rust-core": 1285,
+    "rust-std": 2
+   },
+   "registered_bytes": 815133,
+   "registered_bytes_by_owner": {
+    "first-party": 12385,
+    "other-dependency": 12837,
+    "rust-alloc": 575090,
+    "rust-core": 214547,
+    "rust-std": 274
+   },
+   "rule": "no Location; every direct caller is a registered rust-alloc window"
+  },
+  "X": {
+   "by_size": [
+    {
+     "below": 1024,
+     "from": 0,
+     "open": 7,
+     "registered": 34,
+     "registered_rust_alloc": 0
+    },
+    {
+     "below": 4096,
+     "from": 1024,
+     "open": 67,
+     "registered": 38,
+     "registered_rust_alloc": 0
+    },
+    {
+     "below": 1099511627776,
+     "from": 4096,
+     "open": 77,
+     "registered": 6,
+     "registered_rust_alloc": 0
+    }
+   ],
+   "open": 151,
+   "open_bytes": 1076094,
+   "open_on_work_list": 7,
+   "registered": 78,
+   "registered_by_owner": {
+    "first-party": 45,
+    "other-dependency": 33
+   },
+   "registered_bytes": 163217,
+   "registered_bytes_by_owner": {
+    "first-party": 59449,
+    "other-dependency": 103768
+   },
+   "rule": "library/alloc Location next to a vendored-crate or first-party Location"
+  }
+ },
+ "unwind_ranges": 135313
+}
+$ wc -l research/work-items/RE-002-node115-alloc-evidence-inventory/open.tsv
+1102 research/work-items/RE-002-node115-alloc-evidence-inventory/open.tsv

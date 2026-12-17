@@ -1,0 +1,149 @@
+{
+  "work_item": "RE-015-i3921-info-api-snapshot-arg-drop-115",
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "sources": {
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.lock": "8ccd6576adbd0307dc334032d12b68ed5f6240db596de75bc748ff7eb35cf08b",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml": "4da1990cd67f3ca1289e71531d97b26ff5c7bf28562f1083fdd554a2509703a2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin/src/main.rs": "7a45ce870be9a10dc8a42c756219ef6eb49579b866e8b0f0d913c279268e42b2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/Cargo.toml": "e09e7ff7190b305c2dfe2d252d3274989d1abab135957a0efb4ec505bb41ce5b",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/error.rs": "46e7f01f3bdf45163c1d7d9a4c073c2a81b96c872f0a00e7af226061e1f7681c",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/lib.rs": "5a1a8f50c905a99c96e845e7573b65b9d2257232bbb5490d72076fc2757e60b2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/types.rs": "f75d96ee84b576421b7cc3fdd9924b9825632f06033064c08594cc0a69f9cfc6",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib/Cargo.toml": "04d31c8d4e7b26764d64d33ab91a2e458374f65811911835c3d8cb8ed514cee2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib/src/lib.rs": "9da570aa91639f2ba40b7c92db9efd3d3a8dbd140b9bcec90e637f5f2bf1e8a8",
+    "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mylib/src/lib.rs": "3af7eb6b30b6f15ea8f61e5e752198cd1b3311c8262c862d5fb3a44c0a0a84ef",
+    "research/work-items/RE-015-node115-info-api-s64d-future-drop/harness/mybin/src/main.rs": "e7b61d3f68fa5df22765e898118f3f5f5dcf1378a1549547326d4baee0d7d7a2"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-i3929-hse2-29ec020",
+      "start": 43958304,
+      "end": 43958373,
+      "source_offset": 0,
+      "symbol": "_ZN4core3ptr31drop_in_place$LT$mylib..Arg$GT$",
+      "source_body_sha256": "9e0e5948f5b49804f2d5be52caa772b41772642d3be98c6ea5c52e963f6aee39",
+      "target_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3",
+      "relocations": [
+        {
+          "offset": 39,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 63,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx"
+      ],
+      "destinations": [
+        105772192,
+        105772192
+      ],
+      "comparison": {
+        "bytes": 69,
+        "raw_equal_bytes": 61,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 61,
+        "equal_non_relocation_bytes": 61,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          39,
+          40,
+          41,
+          42,
+          63,
+          64,
+          65,
+          66
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "caller": {
+        "poll": 43507680,
+        "poll_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed",
+        "call_sites": [
+          [
+            202,
+            3,
+            395,
+            0
+          ],
+          [
+            231,
+            5,
+            346,
+            0
+          ],
+          [
+            302,
+            16,
+            419,
+            0
+          ],
+          [
+            318,
+            88,
+            0,
+            0
+          ],
+          [
+            406,
+            5,
+            413,
+            1
+          ],
+          [
+            411,
+            45,
+            0,
+            0
+          ]
+        ],
+        "cleanup_calls": [
+          43508105,
+          43508119
+        ],
+        "vtable": 105132080
+      },
+      "sibling_hashes": {
+        "0x29ee240": "dfa48cb6fd3ba723b02ad91b7a3d06f275a16e6a9dc651cfeb9e1ddab4e99a56",
+        "0x29efee0": "75d2cca088cd2553372b88065503a8f7d3b90ed05d68cb63bcb285cca1875edf"
+      },
+      "control": {
+        "body": "534889fb488b77184885f67e0c488b7b2031d2ff1500000000488b334885f6740d488b7b0831d25bff25000000005bc3",
+        "length": 48,
+        "relocations": [
+          {
+            "offset": 21,
+            "kind": 9,
+            "addend": -4,
+            "width": 4
+          },
+          {
+            "offset": 42,
+            "kind": 9,
+            "addend": -4,
+            "width": 4
+          }
+        ],
+        "relocation_symbols": [
+          "_rjem_sdallocx",
+          "_rjem_sdallocx"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ CARGO_TARGET_DIR=work/wp-body-a cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-write-polls/body/Cargo.toml --release --offline --locked --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s)
+$ CARGO_TARGET_DIR=work/wp-body-b cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-write-polls/body/Cargo.toml --release --offline --locked --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s)
+$ CARGO_TARGET_DIR=work/wp-timed-a cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-write-polls/timed/Cargo.toml --release --offline --locked --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s)
+$ CARGO_TARGET_DIR=work/wp-timed-b cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-write-polls/timed/Cargo.toml --release --offline --locked --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-012-node115-tcp-write-polls/replay.py work/wp-body-a work/wp-body-b work/wp-timed-a work/wp-timed-b
+RE-012 tcp write polls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.14
+write-body 0x5ab5be0 size 4348/4348 call-sites 43/43 equal; raw-equal 3984; 111 relocation fields (1 TLS relaxed), 65 referents bound one-to-one; placed body ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186
+  builds work/wp-body-a work/wp-body-b
+  rebuilt symbol _ZN4wire6Stream10write_body28_$u7b$$u7b$closure$u7d$$u7d$17hd53f93f959b6e334E raw 638501987c1ae65f2dcb7383c456786a528a4a8462ac40ba2ab3f43aa37c8de9
+  named by target dynamic symbols: got memcpy, plt _Unwind_Resume
+  calls or jumps to target FDE starts: 21; data referents by section: .data.rel.ro 18, .rodata 15
+write-timed 0x2b7a290 size 4755/4755 call-sites 47/47 equal; raw-equal 4277; 118 relocation fields (2 TLS relaxed), 67 referents bound one-to-one; placed body 2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb
+  builds work/wp-timed-a work/wp-timed-b
+  rebuilt symbol _ZN4wire6Stream11write_timed28_$u7b$$u7b$closure$u7d$$u7d$17hf886d84e9f8bd028E raw c5c56f94428ba94c0ac31bf10775d43af3954f433984e7af3b70a86d3cb118b2
+  named by target dynamic symbols: got memcpy, plt _Unwind_Resume
+  calls or jumps to target FDE starts: 23; data referents by section: .data.rel.ro 20, .rodata 16

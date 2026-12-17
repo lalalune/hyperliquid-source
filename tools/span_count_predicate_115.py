@@ -45,8 +45,15 @@ def span_count_predicate(obj):
     so a caller cannot silently model a partially known record.
     Returns 1 for a match, 0 otherwise.
     """
+    # obj is a plain dict mapping byte offsets to fields: a list
+    # holding 0/8/16 passes a bare `in` test and then indexes by
+    # position, a dict subclass can spell fields through its own
+    # __getitem__, and float keys 0.0/8.0/16.0 hash-equal the
+    # offsets without being them.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
     for offset in (0x00, 0x08, 0x10):
-        if offset not in obj:
+        if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
     first = _exact_int(obj[0x00], "field 0x00") & MASK64
     begin = _exact_int(obj[0x08], "field 0x08") & MASK64

@@ -1,0 +1,52 @@
+prior static controls: {"byte_tags": 256, "layout_cases": 832, "niche_boundary_values": 68, "rejected_table_and_lsda_controls": 85}
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+a 0 running 5 tests
+test all_byte_tags ... ok
+test buffers_and_dual_order ... ok
+test dynamic_paths ... ok
+test metadata_read_after_callback ... ok
+test niche_boundaries_and_nested_unwind ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a 3 running 5 tests
+test all_byte_tags ... ok
+test buffers_and_dual_order ... ok
+test dynamic_paths ... ok
+test metadata_read_after_callback ... ok
+test niche_boundaries_and_nested_unwind ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+b 0 running 5 tests
+test all_byte_tags ... ok
+test buffers_and_dual_order ... ok
+test dynamic_paths ... ok
+test metadata_read_after_callback ... ok
+test niche_boundaries_and_nested_unwind ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+b 3 running 5 tests
+test all_byte_tags ... ok
+test buffers_and_dual_order ... ok
+test dynamic_paths ... ok
+test metadata_read_after_callback ... ok
+test niche_boundaries_and_nested_unwind ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+comparison: {"normalization": "none", "object_sha256": "7fecf0d97523a3ff0c5a39092c49a74bcba2fc67c5c39be551194d229fcd9a16", "raw_equal": false, "relocations": [[".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17h3bec8c35f25c7468E", 43, 9, "storage_release", -4], [".rela.text.parent_cleanup", 23, 2, ".rodata.parent_cleanup", -4], [".rela.text.parent_cleanup", 62, 9, "storage_release", -4], [".rela.text.parent_cleanup", 108, 9, "storage_release", -4], [".rela.text.parent_cleanup", 181, 9, "nested_cleanup", -4], [".rela.text.parent_cleanup", 287, 9, "storage_release", -4], [".rela.text.parent_cleanup", 309, 4, ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17h3bec8c35f25c7468E", -4], [".rela.text.parent_cleanup", 317, 4, "_Unwind_Resume", -4], [".rela.rodata.parent_cleanup", 0, 2, ".text.parent_cleanup", 148], [".rela.rodata.parent_cleanup", 4, 2, ".text.parent_cleanup", 189], [".rela.rodata.parent_cleanup", 8, 2, ".text.parent_cleanup", 193], [".rela.rodata.parent_cleanup", 12, 2, ".text.parent_cleanup", 197], [".rela.rodata.parent_cleanup", 16, 2, ".text.parent_cleanup", 201], [".rela.rodata.parent_cleanup", 20, 2, ".text.parent_cleanup", 205], [".rela.rodata.parent_cleanup", 24, 2, ".text.parent_cleanup", 209], [".rela.rodata.parent_cleanup", 28, 2, ".text.parent_cleanup", 213], [".rela.rodata.parent_cleanup", 32, 2, ".text.parent_cleanup", 217], [".rela.rodata.parent_cleanup", 36, 2, ".text.parent_cleanup", 221], [".rela.rodata.parent_cleanup", 40, 2, ".text.parent_cleanup", 225], [".rela.rodata.parent_cleanup", 44, 2, ".text.parent_cleanup", 229], [".rela.rodata.parent_cleanup", 48, 2, ".text.parent_cleanup", 218], [".rela.rodata.parent_cleanup", 52, 2, ".text.parent_cleanup", 237], [".rela.rodata.parent_cleanup", 56, 2, ".text.parent_cleanup", 241], [".rela.rodata.parent_cleanup", 60, 2, ".text.parent_cleanup", 245], [".rela.rodata.parent_cleanup", 64, 2, ".text.parent_cleanup", 249], [".rela.rodata.parent_cleanup", 68, 2, ".text.parent_cleanup", 253], [".rela.rodata.parent_cleanup", 72, 2, ".text.parent_cleanup", 108], [".rela.rodata.parent_cleanup", 76, 2, ".text.parent_cleanup", 261], [".rela.rodata.parent_cleanup", 80, 2, ".text.parent_cleanup", 265], [".rela.rodata.parent_cleanup", 84, 2, ".text.parent_cleanup", 269], [".rela.rodata.parent_cleanup", 88, 2, ".text.parent_cleanup", 273], [".rela.rodata.parent_cleanup", 92, 2, ".text.parent_cleanup", 277], [".rela.rodata.parent_cleanup", 96, 2, ".text.parent_cleanup", 132], [".rela.rodata.parent_cleanup", 100, 2, ".text.parent_cleanup", 285], [".rela.rodata.parent_cleanup", 104, 2, ".text.parent_cleanup", 140], [".rela.rodata.parent_cleanup", 108, 2, ".text.parent_cleanup", 144], [".rela.rodata.parent_cleanup", 112, 2, ".text.parent_cleanup", 178], [".rela.rodata.parent_cleanup", 116, 2, ".text.parent_cleanup", 301], [".rela.rodata.parent_cleanup", 120, 2, ".text.parent_cleanup", 305], [".rela.rodata.parent_cleanup", 124, 2, ".text.parent_cleanup", 209], [".rela.data.DW.ref.rust_eh_personality", 0, 1, "rust_eh_personality", 0], [".rela.eh_frame", 32, 2, ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17h3bec8c35f25c7468E", 0], [".rela.eh_frame", 63, 2, "DW.ref.rust_eh_personality", 0], [".rela.eh_frame", 84, 2, ".text.parent_cleanup", 0], [".rela.eh_frame", 93, 2, ".gcc_except_table.parent_cleanup", 0]], "source_bodies": [{"length": 48, "section": ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17h3bec8c35f25c7468E", "sha256": "62829fa30298c473aa368a03bc203b6e63838fcede24a87f7861eb24776d4b7c"}, {"length": 321, "section": ".text.parent_cleanup", "sha256": "37f78f5fbb22e6ca071d697fcf02ad68d866518af2a7c62e62299d1e5b0ee051"}], "target_length": 379, "target_sha256": "0921e96596529f3d71f9a5b907b081d4464922a22beb9859d19512e5ad53911d", "target_va": "0x230d060"}
+rejected compiled mutation: wrong-tag-width exit 101
+rejected compiled mutation: unsigned-first exit 101
+rejected compiled mutation: wrong-second-niche exit 101
+rejected compiled mutation: wrong-helper-offset exit 101
+rejected compiled mutation: missing-49 exit 101
+rejected compiled mutation: wrong-flags exit 101
+rejected compiled mutation: missing-unwind-release exit 101
+PASS: two identical objects; four five-test runs; seven compiled mutations rejected
+LIMIT: unequal extents, external child/allocator unresolved; no target execution or identity credit

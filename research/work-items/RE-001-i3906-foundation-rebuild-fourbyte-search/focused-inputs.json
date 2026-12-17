@@ -1,0 +1,46 @@
+{
+  "base_commit": "1f0f5564caf627047973d7736eff1c40ec380767",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "catalogue_records_at_targets": [],
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "allocation": {
+    "component": "foundation",
+    "registered_path": "src/node115-base",
+    "relevant_source": "src/node115-base/src/ring_search.rs",
+    "modifications": "none; independent packet candidate"
+  },
+  "prior_query_packet": "RE-001-node115-ip-query-alias-precedence",
+  "prior_query_edges": [
+    {
+      "bytes": "e80b00aa00",
+      "direct_target": "0x57f6b50",
+      "disassembly": "call   57f6b50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5518e0>",
+      "site": "0x4d56b40",
+      "target_fde": {
+        "cie": 13266648,
+        "end": 92236997,
+        "fde": 16347312,
+        "lsda": null,
+        "start": 92236624
+      }
+    },
+    {
+      "bytes": "e8f1fea900",
+      "direct_target": "0x57f6b50",
+      "disassembly": "call   57f6b50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5518e0>",
+      "site": "0x4d56c5a",
+      "target_fde": {
+        "cie": 13266648,
+        "end": 92236997,
+        "fde": 16347312,
+        "lsda": null,
+        "start": 92236624
+      }
+    }
+  ],
+  "prior_query_scope": "IP status query looks up the original address first and considers an available alias second; row status is byte XOR 1, missing status is 2, and alias status replaces only original raw 2. Original canonical found statuses take precedence. Existing private-address translation rules are credited context; translation initialization and generic alternate lookup internals remain opaque."
+}

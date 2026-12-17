@@ -1,0 +1,32 @@
+{
+  "authored_inputs": {
+    "checks.rs": "295b541a746ef31be95055c5b4864219173ffb4683bf90307a521f602b685804",
+    "model.rs": "1ddcd1a19b980ee488a9dd4c8f9cfd8e2908ebb272331ec5dca2d470736e1b32",
+    "probe.rs": "4d4d2e0af01283633e16388795b759dfd877a4f49f1251ba997ad0bea9297377",
+    "replay.py": "8c4a2bcf614f6fb509987e718900d09a624d9bd5aca17d79380f45ae9708dc2d"
+  },
+  "base_commit": "b2ebe0cd1d76501f989f9c9251794657670d54b6",
+  "incoming_readme_target_overlap": [],
+  "input_files": {
+    "research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/rebuild.py": "ae9f73457e846c97d07a074c2d9695f529633341b679051114251e3d9f89236f",
+    "research/work-items/RE-005-node115-serialization-peer-row-encoders/harness/lib.rs": "1941a99562a08a43f91beac20cdd043defc316f72685946a1f2a9ad308aed911",
+    "research/work-items/RE-005-node115-serialization-peer-row-encoders/harness/peers.rs": "b7eed448fd3c32da4a209e8735acfe6db0fbb43541e4b333100f51fb6e05dfb5",
+    "tools/byte_progress.py": "1991866b1e521273e8298f2444401bf4c80c586df3b1c51e88cbee2eee029780",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "limitations": [
+    "Target parsed only",
+    "Unlinked comparison, not raw identity",
+    "Word encoder is a call-interface stand-in",
+    "No full-suite/catalogue claim"
+  ],
+  "precommit_origin_main": "4c33ea3479e533b46592cb5b0483d155f1b6d9bc",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "verification": {
+    "make doctor verify": "passed",
+    "make reproduce": "passed",
+    "no-argument replay": "passed",
+    "relocated no-argument replay": "passed"
+  }
+}

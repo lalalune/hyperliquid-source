@@ -1,0 +1,17 @@
+export CARGO_HOME=$PWD/work/storage-a/empty
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Capstone 5.0.7
+python3 -B research/work-items/RE-009-i3910-a-point-versions/point_versions.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 target [1681, 21, 68, 375, 674, 128, 200]
+1.52.3 [1435, 21, 68, 228, 434, 128, 324] 2 of 9 Tokio locations
+1.53.1 [1435, 21, 68, 228, 434, 128, 324] 9 of 9 Tokio locations
+python3 -B -m unittest discover -s tests -p test_storage_a_point_versions_115.py -v
+test_swapped_methods_and_range_trailer (test_storage_a_point_versions_115.PointVersions.test_swapped_methods_and_range_trailer) ... ok
+test_table_and_all_locations (test_storage_a_point_versions_115.PointVersions.test_table_and_all_locations) ... ok
+test_wrong_column_and_missing_edge (test_storage_a_point_versions_115.PointVersions.test_wrong_column_and_missing_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.236s
+
+OK

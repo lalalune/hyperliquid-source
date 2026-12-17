@@ -1,0 +1,75 @@
+$ bash build.sh work/a  (then work/b; outputs below are from both runs)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: unexpected `cfg` condition value: `bench`
+   --> /src/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 40.86s
+warning: unexpected `cfg` condition value: `bench`
+   --> /src/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 30.60s
+warning: unexpected `cfg` condition value: `bench`
+   --> /src/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 30.41s
+b:     Finished `release` profile [optimized] target(s) in 31.17s
+b:     Finished `release` profile [optimized] target(s) in 36.00s
+b:     Finished `release` profile [optimized] target(s) in 34.40s
+
+$ python3 census.py --write work/a work/b
+2 identical builds; excluded {}
+verified {"fdes": 51, "bytes": 57439, "raw_equal_bytes": 54681, "shapes": 30}
+
+$ python3 census.py --write work/a work/b   (rerun after main registered RE-002-i3929-rmp-seq-layouts)
+2 identical builds; excluded {}
+verified {"fdes": 48, "bytes": 54712, "raw_equal_bytes": 52090, "shapes": 27}
+
+$ python3 census.py --register
+registered 48 windows in research/byte-windows/vendored-p20-rmp.json
+
+Negative and side results, same sources, scratch builds with -C save-temps, scored by relmatch (min 15 B) over
+the then-unregistered complete FDEs (22,712 before the 2026-12-17 rematch batch 02 landed, 19,062 after):
+  codegen units 12 / 6 / 16 / 3: new hits of >=60 B 84 / 2 / 0 / 6; units 16 added nothing and are not built.
+  0x52d9e60 (1,629 B): nearest body 0.994 similar, value offset 0x18 against the node 0x20; no stand-in matched.
+  0x52c45b0, 0x52c5350, 0x52e7960, 0x52e8270, 0x52cf100, 0x52e27b0, 0x52e8b10, 0x52d4c90, 0x52d8470, 0x52dac60,
+  0x52d2da0, 0x52d36a0, 0x52d1f70, 0x52c1b90, 0x52ee940, 0x52e1d40, 0x52d8d30, 0x52c6720: best similarity 0.41-0.97,
+  frame sizes differ; unmatched.
+  0x52cba80, 0x52d7380, 0x52dd500, 0x52e47f0, 0x52e6810, 0x52ece40 also match here but were registered first by
+  RE-002-node115-harness-rematch-01, and 0x2229d90, 0x41444a0, 0x52af290 by RE-002-i3929-rmp-seq-layouts;
+  the census leaves them out.
+  Inlining variants at 12 units (my part / all hits >=90 B): Rec never-inlined and write never-inlined 4 / 46;
+  write unattributed 9 / 52; Rec and write unattributed 11 / 67; plus a mixed plain-and-flattened family in the
+  split binary 23 / 86. The joined binary never reproduces the plain-host landing pads (test rbx,rbx; jle).

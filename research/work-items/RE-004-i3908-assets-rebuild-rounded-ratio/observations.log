@@ -1,0 +1,39 @@
+body: 299 bytes, 279/279 non-relocation equal, raw equal 279
+controls: all 299 target-byte flips, shifted range, omitted relocation, 4 redirected dependencies, changed Location rejected
+target_body_sha256 fac2fd655fcc96694793222711d0fce86e6f5a46a74f0960a4cd03b8eeb59575 source_body_sha256 1df9d8268896b53ff4cf76cb228ffb8b961f512c7a6b79ca0a2661ac18d32e1c
+relocations [[77, 9, "__udivti3", -4], [276, 2, ".data.rel.ro..Lanon.b9e41507637108ae904b4907b8d0287a.2", -4], [282, 9, "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed", -4], [289, 2, ".data.rel.ro..Lanon.b9e41507637108ae904b4907b8d0287a.1", -4], [295, 9, "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed", -4]]
+CFG 88 instructions [["0x4217e6b", "0x4217f7e"], ["0x4217e8a", "0x4217f71"], ["0x4217e95", "0x4217ef4"], ["0x4217eba", "0x4217ede"], ["0x4217efa", "0x4217f06"], ["0x4217f04", "0x4217e97"], ["0x4217f09", "0x4217f1d"], ["0x4217f17", "0x4217e97"], ["0x4217f20", "0x4217f37"], ["0x4217f31", "0x4217e97"], ["0x4217f3a", "0x4217f51"], ["0x4217f4b", "0x4217e97"], ["0x4217f54", "0x4217f71"], ["0x4217f63", "0x4217f71"], ["0x4217f6b", "0x4217e97"]]
+callee 0x63efec0 0x63eff7e 989c6ef7689fca20c83d7a615696bb50b66e6d650095192c333970f100a4668e
+callee 0x1680c10 0x1680c29 6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e
+direct_xrefs [["0x2bb7270", "0x2bb9893", "0x2bb79a5"], ["0x2bb7270", "0x2bb9893", "0x2bb8f4a"], ["0x2bba100", "0x2bbad77", "0x2bba373"], ["0x2bba100", "0x2bbad77", "0x2bba809"], ["0x2bbfd50", "0x2bc0044", "0x2bbff50"], ["0x2bc0050", "0x2bc03bd", "0x2bc0287"], ["0x2bfc4e0", "0x2bfcecd", "0x2bfcaa1"], ["0x2bfd360", "0x2c0045a", "0x2bff716"], ["0x2c01920", "0x2c02dc9", "0x2c01b1c"], ["0x2c01920", "0x2c02dc9", "0x2c0226b"], ["0x2c2e7e0", "0x2c2ebbc", "0x2c2e9f0"], ["0x2c2ebc0", "0x2c2f012", "0x2c2ee2a"], ["0x2c62820", "0x2c64862", "0x2c62dd1"], ["0x2c62820", "0x2c64862", "0x2c63540"], ["0x36939f0", "0x3693bc1", "0x3693b8e"], ["0x3693bd0", "0x36943ef", "0x3694258"], ["0x3693bd0", "0x36943ef", "0x369439b"], ["0x36961e0", "0x3698ed2", "0x3698370"], ["0x3c0fb10", "0x3c0fe7c", "0x3c0fd88"], ["0x3c17fc0", "0x3c18252", "0x3c18130"], ["0x3d1a320", "0x3d1a552", "0x3d1a4a5"], ["0x548f430", "0x54900a7", "0x548f6a3"], ["0x548f430", "0x54900a7", "0x548fb39"], ["0x54e46c0", "0x54e50ad", "0x54e4c81"], ["0x54e50b0", "0x54e5a9d", "0x54e5671"], ["0x54e6510", "0x54e9607", "0x54e88c3"], ["0x54e9610", "0x54ec707", "0x54eb9c3"], ["0x54efca0", "0x54f126d", "0x54efe9c"], ["0x54efca0", "0x54f126d", "0x54f0765"], ["0x54f1270", "0x54f283d", "0x54f146c"], ["0x54f1270", "0x54f283d", "0x54f1d35"], ["0x556d6c0", "0x556da9c", "0x556d8d0"], ["0x556daa0", "0x556def2", "0x556dd0a"], ["0x556df00", "0x556e352", "0x556e16a"], ["0x55defd0", "0x55e16ca", "0x55df64b"], ["0x55defd0", "0x55e16ca", "0x55dff07"], ["0x55e16d0", "0x55e3762", "0x55e1c91"], ["0x55e16d0", "0x55e3762", "0x55e2400"]]
+compiler-builtins __udivti3 complete FDE raw equal 190 sha256 989c6ef7689fca20c83d7a615696bb50b66e6d650095192c333970f100a4668e all single-byte flips rejected
+Rust native/safe/bigint cases 71110 output_sha256 d8502edf6509cb782dd97d0841c52f08a058ef541a5c0acfa08e53f945c59bf3
+static instruction cases 5831 division hook: mathematical unsigned u128 quotient; no captured execution
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+
+Source identities (sha256):
+3dcad2550ab385c506a63741ec8920bee33d939edc3df042caef04087e4130d7  src/node115-assets/src/meta.rs
+e6da5e7cf5724f26c418b46b2a6da1c626fc90a43b5ef205898145aeed21522f  src/node115-assets/Cargo.toml
+698cbdf3bc82b1530f77b543b3440cdfa30389236d60f4f91cf56c7b5691c585  src/node115-assets/Cargo.lock
+6730b5922779b40b28adf168b9f41e4ecd20c2175a0d2cdc5eb358749bacf2c7  tools/asset_decimal_scale_115.py
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+
+Focused Cargo test summaries:
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

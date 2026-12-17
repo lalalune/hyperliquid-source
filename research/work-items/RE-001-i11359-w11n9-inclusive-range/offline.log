@@ -1,0 +1,68 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+   Compiling inclusive-range-w11n9 v0.1.0 (/home/user/jobs/2/research/work-items/RE-001-i11359-w11n9-inclusive-range)
+    Finished `release` profile [optimized] target(s) in 2.60s
+   Compiling inclusive-range-w11n9 v0.1.0 (/home/user/jobs/2/research/work-items/RE-001-i11359-w11n9-inclusive-range)
+    Finished `release` profile [optimized] target(s) in 2.54s
+   Compiling inclusive-range-w11n9 v0.1.0 (/home/user/jobs/2/research/work-items/RE-001-i11359-w11n9-inclusive-range)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests range.rs (research/work-items/RE-001-i11359-w11n9-inclusive-range/tmps53h9dtp/tests/debug/deps/inclusive_range-ac1484f3e2100f03)
+
+running 2 tests
+test tests::duplicate_run_across_wrap ... ok
+23712 inclusive endpoint/split cases; opaque payload invariance passed
+test tests::every_split_and_unsigned_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling inclusive-range-w11n9 v0.1.0 (/home/user/jobs/2/research/work-items/RE-001-i11359-w11n9-inclusive-range/tmps53h9dtp/mutant)
+    Finished `release` profile [optimized] target(s) in 2.75s
+strict mutant tests (expected failure):
+
+running 2 tests
+test tests::duplicate_run_across_wrap ... FAILED
+test tests::every_split_and_unsigned_boundary ... FAILED
+
+failures:
+
+---- tests::duplicate_run_across_wrap stdout ----
+
+thread 'tests::duplicate_run_across_wrap' (610032) panicked at range.rs:52:9:
+assertion `left == right` failed
+  left: 1
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::every_split_and_unsigned_boundary stdout ----
+
+thread 'tests::every_split_and_unsigned_boundary' (610033) panicked at range.rs:35:25:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+
+failures:
+    tests::duplicate_run_across_wrap
+    tests::every_split_and_unsigned_boundary
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+{
+  "start": "0x57f2c40",
+  "end": "0x57f2d24",
+  "body_sha256": "0a2e00e8e9db480385469dfb74928d8aef9ff2b16284f7fb5e7e0e657bd0d121",
+  "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h93044bc063c04e74E",
+  "comparison": "two fresh builds raw-equal, whole FDE and STT_FUNC",
+  "masks": [],
+  "relocations": [],
+  "controls": "all single-byte flips, truncation, extension, wrong caller, compiled strict mutant rejected"
+}

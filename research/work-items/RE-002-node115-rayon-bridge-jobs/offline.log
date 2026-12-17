@@ -1,0 +1,99 @@
+== two clean builds (compiler, LLVM and result lines of the cargo output)
+$ build.sh $TMPDIR/o/A; build.sh $TMPDIR/o/B
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 1m 40s
+    Finished `release` profile [optimized] target(s) in 1m 28s
+    Finished `release` profile [optimized] target(s) in 2m 09s
+    Finished `release` profile [optimized] target(s) in 1m 47s
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 2m 19s
+    Finished `release` profile [optimized] target(s) in 1m 51s
+    Finished `release` profile [optimized] target(s) in 1m 59s
+    Finished `release` profile [optimized] target(s) in 1m 27s
+EXIT
+
+$ python3 research/work-items/RE-002-node115-rayon-bridge-jobs/census.py --write $TMPDIR/o/A $TMPDIR/o/B
+2 identical builds; excluded {'probe or glue symbol': 513}
+verified {"checked_data_fields": 405, "locations": 350, "calls": 1765, "callees_matching_this_build": 637, "functions": 131, "bytes": 96844, "raw_equal_bytes": 87632, "shapes": 45, "named_callees": 20}
+
+$ python3 research/work-items/RE-002-node115-rayon-bridge-jobs/census.py --register
+verified {"checked_data_fields": 405, "locations": 350, "calls": 1765, "callees_matching_this_build": 637, "functions": 131, "bytes": 96844, "raw_equal_bytes": 87632, "shapes": 45, "named_callees": 20}
+registered 131 windows, 96844 bytes
+
+$ python3 ~/bin/overlaps.py
+
+$ python3 tools/run_tests.py --only tests/test_rayon_bridge_jobs_115.py
+
+[1/1] test_rayon_bridge_jobs_115.py
+test_changed_extent_mask_or_count (test_rayon_bridge_jobs_115.BridgeTests.test_changed_extent_mask_or_count) ... ok
+test_changed_instruction (test_rayon_bridge_jobs_115.BridgeTests.test_changed_instruction) ... ok
+test_one_callee_name_leads_to_one_function (test_rayon_bridge_jobs_115.BridgeTests.test_one_callee_name_leads_to_one_function) ... ok
+test_only_library_functions_are_credited (test_rayon_bridge_jobs_115.BridgeTests.test_only_library_functions_are_credited) ... ok
+test_panic_location_is_checked (test_rayon_bridge_jobs_115.BridgeTests.test_panic_location_is_checked) ... ok
+test_registered_rows (test_rayon_bridge_jobs_115.BridgeTests.test_registered_rows) ... ok
+test_stored_records (test_rayon_bridge_jobs_115.BridgeTests.test_stored_records) ... ok
+test_vendored_deque_release_has_the_target_lines (test_rayon_bridge_jobs_115.BridgeTests.test_vendored_deque_release_has_the_target_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.654s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ cd $TMPDIR/cb && sha256sum d-0.8.5.crate d-0.8.6.crate && for v in 0.8.5 0.8.6; do sed -n "64p;407p" $v/crossbeam-deque-$v/src/deque.rs; done
+613f8cc01fe9cf1a3eb3d7f488fd2fa8388403e97039e2f73692932e291a770d  d-0.8.5.crate
+9dd111b7b7f7d55b72c0a6ae361660ee5853c9af73f70c3c2ef6858b950e2e51  d-0.8.6.crate
+        self.ptr.offset(index & (self.cap - 1) as isize)
+                self.resize(2 * buffer.cap);
+        // don't actually have the right to access this memory.
+            unsafe {
+
+== first build, with crossbeam-deque 0.8.8 (units 16 and 4): rejected masked matches, first case of each pair of locations
+0x35cc440 1285 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1021, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1051, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35cd200 1282 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1021, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1051, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35c7460 1358 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1021, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1051, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35c6bb0 1278 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1021, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1051, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35ca1d0 1354 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1021, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1051, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35cc950 1225 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1045, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1075, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35c70b0 943 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 808, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 838, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35c82a0 1361 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1100, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1130, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x35ce170 1000 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 865, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 895, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x59e07a0 1222 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1042, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x649d830 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1072, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x649d848 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x3b86310 1273 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 1093, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 1123, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x59e2910 924 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 789, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x649d830 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 819, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x649d848 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+0x3b8bd90 997 16 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$ rayon_core
+    {'offset': 862, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 87, 30]] target 0x6486948 ['crossbeam-deque', 'src/deque.rs', 64, 33] 000000000000000042000000000000004000000021000000
+    {'offset': 892, 'width': 4, 'kind': 2, 'addend': -4} ['location', ['crossbeam-deque', 'src/deque.rs', 427, 29]] target 0x6486960 ['crossbeam-deque', 'src/deque.rs', 407, 29] 00000000000000004200000000000000970100001d000000
+
+== registration after rebasing onto cc0aafe58d
+$ python3 research/work-items/RE-002-node115-rayon-bridge-jobs/census.py --register
+verified {"checked_data_fields": 405, "locations": 350, "calls": 1765, "callees_matching_this_build": 637, "functions": 131, "bytes": 96844, "raw_equal_bytes": 87632, "shapes": 45, "named_callees": 20}
+registered 90 windows, 57844 bytes
+$ python3 ~/bin/overlaps.py

@@ -1,0 +1,19 @@
+RE-004 #3908 node #115 resting-pair verification
+Base HEAD: e2431c12d496c2c1a499a2da771ece54680ca737
+Precommit fetched origin/main: ee38fbde8dec62a8a014d28f7267553dfddc16a7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7
+pyelftools 0.33
+COMMAND: make doctor verify > work/worker25-round7/doctor-verify.log 2>&1; exit 0
+COMMAND: make reproduce > work/worker25-round7/reproduce.log 2>&1; exit 0
+COMMAND: PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3908-assets-ownership-resting-pair/replay.py; exit 0
+PASS complete 189-byte FDE/CFG, calls, caller second-word use, relocated indexmap Location, 11 corruption controls
+{"categories": {"empty": 1204, "indexed_hit": 597, "missing": 1232, "null_entries": 601, "probe_bounds": 770, "probe_miss": 407, "singleton_hit": 192, "singleton_miss": 1013}, "fixtures": 6016, "input_sha256": "565f312d585897b7d053b73038c8dba92d68a7418e519cc31460b8a11b97f27b", "optimization_levels": [0, 3], "output_sha256": "ab8d214a9acb86fe50f3438d39704fa3232814943044863b340bd6156e681a8b"}
+{"identical_fresh_object_builds": 2, "normalization": "none; no identity credit", "raw_equal": false, "same_extent": false, "source_extent": 191, "source_sha256": "792b5dfb2ad4d157aa3a069245be7c752df7ab5490d1611b1c020aa5d1c107bc", "symbol": "resting_pair", "target_extent": 189}
+COMMAND: timeout 45 git fetch origin main; exit 0
+Latest-main README/source address search: only prior B4 and Location packet; no registered byte window for 0x4483860.
+No captured execution or emulation. No push. Full suite/catalogue delegated to coordinator by user.
+doctor-verify log SHA-256 75a936e121f97708a96619aaf053b0f253bd01489deeea1cb7e26d3c0820096b
+reproduce log SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af

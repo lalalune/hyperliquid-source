@@ -1,0 +1,93 @@
+{
+ "work_item": "RE-012-node115-consensus-l1map-get-p01",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "54c40a7ad3810f39f31ca0402a169754c415e7ec8e9502815a13e462874bf427",
+ "placed_sha256": "64a1713824169335d7e272928c907a72179db546d14cc045e663931654ecfc78",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 2,
+  "total_bytes": 462,
+  "bytes_by_owner": {
+   "consensus": 462
+  },
+  "relocation_bytes": 8,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ },
+ "records": [
+  {
+   "id": "node115-p01-l1get-2caccd0",
+   "key": "g12",
+   "label": "consensus lookup in a u64-keyed L1Map field at +0x20, 12-byte values (L1Map::get inlined) (0x2caccd0)",
+   "component": "consensus",
+   "dependency": null,
+   "start": 46845136,
+   "end": 46845358,
+   "compiled_symbol": "_ZN5l1get3v125Owner3get17h0a5cde94319fd5c2E",
+   "target_body_sha256": "0b16029ccb4cd32d26c98fdcd045e4c096a88e61e45edabba304305bfe538ec1",
+   "source_body_sha256": "0b16029ccb4cd32d26c98fdcd045e4c096a88e61e45edabba304305bfe538ec1",
+   "source_offset": 0,
+   "length": 222,
+   "unplaced_raw_equal_bytes": 218,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 152,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h3289c394b8b7482aE",
+     "destination": "24c89a0",
+     "resolved": "24c89a0",
+     "registered_window": "node115-foundation-map-search-24c89a0"
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-l1get-2cacbe0",
+   "key": "g32",
+   "label": "consensus lookup in a u64-keyed L1Map field at +0x20, 32-byte values (L1Map::get inlined) (0x2cacbe0)",
+   "component": "consensus",
+   "dependency": null,
+   "start": 46844896,
+   "end": 46845136,
+   "compiled_symbol": "_ZN5l1get3v325Owner3get17h9bb62ecf31035b43E",
+   "target_body_sha256": "e07d7fd6febe2c9fc9905c9532d4566f75adb4e8bad79687c03afabc9cb0d6d5",
+   "source_body_sha256": "e07d7fd6febe2c9fc9905c9532d4566f75adb4e8bad79687c03afabc9cb0d6d5",
+   "source_offset": 222,
+   "length": 240,
+   "unplaced_raw_equal_bytes": 236,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 152,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h0d7cce7cd72fe8c2E",
+     "destination": "24c5f50",
+     "resolved": "24c5f50",
+     "registered_window": "node115-foundation-map-search-24c5f50"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+[package]
+name = "gas_auction_change_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+gas_auction_change = { path = "../l" }
+serde = "=1.0.229"
+serde_json = "=1.0.154"
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"

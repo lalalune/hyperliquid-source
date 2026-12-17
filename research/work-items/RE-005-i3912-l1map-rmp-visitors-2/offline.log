@@ -1,0 +1,13 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-005-i3912-l1map-rmp-visitors-2/harness && cargo +1.95.0 build --release --offline --locked --features rmp)   (CARGO_TARGET_DIR=work/target-l1map-rmp-2, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0")
+error: linking with `cc` failed: exit status: 1
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+undefined _rjem_* references: 6 (the final link only; the compared objects are written before it)
+$ python3 research/work-items/RE-005-i3912-l1map-rmp-visitors-2/visitors.py --verify --rebuild work/target-l1map-rmp-2/release/deps
+rebuild reproduces 49 windows; 36503 compiled functions
+49 windows 39412 bytes 37102 raw-equal 47 bodies 43 with all callee sizes equal {'registered': 156, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ windows on /home/user/parts/action-wire-p05.tsv
+30 25306 bytes; 34 visit_map, 15 visit_seq; 5 with also

@@ -1,0 +1,12 @@
+Independent Rust source experiments (rustc 1.95.0, opt-level 3, overflow checks):
+Original model with only pair_cleanup exported: 582 bytes versus target 207.
+Expose ring_cleanup and tree_iter_cleanup: 233 bytes. codegen-units 1/16 both 233.
+LLVM inline-threshold 0,25,50,75,100,125,150,175,200: 117 bytes.
+LLVM inline-threshold 225,250,275,300,325,350,400: 233 bytes.
+Only ring_cleanup export: thresholds 0/200/225 -> 233/233/233 bytes.
+Only tree_iter_cleanup export: thresholds 0/200/225 -> 288/487/582 bytes.
+Taking Drop::drop method pointers rejected by rustc E0040 (explicit use of destructor method).
+Final retained model: both exports, default optimizer, codegen-units=1, 233 bytes.
+No extent was truncated, padded, normalized into equality, or credited as a match.
+All exploratory objects/logs are transient under work/worker31-*.
+Initial git diff --check rejected one trailing space in selected.tsv ret output. Formatter stripped instruction whitespace; replay regenerated it.

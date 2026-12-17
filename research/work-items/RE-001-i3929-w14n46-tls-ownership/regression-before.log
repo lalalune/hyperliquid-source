@@ -1,0 +1,26 @@
+
+[1/1] test_native_libs_wave3_tls_census_115.py
+test_disjoint_from_byte_windows_and_wave2 (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_disjoint_from_byte_windows_and_wave2) ... ok
+test_negative_controls_on_real_tls_records (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_negative_controls_on_real_tls_records) ... ok
+test_packet_verifies_against_node115_and_manifest (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_packet_verifies_against_node115_and_manifest) ... ERROR
+test_strict_attribution_licenses_and_tls_relaxation_coverage (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_strict_attribution_licenses_and_tls_relaxation_coverage) ... ok
+test_tls_psabi_relaxations_require_exact_register_preserving_rewrite (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_tls_psabi_relaxations_require_exact_register_preserving_rewrite) ... ok
+
+======================================================================
+ERROR: test_packet_verifies_against_node115_and_manifest (test_native_libs_wave3_tls_census_115.NativeLibsWave3TlsCensus115Tests.test_packet_verifies_against_node115_and_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/8/tests/test_native_libs_wave3_tls_census_115.py", line 42, in test_packet_verifies_against_node115_and_manifest
+    self.mod.verify()
+  File "/home/user/jobs/8/research/work-items/RE-002-node115-native-libs-wave3-tls-census/census.py", line 596, in verify
+    raise ValueError(f'record {idx} ({hex(start)}..{hex(end)}) overlaps existing/sibling window')
+ValueError: record 310 (0x634fd90..0x634ffca) overlaps existing/sibling window
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.996s
+
+FAILED (errors=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_native_libs_wave3_tls_census_115.py

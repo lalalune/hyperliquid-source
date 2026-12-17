@@ -16,6 +16,9 @@ HERE = ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins'
 ELF = ROOT / 'artifacts/node/115/hl-node'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
+# Twins whose relocated operands name other code; the extent now has its own compiled window.
+REOWNED = {'node115-fde-twin-564d360': 'node115-constants-chain-debug-564d360'}
+
 
 class FoundationFdeTwins(unittest.TestCase):
     RECORDS, PREFIX = 'windows.json', 'node115-fde-twin-'
@@ -109,6 +112,12 @@ class FoundationFdeTwins(unittest.TestCase):
         # The earlier audit lists the 19 former associations. Replay every active row.
         self.assertFalse([r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg])
         for i, r in enumerate(self.doc['records']):
+            if r['id'] in REOWNED:
+                new = self.reg[REOWNED[r['id']]]
+                self.assertNotIn(r['id'], self.reg)
+                self.assertEqual((new['start'], new['end']), (r['start'], r['end']))
+                total += r['end'] - r['start']
+                continue
             canon = self.chain(self.reg[r['canonical']])
             w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
@@ -165,7 +174,9 @@ class ComponentFdeTwins(FoundationFdeTwins):
             # evm-rpc forwarder drop glue for http/hyper/h2/futures-channel types was re-tagged as
             # vendored-crates after review (3922); its twins follow the canonical tag.
             tagged = {'node115-fp-w4-17785b0'} | {'node115-fp-i3922-forwarder-drop-' + a for a in FWD_DEP}
-            upstream = 'vendored-crates' if r['canonical'] in tagged else None
+            # Arc::drop_slow is alloc code (RE-002-node115-alloc-owner-corrections).
+            upstream = ('vendored-crates' if r['canonical'] in tagged else
+                        'rust-alloc' if r['canonical'] == 'node115-fp-consensus-5a8c0f0' else None)
             self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)

@@ -1,0 +1,16 @@
+watch_thread 0x2c7d950 505 equal
+watch_entry 0x2c7bb80 6 equal
+watch_call 0x2d47e30 83 equal
+path_drop 0x5a8bd70 57 equal
+check_lines 0x1563bc0 336 equal
+read_file_to_string 0x1502320 252 equal
+
+running 4 tests
+test callback_panics_unwind_to_caller ... ok
+test empty_and_unicode_paths_zero_and_max_counts ... ok
+test failed_count_stops_before_tolerance ... ok
+test tolerance_error_is_discarded ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS complete body/FDE/LSDA comparisons; exact operands; opcode, record, CFA and LSDA controls

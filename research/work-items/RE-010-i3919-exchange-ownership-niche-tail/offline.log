@@ -1,0 +1,4 @@
+PASS #115: complete 200-byte target decode; 3 LSDA rows; 12 boundary checks; 49 anchor/LSDA negative controls
+PASS independent Rust: 512 static-oracle trace cases; four source mutations rejected; two fresh builds agree
+COMPARISON: target 200 bytes, source 165 bytes; extent-mismatch; no masks or identity credit
+Only authored Rust probe executed; target, opaque prefix destructor and allocator not executed.

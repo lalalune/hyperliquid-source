@@ -10,6 +10,7 @@ Anchor forms (underscore stands for a space in text):
   SC:addr:text     the function at addr does, and it calls this function
   C:addr           the function at addr branches to this one or takes its address
   CL:addr:path     as C, and that caller references a Location of path
+  CC:mid:addr      the function at addr calls mid, and mid calls this function
   T:addr           this function branches to addr
   P:slot           the relocated pointer at slot holds this function
   K:addr:hex       these bytes are inside this function at addr
@@ -104,6 +105,9 @@ class Target:
         if kind == 'CL':
             caller = int(part[0], 16)
             return self.calls(caller, start) and part[1] in self.files(caller)
+        if kind == 'CC':
+            middle = int(part[0], 16)
+            return self.calls(int(part[1], 16), middle) and self.calls(middle, start)
         if kind == 'T':
             return int(rest, 16) in self.row(start)[1]
         if kind == 'P':
@@ -204,6 +208,7 @@ def controls(target, rows):
         changed('0x46e7fe0', anchors='P:0x6492f98'),
         changed('0x53758a0', anchors='CL:0x5afedf0:l1/src/books.rs'),
         changed('0x421a680', anchors='K:0x421a6d7:48b8000000000001869e'),
+        changed('0x3d96e50', anchors='CC:0x3ed2e10:0x3be7fc0'),
         changed('0x368acd0', end_va='0x368b9c5'),
         changed('0x368acd0', anchors=''),
     ]
@@ -241,7 +246,7 @@ def main():
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
               f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/8).')
+    print(f'Negative controls rejected ({controls(target, rows)}/9).')
 
 
 if __name__ == '__main__':

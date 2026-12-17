@@ -1,0 +1,27 @@
+{
+  "base": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "latest_origin_main": "1183c359e4604db71899ca92b082cea5c0fc5e89",
+  "checks": [
+    {
+      "command": "make doctor > work/w27-doctor.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d"
+    },
+    {
+      "command": "make verify > work/w27-verify.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "a4555ff7e4f41ab2158849fb8a7608b349b8b36048f76ac286ab84d34671103c"
+    },
+    {
+      "command": "python3 research/work-items/RE-001-i11388-r6w27-hyper-tls-poll-layout/replay.py",
+      "exit_code": 0,
+      "log_sha256": "91f37b9378687590fc1586d9bb2f6d23f7cf7852a212a80f82a20728a2d19fd6"
+    },
+    {
+      "command": "cargo +1.95.0 build --release --offline --locked -j 2 (full command in README.md)",
+      "exit_code": 101,
+      "blocker": "missing hyper package in offline registry",
+      "log_sha256": "407bcf921a1b03e9f06b1c09df61dc7e3fc787e3af527424da5be8f781a1de06"
+    }
+  ]
+}

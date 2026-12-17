@@ -1,0 +1,13 @@
+{
+  "command": "CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" CARGO_TARGET_DIR=\"$PWD/work/worker29/split-build\" cargo +1.95.0 build --manifest-path research/work-items/RE-001-node115-upper-l1map-row-drops/Cargo.toml --offline --locked --release --jobs 2 --bin l1map_operations_sweep27",
+  "symbol": "_RINvMsN_NtNtNtCslNYArtu3iFV_5alloc11collections5btree4nodeINtB6_6HandleINtB6_7NodeRefNtNtB6_6marker3MutINtNt24l1map_operations_sweep277layouts5BytesKj14_ETINtNtB1I_6l1_map5L1MapyyEAyj13_ENtB1n_4LeafENtB1n_4EdgeE16insert_recursingNtNtBc_5alloc6GlobalNCNvMs6_NtNtB8_3map5entryINtB4l_11VacantEntryB1D_B2G_E12insert_entry0EB1I_",
+  "source_bytes": 4092,
+  "source_body_sha256": "7f8549d71c61847a073b2bc405373eff90df0c9a0e1745f9e21220959218cafb",
+  "target_bytes": 4117,
+  "result": "Rejected: complete extents differ; no truncation or comparison credit.",
+  "source_files": {
+    "research/work-items/RE-001-node115-upper-l1map-row-drops/Cargo.toml": "7a73e4fc3df5c97bf004305aeeb95310aaae9d2f2f664416acf2e1968b51b644",
+    "research/work-items/RE-001-node115-upper-l1map-row-drops/Cargo.lock": "a6926c0746f1fe64fc9f175f4fd4b226a1b2f2e986f15b9044b86f569db9968e",
+    "research/work-items/RE-001-node115-upper-l1map-row-drops/src/bin/l1map_operations_sweep27.rs": "20556b8875ca7c50f9a6fb6d569ec474d8028b2a31e56ff0519cbfd6f672d69d"
+  }
+}

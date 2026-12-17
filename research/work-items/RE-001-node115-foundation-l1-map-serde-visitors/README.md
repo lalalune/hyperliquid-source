@@ -1,0 +1,41 @@
+# L1Map serde visitors in node #115
+
+`L1Map<K, V>` is the sorted map of the state machine (`base/src/l1_map`): a ring of up to 64 rows and a B-tree above
+that. This packet rebuilds its `Deserialize` visitor, `visit_map` and `visit_seq`, from Rust source and compares the
+compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...b5301`).
+
+| Result | Count |
+|---|---|
+| Complete functions equal outside relocation fields | 178 (138,690 bytes) |
+| Bytes also equal without masking | 128,633 |
+| Distinct compiled bodies | 91 |
+| Functions where several K, V pairs compile to the same code | 40 |
+| Callees whose own compiled body was compared / is equal | 1,036 / 800 |
+
+Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
+operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
+on function starts. `census.py --verify` replays the byte comparison from the
+saved bodies and checks that one flipped byte per function is rejected; the operand check needs `--rebuild`.
+
+## What is and is not shown
+
+- The generic source is `harness/m/src`. It has to be a separate crate, with the map and the reader in separate modules:
+  the target was compiled with the constructor out of line.
+- The record types come from earlier decoder packets (`RE-008-alt-*`). Key newtypes in `harness/l/src/mine.rs` were named
+  from the strings the target passes to serde.
+- Types with equal layout and equal readers give equal code. `same_code_types` in `census.json` lists the other compiled
+  pairs that fit a function; the recorded pair is then a representative, not an identification.
+- `callee_bodies` says how many called functions were also compiled here and how many of those are equal to the function
+  the target calls. A callee that is not equal means that the value reader is not finished. It is not credited here, and the
+  value type named in the symbol is then provisional.
+- `Hip3SubDeployerActionVariant` in the harness has placeholder variant names.
+- The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.
+
+## Reproduce
+
+```sh
+cd harness
+RUSTFLAGS='-C link-arg=-Wl,--unresolved-symbols=ignore-all -C save-temps -C symbol-mangling-version=v0' \
+  CARGO_TARGET_DIR=OUT cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu
+cd .. && python3 census.py --verify --rebuild OUT/x86_64-unknown-linux-gnu/release/deps
+```

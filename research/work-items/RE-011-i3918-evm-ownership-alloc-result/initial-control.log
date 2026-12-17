@@ -1,0 +1,13 @@
+
+running 2 tests
+test tests::error_contract ... ok
+test tests::storage_limit_and_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS static: 3 complete FDEs, 41 ABI/arithmetic facts, error CFG excludes publication and free
+Traceback (most recent call last):
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-ownership-alloc-result/replay.py", line 151, in <module>
+    assert subprocess.check_output([str(exe)],input=inputs,text=True)!=expected,(old,new)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('cap < 15', 'cap < 14')

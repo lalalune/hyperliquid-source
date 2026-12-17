@@ -1,0 +1,24 @@
+running 3 tests
+test reader_sort_and_unwind ... ok
+test ring_boundaries ... ok
+test tree_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test reader_sort_and_unwind ... ok
+test ring_boundaries ... ok
+test tree_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+{
+  "target_length": 341,
+  "target_sha256": "a67650d5f66c3372cfbf9afec2c20ef50c31e1cf5c1acb7745d272ce6b1af188",
+  "mode": "extent-mismatch",
+  "target_semantic_mutations_rejected": 10,
+  "boundary_controls_rejected": 4,
+  "rust_mutants_rejected": 10,
+  "tests_per_build": 3,
+  "two_builds_equal": true,
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}
+PASS: complete reader contract; compiler mismatch retained; no target execution

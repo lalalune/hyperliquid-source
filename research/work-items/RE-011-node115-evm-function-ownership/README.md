@@ -1,0 +1,94 @@
+# RE-011: which uncompared node 115 functions belong to evm
+
+- Component: `evm`, issue 3918.
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
+- Claim status: observation for extents and anchors, inference for owners. No gate or window changes.
+
+## Question
+
+128 uncompared functions were allocated to evm because they lie next to an evm function. Which are evm code, and
+which evm functions did that list miss? The identity gate needs the answer for `total_function_windows`.
+
+## Result
+
+[verdicts.tsv](verdicts.tsv) lists 271 uncompared functions: the 128 leads, the core functions and CoreWriter
+decoders named in the issue, every function found by the census below, and the seven callers and copies added under
+"Second pass".
+
+| Owner | Claim | Functions | Bytes |
+| --- | --- | ---: | ---: |
+| evm | intrinsic | 159 | 540,616 |
+| evm | inferred | 44 | 88,441 |
+| dependency | intrinsic | 8 | 9,479 |
+| dependency | inferred | 14 | 28,445 |
+| other component | intrinsic | 21 | 31,720 |
+| other component | inferred | 9 | 12,854 |
+| open | | 16 | 11,600 |
+
+- With the 353 registered first-party evm windows (634,259 bytes on 2026-12-17), evm has at least 501 functions:
+  148 listed evm functions are not registered yet. `total_function_windows` stays null: 16 functions are open, and a function without an anchor is not found.
+- The largest part is decoders. The node has a first-party wire form for blocks and transactions
+  (`SealedBlockWire`, `TxEip7702Wire` and eight more), each with up to eight reader functions.
+- Adjacency is a poor guide here: `Trigger`, `PerpDex`, `UniqueKeyState`, `PerpMeta` and staking-link functions
+  were on the evm list.
+
+## How a verdict is supported
+
+[audit.py](audit.py) reads the ELF, disassembles every function and checks each anchor in the table:
+
+| Anchor | Meaning |
+| --- | --- |
+| `ty:` | the function uses a string record with exactly this text |
+| `str:` | the function points at text starting with this; the used length is not checked |
+| `loc:` | the function uses a panic Location in this source file |
+| `slot:`, `got:` | this data slot holds the function; `got:slot@user` also names a function that reads the slot |
+| `caller:`, `sole:` | a direct caller; `sole` means the only one, with no pointer to the function in data |
+| `callee:`, `gotcallee:` | a function it calls directly, or whose GOT slot it reads |
+
+*Intrinsic* means the function itself names an evm type, field, source file or table slot. *Inferred* means the owner
+follows from callers or callees only. Names in the notes are descriptions, not recovered symbols.
+
+The census lists every function that names one of 23 evm types or a file in `l1/src/evm/`. All 158 are in the table or
+already registered.
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
+python3 -m unittest tests.test_evm_function_ownership_115
+```
+
+Needs Capstone 5. Output is in [offline.log](offline.log). Controls: a dropped row is reported by the census, and a
+wrong type, a wrong table slot, a short extent, a wrong status and a shared callee are rejected.
+
+## Second pass
+
+- `0x547e630` runs revm with first-party strings (`transaction id overflow`, `utils::abi_decode`) and drops
+  `Vec<AlloyLog>`. Its only callers `0x5480200` and `0x5480650` are reached only from `0x55ffc90` and `0x5600b00`,
+  which the block builders and the global vote execution call. All five are evm, inferred.
+- `0x2a1dd50` handles action arm 8 (`evm_raw_tx`), with copies `0x4fb7b60` and `0x4fb8990`. Its callees `0x22def80`
+  (`unexpected tx type`, sole caller), the copy `0x5ae6250` and `0x4210fa0` are evm, inferred.
+
+## Third pass (2026-12-17, evm-lead)
+
+- Four open sequence visitors are placed. `0x184d5c0` and `0x2fd3df0` are registered by exchange as `AbstractionCounters`
+  visitors. Their decoders `0x1921060` and `0x333eef0` have a third copy, `0x4b813b0`: all three are 9,195 bytes and their
+  1,900 instructions agree outside rip-relative and branch operands. `0x4824bc0`, whose only direct caller is `0x4b813b0`,
+  is therefore exchange, inferred, although it is 1,094 bytes instead of 1,438. `0x389a4c0` is called only by a serde
+  `ContentDeserializer` instance: dependency, inferred.
+- Rows where this table and the registry disagree, left as they are: the 15 CoreWriter decoders `0x38d3880..0x38d7f11`
+  are registered under l1-shared as `utils::abi_decode` instances (`RE-010-node115-l1-shared-abi-decode`), and the
+  `EvmArchiveBlock` reader `0x1968f20` under storage, whose caller `0x26985d0` is storage too. Both are owner policy
+  for generic or archive code, not a wrong type.
+- Fourteen windows whose owner contradicted this table moved in `RE-001-node115-function-owners/moved-windows.tsv`.
+
+## Limits
+
+- A type name shows what a decoder builds, not which crate it was compiled in.
+- Serializers carry field names only. Those rows rest on field text such as `read_precompile_calls`.
+- The `--registry` lines change as windows land. The anchors do not.
+
+## Next
+
+Place the 16 open functions.

@@ -1,0 +1,50 @@
+RE-005 #3912 / node #115 static ID-reader comparison
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: b2ebe0cd1d76501f989f9c9251794657670d54b6
+Final fetched-main inspection: c67d23669 (1,571 changed paths; ID registry unchanged)
+
+Tools: rustc 1.95.0 (59807616e 2026-04-14); Python 3.12.3;
+Capstone 5.0.7; pyelftools 0.33; GNU binutils 2.42.
+All commands run through ./run on the authorized checkout. No target execution.
+
+PASS: python3 -B research/work-items/RE-005-i3912-action-wire-ownership-id-reader/replay.py
+  Two fresh compile-only offline locked builds; <=2 jobs; same reports.
+  1950 target bytes / 1950 linked-equal / 1726 raw-equal / 58 relocations.
+  1950 body flips, 16 data flips, 11 pointer shifts, 2 wrong FDE ends rejected.
+  Half-open FDE boundaries checked.
+  cargo +1.95.0 test --offline --locked -j2 --manifest-path <packet>/probe/Cargo.toml --test id_boundaries
+  3 passed, 0 failed. Full comparison preserved in comparison.json.
+PASS: make -j2 reproduce
+  Reproduced hl-node-115 inventory and hl-visor inventory; authenticated inputs.
+PASS: initial make -j2 doctor verify (before switching to latest main)
+  Authentic inputs, imported files and packet manifests verified.
+
+Preserved unsuccessful development observations (not counted as passing):
+* Bounded concurrent git fetch attempts exited 124 (45s and 60s).
+  Original initial fetch eventually succeeded; final timeout 90 git fetch origin main succeeded.
+* cargo generate-lockfile --offline: serde =1.0.229 is yanked. Reused the
+  pinned lock entry from prior worker commit 0e1cbd8be; no network resolution.
+* Isolated two-field probe: 2533 bytes, versus target 1950. It inlined helpers.
+  Existing licensed multi-reader harness: 1950 bytes, zero differences outside
+  actual relocations. Only the chosen ID reader is measured in this packet.
+* First replay: ValueError: unique source definition: sdallocx.
+  The reporter incorrectly required a local definition for an external symbol;
+  symbol names now remain usable without pretending an external body exists.
+* First boundary-test invocation attempted to link the compile-only main:
+  rust-lld: error: undefined symbol: sdallocx.
+  Main now requires the compile-reader feature; standalone tests use no such feature.
+* An intermediate second build ran while the manifest acquired a separate test
+  target: cargo rejected extra rustc arguments for multiple targets. Final replay
+  explicitly selects --bin delayed_id_probe and the compile-reader feature.
+  All final checks use unchanged final files.
+
+Verbose logs remain in ignored work/worker15-round9/.
+No full-suite/catalogue or whole-ELF result is asserted.
+
+PASS: (cd work && python3 -O -B ../research/work-items/RE-005-i3912-action-wire-ownership-id-reader/replay.py)
+  Two further clean builds and all controls/tests passed; report exactly equals
+  the normal root invocation. No input path is relative to the caller's cwd.
+PASS: final make -j2 doctor verify
+  39 imports and pinned repositories verified; 10,456 packet manifests and
+  75,544 entries verified (1 grandfathered row references no committed file).
+PASS: git diff --check; manifest SHA-256 checks.

@@ -1,0 +1,45 @@
+Initial failure excerpts
+FAIL: test_committed_body_is_checked (test_risk_available_margin_115.AvailableMargin115Test.test_committed_body_is_checked)
+ValueError: source digest src/clearinghouse/src/margin_resolver.rs
+FAIL: test_deficit_list_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_deficit_list_is_extent_mismatch_here_and_superseded)
+FAIL: test_fold_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_fold_is_extent_mismatch_here_and_superseded)
+FAIL: test_rebuild_is_identical (test_risk_available_margin_115.AvailableMargin115Test.test_rebuild_is_identical)
+ValueError: records.json drift
+FAIL: test_shortfall_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_shortfall_is_extent_mismatch_here_and_superseded)
+FAILED (failures=5)
+Historical inputs in 6e5925fab075774d2abfa75ba6054578961947c9
+src/node115-risk-available-margin/src/lib.rs 9f532e16ff3c94f52fb45bde7692805aafa765992fbc986bb45276bc6d26aa5d  -
+src/node115-risk-available-margin/src/am.rs 021ae25f48d80e72d5eca877faf7ff0c79cc73e3c210485ca8403af34c85ad68  -
+src/clearinghouse/src/margin_user_state.rs dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45  -
+src/clearinghouse/src/position_summary.rs c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583  -
+src/clearinghouse/src/margin_tiers.rs 0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07  -
+src/clearinghouse/src/margin_resolver.rs f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a  -
+Independent object relocation traversal
+prior 13cross_summary17h 1399 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.9147291262462730832 534 47
+prior 13cross_summary17h 1414 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.9147291262462730832 161 36
+prior 17initial_shortfall17h 1365 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.9147291262462730832 534 47
+prior 17initial_shortfall17h 1435 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.9147291262462730832 161 36
+prior 15margin_deficits17h 1267 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.9147291262462730832 534 47
+prior 15margin_deficits17h 1282 PC32 -4 anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.9147291262462730832 161 36
+present 13cross_summary17h 1399 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.4.llvm.14736525567735360711 534 47
+present 13cross_summary17h 1414 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.1.llvm.14736525567735360711 161 36
+present 17initial_shortfall17h 1365 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.4.llvm.14736525567735360711 534 47
+present 17initial_shortfall17h 1435 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.1.llvm.14736525567735360711 161 36
+present 15margin_deficits17h 1267 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.4.llvm.14736525567735360711 534 47
+present 15margin_deficits17h 1282 PC32 -4 anon.5d559f15054fa29662e7ceb6e9f7d051.1.llvm.14736525567735360711 161 36
+12 references verified through R_X86_64_64 +0 on 24-byte Location records /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+Static replay
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B; target calls btree Iter::next at ['0x3beb615'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B; target calls btree Iter::next at ['0x3bebed5'], build inlines it; no byte comparison
+Focused tests
+test_archived_and_current_source_pins (test_risk_available_margin_115.AvailableMargin115Test.test_archived_and_current_source_pins) ... ok
+test_committed_body_is_checked (test_risk_available_margin_115.AvailableMargin115Test.test_committed_body_is_checked) ... ok
+test_corrupted_body_is_rejected (test_risk_available_margin_115.AvailableMargin115Test.test_corrupted_body_is_rejected) ... ok
+test_deficit_list_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_deficit_list_is_extent_mismatch_here_and_superseded) ... ok
+test_fold_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_fold_is_extent_mismatch_here_and_superseded) ... ok
+test_manifest_matches_files (test_risk_available_margin_115.AvailableMargin115Test.test_manifest_matches_files) ... ok
+test_rebuild_is_identical (test_risk_available_margin_115.AvailableMargin115Test.test_rebuild_is_identical) ... ok
+test_record_is_partial_not_credited (test_risk_available_margin_115.AvailableMargin115Test.test_record_is_partial_not_credited) ... ok
+test_shortfall_is_extent_mismatch_here_and_superseded (test_risk_available_margin_115.AvailableMargin115Test.test_shortfall_is_extent_mismatch_here_and_superseded) ... ok

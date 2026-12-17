@@ -142,3 +142,35 @@ pub mod bytes_adapter {
         result.map_err(|[code, payload]| [0x8000_0000_0000_0000, code, payload])
     }
 }
+
+pub mod result_string {
+    //! String value writer used by #115's human-readable precompile result adapter.
+    //! Recovered from ELF VA 0x57cf5d0; native ABI and allocator failures are excluded.
+
+    /// Append a MessagePack string, preserving existing output. The original writer
+    /// chooses its header from the low 32 length bits and copies the full payload.
+    /// Each marker, length field and payload has its own reservation boundary.
+    pub fn append_result_string(text: &str, output: &mut Vec<u8>) {
+        fn put(output: &mut Vec<u8>, bytes: &[u8]) {
+            if output.capacity() - output.len() < bytes.len() {
+                output.reserve(bytes.len());
+            }
+            output.extend_from_slice(bytes);
+        }
+        let length = text.len() as u32;
+        if length < 32 {
+            put(output, &[0xa0 | length as u8]);
+        } else {
+            let (marker, width) = if length < 256 {
+                (0xd9, 1)
+            } else if length < 65536 {
+                (0xda, 2)
+            } else {
+                (0xdb, 4)
+            };
+            put(output, &[marker]);
+            put(output, &length.to_be_bytes()[4 - width..]);
+        }
+        put(output, text.as_bytes());
+    }
+}

@@ -1,0 +1,102 @@
+{
+  "note": "Exploratory object measurements only. Final candidate and explicit positive/negative controls are replayed by replay.py. No earlier object receives identity credit.",
+  "trials": [
+    {
+      "trial": "c",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Key-returning forced-inline iterator, 8 CGUs, ThinLTO."
+    },
+    {
+      "trial": "d",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Same but raw pointer tree bridge."
+    },
+    {
+      "trial": "e",
+      "extent": 749,
+      "sha256": "fa7200f9c4c2d7d2706d9a8eafc76d7e524fe14a2b6d362d5f2bc4afe58ee25f",
+      "description": "Raw pointer bridge with ThinLTO import-instr-limit=0."
+    },
+    {
+      "trial": "f",
+      "extent": 808,
+      "sha256": "0fbb8d646999936e589961ee7c2849a7ee8135e3060d8153b82a881359952434",
+      "description": "Independent pair of slice iterators."
+    },
+    {
+      "trial": "g",
+      "extent": 822,
+      "sha256": "cef4d7b66b6e861b26e3941265969c818edb6a3e5254cdb96cc0df8ae0c53ad0",
+      "description": "Raw pointer spans with integer division hints."
+    },
+    {
+      "trial": "h",
+      "extent": 808,
+      "sha256": "0b23938601d0bcab343d84c97918b6824a5933095004cb9073fa833d526eb43a",
+      "description": "Raw pointer spans with pointer-distance hints."
+    },
+    {
+      "trial": "profile-2-8",
+      "extent": 806,
+      "sha256": "ad610aa31b4d4117933b35cead20dcb2b377fc86e987cd7f026b563fcd89480b",
+      "description": "Key-returning forced-inline iterator; opt-level and CGU count encoded in trial name."
+    },
+    {
+      "trial": "profile-3-4",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Key-returning forced-inline iterator; opt-level and CGU count encoded in trial name."
+    },
+    {
+      "trial": "profile-3-16",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Key-returning forced-inline iterator; opt-level and CGU count encoded in trial name."
+    },
+    {
+      "trial": "profile-3-32",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Key-returning forced-inline iterator; opt-level and CGU count encoded in trial name."
+    },
+    {
+      "trial": "keys",
+      "extent": 806,
+      "sha256": "832f27bed8c7dd6e743d0bab5947e99e4d6deab87e9f4b49df77d0700df692fe",
+      "description": "Pair-returning iterator wrapped in a Keys iterator."
+    },
+    {
+      "trial": "order",
+      "extent": 806,
+      "sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "description": "Pair-returning iterator with map-before-take and forced early inlining."
+    },
+    {
+      "trial": "noinlineattr",
+      "extent": 834,
+      "sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0",
+      "description": "Successful candidate: ordinary row-next inlining, map-before-take."
+    },
+    {
+      "trial": "direct",
+      "extent": 1284,
+      "sha256": "376bb9c8371687cadf5be4b6026d97f0412374ed6bfc7800e96845d13e0e84b8",
+      "description": "Force-inline tree bridge: fails collector extent (1284 bytes)."
+    },
+    {
+      "trial": "a",
+      "description": "Monolithic object: original key-returning iterator with local allocator adapter.",
+      "extent": 790,
+      "sha256": "33e061e6810f7746e192ca55c7fe86e679644c9d2544bd9e6881f9d86e73c220"
+    },
+    {
+      "trial": "b",
+      "description": "Monolithic object: pair-returning iterator and projection after take.",
+      "extent": 924,
+      "sha256": "8020670fae9fa55bbe61f483cd0bcc5ec236e847ad13ffb7d90dc2783c2ad7d6"
+    }
+  ],
+  "initial_build_discovery_failure": "--emit=obj with -o is incompatible with codegen-units >1; rustc reset to one CGU. Subsequent *.rcgu.o discovery failed. Corrected to --out-dir without disabling any comparison controls."
+}

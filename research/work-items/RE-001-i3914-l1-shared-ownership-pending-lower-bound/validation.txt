@@ -1,0 +1,54 @@
+RE-001 #3914 / worker 39 / Linux x86-64 node #115
+Target SHA256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: b3b10d3320b947977cca9ec9976dc908d6097ad4
+Reviewed origin/main: b2ebe0cd1d76501f989f9c9251794657670d54b6
+Existing branch: codex/verified-round8-39; unfinished packet resumed in place.
+Prior worker branch codex/verified-round7-39: b1a16505ac6dffc440d01073408065bef5f4c832.
+
+Overlap: upstream 84cc96043 provides caller/iterator body comparisons and a
+lower-bound diagnostic. Its check_helper checks only non-relocation bytes
+for LOWER, not the lower-bound table, imports or table relocation records.
+This increment binds those destinations and tests the comparator sensitivity.
+The reviewed seed-candidates.json is bound to #115 and has no rows containing
+l1-shared/agent/removal; the actual FDE and two incoming calls establish scope.
+No seed address is used as a function boundary. fp-l1-shared.json was inspected;
+no registry edits or first-party lower-bound credit are requested.
+
+Tools: rustc 1.95.0 (59807616e 2026-04-14), cargo 1.95.0
+(f2d3ce0bd 2026-03-21), GNU ld 2.42, Python 3.12.3, Capstone 5.0.7,
+pyelftools 0.33, Linux x86_64. No captured executable executed.
+
+Commands from repository root, via supplied ./run controller:
+make -j2 doctor verify > work/round9-39/doctor-verify.log 2>&1
+  PASS (exit 0). Optional provider absence is reported by doctor.
+make -j2 reproduce > work/round9-39/reproduce.log 2>&1
+  PASS (exit 0): both retained inventories reproduced.
+CAPTURE_PENDING_LOWER_BOUND=1 python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-pending-lower-bound/replay.py
+  PASS: records refreshed only within this new packet after new table controls.
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-pending-lower-bound/replay.py
+  PASS: two fresh offline builds, three Rust tests, 1167 corruption controls.
+(cd work/round8-39/relocated-repo && python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-pending-lower-bound/replay.py)
+  PASS with current packet copied into relocated required-input tree; fresh
+  temporary build outputs and empty CARGO_HOME on every replay.
+git fetch origin main
+  PASS: original fetch completed and advanced 2fae3d571 to b2ebe0cd1.
+timeout 55 git fetch origin main > work/round9-39/fetch.log 2>&1
+  Separate retry timed out (exit 124, empty log); not treated as success.
+git diff --check
+  PASS for tracked baseline. New packet additionally checked after staging.
+
+Raw replay output:
+{"target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "helper": "0x35c0cf0", "bytes": 548, "non_relocation_equal": 532, "table_edges": 4, "builds": 2, "rust_tests": 3, "rejected_controls": 1167, "timestamp_next": "unmatched", "status": "PASS"}
+Relocated replay output:
+{"target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "helper": "0x35c0cf0", "bytes": 548, "non_relocation_equal": 532, "table_edges": 4, "builds": 2, "rust_tests": 3, "rejected_controls": 1167, "timestamp_next": "unmatched", "status": "PASS"}
+Rust test output:
+running 3 tests
+test tests::address_and_timestamp_ordering ... ok
+test tests::bounds_and_tree_depths ... ok
+test tests::pending_owner_compaction_and_deadline_equality ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+Original mismatch retained: 0x39139b0 candidate has 90 non-relocation differences; no credit.
+Full suite and catalogue are coordinator-owned; not run by this worker.

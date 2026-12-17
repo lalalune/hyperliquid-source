@@ -2,25 +2,40 @@ Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Python 3.12.14, capstone 5.0.7. Static analysis; no captured code was run.
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --search
-strict 778 207209
-differing 1196 397280
-rejected 93 22840
-registry windows 111959 unregistered FDEs of at least 12 bytes 22781
+strict 823 222966
+differing 1172 395575
+rejected 90 22262
+registry windows 113406 unregistered FDEs of at least 12 bytes 21518
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --withheld
 RE-010-i3912-direct-action-serializers 77 {'differing': 77}
-RE-010-i3912-direct-action-decoders-wave2 32 {'differing': 24, 'already registered': 8}
+RE-010-i3912-direct-action-decoders-wave2 32 {'differing': 11, 'already registered': 11, 'strict': 10}
 RE-010-i3912-action-serializers-rmp0814 43 {'already registered': 31, 'differing': 12}
 RE-010-i3912-action-traits-clone-debug 6 {'differing': 4, 'strict': 2}
-distinct already registered 39 18984
-distinct differing 107 54624
-distinct strict 2 691
+distinct already registered 42 20300
+distinct differing 94 51959
+distinct strict 12 2040
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check strict
-strict records 778 bytes 207209 raw-equal bytes 188725 controls rejected 1306
+strict records 823 bytes 222966 raw-equal bytes 203217 controls rejected 1393
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
-differing records 1140 bytes 361838 raw-equal bytes 331300 controls rejected 2042
+differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
+
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --place strict   (summary line; the moved records are listed in audit.tsv and differing.json)
+strict {'inherited': 368, 'dependency': 377, 'crate-location': 1, 'callers': 68, 'vtable': 6, 'owner-audit': 3}
+
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --place differing
+differing {'dependency': 454, 'inherited': 568, 'callers': 108, 'vtable': 3, 'reviewed': 9, 'enum-names': 24, 'own-type': 3}
 
 $ python3 tools/byte_window_overlaps.py
 (no output: no overlapping windows)
+
+Owner review of nine copies (keys and caller chains, rule reviewed):
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
+differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
+
+Name of node115-dcopy-41d5000 from its own differing referent (rust-core-lead, #11390):
+$ python3 -c "d=open(artifacts/node/115/hl-node,rb).read(); print(d[0x457780:0x4577a0]); print(d[0x457fe0:0x458000])"
+b'could not convert slice to array'
+b'RefCell already mutably borrowed'

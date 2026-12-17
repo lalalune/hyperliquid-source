@@ -1,0 +1,96 @@
+Exploratory dispatcher configurations (873-byte target; no identity claim):
+0 [] 876
+1 ['-C', 'passes=deadargelim'] 876
+2 ['-C', 'passes=deadargelim,instcombine'] 876
+3 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-enable-machine-sink=false'] rustc -Cllvm-args="..." with: Unknown command line argument '-enable-machine-sink=false'.  Try: 'rustc -Cllvm-args="..." with --help'
+rustc -Cllvm-args="..." with: Did you mean '--disable-machine-sink=false'?
+
+4 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-enable-misched=false'] 876
+5 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-early-live-intervals=true'] 876
+6 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-disable-copyprop'] 876
+7 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-enable-tail-merge=false'] 892
+8 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-simplifycfg-sink-common=false'] 876
+9 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-disable-block-placement'] 858
+10 ['-C', 'passes=deadargelim', '-C', 'llvm-args=-enable-early-ifcvt=false'] rustc -Cllvm-args="..." with: Unknown command line argument '-enable-early-ifcvt=false'.  Try: 'rustc -Cllvm-args="..." with --help'
+rustc -Cllvm-args="..." with: Did you mean '--disable-early-ifcvt=false'?
+
+0 [] 869
+1 ['-C', 'llvm-args=-disable-early-ifcvt'] 869
+2 ['-C', 'llvm-args=-disable-machine-sink'] 878
+3 ['-C', 'llvm-args=-disable-copyprop'] 869
+4 ['-C', 'llvm-args=-disable-early-ifcvt -disable-machine-sink'] 878
+5 ['-C', 'llvm-args=-simplifycfg-sink-common=false'] 866
+0 ['-C', 'llvm-args=-disable-postra-machine-sink'] 869
+1 ['-C', 'llvm-args=-join-globalcopies=false'] 869
+2 ['-C', 'llvm-args=-join-splitedges=false'] 869
+3 ['-C', 'llvm-args=-machine-sink-split=false'] 889
+4 ['-C', 'llvm-args=-machine-sink-bfi=false'] 869
+5 ['-C', 'llvm-args=-sink-insts-to-avoid-spills=false'] 869
+6 ['-C', 'llvm-args=-disable-phi-elim-edge-splitting'] 869
+7 ['-C', 'llvm-args=-phi-elim-split-all-critical-edges'] 870
+8 ['-C', 'llvm-args=-twoaddr-reschedule=false'] 869
+9 ['-C', 'llvm-args=-join-liveintervals=false'] 976
+0 ['-C', 'opt-level=2'] 851
+1 ['-C', 'codegen-units=1'] 1312
+2 ['-C', 'target-cpu=x86-64-v2'] 869
+3 ['-C', 'target-cpu=haswell'] 869
+4 ['-C', 'llvm-args=-fixup-byte-word-insts=false'] 869
+5 ['-C', 'llvm-args=-enable-unsafe-fp-math=false'] rustc -Cllvm-args="..." with: Unknown command line argument '-enable-unsafe-fp-math=false'.  Try: 'rustc -Cllvm-args="..." with --help'
+rustc -Cllvm-args="..." with: Did you mean '--enable-no-nans-fp-math=false'?
+
+6 ['-C', 'target-cpu=znver3'] 857
+0 ['-C', 'llvm-args=-disable-peephole'] 865
+0 ['-C', 'llvm-args=-cgp-optimize-phi-types=false'] 869
+1 ['-C', 'llvm-args=-disable-cgp-branch-opts'] 869
+2 ['-C', 'llvm-args=-disable-cgp-select2branch'] 869
+3 ['-C', 'llvm-args=-disable-select-optimize'] 869
+4 ['-C', 'llvm-args=-disable-cgp'] 844
+5 ['-C', 'llvm-args=-disable-cgp-ext-ld-promotion'] 869
+6 ['-C', 'llvm-args=-disable-cgp-delete-phis'] 869
+
+Range guard experiments (450-byte target; no identity claim):
+0 0 432
+0 1 440
+0 2 440
+1 0 429
+1 1 437
+1 2 437
+2 0 429
+2 1 437
+2 2 437
+0 0 462
+0 1 462
+0 2 462
+0 3 496
+0 4 495
+0 5 477
+0 0 424
+0 1 432
+0 2 432
+1 0 429
+1 1 437
+1 2 437
+0 440
+1 440
+2 440
+3 440
+4 440
+5 440
+6 440
+7 440
+8 440
+9 440
+10 440
+11 440
+12 440
+13 440
+14 440
+15 440
+16 440
+17 440
+18 440
+19 440
+20 440
+21 440
+22 440
+23 440

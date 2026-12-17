@@ -4,6 +4,10 @@
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
+#[cfg(test)]
+mod perp_dex_limits_tests;
+#[cfg(test)]
+mod perp_dexs_tests;
 mod rpc_params;
 
 use std::io::{self, Read, Write};
@@ -23,7 +27,9 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
-use info_api::response::extended::{MarginTableSnapshot, MarginTierEntry, delegations_json};
+use info_api::response::extended::{
+    MarginTableSnapshot, MarginTierEntry, PerpDexStatusSnapshot, delegations_json, perp_dex_limits_json,
+};
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -32,7 +38,7 @@ use info_api::router::{
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
-use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
@@ -466,6 +472,36 @@ fn handle_info_request(
     }
 
     let eng = engine.read().expect("engine read lock");
+    // This engine always reads fresh roles. See RE-012-i11361-agent-role
+    // and RE-012-i11361-user-role. Leave unresolved lookups unsupported.
+    if let InfoRequest::UserRole { user: User(address) } = request
+        && let Some(role) = eng.user_role(address)
+    {
+        let json = match role {
+            UserRole::Agent { user } => {
+                format!(r#"{{"role":"agent","data":{{"user":"{}"}}}}"#, format_hex_20(&user))
+            }
+            UserRole::Vault => r#"{"role":"vault"}"#.to_owned(),
+            UserRole::SubAccount { master } => {
+                format!(r#"{{"role":"subAccount","data":{{"master":"{}"}}}}"#, format_hex_20(&master))
+            }
+        };
+        return (200, "OK", json);
+    }
+
+    // Only Main has a local clearinghouse. The trading section owns its
+    // signed net deposit even when no user balances are present.
+    if let InfoRequest::PerpDexStatus { dex } = request
+        && dex.is_empty()
+        && !eng.perps().markets.is_empty()
+        && let Some(trading) = &eng.perps().trading
+    {
+        let status = PerpDexStatusSnapshot {
+            total_net_deposit: crate::spot_state::decimal(trading.total_net_deposit()),
+        };
+        return (200, "OK", status.to_json());
+    }
+
     let wire_name = kind.as_wire_name();
     let payload = match request {
         // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
@@ -524,12 +560,31 @@ fn handle_info_request(
         InfoRequest::ExtraAgents { user: User(user) } => {
             serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
         }
+        InfoRequest::LeadingVaults { user: User(user) } => {
+            serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
+        }
+        InfoRequest::UserVaultEquities { user: User(user) } => {
+            match eng.user_vault_equities(user) {
+                Ok(rows) => info_api::response::extended::user_vault_equities_json(&rows),
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();
             eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
+        // An explicit empty name selects Main (0x446afee). Its successful
+        // lookup returns absent limits (0x297b919), serialized as null at
+        // 0x2ef6494. Unknown names take a separate error path.
+        InfoRequest::PerpDexLimits { dex } if dex.is_empty() && !eng.perps().markets.is_empty() => {
+            perp_dex_limits_json(None)
+        }
+        // PerpLedger::with_exchange registers a single Main clearinghouse
+        // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
+        // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => "[null]".to_owned(),
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()

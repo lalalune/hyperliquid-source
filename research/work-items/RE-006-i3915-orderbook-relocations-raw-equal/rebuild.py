@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-peeking independent relocation placement for node #115 `orderbook` first-party windows (Issue #3915).
+"""Relocation placement (values decoded from #115 sections) for node #115 `orderbook` first-party windows (Issue #3915).
 
 Resolves PC32, PLT32, and GOTPCREL displacements across existing `orderbook` byte-windows from the
 pinned first-party census/consolidation packets using strictly independent evidence (never reading

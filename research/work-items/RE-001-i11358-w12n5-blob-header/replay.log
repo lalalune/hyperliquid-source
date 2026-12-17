@@ -1,0 +1,27 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+pyelftools 0.33 capstone 5.0.7
+negative control target-byte-flip : rejected; artifact digest
+negative control truncated-target : rejected; artifact digest
+authenticated ELF, 285-byte FDE/body, four literals and BlobFileReader caller: PASS
+source input hashes: 40 PASS
+fixture input sha256 d00e330462a369e9f18cb88a455ddcd2244a314616574c277b246b29b9a5402b
+two Rust builds byte-identical: 55c448bcc25733f9e1629dd864b4d0f3b7d12ec418e2059e43a18dfd80b49016
+comparison groups {"byte-perturbations": 7680, "error-precedence": 48, "expiration-edges": 36, "flags-codecs": 65536, "lengths": 65, "random-malformed": 2048, "random-valid": 4096}
+status counts {"Corruption: Error while decoding blob log header: Magic number mismatch": 1096, "Corruption: Error while decoding blob log header: Unexpected blob file header size": 2072, "Corruption: Error while decoding blob log header: Unknown header version": 1029, "OK": 75312}
+reference output sha256 ecd91fe8a908c08db444b7d0b7a72f9519e0e965de45ca6fc58487d741f25fe1
+Rust output sha256 ecd91fe8a908c08db444b7d0b7a72f9519e0e965de45ca6fc58487d741f25fe1
+all status/message/post-state comparisons: 79509 PASS
+three independently specified boundary/state anchors: PASS
+negative control accept-trailing-byte : rejected; 1100 mismatches
+negative control wrong-magic : rejected; 76342 mismatches
+negative control accept-version-two : rejected; 75316 mismatches
+negative control all-flag-bits : rejected; 34654 mismatches
+negative control lose-partial-cf-write : rejected; 77421 mismatches
+compiled Rust decode length 64 sha256 e17a0d88aab700775c446bab51bd3005ccb944a53579a35efb190b83e277a793
+target complete body length 285 sha256 9d45f8fc0c1d8506a37f714da0120903c667f178639c38927d93eadbb1c1ffb1
+raw-equal False normalization masks: none; C++ ABI/helper closure not reconstructed
+PASS: only locally compiled test executables ran; target ELF was parsed statically

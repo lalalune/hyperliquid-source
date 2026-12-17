@@ -1,0 +1,992 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 20003028,
+    "cie": 17028612,
+    "start": 83602832,
+    "end": 83603464,
+    "lsda": 3696932
+  },
+  "body_sha256": "4a5b944abd869caae825297d31713122eb729fb397707c4f5b447178f3a3a2b9",
+  "unwind_resume": {
+    "plt": "0x63f0a50",
+    "bytes": "ff2522d70f00",
+    "slot": "0x64ee178",
+    "relocations": [
+      [
+        7,
+        "_Unwind_Resume"
+      ]
+    ]
+  },
+  "instruction_count": 141,
+  "lsda_hex": "ff9b39013400b1020000b10214ae0400c502c0010000850415df04009c0410b30400b6040ad90401c6040bd30401e20408f20401ea040e00007f000000",
+  "lsda_rows": [
+    [
+      83602832,
+      83603137,
+      0,
+      0
+    ],
+    [
+      83603137,
+      83603157,
+      83603390,
+      0
+    ],
+    [
+      83603157,
+      83603349,
+      0,
+      0
+    ],
+    [
+      83603349,
+      83603370,
+      83603439,
+      0
+    ],
+    [
+      83603372,
+      83603388,
+      83603395,
+      0
+    ],
+    [
+      83603398,
+      83603408,
+      83603433,
+      1
+    ],
+    [
+      83603414,
+      83603425,
+      83603427,
+      1
+    ],
+    [
+      83603442,
+      83603450,
+      83603458,
+      1
+    ],
+    [
+      83603450,
+      83603464,
+      0,
+      0
+    ]
+  ],
+  "exception_calls": {
+    "0x4fbaed0": [
+      "0x4fbafbe",
+      0
+    ],
+    "0x4fbafa4": [
+      "0x4fbafef",
+      0
+    ],
+    "0x4fbafb6": [
+      "0x4fbafc3",
+      0
+    ],
+    "0x4fbafcb": [
+      "0x4fbafe9",
+      1
+    ],
+    "0x4fbafdb": [
+      "0x4fbafe3",
+      1
+    ],
+    "0x4fbaff5": [
+      "0x4fbb002",
+      1
+    ]
+  },
+  "r14_at_cleanup": {
+    "0x4fbafbe": [
+      "allocated-block-owner",
+      "block-result-owner"
+    ],
+    "0x4fbafc3": [
+      "allocated-block-owner",
+      "block-result-owner"
+    ],
+    "0x4fbafcb": [
+      "allocated-block-owner",
+      "block-result-owner"
+    ],
+    "0x4fbafd0": [
+      "allocated-block-owner",
+      "block-result-owner"
+    ],
+    "0x4fbafef": [
+      "stack-block-value"
+    ],
+    "0x4fbaff5": [
+      "stack-block-value"
+    ]
+  },
+  "helpers": [
+    {
+      "fde": 16530672,
+      "cie": 13266648,
+      "start": 94648272,
+      "end": 94648393,
+      "lsda": null
+    },
+    {
+      "fde": 20608140,
+      "cie": 17028612,
+      "start": 94699792,
+      "end": 94699886,
+      "lsda": 4091096
+    },
+    {
+      "fde": 20624036,
+      "cie": 17028612,
+      "start": 94951360,
+      "end": 94951520,
+      "lsda": 4108936
+    }
+  ],
+  "slots": {
+    "0x64df480": [
+      8,
+      104159280
+    ],
+    "0x64df490": [
+      8,
+      21094993
+    ],
+    "0x64e4f98": [
+      8,
+      94951360
+    ],
+    "0x64df4c0": [
+      8,
+      23596203
+    ]
+  },
+  "cfg_edges": [
+    [
+      "0x4fbad90",
+      "0x4fbad91",
+      "normal"
+    ],
+    [
+      "0x4fbad91",
+      "0x4fbad93",
+      "normal"
+    ],
+    [
+      "0x4fbad93",
+      "0x4fbad95",
+      "normal"
+    ],
+    [
+      "0x4fbad95",
+      "0x4fbad97",
+      "normal"
+    ],
+    [
+      "0x4fbad97",
+      "0x4fbad98",
+      "normal"
+    ],
+    [
+      "0x4fbad98",
+      "0x4fbad9f",
+      "normal"
+    ],
+    [
+      "0x4fbad9f",
+      "0x4fbada2",
+      "normal"
+    ],
+    [
+      "0x4fbada2",
+      "0x4fbada5",
+      "normal"
+    ],
+    [
+      "0x4fbada5",
+      "0x4fbadad",
+      "normal"
+    ],
+    [
+      "0x4fbadad",
+      "0x4fbadb2",
+      "normal"
+    ],
+    [
+      "0x4fbadb2",
+      "0x4fbadba",
+      "normal"
+    ],
+    [
+      "0x4fbadba",
+      "0x4fbadbd",
+      "normal"
+    ],
+    [
+      "0x4fbadbd",
+      "0x4fbadc0",
+      "normal"
+    ],
+    [
+      "0x4fbadc0",
+      "0x4fbadc8",
+      "normal"
+    ],
+    [
+      "0x4fbadc8",
+      "0x4fbadcf",
+      "normal"
+    ],
+    [
+      "0x4fbadcf",
+      "0x4fbadd3",
+      "normal"
+    ],
+    [
+      "0x4fbadd3",
+      "0x4fbadda",
+      "normal"
+    ],
+    [
+      "0x4fbadda",
+      "0x4fbadde",
+      "normal"
+    ],
+    [
+      "0x4fbadde",
+      "0x4fbade6",
+      "normal"
+    ],
+    [
+      "0x4fbade6",
+      "0x4fbadee",
+      "normal"
+    ],
+    [
+      "0x4fbadee",
+      "0x4fbadf3",
+      "normal"
+    ],
+    [
+      "0x4fbadf3",
+      "0x4fbadf5",
+      "normal"
+    ],
+    [
+      "0x4fbadf3",
+      "0x4fbae3c",
+      "normal"
+    ],
+    [
+      "0x4fbadf5",
+      "0x4fbadf9",
+      "normal"
+    ],
+    [
+      "0x4fbadf9",
+      "0x4fbadfd",
+      "normal"
+    ],
+    [
+      "0x4fbadfd",
+      "0x4fbae01",
+      "normal"
+    ],
+    [
+      "0x4fbae01",
+      "0x4fbae05",
+      "normal"
+    ],
+    [
+      "0x4fbae05",
+      "0x4fbae0a",
+      "normal"
+    ],
+    [
+      "0x4fbae0a",
+      "0x4fbae0f",
+      "normal"
+    ],
+    [
+      "0x4fbae0f",
+      "0x4fbae13",
+      "normal"
+    ],
+    [
+      "0x4fbae13",
+      "0x4fbae19",
+      "normal"
+    ],
+    [
+      "0x4fbae13",
+      "0x4fbaebc",
+      "normal"
+    ],
+    [
+      "0x4fbae19",
+      "0x4fbae1d",
+      "normal"
+    ],
+    [
+      "0x4fbae1d",
+      "0x4fbae21",
+      "normal"
+    ],
+    [
+      "0x4fbae21",
+      "0x4fbae24",
+      "normal"
+    ],
+    [
+      "0x4fbae24",
+      "0x4fbae27",
+      "normal"
+    ],
+    [
+      "0x4fbae27",
+      "0x4fbae2c",
+      "normal"
+    ],
+    [
+      "0x4fbae2c",
+      "0x4fbae30",
+      "normal"
+    ],
+    [
+      "0x4fbae30",
+      "0x4fbae33",
+      "normal"
+    ],
+    [
+      "0x4fbae33",
+      "0x4fbae37",
+      "normal"
+    ],
+    [
+      "0x4fbae37",
+      "0x4fbaf82",
+      "normal"
+    ],
+    [
+      "0x4fbae3c",
+      "0x4fbae44",
+      "normal"
+    ],
+    [
+      "0x4fbae44",
+      "0x4fbae4c",
+      "normal"
+    ],
+    [
+      "0x4fbae4c",
+      "0x4fbae51",
+      "normal"
+    ],
+    [
+      "0x4fbae51",
+      "0x4fbae57",
+      "normal"
+    ],
+    [
+      "0x4fbae57",
+      "0x4fbae5c",
+      "normal"
+    ],
+    [
+      "0x4fbae5c",
+      "0x4fbae60",
+      "normal"
+    ],
+    [
+      "0x4fbae60",
+      "0x4fbae64",
+      "normal"
+    ],
+    [
+      "0x4fbae64",
+      "0x4fbae68",
+      "normal"
+    ],
+    [
+      "0x4fbae68",
+      "0x4fbae6c",
+      "normal"
+    ],
+    [
+      "0x4fbae6c",
+      "0x4fbae71",
+      "normal"
+    ],
+    [
+      "0x4fbae71",
+      "0x4fbae76",
+      "normal"
+    ],
+    [
+      "0x4fbae76",
+      "0x4fbae7b",
+      "normal"
+    ],
+    [
+      "0x4fbae7b",
+      "0x4fbae84",
+      "normal"
+    ],
+    [
+      "0x4fbae84",
+      "0x4fbae8d",
+      "normal"
+    ],
+    [
+      "0x4fbae8d",
+      "0x4fbae92",
+      "normal"
+    ],
+    [
+      "0x4fbae92",
+      "0x4fbae97",
+      "normal"
+    ],
+    [
+      "0x4fbae97",
+      "0x4fbae9d",
+      "normal"
+    ],
+    [
+      "0x4fbae9d",
+      "0x4fbaea0",
+      "normal"
+    ],
+    [
+      "0x4fbaea0",
+      "0x4fbaea6",
+      "normal"
+    ],
+    [
+      "0x4fbaea0",
+      "0x4fbaf95",
+      "normal"
+    ],
+    [
+      "0x4fbaea6",
+      "0x4fbaea9",
+      "normal"
+    ],
+    [
+      "0x4fbaea9",
+      "0x4fbaeae",
+      "normal"
+    ],
+    [
+      "0x4fbaeae",
+      "0x4fbaeb3",
+      "normal"
+    ],
+    [
+      "0x4fbaeb3",
+      "0x4fbaeb6",
+      "normal"
+    ],
+    [
+      "0x4fbaeb6",
+      "0x4fbaebc",
+      "normal"
+    ],
+    [
+      "0x4fbaebc",
+      "0x4fbaec1",
+      "normal"
+    ],
+    [
+      "0x4fbaec1",
+      "0x4fbaec8",
+      "normal"
+    ],
+    [
+      "0x4fbaec8",
+      "0x4fbaecd",
+      "normal"
+    ],
+    [
+      "0x4fbaecd",
+      "0x4fbaed0",
+      "normal"
+    ],
+    [
+      "0x4fbaed0",
+      "0x4fbaed5",
+      "normal"
+    ],
+    [
+      "0x4fbaed0",
+      "0x4fbafbe",
+      "exception"
+    ],
+    [
+      "0x4fbaed5",
+      "0x4fbaeda",
+      "normal"
+    ],
+    [
+      "0x4fbaeda",
+      "0x4fbaedc",
+      "normal"
+    ],
+    [
+      "0x4fbaedc",
+      "0x4fbaede",
+      "normal"
+    ],
+    [
+      "0x4fbaedc",
+      "0x4fbaf47",
+      "normal"
+    ],
+    [
+      "0x4fbaede",
+      "0x4fbaee3",
+      "normal"
+    ],
+    [
+      "0x4fbaee3",
+      "0x4fbaee8",
+      "normal"
+    ],
+    [
+      "0x4fbaee8",
+      "0x4fbaef0",
+      "normal"
+    ],
+    [
+      "0x4fbaef0",
+      "0x4fbaef5",
+      "normal"
+    ],
+    [
+      "0x4fbaef5",
+      "0x4fbaefa",
+      "normal"
+    ],
+    [
+      "0x4fbaefa",
+      "0x4fbaf03",
+      "normal"
+    ],
+    [
+      "0x4fbaf03",
+      "0x4fbaf0c",
+      "normal"
+    ],
+    [
+      "0x4fbaf0c",
+      "0x4fbaf11",
+      "normal"
+    ],
+    [
+      "0x4fbaf11",
+      "0x4fbaf17",
+      "normal"
+    ],
+    [
+      "0x4fbaf17",
+      "0x4fbaf1a",
+      "normal"
+    ],
+    [
+      "0x4fbaf1a",
+      "0x4fbaf20",
+      "normal"
+    ],
+    [
+      "0x4fbaf1a",
+      "0x4fbafac",
+      "normal"
+    ],
+    [
+      "0x4fbaf20",
+      "0x4fbaf25",
+      "normal"
+    ],
+    [
+      "0x4fbaf25",
+      "0x4fbaf29",
+      "normal"
+    ],
+    [
+      "0x4fbaf29",
+      "0x4fbaf2e",
+      "normal"
+    ],
+    [
+      "0x4fbaf2e",
+      "0x4fbaf33",
+      "normal"
+    ],
+    [
+      "0x4fbaf33",
+      "0x4fbaf37",
+      "normal"
+    ],
+    [
+      "0x4fbaf37",
+      "0x4fbaf3a",
+      "normal"
+    ],
+    [
+      "0x4fbaf3a",
+      "0x4fbaf3e",
+      "normal"
+    ],
+    [
+      "0x4fbaf3e",
+      "0x4fbaf42",
+      "normal"
+    ],
+    [
+      "0x4fbaf42",
+      "0x4fbaf45",
+      "normal"
+    ],
+    [
+      "0x4fbaf45",
+      "0x4fbaf82",
+      "normal"
+    ],
+    [
+      "0x4fbaf47",
+      "0x4fbaf4b",
+      "normal"
+    ],
+    [
+      "0x4fbaf4b",
+      "0x4fbaf4f",
+      "normal"
+    ],
+    [
+      "0x4fbaf4f",
+      "0x4fbaf52",
+      "normal"
+    ],
+    [
+      "0x4fbaf52",
+      "0x4fbaf55",
+      "normal"
+    ],
+    [
+      "0x4fbaf55",
+      "0x4fbaf5a",
+      "normal"
+    ],
+    [
+      "0x4fbaf5a",
+      "0x4fbaf5f",
+      "normal"
+    ],
+    [
+      "0x4fbaf5f",
+      "0x4fbaf67",
+      "normal"
+    ],
+    [
+      "0x4fbaf67",
+      "0x4fbaf6b",
+      "normal"
+    ],
+    [
+      "0x4fbaf6b",
+      "0x4fbaf6d",
+      "normal"
+    ],
+    [
+      "0x4fbaf6d",
+      "0x4fbaf71",
+      "normal"
+    ],
+    [
+      "0x4fbaf71",
+      "0x4fbaf75",
+      "normal"
+    ],
+    [
+      "0x4fbaf75",
+      "0x4fbaf77",
+      "normal"
+    ],
+    [
+      "0x4fbaf75",
+      "0x4fbaf82",
+      "normal"
+    ],
+    [
+      "0x4fbaf77",
+      "0x4fbaf7c",
+      "normal"
+    ],
+    [
+      "0x4fbaf7c",
+      "0x4fbaf82",
+      "normal"
+    ],
+    [
+      "0x4fbaf82",
+      "0x4fbaf85",
+      "normal"
+    ],
+    [
+      "0x4fbaf85",
+      "0x4fbaf8c",
+      "normal"
+    ],
+    [
+      "0x4fbaf8c",
+      "0x4fbaf8d",
+      "normal"
+    ],
+    [
+      "0x4fbaf8d",
+      "0x4fbaf8f",
+      "normal"
+    ],
+    [
+      "0x4fbaf8f",
+      "0x4fbaf91",
+      "normal"
+    ],
+    [
+      "0x4fbaf91",
+      "0x4fbaf93",
+      "normal"
+    ],
+    [
+      "0x4fbaf93",
+      "0x4fbaf94",
+      "normal"
+    ],
+    [
+      "0x4fbaf95",
+      "0x4fbaf9a",
+      "normal"
+    ],
+    [
+      "0x4fbaf9a",
+      "0x4fbaf9f",
+      "normal"
+    ],
+    [
+      "0x4fbaf9f",
+      "0x4fbafa4",
+      "normal"
+    ],
+    [
+      "0x4fbafa4",
+      "0x4fbafaa",
+      "normal"
+    ],
+    [
+      "0x4fbafa4",
+      "0x4fbafef",
+      "exception"
+    ],
+    [
+      "0x4fbafaa",
+      "0x4fbafbc",
+      "normal"
+    ],
+    [
+      "0x4fbafac",
+      "0x4fbafb1",
+      "normal"
+    ],
+    [
+      "0x4fbafb1",
+      "0x4fbafb6",
+      "normal"
+    ],
+    [
+      "0x4fbafb6",
+      "0x4fbafbc",
+      "normal"
+    ],
+    [
+      "0x4fbafb6",
+      "0x4fbafc3",
+      "exception"
+    ],
+    [
+      "0x4fbafbe",
+      "0x4fbafc1",
+      "normal"
+    ],
+    [
+      "0x4fbafc1",
+      "0x4fbafd0",
+      "normal"
+    ],
+    [
+      "0x4fbafc3",
+      "0x4fbafc6",
+      "normal"
+    ],
+    [
+      "0x4fbafc6",
+      "0x4fbafcb",
+      "normal"
+    ],
+    [
+      "0x4fbafcb",
+      "0x4fbafd0",
+      "normal"
+    ],
+    [
+      "0x4fbafcb",
+      "0x4fbafe9",
+      "exception"
+    ],
+    [
+      "0x4fbafd0",
+      "0x4fbafd4",
+      "normal"
+    ],
+    [
+      "0x4fbafd4",
+      "0x4fbafd6",
+      "normal"
+    ],
+    [
+      "0x4fbafd4",
+      "0x4fbaffa",
+      "normal"
+    ],
+    [
+      "0x4fbafd6",
+      "0x4fbafdb",
+      "normal"
+    ],
+    [
+      "0x4fbafdb",
+      "0x4fbafe1",
+      "normal"
+    ],
+    [
+      "0x4fbafdb",
+      "0x4fbafe3",
+      "exception"
+    ],
+    [
+      "0x4fbafe1",
+      "0x4fbaffa",
+      "normal"
+    ],
+    [
+      "0x4fbafef",
+      "0x4fbaff2",
+      "normal"
+    ],
+    [
+      "0x4fbaff2",
+      "0x4fbaff5",
+      "normal"
+    ],
+    [
+      "0x4fbaff5",
+      "0x4fbaffa",
+      "normal"
+    ],
+    [
+      "0x4fbaff5",
+      "0x4fbb002",
+      "exception"
+    ],
+    [
+      "0x4fbaffa",
+      "0x4fbaffd",
+      "normal"
+    ]
+  ],
+  "boundary_controls": 27,
+  "corruption_controls": [
+    "redirect exception 0x4fbaed0",
+    "redirect exception 0x4fbafa4",
+    "redirect exception 0x4fbafb6",
+    "redirect exception 0x4fbafcb",
+    "redirect exception 0x4fbafdb",
+    "redirect exception 0x4fbaff5",
+    "stack owner mistaken for allocation",
+    "truncated code",
+    "changed release relocation",
+    "instruction mutation 0x4fbaf95",
+    "instruction mutation 0x4fbafc6",
+    "instruction mutation 0x4fbafd0",
+    "instruction mutation 0x4fbaff2",
+    "instruction mutation 0x4fbaf9f",
+    "LSDA prefix 0",
+    "LSDA prefix 1",
+    "LSDA prefix 2",
+    "LSDA prefix 3",
+    "LSDA prefix 4",
+    "LSDA prefix 5",
+    "LSDA prefix 6",
+    "LSDA prefix 7",
+    "LSDA prefix 8",
+    "LSDA prefix 9",
+    "LSDA prefix 10",
+    "LSDA prefix 11",
+    "LSDA prefix 12",
+    "LSDA prefix 13",
+    "LSDA prefix 14",
+    "LSDA prefix 15",
+    "LSDA prefix 16",
+    "LSDA prefix 17",
+    "LSDA prefix 18",
+    "LSDA prefix 19",
+    "LSDA prefix 20",
+    "LSDA prefix 21",
+    "LSDA prefix 22",
+    "LSDA prefix 23",
+    "LSDA prefix 24",
+    "LSDA prefix 25",
+    "LSDA prefix 26",
+    "LSDA prefix 27",
+    "LSDA prefix 28",
+    "LSDA prefix 29",
+    "LSDA prefix 30",
+    "LSDA prefix 31",
+    "LSDA prefix 32",
+    "LSDA prefix 33",
+    "LSDA prefix 34",
+    "LSDA prefix 35",
+    "LSDA prefix 36",
+    "LSDA prefix 37",
+    "LSDA prefix 38",
+    "LSDA prefix 39",
+    "LSDA prefix 40",
+    "LSDA prefix 41",
+    "LSDA prefix 42",
+    "LSDA prefix 43",
+    "LSDA prefix 44",
+    "LSDA prefix 45",
+    "LSDA prefix 46",
+    "LSDA prefix 47",
+    "LSDA prefix 48",
+    "LSDA prefix 49",
+    "LSDA prefix 50",
+    "LSDA prefix 51",
+    "LSDA prefix 52",
+    "LSDA prefix 53",
+    "LSDA prefix 54",
+    "LSDA prefix 55",
+    "LSDA prefix 56",
+    "LSDA prefix 57",
+    "LSDA prefix 58",
+    "LSDA prefix 59",
+    "LSDA prefix 60"
+  ],
+  "capstone": "5.0.7"
+}

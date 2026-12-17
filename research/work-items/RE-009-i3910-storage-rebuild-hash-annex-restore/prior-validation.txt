@@ -1,0 +1,112 @@
++ sha256sum -c /home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex/source-hashes.txt
+src/node115-db/src/block_reader/hash_index.rs: OK
+src/node115-db/Cargo.lock: OK
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/data_block_hash_index.cc: OK
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/data_block_hash_index.h: OK
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/hash.cc: OK
+src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/hash.h: OK
++ python3 /home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex/static.py
+PASS static: 11 indexed FDEs, 4893 bytes, CFG boundaries, 6 direct edges, 2 f64 constants
++ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ g++ --version
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ objdump --version
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
++ g++ -std=c++17 -O2 -DNDEBUG -DROCKSDB_PLATFORM_POSIX -DROCKSDB_LIB_IO_POSIX -ffunction-sections -fdata-sections -I/home/user/jobs/1/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb -I/home/user/jobs/1/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include /home/user/jobs/1/research/work-items/RE-009-i3910-storage-rebuild-hash-annex/reference.cc /home/user/jobs/1/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_based/data_block_hash_index.cc /home/user/jobs/1/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/util/hash.cc -Wl,--gc-sections -o /home/user/jobs/1/work/round8-6/hash-annex/reference
++ /home/user/jobs/1/work/round8-6/hash-annex/reference
+PASS unchanged public-source oracle: 84 cases, output SHA256 15bc939097156bbd6e0dde070d2403d636351e355b57c1d9427827c199987492
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/debug.rs -o /home/user/jobs/1/work/round8-6/hash-annex/debug
++ /home/user/jobs/1/work/round8-6/hash-annex/debug
+
+running 4 tests
+test collision_lifecycle_and_limits ... ok
+test guarded_parse_and_raw_bucket_values ... ok
+test repeated_addition_and_native_conversion ... ok
+test unchanged_public_cpp_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
++ rustc --edition=2024 --test -C opt-level=3 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/optimized.rs -o /home/user/jobs/1/work/round8-6/hash-annex/optimized
++ /home/user/jobs/1/work/round8-6/hash-annex/optimized
+
+running 4 tests
+test guarded_parse_and_raw_bucket_values ... ok
+test collision_lifecycle_and_limits ... ok
+test repeated_addition_and_native_conversion ... ok
+test unchanged_public_cpp_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/restart_limit.rs -o /home/user/jobs/1/work/round8-6/hash-annex/restart_limit
+PASS rejected compiled mutant: restart_limit
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/signed_tail.rs -o /home/user/jobs/1/work/round8-6/hash-annex/signed_tail
+PASS rejected compiled mutant: signed_tail
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/repeated_add.rs -o /home/user/jobs/1/work/round8-6/hash-annex/repeated_add
+PASS rejected compiled mutant: repeated_add
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/collision.rs -o /home/user/jobs/1/work/round8-6/hash-annex/collision
+PASS rejected compiled mutant: collision
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/same_restart.rs -o /home/user/jobs/1/work/round8-6/hash-annex/same_restart
+PASS rejected compiled mutant: same_restart
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/seed.rs -o /home/user/jobs/1/work/round8-6/hash-annex/seed
+PASS rejected compiled mutant: seed
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/count_endian.rs -o /home/user/jobs/1/work/round8-6/hash-annex/count_endian
+PASS rejected compiled mutant: count_endian
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/native_cast.rs -o /home/user/jobs/1/work/round8-6/hash-annex/native_cast
+PASS rejected compiled mutant: native_cast
++ rustc --edition=2024 --test -C opt-level=0 -C overflow-checks=yes /home/user/jobs/1/work/round8-6/hash-annex/reset.rs -o /home/user/jobs/1/work/round8-6/hash-annex/reset
+PASS rejected compiled mutant: reset
++ cargo test --offline --locked --manifest-path src/node115-db/Cargo.toml -j 2 --lib --test sst_index_value --test sst_restart_block
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (work/round8-6/hash-annex/cargo/debug/deps/node115_db-1dbc482c3780eafd)
+
+running 19 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sst_index_value.rs (work/round8-6/hash-annex/cargo/debug/deps/sst_index_value-109fa8891d4c1819)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test preserves_reference_varint32_first_key_width ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_restart_block.rs (work/round8-6/hash-annex/cargo/debug/deps/sst_restart_block-57a5213402d255a1)
+
+running 3 tests
+test decodes_native_builder_rows_at_three_restart_intervals_and_empty ... ok
+test reconstructs_rows_before_table_key_order_validation ... ok
+test rejects_nonboundary_restarts_and_an_impossible_shared_prefix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: debug + optimized reference/boundary tests, 9 compiled mutation controls, focused storage integration tests

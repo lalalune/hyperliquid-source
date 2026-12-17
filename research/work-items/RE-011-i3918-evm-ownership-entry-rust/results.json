@@ -1,0 +1,444 @@
+{
+  "cases": 22816,
+  "executable_sha256": "6e3fb81da183aaef58a733ea9398d09cdfa919bada6377b149eadf4add72c2fc",
+  "hits": 4320,
+  "input_sha256": "490560a874d786cd044ac1f3ba3edb92e0fe8a47bb733bbd6cadcfc769cac03b",
+  "maximum_probe_groups": 16,
+  "negative_controls": [
+    {
+      "case": 0,
+      "control": "h2-bit",
+      "kind": "key-byte/hit",
+      "outcome": "output-mismatch"
+    },
+    {
+      "case": 0,
+      "control": "stride",
+      "kind": "key-byte/hit",
+      "outcome": "output-mismatch"
+    },
+    {
+      "case": 265,
+      "control": "empty-is-deleted",
+      "kind": "empty/deleted",
+      "outcome": "timeout"
+    },
+    {
+      "case": 0,
+      "control": "reserve-on-hit",
+      "kind": "key-byte/hit",
+      "outcome": "nonzero-exit"
+    },
+    {
+      "case": 2,
+      "control": "missing-reserve",
+      "kind": "key-byte/hit",
+      "outcome": "output-mismatch"
+    },
+    {
+      "case": 50,
+      "control": "key-last-word",
+      "kind": "key-byte/hit",
+      "outcome": "output-mismatch"
+    },
+    {
+      "case": 0,
+      "control": "output-tail",
+      "kind": "key-byte/hit",
+      "outcome": "nonzero-exit"
+    },
+    {
+      "case": 15601,
+      "control": "probe-stride",
+      "kind": "deep-hit",
+      "outcome": "output-mismatch"
+    }
+  ],
+  "object_sha256": "a36a739c8fb2aabae5a1d80a8dcc6d911a1fdd537fa5a3d8fe222f3c10584174",
+  "output_sha256": "b8eb943c1f845d34222ff867263eb950b59ed6cfdfc860b27fa2cf639be4b065",
+  "reserves": 11188,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "same_extent_structural_controls": [
+    "h2",
+    "seed-offset",
+    "candidate-branch",
+    "row-stride",
+    "probe-step",
+    "reserve-amount"
+  ],
+  "static": {
+    "branches": [
+      [
+        "target",
+        "0x3ed6dfc",
+        "je",
+        "empty"
+      ],
+      [
+        "source",
+        "0x7c",
+        "je",
+        "empty"
+      ],
+      [
+        "target",
+        "0x3ed6e3f",
+        "je",
+        "occupied"
+      ],
+      [
+        "source",
+        "0xbe",
+        "je",
+        "occupied"
+      ],
+      [
+        "target",
+        "0x3ed6e4c",
+        "jne",
+        "candidate"
+      ],
+      [
+        "source",
+        "0xcb",
+        "jne",
+        "candidate"
+      ],
+      [
+        "target",
+        "0x3ed6e5c",
+        "jne",
+        "miss"
+      ],
+      [
+        "source",
+        "0xd9",
+        "jne",
+        "miss"
+      ],
+      [
+        "target",
+        "0x3ed6e69",
+        "jmp",
+        "group"
+      ],
+      [
+        "source",
+        "0xe6",
+        "jmp",
+        "group"
+      ],
+      [
+        "target",
+        "0x3ed6e80",
+        "jmp",
+        "return"
+      ],
+      [
+        "target",
+        "0x3ed6e87",
+        "je",
+        "reserve"
+      ],
+      [
+        "source",
+        "0x111",
+        "je",
+        "reserve"
+      ],
+      [
+        "source",
+        "0x12f",
+        "jmp",
+        "return"
+      ],
+      [
+        "target",
+        "0x3ed6eda",
+        "jmp",
+        "vacant"
+      ],
+      [
+        "source",
+        "0x157",
+        "jmp",
+        "vacant"
+      ]
+    ],
+    "caller": {
+      "bytes": "e843b0b9ff",
+      "callee": "0x3ed6d80",
+      "site": "0x433bd38"
+    },
+    "canonical_regions": [
+      {
+        "instructions": [
+          "push r15",
+          "push r14",
+          "push r12",
+          "push rbx",
+          "push rax"
+        ],
+        "region": "prologue"
+      },
+      {
+        "instructions": [
+          "mov r8, rdx"
+        ],
+        "region": "start"
+      },
+      {
+        "instructions": [
+          "and r8, rcx",
+          "movdqu xmm2, xmmword ptr [rax + r8]",
+          "movdqa xmm3, xmm2",
+          "pcmpeqb xmm3, xmm0",
+          "pmovmskb r9d, xmm3",
+          "test r9d, r9d",
+          "je empty"
+        ],
+        "region": "group"
+      },
+      {
+        "instructions": [
+          "tzcnt r10d, r9d",
+          "add r10, r8",
+          "and r10, rcx",
+          "imul r10, r10, -0x68",
+          "movdqu xmm3, xmmword ptr [rax + r10 - 0x68]",
+          "movdqu xmm4, xmmword ptr [rax + r10 - 0x58]",
+          "movdqu xmm5, xmmword ptr [rbx]",
+          "pcmpeqb xmm5, xmm3",
+          "movdqu xmm3, xmmword ptr [rbx + 0x10]",
+          "pcmpeqb xmm3, xmm4",
+          "pand xmm3, xmm5",
+          "pmovmskb r11d, xmm3",
+          "cmp r11d, 0xffff",
+          "je occupied"
+        ],
+        "region": "candidate"
+      },
+      {
+        "instructions": [
+          "lea r10d, [r9 - 1]",
+          "and r10w, r9w",
+          "mov r9d, r10d",
+          "jne candidate"
+        ],
+        "region": "next"
+      },
+      {
+        "instructions": [
+          "pcmpeqb xmm2, xmm1",
+          "pmovmskb r9d, xmm2",
+          "test r9d, r9d",
+          "jne miss"
+        ],
+        "region": "empty"
+      },
+      {
+        "instructions": [
+          "add r8, rdi",
+          "add r8, 0x10",
+          "add rdi, 0x10",
+          "jmp group"
+        ],
+        "region": "advance"
+      },
+      {
+        "instructions": [
+          "add rax, r10",
+          "mov qword ptr [r14 + 8], rax",
+          "mov qword ptr [r14 + 0x10], rsi",
+          "mov qword ptr [r14], 0"
+        ],
+        "region": "occupied"
+      },
+      {
+        "instructions": [
+          "cmp qword ptr [rsi + 0x10], 0",
+          "je reserve"
+        ],
+        "region": "miss"
+      },
+      {
+        "instructions": [
+          "mov qword ptr [r14], rsi",
+          "mov qword ptr [r14 + 8], rdx",
+          "movdqu xmm0, xmmword ptr [rbx]",
+          "movdqu xmm1, xmmword ptr [rbx + 0x10]",
+          "movdqu xmmword ptr [r14 + 0x10], xmm0",
+          "movdqu xmmword ptr [r14 + 0x20], xmm1"
+        ],
+        "region": "vacant"
+      },
+      {
+        "instructions": [
+          "mov rax, r14",
+          "add rsp, 8",
+          "pop rbx",
+          "pop r12",
+          "pop r14",
+          "pop r15",
+          "ret"
+        ],
+        "region": "return"
+      },
+      {
+        "instructions": [
+          "lea rax, [rsi + 0x20]",
+          "mov r15, rsi",
+          "mov esi, 1",
+          "mov rdi, r15",
+          "mov r12, rdx",
+          "mov rdx, rax",
+          "mov ecx, 1",
+          "call storage_reserve",
+          "mov rdx, r12",
+          "mov rsi, r15",
+          "jmp vacant"
+        ],
+        "region": "reserve"
+      }
+    ],
+    "comparison": "complete-body structural correspondence; unequal extents, no aligned-byte score",
+    "hash_live_outputs": "{'rdx': ('xor', ('high', ('mul128', ('xor', 'global', 'key3'), ('xor', 'key2', ('xor', ('high', ('mul128', ('xor', 'global', 'key1'), ('xor', 'key0', 'seed'))), ('low', ('mul128', ('xor', 'global', 'key1'), ('xor', 'key0', 'seed'))))))), ('low', ('mul128', ('xor', 'global', 'key3'), ('xor', 'key2', ('xor', ('high', ('mul128', ('xor', 'global', 'key1'), ('xor', 'key0', 'seed'))), ('low', ('mul128', ('xor', 'global', 'key1'), ('xor', 'key0', 'seed')))))))), 'rsi': 131072, 'rbx': 65536, 'r14': 262144}",
+    "raw_equal": false,
+    "regions": [
+      [
+        "prologue",
+        0,
+        8,
+        0,
+        8
+      ],
+      [
+        "hash",
+        8,
+        58,
+        8,
+        58
+      ],
+      [
+        "setup",
+        58,
+        96,
+        58,
+        96
+      ],
+      [
+        "start",
+        96,
+        99,
+        96,
+        99
+      ],
+      [
+        "group",
+        99,
+        126,
+        99,
+        128
+      ],
+      [
+        "candidate",
+        126,
+        193,
+        128,
+        192
+      ],
+      [
+        "next",
+        193,
+        208,
+        192,
+        205
+      ],
+      [
+        "empty",
+        208,
+        222,
+        205,
+        219
+      ],
+      [
+        "advance",
+        222,
+        238,
+        219,
+        235
+      ],
+      [
+        "occupied",
+        238,
+        258,
+        235,
+        253
+      ],
+      [
+        "miss",
+        258,
+        265,
+        268,
+        275
+      ],
+      [
+        "vacant",
+        265,
+        293,
+        275,
+        305
+      ],
+      [
+        "return",
+        293,
+        308,
+        253,
+        268
+      ],
+      [
+        "reserve",
+        308,
+        348,
+        305,
+        345
+      ]
+    ],
+    "relocations": [
+      {
+        "addend": -4,
+        "offset": 14,
+        "symbol": "GLOBAL_SEED",
+        "type": 9
+      },
+      {
+        "addend": -4,
+        "offset": 333,
+        "symbol": "storage_reserve",
+        "type": 9
+      }
+    ],
+    "source_body_sha256": "4072e71a283c11e42b5a78c6a612498412451af3512277af03465764969b6326",
+    "source_instructions": 95,
+    "source_length": 345,
+    "target_body_sha256": "6e349ebaf581b0964a3fcd6cbb700318a5b89fd4d19908b3ade0a9872a04f52b",
+    "target_fde": {
+      "cie": 13266648,
+      "end": 65892060,
+      "fde": 15133316,
+      "index": 71118,
+      "lsda": null,
+      "next_index_upper_bound": 65892064,
+      "section": ".text",
+      "start": 65891712
+    },
+    "target_instructions": 96,
+    "target_length": 348,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_slots": {
+      "0x64dfa78": "0x64ffe90 NOBITS global seed",
+      "0x64e7028": "0x3ee1680 reserve"
+    }
+  },
+  "two_builds_equal": true
+}

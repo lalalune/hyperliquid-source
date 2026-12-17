@@ -1,0 +1,28 @@
+RE-009 #3923 static offline check
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+python3 research/work-items/RE-009-abci-map-value-writers/check.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ cargo +1.95.0 build --release --offline --locked -j4 --target x86_64-unknown-linux-gnu --target-dir work/abci-rmp --manifest-path research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/probe/fu/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.14s
++ rustc +1.95.0 --target x86_64-unknown-linux-gnu --crate-type=lib --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj -Ldependency=work/abci-rmp/release/deps -Ldependency=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps --extern serde=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps/libserde-7e8dc2be925f7693.rlib --extern rmp_serde=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps/librmp_serde-dfd464e8abaf6e1b.rlib research/work-items/RE-009-abci-map-value-writers/probe.rs -o work/abci-rmp/first.o
++ rustc +1.95.0 --target x86_64-unknown-linux-gnu --crate-type=lib --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj -Ldependency=work/abci-rmp/release/deps -Ldependency=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps --extern serde=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps/libserde-7e8dc2be925f7693.rlib --extern rmp_serde=work/abci-rmp/x86_64-unknown-linux-gnu/release/deps/librmp_serde-dfd464e8abaf6e1b.rlib research/work-items/RE-009-abci-map-value-writers/probe.rs -o work/abci-rmp/second.o
+identical objects a78eaa614b2cdce89f0ec2d510dc334baa7077d56c991f6e24ffae386c4691a0
+token_to_genesis 0x4da94e0..0x4da95c9 raw 230/233 qualified 229 PLT32 +220 -> 0x52b0aa0 stride 96 tree 0x5139a50 widths 8/88 CFI equal
+token_to_max_supply 0x4da9cc0..0x4da9d9a raw 215/218 qualified 214 PLT32 +205 -> 0x52ece40 stride 16 tree 0x51347f0 widths 8/8 CFI equal
+validator_to_profile 0x4da9f80..0x4daa05b raw 216/219 qualified 215 PLT32 +206 -> 0x52be510 stride 112 tree 0x5135280 widths 20/88 CFI equal
+code_to_referrer 0x4daa060..0x4daa149 raw 230/233 qualified 229 PLT32 +220 -> 0x52d1910 stride 48 tree 0x51391c0 widths 24/20 CFI equal
+reserve_accumulators 0x4daa150..0x4daa239 raw 230/233 qualified 229 PLT32 +220 -> 0x52ca490 stride 80 tree 0x51362c0 widths 8/72 CFI equal
+all five opcode and masked destination corruption controls passed
+bodies.bin a27bd254b87e13762bd14bb98df251572997cb12f78e1702d4b4cee7b9277c5e
+census.json 47524b22e01832c7d037395d7f315edcda691700a75870fb652baf9888bf7e0a
+python3 -m pytest -q tests/test_abci_map_value_writers_115.py tests/test_abci_rmp_l1map_staking_wide_row_serialize_fields_115.py
+..                                                                       [100%]
+2 passed in 6.13s
+exit 0

@@ -1,0 +1,30 @@
+RE-012 #3921 / worker 42 / node #115 only
+
+Baseline: make doctor verify >work/w42/doctor-verify.log 2>&1
+PASS: authenticated artifacts/signatures; 39 imports; 10684 packet manifests,
+77782 entries (one grandfathered row). Doctor's exact-rebuild availability is
+not a claim of a source-built node.
+make reproduce >work/w42/reproduce.log 2>&1
+PASS: node #115 and visor inventory reproduction (read-only; neither executed).
+
+python3 research/work-items/RE-012-i3921-info-api-rebuild-amount-body/replay.py
+PASS: fresh locked/offline jemalloc/ThinLTO build; source symbol and actual FDE
+322 bytes; full target FDE 322 bytes; linked raw comparison 204/322, NOT equal.
+All eight recorded relocations resolved by role. No masks or equal-body credit.
+4250 Decimal-oracle cases; standalone Rust baseline also 4250/4250.
+Source corruptions rejected: precision 9 (170 mismatches), negative zero
+retained (1048), final .0 guard removed (3920). Target CFG controls: 14/14.
+Two existing tikv-jemallocator check-cfg warnings; no build errors.
+
+Exploration retained a negative result, not a claim of recovered source:
+safe String::pop produced a 283-byte body; the final safe String::truncate
+candidate has the target extent but still differs in loop/block layout.
+A first exploratory object scan attempted to parse saved LLVM bitcode as ELF;
+it failed with 'Magic number does not match'. The final scanner explicitly
+selects ELF objects and checks the linked executable's actual FDE as well.
+No failed build or mismatching comparison is bypassed or labeled equivalent.
+
+Isolated path runs and final verification are recorded in final-checks.txt.
+Only newly compiled Rust probes execute; no target execution/emulation,
+networking, shared file edits or gate changes. Full-suite/catalogue checks
+remain coordinator-owned.

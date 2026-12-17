@@ -1,0 +1,11 @@
+[package]
+name = "query_results"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+myinner = {path="../RE-015-node115-info-api-identity-batch-11/harness/myinner"}
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

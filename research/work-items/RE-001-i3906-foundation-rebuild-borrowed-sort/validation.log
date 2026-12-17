@@ -1,0 +1,49 @@
+Commands: make doctor verify > work/w2-doctor-verify.log 2>&1
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10768 evidence-packet manifests and 78665 entries (1 grandfathered rows reference no committed file).
+Command: make reproduce > work/w2-reproduce.log 2>&1
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Command: python3 research/work-items/RE-001-i3906-foundation-rebuild-borrowed-sort/replay.py
+
+running 2 tests
+test tests::every_key_byte_orders_and_equal_keys_stay_stable ... ok
+test tests::boundaries_and_stability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"status": "pass", "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "functions": 2, "bytes": 446, "mutations": 446, "fresh_builds": 2}
+Two isolated copies, same no-argument command:
+isolated root: /home/user/jobs/1/work/w2-sort-first-c4cjx6fk
+
+running 2 tests
+test tests::every_key_byte_orders_and_equal_keys_stay_stable ... ok
+test tests::boundaries_and_stability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"status": "pass", "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "functions": 2, "bytes": 446, "mutations": 446, "fresh_builds": 2}
+isolated root: /home/user/jobs/1/work/w2-sort-second-z0u3zj01
+
+running 2 tests
+test tests::every_key_byte_orders_and_equal_keys_stay_stable ... ok
+test tests::boundaries_and_stability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"status": "pass", "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "functions": 2, "bytes": 446, "mutations": 446, "fresh_builds": 2}

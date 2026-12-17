@@ -1,0 +1,17 @@
+Base: 120f09890, branch codex/verified-round8-48.
+make -j2 doctor verify: exit 0; work/round8-48/doctor-verify.log
+make -j2 reproduce: exit 0; work/round8-48/reproduce.log
+python3 -B research/work-items/RE-009-i3929-integration-leaves-dvs-field-writer/replay.py: exit 0
+Final replay output equals committed offline-log.txt (diff exit 0).
+Relocation test: git archive HEAD tools artifacts/node/115/hl-node extracted to
+work/round8-48/relocated, new packet copied into research/work-items there.
+The same no-argument replay from that root exits 0, and output is byte-for-byte
+identical (diff exit 0). This tests the required input slice in a different
+filesystem path; it is not a claim of a full repository suite or node build.
+No captured target execution. No new dependencies. Serial rustc builds.
+Only the new packet is authored; engine.rs and all shared registries unchanged.
+Precommit git fetch origin main: exit 0, origin/main advanced to 862c4a7a0.
+Latest-main README/byte-window search finds no 0x5afe160 implementation or this
+packet path. No changes to the three pinned ELF-reader dependencies. The engine.rs change
+on refreshed main is native-token decimal multiplication, unrelated to DVS.
+Prior branches and pending packets preserved.

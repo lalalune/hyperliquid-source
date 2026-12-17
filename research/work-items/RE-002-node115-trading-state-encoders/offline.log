@@ -1,0 +1,31 @@
+== clean build from vendored sources, empty CARGO_HOME (result lines; cargo progress left out) ==
+$ CARGO_HOME=<empty dir> python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py --build <new dir> --write
+{"by_caller": 3, "by_code": 135, "by_literals": 28, "bytes": 80399, "checked_operands": 152, "distinct_bodies": 39, "first-party bytes": 25256, "first-party functions": 30, "functions": 166, "raw_equal": 75383, "recorded_operands": 1295, "vendored-crates bytes": 55143, "vendored-crates functions": 136}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 166 80399
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_caller": 3, "by_code": 135, "by_literals": 28, "bytes": 80399, "checked_operands": 152, "distinct_bodies": 39, "first-party bytes": 25256, "first-party functions": 30, "functions": 166, "raw_equal": 75383, "recorded_operands": 1295, "vendored-crates bytes": 55143, "vendored-crates functions": 136}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+exit 0
+$ python3 -B tests/test_node115_trading_state_encoders.py -v
+test_functions_outside_the_scope_are_rejected (__main__.TradingStateEncoders.test_functions_outside_the_scope_are_rejected) ... ok
+test_records_replay_and_controls_are_rejected (__main__.TradingStateEncoders.test_records_replay_and_controls_are_rejected) ... ok
+test_the_lockfile_uses_vendored_sources_only (__main__.TradingStateEncoders.test_the_lockfile_uses_vendored_sources_only) ... ok
+test_windows_are_the_records (__main__.TradingStateEncoders.test_windows_are_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in Xs
+
+OK
+== 5 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_caller": 3, "by_code": 130, "by_literals": 28, "bytes": 78437, "checked_operands": 147, "distinct_bodies": 37, "first-party bytes": 25256, "first-party functions": 30, "functions": 161, "raw_equal": 73543, "recorded_operands": 1265, "vendored-crates bytes": 53181, "vendored-crates functions": 131}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+== 4 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_caller": 3, "by_code": 130, "by_literals": 24, "bytes": 77537, "checked_operands": 139, "distinct_bodies": 36, "first-party bytes": 24356, "first-party functions": 26, "functions": 157, "raw_equal": 72747, "recorded_operands": 1241, "vendored-crates bytes": 53181, "vendored-crates functions": 131}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+== 21 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_caller": 1, "by_code": 111, "by_literals": 24, "bytes": 68287, "checked_operands": 139, "distinct_bodies": 33, "first-party bytes": 23432, "first-party functions": 24, "functions": 136, "raw_equal": 64014, "recorded_operands": 1084, "vendored-crates bytes": 44855, "vendored-crates functions": 112}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}

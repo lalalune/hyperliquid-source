@@ -1,0 +1,36 @@
+RE-011 #3918 node #115 entry helper
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+Capstone 5.0.7; pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Command: make -j2 doctor verify > work/worker33-round8/doctor-verify.log 2>&1
+Exit: 0
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+Command: python3 research/work-items/RE-011-i3918-evm-ownership-entry-rust/replay.py
+Exit: 0
+PASS: 22812 Rust cases; 8 rejected controls; all 96/95 target/source instructions accounted for; two fresh builds equal
+
+Resumed assignment validation (2026-12-17):
+Command: make -j2 doctor verify > work/worker33/doctor-verify-final.log 2>&1
+Exit: 0
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+Command: python3 research/work-items/RE-011-i3918-evm-ownership-entry-rust/replay.py
+Exit: 0
+PASS: 22816 Rust cases; 8 rejected controls; all 96/95 target/source instructions accounted for; two fresh builds equal
+Command (alternate working directory): cd work && python3 ../research/work-items/RE-011-i3918-evm-ownership-entry-rust/replay.py
+Exit: 0
+PASS: 22816 Rust cases; 8 rejected controls; all 96/95 target/source instructions accounted for; two fresh builds equal
+Available origin/main inspected for overlap: 2bc7d09cfe76b398b49169a87281b965dc57c2e6
+Final fetch: two attempts rejected by existing .git/shallow.lock; no lock removed.

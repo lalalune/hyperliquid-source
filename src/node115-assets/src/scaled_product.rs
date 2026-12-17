@@ -32,3 +32,16 @@ pub(crate) fn scaled_product(mut a: u64, mut b: u64, divisor: NonZeroU64) -> u64
     }
     0
 }
+
+/// #115 0x434f660: preserve the multiply-first path until it overflows.
+/// The second word is the low product even when the first word is zero.
+#[inline]
+pub(crate) fn token_mul_floor(a: u64, b: u64, divisor: NonZeroU64) -> (u64, u64) {
+    match a.checked_mul(b) {
+        Some(product) => (1, product / divisor),
+        None => {
+            let (product, overflow) = (a / divisor).overflowing_mul(b);
+            (u64::from(!overflow), product)
+        }
+    }
+}

@@ -9,6 +9,7 @@ Usage: python3 verify.py            check the committed bodies.bin and records.j
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -250,6 +251,21 @@ def check_committed():
     return rec
 
 
+def check_rebuilt(code, doc):
+    require((HERE / "bodies.bin").read_bytes() == code, "bodies.bin drift")
+    committed_text = (HERE / "records.json").read_text()
+    committed = json.loads(committed_text)
+    replay = json.loads(json.dumps(doc))
+    # Cargo's source-path-dependent crate identity changes this function's
+    # legacy Rust disambiguator. Keep its full name and every other field exact;
+    # relocation symbols and body bytes are never normalized.
+    symbol_pattern = r"_ZN18leverage_update_l115update_leverage17h[0-9a-f]{16}E"
+    for record in (committed["records"][0], replay["records"][0]):
+        require(re.fullmatch(symbol_pattern, record["symbol"]) is not None, "function symbol drift")
+    replay["records"][0]["symbol"] = committed["records"][0]["symbol"]
+    require(committed_text == json.dumps(replay, indent=2) + "\n", "records.json drift")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -261,8 +277,7 @@ if __name__ == "__main__":
         if args.write:
             (HERE / "bodies.bin").write_bytes(code)
             (HERE / "records.json").write_text(text)
-        require((HERE / "bodies.bin").read_bytes() == code, "bodies.bin drift")
-        require((HERE / "records.json").read_text() == text, "records.json drift")
+        check_rebuilt(code, doc)
     rec = check_committed()
     print("%s %s %#x..%#x: relocation-qualified %d/%d B (%d relocs = %d B, %d/%d non-reloc equal, "
           "0 diffs, 3/3 negative controls rejected)%s" % (

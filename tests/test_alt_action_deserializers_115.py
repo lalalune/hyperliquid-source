@@ -34,7 +34,7 @@ class ActionDeserializers(unittest.TestCase):
         cls.records = packet.unpack(cls.document)
         cls.data = (PACKET / 'bodies.bin').read_bytes()
         shard = json.loads(packet.SHARD.read_text())['windows']
-        cls.windows = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
+        cls.windows = [w for w in shard if w["id"].startswith(packet.PREFIX)]
 
     def rejects(self, records, data, message):
         with self.assertRaisesRegex(ValueError, message):
@@ -153,7 +153,7 @@ class ActionDeserializers(unittest.TestCase):
         for window in self.windows:
             record = by_start[window['start']]
             if packet.own(record['symbol']):
-                self.assertEqual((window['component'], 'dependency' in window), ('action-wire', False))
+                self.assertEqual((window['component'], 'dependency' in window), ('foundation' if packet.l1map(record['symbol']) else 'action-wire', False))
                 continue
             self.assertEqual(window['dependency'], 'vendored-crates')
             tied = packet.types(record) or record['start'] in reached

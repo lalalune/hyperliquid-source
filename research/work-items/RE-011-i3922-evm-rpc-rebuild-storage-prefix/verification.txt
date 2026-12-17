@@ -1,0 +1,103 @@
+RE-011 #3922 / node115 static-only verification
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ make doctor verify (baseline)
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9660 evidence-packet manifests and 70597 entries (1 grandfathered rows reference no committed file).
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make verify (rejected attempted crate edit; restored exact original file)
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-storage-key-builder/lib.rs
+make: *** [Makefile:14: verify] Error 1
+
+$ cargo +1.95.0 test --offline --locked -j 2 --manifest-path src/node115-storage-key-builder/Cargo.toml
+   Compiling node115-storage-key-builder v0.1.0 (/home/user/jobs/8/src/node115-storage-key-builder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests lib.rs (src/node115-storage-key-builder/target/debug/deps/node115_storage_key_builder-e791453b6d483afd)
+
+running 3 tests
+test tests::composes_dynamic_prefix_without_normalizing_it ... ok
+test tests::reverses_source_limbs_as_big_endian_words ... ok
+test tests::all_node115_key_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_storage_key_builder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 research/work-items/RE-011-i3922-evm-rpc-rebuild-storage-prefix/replay.py
+{
+  "derived": {
+    "kind": 28,
+    "prefix": "4573",
+    "table_entry": "0x6479ed0",
+    "wrapper_size": 2312,
+    "wrapper_group_offset": 4624,
+    "prefix_in_wrapper": 32,
+    "reader_offset": 4656,
+    "key_bytes": 54
+  },
+  "instruction_facts": 62,
+  "corruption_controls": 70,
+  "selected_bytes": 728,
+  "deterministic_rust_test_sha256": "5f210e4b7c975c5f2fde0ce842d2f57380bf4a6fbc34a08245d3c81ea48a1d59",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33"
+}
+
+running 5 tests
+test all_frozen_storage_keys_and_neighbor_namespaces ... ok
+test implementation::suffix::tests::all_node115_key_vectors ... ok
+test implementation::suffix::tests::composes_dynamic_prefix_without_normalizing_it ... ok
+test implementation::suffix::tests::reverses_source_limbs_as_big_endian_words ... ok
+test nonuniform_address_and_limb_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+research/work-items/RE-011-i3922-evm-rpc-rebuild-storage-prefix/candidate.rs SHA-256: 6be4bbcb6f78760cc0ed89ea1393e0693ff3c5f235525d48ba7ebe29c5781c3a
+
+src/node115-storage-key-builder/lib.rs SHA-256: 2b84f84aa397e22e8196fe1aff3cdea1c3679c471f63baa58f57c3936fb8ff31
+
+Authoring check initially rejected a misaligned window end (0x3d47d75, inside memcpy call); corrected to instruction end 0x3d47d7a. Final boundary checks pass.
+Latest-main overlap checked at c162a4ab1: no changes to owned crate or cited router/read packets since initial fetch; no same-named packet.
+
+$ make verify (after restoring pinned crate; exit 0)
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9661 evidence-packet manifests and 70603 entries (1 grandfathered rows reference no committed file).

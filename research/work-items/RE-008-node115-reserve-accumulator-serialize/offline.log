@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-reserve-accumulator-serialize/verify.py --rebuild
+PASS 0x2d22840..0x2d22a09: 457 bytes, 401 raw-equal, 401/401 outside 14 relocations
+PASS 0x58de5a0..0x58de769: 457 bytes, 401 raw-equal, 401/401 outside 14 relocations
+PASS 0x2d22a10..0x2d22d7d: 877 bytes, 821 raw-equal, 821/821 outside 14 relocations
+PASS 0x420eb90..0x420eefd: 877 bytes, 830 raw-equal, 821/821 outside 14 relocations
+PASS 0x58de950..0x58decbd: 877 bytes, 830 raw-equal, 821/821 outside 14 relocations
+PASS 5 functions, 3545 bytes, 4 field names, 6 controls, rebuilt
+
+Variants of harness/, compared with the first copy of each form (scratch script, not in this packet):
+codegen-units line removed -> candidate sizes are [457, 548]
+newtypes defined in the same crate -> 0x2d22840 qualified
+newtypes defined in the same crate -> 0x2d22a10 qualified
+spot and order_ntl as plain u64 -> candidate sizes are [446, 901]

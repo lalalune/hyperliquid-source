@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-007-node115-dex-registry-scope-closure/verify.py --write
+owned [574, 607341]
+dependency_helpers [85, 43592]
+operation [1, 433]
+codecs [8, 54588]
+closure [131, 158539]
+closure_registry_only [69, 59086]
+lower_bound 583
+upper_bound 652
+wrote scope.json
+$ python3 -B research/work-items/RE-007-node115-dex-registry-scope-closure/verify.py
+owned [574, 607341]
+dependency_helpers [85, 43592]
+operation [1, 433]
+codecs [8, 54588]
+closure [131, 158539]
+closure_registry_only [69, 59086]
+lower_bound 583
+upper_bound 652
+pinned: owned 574, closure 131; since pinning: owned +0, closure rows now registered 0, new closure rows 0
+PASS: scope.json reproduces against the live registry
+exit 0

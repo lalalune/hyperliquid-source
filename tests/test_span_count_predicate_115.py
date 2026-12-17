@@ -214,6 +214,22 @@ def main():
           "loop:1:followup")
     count += 1
 
+    # obj shape is exact: a list holding the offsets, float keys
+    # hash-equal to the offsets, and a dict subclass all refuse
+    # instead of aliasing the offset mapping.
+    expect_raises("list obj refused", span_count_predicate, [0, 8, 16])
+    count += 1
+    expect_raises("float-key obj refused", span_count_predicate,
+                  {0.0: 1, 8.0: 0x1000, 16.0: 0x1000 + 384})
+    count += 1
+
+    class ObjDict(dict):
+        pass
+
+    expect_raises("dict-subclass obj refused", span_count_predicate,
+                  ObjDict({0x00: 1, 0x08: 0x1000, 0x10: 0x1000 + 384}))
+    count += 1
+
     # Packet checks: the semantic records name the predicate, its
     # sole site and the digest-bound artifact.
     records = json.loads((PACKET / "records.json").read_text())

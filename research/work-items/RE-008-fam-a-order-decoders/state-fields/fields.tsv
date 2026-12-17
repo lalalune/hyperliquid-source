@@ -1,0 +1,76 @@
+struct	index	field	box_offset	call_site	decoder	decoder_size	missing	expecting
+Locus	0	ctx	0x0	0x2fc225c	0x421da60	0x7d	required	struct Context
+Locus	1	cls	0x7c0	0x2fc23c8	0x446b470	0x72	required	tuple struct Clearinghouses
+Locus	2	scl	0x80	0x2fc244f	0x3bfd340	0x7d	required	struct SpotClearinghouse
+Locus	3	ftr	0x7d8	0x2fc2600	0x3c1d250	0x83	required	struct FeeTracker
+Locus	4	ust	0x968	0x2fc273e	0x47137f0	0x83	required	a sequenced map
+Locus	5	chn	0xb9a	0x2fc2878	0x467f840	0x72	required	enum Chain
+Locus	6	pdl	0xb98	0x2fc28a4	0x3b6b160	0x8f	required	a boolean
+Locus	7	uaR	0x9f8	0x2fc28db	0x3b6b730	0x8e	default	a map or a sequence of tuples
+Locus	8	blp	0x670	0x2fc2aa3	0x3b71920	0xac	required	struct BolePool
+Locus	9	qus	0xb78	0x2fc2b78	0x3b6c0a0	0xa7	required	a sequence
+Locus	10	ctr	0xa78	0x2fc2bfc	0x3b6c150	0xb0	required	struct ExchangeCounters
+Locus	11	uac	0x9b0	0x2fc2c82	0x3b6cdf0	0xd3	required	a sequenced map
+Locus	12	vlt	0xa18	0x2fc2d58	0x3b70ef0	0x8e	required	a map or a sequence of tuples
+Locus	13	hcm	0xb99	0x2fc2df9	0x3b6af70	0x8f	required	enum Hip3CrossMarginTradingMode
+Locus	14	pmu	0xb90	0x2fc2e30	0x3b6f220	0x61	required	-
+Locus	15	msc	0xa38	0x2fc2e6e	0x3b717d0	0xbd	default	struct LocusMisc
+Exchange	0	locus	0x0	0x2fe6797	0x3c2e7e0	0x7d	required	struct Locus
+Exchange	1	perp_dexs	0x3ac0	0x2fe6882	0x42016d0	0x72	required	tuple struct PerpDexs
+Exchange	2	spot_books	0x3ad8	0x2fe691e	0x3f109c0	0x72	required	tuple struct Books
+Exchange	3	agent_tracker	0x3af0	0x2fe69ac	0x3be9ec0	0x83	required	struct AgentTracker
+Exchange	4	funding_distribute_guard	0x4158	0x2fe6c9b	0x469b910	0x72	required	tuple struct BucketGuard
+Exchange	5	funding_update_guard	0x4168	0x2fe6d00	0x469b910	0x72	required	tuple struct BucketGuard
+Exchange	6	sub_account_tracker	0x3c58	0x2fe6d30	0x3b6f470	0xbd	required	struct SubAccountTracker
+Exchange	7	allowed_liquidators	0x41e8	0x2fe6f3b	0x3b6c0a0	0xa7	required	a sequence
+Exchange	8	bridge2	0xba0	0x2fe6fd1	0x3b703a0	0xb1	required	struct Bridge2
+Exchange	9	staking	0x3f08	0x2fe709b	0x3b6a970	0xeb	required	struct Staking
+Exchange	10	c_staking	0xd88	0x2fe71fe	0x3b70e40	0xac	required	struct CStaking
+Exchange	11	funding_err_dur_guard	0x4200	0x2fe72c7	0x3b6b9a0	0x83	required	struct ErrDurGuard
+Exchange	12	max_order_distance_from_anchor	0x4220	0x2fe734b	0x3b709c0	0x5e	required	-
+Exchange	13	scheduled_freeze_height	0x10e8	0x2fe738b	0x3b6aed0	0x96	required	option
+Exchange	14	cancel_aggressive_orders_at_open_interest_cap_guard	0x4178	0x2fe73c9	0x3b71230	0x96	required	tuple struct BucketGuard
+Exchange	15	last_hlp_cancel_time	0x4288	0x2fe7408	0x3b71a60	0x9c	required	tuple struct Time
+Exchange	16	post_only_until_time	0x4294	0x2fe7447	0x3b71a60	0x9c	required	tuple struct Time
+Exchange	17	post_only_until_height	0x4228	0x2fe748a	0x3b6f220	0x61	required	-
+Exchange	18	spot_twap_tracker	0x3ce8	0x2fe74c8	0x3b6e7b0	0xdc	required	struct TwapTracker
+Exchange	19	user_to_display_name	0x3f88	0x2fe7738	0x3b6c950	0x8e	required	a map or a sequence of tuples
+Exchange	20	book_empty_user_states_pruning_guard	0x4188	0x2fe780a	0x3b71230	0x96	required	tuple struct BucketGuard
+Exchange	21	user_to_scheduled_cancel	0x3fa8	0x2fe7849	0x3b710c0	0x8e	required	a map or a sequence of tuples
+Exchange	22	hyperliquidity	0x3fc8	0x2fe79a1	0x3b6c400	0xb4	required	struct Hyperliquidity
+Exchange	23	spot_disabled	0x42ac	0x2fe7a77	0x3b6b160	0x8f	required	a boolean
+Exchange	24	prune_agent_idx	0x4230	0x2fe7aae	0x3b6f220	0x61	required	-
+Exchange	25	max_hlp_withdraw_fraction_per_day	0x4238	0x2fe7aec	0x3b709c0	0x5e	required	-
+Exchange	26	hlp_start_of_day_account_value	0x10f8	0x2fe7b2c	0x3b71020	0x96	required	option
+Exchange	27	pvs	0x4240	0x2fe7b6a	0x3b6d4c0	0x9e	required	struct ParentVaultState
+Exchange	28	register_token_gas_auction	0x3a00	0x2fe7ba9	0x3b6e0b0	0xb1	required	option
+Exchange	29	perp_deploy_gas_auction	0x3a40	0x2fe7e2d	0x3b6e0b0	0xb1	default	option
+Exchange	30	spot_pair_deploy_gas_auction	0x3a80	0x2fe7f2f	0x3b6e0b0	0xb1	required	option
+Exchange	31	hyper_evm	0x1108	0x2fe8036	0x3b70460	0xb1	required	struct HyperEvm
+Exchange	32	vtg	0x3d40	0x2fe812a	0x3b6f530	0xc6	default	tuple struct VoteTracker
+Exchange	33	begin_block_logic_guard	0x4198	0x2fe8261	0x3b71230	0x96	required	tuple struct BucketGuard
+Exchange	34	user_to_evm_state	0x3ff8	0x2fe82a0	0x3b6c570	0x8e	required	a map or a sequence of tuples
+Exchange	35	multi_sig_tracker	0x4018	0x2fe83a1	0x3b6dbd0	0x8e	required	struct MultiSigTracker
+Exchange	36	reserve_accumulators	0x4038	0x2fe8463	0x3b6d430	0x8e	default	tuple struct ReserveAccumulators
+Exchange	37	partial_liquidation_cooldown	0x37e0	0x2fe8560	0x3b6e670	0xa1	required	option
+Exchange	38	evm_enabled	0x42ad	0x2fe85ac	0x3b6b160	0x8f	required	a boolean
+Exchange	39	validator_l1_vote_tracker	0x4058	0x2fe85e3	0x3b6d060	0xc2	required	struct ValidatorL1VoteTracker
+Exchange	40	staking_link_tracker	0x40a0	0x2fe8790	0x3b712d0	0x8e	required	struct StakingLinkTracker
+Exchange	41	action_delayer	0x40c0	0x2fe882d	0x3b6e3b0	0xe1	required	struct ActionDelayer
+Exchange	42	default_hip3_limits	0x41a8	0x2fe8984	0x3b71660	0xa8	required	struct Hip3Limits
+Exchange	43	hip3_stale_mark_px_guard	0x41d8	0x2fe8a60	0x3b71230	0x96	default	tuple struct BucketGuard
+Exchange	44	disabled_precompiles	0x4250	0x2fe8cde	0x3b6acf0	0xa7	default	a sequence
+Exchange	45	lvt	0x42a0	0x2fe8df6	0x3b71a60	0x9c	default	tuple struct Time
+Exchange	46	hip3_no_cross	0x42ae	0x2fe8e3e	0x3b6b160	0x8f	default	a boolean
+Exchange	47	initial_usdc_evm_system_balance	0x4268	0x2fe8e78	0x3b71360	0x9e	default	tuple struct Wei
+Exchange	48	validator_l1_stream_tracker	0x37f0	0x2fe8f6e	0x3b71710	0xb1	default	struct ValidatorL1StreamTracker
+Exchange	49	user_to_evm_to_l1_wei_remaining	0x4138	0x2fe904d	0x3b719d0	0x8e	default	a map or a sequence of tuples
+Exchange	50	dex_abstraction_enabled	0x42af	0x2fe9100	0x3b6b160	0x8f	default	a boolean
+Exchange	51	hil	0x3830	0x2fe913a	0x3b6d950	0xac	default	struct Hip3BackstopLiquidatorParams
+Exchange	52	oh	0x3d78	0x2fe924f	0x3b715d0	0x8e	default	a sequence
+Exchange	53	pt	0x3858	0x2fe9303	0x3b6ddc0	0xac	default	struct PriorityTracker
+Exchange	54	pmi	0x42b0	0x2fe94a5	0x3b6f3d0	0x99	default	option
+Exchange	55	pmn	0x4270	0x2fe955e	0x3b6f220	0x61	default	-
+Exchange	56	lhvt	0x3d98	0x2fe95d7	0x3b6e9e0	0xc2	required	struct HashSignatureTracker
+Exchange	57	advt	0x3e50	0x2fe9690	0x3b6f7a0	0xc2	default	struct HashSignatureTracker
+Exchange	58	msc	0x3908	0x2fe97a8	0x3b6c9e0	0xb1	required	struct ExchangeMisc

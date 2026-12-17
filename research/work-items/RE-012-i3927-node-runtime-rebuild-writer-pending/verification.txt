@@ -1,0 +1,13 @@
+Target: Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor verify: PASS; 39 imports and 10060 pre-existing packet manifests verified.
+python3 research/work-items/RE-012-i3927-node-runtime-rebuild-writer-pending/replay.py: PASS
+  rustc opt-level 0: 13734 cases, 004d339e19fc7cbf46dace4f81fd80ead9dcb17e7ae98a6fdb19124cf630b703
+  rustc opt-level 3: 13734 cases, same digest
+  74/74 executable instructions; 14/14 conditional edges; 10/10 distinguishing corruption controls.
+CARGO_BUILD_JOBS=2 cargo check --offline --locked --manifest-path src/node-runtime/Cargo.toml: PASS (16.32s).
+rustfmt --edition 2024 --check src/node-runtime/src/writer_pending.rs research/work-items/RE-012-i3927-node-runtime-rebuild-writer-pending/probe.rs: PASS.
+git diff --check: PASS.
+Relocated replay: PASS under work/re012-round8/relocated-check, copied packet and Rust module; tools/artifacts read through symlinks. This is a path smoke check, not a second full checkout build.
+No captured target execution. No full-suite/catalogue claim. No native ABI or compiled-byte identity claim.
+Pre-commit fetch/overlap review: origin/main bbd8cc95f37f919e20dd2ab3cdd61108fdebb468; no overlap.
+Final make verify: PASS; 39 imports, 10061 manifests and 72966 entries verified (2651 grandfathered rows reference no committed file).

@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 2, 'total_bytes': 15386, 'raw_equal_bytes': 15100, 'unique_bodies': 2, 'callee_rows': {'different length': 1}}
+$ census.py --verify --rebuild
+   Compiling hl_i3929_ruint_mod v0.1.0 (/home/user/w/vendored-crates-p18/research/work-items/RE-002-i3929-ruint-modular-division/harness)
+    Finished `release` profile [optimized] target(s) in 6.49s
+VERIFIED: 2 FDEs, 15,386 B (15,100 raw-equal), every body rebuilt
+$ sha256sum of the harness objects
+4aa1155b80452ed3769989f7c4fe7cbf2ab7ea28708c4632a49510a8df439b39  hl_i3929_ruint_mod-376a5f91fee27bf3.076e713txpe3h5jmap788hsfh.rcgu.o
+f734b135f0b8c3fb3ce8833b540bbc1cd96b9119a1919402170d0eb88cc0929c  hl_i3929_ruint_mod-376a5f91fee27bf3.hl_i3929_ruint_mod.510cc316eea614b6-cgu.0.rcgu.o
+fa5f0e293c16dff3ab3876ffc2a2f5642e2e0716ea6d8961beeecbdd258e619a  hl_i3929_ruint_mod-376a5f91fee27bf3.hl_i3929_ruint_mod.510cc316eea614b6-cgu.1.rcgu.o
+b2d2c84cfb0c616b56e05bc00a51f0eaf85dbd9ce1f8fd11f230d431a2a6fa71  hl_i3929_ruint_mod-376a5f91fee27bf3.hl_i3929_ruint_mod.510cc316eea614b6-cgu.2.rcgu.o

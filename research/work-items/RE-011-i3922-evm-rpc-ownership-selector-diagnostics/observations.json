@@ -1,0 +1,249 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "b659f4b9efc79b7f76fd80ae79360d08b696bdea",
+  "capstone": "5.0.7",
+  "edges": [
+    {
+      "site": "0x2d0a46b",
+      "destination": "0x1d73b60",
+      "bytes": "e8f09606ff",
+      "instruction": "call 0x1d73b60"
+    },
+    {
+      "site": "0x1d73ba9",
+      "destination": "0x1f92200",
+      "bytes": "e852e62100",
+      "instruction": "call 0x1f92200"
+    },
+    {
+      "site": "0x1f9238c",
+      "destination": "0x26e9e00",
+      "bytes": "e86f7a7500",
+      "instruction": "call 0x26e9e00"
+    },
+    {
+      "site": "0x1f92546",
+      "destination": "0x26e9e00",
+      "bytes": "e8b5787500",
+      "instruction": "call 0x26e9e00"
+    },
+    {
+      "site": "0x26e9e90",
+      "destination": "0x2e326a0",
+      "bytes": "e80b887400",
+      "instruction": "call 0x2e326a0"
+    },
+    {
+      "site": "0x2e32729",
+      "destination": "0x143e6a0",
+      "bytes": "488d0570bf60fe",
+      "instruction": "lea rax, [rip - 0x19f4090]"
+    },
+    {
+      "site": "0x2e32764",
+      "destination": "0x143de00",
+      "bytes": "488d0595b660fe",
+      "instruction": "lea rax, [rip - 0x19f496b]"
+    }
+  ],
+  "ranges": [
+    {
+      "fde": {
+        "fde": 17595100,
+        "cie": 17028612,
+        "start": 33104384,
+        "end": 33105910,
+        "lsda": 1972852
+      },
+      "sha256": "351b9fcd268cca5c309d812b4d3d1eb7ff5fc66c7ddc0fe9dc655e271dfc65d3"
+    },
+    {
+      "fde": {
+        "fde": 18029464,
+        "cie": 17028612,
+        "start": 40803840,
+        "end": 40804037,
+        "lsda": 2293156
+      },
+      "sha256": "00067139fce3cebe465c351d12c22950d39dd53ba0ddc872d5b977b26d12d3e9"
+    },
+    {
+      "fde": {
+        "fde": 18558448,
+        "cie": 17028612,
+        "start": 48440992,
+        "end": 48441344,
+        "lsda": 2658896
+      },
+      "sha256": "22ed137007799efafabb14b3da8b10439c8b326cb812d78976426a748135d509"
+    },
+    {
+      "fde": {
+        "fde": 13276196,
+        "cie": 13266648,
+        "start": 21227168,
+        "end": 21227211,
+        "lsda": null
+      },
+      "sha256": "60e42f1d2c5290cbc5ca8d25e6658afbbed726c9dc309b84f98e6a1bfd6fefd1"
+    },
+    {
+      "fde": {
+        "fde": 13275856,
+        "cie": 13266648,
+        "start": 21224960,
+        "end": 21224985,
+        "lsda": null
+      },
+      "sha256": "490890edf459a9015acac7c7734287cbb03d9b283fdc7c083f102ac580873ded"
+    },
+    {
+      "fde": {
+        "fde": 13275956,
+        "cie": 13266648,
+        "start": 21225696,
+        "end": 21226277,
+        "lsda": null
+      },
+      "sha256": "4487584116fc64a48723b59d84d9fd9206a48c6651c17cea91ce1e7ccf14c359"
+    }
+  ],
+  "dispatch_anchors": [
+    [
+      "0x26e9e48",
+      "837c240808"
+    ],
+    [
+      "0x2e326c0",
+      "488b0f4883e905b801000000480f43c14885c07441"
+    ],
+    [
+      "0x2e326d5",
+      "4883f801757a"
+    ],
+    [
+      "0x2e32716",
+      "4883c708"
+    ]
+  ],
+  "messages": [
+    {
+      "kind": 0,
+      "slot": "0x63f53d8",
+      "address": "0x479018",
+      "length": 38,
+      "text": "cannot parse integer from empty string"
+    },
+    {
+      "kind": 1,
+      "slot": "0x63f53e0",
+      "address": "0x47903e",
+      "length": 29,
+      "text": "invalid digit found in string"
+    },
+    {
+      "kind": 2,
+      "slot": "0x63f53e8",
+      "address": "0x47905b",
+      "length": 38,
+      "text": "number too large to fit in target type"
+    },
+    {
+      "kind": 3,
+      "slot": "0x63f53f0",
+      "address": "0x479081",
+      "length": 38,
+      "text": "number too small to fit in target type"
+    },
+    {
+      "kind": 4,
+      "slot": "0x63f53f8",
+      "address": "0x4790a7",
+      "length": 38,
+      "text": "number would be zero for non-zero type"
+    }
+  ],
+  "prefix": "hex string without 0x prefix",
+  "formatter_pad": {
+    "got": "0x64df720",
+    "target": "0x167fa70"
+  },
+  "comparisons": [
+    {
+      "name": "integer_fmt",
+      "start": "0x143e6a0",
+      "length": 43,
+      "source_sha256": "789ebdbe884933e6037c7a1dd5cae2bcb207f1904b9c028264d73a6cc2cb95da",
+      "target_sha256": "60e42f1d2c5290cbc5ca8d25e6658afbbed726c9dc309b84f98e6a1bfd6fefd1",
+      "raw_equal_bytes": 31,
+      "non_relocation_equal_bytes": 31,
+      "placed_equal_bytes": 43,
+      "relocations": [
+        {
+          "offset": 15,
+          "type": 2,
+          "addend": -4,
+          "binding": "0x45a248"
+        },
+        {
+          "offset": 26,
+          "type": 2,
+          "addend": -4,
+          "binding": "0x63f53d8"
+        },
+        {
+          "offset": 39,
+          "type": 9,
+          "addend": -4,
+          "binding": "0x64df720"
+        }
+      ],
+      "instructions": [
+        "0x143e6a0 4889f0 mov rax, rsi",
+        "0x143e6a3 488b0f mov rcx, qword ptr [rdi]",
+        "0x143e6a6 0fb609 movzx ecx, byte ptr [rcx]",
+        "0x143e6a9 c1e103 shl ecx, 3",
+        "0x143e6ac 488d1595bb01ff lea rdx, [rip - 0xfe446b]",
+        "0x143e6b3 488b1411 mov rdx, qword ptr [rcx + rdx]",
+        "0x143e6b7 488d351a6dfb04 lea rsi, [rip + 0x4fb6d1a]",
+        "0x143e6be 488b3431 mov rsi, qword ptr [rcx + rsi]",
+        "0x143e6c2 4889c7 mov rdi, rax",
+        "0x143e6c5 ff2555100a05 jmp qword ptr [rip + 0x50a1055]"
+      ]
+    },
+    {
+      "name": "prefix_fmt",
+      "start": "0x143de00",
+      "length": 25,
+      "source_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "target_sha256": "490890edf459a9015acac7c7734287cbb03d9b283fdc7c083f102ac580873ded",
+      "raw_equal_bytes": 21,
+      "non_relocation_equal_bytes": 21,
+      "placed_equal_bytes": 25,
+      "relocations": [
+        {
+          "offset": 14,
+          "type": 2,
+          "addend": -4,
+          "binding": "0x45a217"
+        }
+      ],
+      "instructions": [
+        "0x143de00 488b3e mov rdi, qword ptr [rsi]",
+        "0x143de03 488b4608 mov rax, qword ptr [rsi + 8]",
+        "0x143de07 488b4018 mov rax, qword ptr [rax + 0x18]",
+        "0x143de0b 488d3505c401ff lea rsi, [rip - 0xfe3bfb]",
+        "0x143de12 ba1c000000 mov edx, 0x1c",
+        "0x143de17 ffe0 jmp rax"
+      ]
+    }
+  ],
+  "fixture_output": "PASS: 13346 selector fixtures agree with prior parser and exact diagnostic classes\ninteger-kind-0: cannot parse integer from empty string\ninteger-kind-1: invalid digit found in string\ninteger-kind-2: number too large to fit in target type\ninteger-kind-3: number too small to fit in target type\ninteger-kind-4: number would be zero for non-zero type\nprefix: hex string without 0x prefix\nPASS: five valid integer kinds, six formatting-boundary and six failing-writer controls\n",
+  "controls": {
+    "code_byte_mutations": 68,
+    "code_extent_mutations": 4,
+    "data_byte_mutations": 289,
+    "data_extent_mutations": 16
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+}

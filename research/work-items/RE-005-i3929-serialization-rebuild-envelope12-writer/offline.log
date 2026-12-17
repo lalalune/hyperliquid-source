@@ -1,0 +1,28 @@
+RE-005 #3929 / #115 static-only offline validation
+make doctor verify: exit 0; Verified 10041 evidence-packet manifests and 72826 entries (2651 grandfathered rows reference no committed file).
+make reproduce: exit 0; both authenticated inventories reproduced
+STATIC: full 896-byte FDE, 12 jump-table arms, 1 validated callers, 36 corruptions rejected
+COMPILER: two equal 881-byte bodies versus 896 target bytes; 34 original relocations, 21 call edges mapped; raw equal=False
+debug: PASS 71 wire fixtures; 291 write-failure controls; all 12 tags
+release: PASS 71 wire fixtures; 291 write-failure controls; all 12 tags
+MUTATIONS: 5 compiled production changes rejected
+PASS: replay complete; no full identity or gate claim
+   Compiling bincode-fork v0.1.0 (/home/user/jobs/1/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running tests/forward.rs (work/envelope12-writer/cargo/debug/deps/forward-186ccb1051955004)
+
+running 2 tests
+test stops_before_wrong_body ... ok
+test literal_bodies_and_every_cut ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_status.rs (work/envelope12-writer/cargo/debug/deps/forward_status-c41561bdd521df79)
+
+running 2 tests
+test bad_presence_and_map_overflow_stop_at_field ... ok
+test boundaries_and_presence_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Final make verify: exit 0; Verified 10042 evidence-packet manifests and 72838 entries (2651 grandfathered rows reference no committed file).
+Final fetch origin/main: ee38fbde8dec62a8a014d28f7267553dfddc16a7; no overlapping file changes or new writer coverage found.

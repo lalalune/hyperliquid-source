@@ -1,0 +1,20 @@
+Authorized Linux checkout /home/user/jobs/5; static-only, offline checks.
+make doctor verify >work/worker28-doctor-verify.log 2>&1 : PASS
+  39 imported files verified; 9666 packet manifests / 70638 entries verified.
+  The compound inspection command later exited 128 because the prior worker
+  packet does not exist in origin/main; make itself had already passed.
+make reproduce >work/worker28-scale-bridge-reproduce.log 2>&1 : PASS
+python3 research/work-items/RE-004-i3913-fees-rebuild-scale-bridge/replay.py : PASS
+  Full target 188 bytes / full compiler 180 bytes: extent-mismatch retained.
+  Two compiler builds identical; one real compiler relocation bound.
+  Both complete symbolic call states satisfy independent contract and agree.
+  12 corruptions + 2 extent controls rejected; valid scratch relocation accepted.
+  No captured or candidate executable execution; no full-suite/catalogue claim.
+Final make verify >work/worker28-scale-bridge-final-verify.log 2>&1 : PASS
+  39 imported files; 9667 manifests / 70646 entries, including this new packet.
+Latest inspected main: 42a0081a4. Its four bridge references remain prior
+solvency/point-classifier observations; no bridge call-state compiler proof.
+Pre-commit fetch retry: timeout 45 git fetch origin main : exit 124, no output.
+The initial fetch at task start succeeded; latest inspected origin/main remains
+42a0081a4. The later unbounded fetch had not returned when the retry timed out.
+No newer-main freshness claim is made, and no push/rebase/merge was performed.

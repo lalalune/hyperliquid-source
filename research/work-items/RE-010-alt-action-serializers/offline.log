@@ -33,3 +33,25 @@ test tests::votes_are_tagged_by_type_and_short_name ... ok
 test tests::decimals_above_the_signed_range_panic - should panic ... ok
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+
+== 2026-12-17 SpotDeployAction fix (spec: Unvalidated<TokenSpec>, feature separate-unit at 4 and 3 units) ==
+First clean build (scratch driver, same build_all()/search()/records()/register() of this rebuild.py, empty CARGO_HOME): 4114 accepted, stored 4057, gained 59 (103,879 B), lost 2 (1,104 B): 0x36ab130 814 StartFeeTrialAction::serialize, 0x520cef0 290 SerializeStruct::serialize_field; record written from it.
+$ CARGO_HOME=$(mktemp -d) python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --build <new dir>   (second clean build, compares with the written record)
+{"recorded_operands": 41327, "by_code": 2257, "functions": 4114, "bytes": 2199174, "raw_equal": 1990913, "checked_operands": 14609, "by_literals": 1746, "by_caller": 111}
+exit 0
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py
+{"recorded_operands": 41327, "by_code": 2257, "functions": 4114, "bytes": 2199174, "raw_equal": 1990913, "checked_operands": 14609, "by_literals": 1746, "by_caller": 111}
+$ python3 -B tests/test_alt_action_serializers_115.py
+Ran 9 tests in Xs
+
+OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+
+$ 2026-12-17 owner correction (bridge-lead, issue 3917): rebuild.py window() now takes the component from TYPE_OWNER;
+  EthEventId serializers 0x291fe30 0x44d3580 (this packet) and 0x5afc290 0x5afc6b0 (wave1 rows) are bridge.
+$ python3 -m unittest tests.test_alt_action_serializers_115
+Ran 9 tests in 7.197s
+
+OK
