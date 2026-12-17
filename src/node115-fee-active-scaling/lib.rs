@@ -335,3 +335,56 @@ impl SecondaryEntry {
         credit_secondary(ledger, &self.destination, key, remaining, overflow)
     }
 }
+
+/// Arguments to the allocation diagnostic at 0x3c109e1 or 0x3c1125e.
+#[derive(Debug, PartialEq, Eq)]
+pub struct CloneFailure {
+    pub alignment: u64,
+    pub bytes: u64,
+}
+
+/// Active clone header in the alternate caller, before distribution.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillRows {
+    pub length: u64,
+    pub address: u64,
+}
+
+/// Project 0x3c1095f through the row clone. Allocation returns a synthetic
+/// address (zero on failure). Copy receives destination, source and byte count.
+/// No memory is accessed through these addresses. None denotes an absent header.
+pub fn clone_fill_rows(
+    side: &[u8; 0xb0],
+    allocate: impl FnOnce(u64) -> u64,
+    copy_rows: impl FnOnce(u64, u64, u64),
+) -> Result<Option<FillRows>, CloneFailure> {
+    if side_word(side, 0x60) == 1 << 63 {
+        return Ok(None);
+    }
+    let length = side_word(side, 0x70);
+    let bytes = length.wrapping_mul(32);
+    if length > i64::MAX as u64 / 32 {
+        return Err(CloneFailure {
+            alignment: 0,
+            bytes,
+        });
+    }
+    let address = if length == 0 {
+        8
+    } else {
+        let destination = allocate(bytes);
+        if destination == 0 {
+            return Err(CloneFailure {
+                alignment: 8,
+                bytes,
+            });
+        }
+        copy_rows(destination, side_word(side, 0x68), bytes);
+        destination
+    };
+    Ok(Some(FillRows { length, address }))
+}
+
+fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
+    u64::from_le_bytes(side[offset..offset + 8].try_into().unwrap())
+}
