@@ -200,6 +200,7 @@ CLASS_LABELS = {
     "SC": "a byte buffer at 0x0 and a buffer of 16-byte rows at 0x18",
     "SD": "a buffer of 8-byte rows at 0x30 and an optional buffer of 32-byte rows at 0x58",
     "SE": "a buffer of 192-byte rows that need drop at 0x0 (out-of-line <Vec<T> as Drop>::drop)",
+    "SF": "two plain words and six optional byte buffers at 0x10, 0x28, 0x40, 0x58, 0x70 and 0x88",
 }
 
 

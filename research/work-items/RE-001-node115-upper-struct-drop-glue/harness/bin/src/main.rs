@@ -69,6 +69,18 @@ pub struct SE {
     pub v: Vec<RowE>,
 }
 
+/// Class F (0x3d10d00 shape): two plain words, then six optional byte buffers at 0x10 to 0x88.
+#[repr(C)]
+pub struct SF {
+    pub head: [u64; 2],
+    pub a: Option<Vec<u8>>,
+    pub b: Option<Vec<u8>>,
+    pub c: Option<Vec<u8>>,
+    pub d: Option<Vec<u8>>,
+    pub e: Option<Vec<u8>>,
+    pub f: Option<Vec<u8>>,
+}
+
 #[inline(never)]
 pub fn keep<T>() {
     let f: unsafe fn(*mut T) = core::ptr::drop_in_place::<T>;
@@ -85,6 +97,7 @@ pub fn run() {
     keep::<SD>();
     keep::<SE>();
     keep::<Vec<RowE>>();
+    keep::<SF>();
 }
 
 #[global_allocator]

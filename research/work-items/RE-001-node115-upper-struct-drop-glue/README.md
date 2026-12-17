@@ -1,14 +1,14 @@
-# RE-001: node 115 drop glue of first-party structs (five layout classes), upper half of `.text`
+# RE-001: node 115 drop glue of first-party structs (six layout classes), upper half of `.text`
 
 - Component ID: foundation, dependency `rust-core` (compiler-generated `core::ptr::drop_in_place` glue; the structs themselves are first-party but unidentified)
 - Target release and full SHA-256: Linux x86-64 hl-node 115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Issue: #3929 (denominator growth, upper half of `.text`, at or above 0x3c04e80)
 - Claim status: observation (byte comparison against independently compiled bodies) plus explicit unknowns
-- Registry: 65 new windows, 6,500 bytes, in the shard `research/byte-windows/foundation-struct-drop-glue.json` (ids `node115-structdrop-*`). None overlaps another registered window (`overlaps.py` prints nothing).
+- Registry: 82 windows, 9,743 bytes (65 in the first commit, 17 class `SF` windows added after it), in the shard `research/byte-windows/foundation-struct-drop-glue.json` (ids `node115-structdrop-*`). None overlaps another registered window (`overlaps.py` prints nothing).
 
 ## Question
 
-A masked shape census of unregistered complete FDEs in the upper half of `.text` (call and RIP displacements masked, immediates kept) found many classes of identical drop glue with no registered member. Five of them have a layout that can be read from the bytes. Their field offsets, row sizes (from the `shl`/`lea` size computation passed to `_rjem_sdallocx`) and drop-call order are all visible:
+A masked shape census of unregistered complete FDEs in the upper half of `.text` (call and RIP displacements masked, immediates kept) found many classes of identical drop glue with no registered member. Six of them have a layout that can be read from the bytes. Their field offsets, row sizes (from the `shl`/`lea` size computation passed to `_rjem_sdallocx`) and drop-call order are all visible:
 
 | Class | Example | Bytes | Layout read from the target |
 | --- | --- | ---: | --- |
@@ -17,12 +17,13 @@ A masked shape census of unregistered complete FDEs in the upper half of `.text`
 | `SC` | 0x3d10f10 | 52 | byte buffer at 0x0, buffer of 16-byte rows at 0x18 |
 | `SD` | 0x3f437c0 | 62 | buffer of 8-byte rows at 0x30, optional (capacity-niche) buffer of 32-byte rows at 0x58 |
 | `SE` | 0x3cf0380 | 94 | buffer of 192-byte rows at 0x0 whose element loop is an out-of-line `<Vec<T> as Drop>::drop` |
+| `SF` | 0x3d10d00 | 194 | two plain words, then six optional (capacity-niche) byte buffers at 0x10, 0x28, 0x40, 0x58, 0x70 and 0x88 |
 
 Does rustc 1.95.0 reproduce each member of these classes from a compiled layout-equivalent type?
 
 ## Method
 
-`harness/bin/src/main.rs` (project-authored, MIT) defines one stand-in type per class (`SA` to `SE`; `repr(C)` where the offsets require it, default layout for `SB`, whose drop order a, l, b differs from its field offsets), uses `tikv-jemallocator =0.6.0` as global allocator and takes function pointers to each `drop_in_place`. The out-of-line callees get a second user (a function pointer to `drop_in_place::<BTreeMap<..>>`, `VecDeque`, `Vec<RowE>`) so LLVM keeps them as calls, as in the node. `build.py --build` compiles the harness with `CARGO_PROFILE_RELEASE_CODEGEN_UNITS` 16 and 1 (release, opt-level 3, overflow checks, ThinLTO, `-C save-temps`) and extracts the 8 distinct `drop_in_place::<hl_sdg_bin::S*>` bodies with their relocation records. Two builds into fresh target directories produced the same `bodies.bin` SHA-256 (`offline.log`).
+`harness/bin/src/main.rs` (project-authored, MIT) defines one stand-in type per class (`SA` to `SF`; `repr(C)` where the offsets require it, default layout for `SB`, whose drop order a, l, b differs from its field offsets), uses `tikv-jemallocator =0.6.0` as global allocator and takes function pointers to each `drop_in_place`. The out-of-line callees get a second user (a function pointer to `drop_in_place::<BTreeMap<..>>`, `VecDeque`, `Vec<RowE>`) so LLVM keeps them as calls, as in the node. `build.py --build` compiles the harness with `CARGO_PROFILE_RELEASE_CODEGEN_UNITS` 16 and 1 (release, opt-level 3, overflow checks, ThinLTO, `-C save-temps`) and extracts the 10 distinct `drop_in_place::<hl_sdg_bin::S*>` bodies with their relocation records. Two builds into fresh target directories produced the same `bodies.bin` SHA-256 (`offline.log`).
 
 `build.py --match` (or `--register`) compares every unregistered complete `.text` FDE that starts at or above the `.text` midpoint and is at least 16 bytes long with each compiled body of the same length (`tools/byte_progress.compare`). Shorter bodies are bare tail-call thunks; a `jmp` to any FDE start would qualify, so they prove nothing about identity and are not searched. (A 5-byte codegen-units-1 copy of `SE` is such a thunk; it is in `bodies.bin` but matches nothing.) A window is accepted only if:
 
@@ -36,10 +37,10 @@ See `offline.log` for the commands and raw output.
 
 | Metric | Value |
 | --- | ---: |
-| Compiled bodies (5 classes, two codegen-units profiles, distinct) | 8 |
-| Accepted windows: `SA` / `SB` / `SC` / `SD` / `SE` | 8 / 15 / 15 / 11 / 16 = 65 |
-| Bytes compared | 6,500 |
-| Raw-equal bytes | 5,498 (every other byte is in a relocation field) |
+| Compiled bodies (6 classes, two codegen-units profiles, distinct) | 10 |
+| Accepted windows: `SA` / `SB` / `SC` / `SD` / `SE` / `SF` | 8 / 15 / 15 / 11 / 16 / 17 = 82 |
+| Bytes compared | 9,743 |
+| Raw-equal bytes | 8,363 (every other byte is in a relocation field) |
 | Import fields equal to the canonical bindings | all (`_rjem_sdallocx`, `_Unwind_Resume`, `panic_in_cleanup`) |
 | Internal call fields | 54, to 10 distinct FDE starts |
 | Internal call fields reaching a registered window whose label names the same collection | 46 (BTreeMap drop 23, `VecDeque` drop 15, `Vec` drop 8; per-destination counts in `offline.log`) |
