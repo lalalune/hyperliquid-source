@@ -7,7 +7,10 @@
 #  2. mylib: macro def_wa_str_pp_i, a copy of def_wa_str_pp whose outer fn is inlinable (no inline(never)),
 #     whose ctx type is a parameter and whose bindings and params are ordered (arg, this, ctx).
 #  3. mylib: the outer variant file is inserted after the wa_str_r112t419 instantiation.
-#  4. mybin: main() calls AbciStateInfoHandler::ob_str once.
+#  4. mybin: main() calls AbciStateInfoHandler::ob_str (and ob_s32 when the variant defines it) once.
+#  5. mylib (additive, unused unless a variant names them): enum R128RO (u128-tagged A([u64; 14]) / B(RO), the
+#     128-byte result of the 0x2968470 outer) and macro def_wa_str_sc_k, a copy of def_wa_str_sc whose outer fn is
+#     inlinable and whose params and bindings are ordered (arg, this, ctx).
 import sys
 from pathlib import Path
 
@@ -32,6 +35,9 @@ extra = (
     "impl AsPP for CtxD { " + H + "[inline(always)] fn pp(&self) -> ReqCtxPP { ReqCtxPP(self.0, self.1) } }\n"
     "pub fn into_pp(c: CtxD) -> ReqCtxPP { ReqCtxPP(c.0, c.1) }\n"
     "fn ob_check(v: String) -> Result<String, RO> { if v.len() > 100 { return Err(RO::V344); } Ok(v) }\n"
+    + H + "[repr(u128)]\npub enum R128RO {\n    A([u64; 14]),\n    B(RO),\n}\n"
+    "impl Default for R128RO { fn default() -> Self { Self::A([0; 14]) } }\n"
+    "impl Drop for R128RO { " + H + "[inline(always)] fn drop(&mut self) {} }\n"
 )
 anchor = "macro_rules! def_enum_419"
 assert s.count(anchor) == 1
@@ -54,6 +60,21 @@ assert m.count("Self::$inner(arg, ctx, __self)") == 1
 m = m.replace("Self::$inner(arg, ctx, __self)", "Self::$inner(arg, __self, ctx)")
 s = s[:j] + m + s[j:]
 
+i = s.index("macro_rules! def_wa_str_sc {")
+j = s.index("macro_rules! def_wa_str_pp {")
+m = s[i:j].replace("macro_rules! def_wa_str_sc {", "macro_rules! def_wa_str_sc_k {")
+assert m.count("        " + H + "[inline(never)]\n        pub fn $name") == 1
+m = m.replace("        " + H + "[inline(never)]\n        pub fn $name", "        pub fn $name")
+old_params = "            arg: $A,\n            ctx: ReqCtxPP,\n            this: &" + Q + "a AbciStateInfoHandler,\n"
+assert m.count(old_params) == 2
+m = m.replace(old_params, "            arg: $A,\n            this: &" + Q + "a AbciStateInfoHandler,\n            ctx: ReqCtxPP,\n")
+old_lets = "let arg = arg;\n                let ctx = ctx;\n                let __self = this;"
+assert m.count(old_lets) == 1
+m = m.replace(old_lets, "let arg = arg;\n                let __self = this;\n                let ctx = ctx;")
+assert m.count("Self::$inner(arg, ctx, this)") == 1
+m = m.replace("Self::$inner(arg, ctx, this)", "Self::$inner(arg, this, ctx)")
+s = s[:j] + m + s[j:]
+
 inst = "    def_wa_str_pp!(wa_str_r112t419, qa_str_r112t419, String, R112T419, 50);\n"
 assert s.count(inst) == 1
 s = s.replace(inst, inst + variant)
@@ -62,5 +83,8 @@ lib_p.write_text(s)
 t = main_p.read_text()
 hook = "    if std::hint::black_box(false) {"
 assert t.count(hook) == 1
-t = t.replace(hook, "    let _ = std::hint::black_box(AbciStateInfoHandler::ob_str(String::new(), &h, Default::default()));\n" + hook)
+calls = "    let _ = std::hint::black_box(AbciStateInfoHandler::ob_str(String::new(), &h, Default::default()));\n"
+if "pub fn ob_s32" in variant:
+    calls += "    let _ = std::hint::black_box(AbciStateInfoHandler::ob_s32(String::new(), 7, &h, Default::default()));\n"
+t = t.replace(hook, calls + hook)
 main_p.write_text(t)

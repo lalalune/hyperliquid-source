@@ -41,6 +41,27 @@
   `cmp len,0x65 ; jb` order and the stack-built inner future. An in-place `if req.len() > 100` produces `cmp 0x64 ; jbe` and direct box writes.
 - The inner call is another `#[async_trait]` method taking `self` by value and `(Vec<u8>, u64, [u64;2])` (the inner future layout and shared drop glue fit this).
 
+## Sibling outer `0x2968470` on the same harness (run 4, partial)
+
+Observations from the ELF: `0x2968470` (FDE `0x2968470..0x2968801`, 913 B, **not registered**) has the same state-0 shape as
+`0x2968810` with one extra `u32` capture at `+0x40`, a 128-byte result whose pending check is a 16-byte compare against tag 2, and
+an error exit that writes tag 1 plus the `u16` code `0x158`. It boxes a `0x50`-byte inner future whose vtable `0x6443410` points
+(R_X86_64_RELATIVE at `0x6443428`) to the poll `0x29832c0`, which is **already registered** (wave-2 `wa_str8_r128u128`, a
+`def_wa_str_sc` outer fn).
+
+`w2outer/outer_s32k.rs` adds `ob_s32(req: String, n: u32, this, ctx: CtxD) -> R128RO` next to the unchanged `ob_str`. `R128RO` is a
+`#[repr(u128)]` enum `A([u64; 14])` / `B(RO)`; the check error returns `R128RO::B(e)`. The inner is `def_wa_str_sc_k`: the wave-2
+`def_wa_str_sc` made inlinable, with params and bindings ordered `(arg, this, ctx)`, arg `(String, u32)`, op literal 56.
+
+| variant | outer `0x2968470` instr | outer diff lines | inner vs `0x29832c0` diff lines |
+|---|---:|---:|---:|
+| `outer_s32k` | 213 / 213 | **18** | **0** |
+
+Inferences (not proven): the 18 remaining lines are the same three residues as `outer_o16` on `0x2968810` (target loads `this` at
+state-0 entry and keeps the `u32`, `this` and the 16-byte ctx copies separate; Vec-guard test `== 1` vs `!= 0`). So one source change
+probably closes both shells. Scratch only (not in `offline.log`, so no numbers claimed): the `(arg, ctx, this)` param order lowers the
+count slightly but swaps ctx and `this` in the inner frame, and a `pp_i`-style inner (`AsPP::pp(&ctx)`) does not reproduce `0x29832c0`.
+
 ## Reproducer status (unmatched)
 
 `reproducer_main.rs` builds as `mybin` with the RE-015 wave-3 harness manifest (`opt-level=3`, `lto=thin`, `overflow-checks`, tikv-jemallocator 0.6.0)
@@ -105,10 +126,10 @@ What these show (inferences, not proven):
 bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.sh
 ```
 
-`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses harness.Cargo.lock (the harness lock plus async-trait 0.1.89) and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. It then applies `w2outer/apply.py` to a fresh copy of the RE-015 wave-2 harness for both outer variants. `offline.log` is the raw output of that script; every count stated above comes from it.
+`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses harness.Cargo.lock (the harness lock plus async-trait 0.1.89) and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. It then applies `w2outer/apply.py` to a fresh copy of the RE-015 wave-2 harness for the outer variants, including the `0x2968470` sibling (`runw2s`). `offline.log` is the raw output of that script; every count stated above comes from it.
 
 ## Results and limitations
 
-- Matched bytes: 0 / 2,430 (outer triplet). No window was added and no gate is requested. Best outer so far: 14 normalized diff lines (`outer_o16`).
+- Matched bytes: 0 / 2,430 (outer triplet) and 0 / 913 (`0x2968470`). No window was added and no gate is requested. Best outers so far: 14 normalized diff lines on `0x2968810` (`outer_o16`), 18 on `0x2968470` (`outer_s32k`).
 - Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check). Then the other inner polls `0x29826c0` / `0x29820d0`
   and the sibling `0x2968470`.
