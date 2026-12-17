@@ -1,13 +1,13 @@
 $ python3 -B research/work-items/RE-004-node115-fees-owner-inventory/inventory.py
-registered first-party fees windows 253 bytes 180178
-registered functions with direct fees evidence, any component or dependency 70
-unregistered fees-direct 31 bytes 199849 of which leads 3
+registered first-party fees windows 301 bytes 228709
+registered functions with direct fees evidence, any component or dependency 425
+unregistered fees-direct 26 bytes 186528 of which leads 3
 unregistered fees-core 4 bytes 11144 of which leads 4
 unregistered fees-struct-writer 1 bytes 1466 of which leads 0
-unregistered fees-field-root 6 bytes 11060 of which leads 0
-unregistered fees-exclusive 285 bytes 331677 of which leads 32
-unregistered other 9 bytes 15182 of which leads 9
+unregistered fees-field-root 5 bytes 10827 of which leads 0
+unregistered fees-exclusive 203 bytes 254511 of which leads 26
+unregistered other 6 bytes 12758 of which leads 6
 unregistered open 41 bytes 28347 of which leads 41
-registered under another component but called only from fees 182 bytes 191745 {'foundation': 163, 'consensus': 5, 'assets': 4, 'exchange': 3, 'abci': 3, 'info-api': 1, 'staking': 1, 'action-wire': 2}
+registered under another component but called only from fees 218 bytes 207803 {'foundation': 186, 'assets': 8, 'consensus': 5, 'risk': 3, 'exchange': 6, 'abci': 5, 'info-api': 1, 'staking': 1, 'action-wire': 2, 'serialization': 1}
 $ git rev-parse --short HEAD
-bc352dcabc
+2df19b9c77

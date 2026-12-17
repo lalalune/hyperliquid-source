@@ -38,6 +38,7 @@ REATTRIBUTED_TO_FEES = {
     "node115-fp-i3923-abci-exloc-w6-28b7cf0",
     "node115-fp-i3923-abci-struct-prim-w3-293d7c0",
     "node115-fp-i3923-abci-l1map-w2-293f620",
+    "node115-fp-i3923-abci-l1map-w2-2830170",
 }
 SPECS_PATH = PACKET_DIR / "specs.json"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
