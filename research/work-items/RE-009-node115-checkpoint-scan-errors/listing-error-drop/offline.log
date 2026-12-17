@@ -1,0 +1,24 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+FDE 0x4468e30 2960 421edcae1144c573c8fddfa47a31632e1c6b62fb54142b847d013f66f9cba42e
+0x7e ff15b47a0702488b742428837c2420010f85aa0000004989742408eb63
+0xfe 48b8000000000000008049890424
+FDE 0x1501290 203 5f36b066d69858b964e0a83d102069670bde7a5ef3b30f6373505a277523bb13
+0x15 ff15c5f6fd040fb6442408488b3c243c020f848f000000
+0xad 31c04889034889d84883c4705bc3e830b6fcff48894308b801000000ebe4
+FDE 0x14cc980 100 7f3a056ece29ba5ee8c8696376bd7e8b800c8902db18c6940e983cb1147bb235
+0x3e e8adf6ffff
+FDE 0x14cc070 146 a7976a590370ad443e331b936687ec1445560119988e7eb008939a9ad7b71a46
+0x5 488d052ce3f20448890424
+0x2a 48897c2438bf40000000
+FDE 0x14cb850 101 756b66bb5eda9cd046c613f69357872aa5ee213da9954a34341fecefaea26613
+target 0x14cb850 415653504889fb837f08027509488d7b10e8ea800800488d7b38e89194ffffbe400000004889df31d24883c4085b415eff251a3c01054989c6488d7b38e86e94ffffeb09ff15263c01054989c6be400000004889df31d2ff15f33b01054c89f7e89b51f204
+_ZN6anyhow5error11object_drop 415653504889fb837f08027509488d7b10e800000000488d7b38e800000000be400000004889df31d24883c4085b415eff25000000004989c6488d7b38e800000000eb09ff15000000004989c6be400000004889df31d2ff15000000004c89f7e800000000 [(18, 4, -4, '_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop'), (27, 4, -4, '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$'), (50, 9, -4, '_rjem_sdallocx'), (62, 4, -4, '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$'), (70, 9, -4, '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'), (89, 9, -4, '_rjem_sdallocx'), (97, 4, -4, '_Unwind_Resume')]
+before 415653504889fb837f08027509488d7b10e800000000488b7b38e800000000be400000004889df31d24883c4085b415eff25000000004989c6488b7b38e800000000eb09ff15000000004989c6be400000004889df31d2ff15000000004c89f7e800000000 {'bytes': 101, 'raw_equal_bytes': 72, 'relocation_bytes': 28, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 71, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [18, 19, 20, 23, 27, 28, 29, 30, 50, 51, 52, 53, 58, 62, 63, 64, 65, 70, 71, 72, 73, 89, 90, 91, 92, 97, 98, 99, 100], 'non_relocation_difference_offsets': [23, 58]}
+{"bytes": 101, "end": 21805237, "equal_non_relocation_bytes": 73, "non_relocation_bytes": 73, "non_relocation_difference_offsets": [], "raw_difference_offsets": [18, 19, 20, 27, 28, 29, 30, 50, 51, 52, 53, 62, 63, 64, 65, 70, 71, 72, 73, 89, 90, 91, 92, 97, 98, 99, 100], "raw_equal": false, "raw_equal_bytes": 74, "rejected": 101, "relocation_bytes": 28, "relocation_qualified": true, "relocations": [{"addend": -4, "kind": 4, "offset": 18, "width": 4}, {"addend": -4, "kind": 4, "offset": 27, "width": 4}, {"addend": -4, "kind": 9, "offset": 50, "width": 4}, {"addend": -4, "kind": 4, "offset": 62, "width": 4}, {"addend": -4, "kind": 9, "offset": 70, "width": 4}, {"addend": -4, "kind": 9, "offset": 89, "width": 4}, {"addend": -4, "kind": 4, "offset": 97, "width": 4}], "source_sha256": "a3d463ddfd972046858c6297f8c1e9ace9e44600c8bcbdc64f7762be176c7198", "start": 21805136, "target_sha256": "756b66bb5eda9cd046c613f69357872aa5ee213da9954a34341fecefaea26613", "targets": [["LazyLock", 22362448], ["std..io..error..Error", 21777664], ["_rjem_sdallocx", 105772192], ["std..io..error..Error", 21777664], ["panic_in_cleanup", 105772224], ["_rjem_sdallocx", 105772192], ["_Unwind_Resume", 104794704]]}
