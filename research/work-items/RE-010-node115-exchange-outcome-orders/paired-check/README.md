@@ -59,3 +59,12 @@ InvalidLayout models bounds failures on dense metadata. Sparse absent
 books are empty. Map internals, native panic and reporting helpers,
 caller rollback and integration into placement remain open. Next trace
 how callers replace a pending reply. No byte match or gate claimed.
+
+### Locked test replay
+
+The integration run on 2d8f0b6cfa stopped before compilation because
+`--locked` found the bridge dependency on node115-staking absent from
+the exchange lockfile. Offline resolution added that dependency edge.
+The resulting lockfile matches main at f22cbdf232. The 11 spot tests
+passed locally and on the remote Linux build. The replay log differs
+from the worker's initial result only in that lockfile hash.
