@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,770,770/5,876,829 (98.20%) | 9,462/15,174 (62.36%) | 14,908/15,174 (98.25%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 19,051,943/19,930,029 (95.59%) | 36,218/52,770 (68.63%) | 52,276/52,770 (99.06%) |
+| node115 | vendored-crates | 19,052,308/19,930,412 (95.59%) | 36,218/52,771 (68.63%) | 52,277/52,771 (99.06%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,345,170/83,719,936 bytes (58.94076%). Raw-equal positions: 47,703,732/83,719,936 (56.98013%). Whole ELF reproduced: no.
+Compared .text: 49,345,553/83,719,936 bytes (58.94122%). Raw-equal positions: 47,704,097/83,719,936 (56.98057%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,190 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,191 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105294,5 +105294,6 @@ Of 135,313 node #115 unwind-index entries, 105,190 start at the address of a com
 | [tokio relocation-qualified match: _ZN5tokio7runtime4task3raw8shutdown17h16b3f6703ef31cc9E](../research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/census.json) | `0x16bf730..0x16bf735` | published-crate rebuild | 1/5 (20.00%) |
 | [tokio relocation-qualified match: _ZN5tokio7runtime4task3raw8shutdown17h16b3f6703ef31cc9E](../research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/census.json) | `0x16bf740..0x16bf745` | published-crate rebuild | 1/5 (20.00%) |
 | [tokio relocation-qualified match: _ZN5tokio7runtime4task3raw8shutdown17h16b3f6703ef31cc9E](../research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/census.json) | `0x16bf750..0x16bf755` | published-crate rebuild | 1/5 (20.00%) |
+| [rayon 1.10.0 FilterMapFolder<ListVecFolder<(f64, User)>, F>::consume_iter over Vec<&User> items, F = the rank closure (IndexMap lookup 0x4716be0, then position rank 0x446b840) inlined (0x3913ec0)](../research/work-items/RE-007-node115-risk-rank-collect/records.json) | `0x3913ec0..0x391403f` | first-party clean-room rebuild | 365/383 (95.30%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
