@@ -8,11 +8,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,844,850 | 2,173 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,854,833 | 2,191 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 33,682 | 164 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 45,041 | 116 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 160,993 | 515 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 161,117 | 516 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 52,010 | 278 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 644,462 | 1,821 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,165,104 | 2,364 |
@@ -68,12 +68,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: per-asset notional fold: sum over ids base*10000+i of i64::try_from(px)*szi (cached or oracle.rs:433 row price, L1Map size, missing adds 0), None on overflow (extent mismatch: 675 B built vs 616 B) (0x37c1480) | risk | 616 | 675 | Unmatched; no aligned-byte comparison |
+| node115: per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B) (0x4487db0) | risk | 490 | 553 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 37,573,574/83,719,936 bytes (44.88008%). Raw-equal positions: 36,727,895/83,719,936 (43.86995%). Whole ELF reproduced: no.
+Compared .text: 37,583,681/83,719,936 bytes (44.89215%). Raw-equal positions: 36,736,598/83,719,936 (43.88035%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,466 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,485 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8240,6 +8241,24 @@ Of 135,313 node #115 unwind-index entries, 92,466 start at the address of a comp
 | [JSON reader of the 64-entry pair map (0x3d084b0)](../research/work-items/RE-002-node115-elf-json-small-map/records.json) | `0x3d084b0..0x3d08576` | Independent Rust 1.95.0 layout model | 173/198 (87.37%) |
 | [foundation base/src/l1_map/entry.rs Entry::or_default<K20 (repr(u16) enum + [u16; 9]), u64> (RE-001-node115-foundation-l1map-entry-wave2)](../research/work-items/RE-001-node115-foundation-l1map-entry-wave2/windows.json) | `0x2423f70..0x24240af` | first-party clean-room rebuild | 302/319 (94.67%) |
 | [foundation base/src/l1_map/entry.rs Entry::or_insert_with<K16E2, V56, closure calling 0x36738e0(3, &_)> (RE-001-node115-foundation-l1map-entry-wave2)](../research/work-items/RE-001-node115-foundation-l1map-entry-wave2/windows.json) | `0x3f189f0..0x3f18b93` | first-party clean-room rebuild | 397/419 (94.75%) |
+| [base curl request preparation with a JSON body (0x15354f0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x15354f0..0x1535927` | first-party clean-room rebuild | 943/1,079 (87.40%) |
+| [base curl request preparation with a JSON body, second copy (0x4e4bdb0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e4bdb0..0x4e4c1e7` | first-party clean-room rebuild | 947/1,079 (87.77%) |
+| [base curl request preparation with an empty body type (0x1535930)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x1535930..0x1535d4d` | first-party clean-room rebuild | 917/1,053 (87.08%) |
+| [base curl request preparation with an empty body type, second copy (0x4e4c1f0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e4c1f0..0x4e4c60d` | first-party clean-room rebuild | 921/1,053 (87.46%) |
+| [base curl temporary body cleanup (0x15393c0)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x15393c0..0x153943c` | first-party clean-room rebuild | 108/124 (87.10%) |
+| [base curl temporary body cleanup, second copy (0x4e51a20)](../research/work-items/RE-001-node115-foundation-curl/records.json) | `0x4e51a20..0x4e51a9c` | first-party clean-room rebuild | 108/124 (87.10%) |
+| [base curl wait handoff holding the temporary body (0x1535d50)](../research/work-items/RE-001-node115-foundation-curl-wait/records.json) | `0x1535d50..0x1535e50` | first-party clean-room rebuild | 211/256 (82.42%) |
+| [base curl output handoff holding the temporary body (0x1535e50)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1535e50..0x1535f10` | first-party clean-room rebuild | 155/192 (80.73%) |
+| [base shell retry returning command output (0x1561bb0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1561bb0..0x1561f02` | first-party clean-room rebuild | 760/850 (89.41%) |
+| [base prepared curl request drop (0x15380c0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x15380c0..0x1538154` | first-party clean-room rebuild | 128/148 (86.49%) |
+| [base shell wait retry (0x1561970)](../research/work-items/RE-001-node115-foundation-sleep-retry/records.json) | `0x1561970..0x1561ba2` | first-party clean-room rebuild | 488/562 (86.83%) |
+| [base lock tracking scope around the lazy log operation (0x154c2c0)](../research/work-items/RE-001-node115-foundation-lazy-scope/records.json) | `0x154c2c0..0x154c4d9` | first-party clean-room rebuild | 443/537 (82.50%) |
+| [base lock tracking scope around the lazy critical-message operation (0x154c4e0)](../research/work-items/RE-001-node115-foundation-lazy-scope/records.json) | `0x154c4e0..0x154c6f9` | first-party clean-room rebuild | 443/537 (82.50%) |
+| [base lock tracking scope returning the critical-message count (0x154c0c0)](../research/work-items/RE-001-node115-foundation-lazy-count/records.json) | `0x154c0c0..0x154c2b5` | first-party clean-room rebuild | 415/501 (82.83%) |
+| [base critical-message operation under the lazy mutex (0x1544990)](../research/work-items/RE-001-node115-foundation-critical-operation/records.json) | `0x1544990..0x1544af2` | first-party clean-room rebuild | 322/354 (90.96%) |
+| [base long-lived task exit watcher launch (0x15d60b0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15d60b0..0x15d622a` | first-party clean-room rebuild | 321/378 (84.92%) |
+| [base supervised thread launch with its monitor (0x15d63c0)](../research/work-items/RE-001-node115-foundation-supervision/records.json) | `0x15d63c0..0x15d6729` | first-party clean-room rebuild | 753/873 (86.25%) |
+| [base production client and periodic monitor startup (0x1534ed0)](../research/work-items/RE-001-node115-foundation-production/records.json) | `0x1534ed0..0x1534feb` | first-party clean-room rebuild | 227/283 (80.21%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -92562,5 +92581,6 @@ Of 135,313 node #115 unwind-index entries, 92,466 start at the address of a comp
 | [masked twin of FDE 0x2ca5dd0 (0x5b26680)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5b26680..0x5b266df` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2ca5dd0; relocation rows from the sibling's own evidence record | 79/95 (83.16%) |
 | [masked twin of FDE 0x2cdc020 (0x5b5bf30)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5b5bf30..0x5b5c040` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2cdc020; relocation rows from the sibling's own evidence record | 240/272 (88.24%) |
 | [masked twin of FDE 0x15eb8a0 (0x5c4d49b)](../research/work-items/RE-001-node115-upper-twins-ev/comparison.json) | `0x5c4d49b..0x5c4d4b0` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x15eb8a0; relocation rows from the sibling's own evidence record | 13/21 (61.90%) |
+| [consensus drop_in_place of a struct holding a field at +0x70 and a nested struct with a u8-tagged Arc enum (0x5a41a80); caller FDE 0x5a77350 references server.rs](../research/work-items/RE-008-node115-consensus-nested-arc-enum-drop-bytes/records.json) | `0x5a41a80..0x5a41afc` | first-party clean-room rebuild | 93/124 (75.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

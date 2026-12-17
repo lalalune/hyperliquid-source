@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 2 tests
+test bypass_and_admission_preserve_count_after_one_call ... ok
+test release_on_unwind_before_and_during_operation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+501-byte tracking scope, seven exception regions, 52 raw LSDA bytes.
+Rejected eight code changes, one TLS opcode change and 22 redirects.
+Scope {'bytes': 501, 'raw_equal_bytes': 415, 'relocation_bytes': 91, 'non_relocation_bytes': 410, 'equal_non_relocation_bytes': 410, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 4054, 'raw_equal_bytes': 3502, 'relocation_bytes': 578, 'non_relocation_bytes': 3476, 'equal_non_relocation_bytes': 3476, 'windows': 12, 'raw_equal_windows': 0, 'relocation_qualified_windows': 12}
+Operation probe 92 bytes, target 1377 bytes.
+build b
+
+running 2 tests
+test bypass_and_admission_preserve_count_after_one_call ... ok
+test release_on_unwind_before_and_during_operation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+501-byte tracking scope, seven exception regions, 52 raw LSDA bytes.
+Rejected eight code changes, one TLS opcode change and 22 redirects.
+Scope {'bytes': 501, 'raw_equal_bytes': 415, 'relocation_bytes': 91, 'non_relocation_bytes': 410, 'equal_non_relocation_bytes': 410, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 4054, 'raw_equal_bytes': 3502, 'relocation_bytes': 578, 'non_relocation_bytes': 3476, 'equal_non_relocation_bytes': 3476, 'windows': 12, 'raw_equal_windows': 0, 'relocation_qualified_windows': 12}
+Operation probe 92 bytes, target 1377 bytes.
