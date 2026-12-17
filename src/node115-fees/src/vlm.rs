@@ -375,29 +375,41 @@ impl VolumeIndex<'_> {
         key: &UserAddress,
         rows: &[[u8; N]],
     ) -> Option<usize> {
-        assert!(matches!(N, 0x98 | 0x70 | 0x38));
-        let count = self.buckets.len();
-        assert!(count.is_power_of_two());
-        let mask = count - 1;
-        let tag = (hash >> 57) as u8;
-        let mut start = hash as usize & mask;
-        for step in 1..=count.div_ceil(16) {
-            let group = &self.controls[start..start + 16];
-            for (lane, &byte) in group.iter().enumerate() {
-                if byte == tag {
-                    let index = self.buckets[(start + lane) & mask];
-                    if &rows[index][N - 24..N - 4] == key {
-                        return Some(index);
-                    }
+        probe_rows(hash, key, rows, self.controls, self.buckets.len(), |i| {
+            self.buckets[i]
+        })
+    }
+}
+
+fn probe_rows<const N: usize>(
+    hash: u64,
+    key: &UserAddress,
+    rows: &[[u8; N]],
+    controls: &[u8],
+    count: usize,
+    bucket: impl Fn(usize) -> usize,
+) -> Option<usize> {
+    assert!(matches!(N, 0x98 | 0x70 | 0x38));
+    assert!(count.is_power_of_two());
+    let mask = count - 1;
+    let tag = (hash >> 57) as u8;
+    let mut start = hash as usize & mask;
+    for step in 1..=count.div_ceil(16) {
+        let group = &controls[start..start + 16];
+        for (lane, &byte) in group.iter().enumerate() {
+            if byte == tag {
+                let index = bucket((start + lane) & mask);
+                if &rows[index][N - 24..N - 4] == key {
+                    return Some(index);
                 }
             }
-            if group.contains(&0xff) {
-                return None;
-            }
-            start = (start + step * 16) & mask;
         }
-        panic!("volume probe exhausted all groups")
+        if group.contains(&0xff) {
+            return None;
+        }
+        start = (start + step * 16) & mask;
     }
+    panic!("volume probe exhausted all groups")
 }
 
 /// Table at state +0x3c58 in the #115 tag-four path.
@@ -438,3 +450,6 @@ impl VolumeBatches<'_> {
 
 mod table_hash;
 pub use table_hash::VolumeHash;
+
+mod table_fold;
+pub use table_fold::{VolumeMap, fold_volume_maps};
