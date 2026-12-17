@@ -24,6 +24,7 @@ pub use node115_restore_copy::prepare_first_copy;
 mod checkpoint;
 pub use checkpoint::CheckpointHome;
 
+mod maintenance;
 mod retention;
 pub use retention::checkpoint_removal_paths;
 
