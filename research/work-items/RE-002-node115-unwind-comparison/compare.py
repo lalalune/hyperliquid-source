@@ -38,10 +38,14 @@ import unwind_compare_115 as unwind  # noqa: E402
 TRIPLE = 'x86_64-unknown-linux-gnu'
 CARGO, RUSTC = os.environ.get('CARGO_PROXY', 'cargo'), os.environ.get('RUSTC_PROXY', 'rustc')
 WORK = ROOT / 'work/unwind-comparison'
-# The allocator is C code. Its build script needs a Linux C compiler, and no Rust object depends on
-# the result, so cargo gets an empty library instead. The linker step is skipped for the same reason.
-CONFIG = [f'target.{TRIPLE}.jemalloc.rustc-link-lib=[]', f'target.{TRIPLE}.jemalloc.rustc-cfg=["prefixed"]',
-          f'target.{TRIPLE}.linker="/usr/bin/true"']
+# On Linux, C and C++ code is compiled by the build scripts and its objects are compared too. Elsewhere the
+# allocator's build script cannot run, and no Rust object depends on it, so cargo gets an empty library.
+# The linker step is skipped in both cases; on Linux through RUSTFLAGS, which do not reach the build
+# scripts, because the target is also the host there.
+LINUX = sys.platform.startswith('linux')
+CONFIG = [] if LINUX else [f'target.{TRIPLE}.linker="/usr/bin/true"', f'target.{TRIPLE}.jemalloc.rustc-link-lib=[]',
+                           f'target.{TRIPLE}.jemalloc.rustc-cfg=["prefixed"]']
+FLAGS = '-C save-temps --cap-lints allow' + (' -C linker=/usr/bin/true' if LINUX else '')
 PRIOR = ('RE-005-node115-bincode-fork-unwind-records', 'RE-005-node115-bincode-fork-container-unwind-records',
          'RE-005-node115-serialization-unwind-wave1', 'RE-005-node115-serialization-unwind-wave2',
          'RE-005-node115-serialization-unwind-wave3', 'RE-007-node115-dex-registry-cgu-unwind-identity',
@@ -106,6 +110,9 @@ class Ledger:
                 body, fields = obj.body(shndx, offset, size)
                 key = blank(body, fields)
                 starts = self.masked(size, fields).get(key)
+                if starts and any(kind in unwind.RELAXABLE and offset <= at < offset + size
+                                  for at, (kind, _, _) in obj.relocations(shndx).items()):
+                    starts = [a for a in starts if obj.relaxed(shndx, offset, body, self.target.body(a, size))]
                 if not starts:
                     continue
                 bound += 1
@@ -210,7 +217,7 @@ def build(ledger, crate, jobs, after=None):
     after(folder, name, note) can read the same objects for another purpose before that.
     """
     out = WORK / 'target'
-    env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS='-C save-temps --cap-lints allow', **stubs())
+    env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS=FLAGS, **({} if LINUX else stubs()))
     words = ('build', f'-j{jobs}', '--release', '--offline', '--locked', '--target', TRIPLE)
     began, name = time.time(), str(crate.resolve().relative_to(ROOT))
     note = cargo(crate, env, *words)
