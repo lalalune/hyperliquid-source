@@ -392,3 +392,73 @@ impl SpotReadState<'_> {
         })
     }
 }
+
+impl SpotReadState<'_> {
+    /// Price callback for execute_spot_read_precompile (0x3c11570).
+    /// Supply the tokens in the set at state+0x210 and valid decoded books.
+    /// A missing requested spot or book yields None. Native pair errors use local pricing.
+    pub fn spot_price(
+        &self,
+        spot: usize,
+        books: &[SpotBook],
+        local_only: &std::collections::BTreeSet<u64>,
+    ) -> Option<u64> {
+        let token = self.spot_tokens.get(spot)?;
+        let local = *books.get(spot)?;
+        if !local_only.contains(token) {
+            if let Some(price) = self.paired_price(spot, token, books) {
+                return Some(price);
+            }
+        }
+        Some(local.fallback_price())
+    }
+
+    fn paired_price(&self, spot: usize, token: &u64, books: &[SpotBook]) -> Option<u64> {
+        let pair = self.pairs.get(self.token_pairs.get(token)?)?;
+        let mut levels = [0; 2];
+        let mut stored = [0; 2];
+        let mut member = false;
+        for (i, &id) in pair.iter().enumerate() {
+            let &[index] = self.token_spots.get(id as usize)?.as_slice() else {
+                return None;
+            };
+            let book = books.get(index)?;
+            let mut sides = book.first_levels.map(i64::unsigned_abs);
+            if index == spot {
+                member = true;
+                stored[i] = book.last_price;
+            } else {
+                let convert = |value| self.complement_price(index, value)?.ok().map(|(_, p)| p);
+                // Complementing reverses the sides. Only absent levels skip conversion.
+                sides.reverse();
+                for value in &mut sides {
+                    if *value != 0 {
+                        *value = convert(*value)?;
+                    }
+                }
+                stored[i] = convert(book.last_price)?;
+            }
+            levels[0] = levels[0].max(sides[0]);
+            if sides[1] != 0 && (levels[1] == 0 || sides[1] < levels[1]) {
+                levels[1] = sides[1];
+            }
+        }
+        // The caller tests the first result qword, even for an unconverted zero.
+        if !member || stored[0] == 0 {
+            return None;
+        }
+        let mut values = [0; 6];
+        values[..2].copy_from_slice(&stored);
+        let mut count = 2;
+        for value in levels {
+            if value != 0 {
+                values[count..count + 2].fill(value);
+                count += 2;
+            }
+        }
+        values[..count].sort_unstable();
+        let mid = count / 2;
+        let price = values[mid - 1].midpoint(values[mid]);
+        (price != 0).then_some(price)
+    }
+}
