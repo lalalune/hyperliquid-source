@@ -70,6 +70,14 @@ not predictions of a final link. Both windows are rmp-serde 1.3.0 generic
 implementations attributed to vendored-crates, consistent with the adjacent
 0x543bb50. No additional first-party coverage or gate change.
 
+## Registration overlap
+
+Main commit 6ab0f3ee05 already registers both windows in
+dep-vendored-crates-p12-state.json. The two target extents and both
+target and unlinked source hashes agree. Keep those registrations.
+This packet independently checks the D/E interpretation through the
+two parent relocations and reversed-tag controls. It adds zero windows.
+
 ## Reproduce
 
 From repository root on Linux x86-64. Rust 1.95.0, LLVM 22.1.2, ThinLTO,
@@ -99,3 +107,22 @@ destination shift per field. Actual Rust type names, decode compatibility,
 full dependency linkage, other data, vtables, CFI, LSDA and whole-component
 identity remain open. Next isolate the buffered parameter helper's inlining
 by comparing the CGU placement used for 0x53a80b0 in the direct serializers.
+
+## Catalogue blocker on 7938d3865f
+
+After reconciling the two registrations, make catalogue stopped at
+tools/byte_progress.py with "Relocation record belongs to another window".
+The 22 windows of dep-revm-lazy-opcodes.json introduced by 11194f15c0
+identify their compiled bytes via one of 13 models in the pinned
+records.json. For example, 0x29996d0 references model 0 at source
+offset 0 with length 29. The checker expected the source offset and
+hash on the individual record, preventing regeneration for RE-008.
+
+The loader now resolves an indirect model when both direct fields
+are absent, checks index, length, target digest and identical relocations,
+then checks the same source digest, offset and target bounds as before.
+No imported data or existing model registrations were edited.
+Run python3 tests/test_byte_progress_shared_model.py for the real
+record and ten corrupted copies, then make catalogue and make verify
+catalogue-check. All ten mutations were rejected and regeneration
+completed on the rebased series.

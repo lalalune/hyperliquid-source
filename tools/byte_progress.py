@@ -332,6 +332,18 @@ def load_coverage(root, registry_path, components):
         if len(pointer) == 3 and pointer[0] == 'records' and pointer[2] == 'relocations':
             # A per-record census pointer must name this window's own record.
             owner = record(reference['path'], pointer[:2])
+            # A census can share a single compiled model across several target extents.
+            if 'model' in owner and 'source_offset' not in owner and 'source_body_sha256' not in owner:
+                models = record(reference['path'], []).get('models')
+                index = owner['model']
+                require(isinstance(models, list) and type(index) is int and 0 <= index < len(models),
+                        'Invalid relocation model index')
+                model = models[index]
+                require(isinstance(model, dict) and model.get('length') == length
+                        and model.get('relocations') == relocations
+                        and owner.get('target_sha256') == item['target_body_sha256'],
+                        'Relocation model differs from window')
+                owner = dict(owner, source_offset=model.get('offset'), source_body_sha256=model.get('body_sha256'))
             require(owner.get('start') == start and owner.get('end') == end
                     and owner.get('source_offset') == item['source'].get('offset', 0)
                     and owner.get('source_body_sha256') == item['source']['body_sha256'],

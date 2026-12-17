@@ -9,7 +9,6 @@ import struct
 
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent / 'RE-008-i3926-global-vote-53b2db0'
-WINDOW_PREFIX = 'node115-re008-vote-auction-field-'
 CASES = [(0x53b2db0, 0x543bdd0, 0x53a80b0, 'buffered'),
          (0x53b52a0, 0x543b700, 0x53a87b0, 'vector')]
 
@@ -116,24 +115,6 @@ def analyze(base, control):
     print(summary)
     print('PASS both placements, non-field flips and truncations')
     return bytes(archive), dict(target_sha256=vote.SHA, summary=summary, records=records)
-
-
-def build_delta(records, bodies_sha, census_sha):
-    packet = HERE.relative_to(HERE.parents[2]).as_posix()
-    path, report = packet + '/bodies.bin', packet + '/census.json'
-    windows = []
-    for i, row in enumerate(records):
-        a, b = row['start'], row['end']
-        windows.append(dict(
-            id=WINDOW_PREFIX + f'{a:x}', component='foundation', dependency='vendored-crates', target='node115',
-            label=f"RMP SerializeTupleVariant auction field {row['label']} ({a:#x})",
-            start=a, end=b, target_body_sha256=row['target_body_sha256'],
-            source=dict(path=path, encoding='binary', offset=row['source_offset'],
-                        length=b-a, body_sha256=row['source_body_sha256']),
-            source_kind='published-crate rebuild (rmp-serde 1.3.0, Rust 1.95.0 ThinLTO)',
-            boundary_basis='Complete #115 .text FDE and Rust STT_FUNC',
-            evidence=report, relocations=dict(path=report, pointer=['records', i, 'relocations'])))
-    return dict(windows=windows, evidence_sha256={path: bodies_sha, report: census_sha})
 
 
 if __name__ == '__main__':
