@@ -163,3 +163,46 @@ fn full_leaf_still_permits_replacement() {
     assert_eq!(image[24], 11);
     assert_eq!(&image[704..768], &[1; 64]);
 }
+
+/// Update a promoted tree, appending fresh storage to the rebased image
+/// on first use. Fresh bytes are zero-filled for deterministic offline use.
+/// The caller supplies an eight-byte aligned image length for allocation.
+pub fn upsert_growing(
+    image: &mut Vec<u8>,
+    header: usize,
+    key: u64,
+    row: [u8; 64],
+) -> Result<Option<[u8; 64]>, UpdateError> {
+    match upsert(image, header, key, row) {
+        Err(UpdateError::NeedsRoot) => {
+            let root = image.len();
+            if !root.is_multiple_of(8) || word(&image[header..], 16).is_none() {
+                return Err(UpdateError::InvalidImage);
+            }
+            image.resize(root + CHILDREN, 0);
+            image[header..header + 8].copy_from_slice(&root.to_le_bytes());
+            image[header + 8..header + 16].fill(0);
+            upsert(image, header, key, row)
+        }
+        other => other,
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn first_insert_initializes_height_and_reuses_leaf() {
+    let mut data = vec![0; 32];
+    data[16..24].fill(255);
+    assert_eq!(upsert_growing(&mut data, 8, 9, [7; 64]), Ok(None));
+    assert_eq!(upsert_growing(&mut data, 8, 4, [1; 64]), Ok(None));
+    assert_eq!(upsert_growing(&mut data, 8, 9, [3; 64]), Ok(Some([7; 64])));
+    assert_eq!(data.len(), 32 + CHILDREN);
+    assert_eq!(word(&data, 16), Some(0));
+    assert_eq!(word(&data, 24), Some(2));
+    let mut short = vec![0; 24];
+    assert_eq!(
+        upsert_growing(&mut short, 8, 1, [0; 64]),
+        Err(UpdateError::InvalidImage)
+    );
+    assert_eq!(short, vec![0; 24]);
+}
