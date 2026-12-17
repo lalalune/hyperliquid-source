@@ -8,10 +8,11 @@
 use std::collections::BTreeMap;
 
 use node115_staking::{
-    GovernanceState, JailingTime, PROPOSAL_MIN_DELEGATED_STAKE, StakeRequirementCategory,
-    StakingChain, TAG_ALREADY_VOTED, TAG_INSUFFICIENT_DELEGATIONS_TO_VOTE, TAG_MUL_RESULT_ERROR,
-    TAG_PROPOSAL_DOES_NOT_EXIST, TAG_VOTING_ALREADY_ENDED, VoteError, apply_long_term_vote_boost,
-    compute_stake_requirements, rollup_validator_stakes,
+    GovernanceState, JailingTime, PROPOSAL_MIN_DELEGATED_STAKE, ProposalKind,
+    StakeRequirementCategory, StakingChain, TAG_ALREADY_VOTED,
+    TAG_INSUFFICIENT_DELEGATIONS_TO_VOTE, TAG_MUL_RESULT_ERROR, TAG_PROPOSAL_DOES_NOT_EXIST,
+    TAG_VOTING_ALREADY_ENDED, VoteError, apply_long_term_vote_boost, compute_stake_requirements,
+    rollup_validator_stakes,
 };
 
 fn t(days: i32, secs: u32, nanos: u32) -> JailingTime {
@@ -48,10 +49,12 @@ fn gov_vote_order_lockup_boost_and_boundary_asymmetry_with_pruning() {
             "HIP-115".to_string(),
             "Governance test".to_string(),
             PROPOSAL_MIN_DELEGATED_STAKE,
-            false,
+            1_000_000,
+            ProposalKind::Kind0,
         )
         .unwrap();
     assert_eq!(end_time, t(11, 0, 0));
+    assert_eq!(gov.proposals[&pid].quorum, 50_000);
 
     // Zero delegated stake rejected with 0x116.
     let err = gov
