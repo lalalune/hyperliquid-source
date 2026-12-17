@@ -15,11 +15,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,438 | 351 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 34,478 | 154 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 554,758 | 1,616 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,150 | 2,229 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,351 | 2,230 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 72,379 | 326 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 130,037 | 464 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,209 | 574 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,583 | 575 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,562 | 343 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,244,225/83,719,936 bytes (43.29223%). Raw-equal positions: 35,501,199/83,719,936 (42.40471%). Whole ELF reproduced: no.
+Compared .text: 36,244,800/83,719,936 bytes (43.29291%). Raw-equal positions: 35,501,705/83,719,936 (42.40532%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,950 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,952 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90048,5 +90048,7 @@ Of 135,313 node #115 unwind-index entries, 89,950 start at the address of a comp
 | [two-leg Wei settle: quote callee (0x55e16d0) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)](../research/work-items/RE-004-node115-wei-two-leg-settle/README.md) | `0x55debb0..0x55ded23` | first-party clean-room rebuild | 350/371 (94.34%) |
 | [Two-query reply body](../research/work-items/RE-015-node115-info-api-identity-batch-5/records.json) | `0x29698d0..0x2969e48` | first-party clean-room rebuild | 1,278/1,400 (91.29%) |
 | [Destructor shared by both query futures](../research/work-items/RE-015-node115-info-api-identity-batch-5/records.json) | `0x29f21e0..0x29f226a` | first-party clean-room rebuild | 126/138 (91.30%) |
+| [serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80 (0x3c0c1e0)](../research/work-items/RE-007-node115-risk-question-json/records.json) | `0x3c0c1e0..0x3c0c356` | first-party clean-room rebuild | 321/374 (85.83%) |
+| [action-wire tagged Action::ReassessFees payload MessagePack Serialize::serialize (0x46d72c0)](../research/work-items/RE-005-i3912-tagged-arm-reassess-fees/records.json) | `0x46d72c0..0x46d7389` | first-party clean-room rebuild | 185/201 (92.04%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
