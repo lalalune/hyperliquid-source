@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 46,074 | 156 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,599 | 113 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 227,168 | 627 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 228,203 | 636 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 127,107 | 451 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,088,230 | 2,716 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,925,655/83,719,936 bytes (62.02305%). Raw-equal positions: 50,122,848/83,719,936 (59.86967%). Whole ELF reproduced: no.
+Compared .text: 51,926,690/83,719,936 bytes (62.02428%). Raw-equal positions: 50,123,769/83,719,936 (59.87077%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,301 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,310 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8314,6 +8314,15 @@ Of 135,313 node #115 unwind-index entries, 107,301 start at the address of a com
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::GossipPriorityGasAuction as serde_ (0x1ad9870)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x1ad9870..0x1adaf9e` | first-party clean-room rebuild | 5,643/5,934 (95.10%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::GossipPriorityGasAuction as serde_ (0x3156020)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x3156020..0x315774e` | first-party clean-room rebuild | 5,632/5,934 (94.91%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::GossipPriorityGasAuction as serde_ (0x4afd380)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4afd380..0x4afeaae` | first-party clean-room rebuild | 5,645/5,934 (95.13%) |
+| [Consensus batch-29: Arc<()>::drop_slow (consensus unit-payload release) (0x5a8d2d0)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a8d2d0..0x5a8d2ee` | first-party clean-room rebuild | 27/30 (90.00%) |
+| [Consensus batch-29: Arc<String + [u64; 2]>::drop_slow (consensus named payload release) (0x5a8ddb0)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a8ddb0..0x5a8dde9` | first-party clean-room rebuild | 51/57 (89.47%) |
+| [Consensus batch-29: Arc<#[repr(align(128))] DropInner>::drop_slow (consensus 128B-aligned inner release) (0x5a8d420)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a8d420..0x5a8d48d` | first-party clean-room rebuild | 96/109 (88.07%) |
+| [Consensus batch-29: Arc<TwoFieldDrop>::drop_slow (consensus two-field inner release) (0x5a8b480)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a8b480..0x5a8b502` | first-party clean-room rebuild | 107/130 (82.31%) |
+| [Consensus batch-29: Arc<Vec<Elem168> + [u64; 4]>::drop_slow (consensus vector-element drop) (0x5a8d060)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a8d060..0x5a8d150` | first-party clean-room rebuild | 217/240 (90.42%) |
+| [Consensus batch-29: Bounded 10,000-byte Debug wrapper (consensus type 1, 0x5941440) (0x582a020)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x582a020..0x582a098` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [Consensus batch-29: Bounded 10,000-byte Debug wrapper (consensus type 2, 0x5a2e340) (0x582a0a0)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x582a0a0..0x582a118` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [Consensus batch-29: drop_in_place<String + Option<TaskHandle>> (consensus task handle drop) (0x5a41b00)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a41b00..0x5a41b29` | first-party clean-room rebuild | 38/41 (92.68%) |
+| [Consensus batch-29: drop_in_place<ResetPart + Box<dyn Trait>> (consensus 3-variant boxed trait drop) (0x5a473c0)](../research/work-items/RE-008-node115-consensus-identity-batch-29/records.json) | `0x5a473c0..0x5a4747c` | first-party clean-room rebuild | 179/188 (95.21%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
