@@ -1,0 +1,54 @@
+RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x102c4f4 [0x632b660,0x632b7b0) 80 instructions
+632b6bf e8bc5fffff call 0x6321680
+632b6d5 e8a65fffff call 0x6321680
+FDE 0x102bdd4 [0x6321680,0x632179d) 83 instructions
+632168b 4989f9 mov r9, rdi
+632168e 4889d7 mov rdi, rdx
+632169c 488b4618 mov rax, qword ptr [rsi + 0x18]
+63216a0 480fc8 bswap rax
+63216a3 498901 mov qword ptr [r9], rax
+63216a6 4c8b5610 mov r10, qword ptr [rsi + 0x10]
+63216aa 490fca bswap r10
+63216ad 4d895108 mov qword ptr [r9 + 8], r10
+63216b1 488b5e08 mov rbx, qword ptr [rsi + 8]
+63216b5 4989d8 mov r8, rbx
+63216b8 490fc8 bswap r8
+63216bb 4d894110 mov qword ptr [r9 + 0x10], r8
+63216bf 488b16 mov rdx, qword ptr [rsi]
+6321737 498911 mov qword ptr [r9], rdx
+632176b 49894108 mov qword ptr [r9 + 8], rax
+6321785 49894110 mov qword ptr [r9 + 0x10], rax
+632178f 49894118 mov qword ptr [r9 + 0x18], rax
+6321793 4885ff test rdi, rdi
+6321796 7402 je 0x632179a
+6321798 890f mov dword ptr [rdi], ecx
+632179c c3 ret
+FDE 0x102d110 [0x6339d40,0x6339e90) 80 instructions
+6339d9f e8ac71ffff call 0x6330f50
+6339db5 e89671ffff call 0x6330f50
+FDE 0x102c9e0 [0x6330f50,0x633106d) 83 instructions
+6330f5b 4989f9 mov r9, rdi
+6330f5e 4889d7 mov rdi, rdx
+6330f6c 488b4618 mov rax, qword ptr [rsi + 0x18]
+6330f70 480fc8 bswap rax
+6330f73 498901 mov qword ptr [r9], rax
+6330f76 4c8b5610 mov r10, qword ptr [rsi + 0x10]
+6330f7a 490fca bswap r10
+6330f7d 4d895108 mov qword ptr [r9 + 8], r10
+6330f81 488b5e08 mov rbx, qword ptr [rsi + 8]
+6330f85 4989d8 mov r8, rbx
+6330f88 490fc8 bswap r8
+6330f8b 4d894110 mov qword ptr [r9 + 0x10], r8
+6330f8f 488b16 mov rdx, qword ptr [rsi]
+6331007 498911 mov qword ptr [r9], rdx
+633103b 49894108 mov qword ptr [r9 + 8], rax
+6331055 49894110 mov qword ptr [r9 + 0x10], rax
+633105f 49894118 mov qword ptr [r9 + 0x18], rax
+6331063 4885ff test rdi, rdi
+6331066 7402 je 0x633106a
+6331068 890f mov dword ptr [rdi], ecx
+633106c c3 ret
+in-place 1f1e1d1c1b1a19181716151413121110101112131415161718191a1b1c1d1e1f snapshot 1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100
+full-buffer matches 14430 snapshot differences (null flag) 167 mutant mismatches 3324

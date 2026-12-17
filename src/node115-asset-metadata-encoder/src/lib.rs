@@ -79,6 +79,33 @@ fn fee_text(value: f64) -> String {
 /// The local validation error is not the captured error pointer/Result.
 /// Allocation failure, partial append, panic/unwind and native ABI are unclaimed.
 pub fn encode(value: &AssetMetadata<'_>) -> Result<String, OutsideTimestampProfile> {
+    let mut out = String::new();
+    append_asset(&mut out, value)?;
+    Ok(out)
+}
+
+/// Encode the #115 metadata object when the margin table collection is empty.
+/// The universe retains input order and duplicates. The collateral token is
+/// always present, including zero. No partially encoded object escapes on error.
+pub fn encode_without_margin_tables(
+    universe: &[AssetMetadata<'_>],
+    collateral_token: u64,
+) -> Result<String, OutsideTimestampProfile> {
+    let mut out = String::from(r#"{"universe":["#);
+    for (index, asset) in universe.iter().enumerate() {
+        if index != 0 {
+            out.push(',');
+        }
+        append_asset(&mut out, asset)?;
+    }
+    write!(out, r#"],"collateralToken":{collateral_token}}}"#).unwrap();
+    Ok(out)
+}
+
+fn append_asset(
+    out: &mut String,
+    value: &AssetMetadata<'_>,
+) -> Result<(), OutsideTimestampProfile> {
     let time = match value.last_fee_scale_change_time {
         None => None,
         Some(t) => {
@@ -88,9 +115,8 @@ pub fn encode(value: &AssetMetadata<'_>) -> Result<String, OutsideTimestampProfi
             Some(node115_context_encoder::timestamp_text(t)?)
         }
     };
-    let mut out = String::new();
     write!(out, "{{\"szDecimals\":{},\"name\":", value.sz_decimals).unwrap();
-    quoted(&mut out, value.name);
+    quoted(out, value.name);
     write!(
         out,
         ",\"maxLeverage\":{},\"marginTableId\":{}",
@@ -105,20 +131,20 @@ pub fn encode(value: &AssetMetadata<'_>) -> Result<String, OutsideTimestampProfi
     }
     match value.margin_mode {
         MarginMode::Normal => {}
-        MarginMode::NoCross => string_field(&mut out, "marginMode", "noCross"),
-        MarginMode::StrictIsolated => string_field(&mut out, "marginMode", "strictIsolated"),
+        MarginMode::NoCross => string_field(out, "marginMode", "noCross"),
+        MarginMode::StrictIsolated => string_field(out, "marginMode", "strictIsolated"),
     }
     match value.growth_mode {
-        GrowthMode::Enabled => string_field(&mut out, "growthMode", "enabled"),
+        GrowthMode::Enabled => string_field(out, "growthMode", "enabled"),
         GrowthMode::Disabled => {}
-        GrowthMode::Blocked => string_field(&mut out, "growthMode", "blocked"),
+        GrowthMode::Blocked => string_field(out, "growthMode", "blocked"),
     }
     if let Some(time) = time {
-        string_field(&mut out, "lastFeeScaleChangeTime", &time);
+        string_field(out, "lastFeeScaleChangeTime", &time);
     }
     if let Some(fee) = value.deployer_fee_scale {
-        string_field(&mut out, "deployerFeeScale", &fee_text(fee));
+        string_field(out, "deployerFeeScale", &fee_text(fee));
     }
     out.push('}');
-    Ok(out)
+    Ok(())
 }

@@ -1,0 +1,15 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x13ca0b8 0x5c265a0 13718 34a0f2fc2c33a604a7574591468176a5a78e0c93438bade8dddccdf5a4c67419
+FDE 0xfe0f9c 0x5c75b60 32 af59c72d72b11015077dd128e3545c91a7eac6e027672e5eeed7a5da6e312225
+entry/retry -> +72,+136 pair or tag 2; mismatch edges 0x5c2662a -> 0x5c29af1 and 0x5c29a54 -> 0x5c29ae7 -> 0x5c29af1
+target 488d3da88ad1fa488d1579668900be41000000ff1506728b00 itertools: .zip_eq() reached end of one iterator before the other /home/ubuntu/hl/code_Mainnet/z_vendor/itertools-0.13.0/src/zip_eq_impl.rs 49:17
+0x64c0178 -> 0x44610d, 0x64e0d10 -> 0x5c75b60
+rejected JE changed to JNE
+rejected GOT addend +1
+wave5 raw differences 193 masked bytes 232 outside 0 local [(3, 2, 4, -4), (10, 2, 4, -4), (21, 9, 4, -4)]
+archive 413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186 rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2018 -O --crate-type lib --emit=obj src/probe.rs
+step 488b07483b4708741d488d484848890f488b5710483b57187425488d8a8800000048894f10c3488b4710483b4718750531d231c0c34805880000004889471050488d3d00000000488d1500000000be41000000ff1500000000
+5 cursor blocks agree after register and edge mapping
+source src/zip_eq_impl.rs 49:17 _RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_
+panic object == wave5 25/25; target raw differences [3, 4, 5, 6, 10, 11, 12, 21, 22, 23] unmasked equal 13/13

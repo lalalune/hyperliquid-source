@@ -1,0 +1,15 @@
+[package]
+name = "iana-replay"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+iana-time-zone = "=0.1.65"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

@@ -1,0 +1,63 @@
+   Compiling node115-scalar-reduction v0.1.0 (/var/tmp/hl115/part-foundation-45/tree/src/node115-scalar-reduction)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.39s
+     Running unittests lib.rs (src/node115-scalar-reduction/target/debug/deps/node115_scalar_reduction-5f12ce6e44df9d12)
+
+running 1 test
+test tests::target_expression_boundaries_and_every_input_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adversarial.rs (src/node115-scalar-reduction/target/debug/deps/adversarial-bec7a61e89b697d8)
+
+running 3 tests
+test max_u256_reduces_by_exact_group_order ... ok
+test exact_order_and_order_plus_one_reduce_with_overflow_flag ... ok
+test zero_and_order_minus_one_do_not_overflow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/overlap.rs (src/node115-scalar-reduction/target/debug/deps/overlap-010c8eb9f20aed55)
+
+running 2 tests
+test in_place_high_half_reads_back_low_half_stores ... ok
+test invalid_ranges_leave_all_bytes_untouched ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_scalar_reduction
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-scalar-reduction v0.1.0 (/var/tmp/hl115/part-foundation-45/tree/src/node115-scalar-reduction)
+    Finished `release` profile [optimized] target(s) in 4.44s
+     Running unittests lib.rs (src/node115-scalar-reduction/target/release/deps/node115_scalar_reduction-ba2da4dd4074c01b)
+
+running 1 test
+test tests::target_expression_boundaries_and_every_input_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/adversarial.rs (src/node115-scalar-reduction/target/release/deps/adversarial-00910bd714d37995)
+
+running 3 tests
+test exact_order_and_order_plus_one_reduce_with_overflow_flag ... ok
+test max_u256_reduces_by_exact_group_order ... ok
+test zero_and_order_minus_one_do_not_overflow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/overlap.rs (src/node115-scalar-reduction/target/release/deps/overlap-6df834a79015c77e)
+
+running 2 tests
+test in_place_high_half_reads_back_low_half_stores ... ok
+test invalid_ranges_leave_all_bytes_untouched ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_scalar_reduction
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

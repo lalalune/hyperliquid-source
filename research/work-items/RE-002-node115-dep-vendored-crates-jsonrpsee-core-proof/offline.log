@@ -1,0 +1,53 @@
+work/jbuild/Cargo.lock: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+limit=36 err {"jsonrpc":"2.0","id":null,"error":{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of 36"}}
+limit=37 ok BatchResponse { json: RawValue([{"jsonrpc":"2.0","id":1,"result":7}]), extensions: {} }
+limit=38 ok BatchResponse { json: RawValue([{"jsonrpc":"2.0","id":1,"result":7}]), extensions: {} }
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+paths 8 0x430ada ['src/proc_macros_support.rs', 'src/server/method_response.rs', 'src/server/rpc_module.rs']
+FDE 0x2e3cb60 8611 insns 1610 internal branches 240 b2bfffbb2112a3e5aed32db04d177c2b311a125ec2779dad704bdbd8441fcaf8
+FDE 0x2f1cec0 995 insns 244 internal branches 37 710527ac677be0ce40aa2af2cac3a5f463ee908f6569031e8d549b0e88766a69
+FDE 0x2f1d2b0 679 insns 164 internal branches 23 f622a905eba8e6d43cd580cb5c6b1af79e200d4d8ccf73dc5d31176a2be105c2
+FDE 0x2e55800 1346 insns 318 internal branches 34 4b0e965648631e615b12258b1a2753233417edbbf884fdd306239c7962ef2f67
+call 0x2e3e8bb RELATIVE 0x64e88f8 -> 0x2f1cec0
+call 0x2e3e9e7 RELATIVE 0x64e8908 -> 0x2f1d2b0
+call 0x2f1cefb RELATIVE 0x64e8990 -> 0x2e55800
+Location 0x2f1d1d1 0x6461978 346 19
+Location 0x2f1d49b 0x64619a8 389 62
+Location 0x2f1d4cc 0x6461990 373 59
+control JBE->JB rejected: unsigned inclusive limit branch changed
+0x2e3e8ab lea rdi, [rsp + 0x50]
+0x2e3e8c1 cmp dword ptr [rsp + 0x50], 2
+0x2e3e8c6 jne 0x2e3ead1
+0x2e3e946 jmp 0x2e3e6de
+0x2e3e971 cmp qword ptr [rbx + 0x3f0], 2
+0x2e3e979 jae 0x2e3e9ad
+0x2f1ced4 mov r12, qword ptr [rsi + 0x10]
+0x2f1ced8 add r12, qword ptr [rdx + 0x20]
+0x2f1cedc jb 0x2f1d1ce
+0x2f1cee2 inc r12
+0x2f1cee5 je 0x2f1d1ce
+0x2f1cef1 lea rdi, [rsi + 0x20]
+0x2f1cef5 mov rsi, qword ptr [rbx + 0x28]
+0x2f1cf01 mov rax, qword ptr [r15 + 0x18]
+0x2f1cf05 cmp r12, rax
+0x2f1cf08 jbe 0x2f1cf7b
+0x2f1cf4a mov ecx, 0x20
+0x2f1cf4f mov esi, 0xffff82f5
+0x2f1cfcc mov byte ptr [rcx + rax], 0x2c
+0x2f1cfd7 mov qword ptr [r14], 2
+0x448d8a b'\x16Exceeded max limit of '
+0x457620 b'The batch response was too large'
+append target 995 object 1116 relocations 34 raw sha256 a324761153d7935b8468263f65b5f0e2b808976e064e058c3975c26ebfac74d6
+object 0x34 mov r13, qword ptr [rbx + 0x28]
+object 0x38 test r13, r13
+object 0x3b je 0x78
+object 0x3d mov rdi, qword ptr [r15 + 0x20]
+object 0x41 test rdi, rdi
+object 0x44 je 0x10b
+object 0x78 mov rax, qword ptr [r15 + 0x18]
+object 0x7c cmp rbp, rax
+object 0x7f jbe 0x11c
+finish target 679 object 679 relocations 24 raw sha256 18863eece9dcba3045d3c8966a183ac21a1f32659b115ea2a45d80aa8e5e42d3
+finish raw equal 599 masked 96 outside []
+PASS

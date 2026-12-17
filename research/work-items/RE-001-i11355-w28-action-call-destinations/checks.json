@@ -1,0 +1,79 @@
+{
+  "baseline": {
+    "doctor": {
+      "command": "make -j2 doctor > work/w28-doctor.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "tail": [
+        "  \"ghidra\": {",
+        "    \"available\": false,",
+        "    \"home\": null,",
+        "    \"version\": null,",
+        "    \"started\": false",
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}"
+      ]
+    },
+    "reproduce": {
+      "command": "make -j2 reproduce > work/w28-reproduce.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "SHA-256 OK: artifacts/node/115/node_metadata.json",
+        "SHA-256 OK: artifacts/visor/captured/hl-visor",
+        "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    },
+    "verify": {
+      "command": "make -j2 verify > work/w28-verify.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "1c27ad28a7bd2ea6887bc5f1570071e847140842dc0b71d8cf28deb3874ee104",
+      "tail": [
+        "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9667 evidence-packet manifests and 70646 entries (1 grandfathered rows reference no committed file)."
+      ]
+    }
+  },
+  "earlier_draft_failures": [
+    {
+      "failure": "AssertionError: current/main input differs: research/byte-windows.json",
+      "resolution": "Read the pinned fetched-main registry directly; keep current source evidence equality checks. Existing local commits preserved."
+    },
+    {
+      "failure": "AssertionError: measurement drift",
+      "resolution": "Normalize candidate attribution tuples to JSON-compatible lists before replay equality. Measurements unchanged; default replay passes."
+    }
+  ],
+  "focused": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i11355-w28-action-call-destinations/replay.py",
+    "exit_code": 0,
+    "result": "all stored measurements and TSV rows match; 3 corruption/extent controls and 12 objdump instruction-byte/destination checks pass"
+  },
+  "limitations": [
+    "Ghidra and rust 1.94.1 unavailable in doctor; neither required by this static Capstone/binutils packet",
+    "Fourth direct decoder packet retains withheld aggregates without rejected addresses; not reconstructed here"
+  ],
+  "not_run": [
+    "Full suite and catalogue: assigned to coordinator",
+    "Rust source rebuild: this is a compiled-source attribution/static destination audit",
+    "Captured binary execution: not authorized and not performed"
+  ],
+  "versions": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "platform": "Linux x86_64",
+    "python": "3.12.3"
+  }
+}

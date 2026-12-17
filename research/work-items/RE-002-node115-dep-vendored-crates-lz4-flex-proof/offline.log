@@ -1,0 +1,50 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+location records 51 distinct 47
+2b7a290 cmp@2b7a3d8 8192 call@2b7a433 -> 64e77a0 -> 477e950
+2b7a290 cmp@2b7a3d8 16384 call@2b7a562 -> 64e77a8 -> 477f040
+5ab5be0 cmp@5ab5cc6 8192 call@5ab5d26 -> 64e77a0 -> 477e950
+5ab5be0 cmp@5ab5cc6 16384 call@5ab5e3f -> 64e77a8 -> 477f040
+rejected changed call displacement ff157c1aa300
+decoder 47802e3 0x6497030 ('src/block/decompress_safe.rs', 196, 31) 4780273 -> 64df520
+rustc 1.95.0 (59807616e 2026-04-14)
+0.11.6 373f5eceeeab7925e0c1098212f2fbc4d416adec9d35051a6ab251e824c1854a
+477e5c0 size=276 fixed=236 diffs=[] {'got': 5, 'literal': 1, 'equal': 4}
+  source d5>6496ee0:sink.rs:173,9 e7>6496f28:sink.rs:174,42 fd>6496ef8:sink.rs:174,53 10a>6496f10:sink.rs:175,9
+rejected changed line 750200000f000000 -> 740200000f000000
+477e950 size=1766 fixed=1542 diffs=[] {'helper': 4, 'equal': 25, 'got': 25, 'literal': 2}
+  source 540>64972d0:compress.rs:42,29 553>64972d0:compress.rs:42,29 563>6497288:compress.rs:564,41 57a>6496f28:sink.rs:174,42 594>6497120:compress.rs:357,5 5ad>6497270:compress.rs:367,9 5bf>64972b8:compress.rs:42,33 5cc>6497198:compress.rs:409,13 5d9>64971b0:compress.rs:424,31 5e6>64971c8:compress.rs:434,16 5f3>6497180:compress.rs:406,13 621>6497258:compress.rs:376,19 62e>6496f70:sink.rs:132,9 641>6497090:compress.rs:294,53 651>6496f70:sink.rs:132,9 664>64971e0:compress.rs:482,23 671>64971f8:compress.rs:485,9 67e>6497210:compress.rs:491,42 68b>6497228:compress.rs:492,27 698>6496ef8:sink.rs:174,53 6a5>6497138:compress.rs:369,8 6b2>6497150:compress.rs:629,15 6bf>6497168:compress.rs:380,25 6cc>6496f70:sink.rs:132,9 6dc>6497240:compress.rs:414,27
+477f040 size=1798 fixed=1574 diffs=[] {'helper': 4, 'equal': 25, 'got': 25, 'literal': 2}
+  source 560>64972d0:compress.rs:42,29 573>6497078:compress.rs:60,39 583>6497288:compress.rs:564,41 59a>6496f28:sink.rs:174,42 5b4>6497120:compress.rs:357,5 5cd>6497270:compress.rs:367,9 5df>6497060:compress.rs:60,43 5ec>6497198:compress.rs:409,13 5f9>64971b0:compress.rs:424,31 606>64971c8:compress.rs:434,16 613>6497180:compress.rs:406,13 641>6497258:compress.rs:376,19 64e>6496f70:sink.rs:132,9 661>6497090:compress.rs:294,53 671>6496f70:sink.rs:132,9 684>64971e0:compress.rs:482,23 691>64971f8:compress.rs:485,9 69e>6497210:compress.rs:491,42 6ab>6497228:compress.rs:492,27 6b8>6496ef8:sink.rs:174,53 6c5>6497138:compress.rs:369,8 6d2>6497150:compress.rs:629,15 6df>6497168:compress.rs:380,25 6ec>6496f70:sink.rs:132,9 6fc>6497240:compress.rs:414,27
+477f750 size=362 fixed=326 diffs=[] {'helper': 1, 'equal': 4, 'got': 4}
+  source 127>6496f70:sink.rs:132,9 13a>64972a0:compress.rs:269,19 147>6496f70:sink.rs:132,9 15a>6496f70:sink.rs:132,9
+total {'got': 59, 'literal': 5, 'equal': 58, 'helper': 9}
+re9panicking18panic_bounds_check 0x64df620 0x1680cbf
+EmfK2I1SDS_4core9panicking5panic 0x64df730 0x1680e60
+re5slice5index16slice_index_fail 0x64df570 0x16817e0
+_const24panic_const_add_overflow 0x64df520 0x1681da0
+_const24panic_const_mul_overflow 0x64df870 0x1681dc0
+_const24panic_const_sub_overflow 0x64df848 0x1681e40
+memcpy 0x64df508 GLOB_DAT
+src/block/compress.rs 29 / 29 missing []
+src/block/decompress_safe.rs 8 / 8 missing []
+src/sink.rs 10 / 10 missing []
+0.14.0 ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226
+477e5c0 size=276 fixed=236 diffs=[] {'got': 5, 'literal': 1, 'different': 4}
+  source d5>6496ee0:sink.rs:175,9 e7>6496f28:sink.rs:176,42 fd>6496ef8:sink.rs:176,53 10a>6496f10:sink.rs:177,9
+477e950 size=1766 fixed=1542 diffs=[] {'helper': 4, 'different': 25, 'got': 25, 'literal': 2}
+  source 540>64972d0:compress.rs:44,29 553>64972d0:compress.rs:44,29 563>6497288:compress.rs:526,41 57a>6496f28:sink.rs:176,42 594>6497120:compress.rs:328,5 5ad>6497270:compress.rs:338,9 5bf>64972b8:compress.rs:44,33 5cc>6497198:compress.rs:380,13 5d9>64971b0:compress.rs:395,31 5e6>64971c8:compress.rs:405,16 5f3>6497180:compress.rs:377,13 621>6497258:compress.rs:347,19 62e>6496f70:sink.rs:134,9 641>6497090:compress.rs:265,53 651>6496f70:sink.rs:134,9 664>64971e0:compress.rs:453,23 671>64971f8:compress.rs:456,9 67e>6497210:compress.rs:462,42 68b>6497228:compress.rs:463,27 698>6496ef8:sink.rs:176,53 6a5>6497138:compress.rs:340,8 6b2>6497150:compress.rs:606,15 6bf>6497168:compress.rs:351,25 6cc>6496f70:sink.rs:134,9 6dc>6497240:compress.rs:385,27
+477f040 size=1798 fixed=1574 diffs=[] {'helper': 4, 'different': 25, 'got': 25, 'literal': 2}
+  source 560>64972d0:compress.rs:44,29 573>6497078:compress.rs:62,39 583>6497288:compress.rs:526,41 59a>6496f28:sink.rs:176,42 5b4>6497120:compress.rs:328,5 5cd>6497270:compress.rs:338,9 5df>6497060:compress.rs:62,43 5ec>6497198:compress.rs:380,13 5f9>64971b0:compress.rs:395,31 606>64971c8:compress.rs:405,16 613>6497180:compress.rs:377,13 641>6497258:compress.rs:347,19 64e>6496f70:sink.rs:134,9 661>6497090:compress.rs:265,53 671>6496f70:sink.rs:134,9 684>64971e0:compress.rs:453,23 691>64971f8:compress.rs:456,9 69e>6497210:compress.rs:462,42 6ab>6497228:compress.rs:463,27 6b8>6496ef8:sink.rs:176,53 6c5>6497138:compress.rs:340,8 6d2>6497150:compress.rs:606,15 6df>6497168:compress.rs:351,25 6ec>6496f70:sink.rs:134,9 6fc>6497240:compress.rs:385,27
+477f750 size=362 fixed=326 diffs=[] {'helper': 1, 'different': 4, 'got': 4}
+  source 127>6496f70:sink.rs:134,9 13a>64972a0:compress.rs:240,19 147>6496f70:sink.rs:134,9 15a>6496f70:sink.rs:134,9
+total {'got': 59, 'literal': 5, 'different': 58, 'helper': 9}
+re9panicking18panic_bounds_check 0x64df620 0x1680cbf
+EmfK2I1SDS_4core9panicking5panic 0x64df730 0x1680e60
+re5slice5index16slice_index_fail 0x64df570 0x16817e0
+_const24panic_const_add_overflow 0x64df520 0x1681da0
+_const24panic_const_mul_overflow 0x64df870 0x1681dc0
+_const24panic_const_sub_overflow 0x64df848 0x1681e40
+memcpy 0x64df508 GLOB_DAT
+src/block/compress.rs 1 / 29 missing [(42, 29), (42, 33), (60, 39), (60, 43), (109, 27), (110, 29), (125, 13), (141, 5), (269, 19), (294, 53), (357, 5), (367, 9), (369, 8), (376, 19), (380, 25), (406, 13), (409, 13), (414, 27), (424, 31), (434, 16), (482, 23), (485, 9), (491, 42), (492, 27), (564, 41), (629, 15), (680, 18), (682, 29)]
+src/block/decompress_safe.rs 0 / 8 missing [(39, 9), (138, 41), (190, 33), (194, 33), (196, 31), (227, 12), (286, 23), (289, 24)]
+src/sink.rs 1 / 10 missing [(125, 9), (132, 9), (173, 9), (174, 42), (174, 53), (184, 21), (184, 40), (194, 13), (194, 30)]

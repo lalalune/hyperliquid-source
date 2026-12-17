@@ -1,0 +1,37 @@
+{
+  "head": "357e299515a7bd5386ef8da0b6fa04046b9d7521",
+  "origin_main": "18f4691b7180dcc962889c0f3e962ed9080127b3",
+  "input_files_equal_origin_main": true,
+  "prior_unwind_search": {
+    "scope": [
+      "*unwind*",
+      "*i11364*"
+    ],
+    "patterns": "case-insensitive hex without 0x and decimal start addresses",
+    "matches": {
+      "0x2ce6f90": [],
+      "0x44f8ed0": [],
+      "0x56746c0": [],
+      "0x2cea920": [],
+      "0x44fbf10": [],
+      "0x2ce96a0": [],
+      "0x44f7950": [],
+      "0x5676d60": []
+    }
+  },
+  "versions": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "python": "Python 3.12.3",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+  },
+  "checks": {
+    "make doctor": 0,
+    "make verify": 0,
+    "two_clean_builds_and_compare": 0
+  },
+  "audit_note": "Initial provenance collector tried to hash the Python <stdin> pseudo-file and failed; corrected to include only existing files, then rerun. Comparison builds were unaffected.",
+  "build_jobs": 2,
+  "network": "git fetch origin main only; cargo offline locked",
+  "static_only": true
+}

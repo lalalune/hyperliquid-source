@@ -1,0 +1,46 @@
+Base d3234f7d7819d7d40036faeca0779479bb05edbd, Linux x86-64. Selected output.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Capstone 5.0.7
+
+Test added to the unmodified base
+$ CARGO_BUILD_JOBS=3 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test margin_table --no-fail-fast
+test main_dex_builtin_tables_and_unsupported_scopes ... FAILED
+assertion `left == right` failed: {"error":"marginTable requires state that is not loaded"}
+  left: 500
+ right: 200
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+FAILED 101
+
+With the main DEX built-in handler
+$ CARGO_BUILD_JOBS=3 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test margin_table --test info_state --test info_request --test leverage --test offline_server_and_state_api --no-fail-fast
+     Running tests/info_request.rs (src/hl-node/target/debug/deps/info_request-7db0a637e3edb743)
+running 4 tests
+test a_refused_body_is_data_or_syntax ... ok
+test the_members_of_a_snapshot_request_are_read_too ... ok
+test each_type_needs_the_members_that_node_115_needs ... ok
+test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/info_state.rs (src/hl-node/target/debug/deps/info_state-21f2efad12cab296)
+running 4 tests
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
+test delegations_are_answered_as_by_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/leverage.rs (src/hl-node/target/debug/deps/leverage-712dd80c6987402a)
+running 2 tests
+test the_choice_of_an_account_survives_a_restart ... ok
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/margin_table.rs (src/hl-node/target/debug/deps/margin_table-fe131a372f12a21b)
+running 1 test
+test main_dex_builtin_tables_and_unsupported_scopes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/offline_server_and_state_api.rs (src/hl-node/target/debug/deps/offline_server_and_state_api-9eb871a0ab8ff5de)
+running 2 tests
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+SUCCESS

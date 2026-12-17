@@ -1,0 +1,1168 @@
+{
+  "authored_model_sha256": "aa2acd2e2fb0e00181a5b282ab457e14512836d23da92a15c10378d810d82c11",
+  "commands": [
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-type=lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=static",
+      "research/work-items/RE-001-i11363-w47-fork-hardfork-name-tables/model.rs",
+      "-o",
+      "work/w47-hardfork/a.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-type=lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=static",
+      "research/work-items/RE-001-i11363-w47-fork-hardfork-name-tables/model.rs",
+      "-o",
+      "work/w47-hardfork/b.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-type=lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "research/work-items/RE-001-i11363-w47-fork-hardfork-name-tables/model.rs",
+      "-o",
+      "work/w47-hardfork/pic.o"
+    ]
+  ],
+  "controls": {
+    "default_pic_matches": false,
+    "default_pic_pointer_extent": 100,
+    "default_pic_target_extent": 200,
+    "equal_length_row_swap_rejected": true,
+    "extent_rejections": 4,
+    "length_single_bit_rejections": 200,
+    "shifted_destination_rejections": 25,
+    "string_single_bit_rejections": 189
+  },
+  "length_table": {
+    "comparison": {
+      "equal_bytes": 200,
+      "extent_equal": true,
+      "mismatches": [],
+      "source_sha256": "1ef556167c736b0fb658d76c80c2746bc6ae0215fceb2fb8bf5556a983392f46",
+      "source_size": 200,
+      "target_sha256": "1ef556167c736b0fb658d76c80c2746bc6ae0215fceb2fb8bf5556a983392f46",
+      "target_size": 200
+    },
+    "relocations": [],
+    "source_section": ".rodata..Lswitch.table.fork_name",
+    "target": {
+      "file_offset": "0x940c50",
+      "section": ".rodata",
+      "size": 200,
+      "va": "0x940c50"
+    },
+    "target_hex": "08000000000000000900000000000000030000000000000009000000000000000e0000000000000009000000000000000e000000000000000a0000000000000008000000000000000b00000000000000060000000000000006000000000000000c000000000000000b0000000000000005000000000000000800000000000000060000000000000006000000000000000500000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000900000000000000"
+  },
+  "limits": [
+    "No text identity claimed; compiler function differs.",
+    "Static relocation-model probe is sufficient for these data objects, not proof of production flags.",
+    "No whole-crate, final-link, vtable, runtime or gate completion claim.",
+    "Names may be shared with public dependency copies; ownership is established by the fork consumer, not exclusive allocation."
+  ],
+  "names": [
+    {
+      "bytes_hex": "46726f6e74696572",
+      "index": 0,
+      "length": 8,
+      "name": "Frontier",
+      "raw_equal_bytes": 8,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 12884901889,
+        "r_info_sym": 3,
+        "r_info_type": 1,
+        "r_offset": 0
+      },
+      "source_section": ".rodata.cst8",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459c58",
+        "section": ".rodata",
+        "size": 8,
+        "va": "0x459c58"
+      },
+      "target_relocation": {
+        "r_addend": 4562008,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638344
+      }
+    },
+    {
+      "bytes_hex": "486f6d657374656164",
+      "index": 1,
+      "length": 9,
+      "name": "Homestead",
+      "raw_equal_bytes": 9,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 17179869185,
+        "r_info_sym": 4,
+        "r_info_type": 1,
+        "r_offset": 8
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.1",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a53d",
+        "section": ".rodata",
+        "size": 9,
+        "va": "0x45a53d"
+      },
+      "target_relocation": {
+        "r_addend": 4564285,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638352
+      }
+    },
+    {
+      "bytes_hex": "44616f",
+      "index": 2,
+      "length": 3,
+      "name": "Dao",
+      "raw_equal_bytes": 3,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 21474836481,
+        "r_info_sym": 5,
+        "r_info_type": 1,
+        "r_offset": 16
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.2",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a546",
+        "section": ".rodata",
+        "size": 3,
+        "va": "0x45a546"
+      },
+      "target_relocation": {
+        "r_addend": 4564294,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638360
+      }
+    },
+    {
+      "bytes_hex": "54616e676572696e65",
+      "index": 3,
+      "length": 9,
+      "name": "Tangerine",
+      "raw_equal_bytes": 9,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 25769803777,
+        "r_info_sym": 6,
+        "r_info_type": 1,
+        "r_offset": 24
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.3",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a549",
+        "section": ".rodata",
+        "size": 9,
+        "va": "0x45a549"
+      },
+      "target_relocation": {
+        "r_addend": 4564297,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638368
+      }
+    },
+    {
+      "bytes_hex": "53707572696f7573447261676f6e",
+      "index": 4,
+      "length": 14,
+      "name": "SpuriousDragon",
+      "raw_equal_bytes": 14,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 30064771073,
+        "r_info_sym": 7,
+        "r_info_type": 1,
+        "r_offset": 32
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a552",
+        "section": ".rodata",
+        "size": 14,
+        "va": "0x45a552"
+      },
+      "target_relocation": {
+        "r_addend": 4564306,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638376
+      }
+    },
+    {
+      "bytes_hex": "42797a616e7469756d",
+      "index": 5,
+      "length": 9,
+      "name": "Byzantium",
+      "raw_equal_bytes": 9,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 34359738369,
+        "r_info_sym": 8,
+        "r_info_type": 1,
+        "r_offset": 40
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.5",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a560",
+        "section": ".rodata",
+        "size": 9,
+        "va": "0x45a560"
+      },
+      "target_relocation": {
+        "r_addend": 4564320,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638384
+      }
+    },
+    {
+      "bytes_hex": "436f6e7374616e74696e6f706c65",
+      "index": 6,
+      "length": 14,
+      "name": "Constantinople",
+      "raw_equal_bytes": 14,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 38654705665,
+        "r_info_sym": 9,
+        "r_info_type": 1,
+        "r_offset": 48
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.6",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a569",
+        "section": ".rodata",
+        "size": 14,
+        "va": "0x45a569"
+      },
+      "target_relocation": {
+        "r_addend": 4564329,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638392
+      }
+    },
+    {
+      "bytes_hex": "50657465727362757267",
+      "index": 7,
+      "length": 10,
+      "name": "Petersburg",
+      "raw_equal_bytes": 10,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 42949672961,
+        "r_info_sym": 10,
+        "r_info_type": 1,
+        "r_offset": 56
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.7",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a577",
+        "section": ".rodata",
+        "size": 10,
+        "va": "0x45a577"
+      },
+      "target_relocation": {
+        "r_addend": 4564343,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638400
+      }
+    },
+    {
+      "bytes_hex": "497374616e62756c",
+      "index": 8,
+      "length": 8,
+      "name": "Istanbul",
+      "raw_equal_bytes": 8,
+      "source_offset": 8,
+      "source_relocation": {
+        "r_addend": 8,
+        "r_info": 12884901889,
+        "r_info_sym": 3,
+        "r_info_type": 1,
+        "r_offset": 64
+      },
+      "source_section": ".rodata.cst8",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459850",
+        "section": ".rodata",
+        "size": 8,
+        "va": "0x459850"
+      },
+      "target_relocation": {
+        "r_addend": 4560976,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638408
+      }
+    },
+    {
+      "bytes_hex": "4d756972476c6163696572",
+      "index": 9,
+      "length": 11,
+      "name": "MuirGlacier",
+      "raw_equal_bytes": 11,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 47244640257,
+        "r_info_sym": 11,
+        "r_info_type": 1,
+        "r_offset": 72
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.9",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a581",
+        "section": ".rodata",
+        "size": 11,
+        "va": "0x45a581"
+      },
+      "target_relocation": {
+        "r_addend": 4564353,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638416
+      }
+    },
+    {
+      "bytes_hex": "4265726c696e",
+      "index": 10,
+      "length": 6,
+      "name": "Berlin",
+      "raw_equal_bytes": 6,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 51539607553,
+        "r_info_sym": 12,
+        "r_info_type": 1,
+        "r_offset": 80
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.10",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a58c",
+        "section": ".rodata",
+        "size": 6,
+        "va": "0x45a58c"
+      },
+      "target_relocation": {
+        "r_addend": 4564364,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638424
+      }
+    },
+    {
+      "bytes_hex": "4c6f6e646f6e",
+      "index": 11,
+      "length": 6,
+      "name": "London",
+      "raw_equal_bytes": 6,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 55834574849,
+        "r_info_sym": 13,
+        "r_info_type": 1,
+        "r_offset": 88
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.11",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a592",
+        "section": ".rodata",
+        "size": 6,
+        "va": "0x45a592"
+      },
+      "target_relocation": {
+        "r_addend": 4564370,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638432
+      }
+    },
+    {
+      "bytes_hex": "4172726f77476c6163696572",
+      "index": 12,
+      "length": 12,
+      "name": "ArrowGlacier",
+      "raw_equal_bytes": 12,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 60129542145,
+        "r_info_sym": 14,
+        "r_info_type": 1,
+        "r_offset": 96
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.12",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a598",
+        "section": ".rodata",
+        "size": 12,
+        "va": "0x45a598"
+      },
+      "target_relocation": {
+        "r_addend": 4564376,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638440
+      }
+    },
+    {
+      "bytes_hex": "47726179476c6163696572",
+      "index": 13,
+      "length": 11,
+      "name": "GrayGlacier",
+      "raw_equal_bytes": 11,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 64424509441,
+        "r_info_sym": 15,
+        "r_info_type": 1,
+        "r_offset": 104
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.13",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5a4",
+        "section": ".rodata",
+        "size": 11,
+        "va": "0x45a5a4"
+      },
+      "target_relocation": {
+        "r_addend": 4564388,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638448
+      }
+    },
+    {
+      "bytes_hex": "5061726973",
+      "index": 14,
+      "length": 5,
+      "name": "Paris",
+      "raw_equal_bytes": 5,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 68719476737,
+        "r_info_sym": 16,
+        "r_info_type": 1,
+        "r_offset": 112
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.14",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5af",
+        "section": ".rodata",
+        "size": 5,
+        "va": "0x45a5af"
+      },
+      "target_relocation": {
+        "r_addend": 4564399,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638456
+      }
+    },
+    {
+      "bytes_hex": "5368616e67686169",
+      "index": 15,
+      "length": 8,
+      "name": "Shanghai",
+      "raw_equal_bytes": 8,
+      "source_offset": 16,
+      "source_relocation": {
+        "r_addend": 16,
+        "r_info": 12884901889,
+        "r_info_sym": 3,
+        "r_info_type": 1,
+        "r_offset": 120
+      },
+      "source_section": ".rodata.cst8",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459b98",
+        "section": ".rodata",
+        "size": 8,
+        "va": "0x459b98"
+      },
+      "target_relocation": {
+        "r_addend": 4561816,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638464
+      }
+    },
+    {
+      "bytes_hex": "43616e63756e",
+      "index": 16,
+      "length": 6,
+      "name": "Cancun",
+      "raw_equal_bytes": 6,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 73014444033,
+        "r_info_sym": 17,
+        "r_info_type": 1,
+        "r_offset": 128
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.16",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5b4",
+        "section": ".rodata",
+        "size": 6,
+        "va": "0x45a5b4"
+      },
+      "target_relocation": {
+        "r_addend": 4564404,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638472
+      }
+    },
+    {
+      "bytes_hex": "507261677565",
+      "index": 17,
+      "length": 6,
+      "name": "Prague",
+      "raw_equal_bytes": 6,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 77309411329,
+        "r_info_sym": 18,
+        "r_info_type": 1,
+        "r_offset": 136
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.17",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5ba",
+        "section": ".rodata",
+        "size": 6,
+        "va": "0x45a5ba"
+      },
+      "target_relocation": {
+        "r_addend": 4564410,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638480
+      }
+    },
+    {
+      "bytes_hex": "4f73616b61",
+      "index": 18,
+      "length": 5,
+      "name": "Osaka",
+      "raw_equal_bytes": 5,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 81604378625,
+        "r_info_sym": 19,
+        "r_info_type": 1,
+        "r_offset": 144
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.18",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5c0",
+        "section": ".rodata",
+        "size": 5,
+        "va": "0x45a5c0"
+      },
+      "target_relocation": {
+        "r_addend": 4564416,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638488
+      }
+    },
+    {
+      "bytes_hex": "42706f31",
+      "index": 19,
+      "length": 4,
+      "name": "Bpo1",
+      "raw_equal_bytes": 4,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 85899345921,
+        "r_info_sym": 20,
+        "r_info_type": 1,
+        "r_offset": 152
+      },
+      "source_section": ".rodata.cst4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459f40",
+        "section": ".rodata",
+        "size": 4,
+        "va": "0x459f40"
+      },
+      "target_relocation": {
+        "r_addend": 4562752,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638496
+      }
+    },
+    {
+      "bytes_hex": "42706f32",
+      "index": 20,
+      "length": 4,
+      "name": "Bpo2",
+      "raw_equal_bytes": 4,
+      "source_offset": 4,
+      "source_relocation": {
+        "r_addend": 4,
+        "r_info": 85899345921,
+        "r_info_sym": 20,
+        "r_info_type": 1,
+        "r_offset": 160
+      },
+      "source_section": ".rodata.cst4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a018",
+        "section": ".rodata",
+        "size": 4,
+        "va": "0x45a018"
+      },
+      "target_relocation": {
+        "r_addend": 4562968,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638504
+      }
+    },
+    {
+      "bytes_hex": "42706f33",
+      "index": 21,
+      "length": 4,
+      "name": "Bpo3",
+      "raw_equal_bytes": 4,
+      "source_offset": 8,
+      "source_relocation": {
+        "r_addend": 8,
+        "r_info": 85899345921,
+        "r_info_sym": 20,
+        "r_info_type": 1,
+        "r_offset": 168
+      },
+      "source_section": ".rodata.cst4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459e18",
+        "section": ".rodata",
+        "size": 4,
+        "va": "0x459e18"
+      },
+      "target_relocation": {
+        "r_addend": 4562456,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638512
+      }
+    },
+    {
+      "bytes_hex": "42706f34",
+      "index": 22,
+      "length": 4,
+      "name": "Bpo4",
+      "raw_equal_bytes": 4,
+      "source_offset": 12,
+      "source_relocation": {
+        "r_addend": 12,
+        "r_info": 85899345921,
+        "r_info_sym": 20,
+        "r_info_type": 1,
+        "r_offset": 176
+      },
+      "source_section": ".rodata.cst4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a01c",
+        "section": ".rodata",
+        "size": 4,
+        "va": "0x45a01c"
+      },
+      "target_relocation": {
+        "r_addend": 4562972,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638520
+      }
+    },
+    {
+      "bytes_hex": "42706f35",
+      "index": 23,
+      "length": 4,
+      "name": "Bpo5",
+      "raw_equal_bytes": 4,
+      "source_offset": 16,
+      "source_relocation": {
+        "r_addend": 16,
+        "r_info": 85899345921,
+        "r_info_sym": 20,
+        "r_info_type": 1,
+        "r_offset": 184
+      },
+      "source_section": ".rodata.cst4",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x459e30",
+        "section": ".rodata",
+        "size": 4,
+        "va": "0x459e30"
+      },
+      "target_relocation": {
+        "r_addend": 4562480,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638528
+      }
+    },
+    {
+      "bytes_hex": "416d7374657264616d",
+      "index": 24,
+      "length": 9,
+      "name": "Amsterdam",
+      "raw_equal_bytes": 9,
+      "source_offset": 0,
+      "source_relocation": {
+        "r_addend": 0,
+        "r_info": 90194313217,
+        "r_info_sym": 21,
+        "r_info_type": 1,
+        "r_offset": 192
+      },
+      "source_section": ".rodata..Lanon.e0e93f696dff0d4bee33e82704034ba9.24",
+      "source_symbol": "",
+      "source_symbol_value": 0,
+      "target": {
+        "file_offset": "0x45a5c5",
+        "section": ".rodata",
+        "size": 9,
+        "va": "0x45a5c5"
+      },
+      "target_relocation": {
+        "r_addend": 4564421,
+        "r_info": 8,
+        "r_info_sym": 0,
+        "r_info_type": 8,
+        "r_offset": 105638536
+      }
+    }
+  ],
+  "owner": {
+    "fde_end": "0x5bd5668",
+    "fde_sha256": "03a1f390174efc0444428d0dad75f2229f1f58ccb7696c17265b087577d3ab92",
+    "fde_start": "0x5bd51a0",
+    "fork_location_witnesses": [
+      {
+        "column": 20,
+        "instruction_bytes": "488d1571938e00",
+        "instruction_va": "0x5bd5638",
+        "line": 150,
+        "location": {
+          "file_offset": "0x64bc9b0",
+          "section": ".data.rel.ro",
+          "size": 24,
+          "va": "0x64be9b0"
+        },
+        "path": "z_forks/reth-ethereum-forks/src/hardforks/mod.rs",
+        "path_va": "0x44eb36",
+        "raw": "000000000000000030000000000000009600000014000000",
+        "relocation": {
+          "r_addend": 4516662,
+          "r_info": 8,
+          "r_info_sym": 0,
+          "r_info_type": 8,
+          "r_offset": 105638320
+        }
+      }
+    ],
+    "table_references": [
+      {
+        "bytes": "4c8d2d74bad6fa",
+        "destination": "0x940c50",
+        "instruction": "lea r13, [rip - 0x529458c]",
+        "va": "0x5bd51d5"
+      },
+      {
+        "bytes": "488d2de1978e00",
+        "destination": "0x64be9c8",
+        "instruction": "lea rbp, [rip + 0x8e97e1]",
+        "va": "0x5bd51e0"
+      },
+      {
+        "bytes": "4c8d2d4eb8d6fa",
+        "destination": "0x940c50",
+        "instruction": "lea r13, [rip - 0x52947b2]",
+        "va": "0x5bd53fb"
+      },
+      {
+        "bytes": "488d2dbf958e00",
+        "destination": "0x64be9c8",
+        "instruction": "lea rbp, [rip + 0x8e95bf]",
+        "va": "0x5bd5402"
+      }
+    ]
+  },
+  "pointer_table": {
+    "compiler_relocations": 25,
+    "normalization": "No byte masks or placed output. Each source R_X86_64_64 destination is compared by content to the corresponding target RELATIVE addend.",
+    "raw_comparison": {
+      "equal_bytes": 200,
+      "extent_equal": true,
+      "mismatches": [],
+      "source_sha256": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+      "source_size": 200,
+      "target_sha256": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+      "target_size": 200
+    },
+    "source_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "source_section": ".rodata..Lswitch.table.fork_name.1",
+    "target": {
+      "file_offset": "0x64bc9c8",
+      "section": ".data.rel.ro",
+      "size": 200,
+      "va": "0x64be9c8"
+    },
+    "target_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "target_relocations": 25
+  },
+  "rejected_default_pic": {
+    "pointer_section": ".rodata..Lswitch.table.fork_name.1.rel",
+    "pointer_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "reason": "100-byte relative-offset table differs in extent and relocation representation from the target 200-byte absolute-pointer table; no aligned-byte credit.",
+    "relocations": [
+      {
+        "r_addend": 0,
+        "r_info": 12884901890,
+        "r_info_sym": 3,
+        "r_info_type": 2,
+        "r_offset": 0,
+        "symbol": ""
+      },
+      {
+        "r_addend": 4,
+        "r_info": 17179869186,
+        "r_info_sym": 4,
+        "r_info_type": 2,
+        "r_offset": 4,
+        "symbol": ""
+      },
+      {
+        "r_addend": 8,
+        "r_info": 21474836482,
+        "r_info_sym": 5,
+        "r_info_type": 2,
+        "r_offset": 8,
+        "symbol": ""
+      },
+      {
+        "r_addend": 12,
+        "r_info": 25769803778,
+        "r_info_sym": 6,
+        "r_info_type": 2,
+        "r_offset": 12,
+        "symbol": ""
+      },
+      {
+        "r_addend": 16,
+        "r_info": 30064771074,
+        "r_info_sym": 7,
+        "r_info_type": 2,
+        "r_offset": 16,
+        "symbol": ""
+      },
+      {
+        "r_addend": 20,
+        "r_info": 34359738370,
+        "r_info_sym": 8,
+        "r_info_type": 2,
+        "r_offset": 20,
+        "symbol": ""
+      },
+      {
+        "r_addend": 24,
+        "r_info": 38654705666,
+        "r_info_sym": 9,
+        "r_info_type": 2,
+        "r_offset": 24,
+        "symbol": ""
+      },
+      {
+        "r_addend": 28,
+        "r_info": 42949672962,
+        "r_info_sym": 10,
+        "r_info_type": 2,
+        "r_offset": 28,
+        "symbol": ""
+      },
+      {
+        "r_addend": 32,
+        "r_info": 47244640258,
+        "r_info_sym": 11,
+        "r_info_type": 2,
+        "r_offset": 32,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.8"
+      },
+      {
+        "r_addend": 36,
+        "r_info": 51539607554,
+        "r_info_sym": 12,
+        "r_info_type": 2,
+        "r_offset": 36,
+        "symbol": ""
+      },
+      {
+        "r_addend": 40,
+        "r_info": 55834574850,
+        "r_info_sym": 13,
+        "r_info_type": 2,
+        "r_offset": 40,
+        "symbol": ""
+      },
+      {
+        "r_addend": 44,
+        "r_info": 60129542146,
+        "r_info_sym": 14,
+        "r_info_type": 2,
+        "r_offset": 44,
+        "symbol": ""
+      },
+      {
+        "r_addend": 48,
+        "r_info": 64424509442,
+        "r_info_sym": 15,
+        "r_info_type": 2,
+        "r_offset": 48,
+        "symbol": ""
+      },
+      {
+        "r_addend": 52,
+        "r_info": 68719476738,
+        "r_info_sym": 16,
+        "r_info_type": 2,
+        "r_offset": 52,
+        "symbol": ""
+      },
+      {
+        "r_addend": 56,
+        "r_info": 73014444034,
+        "r_info_sym": 17,
+        "r_info_type": 2,
+        "r_offset": 56,
+        "symbol": ""
+      },
+      {
+        "r_addend": 60,
+        "r_info": 77309411330,
+        "r_info_sym": 18,
+        "r_info_type": 2,
+        "r_offset": 60,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.15"
+      },
+      {
+        "r_addend": 64,
+        "r_info": 81604378626,
+        "r_info_sym": 19,
+        "r_info_type": 2,
+        "r_offset": 64,
+        "symbol": ""
+      },
+      {
+        "r_addend": 68,
+        "r_info": 85899345922,
+        "r_info_sym": 20,
+        "r_info_type": 2,
+        "r_offset": 68,
+        "symbol": ""
+      },
+      {
+        "r_addend": 72,
+        "r_info": 90194313218,
+        "r_info_sym": 21,
+        "r_info_type": 2,
+        "r_offset": 72,
+        "symbol": ""
+      },
+      {
+        "r_addend": 76,
+        "r_info": 94489280514,
+        "r_info_sym": 22,
+        "r_info_type": 2,
+        "r_offset": 76,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.19"
+      },
+      {
+        "r_addend": 80,
+        "r_info": 98784247810,
+        "r_info_sym": 23,
+        "r_info_type": 2,
+        "r_offset": 80,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.20"
+      },
+      {
+        "r_addend": 84,
+        "r_info": 103079215106,
+        "r_info_sym": 24,
+        "r_info_type": 2,
+        "r_offset": 84,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.21"
+      },
+      {
+        "r_addend": 88,
+        "r_info": 107374182402,
+        "r_info_sym": 25,
+        "r_info_type": 2,
+        "r_offset": 88,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.22"
+      },
+      {
+        "r_addend": 92,
+        "r_info": 111669149698,
+        "r_info_sym": 26,
+        "r_info_type": 2,
+        "r_offset": 92,
+        "symbol": ".Lanon.e0e93f696dff0d4bee33e82704034ba9.23"
+      },
+      {
+        "r_addend": 96,
+        "r_info": 115964116994,
+        "r_info_sym": 27,
+        "r_info_type": 2,
+        "r_offset": 96,
+        "symbol": ""
+      }
+    ],
+    "source_sha256": "bcd9de9e8c4d17134257749a71a10b4d855bca02eaa50f0e5b6b34621a6f6bea"
+  },
+  "seed_items": 0,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "task": "RE-001 #11363 #3929",
+  "tools": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "pyelftools": "0.33",
+    "python": "3.12.3",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "totals": {
+    "data_extent": 589,
+    "length_bytes": 200,
+    "pointer_storage_bytes": 200,
+    "raw_equal_length_and_string_bytes": 389,
+    "relocation_qualified_pointer_bytes": 200,
+    "unexplained_mismatches": 0,
+    "unique_string_bytes": 189
+  },
+  "two_build_identical": true,
+  "two_build_object_sha256": "cdd8ae15f2a7ea7a3dafa90b977a064006ae86c68af77f835b0c8eccd4f8261c"
+}

@@ -1,0 +1,106 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+src/lib.rs a98c1ab6639eccbfc15cd7f2096ea80bd6cc2b2c33999474cae926915c5502a6
+src/reseed.rs b244d79f22ef6e52f1bc42e54d11f1b33d323e500ddaf20a57ff188b10116cba
+tests/reseed.rs 9a3572a6a84e171f292af6824f17c1ef969f0ba33044ac1a17ba83e25aadfb88
+Cargo.toml 25a1b8167b780b3980aa534472d93e74a17b7f34111551bad63d5bd53ec7b59c
+Cargo.lock f10a2ec776c3d3c69b518090ebae4edb77d816b61b5bbe58dfc467c966825b54
+FDE 0xf00c48 0x477e7c0 0x477e941 385 113 e0bc560bcb7c7190f40f2f07a650d9f0fb4e0f269b54ccfc57e59c076a8cd1c0
+FDE 0xf00c94 0x477e950 0x477f036 1766 401 6bbf4f2caa7869a9c95ab8bcbd2fbd594efe8550c7664cb69c0b8008b2165372
+FDE 0xf00ce4 0x477f040 0x477f746 1798 408 85a2b5f978c0d82e6c3f454aec3a951d6dbcea1d7122ea639c5f86bfbe34ba6d
+FDE 0x13ae5c4 0x5ab5be0 0x5ab6cdc 4348 858 ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186
+477e7d1 488b3a               mov rdi, qword ptr [rdx]
+477e8e2 48890a               mov qword ptr [rdx], rcx
+5ab5d26 ff15741aa300         call qword ptr [rip + 0xa31a74]
+R_X86_64_RELATIVE 0x64e77a0 -> 0x477e950
+477ebaa 488d542420           lea rdx, [rsp + 0x20]
+477ebaf 4c89f9               mov rcx, r15
+477ebb2 4d89d0               mov r8, r10
+477ebb5 e806fcffff           call 0x477e7c0
+477ebba 488b6c2420           mov rbp, qword ptr [rsp + 0x20]
+477ebbf 4883fd02             cmp rbp, 2
+477ebc3 0f8202040000         jb 0x477efcb
+477ebc9 488d7dfe             lea rdi, [rbp - 2]
+477ebcd 4883fffc             cmp rdi, -4
+477ebd1 4c8b542410           mov r10, qword ptr [rsp + 0x10]
+477ebd6 4c8b442418           mov r8, qword ptr [rsp + 0x18]
+477ebdb 4c8b5c2450           mov r11, qword ptr [rsp + 0x50]
+477ebe0 0f8326030000         jae 0x477ef0c
+477ebe6 488d7502             lea rsi, [rbp + 2]
+477ebea 4c8b4c2408           mov r9, qword ptr [rsp + 8]
+477ebef 4c39ce               cmp rsi, r9
+477ebf2 0f87a8020000         ja 0x477eea0
+477ebf8 4889fa               mov rdx, rdi
+477ebfb 4803942498000000     add rdx, qword ptr [rsp + 0x98]
+477ec03 0f82cf030000         jb 0x477efd8
+477ec09 41690c3fb179379e     imul ecx, dword ptr [r15 + rdi], 0x9e3779b1
+477ec11 c1e914               shr ecx, 0x14
+477ec14 664189144e           mov word ptr [r14 + rcx*2], dx
+477ebc3 -> 0x477efcb -> call [0x64df848]
+477ebe0 -> 0x477ef0c -> call [0x64df520]
+477ebf2 -> 0x477eea0 -> call [0x64df570]
+477ec03 -> 0x477efd8 -> call [0x64df520]
+rejected local ja->jae mutation 0f83a8020000
+small 1 20 0 Err(EndUnderflow) -
+small 18446744073709551615 20 0 Err(LoadEndOverflow) -
+small 18446744073709551613 20 0 Err(OutsideSource) -
+small 10 11 18446744073709551615 Err(OutsideSource) -
+small 10 12 18446744073709551608 Err(AbsoluteOverflow) -
+small 10 12 18446744073709551607 Ok(3176) 65535
+small 10 12 65528 Ok(3176) 0
+small 2 4 0 Ok(2734) 0
+small 5 11 37 Ok(3395) 40
+small 6 12 37 Ok(2955) 41
+small 7 13 37 Ok(571) 42
+small 8 14 37 Ok(3168) 43
+small 9 15 37 Ok(2728) 44
+small 10 16 37 Ok(3176) 45
+small 40 cases
+5ab5e3f ff156319a300         call qword ptr [rip + 0xa31963]
+R_X86_64_RELATIVE 0x64e77a8 -> 0x477f040
+477f2aa 488d542428           lea rdx, [rsp + 0x28]
+477f2af 4c89f9               mov rcx, r15
+477f2b2 4d89d0               mov r8, r10
+477f2b5 e806f5ffff           call 0x477e7c0
+477f2ba 488b6c2428           mov rbp, qword ptr [rsp + 0x28]
+477f2bf 4883fd02             cmp rbp, 2
+477f2c3 0f8212040000         jb 0x477f6db
+477f2c9 488d7dfe             lea rdi, [rbp - 2]
+477f2cd 4883fff8             cmp rdi, -8
+477f2d1 4c8b542410           mov r10, qword ptr [rsp + 0x10]
+477f2d6 4c8b442418           mov r8, qword ptr [rsp + 0x18]
+477f2db 4c8b5c2450           mov r11, qword ptr [rsp + 0x50]
+477f2e0 0f8336030000         jae 0x477f61c
+477f2e6 488d7506             lea rsi, [rbp + 6]
+477f2ea 4c8b4c2408           mov r9, qword ptr [rsp + 8]
+477f2ef 4c39ce               cmp rsi, r9
+477f2f2 0f87b8020000         ja 0x477f5b0
+477f2f8 4889442420           mov qword ptr [rsp + 0x20], rax
+477f2fd 4889f8               mov rax, rdi
+477f300 4803842498000000     add rax, qword ptr [rsp + 0x98]
+477f308 0f82da030000         jb 0x477f6e8
+477f30e 498b0c3f             mov rcx, qword ptr [r15 + rdi]
+477f312 48ba000000bbdcbc1bcf movabs rdx, 0xcf1bbcdcbb000000
+477f31c 480fafca             imul rcx, rdx
+477f320 48c1e934             shr rcx, 0x34
+477f324 4189048e             mov dword ptr [r14 + rcx*4], eax
+477f2c3 -> 0x477f6db -> call [0x64df848]
+477f2e0 -> 0x477f61c -> call [0x64df520]
+477f2f2 -> 0x477f5b0 -> call [0x64df570]
+477f308 -> 0x477f6e8 -> call [0x64df520]
+rejected local ja->jae mutation 0f83b8020000
+large 1 20 0 Err(EndUnderflow) -
+large 18446744073709551615 20 0 Err(LoadEndOverflow) -
+large 18446744073709551609 20 0 Err(OutsideSource) -
+large 10 15 18446744073709551615 Err(OutsideSource) -
+large 10 16 18446744073709551608 Err(AbsoluteOverflow) -
+large 10 16 18446744073709551607 Ok(2314) 4294967295
+large 10 16 4294967288 Ok(2314) 0
+large 2 8 0 Ok(1856) 0
+large 5 11 37 Ok(1608) 40
+large 6 12 37 Ok(2637) 41
+large 7 13 37 Ok(3570) 42
+large 8 14 37 Ok(917) 43
+large 9 15 37 Ok(841) 44
+large 10 16 37 Ok(2314) 45
+large 40 cases
+PASS all result and whole-table checks
