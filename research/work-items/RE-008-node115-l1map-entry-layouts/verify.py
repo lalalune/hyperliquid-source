@@ -40,6 +40,7 @@ LAYOUTS = {
     "ka32_vs3": {"key": "[u8; 32]", "value": "(String, String, String)", "targets": [0x2DB2090]},
     "ka20_m80": {"key": "[u8; 20]", "value": "M80", "targets": [0x3CCB770]},
     "k64_vs3q2": {"key": "u64", "value": "(std::collections::BTreeSet<u64>, [u64; 8])", "targets": [0x3CCCB60]},
+    "ka20_vmap": {"key": "[u8; 20]", "value": "L1Map<[u8; 32], [u64; 8]>", "targets": [0x2DB1CB0, 0x2DB23F0, 0x2DB38B0, 0x2DB9660, 0x2DBA200, 0x3CD5840]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

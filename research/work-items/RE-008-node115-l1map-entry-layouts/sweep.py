@@ -33,8 +33,11 @@ VALUES = {'v8': 'u8', 'vb': 'bool', 'v32': 'u32', 'v64': 'u64', 'v128': 'u128', 
           'vbs': 'std::collections::BTreeSet<u64>', 'vbm': 'std::collections::BTreeMap<u64, u64>',
           'vbq6': '(std::collections::BTreeSet<u64>, [u64; 6])',
           'vs3q2': '(String, String, String, [u64; 2])', 'vbq8': '(std::collections::BTreeSet<u64>, [u64; 8])',
-          'vsq8': '(String, [u64; 8])', 'vvq8': '(Vec<u64>, [u64; 8])', 'vs2q5': '(String, String, [u64; 5])'}
-GRIDS = {'near': [('k64', 'vs3')], 'v88': [(k, v) for k in KEYS for v in ('vs3q2', 'vbq8', 'vsq8', 'vvq8', 'vs2q5')], 'kv': [(k, v) for k in KEYS for v in VALUES],
+          'vsq8': '(String, [u64; 8])', 'vvq8': '(Vec<u64>, [u64; 8])', 'vs2q5': '(String, String, [u64; 5])',
+          'vm96a': 'L1Map<u64, [u64; 11]>', 'vm96b': 'L1Map<[u8; 32], [u64; 8]>', 'vm96c': 'L1Map<[u8; 20], [u64; 9]>',
+          'vm96d': 'L1Map<u64, (u64, [u64; 10])>', 'vm96e': 'L1Map<(u64, u64), [u64; 10]>'}
+GRIDS = {'nestbare': [('ka20', 'vm96b')], 'nestctx': [('ka20', 'vm96b'), ('ka32', 'vq8')],
+         'nestctx2': [('ka20', 'vm96b'), ('ka32', 'vm96b')], 'nest': [(k, v) for k in KEYS for v in ('vm96a', 'vm96b', 'vm96c', 'vm96d', 'vm96e')], 'near': [('k64', 'vs3')], 'v88': [(k, v) for k in KEYS for v in ('vs3q2', 'vbq8', 'vsq8', 'vvq8', 'vs2q5')], 'kv': [(k, v) for k in KEYS for v in VALUES],
          'control': [('k64', 'v64'), ('ka20', 'v64'), ('ks', 'va20'), ('k64', 'vq3'), ('k64', 'vq6'), ('ka32', 'vs3')]}
 ALL = '--all' in sys.argv
 DETAIL = [a for a in sys.argv if a.startswith('--detail=')]

@@ -1,7 +1,7 @@
-# RE-008 node 115: ten L1Map::entry instances and three callees from layout sweeps
+# RE-008 node 115: sixteen L1Map::entry instances and four callees from layout sweeps
 
-Status: **fourteen functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces ten complete `L1Map<K, V>::entry` FDEs (eight layouts) and four complete std callees
+Status: **twenty functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces sixteen complete `L1Map<K, V>::entry` FDEs (nine layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -24,12 +24,18 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x2db2090..0x2db23e4` | 852 | `L1Map<[u8; 32], (String, String, String)>::entry` | 11 | 40 B equal |
 | `0x3ccb770..0x3ccbba4` | 1076 | `L1Map<[u8; 20], M80>::entry`, `M80 = (L1Map<u64, [u64; 11]>, [u64; 6])` | 11 | 40 B equal |
 | `0x3cccb60..0x3ccce54` | 756 | `L1Map<u64, (BTreeSet<u64>, [u64; 8])>::entry` (88-byte value with drop) | 10 | 40 B equal |
+| `0x2db1cb0..0x2db2088` | 984 | `L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>::entry` (32-byte nested-map value, see below) | 14 | 64 B equal |
+| `0x2db23f0..0x2db27c8` | 984 | same compiled body | 14 | 64 B equal |
+| `0x2db38b0..0x2db3c88` | 984 | same compiled body | 14 | 64 B equal |
+| `0x2db9660..0x2db9a38` | 984 | same compiled body | 14 | 64 B equal |
+| `0x2dba200..0x2dba5d8` | 984 | same compiled body | 14 | 64 B equal |
+| `0x3cd5840..0x3cd5c18` | 984 | same compiled body | 14 | 64 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
 | `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 12,639 bytes, 0 differences outside relocation fields in every row. None of the fourteen starts had a
+* Total 18,543 bytes, 0 differences outside relocation fields in every row. None of the twenty starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -62,6 +68,33 @@ is not this stand-in. Its callers are `0x3bf93fd`, `0x3bfbf81` and `0x3bfc3a6`. 
 M80 layout, added in parallel by the staking lane) was registered. The registry rows of this packet are
 `component: foundation`; earlier commit titles that said `staking:` named the address cluster or lane, not the component.
 
+## Nested-map value layout (issue #3906)
+
+Observations (sweep.log, offline.log):
+
+* The six 984-byte FDEs `0x2db1cb0`, `0x2db23f0`, `0x2db38b0`, `0x2db9660`, `0x2dba200` and `0x3cd5840` have the
+  entry prologue. Each target frees its compact rows through a slice-drop callee with row stride 0x38 (`[u8; 20]`
+  key, value at +0x18). For `0x2db1cb0` that callee is `0x24b16a0` (308 B). It reads the value as an `L1Map`
+  (niche test on the first word). It frees a compact inner ring of 96-byte rows (`shl 5; lea [rcx+rcx*2]`) without
+  a per-row drop, and it walks an inner tree with `dying_next` and no per-entry drop. The value is therefore a
+  32-byte `L1Map` of plain 96-byte rows.
+* `sweep.py nestbare` builds `L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>::entry` alone: 1076 bytes, no hit. The
+  `nest` grid (8 keys x 5 inner 96-byte row splits) gives the same 1076-byte body for every inner split.
+* `sweep.py nestctx` adds a second layout, `L1Map<[u8; 32], [u64; 8]>` used directly with `entry`. The nested-value
+  entry then compiles to 984 bytes and hits all six FDEs outside relocation fields. `nestctx2` (the inner type
+  used as another nested value instead) stays at 1076. In the 1076-byte form the tree drop is inlined and
+  `<VecDeque as Drop>::drop` is called out of line. In the 984-byte form the tree drop is called and the ring drop is
+  inlined as two slice-drop calls, which is what the six targets do.
+* verify.py builds the same layout (`ka20_vmap`) with a `ka32_vq8` context user in `l1map.rs` and asserts all six
+  bodies (0 non-relocation differences, 64-byte LSDA equal). The `entry` of the context user (997 B) matches nothing.
+* The six bodies call different callee instances. Their callees have equal FDE sizes across the six (from_iter 610,
+  tree drop 1065, ring search 455, tree from_iter 472, slice drop 308). The callee bodies differ from each other in
+  11 to 140 bytes (prose summary of a scratch comparison, not recorded), so the six are separate instantiations of one layout.
+
+Inferences: the inner row split (key/value sizes inside the 96-byte row) is not determined by the entry body. The
+context result suggests the node also uses the inner map type directly, but the build does not prove that.
+The registry labels say layout-equivalent and original node types unknown.
+
 ## Inferences
 
 * `0x3ccb770` (row stride 104 = 20 + 4 + 80, leaf `len` at 0x456, keys after the values at 0x378; read from the target
@@ -89,7 +122,9 @@ M80 layout, added in parallel by the staking lane) was registered. The registry 
 ## Not established
 
 * The node source types and the callers that own these maps.
-* Whether the remaining 179 entry-pattern functions are `L1Map::entry` instances.
+* Whether the remaining entry-pattern functions are `L1Map::entry` instances (a prologue scan found 106 unregistered
+  ones before the six nested-map rows were registered; scan not recorded).
+* The callees of the six nested-map entries. None of them is matched here.
 * The original build flags. `candidate.rs` is built as a cdylib with ThinLTO and 16 codegen units.
 
 ## Reproduction

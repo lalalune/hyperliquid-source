@@ -390,3 +390,56 @@ sw_kp_vbq8 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 8]) len 832 same
 sw_kp_vsq8 (u64, u64) | (String, [u64; 8]) len 1588 same-len-free 1 best (1419, '0x5b95910') hits [] 
 sw_kp_vvq8 (u64, u64) | (Vec<u64>, [u64; 8]) len 1608 same-len-free 3 best (1444, '0x2d31e50') hits [] 
 sw_kp_vs2q5 (u64, u64) | (String, String, [u64; 5]) len 832 same-len-free 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+== nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nestbare ==
+sw_ka20_vm96b [u8; 20] | L1Map<[u8; 32], [u64; 8]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] 
+exit status 0
+== nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nestctx ==
+sw_ka20_vm96b [u8; 20] | L1Map<[u8; 32], [u64; 8]> len 984 same-len-candidates 16 best (0, '0x2db1cb0') hits ['0x2db1cb0', '0x2db23f0', '0x2db38b0', '0x2db9660', '0x2dba200', '0x3cd5840'] 
+sw_ka32_vq8 [u8; 32] | [u64; 8] len 997 same-len-candidates 15 best (890, '0x2b5a6c0') hits [] 
+exit status 0
+== nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nestctx2 ==
+sw_ka20_vm96b [u8; 20] | L1Map<[u8; 32], [u64; 8]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] 
+sw_ka32_vm96b [u8; 32] | L1Map<[u8; 32], [u64; 8]> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] 
+exit status 0
+== nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nest ==
+sw_k8_vm96a u8 | L1Map<u64, [u64; 11]> len 955 same-len-candidates 24 best (847, '0x5a17dd0') hits [] 
+sw_k8_vm96b u8 | L1Map<[u8; 32], [u64; 8]> len 955 same-len-candidates 24 best (847, '0x5a17dd0') hits [] same-body-as sw_k8_vm96a
+sw_k8_vm96c u8 | L1Map<[u8; 20], [u64; 9]> len 955 same-len-candidates 24 best (847, '0x5a17dd0') hits [] same-body-as sw_k8_vm96a
+sw_k8_vm96d u8 | L1Map<u64, (u64, [u64; 10])> len 955 same-len-candidates 24 best (847, '0x5a17dd0') hits [] same-body-as sw_k8_vm96a
+sw_k8_vm96e u8 | L1Map<(u64, u64), [u64; 10]> len 955 same-len-candidates 24 best (847, '0x5a17dd0') hits [] same-body-as sw_k8_vm96a
+sw_k32_vm96a u32 | L1Map<u64, [u64; 11]> len 953 same-len-candidates 5 best (819, '0x4dc31d0') hits [] 
+sw_k32_vm96b u32 | L1Map<[u8; 32], [u64; 8]> len 953 same-len-candidates 5 best (819, '0x4dc31d0') hits [] same-body-as sw_k32_vm96a
+sw_k32_vm96c u32 | L1Map<[u8; 20], [u64; 9]> len 953 same-len-candidates 5 best (819, '0x4dc31d0') hits [] same-body-as sw_k32_vm96a
+sw_k32_vm96d u32 | L1Map<u64, (u64, [u64; 10])> len 953 same-len-candidates 5 best (819, '0x4dc31d0') hits [] same-body-as sw_k32_vm96a
+sw_k32_vm96e u32 | L1Map<(u64, u64), [u64; 10]> len 953 same-len-candidates 5 best (819, '0x4dc31d0') hits [] same-body-as sw_k32_vm96a
+sw_k64_vm96a u64 | L1Map<u64, [u64; 11]> len 951 same-len-candidates 58 best (850, '0x373a460') hits [] 
+sw_k64_vm96b u64 | L1Map<[u8; 32], [u64; 8]> len 951 same-len-candidates 58 best (850, '0x373a460') hits [] same-body-as sw_k64_vm96a
+sw_k64_vm96c u64 | L1Map<[u8; 20], [u64; 9]> len 951 same-len-candidates 58 best (850, '0x373a460') hits [] same-body-as sw_k64_vm96a
+sw_k64_vm96d u64 | L1Map<u64, (u64, [u64; 10])> len 951 same-len-candidates 58 best (850, '0x373a460') hits [] same-body-as sw_k64_vm96a
+sw_k64_vm96e u64 | L1Map<(u64, u64), [u64; 10]> len 951 same-len-candidates 58 best (850, '0x373a460') hits [] same-body-as sw_k64_vm96a
+sw_k128_vm96a u128 | L1Map<u64, [u64; 11]> len 1018 same-len-candidates 6 best (903, '0x4472ea0') hits [] 
+sw_k128_vm96b u128 | L1Map<[u8; 32], [u64; 8]> len 1018 same-len-candidates 6 best (903, '0x4472ea0') hits [] same-body-as sw_k128_vm96a
+sw_k128_vm96c u128 | L1Map<[u8; 20], [u64; 9]> len 1018 same-len-candidates 6 best (903, '0x4472ea0') hits [] same-body-as sw_k128_vm96a
+sw_k128_vm96d u128 | L1Map<u64, (u64, [u64; 10])> len 1018 same-len-candidates 6 best (903, '0x4472ea0') hits [] same-body-as sw_k128_vm96a
+sw_k128_vm96e u128 | L1Map<(u64, u64), [u64; 10]> len 1018 same-len-candidates 6 best (903, '0x4472ea0') hits [] same-body-as sw_k128_vm96a
+sw_ka20_vm96a [u8; 20] | L1Map<u64, [u64; 11]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] 
+sw_ka20_vm96b [u8; 20] | L1Map<[u8; 32], [u64; 8]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] same-body-as sw_ka20_vm96a
+sw_ka20_vm96c [u8; 20] | L1Map<[u8; 20], [u64; 9]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] same-body-as sw_ka20_vm96a
+sw_ka20_vm96d [u8; 20] | L1Map<u64, (u64, [u64; 10])> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] same-body-as sw_ka20_vm96a
+sw_ka20_vm96e [u8; 20] | L1Map<(u64, u64), [u64; 10]> len 1076 same-len-candidates 10 best (964, '0x59a2150') hits [] same-body-as sw_ka20_vm96a
+sw_ka32_vm96a [u8; 32] | L1Map<u64, [u64; 11]> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] 
+sw_ka32_vm96b [u8; 32] | L1Map<[u8; 32], [u64; 8]> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] same-body-as sw_ka32_vm96a
+sw_ka32_vm96c [u8; 32] | L1Map<[u8; 20], [u64; 9]> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] same-body-as sw_ka32_vm96a
+sw_ka32_vm96d [u8; 32] | L1Map<u64, (u64, [u64; 10])> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] same-body-as sw_ka32_vm96a
+sw_ka32_vm96e [u8; 32] | L1Map<(u64, u64), [u64; 10]> len 1030 same-len-candidates 12 best (901, '0x4de2150') hits [] same-body-as sw_ka32_vm96a
+sw_ks_vm96a String | L1Map<u64, [u64; 11]> len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] 
+sw_ks_vm96b String | L1Map<[u8; 32], [u64; 8]> len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] same-body-as sw_ks_vm96a
+sw_ks_vm96c String | L1Map<[u8; 20], [u64; 9]> len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] same-body-as sw_ks_vm96a
+sw_ks_vm96d String | L1Map<u64, (u64, [u64; 10])> len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] same-body-as sw_ks_vm96a
+sw_ks_vm96e String | L1Map<(u64, u64), [u64; 10]> len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] same-body-as sw_ks_vm96a
+sw_kp_vm96a (u64, u64) | L1Map<u64, [u64; 11]> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] 
+sw_kp_vm96b (u64, u64) | L1Map<[u8; 32], [u64; 8]> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
+sw_kp_vm96c (u64, u64) | L1Map<[u8; 20], [u64; 9]> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
+sw_kp_vm96d (u64, u64) | L1Map<u64, (u64, [u64; 10])> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
+sw_kp_vm96e (u64, u64) | L1Map<(u64, u64), [u64; 10]> len 1075 same-len-candidates 4 best (964, '0x2d10310') hits [] same-body-as sw_kp_vm96a
+exit status 0

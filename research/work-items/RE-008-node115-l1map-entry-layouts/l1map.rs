@@ -516,3 +516,38 @@ pub fn k64_vs3q2_b(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8]
 pub fn k64_vs3q2_c(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) -> (std::collections::BTreeSet<u64>, [u64; 8]) {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// Nested-map value stand-in for 0x2db1cb0 and five same-body FDEs: a 32-byte L1Map of plain 96-byte rows.
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_a(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_b(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_vmap_c(m: &mut L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>, k: &[u8; 20], v: &L1Map<[u8; 32], [u64; 8]>) -> L1Map<[u8; 32], [u64; 8]> {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// Context user: the nested value map type is also used directly. Without these users ka20_vmap compiles
+/// to a 1076-byte body (VecDeque drop out of line, tree drop inlined); with them it compiles to the 984-byte body.
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_a(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_b(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vq8_c(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> [u64; 8] {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
