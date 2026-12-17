@@ -1,0 +1,194 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "extent": [
+    "0x57cf5d0",
+    "0x57cf85a"
+  ],
+  "body_sha256": "7f882b491aece61003ff6e04e8355b2c08bd2750142c564130b45470a8e92d16",
+  "instructions": 173,
+  "instructions_reached": 173,
+  "cases": 516,
+  "cases_sha256": "22c9295fe6067ddbec896b1c4c34e8aabce5cea37e7bf9688f2ff1eb66883744",
+  "xrefs": [
+    {
+      "site": "0x531cd9d",
+      "raw": "e82e284b00"
+    }
+  ],
+  "calls": [
+    {
+      "site": "0x57cf6d9",
+      "raw": "ff1529fed000",
+      "target": "qword ptr [rip + 0xd0fe29]"
+    },
+    {
+      "site": "0x57cf70d",
+      "raw": "e8fe421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf738",
+      "raw": "e8d3421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf762",
+      "raw": "e8a9421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf78f",
+      "raw": "e87c421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf7bd",
+      "raw": "e84e421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf7ea",
+      "raw": "e821421900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf818",
+      "raw": "e8f3411900",
+      "target": "0x5963a10"
+    },
+    {
+      "site": "0x57cf845",
+      "raw": "e8c6411900",
+      "target": "0x5963a10"
+    }
+  ],
+  "memcpy": {
+    "slot": "0x64df508",
+    "relocation_type": 6,
+    "symbol": "memcpy",
+    "addend": 0
+  },
+  "builds": {
+    "build-a": {
+      "mismatches": 0,
+      "rlib_sha256": "a11907a1f85b5a3627468699e5044d2e65afcbc88c67622e73fc70e8de597452"
+    },
+    "build-b": {
+      "mismatches": 0,
+      "rlib_sha256": "a11907a1f85b5a3627468699e5044d2e65afcbc88c67622e73fc70e8de597452"
+    },
+    "fixstr-cutoff": {
+      "mismatches": 36,
+      "rlib_sha256": "373998e920f52cd57b8b1ed8cd411f2f85d1cbebe6a5f09e3b27412c24630f7e"
+    },
+    "str8-cutoff": {
+      "mismatches": 36,
+      "rlib_sha256": "1e3f517647a32ff397de5131676026dd319fa52928699821b1e26f7abc883750"
+    },
+    "length-endian": {
+      "mismatches": 324,
+      "rlib_sha256": "6f16786d31605f010c8fc61c45af5595d4537434e31f2ed18d51361d52d8cca8"
+    },
+    "missing-payload": {
+      "mismatches": 492,
+      "rlib_sha256": "712b74a73304e03268ac0c91cca9a95f6612edd9bb7d2534404df7d59d45f776"
+    }
+  },
+  "synthetic_length_controls": [
+    {
+      "length": 4294967296,
+      "header": "a0",
+      "events": [
+        [
+          "copy",
+          1,
+          4294967296
+        ]
+      ],
+      "final_length": 4294967297
+    },
+    {
+      "length": 4294967327,
+      "header": "bf",
+      "events": [
+        [
+          "copy",
+          1,
+          4294967327
+        ]
+      ],
+      "final_length": 4294967328
+    },
+    {
+      "length": 4294967328,
+      "header": "d920",
+      "events": [
+        [
+          "copy",
+          2,
+          4294967328
+        ]
+      ],
+      "final_length": 4294967330
+    },
+    {
+      "length": 4294967551,
+      "header": "d9ff",
+      "events": [
+        [
+          "copy",
+          2,
+          4294967551
+        ]
+      ],
+      "final_length": 4294967553
+    },
+    {
+      "length": 4294967552,
+      "header": "da0100",
+      "events": [
+        [
+          "copy",
+          3,
+          4294967552
+        ]
+      ],
+      "final_length": 4294967555
+    },
+    {
+      "length": 4295032831,
+      "header": "daffff",
+      "events": [
+        [
+          "copy",
+          3,
+          4295032831
+        ]
+      ],
+      "final_length": 4295032834
+    },
+    {
+      "length": 4295032832,
+      "header": "db00010000",
+      "events": [
+        [
+          "copy",
+          5,
+          4295032832
+        ]
+      ],
+      "final_length": 4295032837
+    }
+  ],
+  "target_corruption_rejected": true,
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "sources": {
+    "src/node115-read-precompile-result/src/lib.rs": "64e4a2d88dfae5f98e97f922b4c137a5efe1c8fb7c50ae413c7633606df4e19a",
+    "src/node115-read-precompile-result/src/envelope.rs": "c4421d7b65b6a94c8303a0d5d5ab7a5d525be83ebcbd6224ced209465472ffe4",
+    "research/work-items/RE-011-i3918-evm-rebuild-result-string/replay.py": "f43186cdba9ef57c95be285f06c9e3793350b3625b8da63da20e830d35263b60",
+    "research/work-items/RE-011-i3918-evm-rebuild-result-string/probe.rs": "e172468c480c4dd4442c577d26cef64da0fa130a31f1f25d8433f1630497eec6",
+    "tools/dex_registry_entry_stages_115.py": "6e6c35834a3f8596dde874b6c5c86cf88e0e5416bc8944dd6fb352b1e2330298",
+    "tools/hip3_subrecord_helpers_115.py": "fa01f463b7dad2c4ec3066db3ae001878005cfeb5d92653d7e3afd5b72269b88"
+  }
+}
