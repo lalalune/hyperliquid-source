@@ -48,5 +48,24 @@ class HeartbeatClassificationEvidenceTests(unittest.TestCase):
             subject.verify_cases("\n".join(lines) + "\n")
 
 
+class MalformedCaseRowTests(unittest.TestCase):
+    # Not gated on the materialized node: row-shape validation is
+    # pure text handling and must run in CI without the binary.
+    HEADER = ("found\tnumerator_bits\tdenominator_bits\tthreshold_bits"
+              "\tflag\tage_bits\tresult\tpayload\n")
+
+    def test_malformed_rows_raise_value_error(self):
+        for row in (
+            "1\t0\t0\t0\t0\t0\tskip\t3\tEXTRA\n",  # extra column
+            "1\t0\t0\n",  # missing columns
+            "1\t-1\t0\t0\t0\t0\tskip\t3\n",  # negative bits
+            f"1\t{2**64}\t0\t0\t0\t0\tskip\t3\n",  # bits >= 2**64
+            "1\tnot-a-number\t0\t0\t0\t0\tskip\t3\n",
+        ):
+            with self.subTest(row=row):
+                with self.assertRaisesRegex(ValueError, "malformed case row"):
+                    subject.verify_cases(self.HEADER + row)
+
+
 if __name__ == "__main__":
     unittest.main()
