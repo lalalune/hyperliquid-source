@@ -100,7 +100,7 @@ show the current measurements and the registry’s recorded gate decisions.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**312 active Rust implementation areas · 289 top-level Cargo manifests · 6754 #115 research work items.**
+**312 active Rust implementation areas · 290 top-level Cargo manifests · 6754 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
