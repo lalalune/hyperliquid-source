@@ -44,23 +44,39 @@ pub struct RestoreFields {
 pub trait RestoreRuntime {
     type Found;
     type LoadContext;
+    type Decoded;
     type State;
     type Error: Debug;
 
     fn ensure_config_initialized();
     fn find_checkpoint(dir: &String, height: u64) -> Option<Self::Found>;
     fn resolve_state_tag(tag: &&str) -> String;
-    fn load_state(
-        tag: &str,
+    /// Path loader at 0x422e410. Only its success payload reaches the builder.
+    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error>;
+    /// Materializer at 0x3c2e860. Its result has no second error discriminant.
+    fn materialize(
+        decoded: Self::Decoded,
         found: Self::Found,
         ctx: Self::LoadContext,
-    ) -> Result<Box<Self::State>, Self::Error>;
+    ) -> Self::State;
 
     fn fields(state: &mut Self::State) -> &mut RestoreFields;
     fn prepare_staking(state: &mut Self::State, value: u64);
     fn finish_staking(state: &mut Self::State);
     fn reset_ed8(state: &mut Self::State, value: u64);
     fn reset_40c0(state: &mut Self::State);
+}
+
+/// The parameter order matters on early return and unwind. The loader
+/// boundary at 0x3c13520 releases the context before the found checkpoint.
+fn load_state<R: RestoreRuntime>(
+    tag: &str,
+    found: R::Found,
+    ctx: R::LoadContext,
+) -> Result<Box<R::State>, R::Error> {
+    let decoded = R::decode_checkpoint(tag)?;
+    let state = R::materialize(*decoded, found, ctx);
+    Ok(Box::new(state))
 }
 
 /// Restore a boxed ABCI state checkpoint, assert exact persisted height equality,
@@ -75,7 +91,7 @@ pub fn restore_verified_state<R: RestoreRuntime>(
     let dir = request.dir;
     let found = R::find_checkpoint(&dir, height).unwrap();
     let tag = R::resolve_state_tag(&ABCI_STATE_TAG);
-    let mut state = R::load_state(&tag, found, ctx).unwrap();
+    let mut state = load_state::<R>(&tag, found, ctx).unwrap();
     drop(tag);
     let fields = R::fields(&mut state);
     assert_eq!(fields.persisted_height_28, height);

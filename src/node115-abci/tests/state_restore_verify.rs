@@ -65,6 +65,7 @@ struct TestConfig {
     found: Option<String>,
     fail_resolve: bool,
     fail_load: bool,
+    panic_in_decode: bool,
     state_height: u64,
     state_field_18: u64,
     state_field_30: u64,
@@ -78,6 +79,7 @@ impl RestoreRuntime for MockRuntime {
     type Found = TrackedFound;
     type LoadContext = TrackedCtx;
     type State = TrackedState;
+    type Decoded = u64;
     type Error = &'static str;
 
     fn ensure_config_initialized() {
@@ -106,23 +108,29 @@ impl RestoreRuntime for MockRuntime {
         })
     }
 
-    fn load_state(
-        tag: &str,
-        found: Self::Found,
-        ctx: Self::LoadContext,
-    ) -> Result<Box<Self::State>, Self::Error> {
+    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error> {
         TEST_CFG.with(|c| {
             let c = c.borrow();
-            c.trace.push(format!("load:{tag}:{}", found.label));
-            drop(ctx);
-            drop(found);
+            c.trace.push(format!("decode:{tag}"));
+            assert!(!c.panic_in_decode, "decode_panic");
             if c.fail_load {
                 return Err("loader_err");
             }
-            Ok(Box::new(TrackedState {
+            Ok(Box::new(c.state_height))
+        })
+    }
+
+    fn materialize(height: u64, found: Self::Found, ctx: Self::LoadContext) -> Self::State {
+        TEST_CFG.with(|c| {
+            let c = c.borrow();
+            c.trace
+                .push(format!("materialize:{}:{height}", found.label));
+            drop(ctx);
+            drop(found);
+            TrackedState {
                 fields: RestoreFields {
                     counter_18: c.state_field_18,
-                    persisted_height_28: c.state_height,
+                    persisted_height_28: height,
                     current_30: c.state_field_30,
                     scheduled_freeze_10e8: 999,
                     lhvt_seal_3e28: 0x0101,
@@ -132,7 +140,7 @@ impl RestoreRuntime for MockRuntime {
                 mutate_field_30_in_c_staking: c.mutate_field_30_in_c_staking,
                 panic_in_reset: c.panic_in_reset,
                 trace: c.trace.clone(),
-            }))
+            }
         })
     }
 
@@ -210,7 +218,8 @@ fn restore_success_applies_exact_resets_and_saturates_counter() {
             "config:init",
             "find:/data/cp:42",
             &format!("resolve:{ABCI_STATE_TAG}"),
-            "load:resolved/abci_state:cp-42",
+            "decode:resolved/abci_state",
+            "materialize:cp-42:42",
             "drop:ctx",
             "drop:found:cp-42",
             "c_staking1:1000",
@@ -364,6 +373,58 @@ fn restore_counter_boundaries() {
                 f.lhvt_seal_3e28.into(),
                 f.advt_seal_3ee0.into(),
                 f.marker_39b0.into()
+            ]
+        );
+    }
+}
+
+#[test]
+fn decode_failure_releases_context_before_checkpoint_without_materializing() {
+    for panic_in_decode in [false, true] {
+        let trace = Trace::default();
+        TEST_CFG.with(|c| {
+            *c.borrow_mut() = TestConfig {
+                trace: trace.clone(),
+                found: Some("cp-7".into()),
+                fail_load: !panic_in_decode,
+                panic_in_decode,
+                ..Default::default()
+            };
+        });
+        let err = catch_unwind(AssertUnwindSafe(|| {
+            restore_verified_state::<MockRuntime>(
+                RestoreRequest {
+                    dir: "cp".into(),
+                    height: 7,
+                },
+                TrackedCtx {
+                    trace: trace.clone(),
+                },
+            )
+        }))
+        .err()
+        .expect("decode must fail");
+        let msg = err
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| err.downcast_ref::<&str>().copied())
+            .unwrap();
+        assert!(msg.contains(if panic_in_decode {
+            "decode_panic"
+        } else {
+            "loader_err"
+        }));
+        let events = trace.snapshot();
+        println!("decode panic={panic_in_decode} {events:?}");
+        assert_eq!(
+            events,
+            [
+                "config:init",
+                "find:cp:7",
+                "resolve:abci_state",
+                "decode:resolved/abci_state",
+                "drop:ctx",
+                "drop:found:cp-7"
             ]
         );
     }
