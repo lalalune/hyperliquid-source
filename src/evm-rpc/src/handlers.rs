@@ -57,10 +57,13 @@ pub const MSG_INTERNAL_ERROR: &str = "Internal error";
 pub const HYPER_EVM_MAINNET_CHAIN_ID: u64 = 999;
 pub const HYPER_EVM_TESTNET_CHAIN_ID: u64 = 998;
 
+/// Node #115 EVM chain ID per ChainName (0x46f3eb0 -> 0x4345010: selector 7..=10 + 989).
 pub const fn evm_chain_id_for(chain: ChainName) -> u64 {
     match chain {
+        ChainName::Local => 996,
+        ChainName::Sandbox => 997,
+        ChainName::Testnet => HYPER_EVM_TESTNET_CHAIN_ID,
         ChainName::Mainnet => HYPER_EVM_MAINNET_CHAIN_ID,
-        _ => HYPER_EVM_TESTNET_CHAIN_ID,
     }
 }
 
@@ -374,8 +377,9 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn resolve_number_selector(&self, sel: NumberSelector) -> u64 {
+        // Node #115 0x143e0e0 tags: 0=latest, 1=finalized, 2=safe, 3=earliest, 4=pending, 5=number.
         match sel.raw_mode {
-            0 => 0, // earliest
+            3 => 0, // earliest
             5 => sel.number.unwrap_or(0),
             _ => self.latest_block_number(),
         }

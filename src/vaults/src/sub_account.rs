@@ -257,4 +257,17 @@ impl SubAccountTracker {
             entries => entries.iter().any(|(k, _)| k == user),
         }
     }
+
+    /// Reconstructs  ().
+    ///
+    /// Matches node #115:  returns ,  compares the
+    /// single 20-byte key directly and returns  on match, and
+    ///  looks up the entry index and returns its 20-byte master.
+    pub fn master_lookup(&self, user: &Address) -> Option<Address> {
+        match self.entries.as_slice() {
+            [] => None,
+            [(only, master)] => (only == user).then_some(*master),
+            entries => entries.iter().find(|(k, _)| k == user).map(|(_, m)| *m),
+        }
+    }
 }
