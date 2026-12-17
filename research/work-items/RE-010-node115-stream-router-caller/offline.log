@@ -19,18 +19,26 @@ variant {"bytes": 1503, "frame": "0x438", "instructions": 301, "low_bit_tests": 
 variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "key_in_branch", "source_body_sha256": "3f10c6ad248e30907315e9360913b4dcd4a2f237840210fe96aaed15f651d562", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 203, "unmatched_registers_masked": 136}
 variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "partial_destructure", "source_body_sha256": "1818c2779516c340c2d688db8b150e269d9fac68777e6c16a0d4614a872d1ce4", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 206, "unmatched_registers_masked": 149}
 variant {"bytes": 1478, "frame": "0x418", "instructions": 298, "low_bit_tests": 2, "name": "sequence_map_or", "source_body_sha256": "3a5d1d802bba0665c05f0ad6d443df5e395d8fc7ee3c5762f51941063a862a83", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 215, "unmatched_registers_masked": 174}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "process_inline_hint", "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
+variant {"bytes": 258, "frame": "0x2d8", "instructions": 65, "low_bit_tests": 0, "name": "process_outlined", "source_body_sha256": "5ddf2146f2d2b0e53bec1ab0c6bb05405116b89d96125905de8607f0870e9150", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 283, "unmatched_registers_masked": 272}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "receipt_user_from_key", "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "row_user_as_key", "source_body_sha256": "3f10c6ad248e30907315e9360913b4dcd4a2f237840210fe96aaed15f651d562", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 203, "unmatched_registers_masked": 136}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "row_user_as_key_receipt_user", "source_body_sha256": "f756260bc0f296faee3a8e130ce53c7d2c1d9ca2ec57bed2246dcfc0a43b1c5e", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 207, "unmatched_registers_masked": 142}
 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27048a0..0x2704e4f
 probe {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
-10 variants recorded; not a byte match
+15 variants recorded; not a byte match
 
 $ python3 -B research/work-items/RE-010-node115-stream-router-caller/probe.py
 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27048a0..0x2704e4f
 probe {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
-10 variants recorded; not a byte match
+15 variants recorded; not a byte match
 
 $ python3 -B -m unittest tests.test_action_dispatch_stream_caller_probe_115
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.682s
+Ran 4 tests in 0.677s
 
 OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27048a0..0x2704e4f
+probe {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
+15 variants recorded; not a byte match

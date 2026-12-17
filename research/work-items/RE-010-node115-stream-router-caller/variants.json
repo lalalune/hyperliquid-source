@@ -163,5 +163,90 @@
     "        self.sequence = Some(self.sequence.map_or(1, |n| n.saturating_add(1)));"
    ]
   ]
+ },
+ {
+  "name": "process_inline_hint",
+  "note": "process marked #[inline] instead of #[inline(always)]",
+  "edits": [
+   [
+    "main.rs",
+    "    #[inline(always)]\n    fn process",
+    "    #[inline]\n    fn process"
+   ]
+  ]
+ },
+ {
+  "name": "process_outlined",
+  "note": "process without an inline attribute (LLVM outlines it from the fold)",
+  "edits": [
+   [
+    "main.rs",
+    "    #[inline(always)]\n    fn process",
+    "    fn process"
+   ]
+  ]
+ },
+ {
+  "name": "receipt_user_from_key",
+  "note": "receipt user rebuilt from the usage key",
+  "edits": [
+   [
+    "main.rs",
+    "receipt: Receipt { action, result, user }",
+    "receipt: Receipt { action, result, user: User(key.0) }"
+   ]
+  ]
+ },
+ {
+  "name": "row_user_as_key",
+  "note": "row and receipt user typed UsageKey, key is a copy of it, dispatch gets User(user.0)",
+  "edits": [
+   [
+    "main.rs",
+    "    user: User,\n    kind: bool,",
+    "    user: UsageKey,\n    kind: bool,"
+   ],
+   [
+    "main.rs",
+    "    result: Converted,\n    user: User,",
+    "    result: Converted,\n    user: UsageKey,"
+   ],
+   [
+    "main.rs",
+    "let key = UsageKey(user.0);",
+    "let key = user;"
+   ],
+   [
+    "main.rs",
+    "self.dispatch(user, &action",
+    "self.dispatch(User(user.0), &action"
+   ]
+  ]
+ },
+ {
+  "name": "row_user_as_key_receipt_user",
+  "note": "row user typed UsageKey, key is a copy, dispatch and receipt get User(user.0)",
+  "edits": [
+   [
+    "main.rs",
+    "    user: User,\n    kind: bool,",
+    "    user: UsageKey,\n    kind: bool,"
+   ],
+   [
+    "main.rs",
+    "let key = UsageKey(user.0);",
+    "let key = user;"
+   ],
+   [
+    "main.rs",
+    "self.dispatch(user, &action",
+    "self.dispatch(User(user.0), &action"
+   ],
+   [
+    "main.rs",
+    "receipt: Receipt { action, result, user }",
+    "receipt: Receipt { action, result, user: User(user.0) }"
+   ]
+  ]
  }
 ]
