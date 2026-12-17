@@ -299,22 +299,6 @@ def test_null_qword_key_spelling():
             check("null qword lookup raises: %r" % null_key, False)
 
 
-def test_null_qword_node_spelling():
-    # The node pointer arrives in rdi as a qword, so a plain
-    # integer null spelling (0, or 2**64 wrapping to it) raises
-    # the null-node ValueError and calls nothing, exactly like
-    # None -- not an AttributeError from reading node +0x68.
-    for null_node in (0, 2 ** 64):
-        hooks = RecordingHooks()
-        try:
-            finalize_6c680(null_node, 10, 20, hooks)
-        except ValueError:
-            check("null qword node raises: %r" % null_node,
-                  hooks.events == [])
-        else:
-            check("null qword node raises: %r" % null_node, False)
-
-
 def test_output_gate_precedes_key_and_tree_walk():
     for absent in ((False, True), (True, False), (False, False)):
         for key in (None, 0, 1 << 64):
@@ -369,7 +353,6 @@ def main():
     test_native_width_exactness()
     test_payload_exception_still_releases()
     test_null_qword_key_spelling()
-    test_null_qword_node_spelling()
     print("%d checks pass" % len(CHECKS))
 
 

@@ -31,8 +31,10 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_pointer(value):
-    # The native null branch at 0x5d4fd10 tests the +0x08 string.
-    # Checking RDI/RSI is a model input guard only.
+    # The +0x08 string field has observed target null tests.
+    # Wide-zero integer spellings take that null arm; opaque
+    # allocation ids stay live. Top-level record arguments are
+    # deliberately excluded: the binary dereferences them unchecked.
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -67,7 +69,7 @@ def copy_record(dest, src, tracker):
     allocation id, or None) and 'freed' (always []: the routine frees
     nothing on the normal path, including the dropped old string).
     """
-    if _is_null_pointer(dest) or _is_null_pointer(src):
+    if dest is None or src is None:
         raise NullRecordError("record copy on a null record pointer")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so

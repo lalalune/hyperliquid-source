@@ -1,3 +1,8 @@
+report 5 'No trace file to close' detail bytes 0
+CopyState 'a'
+options 0 status 0 None object None
+options 1 status 3 b'Cannot reset object ' object old
+options 18446744073709551616 status 0 None object None
 python3 tests/test_take_record_4e420_115.py
 ok: normal take moves fields, clears slot, destroys, deletes 0x38
 ok: pre-filled out pointer is dropped by the init, never deleted
@@ -24,3 +29,10 @@ ALL CHECKS PASSED
 python3 research/work-items/RE-001-record-copy-4fce0-115/verify.py
 instruction bytes checked: 75
 ALL CHECKS PASSED
+python3 tests/test_optiontypeinfo_systemclock_115.py
+148 tests passed, 0 failed
+python3 research/work-items/RE-001-optiontypeinfo-systemclock-115/verify.py
+gate spots checked: 0x5fcdfad, 0x5fd4895, 0x5fd4c99
+ALL CHECKS PASSED
+python3 research/work-items/RE-001-take-record-4e420-115/slot-reload/replay.py
+PASS slot reload, guarded calls, cold fragments and two LSDA controls

@@ -172,12 +172,6 @@ class RecordCopyTest(unittest.TestCase):
             copy_record(None, src, tracker)
         with self.assertRaises(NullRecordError):
             copy_record(src, None, tracker)
-        # Wide-zero destination/source are the same null qwords.
-        for null_pointer in (0, 2 ** 64):
-            with self.assertRaises(NullRecordError):
-                copy_record(null_pointer, src, tracker)
-            with self.assertRaises(NullRecordError):
-                copy_record(dict(src), null_pointer, tracker)
 
     def test_null_qword_source_string_skips_clone(self):
         # The +0x08 field is a qword pointer: a wide-zero source
