@@ -698,3 +698,38 @@ fn interpreted_class_transfers_match_live_root_and_spot_writes() {
         })
     }
 }
+
+#[test]
+fn restore_uses_binary64_reserve_before_deciding_to_credit_spot() {
+    // At 0x447c489 both exact decimal products end in .99. Only the
+    // larger one reaches the next integer before cvttsd2si at 0x447c4cf.
+    for (reserve, base, moved) in [
+        (99_999_999_999_999, 100_999_999_999_999, 1),
+        (999_999_999_999_999, 1_009_999_999_999_999, 0),
+        (999_999_999_999_999, 1_010_000_000_000_000, 1),
+    ] {
+        with_state(|gate, book| {
+            gate.accounts.weight_ledger = Some(ledger(USER, base, reserve));
+            gate.accounts.vaults.price = Some(10_000.);
+            gate.accounts.rewards.spot.tokens = specs(1);
+            let route = crate::account_preparation::Route {
+                user: USER,
+                token: 0,
+                class_four: false,
+                in_overrides: false,
+            };
+            route.restore_token(gate, book, 0, Some(0)).unwrap();
+
+            let root = gate.accounts.weight_ledger.as_ref().unwrap();
+            assert_eq!(root.accounts[&USER].base, base - moved);
+            assert_eq!(gate.accounts.vaults.aggregate, -moved);
+            let spot = &gate.accounts.rewards.spot.user_states;
+            if moved == 0 {
+                assert!(!spot.contains_key(&USER));
+                assert!(book.touched.is_empty());
+            } else {
+                assert_eq!(spot[&USER][&0].total, 100);
+            }
+        });
+    }
+}

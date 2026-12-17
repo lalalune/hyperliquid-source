@@ -71,22 +71,24 @@ class AbciLatencyRecord(unittest.TestCase):
         lines = [v for r in copies for k, v in r['own_operands'].items() if 'records3put' in k]
         self.assertEqual(len(set(lines)), 36)
 
+    def copies(self, code):
+        rules = REBUILD.rules_of(self.compiled, self.document)
+        return REBUILD.copies(self.compiled, self.document, rules, ['records3put'], code)
+
     def test_redirected_copy_operands_are_rejected(self):
-        base = {**self.document, 'records': [r for r in self.document['records'] if 'copy_of' not in r]}
-        self.assertEqual(len(REBUILD.copies(self.compiled, base)), 40)
+        self.assertEqual(len(self.copies({})), 40)
         # Rotation, constructor, drop glue, line writer, flag of one writer; BufWriter and file drops of one glue.
         for start, size, offset, change in [
                 (0x452a200, 477, 0x42, 8), (0x452a200, 477, 0xc5, 8), (0x452a200, 477, 0xcd, 16),
                 (0x452a200, 477, 0x13d, 16), (0x452a200, 477, 0x163, 8), (0x2df6940, 213, 0x3d, 16),
                 (0x2df6940, 213, 0xaf, 16)]:
             with self.subTest(start=hex(start), offset=hex(offset)), self.assertRaises((ValueError, KeyError)):
-                REBUILD.copies(self.compiled, base, {start: self.moved(start, size, offset, change)})
+                self.copies({start: self.moved(start, size, offset, change)})
 
     def test_two_copies_cannot_share_a_line_writer(self):
-        base = {**self.document, 'records': [r for r in self.document['records'] if 'copy_of' not in r]}
         change = 0x38dc850 - 0x38dd130  # The line writer of the copy at 0x452a3e0.
         with self.assertRaisesRegex(ValueError, 'another type'):
-            REBUILD.copies(self.compiled, base, {0x452a200: self.moved(0x452a200, 477, 0x13d, change)})
+            self.copies({0x452a200: self.moved(0x452a200, 477, 0x13d, change)})
 
     def test_changed_field_offset_is_not_matched(self):
         body = bytes.fromhex(self.compiled['finish']['body'])

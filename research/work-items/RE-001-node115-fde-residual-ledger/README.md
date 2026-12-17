@@ -43,7 +43,7 @@ python3 -B -m pytest -q tests/test_fde_residual_ledger_115.py
 | both first-party (same component) | 2,045 | 1,769,932 |
 | mixed owners or no neighbour | 18,272 | 14,499,716 |
 
-Linker placement follows codegen units, so this is a lead, not ownership. Inlining, monomorphisation and ThinLTO can place first-party code between dependency bodies and the reverse.
+Linker placement follows codegen units, so this is a lead, not ownership. A [later check](../RE-001-node115-neighbour-attribution-test/README.md) found the named component right in 78 of 195 functions reviewed since, and 645 of 2,367 "dependency" functions to be first-party. Inlining, monomorphisation and ThinLTO can place first-party code between dependency bodies and the reverse.
 
 ## Consequences for the audit
 

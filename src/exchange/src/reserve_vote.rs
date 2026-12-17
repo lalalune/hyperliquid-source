@@ -107,11 +107,16 @@ fn fraction(value: Decimal96) -> Result<u64, ReserveVoteError> {
         .map_err(|_| Rejected)
 }
 
+/// The text of a nonnegative fraction, scaled by `10^14`.
+pub(crate) fn fraction_text(text: &str) -> Result<u64, ReserveVoteError> {
+    fraction(number(text)?)
+}
+
 /// `0x4215700`: zero removes the LTV, any other value must be within 0.2 and 1. The
 /// target also derives a second fraction, `(1 + ltv) / 2`, or `2 ltv / (1 + ltv)` below
 /// one half, and requires 0.2 of it too. Every LTV in the range satisfies that.
 pub fn ltv(text: &str) -> Result<Change, ReserveVoteError> {
-    match fraction(number(text)?)? {
+    match fraction_text(text)? {
         0 => Ok(Change::Clear),
         ltv @ MIN_LTV..=BOLE_SCALE => Ok(Change::Set(ltv)),
         _ => Err(Rejected),
@@ -122,7 +127,7 @@ pub fn ltv(text: &str) -> Result<Change, ReserveVoteError> {
 pub fn rate_curve(text: [&str; 4]) -> Result<YearlyRateCurve, ReserveVoteError> {
     let mut words = [0; 4];
     for (word, text) in words.iter_mut().zip(text) {
-        *word = fraction(number(text)?)?;
+        *word = fraction_text(text)?;
     }
     let [base_rate, max_rate, kink_rate, optimal_utilization] = words;
     if optimal_utilization > BOLE_SCALE || base_rate > kink_rate || kink_rate > max_rate {
@@ -137,7 +142,7 @@ pub fn rate_curve(text: [&str; 4]) -> Result<YearlyRateCurve, ReserveVoteError> 
 }
 
 impl SpotView<'_> {
-    /// `0x46c8670`, used by another vote of the same handlers: zero clears the bound and
+    /// `0x46c8670`, used for the bounds of a backstop liquidator token: zero clears the bound and
     /// any other price is scaled by the first listed pair quoted in token 0, rounding
     /// half to even. The base decimals are those of the pair, not of `token`.
     pub fn price_bound(&self, token: u64, text: &str) -> Result<Change, ReserveVoteError> {
