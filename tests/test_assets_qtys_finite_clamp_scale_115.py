@@ -1,4 +1,4 @@
-"""RE-004 (#3908): the two #115 quantity scaling functions and their shared clamp."""
+"""RE-004 (#3908): six #115 quantity scaling functions and their shared clamp."""
 import hashlib
 import importlib.util
 import json
@@ -23,13 +23,13 @@ class QtysFiniteClampScaleTest(unittest.TestCase):
         cls.doc = json.loads((PACKET / "windows.json").read_text())
 
     def test_committed_bodies_match_target(self):
-        self.assertEqual(self.build.verify(self.target), (2, 705, 609))
+        self.assertEqual(self.build.verify(self.target), (6, 1483, 1270))
 
     def test_target_constants(self):
         self.assertEqual(self.target.at(0x459360, 8), struct.pack("<d", 2.0 ** 63))
         self.assertEqual(self.target.at(0x459808, 8), struct.pack("<d", -2.0 ** 63))
         values = [x.get("value") for ops in self.doc["operands"] for o in ops for x in o.get("equal", [])]
-        self.assertEqual(values.count("000000000000e043"), 8)
+        self.assertEqual(values.count("000000000000e043"), 16)
 
     def test_wrong_byte_is_rejected(self):
         body = bytearray((PACKET / "bodies.bin").read_bytes())
@@ -48,7 +48,7 @@ class QtysFiniteClampScaleTest(unittest.TestCase):
         for i, w in enumerate(self.doc["windows"]):
             hit = reg[w["start"]]
             self.assertEqual(len(hit), 1)
-            self.assertEqual((hit[0]["id"], hit[0]["end"], hit[0]["component"]), (w["id"], w["end"], "assets"))
+            self.assertEqual((hit[0]["id"], hit[0]["end"], hit[0]["component"]), (w["id"], w["end"], w["component"]))
             self.assertEqual(hit[0]["relocations"]["pointer"], ["relocations", i])
 
     def test_manifest(self):
