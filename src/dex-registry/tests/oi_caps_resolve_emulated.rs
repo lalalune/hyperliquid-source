@@ -232,3 +232,42 @@ fn resolve_matches_node115_records() {
     }
     assert_eq!(checked, 40);
 }
+
+/// Raw 7 checks the map count at 0x2c66ff8 and again at 0x24a4e75.
+/// At the inclusive limit the first unknown coin still reaches conversion.
+#[test]
+fn count_before_coin_lookup() {
+    let reg = registry("@0=BTC;abc@1=abc:X");
+    let coins: Vec<_> = (0..10_001).map(|i| format!("abc:{i:05}")).collect();
+    for count in [9_999, 10_000, 10_001] {
+        let mut visited = 0;
+        let caps = coins[..count].iter().map(|coin| {
+            visited += 1;
+            (coin.as_str(), None)
+        });
+        let err = reg
+            .resolve_open_interest_caps(caps, |m| m, |_, _| unreachable!())
+            .unwrap_err();
+        if count <= 10_000 {
+            assert_eq!(err, OiCapError::UnknownCoin("abc:00000".into()));
+            assert_eq!(visited, 1);
+        } else {
+            assert_eq!(err.tag(), Some(0x158));
+            assert_ne!(err, OiCapError::CoinTooLong);
+            assert_eq!(visited, 0);
+        }
+    }
+}
+
+#[test]
+fn count_is_an_unsigned_word() {
+    // Synthetic header lengths only. No coin storage should be needed.
+    let reg = DexRegistry::<AssetMetadata>::new();
+    for count in [1usize << 32, 1usize << 63, usize::MAX] {
+        let caps = (0..count).map(|_| panic!("read an oversized map"));
+        assert_eq!(
+            reg.resolve_open_interest_caps(caps, |m| m, |_, _| unreachable!()),
+            Err(OiCapError::TooManyEntries)
+        );
+    }
+}

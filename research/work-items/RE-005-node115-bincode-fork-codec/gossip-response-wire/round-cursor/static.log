@@ -1,0 +1,30 @@
+artifacts/node/115/hl-node: OK
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00000000064e6c38  0000000000000008 R_X86_64_RELATIVE                         58225c0
+00000000064e7f78  0000000000000008 R_X86_64_RELATIVE                         5822700
+0x5aac7c0	0x5aacc22	1122	.text	0xfc60bc	0xca6ed8		117602
+0x5aabd20	0x5aabf7a	602	.text	0xfc5f8c	0xca6ed8		117597
+0x5821250	0x5821335	229	.text	0xf9c43c	0xca6ed8		110727
+0x58225c0	0x58226fc	316	.text	0xf9c6ec	0xca6ed8		110746
+0x5822700	0x582270e	14	.text	0xf9c728	0xca6ed8		110747
+581 work/re005-round/fresh
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005821164 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5272cc>:
+ 5821164:	48 83 c0 04          	add    rax,0x4
+ 5821168:	48 89 46 20          	mov    QWORD PTR [rsi+0x20],rax
+ 582116c:	48 39 c8             	cmp    rax,rcx
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 935bdc dab6ee04 f2b6ee04 e6b6ee04 29b7ee04  ............)...
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 935c24 03caee04 1dcaee04 10caee04 a8caee04  ................

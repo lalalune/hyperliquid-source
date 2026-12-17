@@ -1,0 +1,118 @@
+RE-012 #3911 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+32ae9717e374e514260bffa208c1795574742026
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+binary: rustc
+commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+commit-date: 2026-07-14
+host: x86_64-unknown-linux-gnu
+release: 1.97.1
+LLVM version: 22.1.6
+Python 3.12.3
+7c90b7735da0144b024f2c60db5a307dd522cc84ec9c696ff3e1454bfc21d5e4  src/net-utils/src/tcp.rs
+1c649b31601e2539a15c49e9998ace1341fbc5dd9a54f82170092f0bc84953e9  src/net-utils/src/tcp/send_traffic.rs
+2e42e987333a3910efa4c6b2cbd055a1687e63cf73e490fa58a3f5c3d01e825c  src/node115-owned-frame-send/lib.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re012-errno/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 6 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+test tcp::send_traffic::short_write_reuses_one_charge ... ok
+test tcp::send_traffic::socket_write_preserves_errno_after_partial_header ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.02s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::frame_stats
+     Running unittests src/lib.rs (work/re012-errno/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 5 tests
+test tcp::frame_stats::block_counters_wrap_independently ... ok
+test tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix ... ok
+test tcp::frame_stats::rejected_lengths_and_empty_compressed_body_do_not_report ... ok
+test tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions ... ok
+test tcp::frame_stats::compressed_write_counts_body_even_when_io_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --test tcp_selected_send
+     Running tests/tcp_selected_send.rs (work/re012-errno/debug/deps/tcp_selected_send-5839d5139e4a4deb)
+
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+cargo +stable test --locked --offline --manifest-path src/node115-owned-frame-send/Cargo.toml --lib --test socket --test adversarial
+     Running unittests lib.rs (work/re012-errno/debug/deps/node115_owned_frame_send-1c866a3c209db489)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adversarial.rs (work/re012-errno/debug/deps/adversarial-e4141ace2ce19fcc)
+
+running 3 tests
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (work/re012-errno/debug/deps/socket-e0997b387b63133d)
+
+running 5 tests
+test linux_errno_classes ... ok
+test readiness_retry_refund_and_resume ... ok
+test shutdown_refunds_and_preempts_expiry ... ok
+test send_routes ... ok
+test refresh_snapshot_at_next_chunk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --features tcp-client --test tcp_polls -- each_wire_chunk write_policy_checks failed_write_charges
+     Running tests/tcp_polls.rs (work/re012-errno/debug/deps/tcp_polls-17ffca317c901448)
+
+running 3 tests
+test asynchronous::write_policy_checks_both_endpoint_exceptions_and_size_edges ... ok
+test asynchronous::each_wire_chunk_starts_its_own_timer_and_charges_once ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib tcp::client::retry_tests
+     Running unittests src/lib.rs (work/re012-errno/debug/deps/net_utils-2ea53cff086d1d95)
+
+running 3 tests
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --release --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re012-errno/release/deps/net_utils-7517ba3180959c59)
+
+running 6 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+test tcp::send_traffic::short_write_reuses_one_charge ... ok
+test tcp::send_traffic::socket_write_preserves_errno_after_partial_header ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.02s
+
+exit 0

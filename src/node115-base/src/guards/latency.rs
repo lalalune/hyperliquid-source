@@ -1,5 +1,6 @@
 //! The per-key check at node #115 0x5a30130, over the averages in [`super::EmaTracker`].
 use super::EmaTracker;
+use crate::runtime_utils::TrackedFile;
 use chrono::NaiveDateTime;
 
 /// Limits that the node reads from a reloadable file.
@@ -30,6 +31,27 @@ pub fn latency_fault(
     limits: &LatencyLimits,
     now: NaiveDateTime,
 ) -> Option<LatencyFault> {
+    check_latency(row, || limits, now)
+}
+
+impl TrackedFile<LatencyLimits> {
+    /// At #115 0x5a303a4 and 0x5a3043b each read reports a failed load.
+    /// Missing rows skip both reads. Only an above-limit average reads the mode.
+    pub fn latency_fault(
+        &self,
+        row: Option<(&EmaTracker, NaiveDateTime)>,
+        now: NaiveDateTime,
+        mut report: impl FnMut(std::fmt::Arguments<'_>),
+    ) -> Option<LatencyFault> {
+        check_latency(row, || self.value(&mut report), now)
+    }
+}
+
+fn check_latency<'a>(
+    row: Option<(&EmaTracker, NaiveDateTime)>,
+    mut limits: impl FnMut() -> &'a LatencyLimits,
+    now: NaiveDateTime,
+) -> Option<LatencyFault> {
     let Some((tracker, time)) = row else {
         return Some(LatencyFault::Absent);
     };
@@ -39,7 +61,7 @@ pub fn latency_fault(
     } else {
         0.
     };
-    if average > limits.max && limits.enforce {
+    if average > limits().max && limits().enforce {
         return Some(LatencyFault::High(average));
     }
     let delta = now.signed_duration_since(time);

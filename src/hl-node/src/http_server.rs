@@ -286,6 +286,9 @@ fn read_http_request(
     let mut buf = Vec::with_capacity(1024);
     let header_end = loop {
         if let Some(pos) = find_header_end(&buf) {
+            if pos > MAX_HTTP_HEAD_BYTES {
+                return Err(HttpError::HeadTooLarge);
+            }
             break pos;
         }
         if buf.len() > MAX_HTTP_HEAD_BYTES {
@@ -1046,6 +1049,32 @@ mod spot_meta_tests {
         let r3 = dispatch_request(&req("198.51.100.11", r#"{"type":"exchangeStatus"}"#), peer, &state).unwrap();
         assert_eq!(r3.0, 200);
         drop(state);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn single_packet_oversized_header_returns_431() {
+        let dir = std::env::temp_dir().join(format!("hl-node-hdr-431-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let cfg = HttpServerConfig {
+            bind_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(engine, cfg).unwrap();
+        let addr = server.local_addr();
+        let mut stream = TcpStream::connect(addr).unwrap();
+        let pad = "A".repeat(MAX_HTTP_HEAD_BYTES + 256);
+        let req = format!("GET /health HTTP/1.1\r\nHost: localhost\r\nX-Pad: {pad}\r\n\r\n");
+        stream.write_all(req.as_bytes()).unwrap();
+        let mut resp = String::new();
+        let _ = stream.read_to_string(&mut resp);
+        assert!(resp.starts_with("HTTP/1.1 431"), "expected 431, got: {resp}");
+        drop(server);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

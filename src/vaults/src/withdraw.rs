@@ -49,6 +49,62 @@ pub struct WithdrawDepositor {
     pub unlock_time: GateDateTime,
 }
 
+impl WithdrawDepositor {
+    /// Project a settled position into the withdrawal gate (0x44ab8d3).
+    /// Assumes a valid packed chrono timestamp. Compare with a request
+    /// expressed in CE days, as in action dispatch. Tag 1 ignores the lock.
+    pub fn from_deposit(entry: &crate::deposit::DepositorRecord, lockup_seconds: f64) -> Self {
+        let stamp = entry.timestamp_aux;
+        let date = i32::from_le_bytes(stamp[..4].try_into().unwrap());
+        let seconds = u32::from_le_bytes(stamp[4..8].try_into().unwrap());
+        let mut nanos = u32::from_le_bytes(stamp[8..].try_into().unwrap());
+        let years = (date >> 13) - 1;
+        let days = years * 365 + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ((date >> 4) & 511);
+
+        // 0x15ed96e falls back to rounded microseconds. The caller caps
+        // the combined duration at i64::MAX nanoseconds (0x44ab905).
+        let delay = std::time::Duration::try_from_secs_f64(lockup_seconds).unwrap_or_else(|_| {
+            let micros = (lockup_seconds * 1e6).round();
+            std::time::Duration::from_micros(if micros.is_finite() { micros as u64 } else { 0 })
+        });
+        let delta = delay.as_nanos().min(i64::MAX as u128) as u64;
+        const SECOND: u32 = 1_000_000_000;
+        // 0x162a9c9 preserves a leap second until the addition exits it.
+        if nanos >= SECOND && delta + u64::from(nanos) >= 2_000_000_000 {
+            nanos -= SECOND;
+        }
+        let elapsed = u64::from(seconds) * u64::from(SECOND) + u64::from(nanos) + delta;
+        let whole = elapsed / u64::from(SECOND);
+        let day = days + (whole / 86_400) as i32;
+        let unlock_time = if nanos >= SECOND {
+            GateDateTime {
+                date_days: days,
+                seconds,
+                nanos: nanos + delta as u32,
+            }
+        } else if day > 95_745_399 {
+            // 0x44ab9cf selects the entire maximum timestamp at 0x4679d0.
+            GateDateTime {
+                date_days: 95_745_399,
+                seconds: 86_399,
+                nanos: 999_999_999,
+            }
+        } else {
+            GateDateTime {
+                date_days: day,
+                seconds: (whole % 86_400) as u32,
+                nanos: (elapsed % u64::from(SECOND)) as u32,
+            }
+        };
+        Self {
+            share_fraction: entry.weight,
+            unlock_time,
+        }
+    }
+}
+
 /// Inputs to [`evaluate_withdraw_gate`] (`0x44ab4a0`).
 #[derive(Clone, Debug)]
 pub struct WithdrawGateRequest {

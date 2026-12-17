@@ -213,3 +213,109 @@ fn only_higher_summary_redirects_commit() {
         assert!(actions.is_empty());
     }
 }
+
+fn proposal_six() -> node115_consensus::ConsensusBlock {
+    use node115_consensus::{
+        BlockJustification, Certificate, ConsensusBlock, nested_certificate::sigmap::SigMap,
+    };
+
+    ConsensusBlock {
+        proposer: [9; 20],
+        tx_hashes: vec![[10; 32], [11; 32]],
+        justification: BlockJustification::Qc(Certificate {
+            sigs: SigMap::empty_ring(),
+            pair: [0; 2],
+            f30: 5,
+            f38: 4,
+            f40: 0,
+            hash: [5; 32],
+        }),
+    }
+}
+
+#[test]
+fn proposal_commit_sees_the_new_row_for_a_previously_retained_qc() {
+    let (mut state, batches) = fixture();
+    state.pending_blocks.remove(&[6; 32]);
+    let mut rounds = node115_consensus::RoundState::new([1; 20], 7);
+    let mut book = RequestBook::new();
+    let mut actions = vec![];
+    let (receipt, commit) = state.handle_admitted_proposal(
+        &mut rounds,
+        &Leader,
+        &proposal_six(),
+        |state, block| {
+            assert_eq!(state.committed_round, 1);
+            let row = PendingBlockHeader::from_block(block, [6; 32], PACKED_UNIX_EPOCH);
+            state.pending_blocks.insert(row.block_hash, row);
+            Ok::<_, u8>(())
+        },
+        &batches,
+        timed_requests(&mut book, &mut actions, PACKED_UNIX_EPOCH, 22),
+    );
+    assert!(!receipt.unwrap().updated_highest_qc);
+    assert_eq!(state.signer_rounds[&[9; 20]], 6);
+    let TwoChainCommitOutcome::Committed {
+        new_committed_round,
+        committed_blocks,
+    } = commit
+    else {
+        panic!("the newly available certified block must extend the walk");
+    };
+    assert_eq!((new_committed_round, state.committed_round), (5, 5));
+    assert_eq!(
+        committed_blocks
+            .iter()
+            .map(|b| b.block_hash[0])
+            .collect::<Vec<_>>(),
+        [2, 3, 4, 5]
+    );
+    assert!(actions.is_empty());
+}
+
+#[test]
+fn proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc() {
+    for missing in [false, true] {
+        let (mut state, batches) = fixture();
+        state.highest_qc = None;
+        state.pending_blocks.remove(&[6; 32]);
+        if missing {
+            state.pending_blocks.remove(&[5; 32]);
+        }
+        let mut rounds = node115_consensus::RoundState::new([1; 20], 5);
+        let mut book = RequestBook::new();
+        let mut actions = vec![];
+        let (receipt, commit) = state.handle_admitted_proposal(
+            &mut rounds,
+            &Leader,
+            &proposal_six(),
+            |state, _| {
+                assert_eq!(state.highest_certificate().unwrap().hash, [5; 32]);
+                assert_eq!(state.committed_round, 1);
+                Err(1u8)
+            },
+            &batches,
+            timed_requests(&mut book, &mut actions, PACKED_UNIX_EPOCH, 22),
+        );
+        assert_eq!(receipt.unwrap_err(), 1);
+        assert_eq!(rounds.round, 6);
+        assert!(state.signer_rounds.is_empty());
+        if missing {
+            assert_eq!(commit, TwoChainCommitOutcome::NoCommit);
+            assert_eq!(state.committed_round, 1);
+            assert_eq!(actions.len(), 1);
+            assert_eq!(actions[0].hash, [5; 32]);
+            assert_eq!(book[&[5; 32]].reasons, [0].into());
+        } else {
+            assert!(matches!(
+                commit,
+                TwoChainCommitOutcome::Committed {
+                    new_committed_round: 4,
+                    ..
+                }
+            ));
+            assert_eq!(state.committed_round, 4);
+            assert!(actions.is_empty());
+        }
+    }
+}

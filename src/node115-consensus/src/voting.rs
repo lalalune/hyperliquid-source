@@ -362,6 +362,26 @@ impl HotStuffVoteState {
         Ok(outcome)
     }
 
+    /// Complete the admitted proposal event. Both storage exits (0x2e0f3dd
+    /// and 0x2e102b5) reach 0x2e0b612 with the same state pointer. Even a
+    /// rejected insert can leave a newly certified chain ready to commit.
+    pub fn handle_admitted_proposal<E>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        proposers: &impl ProposerProvider,
+        block: &ConsensusBlock,
+        store: impl FnOnce(&mut Self, &ConsensusBlock) -> Result<(), E>,
+        batches: &batch_lookup::BatchStore,
+        requests: request::VoteRequests<'_, impl FnMut([u8; 32], u8) -> Option<u64>>,
+    ) -> (
+        Result<ProcessQcOutcome, E>,
+        crate::commit::TwoChainCommitOutcome,
+    ) {
+        let receipt = self.process_admitted_proposal(rounds, proposers, block, store);
+        let commit = self.commit_pending(batches, requests);
+        (receipt, commit)
+    }
+
     /// Vote receipt at 0x2e0b61c through the stake lookup at 0x2e0e9e3.
     /// The caller supplies the round timestamps at state+0x6d0 and the signed
     /// admission check (0x27865d0). Return the next stake lookup round, or
