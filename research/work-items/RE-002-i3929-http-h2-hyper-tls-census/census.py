@@ -43,6 +43,36 @@ WINDOW_PREFIX = "node115-i3929-h2-"
 MIN_BYTES = 48
 MIN_UNMASKED_BYTES = 36
 
+# Reviewed replays of this census, not independent occupied windows. See
+# README.md, "Replay overlap repair". Pins deliberately fail closed on drift.
+REVIEWED_REPLAYS = {
+    "RE-002-node115-tokio-h2-block-on-link/linked-comparison.json": "432fbed01148b92f6883a941125e41786b6ab060b2968549c40ab2d91f9c95b2",
+    "RE-002-node115-tokio-h2-dealloc-link/linked-comparison.json": "3c95e3f0585ba96c163970fb0d4aac7b2518edc5e861622daec04a79648f5bcb",
+    "RE-002-node115-tokio-h2-task-handles-link/linked-comparison.json": "b43a2fdbc7dd7d9af8f7ed89ab4480ca7981933d10720eb4e5df380d3a4bc73c",
+    "RE-002-node115-tokio-h2-task-polls-link/linked-comparison.json": "1797c50071d789aeedd4edc83e9e4b7685dbc0e4c11f1cb3a9149066e3f58da2",
+    "RE-002-node115-tokio-h2-vectored-write-link/linked-comparison.json": "459db0c5c21dde5217c163c05b0a86a200336129f7a2fa6866a761f8b1ea2e4d",
+    "RE-011-node115-evm-rpc-identity-batch-8/records.json": "36ca05fcffc29d02714712689b2a5d2558424fa0062bdfca96c86d34a540c167",
+}
+
+
+def reviewed_replay_rows(path, raw, originals):
+    """Return only pinned records with an original census extent and digest."""
+    rel = path.relative_to(ROOT / "research/work-items").as_posix()
+    expected = REVIEWED_REPLAYS.get(rel)
+    if expected is None or hashlib.sha256(raw).hexdigest() != expected:
+        return set()
+    doc = json.loads(raw)
+    if doc.get("target_sha256") != TARGET_SHA256:
+        return set()
+    own = {(r["start"], r["end"], r["target_body_sha256"]): r["id"]
+           for r in originals}
+    result = set()
+    for r in doc["records"]:
+        key = (r["start"], r["end"], r.get("sha256", r.get("target_body_sha256")))
+        if key in own and r.get("id", own[key]) == own[key]:
+            result.add(key)
+    return result
+
 CRATE_RULES = [
     ("h2", ("_ZN2h2", "h2.."), ("vendored-crates:h2", "h2", "0.3.26", "MIT")),
     ("hyper_tls", ("_ZN9hyper_tls", "hyper_tls.."), ("vendored-crates:hyper-tls", "hyper-tls", "0.5.0", "MIT OR Apache-2.0")),
@@ -198,11 +228,13 @@ def load_occupied_intervals():
             continue
         intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
+    originals = json.loads((HERE / "census.json").read_text())["records"]
     for p in sorted(wi_root.glob("*/*.json")):
         if p.parent.name == HERE.name or p.name == "licenses.json":
             continue
         try:
-            d = json.loads(p.read_text())
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except Exception:
             continue
         rows = None
@@ -215,6 +247,7 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        reviewed = reviewed_replay_rows(p, raw, originals)
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -227,6 +260,8 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith("0x") else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                if (s, e, w.get("sha256", w.get("target_body_sha256"))) in reviewed:
+                    continue
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
                     continue
