@@ -13,17 +13,21 @@
 //! - `0x2a05f60` (26 core methods), `0x2e375a0` (`net_version`, `web3_clientVersion`),
 //!   `0x17512f3` (`eth_sendRawTransaction`): all 29 registered JSON-RPC methods.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 
 use evm::{EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
 use global_constants::ChainName;
 use node115_block_number_text::{parse_number_text, NumberSelector};
+use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
 
 use crate::block_id::{parse_block_id_text, BlockIdText};
 use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles};
 use crate::fee_history_result::FeeHistoryResult;
-use crate::forwarder::decode_raw_tx_hex;
+use crate::forwarder::{
+    decode_raw_tx_hex, finish_forward_body, forward_url_for_selector, ForwardError, ForwardErrorKind,
+    Response,
+};
 use crate::gas_price::{gas_price_quote, ParentGas};
 use crate::limiter::{
     validate_log_filter_limits, ExpensiveCallLimiter, LimiterSelector, PermitOutcome,
@@ -247,12 +251,20 @@ pub struct InMemoryEvmRpcBackend {
     pub receipts: BTreeMap<[u8; 32], RpcReceipt>,
     pub logs: Vec<RpcLog>,
     pub big_block_users: BTreeSet<[u8; 20]>,
+    forward_replies: VecDeque<Response>,
     pub forwarded_raw_txs: Vec<Vec<u8>>,
     pub call_result_override: Option<Result<Vec<u8>, String>>,
     pub estimate_gas_override: Option<Result<u64, String>>,
 }
 
 impl InMemoryEvmRpcBackend {
+    /// Supply an offline completion for the next admitted forward. A malformed
+    /// reply occupies one slot. Reconstruction boundaries leave the queue intact.
+    pub fn queue_forward_body(&mut self, body: &str) -> Result<(), Finished<SelectionError>> {
+        self.forward_replies.push_back(finish_forward_body(body)?);
+        Ok(())
+    }
+
     pub fn new(chain: ChainName) -> Self {
         Self {
             chain,
@@ -265,6 +277,7 @@ impl InMemoryEvmRpcBackend {
             receipts: BTreeMap::new(),
             logs: Vec::new(),
             big_block_users: BTreeSet::new(),
+            forward_replies: VecDeque::new(),
             forwarded_raw_txs: Vec::new(),
             call_result_override: None,
             estimate_gas_override: None,
@@ -425,9 +438,60 @@ impl EvmRpcServer {
             return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
         };
 
+        if canonical_method == EVM_RPC_WRITE_FORWARD_METHOD {
+            return self
+                .handle_forward(&id_json, params)
+                .unwrap_or_else(|err| error_envelope(&id_json, err.code, &err.message));
+        }
+
         match self.dispatch_method(canonical_method, params) {
             Ok(result_json) => format!(r#"{{"jsonrpc":"2.0","id":{id_json},"result":{result_json}}}"#),
             Err(err) => error_envelope(&id_json, err.code, &err.message),
+        }
+    }
+
+    fn handle_forward(&mut self, id: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        let Some(hex_str) = params.first().and_then(JsonVal::as_str) else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let raw = decode_raw_tx_hex(hex_str.as_bytes())
+            .map_err(|_| RpcError::invalid_params("invalid raw transaction hex"))?;
+        if raw.is_empty() {
+            return Err(RpcError::invalid_params("empty raw transaction"));
+        }
+        let local = |err: ForwardError| RpcError::new(err.jsonrpc_code, err.message());
+        forward_url_for_selector(self.backend.chain as u8).map_err(local)?;
+        self.backend.forwarded_raw_txs.push(raw);
+
+        // The offline backend models an absent reply as a failed send.
+        // At 0x16b4190 the result comes from the poll, never from local tx bytes.
+        let response = self
+            .backend
+            .forward_replies
+            .pop_front()
+            .ok_or_else(|| local(ForwardError::new(ForwardErrorKind::UnableToSend)))?;
+        match response {
+            Response::Success { hash, .. } => Ok(format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"result":"{}"}}"#,
+                encode_0x_bytes(&hash)
+            )),
+            Response::Error {
+                code, message, data, ..
+            } => {
+                // 0x17027d0 quotes the message but writes present data as raw JSON.
+                let text = String::from_utf8(message).expect("decoded JSON string");
+                let quoted = encode_selected(&Data::String(text)).expect("string writer");
+                let message = std::str::from_utf8(&quoted).expect("quoted UTF-8");
+                let mut out = format!(
+                    r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":{code},"message":{message}"#
+                );
+                if let Some(bytes) = data {
+                    out.push_str(r#","data":"#);
+                    out.push_str(std::str::from_utf8(&bytes).expect("serialized JSON"));
+                }
+                out.push_str("}}");
+                Ok(out)
+            }
         }
     }
 
@@ -643,19 +707,6 @@ impl EvmRpcServer {
             "eth_call" => self.handle_eth_call(params),
             "eth_estimateGas" => self.handle_eth_estimate_gas(params),
             "eth_getLogs" => self.handle_eth_get_logs(params),
-            "eth_sendRawTransaction" => {
-                let Some(hex_str) = params.first().and_then(JsonVal::as_str) else {
-                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-                };
-                let raw = decode_raw_tx_hex(hex_str.as_bytes())
-                    .map_err(|_| RpcError::invalid_params("invalid raw transaction hex"))?;
-                if raw.is_empty() {
-                    return Err(RpcError::invalid_params("empty raw transaction"));
-                }
-                let tx_hash = evm::keccak256(&raw);
-                self.backend.forwarded_raw_txs.push(raw);
-                Ok(json_quote(&encode_0x_bytes(&tx_hash)))
-            }
             _ => Err(RpcError::new(JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)),
         }
     }

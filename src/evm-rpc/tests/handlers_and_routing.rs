@@ -235,10 +235,14 @@ fn all_29_node115_methods_registered_and_exercised() {
     );
     assert!(logs.contains(r#""data":"0xdead""#), "got {logs}");
 
+    let peer_hash = "ab".repeat(32);
+    srv.backend
+        .queue_forward_body(&format!(r#"{{"result":"0x{peer_hash}"}}"#))
+        .unwrap();
     let (_, fwd) = srv.handle_http_body(
         br#"{"jsonrpc":"2.0","id":29,"method":"eth_sendRawTransaction","params":["0x02f80102"]}"#,
     );
-    assert!(fwd.contains(r#""result":"0x"#), "got {fwd}");
+    assert!(fwd.contains(&format!(r#""result":"0x{peer_hash}""#)), "got {fwd}");
     assert_eq!(srv.backend.forwarded_raw_txs, vec![vec![0x02, 0xf8, 0x01, 0x02]]);
 }
 
