@@ -76,3 +76,34 @@ python3 -B -m unittest tests.test_node115_consensus_nested_qc_decision_bytes
 
 Build: rustc 1.95.0, release ThinLTO, overflow checks, explicit `codegen-units=16`, tikv-jemallocator 0.6.0,
 `-Wl,--emit-relocs` (link-time only). No component gate changes.
+
+## Addendum: codegen-unit probe (narrows, no match)
+
+[cgu_probe.py](cgu_probe.py) builds the unchanged source and one payload variant with codegen-units 16 and 1.
+Its output is appended to offline.log. Instruction counts are capstone instructions with branch targets and RIP
+displacements normalized.
+
+| Source | codegen-units | Bytes (target 749) | Leading equal instructions | Matched target instructions (of 168) |
+|---|---|---|---|---|
+| packet src/main.rs | 16 | 749 | 32 | 150 |
+| packet src/main.rs | 1 | 808 | 32 | 151 |
+| tag 0x13 = BadA(String) | 16 | 742 | 32 | 149 |
+| tag 0x13 = BadA(String) | 1 | 787 | 47 | 158 |
+
+Observations:
+
+1. With BadA(String) and codegen-units=1, the verify call and the 0x2e / 0x10 / 0x13 / 0x20 result switch
+   line up with node 115 (47 leading instructions). The same setting reproduces the drop glue
+   drop_in_place<QcError> 0x59539d0 exactly
+   ([RE-008-node115-consensus-qc-error-drop-bytes](../RE-008-node115-consensus-qc-error-drop-bytes/README.md)).
+2. The rebuilt drop_in_place<Qc> is 0x37d = 893 B at codegen-units=1. The node 115 drop_in_place<Qc> FDE
+   0x5953240 is 171 B and calls 0x51dda90 out of line from its BTree branch.
+
+Inference: at codegen-units=1 the BTree IntoIter step is inlined into the rebuilt Qc drop. That drop is then
+too large to inline into the check, so the check keeps a call on the genesis temporary that node 115 does not
+have. This points to a codegen-unit placement like the one found in RE-008-node115-btree-encoder-unroll-layout,
+not to a source difference. It has not been shown.
+
+Remaining unknowns: the partition that keeps 0x51dda90 out of line, the order of the genesis hash zeroing,
+and the branch chain node 115 uses for the round-order test, where the rebuild uses setcc/or. No byte credit
+and no registration.
