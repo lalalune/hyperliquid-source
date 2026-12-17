@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,885,573/4,952,250 (98.65%) | 4,160/7,365 (56.48%) | 7,365/7,365 (100.00%) |
-| node115 | rust-core | 4,970,618/5,029,769 (98.82%) | 7,702/11,708 (65.78%) | 11,708/11,708 (100.00%) |
+| node115 | rust-alloc | 4,885,576/4,952,250 (98.65%) | 4,161/7,365 (56.50%) | 7,365/7,365 (100.00%) |
+| node115 | rust-core | 4,970,655/5,029,769 (98.82%) | 7,705/11,708 (65.81%) | 11,708/11,708 (100.00%) |
 | node115 | rust-std | 442,644/455,550 (97.17%) | 559/1,050 (53.24%) | 1,050/1,050 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,549,975/11,853,574 (97.44%) | 34,675/43,202 (80.26%) | 43,202/43,202 (100.00%) |
+| node115 | vendored-crates | 11,550,584/11,853,574 (97.44%) | 34,701/43,202 (80.32%) | 43,202/43,202 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -77,7 +77,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,008,378/83,719,936 bytes (38.23268%). Raw-equal positions: 31,431,739/83,719,936 (37.54391%). Whole ELF reproduced: no.
+Compared .text: 32,008,378/83,719,936 bytes (38.23268%). Raw-equal positions: 31,432,478/83,719,936 (37.54479%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -198,11 +198,11 @@ Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a comp
 | [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x2312020..0x23120f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x5b26420..0x5b264f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x229b760..0x229b88e` | Rust ABCI action group with independent RELA placement | 302/302 (100.00%) |
-| [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 206/226 (91.15%) |
-| [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 208/226 (92.04%) |
-| [ABCI batch output vector drop (0x2305400)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2305400..0x2305505` | first-party clean-room rebuild | 241/261 (92.34%) |
-| [ABCI batch output vector drop (0x5b16ef0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5b16ef0..0x5b16ff5` | first-party clean-room rebuild | 245/261 (93.87%) |
-| [ABCI batch producer input vector drop (0x5b0c670)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5b0c670..0x5b0c752` | first-party clean-room rebuild | 210/226 (92.92%) |
+| [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 226/226 (100.00%) |
+| [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 226/226 (100.00%) |
+| [ABCI batch output vector drop (0x2305400)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x2305400..0x2305505` | first-party clean-room rebuild | 261/261 (100.00%) |
+| [ABCI batch output vector drop (0x5b16ef0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b16ef0..0x5b16ff5` | first-party clean-room rebuild | 261/261 (100.00%) |
+| [ABCI batch producer input vector drop (0x5b0c670)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b0c670..0x5b0c752` | first-party clean-room rebuild | 226/226 (100.00%) |
 | [ABCI evm checkpoint select (0x3d5dca0)](../research/work-items/RE-009-node115-abci-maintenance-identity/collector.json) | `0x3d5dca0..0x3d5dfb0` | first-party clean-room rebuild | 712/784 (90.82%) |
 | [ABCI EVM checkpoint message (0x41ca900)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x41ca900..0x41ca978` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
 | [ABCI EVM checkpoint directory (0x41ca800)](../research/work-items/RE-009-node115-abci-diagnostic-placement/records.json) | `0x41ca800..0x41ca878` | Rust ABCI diagnostics with independently placed RELA fields | 120/120 (100.00%) |
@@ -23247,7 +23247,7 @@ Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a comp
 | [foundation observer insertion (0x51ef4f0)](../research/work-items/RE-002-node115-hashbrown-observer-tree-link/linked-comparison.json) | `0x51ef4f0..0x51ef6ee` | Rust observer tree operations | 510/510 (100.00%) |
 | [foundation observer deque samples (0x1540d80)](../research/work-items/RE-001-node115-foundation-observer/records.json) | `0x1540d80..0x1541033` | sysroot-crate rebuild | 679/691 (98.26%) |
 | [foundation config path Display (0x14fcb40)](../research/work-items/RE-001-node115-foundation-restart/records.json) | `0x14fcb40..0x14fcb54` | sysroot-crate rebuild | 16/20 (80.00%) |
-| [Rust 1.95.0 ABCI owned group drain guard (0x57dda70)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x57dda70..0x57ddac2` | published-artifact | 79/82 (96.34%) |
+| [Rust 1.95.0 ABCI owned group drain guard (0x57dda70)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x57dda70..0x57ddac2` | published-artifact | 82/82 (100.00%) |
 | [alloc BTreeMap peer status iterator next (0x5135900)](../research/work-items/RE-012-node115-peer-response-queue/tree-next-link/offline.log) | `0x5135900..0x5135b24` | sysroot-crate rebuild | 548/548 (100.00%) |
 | [foundation cache Display (0x58621b0)](../research/work-items/RE-001-node115-foundation-cache-path/records.json) | `0x58621b0..0x58621c4` | sysroot-crate rebuild | 17/20 (85.00%) |
 | [Collect nonblank restore arguments (0x1541040)](../research/work-items/RE-009-node115-restore-directory-copy/records.json) | `0x1541040..0x154130a` | sysroot-crate rebuild | 666/714 (93.28%) |
@@ -30183,9 +30183,9 @@ Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a comp
 | [foundation config Once shim (0x150be10)](../research/work-items/RE-001-node115-foundation-restart/records.json) | `0x150be10..0x150be76` | sysroot-crate rebuild | 90/102 (88.24%) |
 | [foundation config Once shim (0x1568710)](../research/work-items/RE-001-node115-foundation-restart/records.json) | `0x1568710..0x1568776` | sysroot-crate rebuild | 90/102 (88.24%) |
 | [core Display for borrowed Chrono date-time (0x57a6f10)](../research/work-items/RE-012-node115-visor-state-publication/records.json) | `0x57a6f10..0x57a6f61` | sysroot-crate rebuild | 75/81 (92.59%) |
-| [Rust 1.95.0 ABCI owned group drop map iterator (0x5b19220)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b19220..0x5b192d0` | published-artifact | 166/176 (94.32%) |
-| [Rust 1.95.0 ABCI owned group drop group iterator (0x5b1b760)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b1b760..0x5b1b7e4` | published-artifact | 118/132 (89.39%) |
-| [Rust 1.95.0 ABCI owned group drop zip iterator (0x5b1f380)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b1f380..0x5b1f430` | published-artifact | 163/176 (92.61%) |
+| [Rust 1.95.0 ABCI owned group drop map iterator (0x5b19220)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b19220..0x5b192d0` | published-artifact | 176/176 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop group iterator (0x5b1b760)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b1b760..0x5b1b7e4` | published-artifact | 132/132 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop zip iterator (0x5b1f380)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b1f380..0x5b1f430` | published-artifact | 176/176 (100.00%) |
 | [Drop the three loaded EVM tables and hub (0x38f85e0)](../research/work-items/RE-009-node115-loaded-evm-tables/records.json) | `0x38f85e0..0x38f8680` | sysroot-crate rebuild | 124/160 (77.50%) |
 | [Account route unwind (0x3cf05f0)](../research/work-items/RE-009-node115-loaded-evm-tables/records.json) | `0x3cf05f0..0x3cf067b` | sysroot-crate rebuild | 109/139 (78.42%) |
 | [Contract route unwind (0x3cf0290)](../research/work-items/RE-009-node115-loaded-evm-tables/records.json) | `0x3cf0290..0x3cf031b` | sysroot-crate rebuild | 109/139 (78.42%) |
@@ -75696,51 +75696,51 @@ Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a comp
 | [Consensus JSON N/Q digest (0x53655e0)](../research/work-items/RE-008-node115-consensus-tagged-fields/records.json) | `0x53655e0..0x53659f4` | serde 1.0.229, serde_json 1.0.154 and impl-serde 0.4.0 with independent Rust outer tag writers | 967/1,044 (92.62%) |
 | [Consensus JSON N/Q unit (0x5365a00)](../research/work-items/RE-008-node115-consensus-tagged-fields/records.json) | `0x5365a00..0x5365df4` | serde 1.0.229, serde_json 1.0.154 and impl-serde 0.4.0 with independent Rust outer tag writers | 944/1,012 (93.28%) |
 | [Rust 1.95.0 ABCI owned group drop written rows (0x233c100)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x233c100..0x233c1a3` | published-artifact | 147/163 (90.18%) |
-| [Rust 1.95.0 ABCI owned group drop written rows (0x5b6d0b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b6d0b0..0x5b6d153` | published-artifact | 149/163 (91.41%) |
+| [Rust 1.95.0 ABCI owned group drop written rows (0x5b6d0b0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b6d0b0..0x5b6d153` | published-artifact | 163/163 (100.00%) |
 | [Rust 1.95.0 ABCI owned group drain rows (0x29e1f30)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x29e1f30..0x29e20d2` | published-artifact | 370/418 (88.52%) |
 | [Rust 1.95.0 ABCI owned group drop owned iterator (0x29e2460)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x29e2460..0x29e2542` | published-artifact | 202/226 (89.38%) |
 | [Rust 1.95.0 ABCI owned group drop zip (0x29eab00)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x29eab00..0x29eab90` | published-artifact | 132/144 (91.67%) |
-| [Rust 1.95.0 ABCI owned group drop zip (0x5b1a720)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b1a720..0x5b1a7b0` | published-artifact | 134/144 (93.06%) |
+| [Rust 1.95.0 ABCI owned group drop zip (0x5b1a720)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b1a720..0x5b1a7b0` | published-artifact | 144/144 (100.00%) |
 | [Rust 1.95.0 ABCI owned group row producer (0x2a195b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x2a195b0..0x2a1970a` | published-artifact | 283/346 (81.79%) |
-| [Rust 1.95.0 ABCI owned group zip callback (0x2a6d9d0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x2a6d9d0..0x2a6da1a` | published-artifact | 70/74 (94.59%) |
-| [Rust 1.95.0 ABCI owned group drop pending map (0x2c9fb70)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x2c9fb70..0x2c9fc52` | published-artifact | 202/226 (89.38%) |
-| [Rust 1.95.0 ABCI owned group drop pending map (0x563ab60)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x563ab60..0x563ac42` | published-artifact | 208/226 (92.04%) |
+| [Rust 1.95.0 ABCI owned group zip callback (0x2a6d9d0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x2a6d9d0..0x2a6da1a` | published-artifact | 74/74 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop pending map (0x2c9fb70)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x2c9fb70..0x2c9fc52` | published-artifact | 226/226 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop pending map (0x563ab60)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x563ab60..0x563ac42` | published-artifact | 226/226 (100.00%) |
 | [Rust 1.95.0 ABCI owned group collect rows (0x2ccda40)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x2ccda40..0x2ccdbeb` | published-artifact | 363/427 (85.01%) |
 | [Rust 1.95.0 ABCI owned group epoch guard (0x4e50e40)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x4e50e40..0x4e50e87` | published-artifact | 59/71 (83.10%) |
-| [Rust 1.95.0 ABCI owned group drop join (0x4f31e60)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x4f31e60..0x4f31f56` | published-artifact | 215/246 (87.40%) |
-| [Rust 1.95.0 ABCI owned group drop join (0x562d1a0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x562d1a0..0x562d296` | published-artifact | 219/246 (89.02%) |
-| [Rust 1.95.0 ABCI owned group drop join (0x5a471b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a471b0..0x5a472a6` | published-artifact | 219/246 (89.02%) |
+| [Rust 1.95.0 ABCI owned group drop join (0x4f31e60)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x4f31e60..0x4f31f56` | published-artifact | 246/246 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop join (0x562d1a0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x562d1a0..0x562d296` | published-artifact | 246/246 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop join (0x5a471b0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5a471b0..0x5a472a6` | published-artifact | 246/246 (100.00%) |
 | [Rust 1.95.0 ABCI owned group drop local job (0x4f32230)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x4f32230..0x4f32345` | published-artifact | 238/277 (85.92%) |
-| [Rust 1.95.0 ABCI owned group drop paired results (0x4f34780)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x4f34780..0x4f348d6` | published-artifact | 299/342 (87.43%) |
-| [Rust 1.95.0 ABCI owned group drop paired results (0x5a51b90)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a51b90..0x5a51ce6` | published-artifact | 306/342 (89.47%) |
+| [Rust 1.95.0 ABCI owned group drop paired results (0x4f34780)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x4f34780..0x4f348d6` | published-artifact | 342/342 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop paired results (0x5a51b90)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5a51b90..0x5a51ce6` | published-artifact | 342/342 (100.00%) |
 | [Rust 1.95.0 ABCI owned group run job (0x5445b60)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5445b60..0x5445d09` | published-artifact | 368/425 (86.59%) |
 | [Rust 1.95.0 ABCI owned group run job (0x5447a50)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5447a50..0x5447bf9` | published-artifact | 369/425 (86.82%) |
-| [Rust 1.95.0 ABCI owned group take local result (0x54485f0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x54485f0..0x544876d` | published-artifact | 328/381 (86.09%) |
-| [Rust 1.95.0 ABCI owned group take cross result (0x54488b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x54488b0..0x5448a19` | published-artifact | 308/361 (85.32%) |
-| [Rust 1.95.0 ABCI owned group take worker result (0x5448a20)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5448a20..0x5448b52` | published-artifact | 263/306 (85.95%) |
-| [Rust 1.95.0 ABCI owned group drop job closure (0x562f590)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x562f590..0x562f696` | published-artifact | 235/262 (89.69%) |
-| [Rust 1.95.0 ABCI owned group drop result cell (0x5630410)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5630410..0x563050c` | published-artifact | 234/252 (92.86%) |
-| [Rust 1.95.0 ABCI owned group drop result cell (0x5a4ab60)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a4ab60..0x5a4ac5c` | published-artifact | 234/252 (92.86%) |
-| [Rust 1.95.0 ABCI owned group drop job result (0x563a660)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x563a660..0x563a7b6` | published-artifact | 306/342 (89.47%) |
+| [Rust 1.95.0 ABCI owned group take local result (0x54485f0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x54485f0..0x544876d` | published-artifact | 381/381 (100.00%) |
+| [Rust 1.95.0 ABCI owned group take cross result (0x54488b0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x54488b0..0x5448a19` | published-artifact | 361/361 (100.00%) |
+| [Rust 1.95.0 ABCI owned group take worker result (0x5448a20)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5448a20..0x5448b52` | published-artifact | 306/306 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop job closure (0x562f590)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x562f590..0x562f696` | published-artifact | 262/262 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop result cell (0x5630410)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5630410..0x563050c` | published-artifact | 252/252 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop result cell (0x5a4ab60)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5a4ab60..0x5a4ac5c` | published-artifact | 252/252 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop job result (0x563a660)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x563a660..0x563a7b6` | published-artifact | 342/342 (100.00%) |
 | [Rust 1.95.0 ABCI owned group split zip (0x58601d0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x58601d0..0x58602a8` | published-artifact | 181/216 (83.80%) |
 | [Rust 1.95.0 ABCI owned group cross worker (0x59e92b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x59e92b0..0x59e945d` | published-artifact | 394/429 (91.84%) |
 | [Rust 1.95.0 ABCI owned group cross worker (0x59eafa0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x59eafa0..0x59eb14d` | published-artifact | 394/429 (91.84%) |
 | [Rust 1.95.0 ABCI owned group row cross worker (0x59e9b50)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x59e9b50..0x59e9cd1` | published-artifact | 348/385 (90.39%) |
 | [Rust 1.95.0 ABCI owned group row cross worker (0x59ebd20)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x59ebd20..0x59ebea1` | published-artifact | 347/385 (90.13%) |
 | [Rust 1.95.0 ABCI owned group drop worker job (0x5a43b80)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a43b80..0x5a43d06` | published-artifact | 355/390 (91.03%) |
-| [Rust 1.95.0 ABCI owned group drop row join (0x5a46380)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a46380..0x5a464c7` | published-artifact | 300/327 (91.74%) |
+| [Rust 1.95.0 ABCI owned group drop row join (0x5a46380)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5a46380..0x5a464c7` | published-artifact | 327/327 (100.00%) |
 | [Rust 1.95.0 ABCI owned group drop cross job (0x5a4a260)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5a4a260..0x5a4a375` | published-artifact | 243/277 (87.73%) |
 | [Rust 1.95.0 ABCI owned group drain rows (0x5b0d1a0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b0d1a0..0x5b0d272` | published-artifact | 185/210 (88.10%) |
-| [Rust 1.95.0 ABCI owned group drop drain producer (0x5b0e6b0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b0e6b0..0x5b0e740` | published-artifact | 134/144 (93.06%) |
-| [Rust 1.95.0 ABCI owned group drop group producer (0x5b17c70)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b17c70..0x5b17cf4` | published-artifact | 118/132 (89.39%) |
-| [Rust 1.95.0 ABCI owned group drop partial rows (0x5b192d0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b192d0..0x5b19363` | published-artifact | 137/147 (93.20%) |
-| [Rust 1.95.0 ABCI owned group drop enumerate (0x5b194d0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b194d0..0x5b19560` | published-artifact | 134/144 (93.06%) |
-| [Rust 1.95.0 ABCI owned group drop partial groups (0x5b1aa00)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b1aa00..0x5b1aa74` | published-artifact | 102/116 (87.93%) |
-| [Rust 1.95.0 ABCI owned group drop row range (0x5b54f40)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b54f40..0x5b54fd0` | published-artifact | 130/144 (90.28%) |
-| [Rust 1.95.0 ABCI owned group drop group range (0x5b54fd0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b54fd0..0x5b55054` | published-artifact | 118/132 (89.39%) |
+| [Rust 1.95.0 ABCI owned group drop drain producer (0x5b0e6b0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b0e6b0..0x5b0e740` | published-artifact | 144/144 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop group producer (0x5b17c70)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b17c70..0x5b17cf4` | published-artifact | 132/132 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop partial rows (0x5b192d0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b192d0..0x5b19363` | published-artifact | 147/147 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop enumerate (0x5b194d0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b194d0..0x5b19560` | published-artifact | 144/144 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop partial groups (0x5b1aa00)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b1aa00..0x5b1aa74` | published-artifact | 116/116 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop row range (0x5b54f40)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b54f40..0x5b54fd0` | published-artifact | 144/144 (100.00%) |
+| [Rust 1.95.0 ABCI owned group drop group range (0x5b54fd0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b54fd0..0x5b55054` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 ABCI owned group row producer (0x5b5c2d0)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b5c2d0..0x5b5c37b` | published-artifact | 132/171 (77.19%) |
 | [Rust 1.95.0 ABCI owned group row producer (0x5b5c380)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b5c380..0x5b5c42b` | published-artifact | 132/171 (77.19%) |
-| [Rust 1.95.0 ABCI owned group drop written groups (0x5b6d220)](../research/work-items/RE-009-node115-abci-group-identity/compiled.json) | `0x5b6d220..0x5b6d294` | published-artifact | 102/116 (87.93%) |
+| [Rust 1.95.0 ABCI owned group drop written groups (0x5b6d220)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b6d220..0x5b6d294` | published-artifact | 116/116 (100.00%) |
 | [Consensus JSON sequence compact (0x25b01e0)](../research/work-items/RE-008-node115-consensus-array-fields/records.json) | `0x25b01e0..0x25b05bf` | serde 1.0.229, serde_json 1.0.154 and itoa 1.0.11 with independent Rust array and pair field callers | 917/991 (92.53%) |
 | [Consensus JSON sequence compact (0x5080690)](../research/work-items/RE-008-node115-consensus-array-fields/records.json) | `0x5080690..0x5080a6f` | serde 1.0.229, serde_json 1.0.154 and itoa 1.0.11 with independent Rust array and pair field callers | 925/991 (93.34%) |
 | [Consensus JSON sequence pretty (0x2598b40)](../research/work-items/RE-008-node115-consensus-array-fields/records.json) | `0x2598b40..0x2598f37` | serde 1.0.229, serde_json 1.0.154 and itoa 1.0.11 with independent Rust array and pair field callers | 852/1,015 (83.94%) |
