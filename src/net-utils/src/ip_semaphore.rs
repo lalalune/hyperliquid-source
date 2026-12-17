@@ -8,7 +8,7 @@ use node115_base::{
     cadence::FlushGate,
     l1_map::{Entry, L1Map},
     lock_id::{CodeLocation, LockId},
-    time::{NaiveDateTime, Sample, utc_now},
+    time::{NaiveDateTime, Sample},
 };
 use std::{net::IpAddr, panic::Location, sync::Arc, time::Instant};
 
@@ -529,6 +529,11 @@ fn on_rayon_worker() -> bool {
         false
     }
 }
+
+#[cfg(not(test))]
+use node115_base::time::utc_now;
+#[cfg(test)]
+use tests::utc_now;
 
 #[cfg(test)]
 mod tests;
