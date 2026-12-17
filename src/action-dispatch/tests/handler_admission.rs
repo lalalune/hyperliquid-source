@@ -3407,3 +3407,115 @@ mod force_epoch;
 
 #[path = "handler_admission/agent.rs"]
 mod agent;
+
+#[test]
+fn role_dispatch_precedes_continuation() {
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&BTreeMap::from([(USER, ALIAS)])),
+        aliases: empty_table(),
+        restricted: &BTreeSet::new(),
+        selector: &SelectorState::default(),
+        state: &mut state(),
+        accounts: &mut Default::default(),
+    };
+    let mut request = bytes(84);
+    put(&mut request, 8, 3);
+    assert_eq!(
+        gate.handle(
+            ActionView::inline(&request),
+            USER,
+            &HandlerContext::default(),
+            unexpected,
+            |_| ()
+        ),
+        Err(Rejected(0xfa))
+    );
+}
+
+#[test]
+fn role_dispatch_matches_inner_elf_decisions() {
+    use action_dispatch::{action_wire::user::Aqav2Role, schedule_cancel::Volume};
+    let log = include_str!(
+        "../../../research/work-items/RE-010-node115-exchange-aqav2/dispatch/static.log"
+    );
+    let mut totals = [0; 2];
+    for line in log.lines().filter_map(|s| s.strip_prefix("case ")) {
+        let mut fields = line.split_whitespace();
+        let [chain, size, token, role, dup, balance, cost, tag, error, member]: [u64; 10] =
+            std::array::from_fn(|_| fields.next().unwrap().parse().unwrap());
+        let user = address("0707070707070707070707070707070707070701");
+        let mut gate = Admission {
+            overrides: Overrides::Tree(&BTreeMap::from([(user, ALIAS)])),
+            aliases: empty_table(),
+            restricted: &BTreeSet::new(),
+            selector: &SelectorState::default(),
+            state: &mut state(),
+            accounts: &mut Default::default(),
+        };
+        gate.state.spot.frozen.resize(size as usize, None);
+        let mut ctx = HandlerContext {
+            mode_b9a: chain as u8,
+            ..Default::default()
+        };
+        ctx.stake_counts.insert(user, [0; 4]);
+        ctx.cancel_volumes.spot.insert(
+            user,
+            Volume {
+                scaled: cost,
+                raw: 0,
+            },
+        );
+        gate.accounts.staking.user_balances.insert(user, balance);
+        if dup == 1 {
+            gate.accounts.aqav2_roles.insert(user, Aqav2Role::Technical);
+        }
+        let mut request = bytes(84);
+        put(&mut request, 8, token);
+        request[16] = role as u8;
+        let got = gate.handle(
+            ActionView::inline(&request[..17]),
+            user,
+            &ctx,
+            unexpected,
+            |_| (),
+        );
+        let expected = match tag {
+            14 => Ok(HandlerResult::Success),
+            15 => Err(Rejected(error as u16)),
+            _ => panic!("{line}"),
+        };
+        assert_eq!(got, expected, "{line}");
+        totals[(tag - 14) as usize] += 1;
+        assert_eq!(gate.accounts.aqav2_roles.len(), member as usize);
+        if member == 1 {
+            let stored = gate.accounts.aqav2_roles[&user];
+            assert_eq!(
+                fields.next().unwrap(),
+                format!(
+                    "0707070707070707070707070707070707070701/0/{}",
+                    stored as u8
+                )
+            );
+        }
+        assert!(fields.next().is_none());
+        if tag == 14 {
+            // A new role reserves one unit even with the old count snapshot.
+            if cost == 0 && chain == 0 && balance == 200_000 {
+                ctx.now = action_dispatch::set_referrer::Moment::new(719_165, 1, 99);
+                gate.accounts.staking.native_token_exists = true;
+                let mut withdrawal = bytes(61);
+                put(&mut withdrawal, 40, 1);
+                assert_eq!(
+                    gate.handle(ActionView::inline(&withdrawal), user, &ctx, unexpected, |_| ()),
+                    Err(Rejected(0x142))
+                );
+            }
+            request[16] ^= 1;
+            assert_eq!(
+                gate.handle(ActionView::inline(&request), user, &ctx, unexpected, |_| ()),
+                Err(Rejected(0x102))
+            );
+        }
+    }
+    assert_eq!(totals, [24, 48]);
+}
