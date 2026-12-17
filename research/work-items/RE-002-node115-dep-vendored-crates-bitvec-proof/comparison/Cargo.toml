@@ -1,0 +1,16 @@
+[package]
+name = "domain_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../probe.rs"
+
+[dependencies]
+bitvec = { path = "../../../../src/node115-db/vendor/bitvec-1.1.1" }
+
+[profile.release]
+overflow-checks = true
