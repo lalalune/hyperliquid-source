@@ -97,6 +97,7 @@ for d in vote repeat; do
   cp -R "$g" "$out/g/"
   patch --fuzz=0 -p1 -d "$out" < "$p/epoch.patch"
   sed -n '/^--- a\/g\//,$p' "$p/diagnostics.patch" | patch --fuzz=0 -p1 -d "$out"
+  patch --fuzz=0 -p1 -d "$out" < "$p/set.patch"
   (cd "$out/g/harness" && CARGO_TARGET_DIR="$out/g/build" cargo +1.95.0 build --release --offline --locked --config 'profile.release.package.alt_state_decode.codegen-units=16')
   python3 -B "$p/census.py" "$CARGO_TARGET_DIR/release/deps" "work/target-$gd/release/deps" "$out/g/build/release/deps"
 done
@@ -258,5 +259,31 @@ and 832 matching LSDA bytes. All 13 are relocation-qualified. The three
 new windows add 2,776 target bytes. Library callees are excluded. At
 1183c359e4 the ownership table treats ActionTracker and PendingWithdrawals
 as split leads. The allocation follows their existing decoder packets,
-pending component review. No gate change. Next check the set specialization
-at 0x183a8b0 against its own sequence and drop edges.
+pending component review. No gate change.
+
+## Set-valued EpochTracker at 0x183a8b0
+
+The adjacent FDE [0x183a8b0, 0x183ae52) is reached by E8 at
+0x1c38ac5 inside 0x1c37fa0. Its second field goes to the sequence
+diagnostic above. The cleanup calls dying_next at 0x2447f90 and
+uses a 32-byte row stride, consistent with Round plus an ordered set.
+set.patch makes the harness consume a signer set and two round-keyed
+maps by value. This changes the inlining of generic collection cleanup.
+The added calls are compilation contexts only.
+
+Without these contexts the User and CSigner visitors measured 1,274
+and 1,031 bytes respectively. Two fresh builds with them gave the
+same 1,442-byte visitor for both types. The 35 four-byte fields cover
+all differences. 1,310 raw positions and all 1,302 unmasked positions
+match. The 63-byte CFI stream and 100-byte LSDA agree. The alternative
+symbol and its edges are retained in census.json. The key type is
+ambiguous even with these checks. This FDE counts once.
+
+set.log records the full replay with the updated commands above.
+All prior 13 records and source bytes reproduce unchanged. The packet
+now contains 14 distinct target windows (14,360 bytes), 12,977 raw
+equal positions and 365 four-byte relocations. Every window requires
+relocation qualification. The new comparison does not establish
+placement, key ownership, callee closure or full staking identity.
+Next inspect how the 0x1c37fa0 caller decodes keys on its normal
+map path to distinguish these layouts.

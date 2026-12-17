@@ -216,12 +216,17 @@ def main():
     # The dtor at 0x18a60e0 is compared above. Its counterpart in the
     # upper decoder is a callee reference only, outside this lane.
     twins = [(0x183a3b0, 0x1b95190, 0x1b95cf6), (0x2fc07d0, 0x322ae60, 0x322b9c6)]
-    candidates = []
+    candidates, sets = [], {}
     for path in args.stakes_objects.glob("alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o"):
         if b"EpochTracker" not in path.read_bytes():
             continue
         obj = state.Obj(path)
         for fn in obj.funcs:
+            if len(fn[1]) == 1442 and all(word in fn[0] for word in (
+                    "EpochTracker", "BTreeSet", "visit_seq", "SeqDeserializer", "Copied", "rmp_serde")):
+                key, = [k for k in ("User", "CSigner") if k in fn[0]]
+                assert key not in sets
+                sets[key] = obj, fn
             if len(fn[1]) == 1280 and all(word in fn[0] for word in (
                     "EpochTracker", "CValidatorStakes", "visit_seq", "SeqDeserializer", "Copied", "rmp_serde")):
                 candidates.append((obj, fn))
@@ -236,6 +241,20 @@ def main():
         row.update(source_offset=len(bodies), name="EpochTracker<CValidatorStakes>")
         records.append(row)
     bodies.extend(fn[1])
+    case = (0x183a8b0, 0x1c37fa0, 0x1c38ac5, "EpochTracker", 5)
+    obj, fn = sets["CSigner"]
+    row = compare(t, case, obj, fn, helpers)
+    other, alt = sets["User"]
+    alternative = compare(t, case, other, alt, helpers)
+    assert fn[1] == alt[1] and row["relocations"] == alternative["relocations"]
+    assert row["unwind"] == alternative["unwind"]
+    assert row["end"] == 0x183ae52
+    # The newtype of the key is not distinguished by this path.
+    row.update(source_offset=len(bodies), name="EpochTracker<BTreeSet<_>>",
+               alternative_symbol=alternative["symbol"], alternative_references=alternative["references"])
+    records.append(row)
+    bodies.extend(fn[1])
+    print("CSigner and User set visitors agree, counted once")
     data = json.dumps(dict(target_sha256=state.SHA, records=records), indent=2) + "\n"
     for path, content in [(HERE/"census.json", data.encode()), (HERE/"bodies.bin", bodies)]:
         if args.write:

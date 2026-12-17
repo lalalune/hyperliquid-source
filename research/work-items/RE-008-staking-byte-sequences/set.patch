@@ -1,0 +1,10 @@
+--- a/g/harness/l/src/lib.rs
++++ b/g/harness/l/src/lib.rs
+@@ -467,4 +467,7 @@
+     walk::<User, Wei>(std::hint::black_box(Default::default()));
+     walk_set::<User>(std::hint::black_box(Default::default()));
++    walk_set::<CSigner>(std::hint::black_box(Default::default()));
++    walk::<Round, std::collections::BTreeSet<User>>(std::hint::black_box(Default::default()));
++    walk::<Round, std::collections::BTreeSet<CSigner>>(std::hint::black_box(Default::default()));
+     walk::<Validator, staking::ValidatorState>(std::hint::black_box(Default::default()));
+     use_it::<L1Map<CValidator, CValidatorProfile>>(b);
