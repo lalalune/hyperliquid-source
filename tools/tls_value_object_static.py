@@ -274,16 +274,83 @@ PINS = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_bytes(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def read(va, data, size=None):
+    _exact_int(va, 'va')
+    data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -299,6 +366,7 @@ def read(va, data, size=None):
 
 
 def fde_extents(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -320,6 +388,8 @@ def fde_extents(data):
 
 
 def body_record(data, start, end, want_sha, extents):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end'); _exact_str(want_sha, 'want_sha'); _exact_set(extents, 'extents')
     check((start, end) in extents,
           f'no FDE for body {start:#x}')
     raw = read(start, data, end - start)
@@ -337,6 +407,7 @@ def body_record(data, start, end, want_sha, extents):
 
 
 def owners(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end) in OWNERS.items():
@@ -346,6 +417,7 @@ def owners(data):
 
 
 def pinned_bodies(data):
+    data = _exact_data(data)
     extents = fde_extents(data)
     records = {}
     for role, (start, end, want) in PINNED_BODIES.items():
@@ -356,6 +428,7 @@ def pinned_bodies(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -378,6 +451,8 @@ def frame_lines(data):
 
 
 def exports(data, role):
+    data = _exact_data(data)
+    _exact_str(role, 'role')
     start, end = OWNERS[role]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel',
@@ -389,6 +464,8 @@ def exports(data, role):
 
 
 def disasm_rows(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
         tmp.write(data)
@@ -414,6 +491,7 @@ def disasm_rows(data, start, end):
 def relocations(data):
     """(offset -> (type, sym_index, addend)) for both rela
     sections, plus the dynsym name resolver."""
+    data = _exact_data(data)
     secs = {s['name']: s for s in sections(data)}
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
@@ -435,6 +513,7 @@ def relocations(data):
 
 
 def resolve_slots(data):
+    data = _exact_data(data)
     relocs, sym_name = relocations(data)
     got = {}
     for slot, want in SLOT_TARGETS.items():
@@ -448,6 +527,7 @@ def resolve_slots(data):
 
 
 def vtable_record(data):
+    data = _exact_data(data)
     relocs, _ = relocations(data)
     entries = []
     for i, want in enumerate(VTABLE_ENTRIES):
@@ -464,6 +544,7 @@ def vtable_record(data):
 
 
 def locations_record(data):
+    data = _exact_data(data)
     relocs, _ = relocations(data)
     path = read(PARK_RS_PATH_VA, data,
                 len(PARK_RS_PATH)).decode()
@@ -486,6 +567,7 @@ def locations_record(data):
 
 
 def messages_record(data):
+    data = _exact_data(data)
     out = {}
     for role, (lea_va, text_va, text) in MESSAGES.items():
         raw = read(text_va, data, len(text))
@@ -552,6 +634,8 @@ def _verified_sites(data, candidates, want_in_text):
     starts in their containing FDE body's own
     disassembly, with the expected mnemonic and the
     expected target/slot hex in the row."""
+    data = _exact_data(data)
+    _exact_list(candidates, 'candidates'); _exact_str(want_in_text, 'want_in_text')
     extents = sorted(fde_extents(data))
     cache = {}
     kept = []
@@ -582,6 +666,8 @@ def _verified_sites(data, candidates, want_in_text):
 def rel32_census(data, target):
     """Whole-.text rel32 scan for E8/E9 to `target`,
     every candidate boundary-verified."""
+    data = _exact_data(data)
+    _exact_int(target, 'target')
     secs = {s['name']: s for s in sections(data)}
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
@@ -606,6 +692,8 @@ def rel32_census(data, target):
 def slot_ref_census(data, slot):
     """Whole-.text scan for FF 15 / FF 25 references to
     a GOT slot, every candidate boundary-verified."""
+    data = _exact_data(data)
+    _exact_int(slot, 'slot')
     secs = {s['name']: s for s in sections(data)}
     sec = secs['.text']
     buf = data[sec['offset']:sec['offset'] + sec['size']]
@@ -633,6 +721,8 @@ STORE_MNEMS = {'mov', 'movb', 'movw', 'movl', 'movq',
 
 
 def body_structure(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     rows = disasm_rows(data, start, end)
     rets, backward, locks, stores = [], set(), [], []
     slot_calls, direct_calls = {}, []
@@ -674,6 +764,8 @@ def body_structure(data, start, end):
 def rela_refs(data, roles):
     """Relocation references to each role's body start:
     addend hits and offset hits."""
+    data = _exact_data(data)
+    _exact_list(roles, 'roles')
     relocs, _ = relocations(data)
     starts = {}
     for role, span in OWNERS.items():
@@ -702,6 +794,7 @@ DISPATCHER_ROW_VAS = [
 
 
 def dispatcher_rows(data):
+    data = _exact_data(data)
     start, end, _sha = PINNED_BODIES['dispatcher']
     rows = {va: txt for va, txt in disasm_rows(data, start, end)}
     out = {}
@@ -970,6 +1063,7 @@ OPEN_EDGES = [
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size drift')
     check(sha(data) == TARGET_SHA256, 'artifact sha drift')
     for va, want in PINS.items():
@@ -1023,6 +1117,7 @@ def analyze(data):
 
 
 def generate(records):
+    _exact_dict(records, 'records')
     OUT.mkdir(parents=True, exist_ok=True)
     data = TARGET.read_bytes()
     (OUT / 'records.json').write_text(
