@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 44,085 | 151 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,599 | 113 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 208,286 | 622 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 208,526 | 623 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 124,144 | 447 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,592,816 | 2,406 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,308,783/83,719,936 bytes (58.89730%). Raw-equal positions: 47,670,986/83,719,936 (56.94102%). Whole ELF reproduced: no.
+Compared .text: 49,309,023/83,719,936 bytes (58.89759%). Raw-equal positions: 47,671,200/83,719,936 (56.94128%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,240 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,241 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105343,5 +105343,6 @@ Of 135,313 node #115 unwind-index entries, 105,240 start at the address of a com
 | [action-wire Serialize for Hip3SchemaInput (RE-010 harness, default features, 10 units)](../research/work-items/RE-005-i3912-alt-serializers-u10/comparison.json) | `0x519a980..0x519ac33` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 606/691 (87.70%) |
 | [action-wire Serialize for Cancel (RE-010 harness, default features, 10 units)](../research/work-items/RE-005-i3912-alt-serializers-u10/comparison.json) | `0x51a4090..0x51a425e` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 441/462 (95.45%) |
 | [action-wire Serialize for Signature (RE-010 harness, default features, 10 units)](../research/work-items/RE-005-i3912-alt-serializers-u10/comparison.json) | `0x53d72b0..0x53d760c` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 828/860 (96.28%) |
+| [consensus drop_in_place<Links> (0x5a3aaf0): numbered Counted<UnboundedSender<Numbered<Frame>>> inlined, plain Counted<UnboundedSender<Frame>> called; callers include server.rs FDEs 0x5a7b2c0 and 0x5a7d380](../research/work-items/RE-008-node115-consensus-links-drop-bytes/records.json) | `0x5a3aaf0..0x5a3abe0` | first-party clean-room rebuild | 214/240 (89.17%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
