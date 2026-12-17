@@ -11,9 +11,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,958,694 | 2,299 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 38,090 | 171 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 48,714 | 111 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 50,581 | 124 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 51,429 | 127 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 180,130 | 569 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 53,309 | 283 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 55,980 | 287 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 661,795 | 1,828 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,178,846 | 2,372 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 215,444 | 275 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,477,755/83,719,936 bytes (47.15455%). Raw-equal positions: 38,483,399/83,719,936 (45.96683%). Whole ELF reproduced: no.
+Compared .text: 39,481,274/83,719,936 bytes (47.15875%). Raw-equal positions: 38,486,398/83,719,936 (45.97041%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,679 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,686 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8993,6 +8993,13 @@ Of 135,313 node #115 unwind-index entries, 95,679 start at the address of a comp
 | [core::ptr::drop_in_place::<Vec40OrBTreeOptVec24> (#3927 wave8)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave8/records.json) | `0x5638180..0x56382c2` | first-party clean-room rebuild | 319/322 (99.07%) |
 | [core::ptr::drop_in_place::<Vec40OrBTreeOptVec24> (#3927 wave8)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave8/records.json) | `0x5a4f680..0x5a4f7c2` | first-party clean-room rebuild | 318/322 (98.76%) |
 | [Disable worker poll, node.rs:964 and :966 (0x5a6d200)](../research/work-items/RE-012-node115-node-disabler-poll-match/records.json) | `0x5a6d200..0x5a6d385` | first-party clean-room rebuild | 334/389 (85.86%) |
+| [Delayed channel worker, one-pointer item, node/src/channel.rs (0x2e075f0)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2e075f0..0x2e079f6` | first-party clean-room rebuild | 870/1,030 (84.47%) |
+| [Delayed channel worker, two-pointer item, node/src/channel.rs (0x2e071c0)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2e071c0..0x2e075e8` | first-party clean-room rebuild | 904/1,064 (84.96%) |
+| [Delayed channel worker future drop, one-pointer item (0x2de04b0)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2de04b0..0x2de05d7` | first-party clean-room rebuild | 233/295 (78.98%) |
+| [Delayed channel worker future drop, two-pointer item (0x2ddfd00)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2ddfd00..0x2ddfe1a` | first-party clean-room rebuild | 224/282 (79.43%) |
+| [net_utils channel sender drop, one-pointer item (0x2dd8a20)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2dd8a20..0x2dd8b2e` | first-party clean-room rebuild | 238/270 (88.15%) |
+| [net_utils channel send, one-pointer item (0x2cee110)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2cee110..0x2cee23e` | first-party clean-room rebuild | 278/302 (92.05%) |
+| [net_utils channel send, two-pointer item (0x2ced920)](../research/work-items/RE-012-node115-channel-forwarder-workers/records.json) | `0x2ced920..0x2ceda34` | first-party clean-room rebuild | 252/276 (91.30%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
