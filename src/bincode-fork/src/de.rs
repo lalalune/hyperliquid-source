@@ -1169,15 +1169,22 @@ impl<T: Decode, const N: usize> Decode for [T; N] {
 
 impl<T: Decode> Decode for Option<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        match decoder.read_u8()? {
-            0 => Ok(None),
-            1 => Ok(Some(T::decode(decoder)?)),
-            other => Err(DecodeError::UnexpectedVariant {
-                type_name: "Option",
-                allowed: &OPTION_VARIANTS,
-                found: u32::from(other),
-            }),
-        }
+        decode_option(decoder, "Option")
+    }
+}
+
+fn decode_option<T: Decode, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    type_name: &'static str,
+) -> Result<Option<T>, DecodeError> {
+    match decoder.read_u8()? {
+        0 => Ok(None),
+        1 => Ok(Some(T::decode(decoder)?)),
+        other => Err(DecodeError::UnexpectedVariant {
+            type_name,
+            allowed: &OPTION_VARIANTS,
+            found: u32::from(other),
+        }),
     }
 }
 
@@ -1463,5 +1470,37 @@ impl Decode for TimeoutWire {
             quorum: QuorumWire::decode(decoder)?,
             votes: decode_elements(decoder, 104)?,
         })
+    }
+}
+
+/// Header parent at #115 0x59d5f80. Only the timeout branch carries
+/// a second, independently optional quorum certificate.
+#[derive(Debug, PartialEq, Eq)]
+pub enum BlockParentWire {
+    Quorum(QuorumWire),
+    Timeout {
+        certificate: TimeoutWire,
+        extra: Option<QuorumWire>,
+    },
+}
+
+impl Decode for BlockParentWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::Quorum(QuorumWire::decode(decoder)?)),
+            1 => {
+                let certificate = TimeoutWire::decode(decoder)?;
+                let extra = decode_option(
+                    decoder,
+                    "core::option::Option<node::consensus::types::Qc>",
+                )?;
+                Ok(Self::Timeout { certificate, extra })
+            }
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "BlockParent",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                found,
+            }),
+        }
     }
 }
