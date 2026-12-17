@@ -1,0 +1,14 @@
+$ rebuild.py --rebuild
+REBUILT Set PlainKey 0x542d5a0 698 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +554 -> 0x58221e0 (node115-fp-w6-serialization-58221e0)
+REBUILT Record Number Set Key 0x542c880 777 B: +37 -> 0x5822910 (node115-fp-w6-serialization-5822910), +70 -> 0x5822910 (node115-fp-w6-serialization-5822910), +586 -> 0x58221e0 (node115-fp-w6-serialization-58221e0)
+REBUILD OK: 2 windows, 1475 B relocation-qualified
+$ rebuild.py --check
+OK 0x542d5a0..0x542d85a 674/674 non-relocation B, 676/698 raw, 6 relocations
+OK 0x542c880..0x542cb89 749/749 non-relocation B, 752/777 raw, 7 relocations
+CHECK OK: 2 windows, 1475 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE Set Key (4 units) vs 0x542d5a0: 721 B (target 698 B), 78 bytes differ in the common prefix
+NEGATIVE Record PlainNumber Set Key (4 units) vs 0x542c880: 756 B (target 777 B), 661 bytes differ in the common prefix
+NEGATIVE Set PlainKey (16 units) vs 0x542d5a0: 680 B (target 698 B), 198 bytes differ in the common prefix
+NEGATIVE Record Number Set Key (16 units) vs 0x542c880: 759 B (target 777 B), 241 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x542d5a0 relocation-qualified

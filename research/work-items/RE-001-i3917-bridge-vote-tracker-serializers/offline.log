@@ -1,5 +1,5 @@
 RE-001 i3917 Bridge2 vote-tracker MessagePack serializers offline log
-date: 2026-12-17T11:37:29Z  head: c8a7f983c4
+date: 2026-12-17T11:55:18Z  head: 1bc5a8e72b
 
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
@@ -14,18 +14,21 @@ probe validator_set_row48_a 0x36842c0..0x3684518: 600 B, 11 RELA fields (44 B), 
 probe validator_set_row48_b 0x3685e30..0x3686088: 600 B, 11 RELA fields (44 B), 0 non-relocation differences, 4 distinct call targets
 probe validator_set_votes_sig 0x36811f0..0x3681466: 630 B, 12 RELA fields (48 B), 0 non-relocation differences, 5 distinct call targets
 probe validator_set_votes_unit 0x367ee80..0x367f0f6: 630 B, 12 RELA fields (48 B), 0 non-relocation differences, 5 distinct call targets
+probe withdrawal_votes_h256 0x367e750..0x367e9e8: 664 B, 14 RELA fields (56 B), 0 non-relocation differences, 4 distinct call targets
 control_no_adapter withdrawal_row104_a: 603 B, 11 RELA fields, 363 non-relocation differences, first at 0x36839d5
 control_no_adapter withdrawal_row104_b: 603 B, 11 RELA fields, 363 non-relocation differences, first at 0x3683c25
 control_no_adapter validator_set_row48_a: 615 B, 11 RELA fields, 362 non-relocation differences, first at 0x3684315
 control_no_adapter validator_set_row48_b: 615 B, 11 RELA fields, 362 non-relocation differences, first at 0x3685e85
 control_no_adapter validator_set_votes_sig: 656 B, 12 RELA fields, 383 non-relocation differences, first at 0x3681241
 control_no_adapter validator_set_votes_unit: 656 B, 12 RELA fields, 383 non-relocation differences, first at 0x367eed1
+control_no_adapter withdrawal_votes_h256: 668 B, 12 RELA fields, 578 non-relocation differences, first at 0x367e755
 control_inlined_writers withdrawal_row104_a: 984 B, 11 RELA fields, 936 non-relocation differences, first at 0x3683997
 control_inlined_writers withdrawal_row104_b: 984 B, 11 RELA fields, 935 non-relocation differences, first at 0x3683be7
 control_inlined_writers validator_set_row48_a: 996 B, 11 RELA fields, 950 non-relocation differences, first at 0x36842d7
 control_inlined_writers validator_set_row48_b: 996 B, 11 RELA fields, 950 non-relocation differences, first at 0x3685e47
 control_inlined_writers validator_set_votes_sig: 1226 B, 13 RELA fields, 1188 non-relocation differences, first at 0x36811f0
 control_inlined_writers validator_set_votes_unit: 1226 B, 13 RELA fields, 1187 non-relocation differences, first at 0x367ee80
+control_inlined_writers withdrawal_votes_h256: 1221 B, 14 RELA fields, 1193 non-relocation differences, first at 0x367e750
   withdrawal_row104_a +0x0035 t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_row104_a +0x0067 t4 0x3d50270 -> fde-start  rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_row104_a +0x0088 t2 0x45a108 -> rodata-literal-equal:4  .Lanon.12
@@ -94,14 +97,30 @@ control_inlined_writers validator_set_votes_unit: 1226 B, 13 RELA fields, 1187 n
   validator_set_votes_unit +0x013a t2 0x79d326 -> rodata-literal-equal:3  anon.9.llvm
   validator_set_votes_unit +0x0147 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
   validator_set_votes_unit +0x023b t4 0x416d870 -> fde-start  <&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<c
+  withdrawal_votes_h256 +0x0030 t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x005f t4 0x3d50270 -> fde-start  rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x0077 t2 0x79d323 -> rodata-literal-equal:3  anon.8.llvm
+  withdrawal_votes_h256 +0x0084 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x009c t2 0x79cfe4 -> rodata-literal-equal:1  anon.2.llvm
+  withdrawal_votes_h256 +0x00a9 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x00c1 t2 0x79d326 -> rodata-literal-equal:3  anon.9.llvm
+  withdrawal_votes_h256 +0x00ce t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x011b t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x012c t2 0x79cfe3 -> rodata-literal-equal:1  anon.1.llvm
+  withdrawal_votes_h256 +0x0139 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x0176 t9 0x64e4d08 -> got-relative-fde:0x2eabb50  impl_serde::serialize::to_hex_raw
+  withdrawal_votes_h256 +0x0181 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  withdrawal_votes_h256 +0x0262 t4 0x414b670 -> fde-start  <&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<c
 chain validator_set_row48_a: collect_seq 0x4160910 calls 0x36811f0 at 0x4160c92
 chain validator_set_row48_b: collect_seq 0x41964c0 calls 0x367ee80 at 0x4196842
+chain withdrawal_row104_b: collect_seq 0x41625c0 calls 0x367e750 at 0x4162942
 own collect_seq validator_set_row48_a -> 0x4160910
 own collect_seq validator_set_row48_b -> 0x41964c0
 own collect_seq validator_set_votes_sig -> 0x4170970
 own collect_seq validator_set_votes_unit -> 0x416d870
 own collect_seq withdrawal_row104_a -> 0x4186fd0
 own collect_seq withdrawal_row104_b -> 0x41625c0
+own collect_seq withdrawal_votes_h256 -> 0x414b670
 
 $ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0*(3683980|3683bd0|36842c0|3685e30|41c6110|3d4f6d0|3d50270|4186fd0|41625c0|4160910|41964c0)\.\."
 00158aa8 000000000000004c 00158aac FDE cie=00000000 pc=0000000003683980..0000000003683bc9
@@ -139,15 +158,16 @@ $ objdump -d --no-show-raw-insn --start-address=0x41ab1d0 --stop-address=0x41ab2
 $ python3 /home/user/bin/overlaps.py | wc -l
 0
 
-$ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain -v
+$ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer -v
 test_objects_equal_outside_relocations (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations) ... ok
 test_callees_shared_and_own (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own) ... ok
 test_negative_controls_differ (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ) ... ok
 test_registered_windows (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows) ... ok
 test_call_chain (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain) ... ok
+test_h256_hex_writer (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.279s
+Ran 6 tests in 1.744s
 
 OK
 

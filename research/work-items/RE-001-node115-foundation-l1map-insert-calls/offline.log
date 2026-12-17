@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ rebuild.py --build DIR   (empty CARGO_HOME, cargo warnings cut)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling l1map-insert-calls-probe v0.1.0 (research/work-items/RE-001-node115-foundation-l1map-insert-calls)
+    Finished `release` profile [optimized] target(s) in 21.07s
+{"functions": 7, "windows": 8, "bytes": 2616, "relocation_fields": 50, "insert": {"windows": 8, "bytes": 2616}}
+$ rebuild.py
+{"functions": 7, "windows": 8, "bytes": 2616, "relocation_fields": 50, "insert": {"windows": 8, "bytes": 2616}}

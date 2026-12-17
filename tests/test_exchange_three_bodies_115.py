@@ -58,6 +58,9 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_l1map_try_collect(self):
         self.check("RE-010-i3919-exchange-l1map-try-collect", [0x50fa520, 0x50fa820], 1532)
 
+    def test_l1map_try_collect_outlined(self):
+        self.check("RE-010-i3919-exchange-l1map-try-collect-outlined", [0x27854b0], 750)
+
     def test_begin_block_keyset_collect(self):
         self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x26d2df0, 0x294c650], 983)
 

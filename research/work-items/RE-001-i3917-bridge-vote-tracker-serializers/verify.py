@@ -271,16 +271,18 @@ def compare(view, image, key, out, start, end, nrel):
 
 FUNCS = dict(
     withdrawal_row104_a=(0x3683980, 0x3683bc9, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], ([u8; 20: usize], u64), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
-    withdrawal_row104_b=(0x3683bd0, 0x3683e19, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], (u64, [u8; 20: usize]), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    withdrawal_row104_b=(0x3683bd0, 0x3683e19, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_row48_a=(0x36842c0, 0x3684518, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_row48_b=(0x3685e30, 0x3686088, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_votes_sig=(0x36811f0, 0x3681466, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     validator_set_votes_unit=(0x367ee80, 0x367f0f6, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    withdrawal_votes_h256=(0x367e750, 0x367e9e8, ("^<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
 )
 INLINE_NEVER = (("src/encode/str.rs", "write_str"), ("src/encode/mod.rs", "write_array_len"), ("src/encode/mod.rs", "write_map_len"))
 
 
-def stage(tmp, l1_map, patch_rmp):
+def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
+    patch_newtype = patch_rmp if patch_newtype is None else patch_newtype
     vendor = ROOT / "src/node-runtime/vendor"
     shutil.copytree(HERE / "probe", tmp / "probe", ignore=shutil.ignore_patterns("Cargo.toml.in", "l1_map.control.rs"))
     shutil.copyfile(HERE / "probe/base" / l1_map, tmp / "probe/base/src/l1_map.rs")
@@ -295,7 +297,7 @@ def stage(tmp, l1_map, patch_rmp):
             old = "\npub fn " + name + "<"
             assert text.count(old) == 1, name
             f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old))
-    if patch_rmp:
+    if patch_newtype:
         # The target also calls rmp-serde serialize_newtype_variant out of line (0x41ab1d0).
         f = tmp / "rmps/src/encode.rs"
         text = f.read_text()
@@ -329,16 +331,22 @@ def main():
                   probe=dict(), control_no_adapter=dict(), control_inlined_writers=dict())
     files = dict()
     (ROOT / "work").mkdir(exist_ok=True)
-    runs = (("probe", "src/l1_map.rs", True), ("control_no_adapter", "l1_map.control.rs", True),
-            ("control_inlined_writers", "src/l1_map.rs", False))
-    for key, l1_map, patch in runs:
+    # The target inlines serialize_newtype_variant for the H256 vote value but not for (), so the
+    # H256 votes serializer comes from a second build with that one patch left out.
+    INLINE_NEWTYPE = ("withdrawal_votes_h256",)
+    runs = (("probe", "src/l1_map.rs", True, True), ("probe_inline_newtype", "src/l1_map.rs", True, False),
+            ("control_no_adapter", "l1_map.control.rs", True, True), ("control_inlined_writers", "src/l1_map.rs", False, False))
+    for key, l1_map, patch, newtype in runs:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-            objs = stage(Path(tmp), l1_map, patch)
+            objs = stage(Path(tmp), l1_map, patch, newtype)
             for name, (start, end, pattern, nrel) in FUNCS.items():
+                if key.startswith("probe") and (name in INLINE_NEWTYPE) != (key == "probe_inline_newtype"):
+                    continue
                 out = find_function(objs, pattern)
-                kind = "probe" if key == "probe" else "control"
-                report[key][name] = compare(view, image, kind, out, start, end, nrel or len(out["rows"]))
-                if key == "probe":
+                kind = "probe" if key.startswith("probe") else "control"
+                report["probe" if kind == "probe" else key][name] = compare(view, image, kind, out, start, end, nrel or len(out["rows"]))
+                if kind == "probe":
+                    report["probe"][name]["build"] = key
                     files[name + ".o.bin"] = out["body"]
     # Rule (h): the bodies share the rmp writer callees and each has its own collect_seq callee.
     bind, own = dict(), dict()
@@ -356,7 +364,7 @@ def main():
     # serializer built from the same type parameters (direct E8 call inside its FDE).
     chain = dict()
     t = view["secs"][".text"]
-    for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit")):
+    for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit"), ("withdrawal_row104_b", "withdrawal_votes_h256")):
         src = int(own[tracker][1], 16)
         dst = FUNCS[votes][0]
         blob = image[t["offset"] + src - t["address"]:t["offset"] + view["fdes"][src] - t["address"]]

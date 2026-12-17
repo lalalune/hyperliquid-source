@@ -1,0 +1,122 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "rmp_l1map_quote_token_status_serialize_field_5ab0a20",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5460825871bdc8d9E",
+      "start": 95095328,
+      "end": 95095608,
+      "target_body_sha256": "44a87cafbc0eeb88bbf7ed48fca9e77d10fb5e4e44aa7f944b166eec59e573fa",
+      "source_offset": 0,
+      "source_length": 280,
+      "source_body_sha256": "13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 280,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 268,
+        "equal_non_relocation_bytes": 268,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          264,
+          265,
+          266,
+          267
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x5ab0a3e",
+          "source_symbol": "anon.4123e238fba4e927ff0d0102df9caa98.120.llvm.16229394572577516065",
+          "effective_va": "0x93a2cd",
+          "destination": "0x93a2cd",
+          "rodata": "quote_token_to_status"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x5ab0a56",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "instruction": "0x5ab0b27",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h6095462dcb3f1e49E",
+          "effective_va": "0x529ae80",
+          "destination": "0x529ae80",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 2322
+        }
+      ],
+      "call_sites": [
+        "0x5a2873c"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-large-w5-5a28380"
+        ]
+      ]
+    }
+  ],
+  "census": {
+    "rmp_l1map_quote_token_status_serialize_field_5ab0a20": [
+      "0x293e190",
+      "0x3d339a0",
+      "0x5ab0a20"
+    ]
+  },
+  "controls": [
+    {
+      "control": "Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype",
+      "body_bytes": [
+        291,
+        300
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "quote_token_to_status rows L1Map<u32, QuoteTokenStatus> (8-byte rows)",
+      "body_bytes": [
+        277
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}

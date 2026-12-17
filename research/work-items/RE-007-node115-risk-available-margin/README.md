@@ -1,4 +1,4 @@
-# RE-007 · UserState::available_margin, its cross fold and the deficit list in node #115 (partial)
+# RE-007 · UserState::available_margin and three sibling folds in node #115 (partial)
 
 Issue #3916, component `risk`, lane risk-b (denominator growth). Linux x86-64
 `artifacts/node/115/hl-node`, SHA-256
@@ -23,7 +23,12 @@ denominator.
 A third newly registered window, `node115-risk-available-margin-deficits-3beb390`, is the
 complete FDE `0x3beb390..0x3beb700` (880 B) of the function just before `0x3beb700` that lists
 negative available margins. It is also an **extent mismatch** (rebuilt `margin_deficits`
-1384 B) with the same cause, and adds 880 B to the measured denominator without credit. All 14 relocation fields resolve to
+1384 B) with the same cause, and adds 880 B to the measured denominator without credit.
+
+A fourth newly registered window, `node115-risk-available-margin-shortfall-3bebd70`, is the
+complete FDE `0x3bebd70..0x3bec0f2` (898 B) of the initial-margin shortfall fold. It is an
+**extent mismatch** as well (rebuilt `initial_shortfall` 1447 B, same cause) and adds 898 B
+without credit. The four windows add 3398 B to the measured denominator; none is credited. All 14 relocation fields resolve to
 the expected destinations (table below), and two identical rebuilds are required.
 
 # Observations (from the binary)
@@ -82,6 +87,23 @@ Deficit list `0x3beb390` (observations):
   through the GOT with `Some(asset)`. A negative result is pushed with tag 1, the asset at
   +8 and the value at +0x10. Growth calls `0x43bc3d0` through the GOT.
 
+Shortfall fold `0x3bebd70` (observations):
+
+- Arguments: `rdi` user state, `rsi` oracle (`Vec` of 96-byte rows: pointer +8, length
+  +0x10). Called through GOT slot `0x64e7a70` from `0x2c03607` and `0x54f37e7` (both in
+  unregistered 622 B functions); no `e8` callers.
+- Accumulator starts at the `i64` at state `+0x48`. Per position: price = row
+  `asset % 10000` word +0x20 (`oracle.rs:433:18` bounds panic); a negative price or an
+  overflowing `price * size` panics with `Option::unwrap()` at `position.rs:204:57` (the
+  same expression as `position_summary::summary`); requirement = `|notional| / leverage`
+  (the initial-margin arm of `summary`, inlined, with the 32-bit division fast path).
+- Cross (mode != 1): `acc + notional` then `- requirement`. Isolated (mode 1): value =
+  `notional + balance`; only if value < requirement, `acc + value - requirement`. Additions
+  report at `qtys/mod.rs:834:1`, subtractions at `impl_ntl.rs:70:1`, both through
+  `0x4524e40`; the single `try_from(requirement).unwrap()` site is shared by both arms
+  (`qtys/mod.rs:847:1`).
+- Returns `i64::MAX` for an `i64::MIN` total, otherwise `max(0, -total)`.
+
 # Reconstruction (inference)
 
 [`src/node115-risk-available-margin`](../../../src/node115-risk-available-margin/) builds the
@@ -101,10 +123,13 @@ instruction stream supports:
   user: [u8; 20] }`. With that source LLVM inlines the `None` path of `available_margin` and
   keeps the `Some` call, the same split as the target. The 20-byte value is probably the user
   address; that name is an inference.
+- `initial_shortfall(&UserState, &Oracle) -> i64` repeats the notional expression of
+  `summary` and uses one `to_i` helper so both arms share one unwrap site, as in the target.
+  The name is an inference.
 - The extent mismatches have a located cause: in this single-crate build rustc emits an
   `available_externally` copy of `btree_map::Iter::next` into the fold codegen unit and
   it is inlined there, while the target keeps the call (experiments.py). Building with `-C lto=off`
-  keeps the call (fold 937 B, deficit list 804 B) but then `available_margin` changes to 522 B because the
+  keeps the call (fold 937 B, deficit list 804 B, shortfall 806 B) but then `available_margin` changes to 522 B because the
   btree lookup goes out of line, so that build is not used. `-C codegen-units=256` leaves the fold at
   1479 B. Filter and for_each shapes of the loop did not help (1588 B and 1542 B). All of these come from experiments.py, logged in offline.log.
 - The Ntl subtraction is written with `overflowing_sub`, which gives the fall-through
@@ -121,7 +146,8 @@ original type names are unknown.
   shapes were tried without closing it; none is logged as a measurement.
 - `0x3beb980` is registered as an extent mismatch only. How the original build keeps the
   shared `Iter::next` instance out of line (for example a shared generic from another crate)
-  is unknown. The deficit list is likewise unmatched. The PositionRiskRecord fold `0x3bebd70` (898 B) is not compared.
+  is unknown. The deficit list and the shortfall fold are likewise unmatched.
+  The 622 B callers of `0x3bebd70` (`0x2c03530`, `0x54f3710`) are not compared.
 - Panic locations, strings and slots are linked separately; data placement, unwind identity
   and full risk identity remain open.
 
