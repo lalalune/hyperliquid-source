@@ -10,7 +10,7 @@ which never panics.
 
 Change types: non-ui. Partial, negative result. No byte credit, no gate.
 
-Test results: [validation.txt](validation.txt) records the toolchain, the 14
+Test results: [validation.txt](validation.txt) records the toolchain, the 16
 object paths and the verifier rows. [records.json](records.json) keeps each
 configuration, its body hash, size, dispatch kind, release-call counts and the
 number of instructions that align with the target (operands of RIP-relative,
@@ -58,6 +58,8 @@ Two rows use `RUSTC_BOOTSTRAP=1 -Zshare-generics=no`.
 | Os startup, fat LTO | 185 | bit test | 2 calls, not inlined | no | 22 |
 | Os, `-Zshare-generics=no` | 203 | jump table | 2 inline | no | 22 |
 | O3 with probe PGO profile | 201 | jump table | 2 inline | no | 25 |
+| O3, panic root `#[cold]` | 187 | jump table | 2 inline | yes | 29 |
+| O3, panic root `#[optimize(size)]` | 197 | jump table (0x10..0x13) + compares | 2 inline | no | 18 |
 
 ## Inferences and unknowns
 
@@ -70,6 +72,11 @@ Two rows use `RUSTC_BOOTSTRAP=1 -Zshare-generics=no`.
   and the jump table returns.
 - Unknown: the setting that gives O3 IR with size-optimized lowering for this
   landing pad. Untested: a real PGO profile from the node (not available),
-  per-function `#[optimize(size)]`, a different codegen-unit split, and a
+  a different codegen-unit split, and a
   `drop_in_place` copy from another crate.
+- Per-function attributes (rows added 2026-12-17): `#[cold]` on the panic root
+  leaves the body byte-identical to plain O3 (same SHA-256), so the cold
+  attribute alone does not trigger size-optimized switch lowering.
+  `#[optimize(size)]` (the pre-LTO IR carries both optsize and minsize, see validation.txt) changes the prologue and
+  materializes constants with push/pop; it is also not the native body.
 - No configuration matches. No window, denominator or gate change is claimed.
