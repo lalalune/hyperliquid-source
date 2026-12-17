@@ -252,6 +252,29 @@ def test_end_to_end_sweep_limit():
     check("no fill when the limit is reached", 3 not in records)
 
 
+def test_run_batch_shapes():
+    base = dict(n=2, skip=set(), flag=1, probe_present=True,
+                probe_pass={0: True, 1: True},
+                driver={0: "next", 1: "status6"},
+                second_word={}, f10=0, options78=100)
+    for bad in (dict(skip={1: "x"}), dict(skip=[True]),
+                dict(skip="1"), dict(probe_present=1),
+                dict(probe_pass=[True, True]),
+                dict(probe_pass={0: 1}),
+                dict(driver={0: "swep"}), dict(driver=[("next",)]),
+                dict(second_word={0: True}), dict(f10="x"),
+                dict(options78=None)):
+        try:
+            run_batch(**{**base, **bad})
+            raise AssertionError("malformed run_batch accepted: %r" % (bad,))
+        except ValueError:
+            pass
+    records, counters, f10, ended = run_batch(**base)
+    check("well-formed run_batch still runs",
+          records.get(1) == (6, 0, None) and counters["hit"] == 2
+          and f10 == 0 and ended == "normal")
+
+
 def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..", "research",
                          "work-items", "RE-014-batch-lookup-115")
@@ -317,6 +340,7 @@ def main():
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
     test_native_width_exactness()
+    test_run_batch_shapes()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))
