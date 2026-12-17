@@ -1,0 +1,62 @@
+{
+  "component": "l1-shared",
+  "dependency": null,
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 92405856,
+  "end": 92405988,
+  "size": 132,
+  "section": ".text.compare",
+  "label": "compare",
+  "offset": 0,
+  "inputs": {
+    "probe.rs": "7bcacf8bd8c5e370fcc53b1760e16138b096a8b81e2e2ae076c59b50af568c22",
+    "tag95_native.rs": "0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050",
+    "tag95_order.rs": "443ae833ca3bc6b4dfe33bdbcd2d8113f0b4acf8f82b24d93fcd53cfd99168de",
+    "tag95_payload.rs": "65e5097bc2990415c4f420814af961d45712c04a57543ec96aa25d74d7f97a37"
+  },
+  "source_sha256": "2f5199d937728f1fbebb55f141c1b716fb5b8db3feff783c85b8d88e2a72a40a",
+  "compiler_hex": "488b0748baffffffffffffff7f488d0c104c8d42014c39c0b802000000480f46c84c8b0e4c01ca4d39c1480f46d04839d10f9cc20f9fc0752031c04883f9057717488d150000000048630c8a4801d1ffe10fb647082a4608c328d0c3504883c7084883c608ba14000000ff150000000048984885c00f98c10f9fc028c859c3e900000000",
+  "raw_equal": false,
+  "raw_differences": [
+    68,
+    69,
+    70,
+    71,
+    108,
+    109,
+    110,
+    128,
+    129,
+    130,
+    131
+  ],
+  "raw_matching": 121,
+  "relocations": [
+    {
+      "offset": 68,
+      "type": "R_X86_64_PC32",
+      "symbol": ".rodata.compare",
+      "destination": 9657220,
+      "addend": -4
+    },
+    {
+      "offset": 108,
+      "type": "R_X86_64_GOTPCREL",
+      "symbol": "memcmp",
+      "destination": 105773904,
+      "addend": -4
+    },
+    {
+      "offset": 128,
+      "type": "R_X86_64_PLT32",
+      "symbol": ".text._ZN63_$LT$probe..tag95_order..Sequence$u20$as$u20$core..cmp..Ord$GT$3cmp17ha19eb81ea0fae36cE",
+      "destination": 81800352,
+      "addend": -4
+    }
+  ],
+  "placed_sha256": "9628443a77f0aa50e99667bc5c374ffa3f5f0402edaa1177fbd93a52b7c51637",
+  "placed_matching": 132,
+  "table_va": 9657220,
+  "table_hex": "38a5ee042da5ee045ba5ee0434a5ee0434a5ee042da5ee04"
+}

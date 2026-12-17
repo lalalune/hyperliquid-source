@@ -1,0 +1,27 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: no function or associated item named `poll_entry` found for struct `node115_owned_frame_send::TimerRecord` in the current scope
+   --> tests/poll_entry.rs:87:49
+    |
+ 87 | ...                   || TimerRecord::poll_entry(&t, &current, nanos, shutdown)
+    |                                       ^^^^^^^^^^ function or associated item not found in `node115_owned_frame_send::TimerRecord`
+    |
+note: if you're trying to build a new `node115_owned_frame_send::TimerRecord`, consider using `node115_owned_frame_send::TimerRecord::new` which returns `node115_owned_frame_send::TimerRecord`
+   --> lib.rs:896:5
+    |
+896 |     pub fn new(tick: u64, waker: Option<Waker>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no function or associated item named `poll_entry` found for struct `node115_owned_frame_send::TimerRecord` in the current scope
+   --> tests/poll_entry.rs:144:29
+    |
+144 |             || TimerRecord::poll_entry(&t, &w[task.get()], 0, 0)
+    |                             ^^^^^^^^^^ function or associated item not found in `node115_owned_frame_send::TimerRecord`
+    |
+note: if you're trying to build a new `node115_owned_frame_send::TimerRecord`, consider using `node115_owned_frame_send::TimerRecord::new` which returns `node115_owned_frame_send::TimerRecord`
+   --> lib.rs:896:5
+    |
+896 |     pub fn new(tick: u64, waker: Option<Waker>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-owned-frame-send` (test "poll_entry") due to 2 previous errors

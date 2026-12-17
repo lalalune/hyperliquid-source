@@ -153,3 +153,27 @@ fn integer_position_precedes_array_cleanup_and_duplicate_keys() {
     }
     assert!(rpc.backend.forwarded_raw_txs.is_empty());
 }
+
+#[test]
+fn byte_type_errors_consume_only_scalars() {
+    let mut rpc = server();
+    for (item, kind, column) in [
+        ("null", "null", 6),
+        ("false", "boolean `false`", 7),
+        (r#""\u0061""#, r#"string \"a\""#, 10),
+        ("[1]", "sequence", 2),
+        ("{}", "map", 2),
+    ] {
+        let reply = send(
+            &mut rpc,
+            &format!("{{\"bytes\":[0,\n  {item},256],\"bytes\":[]}}"),
+        );
+        assert!(
+            reply.contains(&format!(
+                "invalid type: {kind}, expected u8 at line 2 column {column}"
+            )),
+            "{reply}"
+        );
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}

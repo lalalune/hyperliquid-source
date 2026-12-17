@@ -492,4 +492,101 @@ mod checkpoint {
             );
         }
     }
+    #[test]
+    fn fresh_checks_chain_but_stale_and_missing_seed_the_child() {
+        use hl_node::cli::CheckpointHandoff;
+        let dir = std::env::temp_dir().join(format!("mode2-handoff-{}", std::process::id()));
+        assert!(!dir.exists());
+        let ready = startup("Testnet", &dir);
+        let no_query = |_, _| panic!("immediate arm queried");
+        let no_wait = |_| panic!("unexpected retry");
+        let select = |chain| {
+            ready.select_checkpoint(
+                Some((chain, restored())),
+                Duration::from_secs(540),
+                no_query,
+                no_wait,
+            )
+        };
+        assert_eq!(
+            select(Chain::Testnet),
+            Ok(CheckpointHandoff::Fresh(restored()))
+        );
+        assert_eq!(select(Chain::Sandbox), Err(NodeError::Chain));
+
+        let CheckpointHandoff::Missing(config) = ready
+            .select_checkpoint(None, Duration::MAX, no_query, no_wait)
+            .unwrap()
+        else {
+            panic!("missing state did not enter catch-up");
+        };
+        assert_eq!(
+            config
+                .root_node_ips
+                .iter()
+                .map(|ip| ip.octets())
+                .collect::<Vec<_>>(),
+            [[13, 231, 133, 202], [54, 249, 160, 165]]
+        );
+        for (height, fork) in [(20091, 91), (20090, 92), (20090, 91)] {
+            let handoff = ready.select_checkpoint(
+                Some((Chain::Sandbox, restored())),
+                Duration::from_secs(541),
+                |_, _| {
+                    Ok(Some(GossipStatus {
+                        latest_height: height,
+                        hardfork_height: fork,
+                        hardfork: restored().hardfork,
+                        latest_consensus_round: None,
+                    }))
+                },
+                no_wait,
+            );
+            if height == 20090 && fork == 91 {
+                assert_eq!(handoff, Err(NodeError::Chain));
+            } else {
+                assert_eq!(handoff, Ok(CheckpointHandoff::Stale(config.clone())));
+            }
+        }
+    }
+
+    #[test]
+    fn override_snapshot_is_owned_and_preserves_failed_and_repeated_roots() {
+        use hl_node::cli::CheckpointHandoff;
+        let dir = std::env::temp_dir().join(format!("mode2-snapshot-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("override_gossip_config.json");
+        std::fs::write(&path, br#"{"root_node_ips":[{"Ip":"192.0.2.4"},{"Ip":"192.0.2.9"},{"Ip":"192.0.2.7"},{"Ip":"192.0.2.4"}],"try_new_peers":false,"chain":"Mainnet","split_client_blocks":true}"#).unwrap();
+        let ready = startup("Mainnet", &dir);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+        let result = ready.select_checkpoint(
+            Some((Chain::Mainnet, restored())),
+            Duration::from_secs(541),
+            |ip, _| {
+                Ok((ip.octets()[3] != 9).then_some(GossipStatus {
+                    latest_height: 20091,
+                    hardfork_height: 91,
+                    hardfork: restored().hardfork,
+                    latest_consensus_round: None,
+                }))
+            },
+            |_| panic!("two valid distinct replies"),
+        );
+        drop(ready);
+        let CheckpointHandoff::Stale(config) = result.unwrap() else {
+            panic!("expected stale");
+        };
+        assert_eq!(
+            config
+                .root_node_ips
+                .iter()
+                .map(|ip| ip.octets()[3])
+                .collect::<Vec<_>>(),
+            [4, 9, 7, 4]
+        );
+        assert_eq!(config.chain, Chain::Mainnet);
+        assert!(!config.try_new_peers);
+        assert!(config.split_client_blocks);
+    }
 }

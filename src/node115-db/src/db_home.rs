@@ -22,6 +22,7 @@ pub use node115_replica_end_height::{
 pub use node115_restore_copy::prepare_first_copy;
 
 mod checkpoint;
+mod exact;
 pub use checkpoint::CheckpointHome;
 
 mod maintenance;
@@ -158,7 +159,11 @@ impl DbHome {
     }
 
     pub fn find_checkpoint_at(&self, height: u64) -> Option<CheckpointCandidate> {
-        find_checkpoint(&self.checkpoint_subdir(), height)
+        exact::select(
+            || node115_checkpoint_discovery::scan_message(&self.checkpoint_subdir()),
+            height,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     pub fn prepare_evm_restore_command(

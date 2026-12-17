@@ -89,6 +89,50 @@ pub struct AbstractionState {
 }
 
 impl AbstractionState {
+    /// Project only the requested users from a stable #115 reader snapshot.
+    /// Resolve absolute addresses including the relocated lazy default. A pristine
+    /// constructor is evaluated only for its tag, without modifying the input.
+    pub fn from_reader<'a>(
+        reader: &[u8],
+        users: impl IntoIterator<Item = [u8; 20]>,
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    ) -> Result<Self, crate::position::CallerStop> {
+        use crate::position::CallerStop::{ContextSnapshot, UserInitialization};
+        let ptr = reader.get(0xb00..0xb08).ok_or(ContextSnapshot)?;
+        let ptr = u64::from_le_bytes(ptr.try_into().unwrap());
+        if ptr == 0 {
+            return Err(ContextSnapshot);
+        }
+        let state = resolve(ptr).ok_or(ContextSnapshot)?;
+        let flags = state.get(0x7b8..0x7ba).ok_or(ContextSnapshot)?;
+        let mut result = Self {
+            disable_portfolio: flags[0] == 1,
+            disable_other: flags[1] != 0,
+            users: BTreeMap::new(),
+        };
+        for user in users {
+            let selected = crate::position::cache::user_tag(state, &user, &resolve)?;
+            let default = resolve(0x64fd9b0).ok_or(ContextSnapshot)?;
+            // 0x2a929f0 copies the result of the relocated constructor at
+            // 0x3d1e770. Its +60 word 0x0200 has a zero low byte.
+            let fallback = match default.get(64..68).ok_or(ContextSnapshot)? {
+                [0, 0, 0, 0] => default[60],
+                [3, 0, 0, 0] if default[..8] == 0x3d1e770u64.to_le_bytes() => 0,
+                _ => return Err(UserInitialization),
+            };
+            let mode = match selected.unwrap_or(fallback) {
+                0 => UserAbstraction::Default,
+                1 => UserAbstraction::Disabled,
+                2 => UserAbstraction::Dex,
+                3 => UserAbstraction::Unified,
+                4 => UserAbstraction::Portfolio,
+                _ => return Err(ContextSnapshot),
+            };
+            result.users.insert(user, mode);
+        }
+        Ok(result)
+    }
+
     fn response(&self, user: &[u8; 20], dex_only: bool) -> &'static str {
         use UserAbstraction::*;
         let stored = self.users.get(user).copied().unwrap_or_default();

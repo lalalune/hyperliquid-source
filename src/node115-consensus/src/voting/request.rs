@@ -1,4 +1,4 @@
-//! Offline projection of the 0x2e07f73 missing-batch path.
+//! Offline projection of the 0x2e07f73 batch and 0x2e08282 parent miss paths.
 pub mod state;
 use super::{
     BlockProposerProvider, HotStuffVoteState, ProposalStep, RoundState, TryVoteOutcome,
@@ -40,7 +40,7 @@ impl HotStuffVoteState {
             proposers,
             |_, key| store.lookup(key),
             |batch| resolve_size(batch.backing),
-            |hash| requests.submit(hash, 3),
+            |hash, reason| requests.submit(hash, reason),
         )
     }
 }
