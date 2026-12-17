@@ -68,17 +68,20 @@ pub enum DecoderInput<'a> {
 
 /// First dispatch in the checkpoint Rmp decoder, before visiting any elements.
 #[derive(Debug, PartialEq, Eq)]
-pub enum CheckpointPrefix {
+pub enum CheckpointPrefix<'a> {
+    /// Raw bytes before the string validation call at 0x3267467.
+    Str(&'a [u8]),
+    Binary(&'a [u8]),
     Map(u32),
     Array(u32),
     /// Unsupported dispatch. The caller still owns the entire input.
     Deferred,
 }
 
-impl DecoderInput<'_> {
+impl<'a> DecoderInput<'a> {
     /// Read one fresh marker at 0x3266520. Only the second span advances.
     /// The error image zeros unused padding and retains ELF descriptor VAs.
-    pub fn read_prefix(&mut self) -> Result<CheckpointPrefix, DecoderError> {
+    pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {
         use CheckpointPrefix::*;
         let Self::Rmp {
             span_10: cursor,
@@ -92,9 +95,10 @@ impl DecoderInput<'_> {
         let eof = |stage| DecoderError::Rmp([stage, 0x64622f0, 0, 0]);
         let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
         let width = match marker {
-            0x80..=0x9f | 0xc1 => 0,
-            0xdc | 0xde => 2,
-            0xdd | 0xdf => 4,
+            0x80..=0xbf | 0xc1 => 0,
+            0xc4 | 0xd9 => 1,
+            0xc5 | 0xda | 0xdc | 0xde => 2,
+            0xc6 | 0xdb | 0xdd | 0xdf => 4,
             _ => return Ok(Deferred),
         };
         let Some((field, tail)) = rest.split_at_checked(width) else {
@@ -107,6 +111,23 @@ impl DecoderInput<'_> {
         match marker {
             0x80..=0x8f => Ok(Map(u32::from(marker & 15))),
             0x90..=0x9f => Ok(Array(u32::from(marker & 15))),
+            0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb => {
+                let len = if marker < 0xc0 {
+                    usize::from(marker & 31)
+                } else {
+                    count as usize
+                };
+                // A short body leaves its bytes unread (0x3267287).
+                let (body, remaining) = tail
+                    .split_at_checked(len)
+                    .ok_or(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0]))?;
+                *cursor = remaining;
+                if (0xc4..=0xc6).contains(&marker) {
+                    Ok(Binary(body))
+                } else {
+                    Ok(Str(body))
+                }
+            }
             0xde | 0xdf => Ok(Map(count)),
             0xdc | 0xdd => Ok(Array(count)),
             0xc1 => Err(DecoderError::Rmp([0xc102, 0, 0, 0])),

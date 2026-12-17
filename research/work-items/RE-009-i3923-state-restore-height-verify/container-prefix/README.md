@@ -37,7 +37,7 @@ Tool versions and target digest are recorded in offline.log.
     cargo +1.95.0 test --offline --locked
     cargo +1.95.0 test --offline --locked --release --test state_restore_verify
 
-Debug 135 passed, one ignored. Release restore 19 passed.
+Debug 116 passed, one ignored. Release restore 19 passed.
 Static interpretation only. No captured execution, compiled byte comparison,
 normalization, window registration or full gate claim. Implementation MIT
 in src/node115-abci/src/state/restore.rs with state_restore_verify.rs tests.

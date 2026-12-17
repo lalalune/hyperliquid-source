@@ -857,3 +857,36 @@ fn checkpoint_prefix_preserves_backing_and_routes_read_failures() {
         }).unwrap();
     }
 }
+
+#[test]
+fn checkpoint_body_shortage_keeps_bytes_and_uses_inline_error() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, expected, left) in [
+        (&[0xc4, 2, 0xff, 0, 42][..], Ok(Binary(&[0xff, 0])), 1),
+        (&[0xa1, 0xff, 42], Ok(Str(&[0xff])), 1),
+        (&[0xda, 1], Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])), 0),
+        (
+            &[0xda, 0, 2, 1],
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            1,
+        ),
+    ] {
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+                let result = input.read_prefix();
+                assert_eq!(result, expected);
+                if let (Err(error), 1) = (result, left) {
+                    assert_eq!(
+                        error.checkpoint_detail(|_| unreachable!()).as_deref(),
+                        Some("IO error while reading data: unexpected end of file")
+                    );
+                }
+                let DecoderInput::Rmp { span_10, .. } = input else {
+                    unreachable!()
+                };
+                assert_eq!(span_10, &bytes[bytes.len() - left..]);
+                Ok(())
+            })
+            .unwrap();
+    }
+}
