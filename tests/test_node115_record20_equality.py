@@ -122,5 +122,21 @@ class Record20EqualityTests(unittest.TestCase):
             subject.caller_target(b'\x90\x00\x00\x00\x00', 0, subject.CALLERS[0])
 
 
+
+class Record20ModelShapeTests(unittest.TestCase):
+    def test_model_refuses_inexact_operands(self):
+        left = bytes(range(60))
+        self.assertTrue(subject.model(left, bytearray(left), 3))
+        for bad_left, bad_right, bad_count in (
+                (left, left, True), (left, left, 1.0), (left, left, '3'),
+                ('x' * 60, left, 3), (left, list(left), 3),
+                ({i: 0 for i in range(60)}, left, 3),
+                (None, left, 1), (left, None, 0)):
+            with self.subTest(left=type(bad_left), right=type(bad_right),
+                              count=type(bad_count)):
+                with self.assertRaises(ValueError):
+                    subject.model(bad_left, bad_right, bad_count)
+
+
 if __name__ == '__main__':
     unittest.main()

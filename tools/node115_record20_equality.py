@@ -161,6 +161,9 @@ def extract(data, authenticate=True):
 
 def model(left, right, count):
     """The bounded value relation; no native pointer or ABI emulation."""
+    if type(count) is not int or type(left) not in (bytes, bytearray) \
+            or type(right) not in (bytes, bytearray):
+        raise ValueError('invalid record buffers')
     if count < 0 or len(left) < 20 * count or len(right) < 20 * count:
         raise ValueError('invalid record buffers')
     return all(left[20*i:20*i+20] == right[20*i:20*i+20] for i in range(count))
