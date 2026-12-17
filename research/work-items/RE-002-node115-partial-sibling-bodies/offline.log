@@ -10,3 +10,29 @@ $ python3 -m unittest tests/test_partial_sibling_bodies_115.py
 Ran 4 tests in 1.407s
 
 OK
+
+# #11390 increment, Linux x86-64 Boat sandbox bx_g2njgbk4
+# Selection base: 467c448364caed6c41c5477f76e71466a83b009b
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies/census.py --select
+search {"partial windows": 463, "no equal qualified body": 447}
+verified {"bytes": 2607, "distinct_bodies": 6, "equal_destinations": 33, "raw_equal_bytes": 2438, "relocations": 45, "replaced_differences": 75, "rust-alloc": 1, "rust-core": 14, "vendored-crates": 1, "windows": 16}
+# Retained only node115-i3929-hse2-282a1f0 for this bounded change; deferred 15.
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies/census.py
+search {"partial windows": 543, "no equal qualified body": 491}
+verified {"bytes": 10076, "distinct_bodies": 33, "equal_destinations": 167, "raw_equal_bytes": 9079, "relocations": 264, "replaced_differences": 393, "rust-alloc": 8, "rust-core": 37, "vendored-crates": 8, "windows": 53}
+$ python3 -m unittest tests.test_partial_sibling_bodies_115 -v
+test_changed_records_are_rejected ... ok
+test_i11390_into_iter_drop ... ok
+test_labels_claim_no_type ... ok
+test_records ... ok
+test_replaced_candidates_really_differed ... ok
+Ran 5 tests in 3.578s
+OK
+$ register(document_with_only_node115-i3929-hse2-282a1f0)
+replaced 1 windows
+# The single-record call initially enumerated relocation pointer 0; rebound it to full census record 52.
+$ make catalogue
+Catalogue and progress tables regenerated.
+$ python3 -m unittest tests.test_partial_sibling_bodies_115 -v
+Ran 5 tests in 2.088s
+OK

@@ -1,4 +1,4 @@
-"""Controls for node #115 windows that reuse the body of a qualified window (issue #11389)."""
+"""Controls for node #115 windows that reuse a qualified body (issues #11389 and #11390)."""
 import copy
 import json
 from pathlib import Path
@@ -17,22 +17,33 @@ class SiblingBodies(unittest.TestCase):
 
     def test_records(self):
         total = self.m["verify"](self.doc)
-        self.assertEqual((total["windows"], total["bytes"], total["raw_equal_bytes"], total["distinct_bodies"]), (52, 9929, 8940, 32))
+        self.assertEqual((total["windows"], total["bytes"], total["raw_equal_bytes"], total["distinct_bodies"]), (53, 10076, 9079, 33))
         row = next(r for r in self.doc["records"] if r["start"] == 0x254CE60)
         self.assertEqual((row["sibling_start"], row["literal_bytes"]), (0x462FC80, 752))
+
+    def test_i11390_into_iter_drop(self):
+        row = next(r for r in self.doc["records"] if r["id"] == "node115-i3929-hse2-282a1f0")
+        self.assertEqual((row["start"], row["end"], row["sibling_start"]), (0x282A1F0, 0x282A283, 0x59D1D10))
+        self.assertEqual((row["dependency"], row["literal_bytes"], row["raw_equal_bytes"]), ("rust-alloc", 139, 139))
+        self.assertEqual((row["replaced_differences"], row["equal_destinations"]), (2, 2))
+        self.assertEqual([(r["offset"], r["kind"], r["addend"]) for r in row["relocations"]],
+                         [(0x39, 9, -4), (0x83, 9, -4)])
+        self.assertEqual(self.doc["increment"]["deferred_new_records"], 15)
 
     def test_changed_records_are_rejected(self):
         def moved(r):
             r["relocations"][0]["offset"] += 1
 
-        for edit in (moved, lambda r: r["relocations"].pop(), lambda r: r.update(end=r["end"] - 1),
-                     lambda r: r.update(equal_destinations=r["equal_destinations"] + 1),
-                     lambda r: r.update(source_offset=r["source_offset"] + 1),
-                     lambda r: r.update(raw_equal_bytes=r["raw_equal_bytes"] + 1)):
-            doc = copy.deepcopy(self.doc)
-            edit(doc["records"][0])
-            with self.assertRaises(ValueError):
-                self.m["verify"](doc)
+        edits = (moved, lambda r: r["relocations"].pop(), lambda r: r.update(end=r["end"] - 1),
+                 lambda r: r.update(equal_destinations=r["equal_destinations"] + 1),
+                 lambda r: r.update(source_offset=r["source_offset"] + 1),
+                 lambda r: r.update(raw_equal_bytes=r["raw_equal_bytes"] + 1))
+        for index in (0, len(self.doc["records"]) - 1):
+            for edit in edits:
+                doc = copy.deepcopy(self.doc)
+                edit(doc["records"][index])
+                with self.assertRaises(ValueError):
+                    self.m["verify"](doc)
 
     def test_replaced_candidates_really_differed(self):
         self.assertTrue(all(r["replaced_differences"] > 0 for r in self.doc["records"]))
