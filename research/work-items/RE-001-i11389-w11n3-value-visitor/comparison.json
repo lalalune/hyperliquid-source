@@ -1,0 +1,141 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x586ad10",
+  "end": "0x586ad86",
+  "binding_targets": {
+    "31": "0x64b1e30",
+    "53": "0x64dfed0",
+    "75": "0x57a6f70",
+    "87": "0x44f07a",
+    "97": "0x4892290"
+  },
+  "helpers": [
+    {
+      "start": "0x4892290",
+      "size": 154,
+      "evidence": "research/work-items/RE-002-node115-rmp-shared-link/linked-comparison.json",
+      "sha256": "bb7baea73cd6d71e297979fe1ded9f4b637c5a9d9c4331b35528f7f3fa8a766a"
+    },
+    {
+      "start": "0x5c4f380",
+      "size": 705,
+      "evidence": "research/work-items/RE-002-node115-json-serde-format-link/linked-comparison.json",
+      "sha256": "d21c179d2cbb1e3fb510920f0fcf91f0ed90abf342042d4b00e161201b3a94e5"
+    },
+    {
+      "start": "0x5941c90",
+      "size": 25,
+      "evidence": "research/work-items/RE-002-node115-json-expected-literals-link/linked-comparison.json",
+      "sha256": "ea21a93fed418bd5249540c5f22ca9f01353f39c6f6eddf71c5638cbc441f13c"
+    },
+    {
+      "start": "0x57a6f70",
+      "size": 16,
+      "evidence": "research/work-items/RE-001-node115-upper-twins-2/comparison.json",
+      "sha256": "73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe"
+    }
+  ],
+  "builds": [
+    {
+      "build": "build-second",
+      "symbol": "_ZN10serde_core2de7Visitor10visit_bool17h5e25039ec01c83f9E",
+      "source_sha256": "859efbc7027e0c5bf60a7f4a84915fc7b4bcf34cd38a2bdc97c2e94d5c51af46",
+      "target_sha256": "c9d4418d42b643cbd93d1248f38fb592146e8ea5d569ef93783b4921e9c0eb06",
+      "source_hex": "534883ec504889fb4088742439c644243800488d4424074889442408488d05000000004889442410488d4424384889442418488b05000000004889442420488d4424084889442428488d05000000004889442430488d3500000000488d542418e80000000048c74328040000004889d84883c4505bc3",
+      "raw_equal_bytes": 100,
+      "relocations": [
+        {
+          "offset": 31,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 53,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h57a62bce646611f2E"
+        },
+        {
+          "offset": 75,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hdc00923e53c23b51E"
+        },
+        {
+          "offset": 87,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.da55b1a00b60d761d43d9607019c7d4a.0"
+        },
+        {
+          "offset": 97,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h495320aa5f6ef6e6E"
+        }
+      ],
+      "complete_placed_equal": true,
+      "controls": {
+        "source_byte_mutations": 118,
+        "relocation_metadata_mutations": 12,
+        "binding_swaps": 5,
+        "start_shifts": 2,
+        "length_changes": 2,
+        "data_byte_mutations": 79,
+        "dynamic_binding_swaps": 2
+      }
+    },
+    {
+      "build": "build-replay",
+      "symbol": "_ZN10serde_core2de7Visitor10visit_bool17h5e25039ec01c83f9E",
+      "source_sha256": "859efbc7027e0c5bf60a7f4a84915fc7b4bcf34cd38a2bdc97c2e94d5c51af46",
+      "target_sha256": "c9d4418d42b643cbd93d1248f38fb592146e8ea5d569ef93783b4921e9c0eb06",
+      "source_hex": "534883ec504889fb4088742439c644243800488d4424074889442408488d05000000004889442410488d4424384889442418488b05000000004889442420488d4424084889442428488d05000000004889442430488d3500000000488d542418e80000000048c74328040000004889d84883c4505bc3",
+      "raw_equal_bytes": 100,
+      "relocations": [
+        {
+          "offset": 31,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 53,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h57a62bce646611f2E"
+        },
+        {
+          "offset": 75,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hdc00923e53c23b51E"
+        },
+        {
+          "offset": 87,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.da55b1a00b60d761d43d9607019c7d4a.0"
+        },
+        {
+          "offset": 97,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h495320aa5f6ef6e6E"
+        }
+      ],
+      "complete_placed_equal": true,
+      "controls": {
+        "source_byte_mutations": 118,
+        "relocation_metadata_mutations": 12,
+        "binding_swaps": 5,
+        "start_shifts": 2,
+        "length_changes": 2,
+        "data_byte_mutations": 79,
+        "dynamic_binding_swaps": 2
+      }
+    }
+  ],
+  "scope": "complete visitor body and direct data bindings; recursive helper and application ownership not claimed"
+}
