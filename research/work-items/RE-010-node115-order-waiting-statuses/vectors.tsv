@@ -1,27 +1,41 @@
-kind	grouping	case	rests	placements	placed	items	calls
-perp	normalTpsl	two children, parent filled	0	ok,ok	2	parent,ok:3,ok:3	pair(101,102)
-perp	normalTpsl	two children, parent rests	1	ok,ok	2	parent,ok:2,ok:2	pair(101,102) link(777)
-perp	normalTpsl	one child, parent filled	0	ok	1	parent,ok:3	-
-perp	normalTpsl	one child, parent rests	1	ok	1	parent,ok:2	link(777)
-perp	normalTpsl	second child fails, parent rests	1	ok,err:77	2	parent,ok:2,err:77	link(777)
-perp	normalTpsl	first child fails, parent filled	0	err:77,ok	2	parent,err:77,ok:3	-
-perp	normalTpsl	rows end at a tag-2 row	1	ok	1	parent,ok:2	link(777)
-perp	normalTpsl	rests byte 2	2	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
-perp	positionTpsl	two orders	-	ok,ok	2	ok:3,ok:3	pair(101,102)
-perp	positionTpsl	three orders	-	ok,ok,ok	3	ok:3,ok:3,ok:3	-
-perp	positionTpsl	second order fails	-	ok,err:77	2	err:77	cancel(101)
-perp	positionTpsl	first order fails	-	err:77	1	err:77	-
-perp	positionTpsl	rows end at a tag-2 row	-	ok	1	ok:3	-
-spot	normalTpsl	two children, parent filled	0	ok,ok	2	parent,ok:3,ok:3	pair(101,102)
-spot	normalTpsl	two children, parent rests	1	ok,ok	2	parent,ok:2,ok:2	pair(101,102) link(777)
-spot	normalTpsl	one child, parent filled	0	ok	1	parent,ok:3	-
-spot	normalTpsl	one child, parent rests	1	ok	1	parent,ok:2	link(777)
-spot	normalTpsl	second child fails, parent rests	1	ok,err:77	2	parent,ok:2,err:77	link(777)
-spot	normalTpsl	first child fails, parent filled	0	err:77,ok	2	parent,err:77,ok:3	-
-spot	normalTpsl	rows end at a tag-2 row	1	ok	1	parent,ok:2	link(777)
-spot	normalTpsl	rests byte 2	2	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
-spot	positionTpsl	two orders	-	ok,ok	2	ok:3,ok:3	pair(101,102)
-spot	positionTpsl	three orders	-	ok,ok,ok	3	ok:3,ok:3,ok:3	-
-spot	positionTpsl	second order fails	-	ok,err:77	2	err:77	cancel(101)
-spot	positionTpsl	first order fails	-	err:77	1	err:77	-
-spot	positionTpsl	rows end at a tag-2 row	-	ok	1	ok:3	-
+kind	grouping	case	rests	rows	placements	placed	items	calls
+perp	normalTpsl	two children, parent filled	0	3	ok,ok	2	parent,ok:3,ok:3	pair(101,102)
+perp	normalTpsl	two children, parent rests	1	3	ok,ok	2	parent,ok:2,ok:2	pair(101,102) link(777)
+perp	normalTpsl	one child, parent filled	0	2	ok	1	parent,ok:3	-
+perp	normalTpsl	one child, parent rests	1	2	ok	1	parent,ok:2	link(777)
+perp	normalTpsl	second child fails, parent rests	1	3	ok,err:77	2	parent,ok:2,err:77	link(777)
+perp	normalTpsl	first child fails, parent filled	0	3	err:77,ok	2	parent,err:77,ok:3	-
+perp	normalTpsl	first child fails, parent rests	1	3	err:77,ok	2	parent,err:77,ok:2	link(777)
+perp	normalTpsl	rows end at a tag-2 row	1	3	ok	1	parent,ok:2	link(777)
+perp	normalTpsl	rests byte 2	2	3	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
+perp	positionTpsl	two orders	-	2	ok,ok	2	ok:3,ok:3	pair(101,102)
+perp	positionTpsl	three orders	-	3	ok,ok,ok	3	ok:3,ok:3,ok:3	-
+perp	positionTpsl	second order fails	-	3	ok,err:77,ok	2	err:77	cancel(101) drop-items
+perp	positionTpsl	first order fails	-	2	err:77,ok	1	err:77	drop-items
+perp	positionTpsl	rows end at a tag-2 row	-	2	ok	1	ok:3	-
+perp	normalTpsl	parent fails, two children	-	3	err:77,ok,ok	1	err:77	drop-items
+perp	normalTpsl	parent fails, no child	-	1	err:77	1	err:77	drop-items
+perp	normalTpsl	no parent row	-	0	-	0	err:6e	-
+perp	normalTpsl	parent row has tag 2	-	1	-	0	err:6e	-
+perp	positionTpsl	no rows	-	0	-	0	err:6e	drop-items
+perp	positionTpsl	first row has tag 2	-	1	-	0	-	-
+spot	normalTpsl	two children, parent filled	0	3	ok,ok	2	parent,ok:3,ok:3	pair(101,102)
+spot	normalTpsl	two children, parent rests	1	3	ok,ok	2	parent,ok:2,ok:2	pair(101,102) link(777)
+spot	normalTpsl	one child, parent filled	0	2	ok	1	parent,ok:3	-
+spot	normalTpsl	one child, parent rests	1	2	ok	1	parent,ok:2	link(777)
+spot	normalTpsl	second child fails, parent rests	1	3	ok,err:77	2	parent,ok:2,err:77	link(777)
+spot	normalTpsl	first child fails, parent filled	0	3	err:77,ok	2	parent,err:77,ok:3	-
+spot	normalTpsl	first child fails, parent rests	1	3	err:77,ok	2	parent,err:77,ok:2	link(777)
+spot	normalTpsl	rows end at a tag-2 row	1	3	ok	1	parent,ok:2	link(777)
+spot	normalTpsl	rests byte 2	2	3	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
+spot	positionTpsl	two orders	-	2	ok,ok	2	ok:3,ok:3	pair(101,102)
+spot	positionTpsl	three orders	-	3	ok,ok,ok	3	ok:3,ok:3,ok:3	-
+spot	positionTpsl	second order fails	-	3	ok,err:77,ok	2	err:77	cancel(101) drop-items
+spot	positionTpsl	first order fails	-	2	err:77,ok	1	err:77	drop-items
+spot	positionTpsl	rows end at a tag-2 row	-	2	ok	1	ok:3	-
+spot	normalTpsl	parent fails, two children	-	3	err:77,ok,ok	1	err:77	drop-items
+spot	normalTpsl	parent fails, no child	-	1	err:77	1	err:77	drop-items
+spot	normalTpsl	no parent row	-	0	-	0	err:6e	-
+spot	normalTpsl	parent row has tag 2	-	1	-	0	err:6e	-
+spot	positionTpsl	no rows	-	0	-	0	err:6e	drop-items
+spot	positionTpsl	first row has tag 2	-	1	-	0	-	-

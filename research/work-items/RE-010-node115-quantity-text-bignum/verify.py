@@ -4,11 +4,14 @@ nine or more 32-bit digits before a shift.
 
 The quantity helper 0x44a61d0 (`{:.10}` plus the trim rules, see
 RE-010-node115-order-cancel-replies) is interpreted with tools/x86_115.py for
-binary64 values from 9.263e77 up to f64::MAX, and for values below 5.05e-88
-whose Grisu attempt gives up (subnormals included). Both reach the SSE shift
-loop of Big32x40::mul_pow2 0x167de30, whose three register forms (movss
-xmm, xmm; psrld xmm, xmm; pslld xmm, xmm) the shared decoder refuses. They are
-decoded and executed locally here; the shared interpreter is not changed.
+binary64 values from 9.263e77 up to f64::MAX, and for values below 1 whose
+Grisu attempt gives up with a Dragon operand of nine 32-bit digits at
+0x1685dbd: k <= -88 (up to 2^-290, subnormals included), or k = -87 with a
+decoded mantissa of at least 17917957937422434 (up to 2^-286, about
+8.04e-87). Both reach the SSE shift loop of Big32x40::mul_pow2 0x167de30,
+whose three register forms (movss xmm, xmm; psrld xmm, xmm; pslld xmm, xmm)
+the shared decoder refuses. They are decoded and executed locally here; the
+shared interpreter is not changed.
 
 Each emulated text must equal Python's correctly rounded '%.10f' with the same
 trim rules, the run with the scalar loop forced must give the same texts, the
@@ -117,6 +120,22 @@ GRISU_EXITS = [
 # Return address of each possibly_round call site -> its exit.
 PR_EXITS = {0x168317f: 'exp <= limit (0x168317a, len 0)', 0x168324b: 'buffer full (0x1683246)'}
 LEN0_RETURN = 0x168317f
+# Grisu scaling of 0x1682ee0: cached-power index ((-96 - e) * 80 + 0x153b0) *
+# 0x7b4dc993 >> 42, table through slot 0x64e1f48, product rounded by lo >> 63,
+# fraction bits -64 - (e + cached e). The decision model below uses these.
+GRISU_SCALING = [
+    (0x1682f2d, 'mov edx, 0xffffffa0'), (0x1682f32, 'sub edx, esi'), (0x1682f37, 'lea edx, [rdx + rdx*4]'),
+    (0x1682f3a, 'shl edx, 4'), (0x1682f3d, 'add edx, 0x153b0'), (0x1682f46, 'imul rdx, rdx, 0x7b4dc993'),
+    (0x1682f54, 'sar rdx, 0x2a'), (0x1682f5d, 'cmp r8d, 0x50'), (0x1682f6e, 'mov rdi, qword ptr [rip + 0x4e5efd3]'),
+    (0x1682f75, 'mul qword ptr [rdi + r8]'), (0x1682f79, 'shr rax, 0x3f'), (0x1682f7d, 'add si, word ptr [rdi + r8 + 8]'),
+    (0x1682f83, 'add rax, rdx'), (0x1682f86, 'mov ecx, 0xffffffc0'), (0x1682f8b, 'sub ecx, esi'),
+    (0x1682fa8, 'movzx ecx, word ptr [rdi + r8 + 0xa]'),
+]
+SLOT_CACHED_POW10, CACHED_POW10 = 0x64e1f48, 0x478770
+# The Dragon operand at 0x1685dbd is mant * 5^-k when k < 0. It has nine 32-bit
+# digits (the vector-loop gate) iff it is at least 2^256: always for k <= -88,
+# never for k >= -86, and for k = -87 iff mant >= ceil(2^256 / 5^87).
+NINE_DIGITS_K87 = 17917957937422434
 VFRAC_ZERO, NONE_STORE, DRAGON, NEG_EXP = 0x1682fde, 0x1682ff6, 0x1683960, 0x1683ad8
 MARKS = (VFRAC_ZERO, NONE_STORE, POSSIBLY_ROUND, DRAGON, NEG_EXP)
 HELPER, HELPER_CALL, FORMAT_SLOT, FORMAT = 0x44a61d0, 0x44a6207, 0x64df6e8, 0x141e3a0
@@ -169,7 +188,8 @@ def rows():
                                                            ('1e300', as_bits(1e300)), ('max', 0x7fefffffffffffff))]
     out += TINY + [('5e-%d' % k, as_bits(float('5e-%d' % k))) for k in FIVES]
     out += [('1e-300', as_bits(1e-300)), ('5e-324', 1)]
-    out += [('-' + name, bits | 1 << 63) for name, bits in out if name in ('5e-88', '5e-323', 'v0-sub-2.92e-310')]
+    out += [('-' + name, bits | 1 << 63) for name, bits in out
+            if name in ('5e-88', '5e-323', 'v0-sub-2.92e-310', 'v0-k87-4.0018e-87')]
     need(len({b for _, b in out}) == len(out), 'duplicate vector')
     return out
 
@@ -177,28 +197,146 @@ def rows():
 # Values below 1 added after the round-2 review. v0-*: bit patterns from the
 # review whose Grisu product has vfrac == 0; below-v0-*: the predecessor of
 # the first one. FIVES: 5e-k, which Grisu leaves undecided.
+# Added after the round-3 review: v0-k87-*, the k = -87 values whose Grisu
+# product has vfrac == 0 and whose mantissa reaches nine digits (k87_search
+# finds exactly these four), v0-k87-8d-*, the largest such value of its binade
+# below the nine-digit mantissa, and 2^-286, the largest value with k = -87.
 TINY = [('v0-1.1008e-88', 0x2dac0794d9d40e96), ('below-v0-1.1008e-88', 0x2dac0794d9d40e95),
         ('v0-4.75e-88', 0x2dce3cbc9907fdc8), ('v0-4.35e-308', 0x001f48593f5930ef),
-        ('v0-sub-2.92e-310', 0x000035ba0d41e3e5), ('v0-sub-8.89e-310', 0x0000a3af39f3d8f1)]
+        ('v0-sub-2.92e-310', 0x000035ba0d41e3e5), ('v0-sub-8.89e-310', 0x0000a3af39f3d8f1),
+        ('v0-k87-4.0018e-87', 0x2dffd7b56e8ff1ac), ('v0-k87-8.0035e-87', 0x2e0fd7b56e8ff1ac),
+        ('v0-k87-8.0204e-87', 0x2e0fe8dee93c62dc), ('v0-k87-8.0287e-87', 0x2e0ff167ead74639),
+        ('v0-k87-8d-7.9951e-87', 0x2e0fcf2c6cf50e4f), ('pow2-m286', 0x2e10000000000000)]
+K87_NINE = {0x2dffd7b56e8ff1ac, 0x2e0fd7b56e8ff1ac, 0x2e0fe8dee93c62dc, 0x2e0ff167ead74639}
 FIVES = (87, 88, 96, 100, 200, 300, 308, 320, 323)
 # Rows without vector rounds: below the positive-exponent boundary, Grisu
-# successes (no Dragon call), 8 digits at 0x1685dbd (5e-87), and shifts that are
-# multiples of 32 (5e-96, 5e-320), whose bit count of 0 skips the bit-shift loop.
-ZERO_ROUNDS = {'pow2-259', '1e77', '9e77', 'below-v0-1.1008e-88', '1e-300', '5e-324', '5e-87', '5e-96', '5e-320'}
-NO_DRAGON = {'below-v0-1.1008e-88', '1e-300', '5e-324'}
+# successes (no Dragon call), 8 digits at 0x1685dbd (5e-87, v0-k87-8d-*), and
+# shifts that are multiples of 32 (5e-96, 5e-320), whose bit count of 0 skips
+# the bit-shift loop.
+NO_DRAGON = {'below-v0-1.1008e-88', '1e-300', '5e-324', 'pow2-m286'}
+ZERO_ROUNDS = {'pow2-259', '1e77', '9e77', '5e-87', '5e-96', '5e-320', 'v0-k87-8d-7.9951e-87'} | NO_DRAGON
 
 
 CONTROL_ROWS = ('pow2-259+ulp', '1e78', '1e111', '1e117', '1e126', '1e133', '1e150', '1e159', '1e200', '1e255',
                 '1e300', '1e308', 'pow2-1023', 'hash-00', 'max', '-max')
 
 
-def k_estimate(bits):
-    """k of 0x16839ba..0x16839ea for a finite nonzero binary64. The mantissa and
-    exponent follow the decode rule of the RE-002 source match (an inference that
-    the emulated 0x1685dbd shifts test on every Dragon row)."""
+def decode(bits):
+    """Mantissa and exponent of a finite nonzero binary64 by the decode rule of the
+    RE-002 source match (an inference that the emulated 0x1685dbd shifts and
+    operand sizes test on every Dragon row)."""
     e, f = bits >> 52 & 0x7ff, bits & (1 << 52) - 1
-    mant, exp = (f << 1, -1075) if e == 0 else (1 << 54, e - 1077) if f == 0 else ((1 << 52 | f) << 1, e - 1076)
+    return (f << 1, -1075) if e == 0 else (1 << 54, e - 1077) if f == 0 else ((1 << 52 | f) << 1, e - 1076)
+
+
+def k_estimate(bits):
+    """k of 0x16839ba..0x16839ea."""
+    mant, exp = decode(bits & ~(1 << 63))
     return ((mant - 1).bit_length() + exp) * K_MUL >> 32
+
+
+def mul_pow10_operand(bits):
+    """The bignum 0x1685bd0 hands to mul_pow2 at 0x1685dbd: mant * 2^exp * 5^-k
+    when k < 0, else 2^-exp * 5^k (2^exp and 2^-exp only when positive)."""
+    mant, exp = decode(bits & ~(1 << 63))
+    k = k_estimate(bits)
+    return (mant << max(exp, 0) if k < 0 else 1 << max(-exp, 0)) * 5 ** abs(k)
+
+
+def cached_pow10(img):
+    """The 81 (f, e, k) rows at 0x478770: u64, i16, i16 and 4 zero bytes."""
+    rows_ = [struct.unpack_from('<QhhI', img.blob, img.offset(CACHED_POW10) + 16 * i) for i in range(81)]
+    need(all(pad == 0 and k == -308 + 8 * i and f >> 63 for i, (f, _, k, pad) in enumerate(rows_)), 'cached powers')
+    need(all(a[1] < b[1] for a, b in zip(rows_, rows_[1:])), 'cached power exponents')
+    return [row[:3] for row in rows_]
+
+
+def grisu_decision(bits, table):
+    """Inference: what 0x1682ee0 decides for a value whose first digit lies below
+    the 10^-10 limit. The scaling follows the bytes in GRISU_SCALING; the
+    possibly_round tests follow the RE-002 source match. verify.py checks the
+    result against the emulated exit of every row below 1."""
+    mant, exp = decode(bits & ~(1 << 63))
+    lz = 64 - mant.bit_length()
+    vf, ve = mant << lz, exp - lz
+    cf, ce, ck = table[((-96 - ve) * 80 + 0x153b0) * 0x7b4dc993 >> 42]
+    f = (vf * cf >> 64) + (vf * cf >> 63 & 1)
+    e = -64 - ve - ce
+    vint, vfrac = f >> e, f & (1 << e) - 1
+    kappa = len(str(vint)) - 1
+    need(kappa - ck + 1 <= -10, '%016x: Grisu exp above the limit' % bits)
+    if vfrac == 0:  # more than 10 digits are requested below 1
+        return 'vfrac == 0', kappa
+    rem, thr, ulp = f // 10, 10 ** kappa << e, 1 << e
+    if ulp >= thr or thr - ulp <= ulp:
+        return 'gives up', kappa
+    if rem < thr - rem and 2 * ulp <= thr - 2 * rem:
+        return 'rounds down', kappa
+    if rem > ulp and thr - (rem - ulp) <= rem - ulp:
+        return 'rounds up', kappa
+    return 'gives up', kappa
+
+
+def solve(a, m, lo, hi):
+    """Smallest x >= 0 with lo <= a * x mod m <= hi (0 <= lo <= hi < m), or None."""
+    if lo == 0:
+        return 0
+    a %= m
+    if a == 0:
+        return None
+    x = -(-lo // a)
+    if a * x <= hi:
+        return x
+    y = solve(m % a, a, (a - hi % a) % a, (a - lo % a) % a)
+    if y is None:
+        return None
+    x = -(-(m * y + lo) // a)
+    return x if a * x - m * y <= hi else None
+
+
+def k87_search(table):
+    """Every positive binary64 with k = -87 and a nine-digit operand at 0x1685dbd,
+    by the Grisu decision model: returns those that give up. In each binade
+    (biased exponent 733..736, fraction nonzero) the cached power and the
+    fraction width e are fixed, and vfrac == 0 iff (m * cf + 2^52) mod 2^(53+e)
+    < 2^53 for m = mant / 2. The rounding tests are monotone in m, so equal
+    decisions and equal kappa at both ends of the nine-digit range rule out a
+    give-up between them. The four powers of two 2^-289..2^-286 are run one by
+    one."""
+    out, ranges = [], []
+    lo = -(-NINE_DIGITS_K87 // 2)
+    for biased in range(733, 737):
+        ends = [biased << 52 | m - (1 << 52) for m in (lo, (1 << 53) - 1)]
+        need(all(k_estimate(b) == -87 for b in ends), 'binade %d' % biased)
+        mant, exp = decode(ends[0])
+        ve = exp - (64 - mant.bit_length())
+        index = ((-96 - ve) * 80 + 0x153b0) * 0x7b4dc993 >> 42
+        cf, ce, _ = table[index]
+        mod, m = 1 << (53 + (-64 - ve - ce)), lo  # 2^(53 + e)
+        while m < 1 << 53:
+            residue = (cf * m + (1 << 52)) % mod
+            if residue >= 1 << 53:
+                step = solve(cf, mod, mod - residue, mod - residue + (1 << 53) - 1)
+                if step is None or m + step >= 1 << 53:
+                    break
+                m += step
+            bits = biased << 52 | m - (1 << 52)
+            need(grisu_decision(bits, table)[0] == 'vfrac == 0', '%016x: search and model disagree' % bits)
+            out.append(bits)
+            m += 1
+        decisions = {grisu_decision(b, table) for b in ends}
+        need(len(decisions) == 1 and next(iter(decisions))[0] in ('rounds down', 'rounds up'),
+             'binade %d ends: %s' % (biased, decisions))
+        ranges.append('%d: cached power %d, %d fraction bits, ends %s' % (
+            biased, index, -64 - ve - ce, next(iter(decisions))[0]))
+    for biased in range(734, 738):  # f == 0: mantissa 2^54
+        bits = biased << 52
+        need(k_estimate(bits) == -87 and decode(bits)[0] >= NINE_DIGITS_K87, '2^%d' % (biased - 1023))
+        if grisu_decision(bits, table)[0] in ('vfrac == 0', 'gives up'):
+            out.append(bits)
+    need(k_estimate(0x2e10000000000001) == -86 and k_estimate(0x2dd0000000000000) == -88
+         and k_estimate(0x2dd0000000000001) == -87, 'k = -87 is (2^-290, 2^-286]')
+    return sorted(out), ranges
 
 
 def oracle(bits):
@@ -283,7 +421,18 @@ def static_facts(img):
     edge = max(t for t in range(-1200, 0) if t * K_MUL >> 32 <= -88)
     need(edge == -290 and -289 * K_MUL >> 32 == -87, 'k estimate edge %d' % edge)
     need(k_estimate(as_bits(2.0 ** -290)) == -88 and k_estimate(as_bits(2.0 ** -290) + 1) == -87, '2^-290')
+    need(k_estimate(as_bits(2.0 ** -286)) == -87 and k_estimate(as_bits(2.0 ** -286) + 1) == -86, '2^-286')
     facts['k_estimate'] = 'k = (exp + nbits) * %#x >> 32 at 0x16839d6; k <= -88 iff exp + nbits <= %d' % (K_MUL, edge)
+    # Nine digits at 0x1685dbd below 1. Normal mantissas lie in [2^53 + 2, 2^54].
+    nine = -(-(1 << 256) // 5 ** 87)
+    need(nine == NINE_DIGITS_K87 and (nine - 1) * 5 ** 87 < 1 << 256 <= nine * 5 ** 87, 'nine digits at k = -87')
+    need((1 << 54) * 5 ** 86 < 1 << 256 <= (1 << 53) * 5 ** 88 and 2 * 5 ** 308 >= 1 << 256, 'nine digits by k')
+    need(k_estimate(0x000fffffffffffff) == -308, 'subnormal k')
+    facts['nine_digits_below_1'] = ('mant * 5^-k >= 2^256: always for k <= -88 (subnormals have k <= -308), '
+                                    'never for k >= -86, for k = -87 iff mant >= %d' % nine)
+    for va, text in GRISU_SCALING:
+        need(grisu.get(va, (None, None))[1] == text, 'Grisu at %#x is %s' % (va, grisu.get(va)))
+    need(0x1682f75 + 0x4e5efd3 == SLOT_CACHED_POW10 and rel.get(SLOT_CACHED_POW10) == CACHED_POW10, 'cached power slot')
     for ret, (site, caller) in CALL_SITES.items():
         body_ = sweep(img, caller, FDES[caller][0])
         row = body_.get(site)
@@ -485,13 +634,20 @@ def table(results):
     return 'name\tbits\trounds\ttext\n' + ''.join('%s\t%016x\t%d\t%s\n' % row[:4] for row in results)
 
 
-def negative_path(results):
-    """Rows below 1: which Grisu exit sends them to Dragon, and what 0x1685dbd shifts."""
+MODEL_EXIT = {'vfrac == 0': 'vfrac == 0 exit', 'gives up': 'possibly_round from 0x168317a (len 0) gives up',
+              'rounds down': 'no Dragon', 'rounds up': 'no Dragon'}
+
+
+def negative_path(results, table):
+    """Rows below 1: which Grisu exit sends them to Dragon, and what 0x1685dbd shifts.
+    The Grisu decision model must predict the emulated exit of every row."""
     out = {}
     for name, bits, rounds, _, entries, _, marks, pr in results:
         if abs(as_float(bits)) >= 1:
             continue
+        model = MODEL_EXIT[grisu_decision(bits, table)[0]]
         if name in NO_DRAGON:
+            need(model == 'no Dragon', '%s: model says %s' % (name, model))
             need(not entries and DRAGON not in marks, '%s calls Dragon' % name)
             need(pr == [LEN0_RETURN] and NONE_STORE not in marks, '%s: Grisu exit %s' % (name, pr))
             out[name] = 'possibly_round from 0x168317a (len 0) returns a result, no Dragon call'
@@ -507,12 +663,14 @@ def negative_path(results):
             need(pr == [LEN0_RETURN], '%s: possibly_round returns to %s' % (name, [hex(a) for a in pr]))
             way = 'possibly_round from 0x168317a (len 0) gives up'
         need(name.lstrip('-').startswith('v0-') == (way == 'vfrac == 0 exit'), '%s: Grisu exit %s' % (name, way))
+        need(model == way, '%s: model says %s, the run %s' % (name, model, way))
         _, size, shift = entries[1]
         out[name] = '%s, mul_pow10 shift %d on %d digits, vector rounds %d' % (way, shift, size, rounds)
-    need(len(out) == len(TINY) + len(FIVES) + 2 + 3, 'rows below 1: %d' % len(out))
+    need(len(out) == len(TINY) + len(FIVES) + 2 + 4, 'rows below 1: %d' % len(out))
     entries = {row[0]: row[4] for row in results}
-    pick = {n: entries[n][1][1:] for n in ('5e-87', '5e-88', '5e-96')}
-    need(pick == {'5e-87': (8, 87), '5e-88': (9, 88), '5e-96': (9, 96)}, 'negative-exponent boundary %s' % pick)
+    pick = {n: entries[n][1][1:] for n in ('5e-87', '5e-88', '5e-96', 'v0-k87-8d-7.9951e-87', 'v0-k87-8.0035e-87')}
+    need(pick == {'5e-87': (8, 87), '5e-88': (9, 88), '5e-96': (9, 96), 'v0-k87-8d-7.9951e-87': (8, 87),
+                  'v0-k87-8.0035e-87': (9, 87)}, 'negative-exponent boundary %s' % pick)
     return out
 
 
@@ -538,6 +696,9 @@ def derive(img):
             callers[call] += 1
             if call == 0x1685dbd:  # the 2^|k| half of mul_pow10
                 need(shift == abs(k_estimate(bits)), '%s: shift %d, k %d' % (name, shift, k_estimate(bits)))
+                need(size == -(-mul_pow10_operand(bits).bit_length() // 32),
+                     '%s: %d digits at 0x1685dbd, the decode rule predicts %d' % (
+                         name, size, -(-mul_pow10_operand(bits).bit_length() // 32)))
             # The gate: at least nine digits before the shift and a nonzero bit count.
             if size >= 9 and shift & 31:
                 shifts.add(shift & 31)
@@ -554,8 +715,16 @@ def derive(img):
     entries = {row[0]: row[4] for row in results}
     facts['boundary_mul_pow10_shift'] = {n: [s for site, _, s in entries[n] if site == 0x1685dc3]
                                          for n in ('pow2-259', 'pow2-259+ulp')}
-    facts['negative_exponent_rows'] = negative_path(results)
+    table = cached_pow10(img)
+    facts['negative_exponent_rows'] = negative_path(results, table)
     facts['grisu_exits_by_row'] = dict(sorted(exits.items()))
+    # k = -87: which values with a nine-digit operand give up (model), and the runs of them.
+    found, ends = k87_search(table)
+    need(set(found) == K87_NINE, 'k = -87 search finds %s' % [hex(b) for b in found])
+    k87 = {row[1]: row[2] for row in results if row[1] in K87_NINE}
+    need(len(k87) == 4 and all(r == 1 for r in k87.values()), 'k = -87 rows %s' % k87)
+    facts['k87_nine_digit_giving_up'] = {'%016x' % b: 'vector rounds %d' % k87[b] for b in found}
+    facts['k87_nine_digit_rounding_by_binade'] = ends
     facts['vectors'] = '%d rows, %d reach the vector loop, %d rounds in all' % (
         len(results), loop_rows, sum(row[2] for row in results))
     facts['vector_loop_bit_counts'] = '%d of 31: %s' % (len(shifts), sorted(shifts))

@@ -10,7 +10,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const RPC_TIMEOUT: Duration = Duration::from_secs(10);
+pub(super) const RPC_TIMEOUT: Duration = Duration::from_secs(10);
 
 struct Request {
     socket: TcpStream,
@@ -67,7 +67,7 @@ fn exchange(
     super::decode_block_reply(&body, limit)
 }
 
-fn timeout() -> NodeError {
+pub(super) fn timeout() -> NodeError {
     rpc_error("request err: lu::timeout gossip_rpc_request: deadline has elapsed")
 }
 

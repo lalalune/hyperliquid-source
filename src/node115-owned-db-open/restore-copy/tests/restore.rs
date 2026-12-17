@@ -103,3 +103,61 @@ fn formatted_source_preserves_the_separator() -> io::Result<()> {
     assert_eq!(command.get_args().nth(1), Some(expected.as_os_str()));
     Ok(())
 }
+
+#[test]
+fn live_home_precedes_source_and_second_parent_follows_source() -> io::Result<()> {
+    use node115_restore_copy::{prepare_checkpoint_copy_with_mode, prepare_first_copy_with_mode};
+    use std::cell::Cell;
+
+    let scratch = Scratch::new()?;
+    let selected = scratch.0.join("snapshot");
+    let live = scratch.0.join("live");
+    let second = scratch.0.join("archive/73");
+    let observations = Cell::new(0);
+    let observe = || {
+        assert!(!live.exists());
+        observations.set(observations.get() + 1);
+    };
+    let error = prepare_first_copy_with_mode(&selected, &live, observe).unwrap_err();
+    assert_eq!(observations.get(), 1);
+    assert!(live.is_dir());
+    assert_eq!(
+        error.to_string(),
+        format!("copy_dir_with_options {}/EvmState", selected.display())
+    );
+
+    let unexpected = || panic!("first metadata failure must not observe the mode");
+    assert!(prepare_checkpoint_copy_with_mode(&selected, &second, unexpected).is_err());
+    assert!(!second.parent().unwrap().exists());
+
+    fs::create_dir_all(selected.join("EvmState"))?;
+    let command = prepare_checkpoint_copy_with_mode(&selected, &second, unexpected)?;
+    assert!(second.is_dir());
+    assert!(!second.join("EvmState").exists());
+    assert_eq!(
+        command.get_args().last(),
+        Some(second.join("EvmState").as_os_str())
+    );
+    let file = scratch.0.join("file");
+    fs::write(&file, b"preserved")?;
+    let error = prepare_checkpoint_copy_with_mode(&selected, &file, unexpected).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .starts_with(&format!("ensure_dirs {}: ", file.display()))
+    );
+    assert_eq!(fs::read(file)?, b"preserved");
+    Ok(())
+}
+
+#[test]
+fn long_unavailable_source_uses_one_utf8_budget_including_the_prefix() -> io::Result<()> {
+    let scratch = Scratch::new()?;
+    let selected = PathBuf::from("é".repeat(5_100));
+    let error = prepare_first_copy(&selected, &scratch.0).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        format!("copy_dir_with_options {}[...]", "é".repeat(4_989))
+    );
+    Ok(())
+}

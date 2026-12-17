@@ -195,3 +195,67 @@ fn hourly_rotation_unwinds_differently_during_preparation_and_release() {
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn failed_release_installs_the_new_writer_before_unwinding() {
+    // 0x476f8e1 and 0x476fb20 install the replacement without committing
+    // its date or publishing the sample. Force a lazy append open to fail.
+    use std::panic::AssertUnwindSafe;
+    let root = std::env::temp_dir().join(format!("daily-replace-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let day = at("2024-02-29 00:00:00");
+    let next = at("2024-03-01 00:00:00");
+    let mut writer = DailyLiner::open(root.to_str().unwrap(), "retry", || day, || unreachable!());
+    let dir = root.join("data/retry");
+    fs::create_dir(dir.join("20240229")).unwrap();
+    let mut encoded = false;
+    let failure = catch_unwind(AssertUnwindSafe(|| {
+        writer.write_line(&next, |_| {
+            encoded = true;
+            Ok::<_, ()>(())
+        });
+    }));
+    assert!(failure.is_err());
+    assert!(!encoded);
+    assert_eq!(writer.last_time(), day);
+    assert!(writer.rotation(&day).is_none());
+    assert!(writer.rotation(&next).is_some());
+    assert!(!dir.join("20240301").exists());
+    writer.flush();
+    assert_eq!(fs::read(dir.join("20240301")).unwrap(), b"");
+    writer.write_record(&next, b"ok");
+    assert_eq!(writer.last_time(), next);
+    drop(writer);
+    assert_eq!(fs::read(dir.join("20240301")).unwrap(), b"ok");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn panicking_encoder_commits_rotation_but_skips_timestamp_and_partial_bytes() {
+    use std::panic::AssertUnwindSafe;
+    let root = std::env::temp_dir().join(format!("daily-encode-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let day = at("2024-03-01 00:00:00");
+    let late = at("2024-02-29 23:59:59");
+    let mut writer = DailyLiner::open(root.to_str().unwrap(), "encode", || day, || unreachable!());
+    let failure = catch_unwind(AssertUnwindSafe(|| {
+        writer.write_line(&late, |bytes| -> Result<(), ()> {
+            bytes.resize(129, b'x');
+            panic!("interrupted encoder");
+        });
+    }));
+    assert!(failure.is_err());
+    assert_eq!(writer.last_time(), day);
+    assert!(writer.rotation(&late).is_none());
+    writer.write_line(&late, |bytes| {
+        bytes.extend_from_slice(b"next");
+        Ok::<_, ()>(())
+    });
+    assert_eq!(writer.last_time(), late);
+    drop(writer);
+    assert_eq!(
+        fs::read(root.join("data/encode/20240229")).unwrap(),
+        b"next\n"
+    );
+    fs::remove_dir_all(root).unwrap();
+}

@@ -3,6 +3,8 @@
 Lane: l1-shared (#3914). Target: Linux x86-64 node #115 `hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Nothing here runs the node binary.
 
+Component attribution: **risk**. The body reads the spot clearinghouse user states (+0x370) and sits in the 0x3c0bdb0..0x3c11a62 cluster next to the risk window 0x3c0de20; its only own Location is an inlined `SpotMeta` index (`spot_meta.rs:590:25`), so `l1/spot_clearinghouse/*` (risk) is the inferred owner. The window was first filed as l1-shared and moved to `research/byte-windows/fp-risk.json`.
+
 ## Result
 
 `verify.py` rebuilds `harness/` twice with rustc 1.95.0 and compares the complete `.eh_frame` FDE
@@ -23,7 +25,7 @@ byte-identical to each other, and **342/342 non-relocation bytes equal the targe
 
 `verify.py` checks each field opcode and destination in both ELFs, flips 5 non-relocation bytes and drops each
 differing mask to show that the comparison rejects both (`rejected_mutations` in `records.json`). The window is
-registered as `node115-i3914-l1-shared-base-entry-ntl-3c118e0` in `research/byte-windows/fp-l1-shared.json`; it was
+registered as `node115-i3914-l1-shared-base-entry-ntl-3c118e0` in `research/byte-windows/fp-risk.json`; it was
 not registered before (`overlaps.py` prints nothing). The callees and the LazyLock/Once shims are not credited here.
 
 ## Observations (from the target bytes)

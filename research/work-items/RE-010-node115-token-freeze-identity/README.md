@@ -3,6 +3,8 @@
 Lane: l1-shared (#3914). Target: Linux x86-64 node #115 `hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Nothing here runs the node binary.
 
+Component attribution: **assets**. The body is a `SpotMeta` method whose own Location is `l1/src/spot_meta.rs:125:37` (`l1/spot_meta.rs` pattern). The registry row was first filed as l1-shared and now carries `component: assets`.
+
 ## Result
 
 `verify.py` rebuilds `harness/` twice with rustc 1.95.0 and compares the complete `.eh_frame` FDE

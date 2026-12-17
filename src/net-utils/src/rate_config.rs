@@ -35,6 +35,7 @@ pub trait MultiplierStore {
     fn is_file(&self, path: &str) -> bool;
     fn write_default(&self, path: &str, value: u64) -> Result<(), Self::Error>;
     fn modified(&self, path: &str) -> Result<NaiveDateTime, Self::Error>;
+    #[track_caller]
     fn load(&self, path: &str) -> Result<u64, Self::Error>;
     #[track_caller]
     fn report(&self, message: fmt::Arguments<'_>);
@@ -78,25 +79,36 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
             store,
         };
         if !source.store.is_file(&source.path) {
+            // 0x477df0f precedes the default write even if that write fails.
+            let _ = node115_base::build_mode::cached_arguments();
             source
                 .store
                 .write_default(&source.path, DEFAULT_MULTIPLIER)
                 .unwrap();
             return source;
         }
-        let result = source
-            .store
-            .modified(&source.path)
-            .and_then(|stamp| source.store.load(&source.path).map(|value| (stamp, value)));
+        let path = source.path.as_str();
+        let result = match source.store.modified(path) {
+            Ok(stamp) => source.store.load(path).map(|value| (stamp, value)),
+            Err(error) => Err(error),
+        };
         match result {
             Ok((stamp, value)) => {
+                // Success checks the same cell at 0x477e01b.
+                let _ = node115_base::build_mode::cached_arguments();
                 source.factor = value;
                 source.modified = stamp;
             }
             Err(error) => {
-                source.store.report(format_args!(
-                    "could not load file, using default value. Error: {error}"
-                ));
+                source.store.report_with(
+                    source.store.log_fields(),
+                    format_args!(
+                        "{}",
+                        LimitedDisplay(format_args!(
+                            "could not load file, using default value. Error: {error}"
+                        ))
+                    ),
+                );
                 source.error = Some(error);
             }
         }
@@ -153,9 +165,15 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
 impl<S: MultiplierStore> LimitSource for TrackedMultiplier<S> {
     fn multiplier(&self) -> u64 {
         if let Some(error) = &self.error {
-            self.store.report(format_args!(
-                "Last load of FileModTimeTracker failed: {error}"
-            ));
+            self.store.report_with(
+                self.store.log_fields(),
+                format_args!(
+                    "{}",
+                    LimitedDisplay(format_args!(
+                        "Last load of FileModTimeTracker failed: {error}"
+                    ))
+                ),
+            );
         }
         self.factor
     }

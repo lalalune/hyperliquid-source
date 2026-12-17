@@ -126,7 +126,7 @@ impl PlacementAsset for PerpAsset {
 
 // Spot size uses all 256 entries of the table at 0x60d448. Multiplication
 // order matters beyond the exactly representable powers of ten.
-const SIZE_DIVISORS: [f64; 256] = {
+pub(crate) const SIZE_DIVISORS: [f64; 256] = {
     let mut table = [1.0; 256];
     let mut i = 1;
     while i < table.len() {

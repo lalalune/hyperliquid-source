@@ -1,0 +1,89 @@
+$ python3 research/work-items/RE-011-node115-head-check-38bee80-partial/verify.py --rebuild
+rebuilt sha256 2b6bb720abfb95e019fb238c1330ee23f8cacb16b2c4508cdeed635fb3409bdd
+built.bin sha256 2b6bb720abfb95e019fb238c1330ee23f8cacb16b2c4508cdeed635fb3409bdd
+{
+ "target": {
+  "start": "0x38bee80",
+  "size": 660,
+  "lsda": null
+ },
+ "built_size": 655,
+ "byte_match": false,
+ "callers": [
+  "0x38bfdbc"
+ ],
+ "first_insn": {
+  "target": "cmp rsi, 0x60",
+  "built": "cmp rsi, 0x60"
+ },
+ "zero_checked_bytes": 74,
+ "zero_compares": {
+  "target": 75,
+  "built": 75
+ },
+ "zero_check_order_equal": true,
+ "compares_with_0x40": {
+  "target": 2,
+  "built": 1
+ },
+ "instructions": {
+  "target": 167,
+  "built": 166
+ },
+ "shape_diff_lines": 23
+}
+
+$ python3 -m unittest tests.test_evm_head_check_38bee80_115 -v
+test_call_rejected (tests.test_evm_head_check_38bee80_115.EvmHeadCheck38bee80Test.test_call_rejected) ... ok
+test_partial_facts (tests.test_evm_head_check_38bee80_115.EvmHeadCheck38bee80Test.test_partial_facts) ... ok
+test_wrong_offset_model_rejected (tests.test_evm_head_check_38bee80_115.EvmHeadCheck38bee80Test.test_wrong_offset_model_rejected) ... ok
+test_wrong_target_digest_rejected (tests.test_evm_head_check_38bee80_115.EvmHeadCheck38bee80Test.test_wrong_target_digest_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.529s
+
+OK
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ normalized instruction diff, target (-) vs built.bin (+)
+--- target
++++ built
+@@ -24,3 +24,3 @@
+ je L
+-xor ecx, ecx
++xor eax, eax
+ cmp byte ptr [rdi + 0x20], 0
+@@ -87,3 +87,3 @@
+ jne L
+-movzx edx, byte ptr [rdi + 0x3f]
++movzx ecx, byte ptr [rdi + 0x3f]
+ cmp byte ptr [rdi + 0x40], 0
+@@ -148,10 +148,11 @@
+ je L
+-xor eax, eax
+-cmp dl, 0x40
+-sete dl
+-test cl, dl
+-jne L
+-jmp L
++xor edx, edx
++test al, al
++je L
++cmp cl, 0x40
++sete al
++and al, dl
++ret 
+ cmp byte ptr [rdi + 0xb], 0
+-sete cl
++sete al
+ cmp byte ptr [rdi + 0x20], 0
+@@ -161,6 +162,4 @@
+ cmp byte ptr [rdi + 0x5e], 0
+-sete al
+-cmp dl, 0x40
+ sete dl
+-test cl, dl
++test al, al
+ jne L

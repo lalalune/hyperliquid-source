@@ -282,8 +282,8 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
     /// (`0x51fdedb..0x51fdef1`), the clock is read once, shifted by 0.1 s if
     /// the shift byte is set, and `0x4e3d4a0` receives one line with every
     /// buffered record, even when there is none. The records are then
-    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag
-    /// only adds writer sync calls, which this model omits.
+    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag,
+    /// [`freeze_block`], only adds writer sync calls, which this model omits.
     pub fn drain_block(&mut self) {
         let Some(block_time) = self.block_time else {
             return;
@@ -309,6 +309,181 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
             block_time,
         };
         recorder.writer.events_line(&local_time, &line);
+    }
+}
+
+/// `0x5489204`: `0x5486720` panics with this message (Location `0x64aa278`,
+/// `l1/src/exchange/exchange.rs:607:17`) when the freeze height is set and
+/// below the block height.
+pub const FREEZE_HEIGHT_ASSERTION: &str =
+    "assertion failed: freeze_height >= self.locus.context.height()";
+
+/// The EDX flag that `0x5486720` passes to the drain `0x51fd0d0`
+/// (`0x5488e79..0x5488e9a`). The freeze height is the `Option<u64>` at box
+/// `+0x1c58`/`+0x1c60`, which the freeze setter `0x54c9b80` writes. The
+/// height is the u64 at box `+0x28`. The drain's `self` is box `+0x7c0`, so
+/// these are `self-0x7c0+...` in the drain's terms. The flag is set only on
+/// the freeze block. A freeze height below the height fails the assertion at
+/// `0x5488e8d`, after the collector `0x51fa7a0` and before the drain. When the
+/// flag is set, `0x5486720` stores 1 to the global byte `0x64ffe51` after the
+/// drain (`0x5488ecd`). The log sink `0x150b310` reads that byte.
+pub fn freeze_block(freeze_height: Option<u64>, height: u64) -> Result<bool, &'static str> {
+    match freeze_height {
+        Some(freeze) if freeze < height => Err(FREEZE_HEIGHT_ASSERTION),
+        Some(freeze) => Ok(freeze == height),
+        None => Ok(false),
+    }
+}
+
+/// `0x51d0aba`: the constructor panics with this message (Location
+/// `0x64a3660`, `node/src/aux.rs:262:13`) when both mode flags are set. The
+/// test at `0x51cf3fb` runs before any writer is built and after the flush
+/// byte is stored.
+pub const MODE_CONFLICT_PANIC: &str = "cannot set both batch_by_block and stream_with_block_info";
+
+/// The argument bytes of the recorder constructor `0x51cf360` (slot
+/// `0x64e7428`) that decide the eight recorders. The bytes are `+0x19..+0x1f`
+/// for the seven `write-*` flags in field order, `+0x21` for `batch-by-block`
+/// and `+0x22` for `stream-with-block-info`. The names follow
+/// RE-008-output-flags-path-115, where the pollers build this argument from
+/// the run command's flags.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RecorderFlags {
+    pub write_trades: bool,
+    pub write_fills: bool,
+    pub write_raw_book_diffs: bool,
+    pub write_order_statuses: bool,
+    pub write_misc_events: bool,
+    pub write_hip3_oracle_updates: bool,
+    pub write_system_and_core_writer_actions: bool,
+    pub batch_by_block: bool,
+    pub stream_with_block_info: bool,
+}
+
+/// The single mode `0x51cf360` gives every recorder, kept in `bl`. It is 1
+/// for `batch-by-block` (`0x51cf3f7`). Otherwise it is twice the
+/// `stream-with-block-info` byte (`add cl, cl` at `0x51cf4ac`), 0 or 2.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutputMode {
+    /// `bl` = 0: the base name and mode word `0x8000000000000000`.
+    EventLine,
+    /// `bl` = 1: the name formatted with template `0x44aec9` (`{}_by_block`)
+    /// and an empty vector (0, 8, 0) as the mode.
+    ByBlock,
+    /// `bl` = 2: the name formatted with template `0x4415a7` (`{}_streaming`)
+    /// and mode word `0x8000000000000002`.
+    Streaming,
+}
+
+impl OutputMode {
+    /// Both flags set is the panic at `0x51d0aba`.
+    pub fn from_flags(
+        batch_by_block: bool,
+        stream_with_block_info: bool,
+    ) -> Result<Self, &'static str> {
+        match (batch_by_block, stream_with_block_info) {
+            (true, true) => Err(MODE_CONFLICT_PANIC),
+            (true, false) => Ok(Self::ByBlock),
+            (false, true) => Ok(Self::Streaming),
+            (false, false) => Ok(Self::EventLine),
+        }
+    }
+
+    /// The directory name handed to the writer helper `0x1546700`.
+    pub fn directory(self, base: &str) -> String {
+        match self {
+            Self::EventLine => base.to_owned(),
+            Self::ByBlock => format!("{base}_by_block"),
+            Self::Streaming => format!("{base}_streaming"),
+        }
+    }
+
+    /// The recorder's mode word, as `0x51ca4e0` and the drain read it.
+    pub fn recorder_mode(self) -> RecorderMode {
+        match self {
+            Self::EventLine => RecorderMode::EventLine,
+            Self::ByBlock => RecorderMode::Buffer(Vec::new()),
+            Self::Streaming => RecorderMode::BlockLine,
+        }
+    }
+}
+
+/// The base names of the eight recorders in slot order, `self+0x3b0 +
+/// 0xc8 * i`. The gather copies at `0x51d073c..0x51d0800` place them there.
+/// The construction order differs: TWAP statuses are built right after
+/// fills, before raw book diffs.
+pub const RECORDER_SLOTS: [&str; 8] = [
+    "node_trades",
+    "node_fills",
+    "node_raw_book_diffs",
+    "node_twap_statuses",
+    "node_order_statuses",
+    "misc_events",
+    "hip3_oracle_updates",
+    "system_and_core_writer_actions",
+];
+
+/// The slot of the withdraw recorder, `self+0x798` (state `+0xf58`).
+pub const MISC_EVENTS_SLOT: usize = 5;
+
+impl RecorderFlags {
+    /// Whether slot `slot` gets a recorder. The fills byte also enables the
+    /// TWAP statuses (`0x51cf4cf`, `0x51cf960`). A disabled slot keeps only
+    /// the first word `i64::MIN` (None).
+    pub fn enabled(&self, slot: usize) -> bool {
+        match slot {
+            0 => self.write_trades,
+            1 | 3 => self.write_fills,
+            2 => self.write_raw_book_diffs,
+            4 => self.write_order_statuses,
+            5 => self.write_misc_events,
+            6 => self.write_hip3_oracle_updates,
+            7 => self.write_system_and_core_writer_actions,
+            _ => false,
+        }
+    }
+
+    /// Every slot's directory name and mode, in slot order.
+    pub fn recorders(&self) -> Result<[Option<(String, OutputMode)>; 8], &'static str> {
+        let mode = OutputMode::from_flags(self.batch_by_block, self.stream_with_block_info)?;
+        Ok(std::array::from_fn(|slot| {
+            self.enabled(slot)
+                .then(|| (mode.directory(RECORDER_SLOTS[slot]), mode))
+        }))
+    }
+}
+
+impl<W, C> RecordingLedger<W, C> {
+    /// The recording ledger as `0x51cf360` leaves it for slot
+    /// `MISC_EVENTS_SLOT`. `open` stands for the writer helpers `0x1546700`
+    /// and `0x1546000`, given the directory name; their file handling is
+    /// outside this model. `replica_s3_bucket` is the result of the lookup
+    /// `0x154aa00` (slot `0x64e1058`). If it is present, even empty, the
+    /// shift byte is set. At `0x51d0a80` rbp is `i64::MIN` on every path, so
+    /// the byte is `first word != i64::MIN`. The date word is 0
+    /// (`0x51d0a75`), so there is no block time. The block number at
+    /// `+0xb50` is not written. It is read only after `0x5483f50` stores it
+    /// together with a block time.
+    pub fn new(
+        flags: &RecorderFlags,
+        replica_s3_bucket: Option<&str>,
+        open: impl FnOnce(&str) -> W,
+        clock: C,
+    ) -> Result<Self, &'static str> {
+        let recorders = flags.recorders()?;
+        let recorder = recorders[MISC_EVENTS_SLOT]
+            .as_ref()
+            .map(|(directory, mode)| LedgerRecorder {
+                writer: open(directory),
+                mode: mode.recorder_mode(),
+            });
+        Ok(Self {
+            recorder,
+            block_number: 0,
+            block_time: None,
+            shift: u8::from(replica_s3_bucket.is_some()),
+            clock,
+        })
     }
 }
 

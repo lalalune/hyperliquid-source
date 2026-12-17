@@ -100,7 +100,10 @@ fn json_accepts_one_element_sequence_or_struct_and_checks_integer_range() {
         ("{\"bucket_limit_mult_threshol\\u0064\":42}", 42),
     ] {
         f.set(text.as_bytes(), 44, 0);
-        assert_eq!(read_config(&f.path).unwrap(), expected);
+        assert_eq!(
+            read_config(&f.path).unwrap().bucket_limit_mult_threshold,
+            expected
+        );
     }
     for s in [
         "{}",
@@ -191,4 +194,12 @@ fn blocked_parent_panics_before_creating_a_staging_file() {
     assert!(std::panic::catch_unwind(|| open(&f.home, |_| {})).is_err());
     assert_eq!(fs::read(parent).unwrap(), b"existing");
     assert!(!Path::new(&f.home).join("tmp").exists());
+}
+
+#[test]
+fn missing_file_error_obeys_the_byte_limit_before_it_is_stored() {
+    let prefix = "missing file: ";
+    let path = "a".repeat(9_999 - prefix.len());
+    let err = read_config(&format!("{path}é")).unwrap_err();
+    assert_eq!(err.to_string(), format!("{prefix}{path}[...]"));
 }

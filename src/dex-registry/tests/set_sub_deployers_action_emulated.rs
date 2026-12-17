@@ -26,6 +26,25 @@ use dex_registry::{
 const ORACLE: &str =
     include_str!("../../../research/work-items/RE-010-node115-set-sub-deployers-action/oracle.tsv");
 
+/// Text of every error record, from the #115 message wrapper `0x25f77a0` run
+/// on the dispatcher's result (packet
+/// `research/work-items/RE-010-node115-set-sub-deployers-status-text`).
+const MESSAGES: &str = include_str!(
+    "../../../research/work-items/RE-010-node115-set-sub-deployers-status-text/messages.tsv"
+);
+
+/// Vector name to (status, text) from `MESSAGES`.
+fn messages() -> BTreeMap<&'static str, (&'static str, &'static str)> {
+    MESSAGES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let fields: Vec<&str> = line.split('\t').collect();
+            (fields[0], (fields[1], fields[3]))
+        })
+        .collect()
+}
+
 type Address = [u8; 20];
 type Users = BTreeMap<String, Address>;
 
@@ -212,7 +231,8 @@ fn maps(reg: &DexRegistry<u64>, rows: usize) -> Vec<Vec<(u8, Vec<Address>)>> {
 #[test]
 fn set_sub_deployers_matches_node115_dispatcher() {
     let (table, deployer) = users();
-    let mut checked = 0;
+    let texts = messages();
+    let (mut checked, mut texts_checked) = (0, 0);
     for line in ORACLE.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<&str> = line.split('\t').collect();
         let [name, rows, caller, dex, items, result, after] = fields[..] else {
@@ -232,6 +252,10 @@ fn set_sub_deployers_matches_node115_dispatcher() {
             ["0xf", status, ref rest @ ..] => {
                 let err = got.expect_err(name);
                 assert_eq!(format!("{:#x}", err.tag()), status, "{name}: {err:?}");
+                let (text_status, text) = texts[name];
+                assert_eq!(text_status, status, "{name}: messages.tsv status");
+                assert_eq!(err.message(), text, "{name}: message");
+                texts_checked += 1;
                 match (err, rest) {
                     (SetSubDeployersActionError::TooManyItems(n), [word]) => {
                         assert_eq!(n.to_string(), *word, "{name}: item count")
@@ -255,4 +279,6 @@ fn set_sub_deployers_matches_node115_dispatcher() {
         checked += 1;
     }
     assert_eq!(checked, 29);
+    assert_eq!(texts_checked, texts.len());
+    assert_eq!(texts_checked, 22);
 }

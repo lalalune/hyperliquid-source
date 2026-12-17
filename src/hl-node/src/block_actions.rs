@@ -19,13 +19,15 @@ use action_wire::replay::{
     ActionWeight, BlockClock, ExpiryUsage, ReplayAdmission, ReplayCounters,
 };
 use action_wire::user::orders::{OrderAction, OrderId};
-use action_wire::user::{ContainerMode, NamedAction, SignedAction, SignedActionError, UserAction};
+use action_wire::user::nested::NestedAction;
+use action_wire::user::{ContainerMode, L1Action, NamedAction, SignedAction, SignedActionError, UserAction};
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::orchestrator::Exchange;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
+use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::selection::DispatchError;
 use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
@@ -42,7 +44,7 @@ use node115_staking::withdrawal_queue::{
 };
 
 use crate::engine::chain_to_staking_chain;
-use crate::ledgers::{Ledgers, put, take};
+use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
@@ -52,8 +54,9 @@ const MAGIC: [u8; 8] = *b"HLNACT01";
 /// `0x2608ee0` and `0x250f370` refuse more rows than this.
 const MAX_CANCELS: usize = 10_000;
 const TAG_TOO_LONG: u16 = action_dispatch::limits::LENGTH_ERROR;
-/// `0x5533140` refuses a fee text of more bytes than this.
-const MAX_FEE_TEXT: usize = 100;
+/// `0x5533140` refuses a fee text of more bytes than this, and `0x2c08600` a
+/// display name.
+const MAX_TEXT: usize = 100;
 /// `0x55f43a0` wants this balance of a builder, in units of 10^-6 USD.
 const MIN_BUILDER_BALANCE: i64 = 100_000_000;
 const TAG_BUILDER_BALANCE: u16 = 0x138;
@@ -65,6 +68,8 @@ const TAG_NOTHING_TO_WITHDRAW: u16 = 0x31;
 const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30;
 const TAG_SPOT_BALANCE: u16 = 0x2d;
 const TAG_OVERFLOW: u16 = 0xc3;
+const TAG_DUSTING_ALREADY_OFF: u16 = 0x147;
+const TAG_DUSTING_ALREADY_ON: u16 = 0x148;
 
 /// What became of one action, in block order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,6 +103,9 @@ enum Step {
     ClassTransfer { amount: String, to_perp: bool },
     UsdSend(usd::Send),
     SpotSend(spot_send::Send),
+    BigBlocks(bool),
+    DisplayName(String),
+    DustingOptOut(bool),
 }
 
 #[derive(Debug)]
@@ -219,6 +227,15 @@ pub(crate) fn plan(
                     _ => return Err(refuse("malformed")),
                 }
             }
+            ("evmUserModify", _) => match body.l1_action() {
+                Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
+                _ => return Err(refuse("malformed")),
+            },
+            ("setDisplayName", _) => match body.l1_action() {
+                Some(L1Action::SetDisplayName { display_name }) => Step::DisplayName(display_name.to_owned()),
+                _ => return Err(refuse("malformed")),
+            },
+            ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -261,12 +278,21 @@ pub(crate) fn plan(
     Ok(Some(Plan { chain: chain_to_staking_chain(chain), time_ms, actions }))
 }
 
+/// The action has one other field, and one encoding for each of its values.
+fn dusting(action: &[u8]) -> Option<Step> {
+    let is = |opt_out: &bool| {
+        let body = NestedAction::SpotUserToggleDusting { opt_out: *opt_out };
+        body.encode(ContainerMode::Map).is_ok_and(|bytes| bytes == action)
+    };
+    [false, true].into_iter().find(is).map(Step::DustingOptOut)
+}
+
 fn approval(action: &NamedAction<'_>) -> Option<Step> {
     let UserAction::ApproveBuilderFee { max_fee_rate, builder, .. } = action.user_signed()?.action
     else {
         return None;
     };
-    let fee = if max_fee_rate.len() > MAX_FEE_TEXT {
+    let fee = if max_fee_rate.len() > MAX_TEXT {
         Err(TAG_TOO_LONG)
     } else {
         match builder_fee(max_fee_rate) {
@@ -287,7 +313,7 @@ impl Plan {
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         begin_block(ledgers, self.time_ms, now);
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -299,6 +325,7 @@ impl Plan {
                 approvals: builder_approvals,
                 usd_sends,
                 token_ids,
+                settings,
                 staking: Staking { chain: self.chain, now, native_token, withdrawals, spot },
             };
             let run = |(index, action): (usize, Planned)| {
@@ -321,6 +348,7 @@ struct State<'a> {
     /// Time of the last `usdSend` of each user.
     usd_sends: &'a mut BTreeMap<Address, u64>,
     token_ids: &'a TokenIds,
+    settings: &'a mut AccountSettings,
     staking: Staking<'a>,
 }
 
@@ -437,7 +465,10 @@ impl Planned {
             | Step::Deposit { .. }
             | Step::ClassTransfer { .. }
             | Step::UsdSend(_)
-            | Step::SpotSend(_) => ActionWeight::ONE,
+            | Step::SpotSend(_)
+            | Step::BigBlocks(_)
+            | Step::DisplayName(_)
+            | Step::DustingOptOut(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -488,6 +519,28 @@ impl Planned {
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 spot_send::send(&dex.clearinghouse, spot, state.token_ids, *native_token, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            // `0x2c1d590`
+            Step::BigBlocks(on) => {
+                let users = &mut state.settings.big_block_users;
+                if on { users.insert(signer) } else { users.remove(&signer) };
+                ActionResult::Applied
+            }
+            Step::DisplayName(name) if name.len() > MAX_TEXT => ActionResult::Rejected(TAG_TOO_LONG),
+            Step::DisplayName(name) => {
+                match display_name_state::set_name(&mut state.settings.names, signer, name) {
+                    NameStatus::Accepted => ActionResult::Applied,
+                    refused => ActionResult::Rejected(refused as u16),
+                }
+            }
+            // `0x2ceb570`
+            Step::DustingOptOut(out) => {
+                let users = &mut state.staking.spot.spot_dusting_opted_out_users;
+                match (out, if out { users.insert(signer) } else { users.remove(&signer) }) {
+                    (_, true) => ActionResult::Applied,
+                    (true, false) => ActionResult::Rejected(TAG_DUSTING_ALREADY_OFF),
+                    (false, false) => ActionResult::Rejected(TAG_DUSTING_ALREADY_ON),
+                }
             }
             Step::Order(batch) => {
                 perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
@@ -606,6 +659,75 @@ mod tests {
     use clearinghouse::spot_clearinghouse::SpotBalance;
 
     const USER: Address = [7; 20];
+
+    /// Run these steps in one block, each for the given signer.
+    fn steps(ledgers: &mut Ledgers, rows: Vec<(Address, Step)>) -> Vec<ActionResult> {
+        let time_ms = ledgers.replay.time_ms.max(1_735_689_600_000) + 1_000;
+        let context = |nonce| ActionContext {
+            chain: ChainSelector::Testnet,
+            nonce,
+            vault_address: None,
+            expires_after: None,
+        };
+        let plan = |(index, (signer, step)): (usize, (Address, Step))| Planned {
+            context: context(time_ms + index as u64),
+            signer: Ok(signer),
+            step,
+        };
+        let actions = rows.into_iter().enumerate().map(plan).collect();
+        Plan { chain: StakingChain::Testnet, time_ms, actions }.run(ledgers).unwrap()
+    }
+
+    const APPLIED: ActionResult = ActionResult::Applied;
+
+    #[test]
+    fn big_blocks_are_switched_for_one_user_and_back() {
+        let mut ledgers = Ledgers::new(ChainName::Testnet);
+        let set = |user, on| (user, Step::BigBlocks(on));
+        // Repeating a choice is not an error.
+        let on = vec![set(USER, true), set(USER, true), set([8; 20], true), set([9; 20], false)];
+        assert_eq!(steps(&mut ledgers, on), [APPLIED; 4]);
+        assert_eq!(ledgers.settings.big_block_users, [USER, [8; 20]].into());
+        assert_eq!(steps(&mut ledgers, vec![set(USER, false)]), [APPLIED]);
+        assert_eq!(ledgers.settings.big_block_users, [[8; 20]].into());
+        assert!(!ledgers.using_big_blocks);
+    }
+
+    #[test]
+    fn a_display_name_belongs_to_one_user() {
+        let mut ledgers = Ledgers::new(ChainName::Testnet);
+        let name = |user, text: &str| (user, Step::DisplayName(text.into()));
+        let rejected = ActionResult::Rejected;
+        let long = "a".repeat(101);
+        let rows = vec![
+            name(USER, "abc"),
+            name([8; 20], "abc"),
+            name(USER, "abc"),
+            name([8; 20], "ab"),
+            name([8; 20], &long),
+            name([8; 20], &long[1..]),
+            name([8; 20], &long[80..]),
+            name([8; 20], &long[81..]),
+        ];
+        let tags = [0xe4, 0xe4, 0xe3, 0x158, 0xe2, 0xe2].map(rejected);
+        let expected = [&[APPLIED][..], &tags, &[APPLIED]].concat();
+        assert_eq!(steps(&mut ledgers, rows), expected);
+        // An empty name gives the old one up.
+        assert_eq!(steps(&mut ledgers, vec![name(USER, ""), name([9; 20], "abc")]), [APPLIED, APPLIED]);
+        let names = [([8; 20], long[81..].to_owned()), ([9; 20], "abc".to_owned())];
+        assert_eq!(ledgers.settings.names, names.into());
+    }
+
+    #[test]
+    fn the_dusting_switch_refuses_to_stay_where_it_is() {
+        let mut ledgers = Ledgers::new(ChainName::Testnet);
+        let opt = |user, out| (user, Step::DustingOptOut(out));
+        let rejected = ActionResult::Rejected;
+        let rows = vec![opt(USER, false), opt(USER, true), opt(USER, true), opt([8; 20], true)];
+        assert_eq!(steps(&mut ledgers, rows), [rejected(0x148), APPLIED, rejected(0x147), APPLIED]);
+        assert_eq!(steps(&mut ledgers, vec![opt(USER, false)]), [APPLIED]);
+        assert_eq!(ledgers.spot.spot_dusting_opted_out_users, [[8; 20]].into());
+    }
 
     /// `total` and `hold` of token 1, and what is staked, after the operation.
     fn staking(

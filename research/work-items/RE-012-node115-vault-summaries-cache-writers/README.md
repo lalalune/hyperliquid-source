@@ -10,6 +10,7 @@
 - Scope included:
   - every function that stores the record vector of the cache object `C`: its constructor, the runtime update payload and the drop glue;
   - how the constructor is reached at startup, and the value it stores;
+  - how the startup `C` becomes the handler's `C`: the `ArcInner` move chain in both init futures and its drop;
   - a census of exclusive acquisitions of `[R + 0x6a8]` lock words and of every call to the exclusive slow path;
   - a census of every way the address of a `+0x6a8` word leaves its function, and of the writes to `+0x6a8..0x6c9` that are not lock instructions;
   - the `.data` byte that the constructor copies into `C + 0x6c8`;
@@ -24,7 +25,7 @@ This packet answers the open question of the [cache-read packet](../RE-012-node1
 
 ## Result
 
-Names follow the cache-read packet: `O` is the info-handler state, `C = O + 0x708` the cache object, and `Q` the state that owns the vault table.
+Names follow the cache-read packet: `O = [[future + 8] + 8]` is the handler's owner, `C = O + 0x708` the cache object, and `Q` the state that owns the vault table. §1 shows that `O` is the pointer `A` to an `ArcInner` whose data starts with a user-role cache and holds `C` at `A + 0x708`.
 
 ### 1. Startup construction
 
@@ -50,12 +51,12 @@ Reaching definitions over every path into each call were computed through direct
 | Register | `0x2aeaef0` | `0x2cb6500` |
 | --- | --- | --- |
 | `rdi` (`C`) | `rbx + 0x13e0` | `rbx + 0x13e0` |
-| `rdi` of the user-role-cache constructor `0x25055d0` (`O`) | `rbx + 0xcd8` | `rbx + 0xcd8` |
+| `rdi` of the user-role-cache constructor `0x25055d0` | `rbx + 0xcd8` | `rbx + 0xcd8` |
 | `rsi` | `rsp + 0x1880` | `rsp + 0x3e0` |
 | `rdx`, `rcx` | `"info_handler_small_vault_summaries"` (`0x604ed9`), 34 | `0x60c298`, 34 |
 | `r8` | `0x6446358` | `0x644ca00` |
 
-So `C - O = 0x708` in both futures.
+`rbx` is each future's self pointer: `rdi` at entry, spilled once to `[rsp + 0x10]` (`0x2aeaf57`, `0x2cb6567`) and reloaded from there; `verify.py` checks that every `lea` base above resolves to one of the two.
 
 The vector argument is the Ready output of one poll, copied unchanged into the argument slot:
 
@@ -65,6 +66,32 @@ The vector argument is the Ready output of one poll, copied unchanged into the a
 - A first output word of `i64::MIN` means Pending; the future then stores state 3 and returns.
 
 Inference: at startup the cache already holds a complete `compute_small_vault_summaries` build, not an empty vector.
+
+#### From the future to the long-lived object
+
+After building a third object `X` with `0x25034f0` (`rdi = rsp + 0x3e0`, resp. `rsp + 0x730`), each future moves the three objects into one `ArcInner` image. `verify.py` derives every operand below from reaching definitions at the calls (memcpy is GLOB_DAT slot `0x64df508`, here called through `r13`):
+
+| Step | Future 1 | Future 2 |
+| --- | --- | --- |
+| copy the user-role cache, `0x6f8` bytes from `self + 0xcd8` | to `rsp + 0x3210` (`0x2aedc14`) | to `rsp + 0x3210` (`0x2cb91fe`) |
+| copy `C`, `0x6d0` bytes from `self + 0x13e0` | to `rsp + 0x3908` (`0x2aedc2b`) | to `rsp + 0x3908` (`0x2cb9215`) |
+| copy `X`, `0x6c0` bytes | from `rsp + 0x3e0` to `rsp + 0x3fd8` (`0x2aedc43`) | from `rsp + 0x730` to `rsp + 0x3fd8` (`0x2cb922d`) |
+| store strong = 1, weak = 1 | at `rsp + 0x3e0`, `+ 0x3e8` | at `rsp + 0x730`, `+ 0x738` |
+| copy the `0x1488` staged bytes behind them | to `rsp + 0x3f0` (`0x2aedc6e`) | to `rsp + 0x740` (`0x2cb9258`) |
+| allocate `0x1498` bytes (slot `0x64df480` → `0x6355830`) | `0x2aedc76` | `0x2cb9260` |
+| copy the `0x1498`-byte image into the allocation `A` | `0x2aedc98` | `0x2cb9282` |
+| `lock inc qword ptr [A]` (strong count) | `0x2aedca6` | `0x2cb9290` |
+
+No other stack store touches the staging area or the image between the `X` constructor call and the increment. The layout is therefore `ArcInner { strong @0, weak @8, data @0x10 }` with data `{ user-role cache @0, C @0x6f8, X @0xdc8 }`, that is, `A + 0x10`, `A + 0x708` and `A + 0xdd8`.
+
+Two observations confirm it:
+
+- The `ArcInner` drops `0x2a966c0` and `0x2c84910` receive the image (landing pads at `0x2aef359` with `rdi = rsp + 0x3e0` and `0x2cba91d` with `rdi = rsp + 0x730`). Each calls the user-role cache drop (`0x2aa1fe0` / `0x2c8dee0`) on `+0x10`, the `C` drop glue (`0x2a9d3c0` / `0x2c8a8e0`, §3) on `+0x708` and the `X` drop (`0x2a9da10` / `0x2c8abe0`) on `+0xdd8`.
+- Each object's flag byte is its last field: the constructors store it at `0x6f0`, `0x6c8` and `0x6b8`, and `flag + 8` equals the copied sizes `0x6f8`, `0x6d0` and `0x6c0`.
+
+The vaultSummaries handler loads `O = [[future + 8] + 8]` (`0x29695c6`, `0x29695ca`) and takes `C = O + 0x708` (`0x29695ce`). Inference: `O` is `A`, the `ArcInner` pointer, so the handler's `C` is the startup `C` after the move.
+
+> **Correction** (review of `c27d39314b`): the first version named `rbx + 0xcd8`, the user-role cache, as `O` and derived `C - O = 0x708` from the future frame. In the frame the user-role cache ends at `rbx + 0x13d0`, and `C` starts `0x10` bytes later (the byte at `rbx + 0x13d8` in between is set at `0x2aed804` and cleared after the move at `0x2aedcb0`). That `0x708` is a frame coincidence. In the long-lived object the user-role cache sits `0x6f8` before `C`, and `C` is `0x708` past the `ArcInner` pointer because of the 16-byte header. The census of `[R + 0xdc0]` ("`O` behind an `Arc` header") used a displacement that no container of `C` has; it is replaced by `[R + 0xda0]`, `C`'s lock word seen from the data pointer `A + 0x10`.
 
 ### 2. The only runtime replacement
 
@@ -96,7 +123,12 @@ No other kind occurs on `[R + 0x6a8]`. The remaining `cmpxchg` addresses do not 
 - 14 FDEs release 8 → 0 through a pointer reloaded from a stack spill or set in a landing pad. All 14 are the exclusive acquirers.
 - `0x1737fc0` and `0x2b0cc50` exchange `0xcc` → `0x84` on a pointer clobbered by a call (inference: the tokio join-handle state, not a lock word).
 
-The same census for `[R + 0xdb0]` (`O`-relative) and `[R + 0xdc0]` (`O` behind an `Arc` header) finds two `cmpxchg`s, and both use a pointer loaded from memory, not that displacement.
+The same census for the containers of `C` finds no lock operation on either displacement:
+
+- `[R + 0xdb0]` (`C`'s lock word from the `ArcInner` pointer `A`): the two `cmpxchg`s, both in `0x17457f0`, use a pointer loaded from memory, not that displacement;
+- `[R + 0xda0]` (from the data pointer `A + 0x10`): no qword `lock cmpxchg` at all.
+
+The slow-path census below also rejects any exclusive slow-path call whose `rdi` is on either displacement.
 
 Every exclusive writer reads one flag byte from the locked object before it acquires the lock:
 
@@ -262,14 +294,14 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 
 - Coordinates are linked ELF virtual addresses. FDE extents come from `.eh_frame_hdr` and are half-open. Capstone decodes each FDE linearly, and the decode must end exactly at the FDE end.
 - `verify.py` checks the following against the target:
-  - 22 FDEs with 187 instruction obligations;
+  - 25 FDEs with 214 instruction obligations;
   - 11 strings;
   - 14 RELATIVE relocation slots (GLOB_DAT imports are named from `.dynsym`);
   - 2 panic Locations;
   - the `.data` flag byte and every reference to it.
 - It derives the following from decoded operands rather than restating them:
   - the startup arguments, using reaching definitions over direct jumps, fallthrough and bounded jump tables;
-  - the `C - O` relation, the poll vtable and the Ready-output copy;
+  - the `ArcInner` move chain, its drop and the handler's `C` offset, the poll vtable and the Ready-output copy;
   - the lock census, the writer flags and the slow-path census;
   - the context offsets and the field offset after every `cls` key reference;
   - the reference census.
@@ -284,8 +316,9 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 - `emulate.py` runs `0x2504af0` and `0x2a5c2e0`:
   - Stubs are keyed by the authentic relocation targets (memcpy by its GLOB_DAT slot `0x64df508`) and log every external call; all memory writes are logged.
   - It adds one local decode, `cvtsi2sd xmm, r/m32`, which the shared interpreter refuses. The shared interpreter is unchanged.
-- `disassembly.llvm.txt` holds 62 `llvm-objdump` windows:
-  - whole FDEs for the constructor, the update payload, both drop glues, `Clearinghouses::get` and `get_mut`, and `0x44a9430`;
+- `disassembly.llvm.txt` holds 71 `llvm-objdump` windows:
+  - whole FDEs for the constructor, the update payload, both drop glues, both `ArcInner` drops, `Clearinghouses::get` and `get_mut`, and `0x44a9430`;
+  - each init future's self-pointer spill, `ArcInner` move chain and landing-pad drop, and the handler's `C = O + 0x708`;
   - the cited call windows and each writer's entry;
   - the pointer-census callees `0x5a8c9f0`, `0x15b9940`, `0x172f2b0` and `0x5628d20`, the entries of `0x5ce86d0` and `0x5ce8da0`, two `add rdi, 0x6a8` sites, the constructor `memcpy` and flag, and the nine non-constructor plain stores.
 
@@ -294,12 +327,16 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 - No Rust change in this packet. Compiled-byte comparison is not yet measured.
 - The finding bears on `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs`. That model derives `Default` (an empty cache). The target instead starts from a full build, so a request whose vault count still equals the startup count returns startup `tvl` values instead of rebuilding.
 - Negative controls in `--controls`:
-  - 18 static controls, each rejected by the static derivation;
+  - 22 static controls, each rejected by the static derivation;
   - 9 emulation controls, each of which changes a vector set.
   - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
     - constructor `0x2505040`'s flag moved to `+0x6c8`;
     - its `memcpy` size cut to `0x20`;
     - the `Arc` drop `0x5a8c9f0` made to use its argument directly instead of loading it.
+  - Four controls test the `ArcInner` link (review of `c27d39314b`):
+    - the lock of an unrelated RwLock (FDE `0x5ce7380`, word `[rdi + 0x130]`, sites `0x5ce74b0`, `0x5ce74c9`, `0x5ce7517`, `0x5ce74d3`, `0x5ce74ef`) moved to `[rdi + 0xda0]`, and in a second control to `[rdi + 0xdb0]`;
+    - future 1's user-role cache copy shortened from `0x6f8` to `0x700` bytes (`0x2aedc0c`, no obligation);
+    - the `ArcInner` drop `0x2a966c0` pointed at `+0x710` instead of `+0x708` for `C` (`0x2a966d0`, no obligation).
 
 ## Results and limitations
 
@@ -322,7 +359,8 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - Not covered: pointers to the vector (`lea [R + 0x6b0]`) passed to callees. `0x2a5c2e0` passes one to the element drop `0x23297e0`.
   - Callee use is followed two levels deep. The `btree node` class and the three residue stores rest on panic Locations (inference).
   - Plain writes are found by displacement from the object base. A move of a whole `O` or `C` through `memcpy` is not seen; it preserves the contents.
-  - `C` embedded at other offsets (for example `rbx + 0x13e0 + 0x6a8 = rbx + 0x1a88` inside the startup futures) is not covered by the displacement census.
+  - `C` inside its `ArcInner` is covered by the lock and slow-path censuses (`[R + 0xdb0]`, `[R + 0xda0]`), not by the pointer census. Frame and stack copies (`rbx + 0x1a88` inside the startup futures, the staging area and the image) are not covered.
+  - That the handler's `O` is the `ArcInner` pointer `A` rests on the matching offset `0x708` (inference); the handoff of `A` from the init futures to the handler future is not traced.
   - Whether anything writes `0x64fdc1c` other than through the RELATIVE slot.
   - The tracked-lock path of `0x2a5c2e0` uses a byte `lock cmpxchg` that the interpreter does not decode. Its vector store is the same code after the join at `0x2a5c3f9`, but it is not emulated.
 - No acceptance gate is requested.

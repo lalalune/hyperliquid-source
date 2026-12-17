@@ -1,0 +1,486 @@
+{
+ "function": {
+  "end": "0x2c7f0f5",
+  "node_sha256": "cb41240438afceda6e16f128d03a8905f6ab7873b2c4d93bdeb71d22ecbe4e3f",
+  "registered": false,
+  "size": 613,
+  "start": "0x2c7ee90"
+ },
+ "layout": {
+  "Fixed4": {
+   "interval": "56",
+   "last_check": "64",
+   "mtime": "88",
+   "reloads": "80",
+   "size": "104",
+   "value": "24"
+  },
+  "Fixed7": {
+   "interval": "80",
+   "last_check": "88",
+   "mtime": "112",
+   "reloads": "104",
+   "size": "128",
+   "value": "24"
+  },
+  "Naive4": {
+   "interval": "56",
+   "last_check": "84",
+   "mtime": "72",
+   "reloads": "64",
+   "size": "96",
+   "value": "24"
+  },
+  "Naive7": {
+   "interval": "80",
+   "last_check": "108",
+   "mtime": "96",
+   "reloads": "88",
+   "size": "120",
+   "value": "24"
+  },
+  "U64x7": {
+   "interval": "96",
+   "last_check": "0",
+   "mtime": "112",
+   "reloads": "104",
+   "size": "128",
+   "value": "40"
+  }
+ },
+ "layout_match": {
+  "fixed_offset_fn": true,
+  "fixed_offset_sibling": true,
+  "naive_fn": false,
+  "naive_sibling": false,
+  "node_fn": {
+   "interval": "80",
+   "last_check": "88",
+   "mtime": "112",
+   "reloads": "104"
+  },
+  "node_sibling": {
+   "interval": "56",
+   "last_check": "64",
+   "mtime": "88",
+   "reloads": "80"
+  },
+  "u64_fn": false
+ },
+ "rebuild": {
+  "equal": false,
+  "masked_equal": false,
+  "matched_insns": 131,
+  "matched_insns_stack_offsets_masked": 135,
+  "node_insns": 143,
+  "node_size": 613,
+  "ours_insns": 136,
+  "ours_sha256": "a99bd92fa4916f44a5976317016b6672b8039a27252e1f2bce330683e7cac6ae",
+  "ours_size": 598,
+  "positional_masked_equal_bytes": 105
+ },
+ "refs": [
+  {
+   "at": "0x2c7eea7",
+   "insn": "mov",
+   "label": "",
+   "ref": "0x64e0918",
+   "relative_word_at_ref": "0x64f06c0"
+  },
+  {
+   "at": "0x2c7eec3",
+   "insn": "lea",
+   "ref": "0x58621b0"
+  },
+  {
+   "at": "0x2c7eecf",
+   "insn": "lea",
+   "ref": "0x4415b4"
+  },
+  {
+   "at": "0x2c7eee0",
+   "insn": "call",
+   "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inn",
+   "ref": "0x64df6e8",
+   "relative_word_at_ref": "0x141e3a0"
+  },
+  {
+   "at": "0x2c7ef06",
+   "insn": "call",
+   "label": "foundation whole-second file timestamp (0x15027d0)",
+   "ref": "0x64e0a10",
+   "relative_word_at_ref": "0x15027d0"
+  },
+  {
+   "at": "0x2c7ef53",
+   "insn": "call",
+   "label": "",
+   "ref": "0x26a3270"
+  },
+  {
+   "at": "0x2c7ef8c",
+   "insn": "call",
+   "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rje",
+   "ref": "0x64df4a0",
+   "relative_word_at_ref": "0x635de30"
+  },
+  {
+   "at": "0x2c7efb5",
+   "insn": "mov",
+   "ref": "0x64f01d8"
+  },
+  {
+   "at": "0x2c7f046",
+   "insn": "lea",
+   "ref": "0x64b66f8"
+  },
+  {
+   "at": "0x2c7f04d",
+   "insn": "lea",
+   "label": "",
+   "ref": "0x64b6720",
+   "relative_word_at_ref": "0x44e31f"
+  },
+  {
+   "at": "0x2c7f05e",
+   "insn": "call",
+   "label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4ca",
+   "ref": "0x64df9f0",
+   "relative_word_at_ref": "0x5c87d50"
+  },
+  {
+   "at": "0x2c7f069",
+   "insn": "lea",
+   "label": "",
+   "ref": "0x64f01c0",
+   "relative_word_at_ref": "0x1568de0"
+  },
+  {
+   "at": "0x2c7f07f",
+   "insn": "lea",
+   "ref": "0x64f01d8"
+  },
+  {
+   "at": "0x2c7f086",
+   "insn": "lea",
+   "ref": "0x63fe250"
+  },
+  {
+   "at": "0x2c7f08d",
+   "insn": "lea",
+   "label": "",
+   "ref": "0x63fe278",
+   "relative_word_at_ref": "0x44e31f"
+  },
+  {
+   "at": "0x2c7f09e",
+   "insn": "call",
+   "label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4ca",
+   "ref": "0x64df9f0",
+   "relative_word_at_ref": "0x5c87d50"
+  },
+  {
+   "at": "0x2c7f0b9",
+   "insn": "call",
+   "label": "",
+   "ref": "0x63f0a50"
+  },
+  {
+   "at": "0x2c7f0ca",
+   "insn": "call",
+   "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rje",
+   "ref": "0x64df4a0",
+   "relative_word_at_ref": "0x635de30"
+  },
+  {
+   "at": "0x2c7f0e7",
+   "insn": "call",
+   "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rje",
+   "ref": "0x64df4a0",
+   "relative_word_at_ref": "0x635de30"
+  },
+  {
+   "at": "0x2c7f0f0",
+   "insn": "call",
+   "label": "",
+   "ref": "0x63f0a50"
+  }
+ ],
+ "schema": "re015-node-config-watcher-v1",
+ "sibling": {
+  "end": "0x2c7f353",
+  "refs": [
+   {
+    "at": "0x2c7f117",
+    "insn": "mov",
+    "label": "",
+    "ref": "0x64e0918",
+    "relative_word_at_ref": "0x64f06c0"
+   },
+   {
+    "at": "0x2c7f133",
+    "insn": "lea",
+    "ref": "0x14fcb40"
+   },
+   {
+    "at": "0x2c7f13f",
+    "insn": "lea",
+    "ref": "0x453aa0"
+   },
+   {
+    "at": "0x2c7f14b",
+    "insn": "lea",
+    "ref": "0x15ebba0"
+   },
+   {
+    "at": "0x2c7f157",
+    "insn": "lea",
+    "label": "",
+    "ref": "0x63fc0f8",
+    "relative_word_at_ref": "0x4659bf"
+   },
+   {
+    "at": "0x2c7f168",
+    "insn": "lea",
+    "ref": "0x43ec01"
+   },
+   {
+    "at": "0x2c7f179",
+    "insn": "call",
+    "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inn",
+    "ref": "0x64df6e8",
+    "relative_word_at_ref": "0x141e3a0"
+   },
+   {
+    "at": "0x2c7f199",
+    "insn": "call",
+    "label": "foundation whole-second file timestamp (0x15027d0)",
+    "ref": "0x64e0a10",
+    "relative_word_at_ref": "0x15027d0"
+   },
+   {
+    "at": "0x2c7f1e2",
+    "insn": "call",
+    "label": "",
+    "ref": "0x26a3cb0"
+   },
+   {
+    "at": "0x2c7f21c",
+    "insn": "call",
+    "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rje",
+    "ref": "0x64df4a0",
+    "relative_word_at_ref": "0x635de30"
+   },
+   {
+    "at": "0x2c7f238",
+    "insn": "mov",
+    "ref": "0x64f01d8"
+   },
+   {
+    "at": "0x2c7f2bd",
+    "insn": "lea",
+    "ref": "0x63fc070"
+   },
+   {
+    "at": "0x2c7f2c4",
+    "insn": "lea",
+    "label": "",
+    "ref": "0x63fc008",
+    "relative_word_at_ref": "0x44e31f"
+   },
+   {
+    "at": "0x2c7f2d5",
+    "insn": "call",
+    "label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4ca",
+    "ref": "0x64df9f0",
+    "relative_word_at_ref": "0x5c87d50"
+   },
+   {
+    "at": "0x2c7f2e0",
+    "insn": "lea",
+    "label": "",
+    "ref": "0x64f01c0",
+    "relative_word_at_ref": "0x1568de0"
+   },
+   {
+    "at": "0x2c7f2f6",
+    "insn": "lea",
+    "ref": "0x64f01d8"
+   },
+   {
+    "at": "0x2c7f2fd",
+    "insn": "lea",
+    "ref": "0x63fe250"
+   },
+   {
+    "at": "0x2c7f304",
+    "insn": "lea",
+    "label": "",
+    "ref": "0x63fe278",
+    "relative_word_at_ref": "0x44e31f"
+   },
+   {
+    "at": "0x2c7f315",
+    "insn": "call",
+    "label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4ca",
+    "ref": "0x64df9f0",
+    "relative_word_at_ref": "0x5c87d50"
+   },
+   {
+    "at": "0x2c7f328",
+    "insn": "call",
+    "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr229drop_in_place$LT$hl_w20_unb_probe..De",
+    "ref": "0x2ca96e0"
+   },
+   {
+    "at": "0x2c7f32f",
+    "insn": "call",
+    "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "ref": "0x64df4c0",
+    "relative_word_at_ref": "0x1680cab"
+   },
+   {
+    "at": "0x2c7f345",
+    "insn": "call",
+    "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rje",
+    "ref": "0x64df4a0",
+    "relative_word_at_ref": "0x635de30"
+   },
+   {
+    "at": "0x2c7f34e",
+    "insn": "call",
+    "label": "",
+    "ref": "0x63f0a50"
+   }
+  ],
+  "registered": false,
+  "size": 595,
+  "sret_stores": [
+   {
+    "off": 40,
+    "src": "xmm0",
+    "width": "xmmword"
+   },
+   {
+    "off": 24,
+    "src": "rax",
+    "width": "qword"
+   },
+   {
+    "off": 32,
+    "src": "rcx",
+    "width": "qword"
+   },
+   {
+    "off": 0,
+    "src": "r14",
+    "width": "qword"
+   },
+   {
+    "off": 16,
+    "src": "r12",
+    "width": "qword"
+   },
+   {
+    "imm": "0x4014000000000000"
+   },
+   {
+    "off": 56,
+    "src": "rax",
+    "width": "qword"
+   },
+   {
+    "off": 64,
+    "src": "0",
+    "width": "dword"
+   },
+   {
+    "off": 80,
+    "src": "0",
+    "width": "qword"
+   },
+   {
+    "off": 88,
+    "src": "ebp",
+    "width": "dword"
+   },
+   {
+    "off": 92,
+    "src": "rax",
+    "width": "qword"
+   }
+  ],
+  "start": "0x2c7f100"
+ },
+ "sret_stores": [
+  {
+   "off": 72,
+   "src": "rax",
+   "width": "qword"
+  },
+  {
+   "off": 56,
+   "src": "xmm1",
+   "width": "xmmword"
+  },
+  {
+   "off": 40,
+   "src": "xmm0",
+   "width": "xmmword"
+  },
+  {
+   "off": 0,
+   "src": "r14",
+   "width": "qword"
+  },
+  {
+   "off": 16,
+   "src": "r12",
+   "width": "qword"
+  },
+  {
+   "off": 24,
+   "src": "rbp",
+   "width": "qword"
+  },
+  {
+   "off": 32,
+   "src": "r13",
+   "width": "qword"
+  },
+  {
+   "imm": "0x4014000000000000"
+  },
+  {
+   "off": 80,
+   "src": "rax",
+   "width": "qword"
+  },
+  {
+   "off": 88,
+   "src": "0",
+   "width": "dword"
+  },
+  {
+   "off": 104,
+   "src": "0",
+   "width": "qword"
+  },
+  {
+   "off": 112,
+   "src": "eax",
+   "width": "dword"
+  },
+  {
+   "off": 116,
+   "src": "rax",
+   "width": "qword"
+  }
+ ],
+ "status": "partial",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "template_0x4415b4": {
+  "hex": "c0222f68797065726c69717569645f646174612f6e6f64655f636f6e6669672e6a736f6e",
+  "text": "/hyperliquid_data/node_config.json"
+ }
+}

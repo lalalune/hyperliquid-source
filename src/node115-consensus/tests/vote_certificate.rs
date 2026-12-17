@@ -1,3 +1,4 @@
+use node115_consensus::round_progression::packed_from_unix_nanos;
 use node115_consensus::{
     Address, BlockJustification, BlockProposerProvider, Certificate, ConsensusBlock,
     HotStuffVoteState, PendingBlockHeader, RoundState, TryVoteOutcome,
@@ -46,7 +47,8 @@ fn timeout_round_is_independent_of_parent_hash_and_stake_source() {
         (Some(qc(2011, 2010, 99, 4)), 4, 2010),
         (Some(qc(2012, 2010, 98, 5)), 5, 98),
     ] {
-        let header = PendingBlockHeader::from_block(&recovery(extra), [6; 32], 17);
+        let header =
+            PendingBlockHeader::from_block(&recovery(extra), [6; 32], packed_from_unix_nanos(17));
         assert_eq!((header.parent_round, header.block_round), (3000, 3001));
         assert_eq!(header.parent_hash, [hash; 32]);
         assert_eq!(header.validator_set_round, lookup);
@@ -62,7 +64,7 @@ fn adjacent_round_comparison_saturates() {
         (u64::MAX, u64::MAX - 1, u64::MAX - 1),
     ] {
         let b = block(BlockJustification::Qc(qc(round, prev, 17, 2)));
-        let h = PendingBlockHeader::from_block(&b, [6; 32], 5);
+        let h = PendingBlockHeader::from_block(&b, [6; 32], packed_from_unix_nanos(5));
         assert_eq!(h.validator_set_round, expected);
         assert_eq!(h.block_round, b.block_round());
     }
@@ -81,7 +83,7 @@ impl BlockProposerProvider for Leader {
 fn adjacent_qc_drives_both_membership_and_routing() {
     let b = block(BlockJustification::Qc(qc(2011, 2010, 100, 0)));
     assert_eq!(b.stake_lookup_round(), 100);
-    let header = PendingBlockHeader::from_block(&b, [6; 32], 5);
+    let header = PendingBlockHeader::from_block(&b, [6; 32], packed_from_unix_nanos(5));
     let mut state = HotStuffVoteState::default();
     state.pending_blocks.insert(header.block_hash, header);
     state.local_tx_sizes.insert([8; 32], 1);

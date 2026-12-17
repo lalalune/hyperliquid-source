@@ -259,9 +259,10 @@ def link(body, start, rows, placed):
 
 def candidate(registry, start):
     window = next(w for w in registry['windows'] if w['start'] == start)
+    outer = {key: window[key] for key in ('id', 'start', 'end')}
     while 'prior_candidate' in window:
         window = window['prior_candidate']
-    return window
+    return {**outer, **window}  # compacted prior rows inherit the registered extent
 
 
 def build(compiled):

@@ -212,3 +212,38 @@ fn native_indentation_decimal_bytes_and_no_final_newline() {
     assert_eq!(json, format!("{{\n{}\n}}", expected.join(",\n")).as_bytes());
     assert_eq!(decode(&json).unwrap(), hashes);
 }
+
+// 0x422e76e tests lt_hashes.json with is_file before reading it, so a directory
+// at that path is a "missing file" and all three hashes are rebuilt
+// (research/work-items/RE-009-node115-restore-mode1-admission). The callers of
+// this model read the path instead. Reading a directory fails, which reaches the
+// same rebuild. The save is still attempted, and its failure only reports.
+#[test]
+fn directory_at_lt_hashes_json_is_rebuilt() {
+    let parent = std::env::temp_dir().join(format!("hl115-lt-hashes-dir-{}", std::process::id()));
+    let path = parent.join("lt_hashes.json");
+    std::fs::create_dir_all(&path).unwrap();
+    assert!(!path.is_file());
+    let input = std::fs::read(&path);
+    assert_eq!(
+        input.as_ref().unwrap_err().kind(),
+        io::ErrorKind::IsADirectory
+    );
+    let mut rebuilds = 0;
+    let (selected, saved) = load_or_rebuild::<()>(
+        input.as_deref().map_err(|e| io::Error::from(e.kind())),
+        || {
+            rebuilds += 1;
+            Ok(LtHashes::new())
+        },
+        |bytes| {
+            assert_eq!(bytes, encode(&LtHashes::new()).unwrap());
+            std::fs::write(&path, bytes)
+        },
+    )
+    .unwrap();
+    assert_eq!((rebuilds, selected), (1, LtHashes::new()));
+    assert_eq!(saved.unwrap_err().kind(), io::ErrorKind::IsADirectory);
+    assert!(path.is_dir());
+    std::fs::remove_dir_all(&parent).unwrap();
+}

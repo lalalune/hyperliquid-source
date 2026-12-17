@@ -836,8 +836,51 @@
   [
    "inner_a flag je retargeted to the non-zero side (0x559b413 rel32 -> 0)",
    "FAIL: inner_a: flag 0 reaches only the 10000.0 load, a non-zero flag only the xorpd"
+  ],
+  [
+   "arm cmp byte [rsp+0x18],0 -> test byte [rsp+0x18],1 (0x2c3deb3 80 7c -> f6 44, 0x2c3deb7 0 -> 1)",
+   "FAIL: arm: only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not"
+  ],
+  [
+   "inner_a je -> jns after test r12b,r12b (0x559b412 0x84 -> 0x89)",
+   "FAIL: inner_a: only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not"
   ]
  ],
+ "flag_test_runs": {
+  "arm": {
+   "flag": "byte [rsp+0x18]",
+   "from": "0x2c3deb3",
+   "nonzero_side": "0x2c3debe",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x2c3dfdc",
+   "zero_side_values": [
+    0
+   ]
+  },
+  "inner_a": {
+   "flag": "r12 (zero-extended byte)",
+   "from": "0x559b40e",
+   "nonzero_side": "0x559b417",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x559b51f",
+   "zero_side_values": [
+    0
+   ]
+  },
+  "inner_b": {
+   "flag": "r12 (zero-extended byte)",
+   "from": "0x559f0fe",
+   "nonzero_side": "0x559f107",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x559f20f",
+   "zero_side_values": [
+    0
+   ]
+  }
+ },
  "static": {
   "bodies": {
    "arm": {
@@ -971,6 +1014,10 @@
      "stores_on_path": [],
      "vault_new_r8": "0x2c3dc1b"
     },
+    "jcc_insn": [
+     "je",
+     "0x2c3dfdc"
+    ],
     "nonzero_side": "0x2c3debe",
     "reached": {
      "nonzero_side": 319,
@@ -979,6 +1026,11 @@
     "test": [
      "0x2c3deb3",
      "0x2c3deb8"
+    ],
+    "test_insn": [
+     "cmp",
+     "byte ptr [rsp + 0x18], 0",
+     "807c241800"
     ],
     "xorpd": "0x2c3e305",
     "xorpd_predecessors": [
@@ -1034,6 +1086,10 @@
      ],
      "vault_new_r8": "0x559b18e"
     },
+    "jcc_insn": [
+     "je",
+     "0x559b51f"
+    ],
     "nonzero_side": "0x559b417",
     "reached": {
      "nonzero_side": 436,
@@ -1042,6 +1098,11 @@
     "test": [
      "0x559b40e",
      "0x559b411"
+    ],
+    "test_insn": [
+     "test",
+     "r12b, r12b",
+     "4584e4"
     ],
     "xorpd": "0x559b989",
     "xorpd_predecessors": [
@@ -1098,6 +1159,10 @@
      ],
      "vault_new_r8": "0x559ee7e"
     },
+    "jcc_insn": [
+     "je",
+     "0x559f20f"
+    ],
     "nonzero_side": "0x559f107",
     "reached": {
      "nonzero_side": 443,
@@ -1107,6 +1172,11 @@
      "0x559f0fe",
      "0x559f101"
     ],
+    "test_insn": [
+     "test",
+     "r12b, r12b",
+     "4584e4"
+    ],
     "xorpd": "0x559f679",
     "xorpd_predecessors": [
      "0x559f39b",
@@ -1115,6 +1185,38 @@
     ],
     "zero_side": "0x559f20f"
    }
+  },
+  "mode_word": {
+   "context_arg": [
+    "0x44ae596",
+    "rsi, [rsp + 0xc8]"
+   ],
+   "move_core_call": "0x44ae5ad",
+   "move_core_compares": [
+    [
+     "0x44ae82d",
+     "cmp",
+     "r15, 1"
+    ],
+    [
+     "0x44ae911",
+     "cmp",
+     "r15d, 2"
+    ]
+   ],
+   "move_core_load": [
+    "0x44ae82a",
+    "r15, qword ptr [rsi]"
+   ],
+   "store": [
+    "0x44ae577",
+    "qword ptr [rsp + 0xc8], rdx"
+   ],
+   "widen": [
+    "0x44ae4ed",
+    "movzx",
+    "edx, r8b"
+   ]
   },
   "slots": {
    "0x64e6ad0": "0x3fbb2a0",

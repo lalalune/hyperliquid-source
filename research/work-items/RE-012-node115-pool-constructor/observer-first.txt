@@ -1,0 +1,14 @@
+            profile: match observer::Observer::new(
+                false,
+                &format!("profiled_mutex/{name}/acquire_all"),
+                1.0,
+            )
+            .sampled(IP_SEMAPHORE_WARN_UTILIZATION)
+            {
+                acquire => profile::Profile {
+                    compute: profile::Profile::compute(name),
+                    acquire: Mutex::new(acquire),
+                    sites: Mutex::default(),
+                    sample_timing: true,
+                },
+            },
