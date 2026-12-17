@@ -31,6 +31,32 @@ pub fn existing_slots<'a>(map: &'a mut Transient, address: &Address) -> Option<&
     map.get_mut(address)
 }
 
+/// #115 0x5be2d40. Preserve any buffered prefix in the caller's hasher.
+#[inline(never)]
+fn hash_slot(
+    key: &Lanes,
+    state: &mut <hashbrown::DefaultHashBuilder as core::hash::BuildHasher>::Hasher,
+) {
+    core::hash::Hash::hash(key, state);
+}
+
+/// #115 0x5be3340. Erasing the last slot leaves the address in place.
+#[inline(never)]
+fn erase_transient_slot(map: &mut Transient, address: &Address, key: &Lanes) -> Option<Lanes> {
+    use core::hash::{BuildHasher, Hasher};
+    let slots = existing_slots(map, address)?;
+    let hash = {
+        let mut state = slots.hasher().build_hasher();
+        hash_slot(key, &mut state);
+        state.finish()
+    };
+    remove_hashed(slots, hash, key).map(|(_, value)| value)
+}
+
+/// Zero-old branch of journal tag 10. No context means no change.
+pub fn rollback_zero(map: Option<&mut Transient>, address: &Address, key: &Lanes) -> Option<Lanes> {
+    erase_transient_slot(map?, address, key)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,6 +97,30 @@ mod tests {
         assert_eq!(map.len(), 161);
         for (a, slots) in &map {
             assert_eq!(slots.get(&key), (*a == address).then_some(&key));
+        }
+    }
+
+    #[test]
+    fn zero_rollback_projects_value_and_keeps_empty_address() {
+        let mut map = Transient::new();
+        let a = Address([0x42; 20]);
+        let k = Lanes([1, 2, 3, 4]);
+        assert_eq!(rollback_zero(None, &a, &k), None);
+        assert_eq!(rollback_zero(Some(&mut map), &a, &k), None);
+        assert!(map.is_empty());
+        let mut slots = Slots::new();
+        for v in [Lanes([0; 4]), Lanes([u64::MAX, 2, 7, 11])] {
+            restore_slot(&mut slots, k, v);
+            map.insert(a, slots);
+            assert_eq!(
+                rollback_zero(Some(&mut map), &a, &Lanes([1, 2, 3, 5])),
+                None
+            );
+            assert_eq!(rollback_zero(Some(&mut map), &a, &k), Some(v));
+            assert_eq!(rollback_zero(Some(&mut map), &a, &k), None);
+            assert_eq!(map.len(), 1);
+            slots = map.remove(&a).unwrap();
+            assert!(slots.is_empty());
         }
     }
 }
