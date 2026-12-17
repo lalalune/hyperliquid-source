@@ -105,7 +105,7 @@ The focused test_vaults_i3925_relocations_115.py failed at line 55
 during registration. On 0c37eee980 the shard already lists the old
 0x23c7d60 record ahead of 0x28675e0. The original placed.bin begins
 with 0x28675e0. Appending new windows cannot restore the old order.
-The RE-001-i3925-vaults-relocations replay now orders output by its
-original source offsets in registry history after freezing predictions.
-The test again reproduces all 113 records, 357 placements and the
-original byte stream. No changes to predictions or stored results.
+Main resolved this independently in RE-001-i3925-vaults-relocations/
+census-order by sorting the original inputs by packet and record index.
+The rebased replay uses that fix and reproduces all 113 records, 357
+placements and the original byte stream. No local replay changes needed.
