@@ -1,7 +1,8 @@
 // Clean-room rebuild of node 115 evm-rpc forwarder drop glue (Refs 3922). MIT.
 // drop_174d300 is drop_in_place::<Result<http::Response<hyper::body::Incoming>, hyper::Error>>;
-// the outlined Response, Extensions, mpsc::Receiver and oneshot::Receiver drops it reaches
-// are emitted in the same codegen unit and checked by ../verify.py.
+// the outlined Response, HeaderMap, Extensions, h2 RecvStream, mpsc::Receiver and oneshot::Receiver
+// drops it reaches are emitted in the same codegen unit and checked by ../verify.py.
+// Cargo pins: hyper 1.6.0 (http1 + http2), http 1.5.0, bytes 1.11.1 (the node 115 census pin).
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 use std::mem::ManuallyDrop;

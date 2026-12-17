@@ -88,17 +88,16 @@
     "newly_raw_equal_windows": 0,
     "newly_raw_equal_bytes": 0,
     "upgraded_bytes": 181797,
-    "placed_relocations": 4068,
-    "surviving_relocations": 1664,
+    "placed_relocations": 4065,
+    "surviving_relocations": 1667,
     "prediction_mismatches": 0,
     "raw_equal_bytes_before": 158754,
-    "raw_equal_bytes_after": 175820,
-    "raw_equal_gain_bytes": 17066,
+    "raw_equal_bytes_after": 175808,
+    "raw_equal_gain_bytes": 17054,
     "rule_counts": {
       "cgu_band_heldout_anchor": 830,
       "lsr_exact": 1112,
       "lsr_norm": 201,
-      "panic_loc_unique": 3,
       "rodata_unique_const8": 2,
       "rodata_unique_hex": 14,
       "tlto_exact": 1901,
@@ -106,7 +105,7 @@
     },
     "controls": {
       "reversibility_ok": 130,
-      "shift8_rejected": 4068,
+      "shift8_rejected": 4065,
       "bitflip_rejected": 130
     }
   },
@@ -37323,24 +37322,17 @@
       "bytes": 273,
       "placed_offset": 174189,
       "source_offset": 174189,
-      "source_body_sha256": "9d7bc5d890cf62bd2ceef2788e63ea1b7f5774584f7b5c8ccb43d4d583986656",
+      "source_body_sha256": "e5442efaec040a1ad9b603c224213a855116d750acd67163e07d8c25df463cfb",
       "prior_source_body_sha256": "e4917785078ac9cd00973f801eafcf46b0b24d83518545f69b5fa85a300fe9b8",
       "target_body_sha256": "1311182c4378a093d4c47706484bd711345066cfa22734437dd94c52de88f8bd",
       "raw_equal_bytes_before": 233,
-      "raw_equal_bytes_after": 241,
-      "raw_equal_gain_bytes": 8,
+      "raw_equal_bytes_after": 237,
+      "raw_equal_gain_bytes": 4,
       "raw_equal": false,
       "relocation_qualified": true,
-      "placed_count": 2,
-      "surviving_count": 8,
+      "placed_count": 1,
+      "surviving_count": 9,
       "placed": [
-        {
-          "offset": 263,
-          "kind": 2,
-          "addend": -4,
-          "destination": "0x63fe690",
-          "rule": "panic_loc_unique"
-        },
         {
           "offset": 269,
           "kind": 9,
@@ -37388,6 +37380,11 @@
         {
           "offset": 229,
           "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "kind": 2,
           "addend": -4
         }
       ]
@@ -37600,16 +37597,16 @@
       "bytes": 677,
       "placed_offset": 174942,
       "source_offset": 174942,
-      "source_body_sha256": "2f6e194aef66135e3b288d7adcb472164690db4b7ccefbc8e9228bab629d2a58",
+      "source_body_sha256": "ffd1529b0e5e23a4b5eb6394b83a5a231361c7f8e63cd942d629700820fc9135",
       "prior_source_body_sha256": "f788da9e5b065ce9018c8e2e3bddb9e275c048b290e83e9f943aede9af11c8b4",
       "target_body_sha256": "0af6ffdfee463d1bf34447159938cde2f30ae543519791c8d68261e13021acc0",
       "raw_equal_bytes_before": 577,
-      "raw_equal_bytes_after": 593,
-      "raw_equal_gain_bytes": 16,
+      "raw_equal_bytes_after": 589,
+      "raw_equal_gain_bytes": 12,
       "raw_equal": false,
       "relocation_qualified": true,
-      "placed_count": 4,
-      "surviving_count": 21,
+      "placed_count": 3,
+      "surviving_count": 22,
       "placed": [
         {
           "offset": 507,
@@ -37617,13 +37614,6 @@
           "addend": -4,
           "destination": "0x64df9f0",
           "rule": "tlto_exact"
-        },
-        {
-          "offset": 617,
-          "kind": 2,
-          "addend": -4,
-          "destination": "0x63fe558",
-          "rule": "panic_loc_unique"
         },
         {
           "offset": 650,
@@ -37724,6 +37714,11 @@
         {
           "offset": 543,
           "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "kind": 2,
           "addend": -4
         },
         {
@@ -38423,16 +38418,16 @@
       "bytes": 213,
       "placed_offset": 177935,
       "source_offset": 177935,
-      "source_body_sha256": "6df4046d7264da77b154ec8be061b5277ae7045a23675c25c97e7a7d983d9681",
+      "source_body_sha256": "c5e40d3c1574ed435130a12a9c747ac4ccf8315e3cfc4312483c5a108b7ec4d5",
       "prior_source_body_sha256": "64c87cf9656a1a0a421148fa753e502ca34d3e6312d7d18bd3b850fe947020f0",
       "target_body_sha256": "8de37ecaf17ca1ccbeccaa31c3686420acd478a0f1801e2ed006c309e3f8da04",
       "raw_equal_bytes_before": 165,
-      "raw_equal_bytes_after": 193,
-      "raw_equal_gain_bytes": 28,
+      "raw_equal_bytes_after": 189,
+      "raw_equal_gain_bytes": 24,
       "raw_equal": false,
       "relocation_qualified": true,
-      "placed_count": 7,
-      "surviving_count": 5,
+      "placed_count": 6,
+      "surviving_count": 6,
       "placed": [
         {
           "offset": 44,
@@ -38447,13 +38442,6 @@
           "addend": -4,
           "destination": "0x64df6e8",
           "rule": "tlto_exact"
-        },
-        {
-          "offset": 75,
-          "kind": 2,
-          "addend": -4,
-          "destination": "0x63fe450",
-          "rule": "panic_loc_unique"
         },
         {
           "offset": 107,
@@ -38492,6 +38480,11 @@
         },
         {
           "offset": 32,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 75,
           "kind": 2,
           "addend": -4
         },

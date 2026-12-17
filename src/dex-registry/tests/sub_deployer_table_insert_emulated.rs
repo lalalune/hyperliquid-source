@@ -10,7 +10,10 @@
 //! `research/work-items/RE-010-node115-sub-deployer-table-insert`). Each
 //! record's map is a rank-ordered ring whose address sets are real B-trees.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    num::NonZeroU64,
+};
 
 use dex_registry::{
     date_time_display::{Date, Time},
@@ -115,7 +118,7 @@ fn metadata(row: &str, sub_deployers: SubDeployers, deployer: Address) -> DexMet
             oi_sz_cap_per_perp: 2,
             max_transfer_ntl2: 3,
             max_under_initial_margin_transfer_ntl2: 4,
-            daily_px_range: 5,
+            daily_px_range: NonZeroU64::new(5).unwrap(),
             max_n_users_with_positions: 6,
         },
         schema: Box::new(Hip3Schema {

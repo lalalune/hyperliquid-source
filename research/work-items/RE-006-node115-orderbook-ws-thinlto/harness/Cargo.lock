@@ -40,6 +40,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hl_re006_ob_book"
+version = "0.0.0"
+dependencies = [
+ "hl_re006_ob_ext",
+]
+
+[[package]]
 name = "hl_re006_ob_ext"
 version = "0.0.0"
 
@@ -47,6 +54,7 @@ version = "0.0.0"
 name = "hl_re006_ob_l1"
 version = "0.0.0"
 dependencies = [
+ "hl_re006_ob_book",
  "hl_re006_ob_ext",
  "indexmap",
 ]
