@@ -42,11 +42,22 @@ POOLS = {
     'pie': ('lib_pie.rs', 'ob_pie', ['-C', 'relocation-model=pie']),
     'pic': ('lib_pic.rs', 'ob_pic', []),
 }
+# Pool "jem": bodies that allocate. node 115 is linked with LTO against jemalloc, so Vec allocation
+# inlines to direct malloc/sdallocx GOT calls (no align argument). lib_jem.rs is built as an rlib and
+# ThinLTO'd into a throwaway bin whose global allocator is the jemalloc-shaped shim in lib_jem.rs;
+# the bin is linked with unresolved externs ignored (never run) and only the post-LTO object of the
+# ob_jem crate is read.
+JEM = ('lib_jem.rs', 'ob_jem')
+JEM_FLAGS = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes', '-C', 'embed-bitcode=yes']
+JEM_MAIN = 'fn main() {\n    std::hint::black_box(ob_jem::KEEP);\n}\n'
 LIB_FLAGS = ['--crate-type=lib', '-C', 'opt-level=3', '-C', 'overflow-checks=yes',
              '-C', 'codegen-units=256', '-C', 'save-temps']
 PROFILE = ('rustc +1.95.0 --edition=2021; stubs.rs: --crate-type=rlib -C opt-level=3; lib_<pool>.rs: '
            + ' '.join(LIB_FLAGS) + ' (one codegen unit per module, crate-local ThinLTO; pool "pie" adds '
-           '-C relocation-model=pie); bodies are the post-ThinLTO *.rcgu.o function sections')
+           '-C relocation-model=pie); bodies are the post-ThinLTO *.rcgu.o function sections; pool "jem": '
+           'lib_jem.rs --crate-type=rlib ' + ' '.join(JEM_FLAGS) + ' -C relocation-model=pie -C codegen-units=1, '
+           'then a bin with -C lto=thin -C save-temps --emit=obj,link (jemalloc-shaped global allocator shim, '
+           'unresolved externs ignored); bodies are the post-ThinLTO ob_jem object')
 SYSROOT_DEPS = {'core': 'rust-core', 'alloc': 'rust-alloc', 'std': 'rust-std'}
 
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -126,7 +137,7 @@ def object_functions(obj):
 def classify(sym, pool):
     """(accepted, dependency): first-party symbols of the pool crate, or sysroot generics
     instantiated inside it (tagged with their sysroot dependency, never first-party)."""
-    crate = POOLS[pool][1]
+    crate = JEM[1] if pool == 'jem' else POOLS[pool][1]
     if 'drop_in_place' in sym:
         return False, None
     if sym.startswith(f'_ZN{len(crate)}{crate}'):
@@ -150,7 +161,7 @@ def label(sym):
         n = int(s[i:j])
         parts.append(s[j:j + n])
         i = j + n
-    lab = '::'.join(parts[1:] if parts and parts[0] in {v[1] for v in POOLS.values()} else parts)
+    lab = '::'.join(parts[1:] if parts and parts[0] in {v[1] for v in POOLS.values()} | {JEM[1]} else parts)
     for a, b in (('$LT$', '<'), ('$GT$', '>'), ('$u20$', ' '), ('$u7b$', '{'), ('$u7d$', '}'), ('..', '::')):
         lab = lab.replace(a, b)
     return re.sub(r'(ob_)?(\w+?)_t[0-9a-f]{7}(_[a-z0-9]+)?', r'\2', lab)
@@ -183,6 +194,19 @@ def build(outdir):
         for p in sorted(d.glob('*.rcgu.o')):
             for sym, body, rels in object_functions(p.read_bytes()):
                 out.append((pool, sym, body, rels))
+    if (HERE / JEM[0]).is_file():
+        d = outdir / 'jem'
+        d.mkdir()
+        run(base + JEM_FLAGS + ['--crate-name', JEM[1], '--crate-type=rlib', '-C', 'relocation-model=pie',
+                                '-C', 'codegen-units=1', str(HERE / JEM[0]), '--out-dir', str(d)])
+        (d / 'main.rs').write_text(JEM_MAIN)
+        run(base + JEM_FLAGS + ['--crate-type=bin', '--extern', f'{JEM[1]}={d / ("lib" + JEM[1] + ".rlib")}',
+                                '-L', f'dependency={d}', '-C', 'lto=thin', '-C', 'save-temps', '--emit=obj,link',
+                                '-C', 'link-arg=-Wl,--unresolved-symbols=ignore-all', str(d / 'main.rs'),
+                                '--out-dir', str(d)])
+        for p in sorted(d.glob(f'main.{JEM[1]}.*.rcgu.o')):
+            for sym, body, rels in object_functions(p.read_bytes()):
+                out.append(('jem', sym, body, rels))
     return out
 
 
