@@ -1,0 +1,103 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "0x5b683d0",
+  "reference": "0x3d37710",
+  "root_length": 280,
+  "target_body_sha256": "f816800e81be4f77f63c3042496435e652107f0b8b3e8a0ce32681157ac04534",
+  "reference_body_sha256": "a945a053890394170f67bd4915174a6bd2e4c816bf7846b3f4cd7c4bd0dc98d7",
+  "masked_equal": true,
+  "mask_offsets": [
+    33,
+    55,
+    264
+  ],
+  "mask_width": 4,
+  "compiled_source_raw_equal": false,
+  "destinations": [
+    {
+      "offset": 33,
+      "kind": "slice",
+      "target": "0x93e9b1",
+      "reference": "0x7baa7f",
+      "length": 29,
+      "equal": true,
+      "hex": "746f6b656e5f746f5f70656e64696e675f65766d5f636f6e7472616374"
+    },
+    {
+      "offset": 55,
+      "kind": "code",
+      "target": "0x57cf860",
+      "reference": "0x41c6110",
+      "target_end": "0x57cfd11",
+      "reference_end": "0x41c6606",
+      "target_length": 1201,
+      "reference_length": 1270,
+      "target_sha256": "27ffc606d1606ba84fff1619d494309645c747711e39d79bcc5ad202ab7bb3f3",
+      "reference_sha256": "3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109",
+      "exact_copy": false
+    },
+    {
+      "offset": 264,
+      "kind": "code",
+      "target": "0x52786d0",
+      "reference": "0x412a550",
+      "target_end": "0x5278fd0",
+      "reference_end": "0x412ad88",
+      "target_length": 2304,
+      "reference_length": 2104,
+      "target_sha256": "c90d01c8a397b5df93a8373277ef90f4bdda41974ecde236ab9e3261e2b3d800",
+      "reference_sha256": "97959f4356d4ea1dda1cd9535465f52ff2a725e1053b3eb7e3a7f813dad11eb8",
+      "exact_copy": false
+    }
+  ],
+  "local_branches": [
+    [
+      28,
+      71
+    ],
+    [
+      69,
+      162
+    ],
+    [
+      77,
+      113
+    ],
+    [
+      94,
+      100
+    ],
+    [
+      111,
+      212
+    ],
+    [
+      120,
+      175
+    ],
+    [
+      150,
+      181
+    ],
+    [
+      160,
+      181
+    ],
+    [
+      173,
+      268
+    ]
+  ],
+  "old_64_byte_first_difference": 42,
+  "old_64_byte_target_hex": "746f6b656e5f746f5f70656e64696e675f65766d5f636f6e7472616374706d72736f687374727563742048617264666f726b48617368547261636b6572696e69",
+  "old_64_byte_reference_hex": "746f6b656e5f746f5f70656e64696e675f65766d5f636f6e7472616374706d72736f68737472756374205363616c617255706461746573656e756d204f757463",
+  "controls": [
+    "all 29 individual literal-byte corruptions rejected",
+    "adjacent byte +29 does not affect exact 29-byte slice",
+    "64-byte old comparison differs only beyond slice",
+    "negative and section-crossing read lengths rejected",
+    "first and last body-byte corruptions rejected",
+    "unequal callee extents prevent promotion despite equal literal"
+  ],
+  "verdict": "not admissible as exact copy; literal objection corrected; both callees unequal"
+}
