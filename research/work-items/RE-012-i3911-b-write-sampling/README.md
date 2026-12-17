@@ -83,7 +83,7 @@ Change types: non-ui
 
 Test results: [Offline excerpts](offline.log) include the Rust and Python
 checks, two build hashes and the overlap result. From the repository root
-with the cached allocator dependencies and pinned rustc, run
+with the vendored dependencies and pinned rustc, run
 
 ```bash
 p=research/work-items/RE-012-i3911-b-write-sampling

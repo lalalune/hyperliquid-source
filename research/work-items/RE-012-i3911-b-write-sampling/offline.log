@@ -32,19 +32,20 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-CARGO_TARGET_DIR=work/w3 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
-    Finished `release` profile [optimized] target(s) in 28.25s
-487568264d22ad78c51a6a3f1ebe268e67b3bb2ef32ee751619025da20644119  work/w3/release/write-sampling
-python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w3/release/write-sampling
+export CARGO_HOME=/workspace/workers/transport-b/work/empty-home
+CARGO_TARGET_DIR=work/w5 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
+    Finished `release` profile [optimized] target(s) in 42.06s
+349d87388a4d17a2086b4e50dd60947d581ccc1b8ea0dd6ea0074ed872568de8  work/w5/release/write-sampling
+python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w5/release/write-sampling
 0x4784750 size 552 raw 496 relocations 16 LSDA rows 5
 0x47832b0 size 211 raw 189 relocations 6 LSDA rows 5
 0x4784980 size 56 raw 56 relocations 0 LSDA rows 0
 0x47835b0 size 188 raw 162 relocations 8 LSDA rows 4
 0x47837f0 size 131 raw 119 relocations 3 LSDA rows 2
-CARGO_TARGET_DIR=work/w4 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
-    Finished `release` profile [optimized] target(s) in 25.95s
-487568264d22ad78c51a6a3f1ebe268e67b3bb2ef32ee751619025da20644119  work/w4/release/write-sampling
-python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w4/release/write-sampling
+CARGO_TARGET_DIR=work/w6 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
+    Finished `release` profile [optimized] target(s) in 41.21s
+349d87388a4d17a2086b4e50dd60947d581ccc1b8ea0dd6ea0074ed872568de8  work/w6/release/write-sampling
+python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w6/release/write-sampling
 0x4784750 size 552 raw 496 relocations 16 LSDA rows 5
 0x47832b0 size 211 raw 189 relocations 6 LSDA rows 5
 0x4784980 size 56 raw 56 relocations 0 LSDA rows 0
@@ -56,7 +57,7 @@ test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.
 test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.243s
+Ran 3 tests in 0.276s
 
 OK
 python3 tools/byte_window_overlaps.py
