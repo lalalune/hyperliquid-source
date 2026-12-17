@@ -45,3 +45,46 @@ fn wrapped_order_controls_saturation_and_largest() {
         assert_eq!(ring[3].1.isolated_balance, i64::MAX);
     }
 }
+
+// compact-fault-frontier, head 4, timed index fault in logical slot 3.
+#[test]
+fn late_bounds_fault_preserves_wrapped_prefix_and_suffix() {
+    use node115_funding_settlement_user::Fault;
+    let mut ring = VecDeque::with_capacity(5);
+    let keys = [10000, 20001, 30000, 40004, 50000];
+    for i in [1, 2, 3, 4, 0] {
+        ring.push_back((
+            keys[i],
+            Position {
+                margin_mode: (i % 2) as u8,
+                isolated_balance: 50 + i as i64,
+                size: [2, -1, 2, 0, 2][i],
+                funding_accumulators: [i as i64, -(i as i64), 10 + i as i64],
+            },
+        ));
+    }
+    ring.rotate_right(1);
+    assert_eq!(ring.as_slices().0.len(), 1);
+    let before = ring.clone();
+    let rates = keys.map(|k| (k, 0.5)).into();
+    let mut cross = 100;
+    let time = Timestamp {
+        date_word: 0xfd0016.try_into().unwrap(),
+        seconds: 59,
+        nanos: 501,
+    };
+    let err = settle_compact(
+        &mut ring,
+        &rates,
+        &[20, 30, 1 << 63, i64::MAX as u64],
+        &mut cross,
+        [1; 20],
+        Some(time),
+    )
+    .unwrap_err();
+    assert_eq!(err, Fault::OracleIndex { asset: 40004 });
+    assert_eq!(cross, 60);
+    assert_eq!(ring[1].1.isolated_balance, 66);
+    assert_eq!(ring[2].1.funding_accumulators, [22, 18, 32]);
+    assert!(ring.iter().skip(3).eq(before.iter().skip(3)));
+}
