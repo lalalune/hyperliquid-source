@@ -455,18 +455,76 @@ LIMITS = (
     'are recorded mechanically; no field types are guessed.')
 
 
-def read(va, data, size=None):
-    for section in sections(data):
-        if section['type'] == 8:
-            continue
-        if (section['address'] <= va and
-                va < section['address'] + section['size']):
-            offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
-            return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+def _exact_section(data, secs, name, typ, flags_mask):
+    """The one named section of the expected type/flags, in file.
 
+    A duplicated, wrong-type, non-alloc or truncated section must
+    refuse instead of letting first-match order or a short slice
+    decide which bytes the census reads.
+    """
+    # Validate every row with .get() first: a row missing a
+    # field must refuse as ValueError, not escape as KeyError.
+    for row in secs:
+        if type(row.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    rows = [sec for sec in secs if sec['name'] == name]
+    if len(rows) != 1:
+        raise ValueError(f'expected exactly one {name}, found {len(rows)}')
+    sec = rows[0]
+    if sec['type'] != typ or sec['flags'] & flags_mask != flags_mask:
+        raise ValueError(f'{name} has unexpected type/flags')
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{name} runs outside the file')
+    return sec
+
+
+def _mapped_section(data, secs, va, n):
+    """The one alloc file-backed section mapping [va, va+n)."""
+    if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+        raise ValueError('mapping span is not an exact non-negative span')
+    # Validate every row before any comparison, and decide
+    # uniqueness among alloc file-backed sections only: a
+    # non-alloc overlap must not block the alloc mapping, and a
+    # malformed row must refuse as ValueError, not TypeError.
+    for s in secs:
+        if type(s.get('name')) is not str:
+            raise ValueError('section name is not a string')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(s.get(field)) is not int:
+                raise ValueError(f"section {field} is not an exact int")
+    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 0x2
+               and s['address'] <= va
+               and va + n <= s['address'] + s['size']]
+    if len(matches) != 1:
+        raise ValueError('expected one file-backed mapping')
+    sec = matches[0]
+    if sec['address'] < 0 or sec['size'] < 0 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('mapping section runs outside the file')
+    return sec
+
+
+def read(va, data, size=None):
+    # Uniqueness among alloc file-backed sections only, exact
+    # span, full-length result: a non-alloc/NOBITS overlap must
+    # not decide or block the mapping, a span past the section
+    # end must refuse, and a truncated section must refuse
+    # instead of returning a short slice.
+    secs = sections(data)
+    if size is None:
+        section = _mapped_section(data, secs, va, 1)
+        size = section['address'] + section['size'] - va
+    else:
+        section = _mapped_section(data, secs, va, size)
+    offset = section['offset'] + va - section['address']
+    raw = bytes(data[offset:offset + size])
+    if len(raw) != size:
+        raise ValueError('mapping runs outside the file')
+    return offset, raw
 
 def check(condition, message):
     if not condition:
@@ -481,7 +539,14 @@ def owners(data):
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
-    extents = {(f['start'], f['end']): f for f in fdes}
+    extents = {}
+    for f in fdes:
+        if type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            check(False, 'FDE row is malformed')
+        key = (f['start'], f['end'])
+        check(key not in extents, f'duplicate FDE {key}')
+        extents[key] = f
     records = {}
     for role, (start, end, digest) in OWNERS.items():
         start, end = int(start, 16), int(end, 16)
@@ -604,7 +669,8 @@ def caller_census(data):
             return f'{ordered[i][0]:#x}..{ordered[i][1]:#x}'
         return None
 
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    # Exactly one alloc+exec .text (mask 0x6), fully in file.
+    text_sec = _exact_section(data, sections(data), '.text', 1, 0x6)
     base, off, size = (text_sec['address'], text_sec['offset'],
                        text_sec['size'])
     body = bytes(data[off:off + size])
