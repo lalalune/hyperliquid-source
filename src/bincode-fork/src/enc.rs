@@ -870,3 +870,11 @@ impl Encode for crate::peers::PeerSet {
         Ok(())
     }
 }
+
+// #115 0x5b56e10 / 0x5b56f70. Vec supplies the outer count.
+impl Encode for node115_attachment_reader::Attachment {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_bytes(&self.id)?;
+        self.bytes.as_ref().encode(encoder)
+    }
+}
